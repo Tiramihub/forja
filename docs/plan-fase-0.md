@@ -409,8 +409,8 @@ Criterios de "Qué queda hecho al cerrar la fase", uno por uno:
 | # | Criterio | Evidencia |
 |---|---|---|
 | 1 | Estructura de §3, `CLAUDE.md`, `docs/spec.md`, `docs/decisiones/` | Carpetas de §3 con su README de una línea; ADR 0001-0015 |
-| 2 | `uv` con Python 3.14 y dependencias fijadas; `uv sync` en limpio; `@njit` compila | `pyproject.toml` con `==` y `uv.lock`; un clon nuevo con `uv sync --frozen` pasa las 143 pruebas; `test_numba_humo` comprueba que hay firma nativa |
-| 3 | CI con ruff, mypy estricto en `core/` y pytest, en verde en local y en GitHub | `.github/workflows/ci.yml` en `windows-latest`, verde en `Tiramihub/forja` (run 40307261694: 143 pruebas, cobertura del 96,54 %) |
+| 2 | `uv` con Python 3.14 y dependencias fijadas; `uv sync` en limpio; `@njit` compila | `pyproject.toml` con `==` y `uv.lock`; un clon nuevo con `uv sync --frozen` pasa todas las pruebas; `test_numba_humo` comprueba que hay firma nativa |
+| 3 | CI con ruff, mypy estricto en `core/` y pytest, en verde en local y en GitHub | `.github/workflows/ci.yml` en `windows-latest`, verde en `Tiramihub/forja` (run 40308352642: 163 pruebas, cobertura del 96,52 %) |
 | 4 | Esquema del grafo v1 con validación, hash canónico y migrador | `core/graph/`, `docs/grafo.md`, ADR-0013; fixtures G01-G11 con un único error cada uno; hash de lógica fijado en la prueba |
 | 5 | Formato Parquet y ficha de símbolo, documentados y con ida y vuelta | `core/data/`, `docs/datos.md`, ADR-0014; `test_parquet_ida_vuelta`, `test_ficha` |
 | 6 | Registro de pruebas con aperturas del holdout por activo, y manifiesto | `core/trials/`, `docs/registro.md`, ADR-0015; `test_registro_dedupe`, `test_holdout`, `test_manifiesto` |
