@@ -211,12 +211,39 @@ def test_g08_dos_riesgos(grafo_valido: dict[str, Any]) -> None:
     assert codigos(grafo_valido) == ["G08"]
 
 
+def catalogo_con_lote_fijo() -> Catalogo:
+    catalogo = CATALOGO.copia()
+    catalogo.registrar(
+        TipoNodo(
+            tipo="riesgo.lote_fijo",
+            categoria="riesgo",
+            entradas={"orden": TipoPuerto.ORDEN},
+            params={"lotes": EspecParam(tipo="float", min=0.01, max=100)},
+            descripcion="Lote fijo (prueba)",
+        )
+    )
+    return catalogo
+
+
 def test_g09_excepcion_explicita(grafo_valido: dict[str, Any]) -> None:
+    catalogo = catalogo_con_lote_fijo()
     grafo_valido["nodos"] = [n for n in grafo_valido["nodos"] if n["id"] != "stop"]
+    riesgo = nodo(grafo_valido, "riesgo")
+    riesgo["tipo"] = "riesgo.lote_fijo"
+    riesgo["params"] = {"lotes": {"valor": 0.1}}
     grafo_valido["excepcion_sin_stop"] = "   "
-    assert codigos(grafo_valido) == ["G09"]
+    assert codigos(grafo_valido, catalogo) == ["G09"]
     grafo_valido["excepcion_sin_stop"] = "Salida por tiempo a 5 barras; probado en la nota 86."
-    assert codigos(grafo_valido) == []
+    assert codigos(grafo_valido, catalogo) == []
+
+
+def test_g09_riesgo_porcentual_exige_stop(grafo_valido: dict[str, Any]) -> None:
+    """El % de riesgo se calcula con la distancia al stop: la excepción no lo exime."""
+    grafo_valido["nodos"] = [n for n in grafo_valido["nodos"] if n["id"] != "stop"]
+    grafo_valido["excepcion_sin_stop"] = "Salida por tiempo a 5 barras; probado en la nota 86."
+    errores = validar_datos(grafo_valido)
+    assert [e.codigo for e in errores] == ["G09"]
+    assert "riesgo.porcentaje" in errores[0].mensaje
 
 
 def test_g09_cada_orden_su_stop(grafo_valido: dict[str, Any]) -> None:

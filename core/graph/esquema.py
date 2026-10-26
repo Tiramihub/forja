@@ -8,13 +8,17 @@ con su código.
 import math
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 
 Numero = StrictInt | StrictFloat
 Timeframe = Literal["M1", "M5", "M15", "M30", "H1", "H4", "D1"]
 
 # Tolerancia para comprobar que (valor - min) es múltiplo de paso.
 TOLERANCIA_PASO = 1e-9
+# Más allá de esto, los números de un parámetro no tienen sentido y desbordan los cálculos.
+LIMITE_NUMERICO = 1e12
+# Con más pasos que esto, k·paso ya no se distingue de k±1 dentro de la tolerancia.
+MAX_PASOS_REPRESENTABLES = 2**52 * TOLERANCIA_PASO
 
 
 class _Modelo(BaseModel):
@@ -26,11 +30,14 @@ class ParamNumerico(_Modelo):
     min: Numero | None = None
     max: Numero | None = None
     paso: Numero | None = None
-    optimizable: bool = False
+    optimizable: StrictBool = False
 
     def problemas(self) -> list[str]:
         """Incoherencias del propio parámetro, sin mirar el catálogo (regla G10)."""
         p: list[str] = []
+        numeros = [x for x in (self.valor, self.min, self.max, self.paso) if x is not None]
+        if any(abs(x) > LIMITE_NUMERICO for x in numeros):
+            return [f"valores fuera del rango numérico admitido (±{LIMITE_NUMERICO:g})"]
         if self.min is not None and self.max is not None and self.min > self.max:
             p.append(f"min ({self.min}) mayor que max ({self.max})")
         if self.min is not None and self.valor < self.min:
@@ -48,6 +55,21 @@ class ParamNumerico(_Modelo):
             and not es_multiplo(self.valor - self.min, self.paso)
         ):
             p.append(f"valor {self.valor} no está en la rejilla min {self.min} + k·{self.paso}")
+        if (
+            self.optimizable
+            and self.min is not None
+            and self.max is not None
+            and self.paso is not None
+            and self.paso > 0
+            and self.min <= self.max
+        ):
+            pasos = (self.max - self.min) / self.paso
+            if pasos < 1:
+                p.append("un parámetro optimizable necesita al menos dos puntos en su rejilla")
+            elif pasos > MAX_PASOS_REPRESENTABLES:
+                p.append(
+                    f"paso {self.paso} demasiado pequeño para el rango: la rejilla no es exacta"
+                )
         return p
 
 
@@ -77,5 +99,8 @@ class Grafo(_Modelo):
 
 def es_multiplo(x: float, paso: float) -> bool:
     """Si x es múltiplo entero de paso, con tolerancia TOLERANCIA_PASO relativa al paso."""
-    k = x / paso
-    return math.isclose(k, round(k), rel_tol=0.0, abs_tol=TOLERANCIA_PASO)
+    try:
+        k = x / paso
+        return math.isclose(k, round(k), rel_tol=0.0, abs_tol=TOLERANCIA_PASO)
+    except OverflowError, ZeroDivisionError, ValueError:
+        return False

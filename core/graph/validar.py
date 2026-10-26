@@ -103,16 +103,18 @@ class _Contexto:
         if partes is None:
             return None, f"referencia {ref!r} mal formada: se esperaba 'nodo' o 'nodo.puerto'"
         nombre, puerto = partes
-        es_fuente = False
-        if nombre in self.nodos:
-            tipo = self.tipos.get(nombre)
-            if tipo is None:  # tipo desconocido: ya hay un G02, no se encadena
-                return None, None
-        else:
-            fuente = self.catalogo.fuente(nombre)
-            if fuente is None:
-                return None, f"la referencia {ref!r} apunta a un nodo que no existe"
+        # Un nombre de fuente siempre es la fuente: un nodo que se llame así ya tiene G01.
+        fuente = self.catalogo.fuente(nombre)
+        if fuente is not None:
             tipo, es_fuente = fuente, True
+        elif nombre in self.nodos:
+            es_fuente = False
+            encontrado = self.tipos.get(nombre)
+            if encontrado is None:  # tipo desconocido: ya hay un G02, no se encadena
+                return None, None
+            tipo = encontrado
+        else:
+            return None, f"la referencia {ref!r} apunta a un nodo que no existe"
         if puerto is None:
             puerto = tipo.salida_por_defecto
             if puerto is None:
@@ -127,7 +129,30 @@ class _Contexto:
         partes = partir_referencia(ref)
         if partes is None or partes[0] not in self.nodos:
             return None
+        if self.catalogo.fuente(partes[0]) is not None:
+            return None
         return partes[0]
+
+    def aristas(self) -> dict[str, list[str]]:
+        """origen -> destinos entre nodos del grafo, en orden estable.
+
+        Solo cuentan las entradas que declara el catálogo y cuya referencia se resuelve;
+        las de un nodo de tipo desconocido cuentan todas (no se puede saber más).
+        """
+        salientes: dict[str, list[str]] = {id_: [] for id_ in self.nodos}
+        for id_, n in self.nodos.items():
+            tipo = self.tipos.get(id_)
+            for nombre, ref in n.entradas.items():
+                origen = self.origen_en_grafo(ref)
+                if origen is None:
+                    continue
+                if tipo is not None and (
+                    nombre not in tipo.entradas or self.resolver(ref)[1] is not None
+                ):
+                    continue
+                if id_ not in salientes[origen]:
+                    salientes[origen].append(id_)
+        return salientes
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
@@ -152,6 +177,8 @@ def validar_datos(datos: Any, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]
         grafo = Grafo.model_validate(datos)
     except ValidationError as e:
         return [error_de_esquema(e)]
+    except RecursionError:
+        return [ErrorGrafo("G00", None, "estructura inválida: anidamiento excesivo")]
     return validar(grafo, catalogo)
 
 
@@ -172,7 +199,7 @@ def _g01_ids(ctx: _Contexto) -> None:
                 ctx.error("G01", n.id, f"el id {n.id!r} está repetido")
                 vistos.add(n.id)
             continue
-        if not PATRON_ID.match(n.id):
+        if not PATRON_ID.fullmatch(n.id):
             ctx.error(
                 "G01",
                 n.id,
@@ -226,42 +253,33 @@ def _g03_g04_g05_entradas(ctx: _Contexto) -> None:
                     )
 
 
-def _aristas(ctx: _Contexto) -> dict[str, list[str]]:
-    """origen -> destinos, solo entre nodos del grafo, en orden estable."""
-    salientes: dict[str, list[str]] = {id_: [] for id_ in ctx.nodos}
-    for id_, n in ctx.nodos.items():
-        for ref in n.entradas.values():
-            origen = ctx.origen_en_grafo(ref)
-            if origen is not None and id_ not in salientes[origen]:
-                salientes[origen].append(id_)
-    return salientes
-
-
 def _g06_ciclos(ctx: _Contexto) -> None:
-    salientes = _aristas(ctx)
+    """DFS iterativo: un grafo largo no agota la pila de Python."""
+    salientes = ctx.aristas()
     blanco, gris, negro = 0, 1, 2
     color = dict.fromkeys(ctx.nodos, blanco)
-    pila: list[str] = []
-
-    def visitar(u: str) -> None:
-        color[u] = gris
-        pila.append(u)
-        for v in salientes[u]:
-            if color[v] == gris:
-                ciclo = [*pila[pila.index(v) :], v]
+    for raiz in sorted(ctx.nodos):
+        if color[raiz] != blanco:
+            continue
+        color[raiz] = gris
+        camino = [raiz]
+        pendientes = [iter(salientes[raiz])]
+        while pendientes:
+            v = next(pendientes[-1], None)
+            if v is None:
+                color[camino.pop()] = negro
+                pendientes.pop()
+            elif color[v] == gris:
+                ciclo = [*camino[camino.index(v) :], v]
                 ctx.error("G06", v, "ciclo: " + " -> ".join(ciclo))
             elif color[v] == blanco:
-                visitar(v)
-        pila.pop()
-        color[u] = negro
-
-    for id_ in sorted(ctx.nodos):
-        if color[id_] == blanco:
-            visitar(id_)
+                color[v] = gris
+                camino.append(v)
+                pendientes.append(iter(salientes[v]))
 
 
 def _g07_sueltos(ctx: _Contexto) -> None:
-    salientes = _aristas(ctx)
+    salientes = ctx.aristas()
     entrantes: dict[str, list[str]] = {id_: [] for id_ in ctx.nodos}
     for origen, destinos in salientes.items():
         for d in destinos:
@@ -302,7 +320,17 @@ def _g08_g09_ordenes(ctx: _Contexto) -> None:
         riesgos = sum(1 for t in enganchados[o] if t.categoria == CATEGORIA_RIESGO)
         if riesgos != 1:
             ctx.error("G08", o, f"la orden tiene {riesgos} nodos de riesgo; debe tener uno")
-        if not hay_excepcion and not any(t.es_stop for t in enganchados[o]):
+        if any(t.es_stop for t in enganchados[o]):
+            continue
+        sin_tamano = [t.tipo for t in enganchados[o] if t.requiere_stop]
+        if sin_tamano:
+            ctx.error(
+                "G09",
+                o,
+                f"{sin_tamano[0]} calcula el tamaño desde la distancia al stop y la orden no "
+                "tiene stop; la excepción no lo exime",
+            )
+        elif not hay_excepcion:
             ctx.error(
                 "G09",
                 o,
@@ -392,4 +420,5 @@ def normalizar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> Grafo:
                     ref = f"{origen}.{t.salida_por_defecto}"
             entradas[nombre] = ref
         nodos.append(n.model_copy(update={"params": params, "entradas": entradas}))
-    return grafo.model_copy(update={"nodos": nodos})
+    excepcion = (grafo.excepcion_sin_stop or "").strip() or None
+    return grafo.model_copy(update={"nodos": nodos, "excepcion_sin_stop": excepcion})

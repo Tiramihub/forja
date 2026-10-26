@@ -48,9 +48,23 @@ def migrar(
                 f"no hay migración desde la versión {version} (la actual es {VERSION_ACTUAL})"
             )
         vistas.add(version)
-        actual = paso(actual)
+        try:
+            actual = paso(actual)
+        except Exception as e:
+            raise _g00(f"la migración desde la versión {version} falló: {e!r}") from e
+        if not isinstance(actual, dict):
+            raise _g00(f"la migración desde la versión {version} no devolvió un objeto")
         if actual.get("schema_version") in vistas:
             raise _g00(f"la migración desde la versión {version} no avanza")
+
+
+def _sin_claves_repetidas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
+    datos: dict[str, Any] = {}
+    for clave, valor in pares:
+        if clave in datos:
+            raise _g00(f"JSON inválido: la clave {clave!r} está repetida")
+        datos[clave] = valor
+    return datos
 
 
 def cargar(
@@ -65,13 +79,15 @@ def cargar(
     """
     if isinstance(fuente, str | bytes):
         try:
-            datos = json.loads(fuente)
-        except json.JSONDecodeError as e:
+            datos = json.loads(fuente, object_pairs_hook=_sin_claves_repetidas)
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
             raise _g00(f"JSON inválido: {e}") from e
-        if not isinstance(datos, dict):
-            raise _g00("el grafo debe ser un objeto JSON")
+        except RecursionError as e:
+            raise _g00("JSON inválido: anidamiento excesivo") from e
     else:
         datos = fuente
+    if not isinstance(datos, Mapping):
+        raise _g00("el grafo debe ser un objeto JSON")
     migrado = migrar(datos, migraciones)
     errores = validar_datos(migrado, catalogo)
     if errores:

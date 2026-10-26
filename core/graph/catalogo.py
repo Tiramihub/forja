@@ -76,6 +76,8 @@ class TipoNodo(_Modelo):
     repinta: bool = False  # si True, solo puede usarse su variante confirmada (G11)
     variante_confirmada: str | None = None
     es_stop: bool = False  # salida que cuenta como stop de pérdida (G09)
+    # riesgo que necesita un stop para calcular el tamaño: la excepción no lo exime (G09)
+    requiere_stop: bool = False
     descripcion: str
 
     @model_validator(mode="after")
@@ -87,6 +89,8 @@ class TipoNodo(_Modelo):
             raise ValueError(f"{self.tipo} repinta y no declara su variante confirmada")
         if self.es_stop and self.categoria != CATEGORIA_SALIDA:
             raise ValueError("solo un nodo de la categoría 'salida' puede ser stop")
+        if self.requiere_stop and self.categoria != CATEGORIA_RIESGO:
+            raise ValueError("solo un nodo de la categoría 'riesgo' puede requerir stop")
         if self.categoria == CATEGORIA_FUENTE and (self.entradas or self.params):
             raise ValueError("una fuente de sistema no tiene entradas ni parámetros")
         return self
@@ -229,6 +233,7 @@ def _catalogo_de_ejemplo() -> Catalogo:
                     tipo="float", min=0.01, max=100, descripcion="% del capital por operación"
                 )
             },
+            requiere_stop=True,
             descripcion="Tamaño tal que el stop cueste ese % del capital.",
         )
     )

@@ -401,3 +401,54 @@ Adrián aprobó el plan con **todas las propuestas** de las 7 preguntas:
 6. Repositorio privado en GitHub, `Tiramihub/forja`, y la CI corre allí. Los comandos van
    solo con `uv run`.
 7. Privado, sin licencia de código abierto.
+
+## Cierre de la fase (2026-10-26)
+
+Criterios de "Qué queda hecho al cerrar la fase", uno por uno:
+
+| # | Criterio | Evidencia |
+|---|---|---|
+| 1 | Estructura de §3, `CLAUDE.md`, `docs/spec.md`, `docs/decisiones/` | Carpetas de §3 con su README de una línea; ADR 0001-0015 |
+| 2 | `uv` con Python 3.14 y dependencias fijadas; `uv sync` en limpio; `@njit` compila | `pyproject.toml` con `==` y `uv.lock`; un clon nuevo con `uv sync --frozen` pasa las 143 pruebas; `test_numba_humo` comprueba que hay firma nativa |
+| 3 | CI con ruff, mypy estricto en `core/` y pytest, en verde en local y en GitHub | `.github/workflows/ci.yml` en `windows-latest`, verde en `Tiramihub/forja` (run 40307261694: 143 pruebas, cobertura del 96,54 %) |
+| 4 | Esquema del grafo v1 con validación, hash canónico y migrador | `core/graph/`, `docs/grafo.md`, ADR-0013; fixtures G01-G11 con un único error cada uno; hash de lógica fijado en la prueba |
+| 5 | Formato Parquet y ficha de símbolo, documentados y con ida y vuelta | `core/data/`, `docs/datos.md`, ADR-0014; `test_parquet_ida_vuelta`, `test_ficha` |
+| 6 | Registro de pruebas con aperturas del holdout por activo, y manifiesto | `core/trials/`, `docs/registro.md`, ADR-0015; `test_registro_dedupe`, `test_holdout`, `test_manifiesto` |
+
+Las 13 pruebas de §7 existen y pasan:
+- `test_grafo_valido`;
+- `test_grafo_invalido_*` (G00-G11);
+- `test_hash_invariante` y `test_hash_familia`;
+- `test_migrador`;
+- `test_parquet_ida_vuelta`, `test_dataset_inmutable` y `test_ts_ns`;
+- `test_ficha`;
+- `test_registro_dedupe` y `test_holdout`;
+- `test_manifiesto`;
+- `test_numba_humo`.
+
+**Revisión independiente de las reglas del grafo** (subagente, 40 casos ejecutados):
+- **Corregido, con su prueba de regresión** en `tests/unit/test_grafo_revision.py`:
+  - excepciones sin controlar (desbordamiento, recursión en G06, carga y migración);
+  - ids con `\n` final;
+  - cascadas por nombres de fuente y por aristas de entradas inválidas;
+  - `optimizable` laxo;
+  - claves JSON repetidas;
+  - rejillas de un punto o con un paso que no se puede representar;
+  - `riesgo.porcentaje` sin stop amparado por la excepción;
+  - `""` frente a `null` en `excepcion_sin_stop`.
+- **Abierto, para decidir con Adrián** (cambian el diseño del hash o del catálogo):
+  - `hash_logica` cambia al renombrar ids de nodos o el `id` del grafo, al añadir
+    `min`/`max` a un parámetro no optimizable o con un valor desviado 1e-10 de la rejilla;
+  - si `riesgo_pct` puede ser optimizable y su tope del 100 %;
+  - un hash de estructura (sin valores) para que el ajuste manual de un parámetro no
+    optimizable sume a la N de su familia.
+
+**Concreciones respecto al plan:**
+- G00 para los errores de estructura;
+- cabecera (símbolo, timeframe, filas) en el hash del dataset;
+- tipo y periodo en la identidad de una prueba;
+- rango plausible de `ts` (1971-2100) para detectar segundos o microsegundos;
+- `requiere_stop` en el catálogo;
+- `tzdata` como dependencia, porque Windows no trae base de husos horarios.
+
+Están documentadas en `docs/` y en los ADR 0013-0015.

@@ -907,11 +907,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 0: cimientos
 
-- [ ] Repositorio con la estructura de §3, `CLAUDE.md` y este documento en `docs/spec.md`
-- [ ] Integración continua con lint, tipos y pruebas corriendo en vacío
-- [ ] Esquema Pydantic del grafo v1 con validación y migrador
-- [ ] Formato Parquet y ficha de símbolo definidos y documentados
-- [ ] Registro de pruebas (trial log) y manifiesto de reproducibilidad definidos
+- [x] Repositorio con la estructura de §3, `CLAUDE.md` y este documento en `docs/spec.md`
+- [x] Integración continua con lint, tipos y pruebas corriendo en vacío
+- [x] Esquema Pydantic del grafo v1 con validación y migrador (`docs/grafo.md`)
+- [x] Formato Parquet y ficha de símbolo definidos y documentados (`docs/datos.md`)
+- [x] Registro de pruebas (trial log) y manifiesto de reproducibilidad definidos
+  (`docs/registro.md`)
 
 ### Fase 1: datos, motor y métricas
 

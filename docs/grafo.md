@@ -81,7 +81,8 @@ español). `cargar(dict | texto)` migra, valida y lanza `GrafoInvalido` con todo
 | Código | Regla |
 |---|---|
 | G00 | Estructura inválida: el esquema Pydantic, el JSON roto o una versión sin migración. Se juntan en un único error. |
-| G01 | Ids únicos, con formato válido y distintos de los nombres de fuente. |
+| G01 | Ids únicos, con formato válido (el patrón entero: un `
+` final no pasa) y distintos de los nombres de fuente. Un nombre de fuente siempre resuelve a la fuente. |
 | G02 | `tipo` existe en el catálogo y no es una fuente de sistema. |
 | G03 | Cada entrada del tipo está conectada y no hay entradas desconocidas. |
 | G04 | Cada referencia apunta a un nodo (o fuente) y a un puerto existentes. |
@@ -89,20 +90,22 @@ español). `cargar(dict | texto)` migra, valida y lanza `GrafoInvalido` con todo
 | G06 | Sin ciclos; el mensaje da el recorrido (`a -> b -> a`). |
 | G07 | Sin nodos sueltos: todo nodo llega a una orden o a una salida visual. Una salida o un riesgo enganchados a una orden cuentan como destino. |
 | G08 | Cada orden tiene exactamente un nodo de riesgo. |
-| G09 | Cada orden tiene al menos un stop (`es_stop` en el catálogo), o el grafo tiene `excepcion_sin_stop` no vacío. |
-| G10 | Parámetros: conocidos, del tipo correcto, enteros si el catálogo lo pide, dentro del rango del catálogo (valor, min y max) y coherentes consigo mismos. Un parámetro sin valor por defecto es obligatorio. |
+| G09 | Cada orden tiene al menos un stop (`es_stop` en el catálogo), o el grafo tiene `excepcion_sin_stop` no vacío. Un riesgo con `requiere_stop` (como `riesgo.porcentaje`, que calcula el tamaño desde la distancia al stop) exige stop aunque haya excepción. |
+| G10 | Parámetros: conocidos, del tipo correcto, enteros si el catálogo lo pide, dentro del rango del catálogo (valor, min y max) y coherentes consigo mismos. Un parámetro sin valor por defecto es obligatorio. Los números van dentro de ±1e12. Un optimizable necesita al menos dos puntos en su rejilla y un paso que se pueda representar con exactitud (como mucho 2^52 · 1e-9 pasos). |
 | G11 | Ningún nodo que repinta. El catálogo obliga a declarar su variante confirmada, y el error la nombra. |
 
 **Evitar errores en cadena:**
 - Un nodo de tipo desconocido no genera además errores de puertos.
 - Un id duplicado solo da G01.
+- Las entradas desconocidas (G03) o mal referenciadas (G04) no crean aristas: no generan ciclos ni nodos sueltos falsos.
+- `validar_datos` y `cargar` nunca lanzan otra cosa que `GrafoInvalido`. Las causas de G00 son: JSON roto, no UTF-8, demasiado anidado, con claves repetidas o que no es un objeto, y una migración que falla.
 - Los errores salen ordenados por código y, dentro del mismo código, por posición del nodo.
 
 ## Catálogo
 
 `TipoNodo` tiene estos campos: `tipo`, `categoria`, `entradas` (todas obligatorias),
 `salidas` (la primera es la de por defecto), `params` (`EspecParam`: int, float u opción,
-con rango, opciones y valor por defecto), `repinta`, `variante_confirmada`, `es_stop` y
+con rango, opciones y valor por defecto), `repinta`, `variante_confirmada`, `es_stop`, `requiere_stop` y
 `descripcion`.
 
 En la Fase 0 solo están:
@@ -117,6 +120,8 @@ Las fórmulas llegan en la fase 1.
 Se calculan sobre el grafo que devuelve `cargar()`, ya normalizado:
 - los parámetros con valor por defecto se escriben explícitos;
 - `"nodo"` se convierte en `"nodo.puerto"`.
+
+`excepcion_sin_stop` vacía o con solo espacios se normaliza a `null`.
 
 **JSON canónico.** Claves ordenadas, sin espacios, UTF-8 y números con `repr` de Python.
 Un float entero se escribe como entero (`2.0` → `2`). Los nodos se ordenan por id.
