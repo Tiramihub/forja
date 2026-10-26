@@ -20,3 +20,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0011](0011-motores-de-referencia.md) | Los motores del vault como referencia y oráculo |
 | [0012](0012-determinismo-multiplataforma.md) | Determinismo bit a bit en la misma plataforma |
 | [0013](0013-grafo-ordenes-y-tipos.md) | Grafo v1: puerto ORDEN, referencias con puerto y PRECIO como subtipo de SERIE |
+| [0014](0014-barras-ask.md) | Barras ask opcionales en el formato canónico |

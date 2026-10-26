@@ -199,6 +199,9 @@ histórico de Dukascopy (bid y ask, M1 y M15) que ya existe en
   - `open`, `high`, `low`, `close`, `tick_volume`;
   - `spread`: en puntos, opcional;
   - `bid`/`ask` cuando hay ticks.
+  - **Cambio (ADR-0014):** `open`/`high`/`low`/`close` son bid, y hay columnas opcionales
+    `ask_open`/`ask_high`/`ask_low`/`ask_close` cuando la fuente da barras ask. El motor
+    usa ask si existe y, si no, bid + spread. Detalle en `docs/datos.md`.
 - **Ficha de cada símbolo:** punto, dígitos, tamaño de contrato, valor del tick, divisa
   de beneficio, lote mínimo, máximo y paso, nivel mínimo de stops, swap largo y corto,
   día de triple swap, comisión, horario de sesión y apalancamiento.

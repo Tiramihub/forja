@@ -1,0 +1,126 @@
+# Datos: formato canónico, almacén y ficha de símbolo
+
+Código: `core/data/`. Decisiones: ADR-0008 (Dukascopy en la fase 1) y ADR-0014 (barras
+ask). En la Fase 0 se definen los contratos. Los importadores y el reporte de calidad
+llegan en la fase 1.
+
+## Barras: esquema Arrow fijo (`formato.py`)
+
+| Columna | Tipo | Notas |
+|---|---|---|
+| `ts` | int64 | ns UTC, apertura de la barra; ordenada de forma estricta (sin duplicados) |
+| `open`, `high`, `low`, `close` | float64 | **bid**; obligatorias y finitas |
+| `ask_open`, `ask_high`, `ask_low`, `ask_close` | float64, anulable | cuando la fuente da barras ask (Dukascopy sí); en cada barra vienen las cuatro o ninguna |
+| `tick_volume` | float64 | obligatoria |
+| `spread` | int32, anulable | en puntos, cuando la fuente lo da en vez de ask |
+
+**Cómo usa el motor estas columnas:** ask si existe; si no, bid + spread; si no hay
+ninguno de los dos, el modelo de spread configurado (§4).
+
+`a_canonico(tabla)` valida la tabla y la devuelve con este esquema exacto. Las columnas
+opcionales que faltan se rellenan con nulos. Rechaza:
+- columnas desconocidas o con otro tipo, sin conversiones silenciosas: un float32 no se
+  convierte a float64;
+- nulos, NaN o infinitos en las columnas obligatorias;
+- un `ts` que no sea int64 en ns UTC.
+  - Se acepta `timestamp[ns, UTC]` de Arrow, que se pasa a int64.
+  - Se rechazan `timestamp` en otra unidad o en otra zona, float e int32.
+  - Un int64 fuera de 1971-2100 se rechaza: casi seguro son segundos o microsegundos. Es
+    la lección de pandas 3 (ADR-0011).
+
+Los Parquet se escriben con zstd y sin índice de pandas.
+
+## Hash del contenido
+
+- **Qué se hashea.** Sha256 de las particiones (símbolo, timeframe) en orden. Cada una
+  lleva una cabecera `símbolo␟timeframe␟filas\n` seguida de sus filas.
+- **Cómo se escriben las filas.** En binario little-endian, con las columnas en el orden
+  del esquema. Cada columna anulable va precedida de un byte de validez, y sus nulos se
+  escriben como 0.
+- **Prefijo.** Todo empieza por `forja-dataset-v1\n`.
+- **Qué no se hashea.** El fichero Parquet: dos escrituras idénticas pueden dar bytes
+  distintos. Reescribir con otra compresión da el mismo hash.
+- **Por qué hay cabecera.** El plan pedía solo las filas. La cabecera evita que dos
+  símbolos con las mismas barras compartan id.
+- **`dataset_id`.** Son los 16 primeros caracteres hexadecimales del hash.
+
+## Almacén (`almacen.py`)
+
+```
+data_store/
+  datasets/<dataset_id>/
+    manifest.json
+    calidad.json                 # reporte de calidad (lo rellena la fase 1)
+    <simbolo>/<tf>/<año>.parquet # año UTC de la apertura de la barra
+  catalogo.duckdb                # índice, reconstruido desde los manifest
+```
+
+- **Inmutable.** `escribir()` falla con `DatasetExistente` si ese contenido ya está en el
+  almacén.
+- **Correcciones.** Una corrección es otro dataset, con `padre` apuntando al anterior. El
+  padre tiene que existir.
+- **Escritura atómica.** Se escribe en una carpeta temporal y se renombra al final.
+- `verificar(id)` recalcula el hash desde los Parquet y lo compara con el id.
+- `actualizar_catalogo()` reconstruye `catalogo.duckdb` (tabla `datasets`), y
+  `consultar(sql)` lo lee en solo lectura.
+
+### Manifiesto del dataset
+
+| Campo | Contenido |
+|---|---|
+| `dataset_id` | 16 hex |
+| `fuente` | `dukascopy`, `mt5:<broker>`, `binance`, `yfinance` o `csv` |
+| `simbolos`, `timeframes` | ordenados |
+| `desde`, `hasta` | ISO UTC de la primera y la última apertura |
+| `filas` | total |
+| `version_formato` | 1 |
+| `padre` | dataset corregido, o `null` |
+| `creado` | ISO UTC |
+| `origen` | lista de `{ruta, sha256}` de los ficheros de entrada |
+| `nota` | texto libre |
+
+## Ficha de símbolo (`ficha.py`)
+
+Modelo `FichaSimbolo`, con los campos de §4 de la especificación más `nota`.
+
+**Validaciones:**
+- `punto` = 10^-`digitos`;
+- `lote_min` ≤ `lote_max`, y `lote_min` es múltiplo de `lote_paso`;
+- `zona_sesion` existe en tzdata;
+- `cierre_diario` en formato HH:MM;
+- con `comision_modo = "ninguna"`, la comisión es 0;
+- sesiones con inicio antes del fin ("24:00" cierra el día).
+
+**Modos de coste:**
+- `swap_modo`:
+  - `puntos`: puntos por lote y noche;
+  - `dinero_por_lote`: divisa de beneficio por lote y noche;
+  - `pct_anual`: % anual del nominal, prorrateado por noche.
+- `comision_modo`:
+  - `por_lote_ida_vuelta`: dinero por lote, entrada + salida;
+  - `pct_nominal_ida_vuelta`: % del nominal, donde 0.005 = 0,005 %;
+  - `ninguna`.
+
+`hash_ficha()` da el sha256 de su JSON canónico, que es el que va al manifiesto de
+reproducibilidad.
+
+### Fichas de ejemplo (`core/data/fichas/`)
+
+Son los costes de las notas 76 y 86 del vault, **provisionales hasta tener broker**, con
+`fuente_ficha = "manual"`. El spread real se toma de las velas bid/ask.
+
+| | XAUUSD | EURUSD |
+|---|---|---|
+| Punto, dígitos | 0.01, 2 | 0.00001, 5 |
+| Contrato | 100 oz | 100.000 EUR |
+| Comisión (ida y vuelta) | 0,005 % del nominal | 6 USD por lote |
+| Swap | largos −28 USD por lote y noche; cortos 0 (prudencia) | pendiente de broker (0) |
+| Triple swap | miércoles | miércoles |
+| Sesión (Nueva York) | dom 18:00 – vie 17:00, con pausa diaria de 17:00 a 18:00 | dom 17:00 – vie 17:00 |
+| Cierre diario | 17:00 NY | 17:00 NY |
+
+Los índices CFD no tienen ficha en la Fase 0. Cuando la tengan, su financiación será:
+largos al 5,5 % anual prorrateado por noche (÷360), viernes ×3, cortos sin abono.
+
+`vigente_desde` es 2000-01-01 porque el mismo modelo de costes se aplica a todo el
+histórico. El nivel mínimo de stops y el apalancamiento quedan pendientes de broker.
