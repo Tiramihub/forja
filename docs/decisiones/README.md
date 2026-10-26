@@ -21,3 +21,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0012](0012-determinismo-multiplataforma.md) | Determinismo bit a bit en la misma plataforma |
 | [0013](0013-grafo-ordenes-y-tipos.md) | Grafo v1: puerto ORDEN, referencias con puerto y PRECIO como subtipo de SERIE |
 | [0014](0014-barras-ask.md) | Barras ask opcionales en el formato canónico |
+| [0015](0015-conteo-de-pruebas-y-holdout.md) | Qué suma a N, holdout en tiempo de calendario e identidad de una prueba |

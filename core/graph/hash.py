@@ -11,31 +11,14 @@
 Los hashes se calculan sobre el grafo que devuelve `cargar()`, ya normalizado.
 """
 
-import hashlib
-import json
 from typing import Any, Literal
 
+from core.canonico import json_canonico, sha256_canonico
 from core.graph.esquema import Grafo
 
+__all__ = ["forma", "hash_completo", "hash_familia", "hash_logica", "json_canonico"]
+
 Modo = Literal["completo", "logica", "familia"]
-
-
-def _numeros(obj: Any) -> Any:
-    if isinstance(obj, bool):
-        return obj
-    if isinstance(obj, float) and obj.is_integer():
-        return int(obj)
-    if isinstance(obj, dict):
-        return {k: _numeros(v) for k, v in obj.items()}
-    if isinstance(obj, list | tuple):
-        return [_numeros(v) for v in obj]
-    return obj
-
-
-def json_canonico(obj: Any) -> str:
-    return json.dumps(
-        _numeros(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-    )
 
 
 def forma(grafo: Grafo, modo: Modo) -> dict[str, Any]:
@@ -56,17 +39,13 @@ def forma(grafo: Grafo, modo: Modo) -> dict[str, Any]:
     return d
 
 
-def _sha256(d: dict[str, Any]) -> str:
-    return hashlib.sha256(json_canonico(d).encode("utf-8")).hexdigest()
-
-
 def hash_logica(grafo: Grafo) -> str:
-    return _sha256(forma(grafo, "logica"))
+    return sha256_canonico(forma(grafo, "logica"))
 
 
 def hash_completo(grafo: Grafo) -> str:
-    return _sha256(forma(grafo, "completo"))
+    return sha256_canonico(forma(grafo, "completo"))
 
 
 def hash_familia(grafo: Grafo) -> str:
-    return _sha256(forma(grafo, "familia"))
+    return sha256_canonico(forma(grafo, "familia"))

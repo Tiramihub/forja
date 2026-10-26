@@ -70,10 +70,14 @@ función se rehace.
 2. **Reserva final intocable (holdout).**
    - El último 20 % del histórico de cada activo queda bloqueado.
    - Solo se abre una vez por estrategia candidata, y cada apertura queda registrada.
+   - **Cambio (ADR-0015):** el 20 % se mide en tiempo de calendario y el corte se congela
+     al registrar el activo por primera vez.
    - **Cambio (ADR-0003):** las aperturas se cuentan también **por activo**. El holdout de
      un activo se gasta al abrirse para varias candidatas, y el veredicto lo dice.
 3. **Toda prueba cuenta.** Cada backtest, combinación optimizada o variante genética se
    anota en un registro de pruebas (trial log). Ese número entra en el veredicto final.
+   **Cambio (ADR-0015):** al número N solo suman las pruebas de selección distintas. Las
+   repeticiones exactas, las de robustez y la paridad se registran, pero no suman.
 4. **Determinismo.** Misma estrategia, mismos datos, misma versión del motor y misma
    semilla producen el mismo resultado bit a bit en la misma plataforma.
    - **Cambio (ADR-0012):** entre plataformas distintas (x86 frente a ARM) se exige una

@@ -4,8 +4,6 @@ Las fichas también se versionan con `vigente_desde`. Las de ejemplo (XAUUSD y E
 están en `core/data/fichas/`, con `fuente_ficha="manual"` hasta que haya broker.
 """
 
-import hashlib
-import json
 import math
 from datetime import date
 from importlib import resources
@@ -14,6 +12,8 @@ from typing import Literal, Self
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from core.canonico import sha256_canonico
 
 Dia = Literal["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
 PATRON_HORA = r"^([01][0-9]|2[0-3]):[0-5][0-9]$"
@@ -97,10 +97,7 @@ class FichaSimbolo(_Modelo):
 
 
 def hash_ficha(ficha: FichaSimbolo) -> str:
-    texto = json.dumps(
-        ficha.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), ensure_ascii=False
-    )
-    return hashlib.sha256(texto.encode("utf-8")).hexdigest()
+    return sha256_canonico(ficha.model_dump(mode="json"))
 
 
 def cargar_ficha(ruta: Path) -> FichaSimbolo:
