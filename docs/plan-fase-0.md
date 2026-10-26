@@ -383,3 +383,21 @@ scripts.ci` (o un `Makefile`/`justfile`, pregunta 6).
    - ¿Uso un `justfile` para los comandos o basta con `uv run`? **Propuesta:** solo
      `uv run`, sin herramientas extra.
 7. **Licencia.** **Propuesta:** privado y sin licencia de código abierto por ahora.
+
+## Respuestas aprobadas (2026-10-26)
+
+Adrián aprobó el plan con **todas las propuestas** de las 7 preguntas:
+
+1. La orden expone un puerto `orden`. Las salidas y el riesgo se conectan a él con
+   `"entradas": {"orden": "<id_orden>"}`. Varias salidas por orden y exactamente un riesgo.
+2. Puertos múltiples con `"nodo.puerto"`; `"nodo"` a secas da la salida por defecto.
+3. Columnas `ask_open/ask_high/ask_low/ask_close` opcionales en el Parquet. El motor usa ask
+   si existe, y si no, bid + spread.
+4. Al N suma toda prueba de selección distinta. No suman las repeticiones exactas, ni las
+   pruebas de robustez (sensibilidad, Monte Carlo, azar), ni la paridad; se registran
+   igual.
+5. El holdout se mide en tiempo de calendario y se congela al registrar el activo por
+   primera vez.
+6. Repositorio privado en GitHub, `Tiramihub/forja`, y la CI corre allí. Los comandos van
+   solo con `uv run`.
+7. Privado, sin licencia de código abierto.
