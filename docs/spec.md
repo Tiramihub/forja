@@ -1,0 +1,1042 @@
+# Forja — plataforma de bots de trading: especificación técnica
+
+Versión 1.1 · 2026-10-26 · Adrián. Este documento parte de la versión del 2026-10-25 (PDF,
+31 páginas). Los cambios aprobados desde entonces van marcados con
+**Cambio (ADR-NNNN)** y se explican en `docs/decisiones/`.
+
+## 1. Resumen, objetivo y alcance
+
+La plataforma replica el flujo completo de StratOS con software libre y sin
+suscripciones: diseñar un bot sin programar, probarlo, optimizarlo, validarlo y
+exportarlo a MetaTrader. Además, va más lejos en rigor estadístico. Nombre provisional:
+**Forja**.
+
+**Objetivo:** que ningún bot llegue a una cuenta real sin haber demostrado, con pruebas
+reproducibles, que su ventaja no es suerte ni sobreajuste.
+
+> Forja no asegura rentabilidad. Lo que hace es rechazar con fiabilidad las ventajas
+> falsas y decir con qué incertidumbre una ventaja puede ser real. Un veredicto
+> "Robusto" significa "sobrevivió a todo lo que podía matarlo", no "va a ganar".
+
+- **Usuario principal:** Adrián, para uso personal. El diseño multiusuario no se requiere
+  en v1, pero no se toma ninguna decisión que lo impida.
+- **Resultado de cada flujo:** un EA compilado para MT5 (y MT4), su código fuente `.mq5`
+  y un reporte de validación con veredicto y manifiesto de reproducibilidad.
+
+### Equivalencias con StratOS
+
+| Función en StratOS | Módulo en Forja | Fase |
+|---|---|---|
+| Datos incluidos (544 mercados, M1 a D1) | Módulo de datos (§4) | 1 |
+| Backtest Runner | Motor de backtest y métricas (§7) | 1 |
+| Optimización Auto-Pro (Top 5, meseta o pico) | Optimizador con detección de meseta (§8) | 2 |
+| Suite de Validación | Suite de validación (§9) | 2 |
+| Exportación compilada a MT4/MT5 | Generador MQL y paridad (§11) | 3 |
+| Lienzo visual, biblioteca, Bot Legendario | Constructor visual y plantillas (§6) | 4 |
+| Analista y clima de 5 estados | Clasificador de regímenes (§10) | 5 |
+| Estudio de indicadores, Quant Lab, Fusionador, Ingeniería inversa, Recrear como EA | Quant Lab (§10) | 5 |
+| Copilot, Wizard, Ingeniero IA, Análisis IA | Copilot (§6) | 6 |
+| Prop Firm | Módulo prop firm (§12) | 6 |
+| Correlación de portfolios | Portafolio (§12) | 6 |
+| GenomeLab, Diseñador Auto-Pro multi-régimen | GenomeLab y multi-régimen (§12) | 7 |
+| Gestor y Guardian (auto-pausa) | Guardian (§5 y §10) | 5 |
+| Importar EA | Importador limitado (§11) | 7 |
+| Replay y simulación | Replay (§12) | 7 |
+| Visión Lab (proyección a 365 días) | No se copia; ver §16 | — |
+
+### Dónde Forja supera a StratOS
+
+- Entrega el código fuente `.mq5`, no solo el compilado.
+- Registra cada prueba hecha y corrige el veredicto por el número de intentos (Deflated
+  Sharpe, PBO).
+- Reserva un tramo final de datos que nunca se toca hasta el examen final.
+- Verifica automáticamente que el EA en MetaTrader produce las mismas operaciones que el
+  motor interno.
+- Calibra la propia suite: comprueba que rechaza estrategias aleatorias y detecta
+  ventajas plantadas.
+- **Cambio (ADR-0005):** separa la ventaja de la regla de la deriva del activo con un
+  control de beta obligatorio.
+
+## 2. Principios no negociables
+
+Estas reglas mandan sobre cualquier otra decisión de diseño. Si una función las viola, la
+función se rehace.
+
+1. **Sin mirar al futuro (lookahead).**
+   - Una señal en la barra t usa solo datos cerrados hasta t y se ejecuta en la apertura
+     de t+1, salvo un modelo intrabarra explícito.
+   - Los datos de timeframe superior se alinean al cierre de su barra, nunca a su
+     apertura.
+2. **Reserva final intocable (holdout).**
+   - El último 20 % del histórico de cada activo queda bloqueado.
+   - Solo se abre una vez por estrategia candidata, y cada apertura queda registrada.
+   - **Cambio (ADR-0003):** las aperturas se cuentan también **por activo**. El holdout de
+     un activo se gasta al abrirse para varias candidatas, y el veredicto lo dice.
+3. **Toda prueba cuenta.** Cada backtest, combinación optimizada o variante genética se
+   anota en un registro de pruebas (trial log). Ese número entra en el veredicto final.
+4. **Determinismo.** Misma estrategia, mismos datos, misma versión del motor y misma
+   semilla producen el mismo resultado bit a bit en la misma plataforma.
+   - **Cambio (ADR-0012):** entre plataformas distintas (x86 frente a ARM) se exige una
+     tolerancia de 1e-9 relativa.
+5. **Reproducibilidad.** Cada resultado guarda un manifiesto con el hash del dataset, el
+   hash de la estrategia, la versión del motor, los parámetros, la semilla y el modelo de
+   costos.
+6. **Costos siempre activos.** Spread, comisión, swap y slippage están activados por
+   defecto. Un backtest sin costos se marca como tal en toda la interfaz.
+7. **Una sola fuente de verdad.** El grafo JSON de la estrategia alimenta tanto al motor
+   Python como al generador MQL. Nunca se mantienen dos lógicas a mano.
+8. **Lo que no pasa por MetaTrader no se opera.** Cada EA exportado se ejecuta en el
+   Strategy Tester de MT5 y se compara con el motor interno antes de ir a demo.
+9. **Honestidad en la interfaz.** Ninguna cifra sin su intervalo o su contexto: se
+   muestra cuántas pruebas se hicieron, y nunca "100 % de probabilidad" sin el tamaño de
+   muestra.
+10. **Escalera hacia dinero real.** Ningún paso se salta:
+    backtest → suite de validación → holdout → paridad con MT5 → demo durante al menos
+    3 meses o 50 operaciones → real con el riesgo mínimo.
+
+## 3. Arquitectura y stack
+
+El núcleo es una librería Python sin dependencias web, usable desde la línea de comandos.
+La API y la interfaz son capas encima. Así cada fase entrega algo usable aunque la
+interfaz no exista todavía.
+
+- El CLI usa el núcleo directamente.
+- La web y el Copilot pasan por la API.
+- El trabajo pesado corre en workers locales o en Oracle.
+
+### Stack
+
+| Capa | Tecnología | Por qué |
+|---|---|---|
+| Núcleo de cálculo | Python, NumPy, Polars, Numba | Indicadores vectorizados; bucle de órdenes compilado con Numba |
+| Almacenamiento de datos | Parquet (PyArrow) + DuckDB | Rápido, columnar, consultas SQL sobre archivos |
+| Proyectos y registro de pruebas | SQLite (PostgreSQL opcional después) | Sin servidor en v1 |
+| API | FastAPI + Pydantic v2 | Los mismos esquemas validan el grafo en API y núcleo |
+| Trabajos pesados | Cola Redis + RQ; `ProcessPoolExecutor` en modo local | Optimizaciones y validaciones en paralelo, con progreso |
+| Interfaz | React + TypeScript + Vite, TanStack Query | Estándar y mantenible |
+| Lienzo | React Flow | Nodos y conexiones tipadas |
+| Gráficos de velas | Lightweight Charts (código abierto) | Velas, señales y operaciones sobre el gráfico |
+| Gráficos de métricas | Apache ECharts | Mapas de calor, superficies, abanicos de Monte Carlo |
+| Generación MQL | Plantillas Jinja2 | Determinista, sin IA |
+| Compilación y paridad | MetaEditor y terminal MT5 por línea de comandos | Requiere Windows o Wine en x86 |
+| Copilot | Cliente LLM intercambiable | Claude API u otro proveedor, configurable |
+| Empaquetado | Docker Compose | Mismo entorno en PC y servidor |
+
+**Cambio (ADR-0002):** la versión de Python se fija en **3.14**, la del PC, dentro de un
+entorno `uv`. Numba 0.68 tiene ruedas para 3.14.
+
+### Despliegue
+
+- **Local (PC):** todo el sistema; es el modo por defecto.
+- **Servidor Oracle Cloud:** workers remotos para optimizaciones largas, paper trading y
+  monitor en vivo. Las instancias Ampere son ARM: corren el núcleo Python sin problema,
+  pero MetaTrader 5 no corre de forma fiable ahí.
+- **Máquina Windows:** compilación con MetaEditor, Strategy Tester para la paridad y
+  cuentas demo. **Cambio (ADR-0009):** es el PC de Adrián, que ya tiene MT5 instalado.
+
+### Estructura del repositorio
+
+```
+forja/
+  CLAUDE.md                # reglas para Claude Code (§17)
+  docs/spec.md             # este documento
+  docs/decisiones/         # registro de decisiones (ADR)
+  core/                    # librería Python pura, sin web
+    data/                  # ingesta, limpieza, remuestreo, calidad
+    graph/                 # esquema del grafo, validación, catálogo de nodos
+    indicators/            # cada indicador con su prueba golden
+    engine/                # motor de backtest
+    metrics/
+    optimize/
+    validate/              # suite de validación
+    regime/
+    quantlab/
+    codegen/               # grafo -> MQL5 / MQL4
+    parity/                # comparación con el Strategy Tester de MT5
+    portfolio/
+    propfirm/
+    genome/
+    trials/                # registro de pruebas
+  cli/                     # comandos: forja backtest, forja validate...
+  api/                     # FastAPI
+  workers/
+  web/                     # React
+  mql/templates/           # plantillas Jinja2 de EA e indicador
+  mql/export_scripts/      # scripts MQL5 para volcar datos del broker
+  tests/
+    unit/ golden/ parity/ lookahead/ calibration/ e2e/
+  data_store/              # Parquet; fuera de git
+```
+
+Ejemplo de uso del núcleo sin interfaz:
+`forja backtest estrategias/cruce_ema.json --data XAUUSD --tf H1 --desde 2012-01-01`.
+
+## 4. Módulo de datos
+
+La fuente preferida es el historial del propio broker exportado desde MT5, porque son los
+precios con los que el EA operará. Las demás fuentes cubren lo que el broker no da.
+
+**Cambio (ADR-0008):** mientras no haya broker elegido, la fase 1 trabaja con el
+histórico de Dukascopy (bid y ask, M1 y M15) que ya existe en
+`D:\Cerebro\Claude\backtest\`, importado al formato canónico. Mercados prioritarios: oro,
+índices CFD y forex mayores.
+
+### Fuentes
+
+| Fuente | Activos | Resolución | Uso |
+|---|---|---|---|
+| Script MQL5 propio que vuelca `CopyRates` y `CopyTicks` a CSV | Lo que ofrezca el broker | Ticks y M1 | Fuente principal; base de la paridad |
+| Dukascopy (descarga histórica) | Forex, metales, índices CFD | Ticks con bid y ask | Históricos largos y spread real |
+| Binance (archivos públicos de datos históricos) | Cripto | 1 minuto | Cripto y paper trading |
+| yfinance o Stooq | Acciones, ETF, índices | Diario | Solo diario; el intradía es poco fiable |
+| CSV del usuario | Cualquiera | Cualquiera | Importador con mapeo de columnas |
+
+### Formato canónico
+
+- Parquet particionado por `simbolo/timeframe/año`.
+- Columnas:
+  - `ts`: UTC, int64 en nanosegundos, apertura de la barra;
+  - `open`, `high`, `low`, `close`, `tick_volume`;
+  - `spread`: en puntos, opcional;
+  - `bid`/`ask` cuando hay ticks.
+- **Ficha de cada símbolo:** punto, dígitos, tamaño de contrato, valor del tick, divisa
+  de beneficio, lote mínimo, máximo y paso, nivel mínimo de stops, swap largo y corto,
+  día de triple swap, comisión, horario de sesión y apalancamiento.
+- Cada dataset es inmutable y se identifica por su hash. Una corrección crea una versión
+  nueva.
+
+### Remuestreo y tiempo
+
+- Se guarda M1 (y ticks si existen). M5 a D1 se derivan de M1 con las reglas estándar de
+  OHLC.
+- El cierre diario es configurable por broker (por defecto, 17:00 de Nueva York) y respeta
+  el cambio de horario de verano.
+- Las barras de fin de semana, festivos y cortes de sesión se registran, no se inventan.
+
+### Limpieza y control de calidad
+
+- Se detectan y registran:
+  - duplicados y huecos;
+  - barras con high < low u OHLC incoherente;
+  - precios cero;
+  - saltos anómalos (retornos más allá de un umbral de desviaciones), que se revisan
+    antes de corregir.
+- Los huecos nunca se rellenan con precios inventados; el motor sabe que faltan.
+- Cada dataset genera un reporte de calidad: cobertura %, número y tamaño de huecos,
+  anomalías, rango de fechas y spread medio por hora.
+
+### Spread, conversión y contratos
+
+- Spread real cuando hay ticks o columna de spread. Si no, modelo fijo o por hora del día,
+  configurable por símbolo.
+- Conversión a la divisa de la cuenta con la serie del par de conversión a la misma hora.
+  Por ejemplo, los beneficios de EURJPY se pasan a USD con USDJPY.
+- En índices y materias primas en CFD se detectan y marcan los saltos por cambio de
+  contrato, para que no se lean como movimientos de precio.
+
+### Descarga y catálogo
+
+- Comando `forja datos descargar --fuente dukascopy --simbolo XAUUSD --desde 2010`, con
+  reanudación si se corta.
+- Catálogo navegable: símbolo, fuente, rango, timeframes disponibles y nota de calidad.
+- Se respetan los términos de uso de cada fuente; los datos son de uso personal.
+
+## 5. Modelo de estrategia y catálogo de nodos
+
+Una estrategia es un grafo dirigido sin ciclos, guardado como JSON con esquema
+versionado. El lienzo lo edita, el motor lo ejecuta y el generador lo traduce, sin otra
+representación intermedia escrita a mano.
+
+### Esquema del grafo
+
+```json
+{
+  "schema_version": "1.0",
+  "id": "cruce-ema-sar",
+  "nombre": "Cruce EMA + Parabolic SAR",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "ema_rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+     "params": {"periodo": {"valor": 20, "min": 5, "max": 100, "paso": 1, "optimizable": true}}},
+    {"id": "ema_lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+     "params": {"periodo": {"valor": 50, "min": 20, "max": 300, "paso": 5, "optimizable": true}}},
+    {"id": "cruce", "tipo": "logica.cruza_arriba", "entradas": {"a": "ema_rapida", "b": "ema_lenta"}},
+    {"id": "entrada", "tipo": "orden.mercado", "entradas": {"senal": "cruce"},
+     "params": {"direccion": {"valor": "largo"}}},
+    {"id": "stop", "tipo": "salida.stop_atr",
+     "params": {"multiplo": {"valor": 2.0, "min": 0.5, "max": 5, "paso": 0.25, "optimizable": true}}},
+    {"id": "riesgo", "tipo": "riesgo.porcentaje", "params": {"riesgo_pct": {"valor": 1.0}}}
+  ]
+}
+```
+
+> **Pendiente (plan de la Fase 0, pregunta 1):** en este ejemplo, `stop` y `riesgo` no
+> están conectados a `entrada`. Hay que decidir cómo se unen las salidas y el riesgo a
+> una orden.
+
+- **Puertos tipados:** serie numérica, señal booleana, evento, precio, tamaño, entero.
+  El lienzo y el validador bloquean las conexiones de tipo incorrecto.
+- **Parámetros declarativos:** cada parámetro numérico declara mínimo, máximo, paso y si
+  es optimizable. De ahí salen el optimizador, la prueba de sensibilidad y los `input`
+  del EA.
+- **Validación al guardar:** sin ciclos, sin nodos sueltos y sin entradas sin salida de
+  riesgo. Toda estrategia debe tener stop de pérdida o una excepción explícita aceptada
+  por el usuario.
+- **Macro-nodos:** un subgrafo se puede guardar como bloque reutilizable, con sus propios
+  parámetros expuestos.
+- **Migraciones:** al cambiar `schema_version`, un migrador actualiza los grafos viejos;
+  nunca se rompen estrategias guardadas.
+
+### Catálogo de nodos
+
+| Categoría | Nodos |
+|---|---|
+| Fuentes de datos | Precio (open, high, low, close, típico, mediano), otro timeframe (alineado sin lookahead), otro símbolo, hora, día de la semana, sesión, spread actual, volumen de ticks |
+| Medias | SMA, EMA, WMA, SMMA, DEMA, TEMA, HMA, KAMA |
+| Osciladores | RSI, Estocástico, StochRSI, CCI, Williams %R, MFI, ROC, Momentum, MACD |
+| Tendencia | ADX y DMI, Aroon, Parabolic SAR, Ichimoku, Supertrend |
+| Volatilidad | ATR, Bandas de Bollinger, Keltner, Donchian, desviación estándar, percentil de ATR |
+| Volumen | OBV, VWAP de sesión, volumen de ticks |
+| Niveles | Pivotes (clásico, Fibonacci, Camarilla), máximos y mínimos de N barras, fractales confirmados |
+| Precio y estructura | Heikin Ashi, ZigZag confirmado, swings, ruptura de estructura (BOS/CHoCH), order blocks, FVG, zonas de liquidez |
+| Lógica y matemática | Suma, resta, producto, división, valor absoluto, mín y máx, comparaciones, cruza arriba y abajo, Y, O, NO, dentro de rango, pendiente, valor hace N barras, barras desde un evento, retener señal N barras |
+| Filtros | Horario y sesión, día de la semana, spread máximo, volatilidad, régimen, tendencia de timeframe superior, calendario de noticias (CSV opcional) |
+| Entradas | A mercado, límite, stop, con expiración, largo o corto, máximo de posiciones, piramidación con tope |
+| Salidas | Stop fijo, por ATR, por estructura o por %; objetivo fijo, por ATR o múltiplo de R; trailing por ATR, chandelier o escalonado; breakeven; cierre parcial; salida por tiempo; salida por señal contraria; cierre del viernes |
+| Riesgo | Lote fijo, % de riesgo por operación, riesgo fijo en dinero, Kelly fraccional con tope, límite de pérdida diaria y total, máximo de operaciones al día |
+| Guardian | Pausa tras N pérdidas seguidas, pausa por drawdown, pausa por régimen desfavorable, pausa por spread anómalo |
+| Salida visual (indicadores) | Flecha, línea, histograma, zona, alerta |
+
+### Reglas para los indicadores
+
+- Cada indicador reproduce la fórmula exacta de MetaTrader, comprobada contra valores
+  exportados de MT5. Por ejemplo, el RSI usa el suavizado de Wilder y la SMMA usa la
+  misma inicialización.
+- Los indicadores que repintan (ZigZag, fractales, swings) solo existen en versión
+  confirmada: la señal aparece cuando el punto ya es definitivo, con su retraso real.
+- Los nodos de estructura (order blocks, FVG, BOS) documentan su definición exacta en el
+  propio catálogo, porque no hay un estándar único.
+
+## 6. Constructor visual y Copilot IA
+
+El lienzo edita el grafo JSON y nada más. La IA propone cambios al grafo, que el usuario
+acepta o rechaza, y nunca escribe código MQL.
+
+### Lienzo
+
+- Paleta de nodos con buscador, agrupada por las categorías del catálogo.
+- Puertos con color por tipo; una conexión inválida no se puede soltar.
+- Panel de propiedades: valor, rango de optimización y descripción de cada parámetro.
+- Validación en vivo: los nodos sueltos, los ciclos, los tipos y la falta de stop se
+  marcan en rojo con el motivo.
+- Vista previa instantánea: las señales del grafo se dibujan sobre velas reales mientras
+  se edita, con datos en caché.
+- Deshacer y rehacer ilimitados; copiar y pegar nodos; agrupar en macro-nodos; notas sobre
+  el lienzo.
+- Atajos de teclado y modo de solo lectura para versiones antiguas.
+- Ejecución con un clic: backtest rápido, optimizar, validar, exportar.
+
+### Biblioteca y asistente de inicio
+
+- Plantillas de estrategias base: cruce de medias, ruptura de Donchian, reversión con RSI
+  y Bollinger, tendencia con Supertrend, ruptura de rango de sesión.
+- Asistente: se elige estilo (scalping, intradía, swing), mercado y nivel de riesgo, y se
+  obtiene una plantilla configurada como punto de partida.
+- Cada plantilla trae su reporte de validación en datos de ejemplo, para que se vea qué
+  tan frágil es antes de usarla.
+
+### Copilot
+
+- El modelo recibe el catálogo de nodos (con sus esquemas) y el grafo actual. Responde
+  con operaciones JSON validadas: `agregar_nodo`, `conectar`, `cambiar_parametro`,
+  `eliminar`.
+- El usuario ve el cambio como diferencia sobre el lienzo y lo acepta por partes o
+  completo; todo se puede deshacer.
+- Funciones:
+  - describir una idea en español y obtener el grafo;
+  - explicar un nodo o la estrategia completa;
+  - sugerir el siguiente paso.
+- **Auditoría de estrategia.** Primero reglas fijas: sin stop, riesgo por operación
+  mayor del 2 %, condiciones contradictorias, parámetros en el borde de su rango,
+  demasiados nodos para la cantidad de operaciones. Luego, el comentario del modelo.
+- Proveedor configurable en ajustes: Claude API u otro compatible, o un gateway propio.
+  Las claves van en variables de entorno.
+- **Límites:** el Copilot no ve cuentas, credenciales ni dinero, y no puede exportar ni
+  operar.
+- **Cambio (ADR-0010):** el proveedor se decide en la fase 6.
+
+### Ingeniería inversa de señales
+
+- En el estudio de indicadores, el usuario arrastra una flecha a la vela donde debió
+  aparecer.
+- El sistema busca los parámetros más cercanos a los actuales que producen esa señal y
+  recalcula el resto.
+- Avisa del riesgo: ajustar a mano sobre ejemplos elegidos es sobreajuste. El resultado
+  debe pasar por el Quant Lab, y cada búsqueda cuenta en el registro de pruebas.
+
+## 7. Motor de backtest y métricas
+
+El motor es híbrido: los indicadores se precalculan vectorizados, y un bucle por barra
+compilado con Numba gestiona órdenes y posiciones.
+
+**Meta de rendimiento:** 10 años de H1 (unas 60.000 barras) en menos de 0,2 segundos por
+backtest, en un núcleo.
+
+### Modelo de ejecución
+
+- **Por defecto:** la señal se evalúa al cierre de la barra t y la orden se ejecuta en la
+  apertura de t+1, igual que el EA generado.
+- **Intrabarra:** si el stop y el objetivo caen en la misma barra, se asume el stop
+  primero (conservador). Opcionalmente se resuelve con sub-barras M1 o ticks si existen.
+- **Bid y ask:** los largos entran al ask y salen al bid; los cortos, al revés.
+- **Gaps:** un stop saltado por un gap se ejecuta en la apertura del gap, no en el precio
+  del stop.
+- **Slippage:** fijo, aleatorio con semilla o proporcional al ATR.
+- **Comisión y swap:** comisión por lote; swap diario con triple swap configurable; todo
+  convertido a la divisa de la cuenta.
+- **Reglas del broker:** lote mínimo, máximo y paso; nivel mínimo de stops; margen,
+  apalancamiento y stop out.
+- **Órdenes pendientes:** límite y stop con expiración, canceladas si cambia la condición,
+  según el grafo.
+
+### Salidas del motor
+
+- **Lista de operaciones:** entrada, salida, dirección, tamaño, motivo de salida, MAE,
+  MFE, comisión, swap, duración y régimen al entrar.
+- Curva de capital por barra y curva de drawdown.
+- Registro de eventos para depurar: órdenes rechazadas, stops ajustados al nivel mínimo.
+
+### Métricas
+
+| Grupo | Métricas |
+|---|---|
+| Rentabilidad | Beneficio neto, retorno total, CAGR, beneficio por año y por mes |
+| Riesgo | Drawdown máximo (% y dinero), duración del peor drawdown, Ulcer Index, volatilidad anualizada, peor día, peor mes |
+| Ratios | Sharpe, Sortino, Calmar, MAR, profit factor, recovery factor, SQN |
+| Operaciones | Número, % de acierto, ganancia media / pérdida media, expectativa en dinero y en R, mejor y peor operación, rachas máximas, duración media, exposición (% del tiempo en mercado) |
+| Estabilidad | R² de la curva de capital, estancamiento máximo, % del beneficio que aportan el mejor año y el 5 % de mejores operaciones |
+| Distribución | Asimetría, curtosis (y curtosis robusta por percentiles), estadístico t de la expectativa y su valor p, peor percentil 1 de las operaciones |
+| Desgloses | Por año, mes, día de la semana, hora (mapa de calor), dirección y régimen |
+| MAE y MFE | Gráficos de dispersión y percentiles para calibrar stop y objetivo con datos; ΣMFE/ΣMAE |
+
+**Convención del Sharpe:** se calcula sobre los retornos diarios de la curva de capital,
+con tasa libre de riesgo cero. Se anualiza con 252 en acciones e índices, 260 en forex y
+metales, y 365 en cripto. La convención usada se muestra junto a la cifra.
+
+## 8. Optimización con detección de meseta
+
+El optimizador no entrega el mejor punto: entrega el centro de la región estable más
+rentable, y avisa cuando el ganador es un pico aislado.
+
+### Métodos
+
+- Rejilla completa para 1 a 3 parámetros.
+- Aleatoria con muestreo Sobol para espacios grandes.
+- Genética (propia o con DEAP) para muchos parámetros.
+- Bayesiana (Optuna, TPE) como opción para backtests caros.
+- Presupuesto configurable de combinaciones, sin tope fijo. La interfaz recuerda que más
+  pruebas significan más riesgo de seleccionar suerte.
+
+### Función objetivo
+
+- Configurable: Sharpe, profit factor, retorno / drawdown, SQN o un objetivo compuesto.
+- Restricciones duras: mínimo de operaciones, drawdown máximo y profit factor mínimo.
+  Quien no las cumple puntúa cero.
+- Siempre se optimiza solo en el tramo de entrenamiento (in-sample). El tramo de prueba y
+  el holdout no se ven.
+
+### Detección de meseta
+
+1. Para cada candidato se evalúan sus vecinos: ±1 y ±2 pasos en cada parámetro, y 50
+   combinaciones aleatorias dentro de ±10 %.
+2. Se calculan la mediana y el percentil 10 del objetivo de los vecinos, y el % de
+   vecinos rentables.
+3. Clasificación por defecto:
+   - **meseta:** la mediana de los vecinos es al menos el 80 % del candidato **y** al
+     menos el 90 % de los vecinos es rentable;
+   - **ladera:** se cumple una sola de las dos condiciones;
+   - **pico aislado:** no se cumple ninguna.
+4. La puntuación final premia la estabilidad: se ordena por el percentil 10 de la
+   vecindad, no por el valor del candidato.
+
+### Resultados
+
+- **Top 5 diverso:** se agrupan los candidatos por cercanía y se elige el mejor de cada
+  grupo, para no entregar cinco vecinos del mismo pico.
+- Mapa de calor 2D para cada par de parámetros y superficie 3D opcional, con la meseta
+  marcada.
+- Cada combinación probada queda en el registro de pruebas y suma al conteo que corrige el
+  veredicto (§9).
+
+### Rendimiento
+
+- Indicadores en caché por combinación de parámetros, para no recalcular lo mismo.
+- Paralelismo local por procesos; workers remotos en el servidor Oracle por la cola Redis.
+- Progreso en vivo, pausa, reanudación y cancelación.
+
+## 9. Suite de validación
+
+Una estrategia solo se aprueba si supera todas las capas en orden. Cada capa tiene reglas
+explícitas y configurables, y el veredicto explica en lenguaje sencillo qué falló y por
+qué.
+
+### Capas, en orden
+
+1. **Partición temporal.** Entrenamiento (in-sample) 60 %, prueba (out-of-sample) 20 % y
+   holdout final 20 %, siempre por tiempo, nunca al azar.
+2. **Walk-forward.** Ventanas rodantes y ancladas (por ejemplo, 4 años de entrenamiento y
+   1 de prueba), reoptimizando en cada ventana con la misma regla de meseta. Los tramos de
+   prueba se concatenan en una sola curva fuera de muestra.
+3. **Embudo de filtros.** La estrategia muere en el primer filtro que falla (tabla de
+   umbrales abajo).
+4. **Sensibilidad de parámetros.**
+   - Cada parámetro se mueve ±5 %, ±10 % y ±20 %, y además se prueban 200 combinaciones
+     aleatorias dentro de ±10 %.
+   - Se mide el % de variantes que siguen pasando el embudo.
+   - **Cambio (ADR-0004):** el veredicto Robusto exige que pase el **±20 %**, y se añaden
+     200 combinaciones aleatorias dentro de ±20 %.
+5. **Monte Carlo**, en seis familias:
+   1. Reordenar operaciones: no cambia el beneficio final, solo informa del drawdown y de
+      las rachas posibles.
+   2. Bootstrap con reemplazo, y por bloques para respetar las rachas: distribución del
+      beneficio final, probabilidad de pérdida e intervalo del 5 % al 95 %.
+   3. Omitir al azar entre el 5 % y el 10 % de las operaciones.
+   4. Costos peores: spread ×1,5 y ×2, slippage aleatorio, comisión mayor.
+   5. Ruido en los precios (una fracción del ATR en OHLC) y re-ejecución completa de la
+      estrategia, no solo de sus operaciones.
+   6. Retrasos: ejecución una barra más tarde y fecha de inicio desplazada.
+6. **Multiactivo y multitimeframe.** La estrategia, sin reoptimizar, en activos de la
+   misma clase y de otras. El resultado se da como mapa de supervivencia activo ×
+   timeframe.
+7. **Robustez por régimen.** Resultado en tendencia, rango, volatilidad alta y baja. Se
+   advierte si casi todo el beneficio viene de un solo régimen.
+8. **Significancia estadística.**
+   - Comparación contra entradas al azar con la misma frecuencia, dirección y salidas.
+   - Deflated Sharpe Ratio con el número de pruebas del registro.
+   - Probability of Backtest Overfitting (PBO) por validación cruzada combinatoria
+     (CSCV).
+   - Opcionales por costo: permutación de precios con reoptimización completa, y White's
+     Reality Check / SPA de Hansen al comparar muchas variantes.
+   - **Cambio (ADR-0005):** se añade el **control de beta**. Las entradas al azar se
+     estratifican por trimestre y por hora de la entrada real. Para estrategias de un solo
+     lado se compara además con "entrar todos los días a la misma hora, con las mismas
+     salidas". Una ventaja que no supera ese control se clasifica como deriva del activo.
+   - **Cambio (ADR-0007):** el PBO solo se calcula cuando hay al menos 16 variantes
+     registradas de la misma familia. Si no las hay, la capa dice "no aplica" y el peso
+     lo lleva el Deflated Sharpe.
+9. **Holdout final.** Una sola ejecución, registrada. Si falla, la estrategia se descarta;
+   no se reoptimiza con el holdout a la vista. **Cambio (ADR-0003):** el reporte dice
+   cuántas veces se ha abierto antes el holdout de ese activo.
+10. **Veredicto.** Cada capa da aprobado, advertencia o falla. El global es Robusto,
+    Moderado, Frágil o Rechazado, con el motivo de cada advertencia.
+
+### Umbrales por defecto
+
+| Prueba | Criterio | Umbral por defecto |
+|---|---|---|
+| Rendimiento fuera de muestra | Sharpe del tramo de prueba | Mayor que 0,5 |
+| Riesgo | Drawdown máximo | Menor que 35 % |
+| Sospecha de suerte | Sharpe fuera de muestra muy alto con pocas operaciones | Advertencia si es mayor que 3 con menos de 100 operaciones |
+| Antisobreajuste (arriba) | Rendimiento fuera de muestra / dentro de muestra | Advertencia si es mayor que 1,5 |
+| Antisobreajuste (abajo) | Eficiencia walk-forward | Al menos 0,5 |
+| Tamaño de muestra | Operaciones | Al menos 30 fuera de muestra y 100 en total. **Cambio (ADR-0006):** al menos 300 en total para Robusto |
+| Base | Sharpe dentro de muestra | Mayor que 0 |
+| Costos | Profit factor con costos | Al menos 1,2 |
+| Concentración | Beneficio sin el mejor año y sin el 5 % de mejores operaciones | Sigue siendo positivo |
+| Walk-forward | Ventanas de prueba rentables | Al menos 60 % |
+| Sensibilidad | Variantes que pasan | Robusto ≥ 70 %, moderado 40-70 %, frágil < 40 % |
+| Monte Carlo | Drawdown al percentil 95 | Menor que 1,5 veces el drawdown histórico |
+| Monte Carlo | Probabilidad de ruina (capital bajo −50 %, configurable) | Menor que 1 % |
+| Multiactivo | Activos relacionados donde sobrevive | Al menos 50 % |
+| Contra el azar | Percentil frente a entradas aleatorias | Al menos 95 (corregido por el número de pruebas) |
+| Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" | Positiva con t ≥ 2 |
+| Deflated Sharpe | Probabilidad de que el Sharpe sea real | Al menos 0,95 |
+| PBO (ADR-0007) | Probabilidad de sobreajuste | Menor que 0,2 |
+
+Los umbrales del embudo y de la sensibilidad salen del vídeo de StratOS; los demás son
+puntos de partida razonables que se ajustan con la calibración (§14).
+
+### Fórmulas clave
+
+Eficiencia walk-forward:
+
+```
+WFE = retorno anualizado fuera de muestra / retorno anualizado dentro de muestra
+```
+
+Probabilistic Sharpe Ratio frente a un umbral SR\*, con T observaciones, asimetría γ3 y
+curtosis γ4 de los retornos:
+
+```
+PSR(SR*) = Φ( (SR^ − SR*) · sqrt(T − 1) / sqrt(1 − γ3·SR^ + (γ4 − 1)/4 · SR^²) )
+```
+
+El Deflated Sharpe usa como umbral el Sharpe máximo esperado por azar tras N pruebas
+independientes, con γ la constante de Euler-Mascheroni:
+
+```
+SR* = sqrt(V[SR^_n]) · ( (1 − γ) · Φ⁻¹(1 − 1/N) + γ · Φ⁻¹(1 − 1/(N·e)) )
+```
+
+N sale del registro de pruebas. Las variantes muy correlacionadas se agrupan para estimar
+el número efectivo de pruebas independientes.
+
+### Reporte de validación
+
+- Embudo con cuántas variantes entraron y salieron en cada filtro.
+- "Cementerio del sobreajuste": dispersión del rendimiento dentro de muestra frente a
+  fuera de muestra de todas las variantes probadas.
+- Gráficos de sensibilidad por parámetro, abanico de Monte Carlo, mapa de supervivencia
+  multiactivo y desglose por régimen.
+- Veredicto con explicación y manifiesto de reproducibilidad; exportable a HTML y PDF.
+
+## 10. Regímenes de mercado y Quant Lab
+
+El clasificador de regímenes etiqueta cada barra usando solo el pasado. El Quant Lab mide
+si las señales de un indicador superan al azar antes de convertirlas en bot.
+
+### Clasificador de regímenes (5 estados)
+
+| Estado | Definición v1 por reglas |
+|---|---|
+| Tendencia alcista | Pendiente de EMA normalizada por ATR positiva y ADX alto |
+| Tendencia bajista | Pendiente de EMA normalizada por ATR negativa y ADX alto |
+| Rango tranquilo | ADX bajo y percentil de ATR bajo |
+| Rango volátil | ADX bajo y percentil de ATR alto |
+| Choque | Rango verdadero de la barra muy por encima de su percentil histórico |
+
+- **v1:** reglas con umbrales configurables, totalmente causales.
+- **v2:** modelo oculto de Markov (hmmlearn) sobre retornos y volatilidad, reentrenado en
+  ventana creciente y usado en modo filtrado (algoritmo forward), nunca suavizado con
+  datos futuros.
+- Usos: nodo de filtro en el grafo, desglose de métricas por régimen, reglas del Guardian
+  y diseñador multi-régimen.
+- Persistencia mínima configurable, para evitar cambios de estado en cada barra.
+
+### Guardian
+
+- Reglas de pausa automática: drawdown diario o total, N pérdidas seguidas, régimen
+  desfavorable, spread anómalo, hora de noticias.
+- Se valida como parte de la estrategia: el backtest incluye las pausas, para que el
+  efecto del Guardian también pase por la suite.
+- El aprendizaje por refuerzo en vivo (el Q-Learning que anuncia StratOS) queda fuera de
+  v1. Si se agrega, solo como gestor de tamaño entrenado y validado en walk-forward, nunca
+  aprendiendo con dinero real.
+
+### Quant Lab de indicadores
+
+1. Retorno futuro tras la señal a 1, 5, 10 y 20 barras, con su distribución.
+2. Contra el azar: prueba de permutación con señales aleatorias de igual frecuencia y
+   dirección; percentil y valor p, corregido por el número de variantes probadas.
+3. MAE y MFE tras la señal: sugiere distancias de stop y objetivo a partir de los
+   percentiles de las señales ganadoras y perdedoras.
+4. Por régimen y por año: dónde funciona la señal y si es estable en el tiempo.
+5. Dentro y fuera de muestra: la misma medición en los dos tramos.
+6. **Cambio (ADR-0005):** siempre junto a la tasa base, es decir, el retorno futuro
+   incondicional del activo con el mismo horizonte y a la misma hora. Por ejemplo, un
+   75 % de "acierto" de una señal de compra en un activo que sube el 74 % de las veces a
+   ese horizonte no es nada.
+
+**Veredictos:**
+
+| Veredicto | Regla |
+|---|---|
+| Real | Significativa tras corrección, estable en al menos el 70 % de los años y también fuera de muestra |
+| Fina | Significativa, pero la ventaja media no cubre spread y comisión |
+| Frágil | Significativa solo en ciertos regímenes o años |
+| Sobreajustada | Significativa dentro de muestra y no fuera de muestra |
+
+### Fusionador y conversión a bot
+
+- **Fusionador:** combina varias señales con pesos y mide su correlación. Muestra una nota
+  de diversidad (número efectivo de señales independientes), para que RSI + estocástico
+  no cuenten como dos confirmaciones.
+- **Recrear como EA:** convierte un indicador validado en estrategia (flecha = orden) y
+  pide al usuario completar el riesgo y las salidas antes de pasar por la suite.
+- **Uso dentro de un EA:** un indicador del estudio entra como nodo en cualquier
+  estrategia.
+- **Exportación:** el indicador se compila como `.ex5`/`.ex4` con su fuente, igual que
+  los EAs.
+
+## 11. Generador MQL, importación y paridad con MetaTrader
+
+El EA se genera de forma determinista desde el mismo grafo que ejecuta el motor, y se da
+por bueno solo cuando el Strategy Tester de MT5 reproduce las operaciones del motor
+interno.
+
+### Generador
+
+- Grafo → representación intermedia → plantillas Jinja2 → `.mq5` (prioridad) y `.mq4`
+  (secundario, porque MT4 está en retirada).
+- Determinista: mismo grafo, mismo código byte a byte (orden estable de nodos, formato
+  fijo). Sin IA en esta ruta.
+- Se entregan el `.mq5` fuente y el `.ex5` compilado; la lógica es del usuario.
+
+### Estructura del EA generado
+
+- Un `input` por cada parámetro, con nombre y rango comentado.
+- `OnInit`: crea los handles de indicadores, valida el símbolo y la cuenta, comprueba lotes
+  y stops del broker.
+- `OnTick`: detecta nueva barra y evalúa la lógica solo con barras cerradas, igual que el
+  motor.
+- Órdenes con `CTrade` en MQL5 y `OrderSend` en MQL4: normalización de precio y lote,
+  comprobación de margen y nivel mínimo de stops, reintentos ante errores recuperables,
+  número mágico y comentario.
+- Gestión de riesgo, salidas, trailing, cierre parcial y Guardian según el grafo.
+- Filtro de spread máximo y registro en el diario del terminal.
+- Panel opcional en el gráfico: estado, régimen, drawdown del día, pausa activa.
+
+### Indicadores en MQL
+
+- Cuando MT tiene el indicador nativo (`iMA`, `iRSI`, `iATR`...), se usa ese, para que el
+  valor coincida con el gráfico.
+- Cuando no existe, se implementa en MQL con la misma fórmula que en Python, y ambos pasan
+  la misma prueba golden.
+
+### Compilación
+
+- MetaEditor por línea de comandos: `metaeditor64.exe /compile:"ruta\EA.mq5" /log`.
+- Se lee el registro de compilación. Cualquier error o advertencia se muestra en la
+  interfaz y bloquea la entrega.
+- Corre en la máquina Windows; el servidor envía el trabajo y recibe el compilado.
+
+### Paridad con el Strategy Tester
+
+1. Se genera un archivo de configuración del tester: símbolo, período, fechas, modelo de
+   ticks, depósito y parámetros.
+2. Se ejecuta el terminal por línea de comandos con ese archivo.
+3. Se lee el reporte del tester y se extrae la lista de operaciones.
+4. Se compara con el motor interno sobre los mismos datos del broker.
+
+**Criterios por defecto:** al menos el 95 % de las operaciones coinciden en dirección y en
+entrada con ±1 barra, y la diferencia de beneficio neto es menor del 5 %. Si no se cumple,
+el reporte señala la primera divergencia (barra, valor del indicador en cada lado y
+motivo) para corregir el generador o el motor.
+
+Una suite fija de 20 estrategias de referencia se compara en cada cambio del generador o
+del motor.
+
+### Importación de EAs
+
+- **Viable:** EAs generados por Forja (vuelta completa) y EAs simples con patrones comunes
+  de indicadores, condiciones y órdenes.
+- **Código arbitrario:** el Copilot propone un grafo equivalente, el usuario lo revisa, y la
+  equivalencia se confirma por paridad en el tester, no por lectura del código.
+- Lo que no se puede traducir se reporta con la línea exacta del original.
+
+## 12. Módulos avanzados
+
+Estos módulos se construyen sobre el motor y la suite ya terminados; ninguno puede
+saltarse la validación.
+
+### Prop firm
+
+- **Perfiles de reglas editables:** pérdida diaria máxima, pérdida total máxima (fija o con
+  trailing intradía o de fin de día), objetivo de beneficio, días mínimos y máximos, regla
+  de consistencia (ningún día por encima del X % del beneficio), restricciones de noticias
+  y fin de semana, apalancamiento.
+- No se incluyen reglas de empresas reales precargadas, porque cambian; el usuario las
+  copia de la web de la empresa.
+- **Simulación:** probabilidad de pasar el challenge, de violar una regla y tiempo esperado
+  hasta el objetivo, con bootstrap por días.
+- **Ajuste:** busca el riesgo por operación que maximiza la probabilidad de pasar sin
+  violar reglas.
+- Inyecta las reglas en el EA como límites del Guardian.
+- **Coste esperado por pase:** cuántos intentos necesita de media y cuánto suman sus
+  tarifas frente al primer pago esperado.
+
+### Portafolio
+
+- Combina varios EAs ya validados y mide la correlación de sus retornos diarios o semanales
+  (Pearson y Spearman, también rodante), la coincidencia de sus drawdowns y la
+  **contribución de cada uno al riesgo**.
+- Pesos: iguales, por paridad de riesgo o de mínima varianza. Cualquier reparto
+  optimizado se valida en walk-forward contra el 1/N.
+- Métricas y Monte Carlo del conjunto; aviso de redundancia cuando dos estrategias hacen
+  casi lo mismo.
+- Límite de riesgo total del portafolio repartido entre los EAs.
+
+### GenomeLab
+
+- Algoritmo genético que muta la estructura (cambiar un indicador, un filtro o una salida)
+  y los parámetros, partiendo de una estrategia base.
+- Aptitud medida solo dentro de muestra, con penalización por número de nodos para frenar
+  la complejidad.
+- Cada individuo cuenta en el registro de pruebas, lo que endurece el Deflated Sharpe de
+  los ganadores.
+- Los ganadores pasan obligatoriamente por la suite completa y el holdout.
+
+### Diseñador multi-régimen
+
+- Una sub-estrategia por régimen y un enrutador que activa la que corresponde según el
+  clasificador.
+- Se valida como un todo, incluyendo los cambios de régimen.
+
+### Forward test y paper trading
+
+- Tras la paridad, el EA corre en una cuenta demo de MT5 en la máquina Windows.
+- Motor de paper trading propio en el servidor Oracle para cripto (datos en vivo de
+  Binance) y para cualquier activo con fuente en vivo. Los bots en papel que ya corren en
+  Oracle pueden reportar al mismo panel.
+- **Monitor de deriva:** compara el rendimiento real con el abanico de Monte Carlo de la
+  validación y alerta cuando sale de la banda del 5 % al 95 %.
+- Semáforo por estrategia contra su línea base: verde no se toca, amarillo a medio
+  tamaño, rojo a papel.
+- Interruptor de apagado manual y automático por las reglas del Guardian.
+- Alertas por Telegram o correo (configurable).
+
+### Replay
+
+- Muestra las velas una a una sobre el gráfico con los indicadores, para practicar
+  decisiones manuales.
+- Registra las operaciones manuales y calcula sus métricas con el mismo motor.
+
+## 13. Interfaz, reportes y persistencia
+
+La interfaz es en español, con tema claro y oscuro. Cada pantalla muestra a qué versión
+exacta de la estrategia y de los datos corresponde lo que se ve.
+
+### Pantallas
+
+| Pantalla | Contenido |
+|---|---|
+| Proyectos | Lista de estrategias e indicadores, estado de validación, última actividad |
+| Datos | Catálogo, descargas, reporte de calidad, ficha y costos de cada símbolo |
+| Lienzo de estrategia | Constructor visual, vista previa de señales, Copilot |
+| Estudio de indicadores | Lienzo de indicador, Quant Lab, Fusionador, ingeniería inversa |
+| Backtest | Gráfico con operaciones, curva de capital y drawdown, métricas, MAE/MFE, desgloses |
+| Optimización | Progreso, mapa de calor, superficie, meseta, Top 5 |
+| Validación | Embudo, cementerio del sobreajuste, sensibilidad, Monte Carlo, mapa multiactivo, regímenes, veredicto |
+| Portafolio | Correlaciones, pesos, métricas del conjunto |
+| Prop firm | Perfiles de reglas, probabilidad de pasar, ajuste de riesgo |
+| Exportar | Código fuente, compilado, resultado de paridad |
+| Monitor en vivo | Cuentas demo y paper, deriva frente a lo esperado, alertas, interruptor |
+| Ajustes | Rutas de MT5, máquina de compilación, proveedor de IA, costos por defecto, alertas |
+
+### Reportes
+
+- HTML autocontenido y PDF para backtest, optimización y validación.
+- Cada reporte incluye el manifiesto de reproducibilidad y el número de pruebas
+  registradas para esa estrategia.
+- Botón para volver a ejecutar exactamente el mismo reporte desde su manifiesto.
+
+### Persistencia y versiones
+
+- Jerarquía: proyecto → estrategia → versión. Cada guardado crea una versión inmutable con
+  hash y comentario.
+- Diferencia visual entre dos versiones del grafo (nodos y parámetros cambiados).
+- Cada resultado queda ligado a la versión exacta y al dataset exacto.
+- Exportar e importar proyectos como archivo ZIP con los grafos JSON, los manifiestos y,
+  opcionalmente, los resultados.
+- Copias de seguridad automáticas de la base de datos.
+
+## 14. Pruebas, calidad y seguridad
+
+La plataforma se prueba a sí misma: además de las pruebas de código, la suite de
+validación se calibra con estrategias de verdad conocida.
+
+### Pruebas del código
+
+| Tipo | Qué comprueba | Criterio |
+|---|---|---|
+| Golden de indicadores | Cada indicador frente a valores exportados de MT5 | Error relativo menor que 1e-6 |
+| Lookahead | Ejecutar con datos cortados en t y completos | Señales hasta t idénticas, en todos los nodos |
+| Motor a mano | 10 escenarios calculados a mano: stop y objetivo en la misma barra, gaps, swap, triple swap, conversión de divisa, cierre parcial | Resultado exacto |
+| Propiedades (Hypothesis) | Más costos nunca aumentan el beneficio; la suma de operaciones iguala la curva de capital; invertir la señal invierte las operaciones | Sin contraejemplos |
+| Determinismo | Misma entrada y semilla dos veces | Resultado idéntico |
+| Paridad | Suite de 20 estrategias de referencia en el tester de MT5 | Criterios de §11 |
+| Rendimiento | Tiempos de referencia | Sin retrocesos mayores del 20 % |
+| Interfaz | Flujos completos con Playwright | Crear, probar, validar y exportar sin errores |
+
+### Calibración de la suite
+
+- **Estrategias aleatorias:** 500 estrategias con entradas al azar deben ser rechazadas en
+  al menos el 95 % de los casos. Si pasan más, los umbrales están flojos.
+- **Ventaja plantada:** series sintéticas con una ventaja conocida de tamaño variable; la
+  suite debe detectarla cuando supera los costos.
+- **Sobreajuste forzado:** una estrategia con muchos parámetros optimizada a fondo debe
+  salir como Frágil o Rechazada.
+- **Cambio (ADR-0005):** **deriva plantada**. En una serie sintética con tendencia y sin
+  ventaja de la regla, una estrategia de solo compras debe salir rechazada por el control
+  de beta.
+- Los umbrales de §9 se ajustan con estos resultados, y el ajuste queda registrado.
+- **Nota de diseño:** las series sintéticas se generan desde un camino continuo
+  submuestreado, de modo que el OHLC sea coherente. Con extremos ruidosos aparte del
+  camino se fabrica una reversión falsa (lección de la nota 86 del vault).
+
+### Calidad del código
+
+- Python: ruff, mypy en modo estricto en `core/`, pytest con cobertura mínima del 85 % en
+  `core/`.
+- Frontend: ESLint, TypeScript estricto, Vitest.
+- Integración continua en GitHub Actions: lint, tipos, pruebas y paridad (esta última en un
+  runner Windows o a mano).
+- Cada módulo de `core/` tiene su documentación de diseño y ejemplos en `docs/`.
+
+### Seguridad
+
+- Las claves de API y las credenciales van solo en `.env`, nunca en el repositorio;
+  `.env.example` va sin valores.
+- En local, la API escucha solo en `127.0.0.1`.
+- En el servidor: autenticación, HTTPS con Caddy y un firewall con solo los puertos
+  necesarios.
+- Los EAs generados nunca contienen credenciales.
+- El grafo no admite código arbitrario: los nodos salen del catálogo, y un futuro nodo de
+  expresión usará un intérprete seguro, sin `eval`.
+- El Copilot no tiene acceso a cuentas ni a la ejecución de órdenes.
+
+## 15. Plan por fases
+
+Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios. Al final
+de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
+sola pantalla.
+
+El orden pone primero el motor y la validación, porque ahí está el valor: una interfaz
+bonita sobre un motor con sesgos solo produciría errores más rápido.
+
+### Fase 0: cimientos
+
+- [ ] Repositorio con la estructura de §3, `CLAUDE.md` y este documento en `docs/spec.md`
+- [ ] Integración continua con lint, tipos y pruebas corriendo en vacío
+- [ ] Esquema Pydantic del grafo v1 con validación y migrador
+- [ ] Formato Parquet y ficha de símbolo definidos y documentados
+- [ ] Registro de pruebas (trial log) y manifiesto de reproducibilidad definidos
+
+### Fase 1: datos, motor y métricas
+
+- [ ] Script MQL5 de exportación de datos del broker funcionando
+- [ ] Importadores de CSV de MT5, Dukascopy y Binance con reporte de calidad
+- [ ] Remuestreo M1 a D1 con cierre diario configurable
+- [ ] 15 indicadores básicos (medias, RSI, MACD, ATR, Bollinger, ADX, Parabolic SAR,
+  Estocástico) con prueba golden contra MT5
+- [ ] Motor con el modelo de ejecución completo de §7
+- [ ] Pruebas a mano, de propiedades, de lookahead y de determinismo en verde
+- [ ] Todas las métricas de §7
+- [ ] Comando `forja backtest` con reporte HTML
+- [ ] 10 años de H1 en menos de 0,2 segundos
+
+### Fase 2: optimización y suite de validación
+
+- [ ] Rejilla, Sobol y genética con detección de meseta y Top 5 diverso
+- [ ] Partición con holdout bloqueado y registro de aperturas (por estrategia y por
+  activo)
+- [ ] Walk-forward rodante y anclado
+- [ ] Embudo con los umbrales de §9, configurables
+- [ ] Sensibilidad, las seis familias de Monte Carlo y multiactivo
+- [ ] Prueba contra el azar con control de beta, Deflated Sharpe y PBO
+- [ ] Veredicto con explicación y reporte de validación HTML
+- [ ] Calibración: estrategias aleatorias rechazadas en al menos el 95 %, ventaja plantada
+  detectada, deriva plantada rechazada
+
+### Fase 3: generador MQL y paridad
+
+- [ ] Generador MQL5 determinista para todos los nodos existentes
+- [ ] Compilación por línea de comandos con lectura de errores
+- [ ] Ejecución automática del Strategy Tester y lectura del reporte
+- [ ] Suite de 20 estrategias de referencia con paridad de al menos el 95 %
+- [ ] Generador MQL4 para el mismo subconjunto
+
+### Fase 4: interfaz principal
+
+- [ ] API FastAPI con trabajos en cola y progreso en vivo
+- [ ] Lienzo con validación en vivo y vista previa de señales
+- [ ] Pantallas de datos, backtest, optimización, validación y exportación
+- [ ] Biblioteca de plantillas y asistente de inicio
+- [ ] Versiones de estrategia con diferencias visuales
+
+### Fase 5: regímenes e indicadores
+
+- [ ] Clasificador de 5 estados por reglas, con prueba de causalidad
+- [ ] Guardian incluido en el motor y en el generador
+- [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
+  EA"
+- [ ] Resto del catálogo de indicadores y nodos de estructura
+
+### Fase 6: Copilot, prop firm y portafolio
+
+- [ ] Copilot que propone operaciones sobre el grafo con diferencia aceptable por partes
+- [ ] Auditoría de estrategia con reglas fijas y comentario del modelo
+- [ ] Módulo prop firm con simulación y ajuste de riesgo
+- [ ] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
+
+### Fase 7: avanzado y operación
+
+- [ ] GenomeLab con penalización de complejidad
+- [ ] Diseñador multi-régimen y clasificador HMM
+- [ ] Importador de EAs simples
+- [ ] Replay
+- [ ] Paper trading en Oracle, monitor de deriva, alertas e interruptor
+- [ ] Despliegue con Docker Compose en el servidor y workers remotos
+
+## 16. Fuera de alcance, riesgos y decisiones abiertas
+
+Se deja fuera a propósito todo lo que promete conocer el futuro. Los mayores riesgos
+técnicos son la paridad con MetaTrader y el sesgo de selección.
+
+### Fuera de alcance
+
+- **Visión Lab de StratOS:** proyección del mercado a 365 días con "hasta 92 % de
+  precisión", sin definir qué se mide. Validar un bot sobre un futuro inventado no prueba
+  nada. Su lugar lo ocupan los escenarios de Monte Carlo, el ruido en los precios y las
+  series sintéticas de la calibración, presentados como estrés, no como predicción.
+- Aprendizaje por refuerzo operando en vivo.
+- Señales, copytrading o cualquier promesa de rentabilidad.
+- Ejecución directa en brokers fuera de MetaTrader (posible en el futuro, no en v1).
+
+### Riesgos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| El motor Python y MT5 no coinciden | Validar una cosa y operar otra | Suite de paridad obligatoria; validación final confirmada en el tester de MT5 |
+| Sesgo de selección por miles de pruebas | Ganadores que solo tuvieron suerte | Registro de pruebas, Deflated Sharpe, PBO, holdout de un solo uso contado por activo |
+| Deriva del activo tomada por ventaja | Estrategias de un solo lado que solo cobran la tendencia del mercado | Control de beta obligatorio (ADR-0005) |
+| Datos gratuitos con errores o huecos | Resultados falsos | Datos del broker como fuente principal y reporte de calidad |
+| MT5 no corre en el servidor ARM | Sin compilación ni paridad en la nube | Máquina Windows dedicada (PC o VPS) |
+| Alcance demasiado grande | Proyecto sin terminar | Fases cerradas con criterios; herramienta útil desde la fase 3 |
+| Indicadores con fórmulas distintas a MT | Señales que no coinciden | Pruebas golden contra valores exportados de MT5 |
+| Dependencia de un proveedor de IA | Copilot caído o caro | Proveedor intercambiable; el resto de la plataforma no depende de la IA |
+| Confianza excesiva en un veredicto Robusto | Pérdidas reales | Escalera obligatoria a demo y riesgo mínimo |
+
+### Decisiones abiertas
+
+| Decisión | Estado |
+|---|---|
+| Broker y tipo de cuenta para exportar datos y costos reales | Abierta. Fase 1 con Dukascopy (ADR-0008) |
+| Mercados prioritarios para la fase 1 | Decidido: oro, índices CFD y forex mayores (ADR-0008) |
+| Máquina Windows para compilar y probar | Decidido: PC propio (ADR-0009) |
+| Uso solo personal o multiusuario en el futuro | Decidido: personal, sin impedir multiusuario (ADR-0010) |
+| Proveedor de IA para el Copilot | Diferido a la fase 6 (ADR-0010) |
+| Nombre definitivo del proyecto | Abierta: "Forja" provisional |
+
+## 17. Cómo trabajar este documento con Claude Code
+
+Avanzar una fase por sesión, pidiendo el plan antes del código y las pruebas antes de la
+implementación.
+
+1. En cada fase, pedir primero el plan, revisarlo y solo entonces aprobar la
+   implementación.
+2. Al cerrar una fase, pedir que se verifiquen uno por uno los criterios de §15 y que se
+   corran todas las pruebas.
+3. Cada decisión que cambie algo de esta especificación se anota en `docs/decisiones/` y
+   se actualiza `docs/spec.md`.
+
+### Mensajes para las fases
+
+- **Fase 1:** "Planifica la Fase 1. Empieza por el script MQL5 de exportación y los
+  importadores; luego indicadores con pruebas golden; luego el motor con las pruebas a mano
+  escritas primero."
+- **Fase 2:** "Planifica la Fase 2. Escribe primero las pruebas de calibración de §14, que
+  deben fallar, y luego implementa la suite hasta que pasen."
+- **Fase 3:** "Planifica la Fase 3. Define la representación intermedia y las plantillas, y
+  la suite de 20 estrategias de referencia para paridad."
+- **Fases 4 a 7:** "Planifica la Fase N según §15. Reutiliza el núcleo sin duplicar lógica en
+  la API ni en la web."
+
+### Consejos
+
+- Para las fases 2 y 3, pedir una revisión independiente: que un subagente revise el código
+  buscando lookahead, fugas del holdout y diferencias con MT5.
+- No pedir "toda la plataforma" en una sesión; el contexto se pierde y la calidad baja.
+- Guardar los datos de prueba pequeños dentro de `tests/`, para que las pruebas no dependan
+  de descargas.

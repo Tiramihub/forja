@@ -1,0 +1,21 @@
+# Registro de decisiones (ADR)
+
+Cada decisión que cambia o concreta la especificación va en un fichero
+`NNNN-titulo.md` con fecha, estado, contexto, decisión y consecuencias. Las decisiones no
+se borran: si una se revoca, se escribe otra que la sustituye y se marca la vieja como
+"sustituida por ADR-NNNN".
+
+| ADR | Decisión |
+|---|---|
+| [0001](0001-repositorio.md) | Repositorio propio en `D:\forja` |
+| [0002](0002-python.md) | Python 3.14 en un entorno uv |
+| [0003](0003-holdout-por-activo.md) | El holdout se cuenta por activo, no solo por estrategia |
+| [0004](0004-sensibilidad.md) | Sensibilidad exigida a ±20 % para Robusto |
+| [0005](0005-control-de-beta.md) | Control de beta obligatorio |
+| [0006](0006-tamano-de-muestra.md) | Al menos 300 operaciones para Robusto |
+| [0007](0007-pbo.md) | El PBO solo cuando hay al menos 16 variantes |
+| [0008](0008-datos-fase-1.md) | Datos de la fase 1: Dukascopy existente; oro, índices y forex |
+| [0009](0009-maquina-windows.md) | El PC de Adrián es la máquina Windows |
+| [0010](0010-alcance-usuario-e-ia.md) | Uso personal; proveedor de IA diferido a la fase 6 |
+| [0011](0011-motores-de-referencia.md) | Los motores del vault como referencia y oráculo |
+| [0012](0012-determinismo-multiplataforma.md) | Determinismo bit a bit en la misma plataforma |
