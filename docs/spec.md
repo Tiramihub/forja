@@ -271,12 +271,15 @@ representación intermedia escrita a mano.
 }
 ```
 
-> **Pendiente (plan de la Fase 0, pregunta 1):** en este ejemplo, `stop` y `riesgo` no
-> están conectados a `entrada`. Hay que decidir cómo se unen las salidas y el riesgo a
-> una orden.
+> **Cambio (ADR-0013):** la orden expone un puerto `orden` (tipo ORDEN). `stop` y `riesgo`
+> se conectan a él con `"entradas": {"orden": "entrada"}`. Los puertos se referencian como
+> `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
+> `docs/grafo.md`.
 
 - **Puertos tipados:** serie numérica, señal booleana, evento, precio, tamaño, entero.
   El lienzo y el validador bloquean las conexiones de tipo incorrecto.
+  **Cambio (ADR-0013):** se añade el tipo orden, y el precio es un subtipo de la serie (una
+  entrada de precio solo admite precio).
 - **Parámetros declarativos:** cada parámetro numérico declara mínimo, máximo, paso y si
   es optimizable. De ahí salen el optimizador, la prueba de sensibilidad y los `input`
   del EA.

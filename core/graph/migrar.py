@@ -1,0 +1,83 @@
+"""Migraciones del grafo entre versiones de `schema_version` y carga validada.
+
+`MIGRACIONES` asocia una versión de origen con la función que lleva el JSON a la versión
+siguiente (y la escribe en `schema_version`). En la v1 está vacío.
+"""
+
+import copy
+import json
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import Any
+
+from core.graph.catalogo import CATALOGO, Catalogo
+from core.graph.esquema import Grafo
+from core.graph.validar import ErrorGrafo, normalizar, validar_datos
+
+VERSION_ACTUAL = "1.0"
+
+Migracion = Callable[[dict[str, Any]], dict[str, Any]]
+MIGRACIONES: dict[str, Migracion] = {}
+
+
+class GrafoInvalido(ValueError):
+    def __init__(self, errores: list[ErrorGrafo]) -> None:
+        self.errores = errores
+        super().__init__("grafo inválido:\n" + "\n".join(str(e) for e in errores))
+
+
+def _g00(mensaje: str) -> GrafoInvalido:
+    return GrafoInvalido([ErrorGrafo("G00", None, mensaje)])
+
+
+def migrar(
+    datos: Mapping[str, Any], migraciones: Mapping[str, Migracion] = MIGRACIONES
+) -> dict[str, Any]:
+    """Aplica las migraciones en cadena hasta VERSION_ACTUAL. No muta la entrada."""
+    actual = copy.deepcopy(dict(datos))
+    vistas: set[str] = set()
+    while True:
+        version = actual.get("schema_version")
+        if not isinstance(version, str):
+            raise _g00("falta schema_version o no es un texto")
+        if version == VERSION_ACTUAL:
+            return actual
+        paso = migraciones.get(version)
+        if paso is None:
+            raise _g00(
+                f"no hay migración desde la versión {version} (la actual es {VERSION_ACTUAL})"
+            )
+        vistas.add(version)
+        actual = paso(actual)
+        if actual.get("schema_version") in vistas:
+            raise _g00(f"la migración desde la versión {version} no avanza")
+
+
+def cargar(
+    fuente: Mapping[str, Any] | str | bytes,
+    *,
+    catalogo: Catalogo = CATALOGO,
+    migraciones: Mapping[str, Migracion] = MIGRACIONES,
+) -> Grafo:
+    """Lee un grafo (dict o texto JSON), lo migra, lo valida y lo devuelve normalizado.
+
+    Lanza `GrafoInvalido` con todos los errores si no es válido.
+    """
+    if isinstance(fuente, str | bytes):
+        try:
+            datos = json.loads(fuente)
+        except json.JSONDecodeError as e:
+            raise _g00(f"JSON inválido: {e}") from e
+        if not isinstance(datos, dict):
+            raise _g00("el grafo debe ser un objeto JSON")
+    else:
+        datos = fuente
+    migrado = migrar(datos, migraciones)
+    errores = validar_datos(migrado, catalogo)
+    if errores:
+        raise GrafoInvalido(errores)
+    return normalizar(Grafo.model_validate(migrado), catalogo)
+
+
+def cargar_fichero(ruta: Path, *, catalogo: Catalogo = CATALOGO) -> Grafo:
+    return cargar(ruta.read_text(encoding="utf-8"), catalogo=catalogo)

@@ -1,0 +1,395 @@
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G11).
+
+| Código | Regla |
+|---|---|
+| G00 | estructura JSON inválida (esquema Pydantic, versión, JSON roto) |
+| G01 | ids únicos, con formato válido y distintos de los nombres de fuente |
+| G02 | `tipo` existe en el catálogo y no es una fuente de sistema |
+| G03 | cada entrada del tipo está conectada; no hay entradas desconocidas |
+| G04 | cada referencia apunta a un nodo y puerto existentes |
+| G05 | tipos de puerto compatibles (`tipos.compatible`) |
+| G06 | sin ciclos; el ciclo se informa con su recorrido |
+| G07 | sin nodos sueltos: todo nodo llega a una orden o salida visual |
+| G08 | cada orden tiene exactamente un nodo de riesgo |
+| G09 | cada orden tiene al menos un stop, o `excepcion_sin_stop` no vacío |
+| G10 | parámetros dentro del rango del catálogo y del propio parámetro |
+| G11 | ningún nodo que repinta; se usa su variante confirmada |
+
+Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
+encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
+"""
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import ValidationError
+
+from core.graph.catalogo import (
+    CATALOGO,
+    CATEGORIA_ORDEN,
+    CATEGORIA_RIESGO,
+    CATEGORIAS_SUMIDERO,
+    Catalogo,
+    EspecParam,
+    TipoNodo,
+)
+from core.graph.esquema import Grafo, Nodo, ParamNumerico, ParamOpcion
+from core.graph.tipos import TipoPuerto, compatible
+
+PATRON_ID = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
+
+
+@dataclass(frozen=True, order=True)
+class ErrorGrafo:
+    codigo: str
+    nodo: str | None
+    mensaje: str
+
+    def __str__(self) -> str:
+        donde = f" [{self.nodo}]" if self.nodo is not None else ""
+        return f"{self.codigo}{donde} {self.mensaje}"
+
+
+@dataclass(frozen=True)
+class _Destino:
+    """A qué apunta una referencia ya resuelta."""
+
+    nodo: str  # id del nodo del grafo o nombre de la fuente
+    puerto: str
+    tipo: TipoPuerto
+    es_fuente: bool
+
+
+def partir_referencia(ref: str) -> tuple[str, str | None] | None:
+    """`"nodo"` -> (nodo, None); `"nodo.puerto"` -> (nodo, puerto); otra cosa -> None."""
+    partes = ref.split(".")
+    if len(partes) == 1:
+        return partes[0], None
+    if len(partes) == 2:
+        return partes[0], partes[1]
+    return None
+
+
+class _Contexto:
+    def __init__(self, grafo: Grafo, catalogo: Catalogo) -> None:
+        self.grafo = grafo
+        self.catalogo = catalogo
+        self.errores: list[tuple[int, ErrorGrafo]] = []
+        # Primera aparición de cada id; los duplicados solo dan G01.
+        self.nodos: dict[str, Nodo] = {}
+        self.orden: dict[str, int] = {}
+        self.duplicados: set[int] = set()
+        for i, n in enumerate(grafo.nodos):
+            if n.id in self.nodos:
+                self.duplicados.add(i)
+            else:
+                self.nodos[n.id] = n
+                self.orden[n.id] = i
+        self.tipos: dict[str, TipoNodo] = {}
+        for id_, n in self.nodos.items():
+            t = catalogo.buscar(n.tipo)
+            if t is not None and not t.es_fuente:
+                self.tipos[id_] = t
+
+    def error(self, codigo: str, nodo: str | None, mensaje: str) -> None:
+        indice = self.orden.get(nodo, len(self.grafo.nodos)) if nodo is not None else -1
+        self.errores.append((indice, ErrorGrafo(codigo, nodo, mensaje)))
+
+    def resolver(self, ref: str) -> tuple[_Destino | None, str | None]:
+        """Devuelve el destino, o el motivo del fallo (None, None si no se puede saber)."""
+        partes = partir_referencia(ref)
+        if partes is None:
+            return None, f"referencia {ref!r} mal formada: se esperaba 'nodo' o 'nodo.puerto'"
+        nombre, puerto = partes
+        es_fuente = False
+        if nombre in self.nodos:
+            tipo = self.tipos.get(nombre)
+            if tipo is None:  # tipo desconocido: ya hay un G02, no se encadena
+                return None, None
+        else:
+            fuente = self.catalogo.fuente(nombre)
+            if fuente is None:
+                return None, f"la referencia {ref!r} apunta a un nodo que no existe"
+            tipo, es_fuente = fuente, True
+        if puerto is None:
+            puerto = tipo.salida_por_defecto
+            if puerto is None:
+                return None, f"el nodo {nombre!r} no tiene salidas que conectar"
+        if puerto not in tipo.salidas:
+            disponibles = ", ".join(tipo.salidas) or "ninguna"
+            return None, f"{nombre!r} no tiene la salida {puerto!r} (tiene: {disponibles})"
+        return _Destino(nombre, puerto, tipo.salidas[puerto], es_fuente), None
+
+    def origen_en_grafo(self, ref: str) -> str | None:
+        """Id del nodo del grafo del que sale la referencia, si existe."""
+        partes = partir_referencia(ref)
+        if partes is None or partes[0] not in self.nodos:
+            return None
+        return partes[0]
+
+
+def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
+    """Aplica las reglas G01-G11 a un grafo que ya pasó el esquema Pydantic."""
+    ctx = _Contexto(grafo, catalogo)
+    _g01_ids(ctx)
+    _g02_tipos(ctx)
+    _g03_g04_g05_entradas(ctx)
+    _g06_ciclos(ctx)
+    _g07_sueltos(ctx)
+    _g08_g09_ordenes(ctx)
+    _g10_params(ctx)
+    _g11_repintado(ctx)
+    return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
+
+
+def validar_datos(datos: Any, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
+    """Valida un grafo en bruto (dict leído del JSON): primero el esquema, luego las reglas."""
+    if not isinstance(datos, Mapping):
+        return [ErrorGrafo("G00", None, "el grafo debe ser un objeto JSON")]
+    try:
+        grafo = Grafo.model_validate(datos)
+    except ValidationError as e:
+        return [error_de_esquema(e)]
+    return validar(grafo, catalogo)
+
+
+def error_de_esquema(e: ValidationError) -> ErrorGrafo:
+    partes = []
+    for err in e.errors():
+        lugar = ".".join(str(x) for x in err["loc"]) or "(raíz)"
+        partes.append(f"{lugar}: {err['msg']}")
+    return ErrorGrafo("G00", None, "estructura inválida: " + "; ".join(partes))
+
+
+def _g01_ids(ctx: _Contexto) -> None:
+    fuentes = ctx.catalogo.nombres_de_fuente()
+    vistos: set[str] = set()
+    for i, n in enumerate(ctx.grafo.nodos):
+        if i in ctx.duplicados:
+            if n.id not in vistos:
+                ctx.error("G01", n.id, f"el id {n.id!r} está repetido")
+                vistos.add(n.id)
+            continue
+        if not PATRON_ID.match(n.id):
+            ctx.error(
+                "G01",
+                n.id,
+                f"id {n.id!r} inválido: minúscula inicial, luego minúsculas, cifras o '_', "
+                "hasta 41 caracteres",
+            )
+        elif n.id in fuentes:
+            ctx.error("G01", n.id, f"el id {n.id!r} es el nombre de una fuente de sistema")
+
+
+def _g02_tipos(ctx: _Contexto) -> None:
+    for id_, n in ctx.nodos.items():
+        t = ctx.catalogo.buscar(n.tipo)
+        if t is None:
+            ctx.error("G02", id_, f"el tipo {n.tipo!r} no existe en el catálogo")
+        elif t.es_fuente:
+            ctx.error(
+                "G02",
+                id_,
+                f"{n.tipo!r} es una fuente de sistema: no se instancia, se referencia como "
+                f"'{t.nombre}.<salida>'",
+            )
+
+
+def _g03_g04_g05_entradas(ctx: _Contexto) -> None:
+    for id_, tipo in ctx.tipos.items():
+        n = ctx.nodos[id_]
+        faltan = [e for e in tipo.entradas if e not in n.entradas]
+        sobran = [e for e in n.entradas if e not in tipo.entradas]
+        if faltan or sobran:
+            partes = []
+            if faltan:
+                partes.append("faltan las entradas " + ", ".join(faltan))
+            if sobran:
+                partes.append(f"{tipo.tipo} no tiene las entradas " + ", ".join(sobran))
+            ctx.error("G03", id_, "; ".join(partes))
+        for nombre, ref in n.entradas.items():
+            if nombre not in tipo.entradas:
+                continue
+            destino, motivo = ctx.resolver(ref)
+            if motivo is not None:
+                ctx.error("G04", id_, f"entrada {nombre!r}: {motivo}")
+            elif destino is not None:
+                esperado = tipo.entradas[nombre]
+                if not compatible(salida=destino.tipo, entrada=esperado):
+                    ctx.error(
+                        "G05",
+                        id_,
+                        f"entrada {nombre!r} es {esperado} y recibe {destino.tipo} "
+                        f"de {destino.nodo}.{destino.puerto}",
+                    )
+
+
+def _aristas(ctx: _Contexto) -> dict[str, list[str]]:
+    """origen -> destinos, solo entre nodos del grafo, en orden estable."""
+    salientes: dict[str, list[str]] = {id_: [] for id_ in ctx.nodos}
+    for id_, n in ctx.nodos.items():
+        for ref in n.entradas.values():
+            origen = ctx.origen_en_grafo(ref)
+            if origen is not None and id_ not in salientes[origen]:
+                salientes[origen].append(id_)
+    return salientes
+
+
+def _g06_ciclos(ctx: _Contexto) -> None:
+    salientes = _aristas(ctx)
+    blanco, gris, negro = 0, 1, 2
+    color = dict.fromkeys(ctx.nodos, blanco)
+    pila: list[str] = []
+
+    def visitar(u: str) -> None:
+        color[u] = gris
+        pila.append(u)
+        for v in salientes[u]:
+            if color[v] == gris:
+                ciclo = [*pila[pila.index(v) :], v]
+                ctx.error("G06", v, "ciclo: " + " -> ".join(ciclo))
+            elif color[v] == blanco:
+                visitar(v)
+        pila.pop()
+        color[u] = negro
+
+    for id_ in sorted(ctx.nodos):
+        if color[id_] == blanco:
+            visitar(id_)
+
+
+def _g07_sueltos(ctx: _Contexto) -> None:
+    salientes = _aristas(ctx)
+    entrantes: dict[str, list[str]] = {id_: [] for id_ in ctx.nodos}
+    for origen, destinos in salientes.items():
+        for d in destinos:
+            entrantes[d].append(origen)
+    utiles: set[str] = set()
+    for id_, tipo in ctx.tipos.items():
+        if tipo.categoria in CATEGORIAS_SUMIDERO:
+            utiles.add(id_)
+        # Una salida o un riesgo enganchado a una orden también es un destino final.
+        for nombre, puerto in tipo.entradas.items():
+            ref = ctx.nodos[id_].entradas.get(nombre)
+            if puerto is TipoPuerto.ORDEN and ref is not None and ctx.origen_en_grafo(ref):
+                utiles.add(id_)
+    pendientes = list(utiles)
+    while pendientes:
+        for origen in entrantes[pendientes.pop()]:
+            if origen not in utiles:
+                utiles.add(origen)
+                pendientes.append(origen)
+    for id_ in ctx.tipos:
+        if id_ not in utiles:
+            ctx.error("G07", id_, "nodo suelto: no llega a ninguna orden ni salida visual")
+
+
+def _g08_g09_ordenes(ctx: _Contexto) -> None:
+    ordenes = [i for i, t in ctx.tipos.items() if t.categoria == CATEGORIA_ORDEN]
+    enganchados: dict[str, list[TipoNodo]] = {o: [] for o in ordenes}
+    for id_, tipo in ctx.tipos.items():
+        for nombre, puerto in tipo.entradas.items():
+            ref = ctx.nodos[id_].entradas.get(nombre)
+            if puerto is not TipoPuerto.ORDEN or ref is None:
+                continue
+            origen = ctx.origen_en_grafo(ref)
+            if origen in enganchados:
+                enganchados[origen].append(tipo)
+    hay_excepcion = bool((ctx.grafo.excepcion_sin_stop or "").strip())
+    for o in ordenes:
+        riesgos = sum(1 for t in enganchados[o] if t.categoria == CATEGORIA_RIESGO)
+        if riesgos != 1:
+            ctx.error("G08", o, f"la orden tiene {riesgos} nodos de riesgo; debe tener uno")
+        if not hay_excepcion and not any(t.es_stop for t in enganchados[o]):
+            ctx.error(
+                "G09",
+                o,
+                "la orden no tiene stop de pérdida; añade uno o justifica 'excepcion_sin_stop'",
+            )
+
+
+def _es_entero(x: float) -> bool:
+    return isinstance(x, int) or x.is_integer()
+
+
+def _problemas_param(nombre: str, p: ParamNumerico | ParamOpcion, e: EspecParam) -> list[str]:
+    if e.tipo == "opcion":
+        if not isinstance(p, ParamOpcion):
+            return [f"{nombre} es una opción ({', '.join(e.opciones or ())}), no un número"]
+        if e.opciones is not None and p.valor not in e.opciones:
+            return [f"{nombre}={p.valor!r} no es una opción válida ({', '.join(e.opciones)})"]
+        return []
+    if not isinstance(p, ParamNumerico):
+        return [f"{nombre} es numérico ({e.tipo}), no una opción"]
+    problemas = [f"{nombre}: {x}" for x in p.problemas()]
+    valores = {"valor": p.valor, "min": p.min, "max": p.max, "paso": p.paso}
+    for campo, v in valores.items():
+        if v is None:
+            continue
+        if e.tipo == "int" and not _es_entero(v):
+            problemas.append(f"{nombre}.{campo}={v} debe ser entero")
+        if campo == "paso":
+            continue
+        if (e.min is not None and v < e.min) or (e.max is not None and v > e.max):
+            problemas.append(
+                f"{nombre}.{campo}={v} fuera del rango del catálogo [{e.min}, {e.max}]"
+            )
+    return problemas
+
+
+def _g10_params(ctx: _Contexto) -> None:
+    for id_, tipo in ctx.tipos.items():
+        n = ctx.nodos[id_]
+        for nombre, p in n.params.items():
+            espec = tipo.params.get(nombre)
+            if espec is None:
+                ctx.error("G10", id_, f"{tipo.tipo} no tiene el parámetro {nombre!r}")
+                continue
+            problemas = _problemas_param(nombre, p, espec)
+            if problemas:
+                ctx.error("G10", id_, "; ".join(problemas))
+        for nombre, espec in tipo.params.items():
+            if nombre not in n.params and espec.por_defecto is None:
+                ctx.error(
+                    "G10", id_, f"falta el parámetro {nombre!r}, que no tiene valor por defecto"
+                )
+
+
+def _g11_repintado(ctx: _Contexto) -> None:
+    for id_, tipo in ctx.tipos.items():
+        if tipo.repinta:
+            ctx.error(
+                "G11",
+                id_,
+                f"{tipo.tipo} repinta; usa su variante confirmada {tipo.variante_confirmada}",
+            )
+
+
+def normalizar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> Grafo:
+    """Forma canónica de un grafo válido: parámetros por defecto explícitos y referencias
+    con su puerto (`"ema"` -> `"ema.valor"`). Dos grafos que operan igual quedan iguales.
+    """
+    tipos = {n.id: catalogo.obtener(n.tipo) for n in grafo.nodos}
+    nodos = []
+    for n in grafo.nodos:
+        tipo = tipos[n.id]
+        params = dict(n.params)
+        for nombre, espec in tipo.params.items():
+            if nombre not in params and espec.por_defecto is not None:
+                d = espec.por_defecto
+                params[nombre] = (
+                    ParamOpcion(valor=d) if isinstance(d, str) else ParamNumerico(valor=d)
+                )
+        entradas = {}
+        for nombre, ref in n.entradas.items():
+            partes = partir_referencia(ref)
+            if partes is not None and partes[1] is None:
+                origen = partes[0]
+                t = tipos[origen] if origen in tipos else catalogo.fuente(origen)
+                if t is not None and t.salida_por_defecto is not None:
+                    ref = f"{origen}.{t.salida_por_defecto}"
+            entradas[nombre] = ref
+        nodos.append(n.model_copy(update={"params": params, "entradas": entradas}))
+    return grafo.model_copy(update={"nodos": nodos})

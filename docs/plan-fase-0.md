@@ -133,7 +133,7 @@ Cada error devuelve un código, el id del nodo y un mensaje en español.
 | G02 | `tipo` existe en el catálogo |
 | G03 | cada entrada obligatoria del tipo está conectada; no hay entradas desconocidas |
 | G04 | cada referencia apunta a un nodo y puerto existentes |
-| G05 | tipos de puerto compatibles (SENAL ↔ EVENTO convertible; PRECIO acepta SERIE; el resto, exacto) |
+| G05 | tipos de puerto compatibles (SENAL ↔ EVENTO convertible; PRECIO es subtipo de SERIE: una entrada SERIE admite PRECIO, una entrada PRECIO solo admite PRECIO; el resto, exacto). **Corregido el 2026-10-26 (ADR-0013):** antes decía "PRECIO acepta SERIE", que era ambiguo |
 | G06 | sin ciclos (orden topológico; el ciclo se informa con su recorrido) |
 | G07 | sin nodos sueltos: todo nodo llega a alguna orden o salida visual |
 | G08 | cada orden tiene exactamente un nodo de riesgo |

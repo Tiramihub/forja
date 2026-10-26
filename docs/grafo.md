@@ -1,0 +1,138 @@
+# Grafo de estrategia v1
+
+Código: `core/graph/`. Decisiones: ADR-0013. Una estrategia es un grafo dirigido sin
+ciclos, guardado como JSON. Es la única fuente de verdad: lo edita el lienzo, lo ejecuta
+el motor y lo traduce el generador MQL.
+
+## Ejemplo (el grafo de §5 completado)
+
+`tests/fixtures/grafos/valido_cruce_ema.json`:
+
+```json
+{
+  "schema_version": "1.0",
+  "id": "cruce-ema-sar",
+  "nombre": "Cruce EMA + Parabolic SAR",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "ema_rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+     "params": {"periodo": {"valor": 20, "min": 5, "max": 100, "paso": 1, "optimizable": true}}},
+    {"id": "ema_lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+     "params": {"periodo": {"valor": 50, "min": 20, "max": 300, "paso": 5, "optimizable": true}}},
+    {"id": "cruce", "tipo": "logica.cruza_arriba", "entradas": {"a": "ema_rapida", "b": "ema_lenta"}},
+    {"id": "entrada", "tipo": "orden.mercado", "entradas": {"senal": "cruce"},
+     "params": {"direccion": {"valor": "largo"}}},
+    {"id": "stop", "tipo": "salida.stop_atr", "entradas": {"orden": "entrada"},
+     "params": {"multiplo": {"valor": 2.0, "min": 0.5, "max": 5, "paso": 0.25, "optimizable": true}}},
+    {"id": "riesgo", "tipo": "riesgo.porcentaje", "entradas": {"orden": "entrada"},
+     "params": {"riesgo_pct": {"valor": 1.0}}}
+  ]
+}
+```
+
+## Campos
+
+**Grafo:** `schema_version` ("1.0"), `id` (`^[a-z0-9][a-z0-9_-]{0,63}$`), `nombre`,
+`simbolo_por_defecto`, `timeframe` (M1, M5, M15, M30, H1, H4, D1), `nodos` (al menos uno),
+`excepcion_sin_stop` (justificación si no hay stop) y `propietario` (ADR-0010).
+
+**Nodo:** `id` (`^[a-z][a-z0-9_]{0,40}$`), `tipo` (`categoria.nombre` del catálogo),
+`entradas` (puerto → referencia), `params`, `nota` y `posicion` (del lienzo).
+
+**Parámetros:**
+- Numérico: `{"valor", "min", "max", "paso", "optimizable"}`.
+- Opción: `{"valor": "largo"}`.
+- Un optimizable necesita `min`, `max` y `paso`, y `valor` debe estar en la rejilla
+  `min + k·paso`, con una tolerancia de 1e-9 pasos.
+- `true` no es un número, y NaN e infinito no se admiten.
+
+## Referencias
+
+- `"ema_rapida"`: la salida por defecto del nodo, que es la primera que declara el catálogo.
+- `"bollinger.superior"`: un puerto concreto.
+- Fuentes de sistema, que no son nodos del grafo:
+  - `precio.close|open|high|low|tipico|mediano` (PRECIO; `"precio"` a secas es el cierre);
+  - `tiempo.hora|dia_semana` (ENTERO);
+  - `mercado.spread|volumen_ticks` (SERIE).
+
+  Ningún nodo puede llamarse `precio`, `tiempo` ni `mercado`.
+- **Órdenes.** La orden expone el puerto `orden` (tipo ORDEN). Cada salida y el riesgo lo
+  reciben: `"entradas": {"orden": "entrada"}`. Una orden puede tener varias salidas y
+  exactamente un riesgo.
+
+## Tipos de puerto y compatibilidad (G05)
+
+SERIE, SENAL, EVENTO, PRECIO, TAMANO, ENTERO y ORDEN.
+
+- Igual con igual.
+- SENAL ↔ EVENTO, en los dos sentidos.
+- **PRECIO es un subtipo de SERIE.**
+  - Una entrada SERIE admite una salida SERIE o PRECIO: una EMA del cierre vale.
+  - Una entrada PRECIO solo admite PRECIO. Un oscilador (RSI...) nunca puede alimentar un
+    precio de stop.
+- El resto, exacto. Por ejemplo, ENTERO no entra en SERIE.
+
+## Reglas de validación
+
+`validar_datos(dict)` devuelve la lista de errores (código, id del nodo y mensaje en
+español). `cargar(dict | texto)` migra, valida y lanza `GrafoInvalido` con todos ellos.
+
+| Código | Regla |
+|---|---|
+| G00 | Estructura inválida: el esquema Pydantic, el JSON roto o una versión sin migración. Se juntan en un único error. |
+| G01 | Ids únicos, con formato válido y distintos de los nombres de fuente. |
+| G02 | `tipo` existe en el catálogo y no es una fuente de sistema. |
+| G03 | Cada entrada del tipo está conectada y no hay entradas desconocidas. |
+| G04 | Cada referencia apunta a un nodo (o fuente) y a un puerto existentes. |
+| G05 | Tipos de puerto compatibles (sección anterior). |
+| G06 | Sin ciclos; el mensaje da el recorrido (`a -> b -> a`). |
+| G07 | Sin nodos sueltos: todo nodo llega a una orden o a una salida visual. Una salida o un riesgo enganchados a una orden cuentan como destino. |
+| G08 | Cada orden tiene exactamente un nodo de riesgo. |
+| G09 | Cada orden tiene al menos un stop (`es_stop` en el catálogo), o el grafo tiene `excepcion_sin_stop` no vacío. |
+| G10 | Parámetros: conocidos, del tipo correcto, enteros si el catálogo lo pide, dentro del rango del catálogo (valor, min y max) y coherentes consigo mismos. Un parámetro sin valor por defecto es obligatorio. |
+| G11 | Ningún nodo que repinta. El catálogo obliga a declarar su variante confirmada, y el error la nombra. |
+
+**Evitar errores en cadena:**
+- Un nodo de tipo desconocido no genera además errores de puertos.
+- Un id duplicado solo da G01.
+- Los errores salen ordenados por código y, dentro del mismo código, por posición del nodo.
+
+## Catálogo
+
+`TipoNodo` tiene estos campos: `tipo`, `categoria`, `entradas` (todas obligatorias),
+`salidas` (la primera es la de por defecto), `params` (`EspecParam`: int, float u opción,
+con rango, opciones y valor por defecto), `repinta`, `variante_confirmada`, `es_stop` y
+`descripcion`.
+
+En la Fase 0 solo están:
+- las fuentes `precio`, `tiempo` y `mercado`;
+- los nodos `indicador.ema`, `logica.cruza_arriba`, `orden.mercado`, `salida.stop_atr` y
+  `riesgo.porcentaje`.
+
+Las fórmulas llegan en la fase 1.
+
+## Hashes
+
+Se calculan sobre el grafo que devuelve `cargar()`, ya normalizado:
+- los parámetros con valor por defecto se escriben explícitos;
+- `"nodo"` se convierte en `"nodo.puerto"`.
+
+**JSON canónico.** Claves ordenadas, sin espacios, UTF-8 y números con `repr` de Python.
+Un float entero se escribe como entero (`2.0` → `2`). Los nodos se ordenan por id.
+
+| Hash | Qué excluye | Uso |
+|---|---|---|
+| `hash_logica` | `nombre`, `propietario`, `nota`, `posicion` | Registro de pruebas |
+| `hash_completo` | nada | Versionar |
+| `hash_familia` | lo mismo que `hash_logica` más el `valor` de los optimizables (los rangos se quedan) | PBO (ADR-0007) y N del Deflated Sharpe |
+
+El `hash_logica` del ejemplo está fijado en `tests/unit/test_grafo.py`. Si cambia, cambió
+la forma canónica, y los hashes del registro de pruebas dejan de ser comparables.
+
+## Migraciones
+
+`MIGRACIONES` asocia una versión de origen con la función que lleva el JSON a la versión
+siguiente. En la v1 está vacío. `cargar()` aplica las migraciones en cadena hasta
+`VERSION_ACTUAL`, sin mutar la entrada. Falla con G00 en tres casos: si falta una
+migración, si la versión es futura o si una migración no avanza.

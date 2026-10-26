@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "id": "cruce-ema-sar",
+  "nombre": "Cruce EMA + Parabolic SAR",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "ema_rapida",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "min": 5,
+          "max": 100,
+          "paso": 1,
+          "optimizable": true
+        }
+      }
+    },
+    {
+      "id": "ema_lenta",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 50,
+          "min": 20,
+          "max": 300,
+          "paso": 5,
+          "optimizable": true
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "ema_rapida",
+        "b": "ema_lenta"
+      }
+    },
+    {
+      "id": "entrada",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cruce"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0,
+          "min": 0.5,
+          "max": 5,
+          "paso": 0.25,
+          "optimizable": true
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.porcentaje",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "riesgo_pct": {
+          "valor": 1.0
+        }
+      }
+    },
+    {
+      "id": "ema_suelta",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 200
+        }
+      }
+    }
+  ]
+}
