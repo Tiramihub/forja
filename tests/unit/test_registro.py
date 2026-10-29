@@ -153,11 +153,40 @@ def test_holdout(registro: Registro) -> None:
     assert b.previas == 1
     assert registro.aperturas("XAUUSD", "H1") == 2
 
-    # La misma estrategia sí puede abrir el holdout de otro activo, que lleva su cuenta.
-    registro.fijar_corte("XAUUSD", "M15", "2023-06-01T00:00:00Z")
-    assert registro.abrir_holdout("XAUUSD", "M15", HL).previas == 0
-    assert registro.aperturas("XAUUSD", "M15") == 1
-    assert registro.aperturas("EURUSD", "H1") == 0
+    # El corte es del activo: otro timeframe lo comparte y no puede moverlo.
+    assert registro.corte("XAUUSD", "M15") == corte
+    with pytest.raises(CorteYaFijado):
+        registro.fijar_corte("XAUUSD", "H4", "2024-08-10T00:00:00Z")
+    # Las aperturas se cuentan por activo: cambiar de timeframe no limpia el holdout.
+    assert registro.abrir_holdout("XAUUSD", "M15", HL).previas == 2
+    assert registro.aperturas("XAUUSD", "M15") == registro.aperturas("XAUUSD") == 3
+    # Otro activo lleva su propia cuenta.
+    registro.fijar_corte("EURUSD", "H1", "2023-06-01T00:00:00Z")
+    assert registro.abrir_holdout("EURUSD", "H1", HL).previas == 0
+    assert registro.aperturas("EURUSD") == 1
+
+
+def test_migra_el_corte_por_timeframe(tmp_path: Path) -> None:
+    """Un registro antiguo (un corte por símbolo y timeframe) pasa a uno por activo, el más
+    antiguo."""
+    ruta = tmp_path / "viejo.sqlite"
+    con = sqlite3.connect(ruta)
+    con.execute(
+        "CREATE TABLE corte_holdout (simbolo TEXT, timeframe TEXT, corte TEXT NOT NULL, "
+        "fijado TEXT NOT NULL, PRIMARY KEY (simbolo, timeframe))"
+    )
+    con.executemany(
+        "INSERT INTO corte_holdout VALUES (?, ?, ?, ?)",
+        [
+            ("XAUUSD", "H1", "2024-01-04T04:36:00Z", "2026-10-28T00:00:00Z"),
+            ("XAUUSD", "H4", "2024-08-10T00:00:00Z", "2026-10-29T00:00:00Z"),
+        ],
+    )
+    con.commit()
+    con.close()
+    with Registro(ruta) as r:
+        assert r.corte("XAUUSD") == "2024-01-04T04:36:00Z"
+        assert r.corte("XAUUSD", "H4") == "2024-01-04T04:36:00Z"
 
 
 def test_holdout_gastado(registro: Registro) -> None:

@@ -46,7 +46,7 @@ def entorno(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def test_backtest_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--tf", "H1"]) == 0
     salida = capsys.readouterr().out
-    assert "Corte del holdout de XAUUSD H1 fijado" in salida
+    assert "Holdout de XAUUSD desde" in salida
     assert "no promete rentabilidad" in salida
     almacen = Almacen(entorno / "almacen")
     with Registro(almacen.raiz / "forja.sqlite") as reg:
@@ -69,11 +69,19 @@ def test_backtest_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None
         metricas = json.loads((carpeta / "metricas.json").read_text(encoding="utf-8"))
         assert "var_95_diario_pct" in metricas["riesgo"]
 
+    # Otro timeframe del mismo activo comparte el corte: H4 tampoco ve el holdout.
+    assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--tf", "H4"]) == 0
+    capsys.readouterr()
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        assert reg.corte("XAUUSD", "H4") == corte
+        ultima = max(reg.obtener(i).hasta or "" for i in (1, 2))
+        assert ultima < corte
+
     # Repetir exactamente el mismo backtest no suma otra prueba.
     assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--tf", "H1"]) == 0
     assert "prueba 1:" in capsys.readouterr().out
     with Registro(almacen.raiz / "forja.sqlite") as reg:
-        assert reg.contar(prueba.hash_familia) == 1
+        assert reg.contar(prueba.hash_familia) == 2  # H1 y H4; repetir H1 no suma
 
 
 def test_backtest_sin_costes_y_holdout(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:

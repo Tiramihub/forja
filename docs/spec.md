@@ -1029,16 +1029,16 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 1: datos, motor y métricas
 
-- [ ] Script MQL5 de exportación de datos del broker funcionando
-- [ ] Importadores de CSV de MT5, Dukascopy y Binance con reporte de calidad
-- [ ] Remuestreo M1 a D1 con cierre diario configurable
-- [ ] 15 indicadores básicos (medias, RSI, MACD, ATR, Bollinger, ADX, Parabolic SAR,
+- [x] Script MQL5 de exportación de datos del broker funcionando
+- [x] Importadores de CSV de MT5, Dukascopy y Binance con reporte de calidad
+- [x] Remuestreo M1 a D1 con cierre diario configurable
+- [x] 15 indicadores básicos (medias, RSI, MACD, ATR, Bollinger, ADX, Parabolic SAR,
   Estocástico) con prueba golden contra MT5
-- [ ] Motor con el modelo de ejecución completo de §7
-- [ ] Pruebas a mano, de propiedades, de lookahead y de determinismo en verde
-- [ ] Todas las métricas de §7, incluidos VaR y CVaR (ADR-0019)
-- [ ] Comando `forja backtest` con reporte HTML
-- [ ] 10 años de H1 en menos de 0,2 segundos
+- [x] Motor con el modelo de ejecución completo de §7
+- [x] Pruebas a mano, de propiedades, de lookahead y de determinismo en verde
+- [x] Todas las métricas de §7, incluidos VaR y CVaR (ADR-0019)
+- [x] Comando `forja backtest` con reporte HTML
+- [x] 10 años de H1 en menos de 0,2 segundos
 
 ### Fase 2: optimización y suite de validación
 

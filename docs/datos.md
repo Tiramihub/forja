@@ -139,6 +139,8 @@ histórico. El nivel mínimo de stops y el apalancamiento quedan pendientes de b
   - La carpeta y el timeframe salen solos: `data_m15` y `data_m15_otros` son M15;
     `data_idx`, M1.
   - Importar dos veces el mismo contenido no duplica el dataset.
+  - Si el activo aún no tiene corte del holdout, lo fija con este dataset (ADR-0003; vale
+    para todas las fuentes). Uno ya fijado no se mueve con datos nuevos.
 - **Rutas:** `FORJA_DUKASCOPY` (por defecto `D:\Cerebro\Claude\backtest`) y
   `FORJA_DATA_STORE` (por defecto `./data_store`).
 

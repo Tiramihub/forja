@@ -17,6 +17,8 @@ from core.data.importar.dukascopy import importar as importar_dukascopy
 from core.data.importar.dukascopy import localizar
 from core.data.remuestreo import TF_NS
 from core.data.tiempo import Calendario
+from core.flujos.backtest import asegurar_corte
+from core.trials.registro import Registro
 
 
 def _fecha(texto: str | None) -> datetime | None:
@@ -78,7 +80,11 @@ def importar(args: argparse.Namespace) -> int:
         print(f"{simbolo} {tf}: ya está en el almacén como {ya}")
         return 0
     almacen.actualizar_catalogo()
+    # El corte del holdout se fija al registrar el primer dataset del activo (ADR-0003).
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        corte = asegurar_corte(registro, simbolo, tf, r.tabla.column("ts").to_numpy())
     print(f"{simbolo} {tf}: dataset {m.dataset_id}, {m.filas} barras, {m.desde} a {m.hasta}")
+    print(f"  holdout del activo desde {corte}")
     print(
         f"  relleno eliminado {calidad.get('barras_relleno_eliminadas', 0)}, "
         f"huecos {calidad['huecos']['numero']}, cobertura {calidad['cobertura_pct']} %"

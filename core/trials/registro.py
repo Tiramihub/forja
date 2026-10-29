@@ -4,8 +4,9 @@ Principio 3 de la especificación: toda prueba cuenta. Al número N del Deflated
 suman las pruebas de selección distintas; las repeticiones exactas no suman, y las de
 robustez (sensibilidad, Monte Carlo, azar) y la paridad se registran sin sumar.
 
-ADR-0003: la fecha de corte del holdout se fija una vez por activo y timeframe, cada
-estrategia lo abre una sola vez por activo y se cuentan las aperturas de cada activo.
+ADR-0003: la fecha de corte del holdout se fija una vez por activo (común a todos sus
+timeframes), cada estrategia lo abre una sola vez por activo y timeframe, y las aperturas
+se cuentan por activo.
 """
 
 import json
@@ -83,9 +84,9 @@ CREATE TABLE IF NOT EXISTS apertura_holdout (
   veredicto TEXT,
   UNIQUE (simbolo, timeframe, hash_logica)
 );
-CREATE TABLE IF NOT EXISTS corte_holdout (
-  simbolo TEXT, timeframe TEXT, corte TEXT NOT NULL, fijado TEXT NOT NULL,
-  PRIMARY KEY (simbolo, timeframe)
+CREATE TABLE IF NOT EXISTS corte_holdout (   -- un corte por activo, para todos los timeframes
+  simbolo TEXT PRIMARY KEY, corte TEXT NOT NULL, fijado TEXT NOT NULL,
+  timeframe_origen TEXT                          -- con qué timeframe se fijó (informativo)
 );
 """
 
@@ -189,8 +190,26 @@ class Registro:
         self._con = sqlite3.connect(ruta)
         self._con.row_factory = sqlite3.Row
         self._con.execute("PRAGMA foreign_keys = ON")
+        self._migrar_corte_por_timeframe()
         self._con.executescript(_ESQUEMA_SQL)
         self._reloj = reloj
+
+    def _migrar_corte_por_timeframe(self) -> None:
+        """Los registros anteriores guardaban un corte por (símbolo, timeframe), y otro
+        timeframe del mismo activo podía ver su holdout. Se pasa a uno por activo y se queda
+        el más antiguo, el más protector."""
+        columnas = [f["name"] for f in self._con.execute("PRAGMA table_info(corte_holdout)")]
+        if "timeframe" not in columnas:
+            return
+        with self._con:
+            self._con.execute("ALTER TABLE corte_holdout RENAME TO corte_holdout_v0")
+            self._con.executescript(_ESQUEMA_SQL)
+            self._con.execute(
+                "INSERT INTO corte_holdout (simbolo, corte, fijado, timeframe_origen) "
+                "SELECT simbolo, min(corte), min(fijado), min(timeframe) FROM corte_holdout_v0 "
+                "GROUP BY simbolo"
+            )
+            self._con.execute("DROP TABLE corte_holdout_v0")
 
     def __enter__(self) -> Self:
         return self
@@ -317,32 +336,33 @@ class Registro:
     # --- holdout ------------------------------------------------------------------
 
     def fijar_corte(self, simbolo: str, timeframe: str, corte: datetime | str) -> str:
-        """Fija la fecha de inicio del holdout de un activo. Se fija una vez y no se mueve:
-        repetirla con la misma fecha no hace nada, y con otra falla (CorteYaFijado)."""
+        """Fija la fecha de inicio del holdout de un activo, común a todos sus timeframes
+        (ADR-0003). Se fija una vez y no se mueve: repetirla con la misma fecha no hace nada,
+        y con otra falla (CorteYaFijado). `timeframe` solo se guarda como dato."""
         momento = datetime.fromisoformat(corte) if isinstance(corte, str) else corte
         iso = _iso(momento)
         with self._transaccion() as con:
             fila = con.execute(
-                "SELECT corte FROM corte_holdout WHERE simbolo = ? AND timeframe = ?",
-                (simbolo, timeframe),
+                "SELECT corte FROM corte_holdout WHERE simbolo = ?", (simbolo,)
             ).fetchone()
             if fila is not None:
                 if fila["corte"] != iso:
                     raise CorteYaFijado(
-                        f"el corte del holdout de {simbolo} {timeframe} ya es {fila['corte']}; "
-                        "no se mueve (los datos nuevos forman el tramo 'fresco')"
+                        f"el corte del holdout de {simbolo} ya es {fila['corte']}; no se mueve "
+                        "(los datos nuevos forman el tramo 'fresco')"
                     )
                 return str(fila["corte"])
             con.execute(
-                "INSERT INTO corte_holdout (simbolo, timeframe, corte, fijado) VALUES (?, ?, ?, ?)",
-                (simbolo, timeframe, iso, self._reloj()),
+                "INSERT INTO corte_holdout (simbolo, corte, fijado, timeframe_origen) "
+                "VALUES (?, ?, ?, ?)",
+                (simbolo, iso, self._reloj(), timeframe),
             )
         return iso
 
-    def corte(self, simbolo: str, timeframe: str) -> str | None:
+    def corte(self, simbolo: str, timeframe: str | None = None) -> str | None:
+        """Corte del holdout del activo (el mismo para cualquier timeframe)."""
         fila = self._con.execute(
-            "SELECT corte FROM corte_holdout WHERE simbolo = ? AND timeframe = ?",
-            (simbolo, timeframe),
+            "SELECT corte FROM corte_holdout WHERE simbolo = ?", (simbolo,)
         ).fetchone()
         return None if fila is None else str(fila["corte"])
 
@@ -354,15 +374,14 @@ class Registro:
         """
         with self._transaccion() as con:
             corte = con.execute(
-                "SELECT corte FROM corte_holdout WHERE simbolo = ? AND timeframe = ?",
-                (simbolo, timeframe),
+                "SELECT corte FROM corte_holdout WHERE simbolo = ?", (simbolo,)
             ).fetchone()
             if corte is None:
-                raise HoldoutNoAbierto(f"{simbolo} {timeframe} no tiene corte de holdout fijado")
+                raise HoldoutNoAbierto(f"{simbolo} no tiene corte de holdout fijado")
+            # Las aperturas se cuentan por activo: cambiar de timeframe no limpia el holdout.
             previas = int(
                 con.execute(
-                    "SELECT count(*) FROM apertura_holdout WHERE simbolo = ? AND timeframe = ?",
-                    (simbolo, timeframe),
+                    "SELECT count(*) FROM apertura_holdout WHERE simbolo = ?", (simbolo,)
                 ).fetchone()[0]
             )
             try:
@@ -391,12 +410,12 @@ class Registro:
             raise KeyError(f"no existe la apertura {apertura_id}")
         return dict(fila)
 
-    def aperturas(self, simbolo: str, timeframe: str) -> int:
+    def aperturas(self, simbolo: str, timeframe: str | None = None) -> int:
+        """Aperturas del holdout del activo, en todos sus timeframes."""
         fila = self._con.execute(
-            "SELECT count(*) FROM apertura_holdout WHERE simbolo = ? AND timeframe = ?",
-            (simbolo, timeframe),
+            "SELECT count(*) FROM apertura_holdout WHERE simbolo = ?", (simbolo,)
         ).fetchone()
         return int(fila[0])
 
-    def holdout_gastado(self, simbolo: str, timeframe: str) -> bool:
-        return self.aperturas(simbolo, timeframe) >= AVISO_HOLDOUT_GASTADO
+    def holdout_gastado(self, simbolo: str, timeframe: str | None = None) -> bool:
+        return self.aperturas(simbolo) >= AVISO_HOLDOUT_GASTADO

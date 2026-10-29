@@ -360,3 +360,60 @@ Adrián aprobó el plan con **todas las propuestas**:
 7. La cuenta por defecto es de 10.000 USD, con apalancamiento 1:100 y stop out al 50 %.
 8. Los gráficos del reporte van con ECharts incrustado en el HTML.
 9. El ADR-0008 lleva una nota de corrección: el forex empieza en 2012.
+
+## Cierre de la fase (2026-10-29)
+
+### Criterios, uno por uno
+
+| # | Criterio | Evidencia |
+|---|---|---|
+| 1 | Script MQL5 de exportación | `mql/export_scripts/exportar_datos.mq5`, lanzado con `scripts/exportar_mt5.py` en la cuenta MetaQuotes-Demo. El servidor va en EET: lo confirma la comparación con Dukascopy (mediana de 1 punto) |
+| 2 | Importadores con reporte de calidad | Dukascopy: los 7 mercados del vault importados (EURUSD, GBPUSD y USDJPY desde 2011-2012; XAUUSD, GDAXI, ES y NQ desde 2013), con `calidad.json`. MT5 y Binance: `tests/unit/test_importar_mt5_binance.py` |
+| 3 | Remuestreo con cierre configurable y horario de verano | `core/data/remuestreo.py` y `core/data/tiempo.py`; `tests/unit/test_datos_fase1.py` |
+| 4 | 15 indicadores con golden contra MT5 (< 1e-6) | `tests/golden/`: 24 pruebas, con 0 discrepancias. El SAR reproduce el `iSAR` nativo |
+| 5 | Motor con el modelo completo de §7 | `docs/motor.md` |
+| 6 | Pruebas a mano, de propiedades, de lookahead y de determinismo | 35 escenarios a mano en `test_motor.py`; Hypothesis y determinismo bit a bit en `test_propiedades.py`; 93 pruebas de lookahead (todos los nodos y el motor) |
+| 7 | Métricas de §7 con VaR y CVaR | `core/metrics/metricas.py`; `tests/unit/test_metricas.py` |
+| 8 | `forja backtest` con reporte HTML, registro y manifiesto | `tests/unit/test_backtest_cli.py`; reporte revisado en el navegador (gráficos dibujados, sin errores en la consola) |
+| 9 | 10 años de H1 en menos de 0,2 s | 58.673 barras H1 sobre 234.692 M15: 0,027 s |
+| 10 | Oráculo de la nota 86 | T12, T13 y T34: las 5.543 operaciones idénticas, también tras las correcciones de la revisión |
+| 11 | Simulación en lote (ADR-0005) | `nucleo.simular_lote` usa la misma `revisar_barra`; `test_lote_arbitrario_usa_la_misma_maquinaria` |
+
+En total hay 365 pruebas en verde, más la pasada de cobertura sin JIT (≥ 85 %), ruff y mypy.
+
+### Revisión (lookahead, fugas del holdout y diferencias con MT5)
+
+Un subagente revisó el código de la fase. Se corrigió, con su prueba, todo lo que daba
+ventajas falsas, fallaba en silencio o miraba al futuro:
+
+1. **Holdout por timeframe.** Cada (símbolo, timeframe) tenía su propio corte, así que un
+   H4 podía ver el holdout de un H1. Ahora el corte es del activo, como dice el ADR-0003, y
+   se fija al importar. Las aperturas se cuentan por activo, y un registro antiguo se migra
+   al abrirlo. Además, una barra base solo entra si termina antes del corte.
+2. **Límite y objetivo en la misma barra.** En la barra en que se llena una límite, el
+   objetivo, el parcial y el breakeven esperan: el extremo favorable pudo llegar antes del
+   llenado.
+3. **Stop out solo al cierre.** Ahora se mide con el peor precio de la barra y liquida a ese
+   precio.
+4. **Conversión con el cierre.** El USDJPY convertía con 1/cierre, que el motor usaba ya en
+   la apertura. Ahora usa 1/apertura.
+5. **Más de 256 casillas.** Una posición o una pendiente sin sitio deja el evento
+   `sin_casilla_libre`, en vez de perderse en silencio.
+6. **Stop u objetivo ATR en el calentamiento.** Antes, sin stop no se entraba sin aviso, y
+   sin objetivo se entraba sin él. Ahora no se entra en ninguno de los dos casos, y queda
+   el evento `orden_sin_nivel`.
+7. **Primer retorno diario.** Ahora se mide contra el capital inicial.
+
+Se mantiene, documentado: una orden pendiente cuyo nivel ya está cruzado al colocarla se
+llena en la apertura. Coincide con el oráculo, y es lo que hará el EA (una orden a mercado).
+
+### Lo que queda para la paridad de la fase 3
+
+Está en `docs/motor.md`, en «Diferencias conocidas con MT5»:
+- swap en la apertura del día siguiente;
+- comisión entera a la salida;
+- nivel mínimo de stops desde la entrada;
+- MAE/MFE de la barra de llenado;
+- curva marcada al cierre de la estrategia;
+- capital negativo sin truncar;
+- límite con gap a favor.

@@ -31,16 +31,18 @@ Código: `core/engine/` (mercado, series, compilar, núcleo y motor), `core/metr
 |---|---|
 | Precios | Largos al ask y salida al bid; cortos al revés. Señales sobre bid por defecto; `precio_medio` para usar (bid+ask)/2 |
 | Stop y objetivo en la misma barra | Cuenta el stop |
+| Barra de llenado de una límite | Solo cuenta el stop: el extremo favorable pudo llegar antes del llenado, así que el objetivo, el parcial y el breakeven esperan a la barra siguiente |
 | Gaps | Un stop o un objetivo saltado se ejecuta en la apertura del gap. En la barra de entrada se usa el nivel |
-| Órdenes stop y límite | La compra stop se toca con el ask y la venta stop con el bid. Con gap, el relleno es en la apertura. OCO: la primera que toque cancela la otra; si las dos se tocan en la misma barra, por defecto se descartan (`oco_ambiguo`) |
+| Órdenes stop y límite | La compra stop se toca con el ask y la venta stop con el bid. Con gap, el relleno es en la apertura. OCO: la primera que toque cancela la otra; si las dos se tocan en la misma barra, por defecto se descartan (`oco_ambiguo`). Una orden cuyo nivel ya está cruzado al colocarla se llena en la apertura, como la orden a mercado que enviará el EA |
 | Cancelación | `fin_dia` (al empezar otro día del bróker), `nunca` o `barras` |
 | Slippage | Fijo (por defecto, 1 punto), aleatorio con `PCG64` y la semilla, o una fracción del ATR. Va en contra en las entradas a mercado y por stop; no en las límite |
 | Comisión | Por lote o % del nominal, ida y vuelta (ficha) |
 | Swap | Por noche del bróker con la posición abierta (días con datos), con el triple en el día de la ficha. **Una salida en la apertura de la primera barra de un día no paga esa noche** (ADR-0011) |
-| Conversión | Con el par a la misma hora. El propio símbolo convierte si su divisa base es la de la cuenta (USDJPY). Si no, hace falta la serie de conversión |
-| Bróker | Lote mínimo, máximo y paso (por debajo del mínimo: rechazo). El stop se ajusta al nivel mínimo. Hay margen con el apalancamiento de la cuenta y stop out |
+| Conversión | Con la apertura de cada barra base, que es lo que se conoce cuando el motor la usa (tamaño de la entrada). El propio símbolo convierte si su divisa base es la de la cuenta (USDJPY: 1/apertura). Si no, hace falta la serie de conversión, también a la apertura |
+| Bróker | Lote mínimo, máximo y paso (por debajo del mínimo: rechazo). El stop se ajusta al nivel mínimo. Hay margen con el apalancamiento de la cuenta y stop out, medido con el peor precio de la barra (mínimo bid de los largos, máximo ask de los cortos) y liquidado a ese precio: es lo conservador |
 | Salidas | Stop fijo, por ATR o por %; objetivo fijo, por ATR o en R; trailing por ATR (con el cierre de cada barra de la estrategia; solo se acerca); breakeven; cierre parcial; tiempo (N barras o fin del día); señal contraria; cierre del viernes |
 | Riesgo | Lote fijo, % del capital o dinero fijo. Los dos últimos necesitan stop |
+| Stop u objetivo sin valor | Un stop o un objetivo por ATR en el calentamiento no tiene distancia: no se entra y queda el evento «orden sin nivel» |
 
 **Cuenta por defecto** (`Config`):
 - 10.000 USD;
@@ -69,8 +71,9 @@ en rojo.
   - OCO ambiguo;
   - stop out;
   - orden cancelada;
-  - orden sin nivel;
-  - máximo de posiciones.
+  - orden sin nivel (también stop u objetivo sin valor);
+  - máximo de posiciones;
+  - sin casilla libre (más de 256 posiciones o pendientes a la vez).
 - **Entradas arbitrarias en lote.** `nucleo.simular_lote` usa la misma `revisar_barra` que
   el motor (ADR-0005), para el control de beta de la fase 2.
 
@@ -82,9 +85,10 @@ forja backtest <estrategia.json> --data XAUUSD [--tf H1] [--desde --hasta --data
 ```
 
 1. **Dataset.** Usa el más reciente del símbolo, o el que diga `--dataset`.
-2. **Holdout (ADR-0003).** Si el activo y el timeframe no tienen corte, lo fija (el último
-   20 % en tiempo de calendario del dataset). El backtest se detiene en el corte, y un
-   periodo que empieza dentro del holdout se rechaza.
+2. **Holdout (ADR-0003).** El corte es **del activo**, común a todos sus timeframes. Se fija
+   al importar los datos (o en el primer backtest, si el activo aún no tiene), con el último
+   20 % en tiempo de calendario del dataset. El backtest solo usa las barras base que
+   terminan antes del corte, y un periodo que empieza dentro del holdout se rechaza.
 3. **Ejecución.** Ejecuta, calcula las métricas y **registra la prueba**. Repetir
    exactamente el mismo backtest devuelve la misma prueba y no suma a la N.
 4. **Resultados.** Escribe en `data_store/resultados/<clave>/`:
@@ -99,7 +103,7 @@ forja backtest <estrategia.json> --data XAUUSD [--tf H1] [--desde --hasta --data
 
 Están todas las de §7, más VaR y CVaR al 95 % diarios (ADR-0019).
 
-- **Sharpe.** Retornos diarios por día del bróker, tasa libre de riesgo cero, anualizado
+- **Sharpe.** Retornos diarios por día del bróker (el primero, contra el capital inicial), tasa libre de riesgo cero, anualizado
   con 252, 260 o 365 según la clase del activo. La convención va junto a la cifra.
 - **Significación.** La p de la t de la expectativa sale de la beta incompleta, sin SciPy.
 
@@ -113,3 +117,17 @@ Están todas las de §7, más VaR y CVaR al 95 % diarios (ADR-0019).
 | `tests/golden/` | Los 15 indicadores contra los nativos de MT5 (< 1e-6) |
 | `tests/oraculo/` | T12, T13 y T34 de la nota 86: las 5.543 operaciones idénticas (ADR-0011). Es local, porque necesita los datos |
 | `tests/perf/` | 60.000 barras H1 sobre la base M15 en menos de 0,2 s (unos 0,035 s en el PC) |
+
+## Diferencias conocidas con MT5 (paridad de la fase 3)
+
+La revisión del cierre de la fase 1 dejó anotadas estas diferencias. No dan ventajas falsas
+en el backtest, pero la fase 3 las medirá contra el probador de MT5:
+
+- el swap se cobra en la apertura del día siguiente y la comisión, entera, a la salida;
+- el nivel mínimo de stops se mide desde el precio de entrada, no desde el bid o el ask del
+  momento;
+- el MAE y el MFE de la barra de llenado de una pendiente incluyen la parte previa al
+  llenado;
+- la curva de capital se marca al cierre de las barras de la estrategia, no tick a tick;
+- un capital negativo tras un gap no se trunca a cero (no hay protección de saldo negativo);
+- una límite que se llena con gap a favor se llena en la apertura, mejor que su nivel.

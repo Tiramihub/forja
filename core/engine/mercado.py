@@ -129,8 +129,10 @@ def _conversion(base: Serie, ficha: FichaSimbolo, divisa_cuenta: str, externa: A
             raise ErrorMercado("la serie de conversión no está alineada con la serie base")
         return conv
     # El propio símbolo convierte si su divisa base es la de la cuenta (USDJPY: JPY -> USD).
+    # Con la apertura de la barra: el motor la usa ya en la apertura (tamaño de la entrada),
+    # cuando el cierre aún no existe.
     if ficha.divisa_base == divisa_cuenta:
-        conv_propia: np.ndarray = 1.0 / base.c
+        conv_propia: np.ndarray = 1.0 / base.o
         return conv_propia
     raise ErrorMercado(
         f"para pasar {ficha.divisa_beneficio} a {divisa_cuenta} hace falta la serie de "

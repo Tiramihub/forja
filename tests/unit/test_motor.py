@@ -574,3 +574,121 @@ def test_colocacion_al_inicio_del_dia() -> None:
     # El ask llega a 101 en la primera barra del martes que sube (102 + 0,10 de spread).
     assert op["precio_entrada"] == pytest.approx(101.0)
     assert op["k_entrada"] == len(lunes) + 10
+
+
+# --- Correcciones de la revisión del cierre de la fase 1 ---------------------------------
+
+
+def test_limite_solo_revisa_el_stop_en_la_barra_de_llenado() -> None:
+    """El máximo de la barra que llena una límite larga pudo llegar antes del llenado: el
+    objetivo espera a la barra siguiente; el stop sí cuenta (es lo conservador)."""
+    orden = {
+        "id": "entrada",
+        "tipo": "orden.limite",
+        "entradas": {"senal": "cruce", "nivel_largo": "nivel"},
+        "params": {"direccion": {"valor": "largo"}, "cancelar": {"valor": "nunca"}},
+    }
+    nivel = {"id": "nivel", "tipo": "nivel.fijo", "params": {"valor": {"valor": 100.5}}}
+    g = grafo([stop(5.0), objetivo(1.0)], orden=orden, extra=[nivel])
+    # Llena en 100,5; el máximo 102,5 supera el objetivo 101,5 en la misma barra.
+    filas = [*SENAL, (101.0, 102.5, 100.3, 101.0), (100.8, 101.6, 100.7, 101.0), *plano(2, 101)]
+    op = unica(correr(filas, g))
+    assert (op["k_entrada"], op["precio_entrada"]) == (6, pytest.approx(100.5))
+    assert (op["motivo"], op["k_salida"]) == ("objetivo", 7)
+    # El stop sí se revisa en la barra de llenado.
+    filas = [*SENAL, (101.0, 101.2, 94.0, 95.0), *plano(2, 95)]
+    op = unica(correr(filas, g))
+    assert (op["motivo"], op["k_salida"]) == ("stop", 6)
+    assert op["precio_salida"] == pytest.approx(95.5)
+
+
+def test_stop_out_dentro_de_la_barra() -> None:
+    """La barra baja a 90 y se recupera: al cierre la cuenta está sana, pero en el mínimo
+    el nivel de margen cayó por debajo del 50 %. Se liquida en el peor precio."""
+    riesgo = {
+        "id": "riesgo",
+        "tipo": "riesgo.lote_fijo",
+        "entradas": {"orden": "entrada"},
+        "params": {"lotes": {"valor": 900.0}},
+    }
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 90.0, 100.5), *plano(2, 100.5)]
+    r = correr(filas, grafo([stop(50.0)], riesgo=riesgo))
+    op = unica(r)
+    assert (op["motivo"], op["k_salida"]) == ("stop_out", 7)
+    assert op["precio_salida"] == pytest.approx(90.0)
+    assert "stop_out" in r.eventos.column("evento").to_pylist()
+
+
+def test_sin_casilla_libre_queda_en_los_eventos() -> None:
+    """Tres órdenes límite que nunca se tocan, hasta 100 pendientes cada una: 300 no caben
+    en las 256 casillas y las que sobran quedan registradas, no se pierden en silencio."""
+    nodos: list[dict[str, Any]] = [
+        {"id": "siempre", "tipo": "filtro.horario"},
+        {"id": "lejos", "tipo": "nivel.fijo", "params": {"valor": {"valor": 50.0}}},
+    ]
+    for i in range(3):
+        nodos += [
+            {
+                "id": f"entrada{i}",
+                "tipo": "orden.limite",
+                "entradas": {"senal": "siempre", "nivel_largo": "lejos"},
+                "params": {
+                    "direccion": {"valor": "largo"},
+                    "cancelar": {"valor": "nunca"},
+                    "max_posiciones": {"valor": 100},
+                },
+            },
+            {
+                "id": f"riesgo{i}",
+                "tipo": "riesgo.lote_fijo",
+                "entradas": {"orden": f"entrada{i}"},
+                "params": {"lotes": {"valor": 1.0}},
+            },
+            {
+                "id": f"stop{i}",
+                "tipo": "salida.stop_fijo",
+                "entradas": {"orden": f"entrada{i}"},
+                "params": {"distancia": {"valor": 5.0}, "unidad": {"valor": "precio"}},
+            },
+        ]
+    g = cargar(
+        {"schema_version": "1.0", "id": "casillas", "nombre": "casillas", "timeframe": "M15",
+         "nodos": nodos}
+    )  # fmt: skip
+    r = correr(plano(120), g)
+    eventos = r.eventos.column("evento").to_pylist()
+    assert r.operaciones.num_rows == 0
+    # Se colocan 3 por barra (una por orden) desde la barra 1: tras 85 barras hay 255; en la
+    # 86 cabe una y fallan dos; de la 87 a la 119 fallan las tres en cada barra.
+    assert eventos.count("sin_casilla_libre") == 2 + 3 * (119 - 86)
+
+
+def test_stop_u_objetivo_atr_sin_valor_no_entra() -> None:
+    """En el calentamiento del ATR no hay distancia: sin stop o sin objetivo no se entra,
+    y queda el evento (antes, sin objetivo, se entraba sin él)."""
+    objetivo_atr = {
+        "id": "objetivo",
+        "tipo": "salida.objetivo_atr",
+        "entradas": {"orden": "entrada"},
+        "params": {"multiplo": {"valor": 1.0}, "periodo_atr": {"valor": 50}},
+    }
+    stop_atr = {
+        "id": "stop",
+        "tipo": "salida.stop_atr",
+        "entradas": {"orden": "entrada"},
+        "params": {"multiplo": {"valor": 1.0}, "periodo_atr": {"valor": 50}},
+    }
+    filas = [*SENAL, *plano(4, 101)]
+    for salidas in ([stop(5.0), objetivo_atr], [stop_atr]):
+        r = correr(filas, grafo(salidas))
+        assert r.operaciones.num_rows == 0
+        assert "orden_sin_nivel" in r.eventos.column("evento").to_pylist()
+
+
+def test_conversion_con_la_apertura() -> None:
+    """La conversión de un USDJPY se toma de la apertura de cada barra: el motor la usa ya
+    en la apertura (tamaño de la entrada), cuando el cierre aún no existe."""
+    f = ficha(simbolo="USDJPY", divisa_base="USD", divisa_beneficio="JPY", punto=0.001, digitos=3)
+    filas = [(150.0, 151.0, 149.0, 150.5), (150.5, 152.0, 150.0, 151.5)]
+    m = construir(barras(filas, 0.0), "M15", "M15", f)
+    assert m.conversion == pytest.approx([1 / 150.0, 1 / 150.5])

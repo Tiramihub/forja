@@ -7,6 +7,10 @@ grafo y en la simulación en lote de entradas arbitrarias (ADR-0005).
 Convenciones (§7):
 - los largos entran al ask y salen al bid; los cortos, al revés;
 - si el stop y el objetivo caen en la misma barra base, cuenta el stop;
+- en la barra en que se llena una orden límite solo cuenta el stop: el máximo (o el mínimo)
+  pudo llegar antes del llenado, así que el objetivo, el parcial y el breakeven esperan;
+- el stop out se mide con el peor precio de la barra (mínimo bid de los largos, máximo ask de
+  los cortos) y liquida a ese precio;
 - un stop o un objetivo saltado por un gap se ejecuta en la apertura, salvo en la barra de
   entrada, donde se usa el nivel;
 - una salida en la apertura de la primera barra de un día del bróker no paga esa noche.
@@ -37,6 +41,7 @@ EV_STOP_OUT = 5
 CANCELADA = 6
 SIN_NIVEL = 7
 MAX_POS = 8
+SIN_CASILLA = 9
 EVENTOS = {
     RECHAZO_LOTE: "rechazo_lote_minimo",
     RECHAZO_MARGEN: "rechazo_margen",
@@ -46,6 +51,7 @@ EVENTOS = {
     CANCELADA: "orden_cancelada",
     SIN_NIVEL: "orden_sin_nivel",
     MAX_POS: "maximo_de_posiciones",
+    SIN_CASILLA: "sin_casilla_libre",
 }
 
 # Columnas de la tabla de operaciones.
@@ -343,6 +349,7 @@ def simular(
     p_mae = np.zeros(cap_p)
     p_mfe = np.zeros(cap_p)
     p_margen = np.zeros(cap_p)
+    p_lim = np.zeros(cap_p, np.bool_)  # entró con una orden límite
 
     cap_q = 256
     q_act = np.zeros(cap_q, np.bool_)
@@ -372,6 +379,7 @@ def simular(
     nuevas_d = np.empty(n_ord + cap_q)
     nuevas_px = np.empty(n_ord + cap_q)
     nuevas_j = np.empty(n_ord + cap_q, np.int64)
+    nuevas_lim = np.zeros(n_ord + cap_q, np.bool_)
 
     for k in range(n):
         j_acc = accion[k]
@@ -492,6 +500,7 @@ def simular(
                 nuevas_d[n_nuevas] = dd
                 nuevas_px[n_nuevas] = (ao[k] + slip[k]) if dd > 0 else (bo[k] - slip[k])
                 nuevas_j[n_nuevas] = jj
+                nuevas_lim[n_nuevas] = False
                 n_nuevas += 1
                 continue
             colocadas = np.full(2, -1, np.int64)
@@ -503,6 +512,7 @@ def simular(
                 if not np.isfinite(niv):
                     n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, 0.0)
                     continue
+                libre = False
                 for q in range(min(q_hi + 1, cap_q)):
                     if not q_act[q]:
                         q_hi = max(q_hi, q + 1)
@@ -515,7 +525,10 @@ def simular(
                         q_par[q] = -1
                         colocadas[nc] = q
                         nc += 1
+                        libre = True
                         break
+                if not libre:
+                    n_ev = _evento(ev, n_ev, k, SIN_CASILLA, o, niv)
             if nc == 2:
                 q_par[colocadas[0]] = colocadas[1]
                 q_par[colocadas[1]] = colocadas[0]
@@ -566,6 +579,7 @@ def simular(
             nuevas_d[n_nuevas] = q_d[qq]
             nuevas_px[n_nuevas] = pxs[elegida]
             nuevas_j[n_nuevas] = q_j[qq]
+            nuevas_lim[n_nuevas] = o_int[o, I_TIPO] == 2
             n_nuevas += 1
             q_act[q] = False
             if par >= 0:
@@ -591,6 +605,8 @@ def simular(
             sl = -INF * dd
             if s_modo > 0:
                 if not np.isfinite(dist) or dist <= 0:
+                    # p. ej. un stop ATR en el calentamiento: sin stop no se entra.
+                    n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, entrada)
                     continue
                 if dist < stops_min:
                     dist = stops_min
@@ -598,7 +614,12 @@ def simular(
                 sl = entrada - dd * dist
             tp = INF * dd
             t_modo = o_int[o, I_T_MODO]
-            if t_modo == 1 and np.isfinite(t_val[o, j_sen]):
+            if t_modo != 0 and not np.isfinite(t_val[o, j_sen]):
+                # Un objetivo pedido sin valor (ATR en el calentamiento) tampoco entra, como
+                # el stop: entrar sin él sería otra estrategia.
+                n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, entrada)
+                continue
+            if t_modo == 1:
                 tp = entrada + dd * t_val[o, j_sen]
             elif t_modo == 2 and s_modo > 0:
                 tp = entrada + dd * t_val[o, j_sen] * dist
@@ -624,6 +645,7 @@ def simular(
                     p = pp
                     break
             if p < 0:
+                n_ev = _evento(ev, n_ev, k, SIN_CASILLA, o, entrada)
                 continue
             p_hi = max(p_hi, p + 1)
             p_act[p] = True
@@ -641,6 +663,7 @@ def simular(
             p_mae[p] = 0.0
             p_mfe[p] = 0.0
             p_margen[p] = req
+            p_lim[p] = nuevas_lim[t]
             margen_usado += req
             ti = o_int[o, I_TI_MODO]
             if ti == 1:
@@ -666,9 +689,18 @@ def simular(
                 p_mae[p] = max(p_mae[p], hi_ - p_ent[p])
                 p_mfe[p] = max(p_mfe[p], p_ent[p] - lo_)
             en_ent = p_kent[p] == k
-            motivo, px = revisar_barra(dd, p_sl[p], p_tp[p], k, en_ent, bo, bh, bl, ao, ah, al)
+            # Llenado de una límite: no se sabe si el extremo favorable fue antes o después.
+            solo_stop = en_ent and p_lim[p]
+            tp_k = INF * dd if solo_stop else p_tp[p]
+            motivo, px = revisar_barra(dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al)
             lotes_cierre = p_lot[p]
-            if motivo < 0 and o_int[o, I_PARCIAL] == 1 and not p_pa[p] and np.isfinite(p_r[p]):
+            if (
+                motivo < 0
+                and not solo_stop
+                and o_int[o, I_PARCIAL] == 1
+                and not p_pa[p]
+                and np.isfinite(p_r[p])
+            ):
                 nivel = p_ent[p] + dd * o_real[o, R_PA_R] * p_r[p]
                 if (hi_ >= nivel) if dd > 0 else (lo_ <= nivel):
                     p_pa[p] = True
@@ -727,24 +759,27 @@ def simular(
                 p_margen[p] *= 1.0 - fr
                 p_riesgo[p] -= riesgo_parte
                 p_lot[p] -= lotes_cierre
-            if o_int[o, I_BE] == 1 and not p_be[p] and np.isfinite(p_r[p]):
+            if not solo_stop and o_int[o, I_BE] == 1 and not p_be[p] and np.isfinite(p_r[p]):
                 activa = p_ent[p] + dd * o_real[o, R_BE_ACT] * p_r[p]
                 if (hi_ >= activa) if dd > 0 else (lo_ <= activa):
                     p_be[p] = True
                     nuevo = p_ent[p] + dd * o_real[o, R_BE_MARGEN] * p_r[p]
                     p_sl[p] = max(p_sl[p], nuevo) if dd > 0 else min(p_sl[p], nuevo)
 
-        # 7. Valor de la cuenta al cierre y stop out.
+        # 7. Stop out con el peor precio de la barra y valor de la cuenta al cierre.
         eq = balance
+        eq_peor = balance
         for p in range(p_hi):
             if p_act[p]:
                 marca = bc[k] if p_d[p] > 0 else ac[k]
+                peor = bl[k] if p_d[p] > 0 else ah[k]
                 eq += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
-        if margen_usado > 0 and eq / margen_usado * 100.0 < stop_out:
+                eq_peor += p_d[p] * (peor - p_ent[p]) * contrato * p_lot[p] * conv[k]
+        if margen_usado > 0 and eq_peor / margen_usado * 100.0 < stop_out:
             for p in range(p_hi):
                 if not p_act[p]:
                     continue
-                px = bc[k] if p_d[p] > 0 else ac[k]
+                px = bl[k] if p_d[p] > 0 else ah[k]
                 noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
                 bruto, com, sw = coste_operacion(
                     p_d[p],
@@ -784,7 +819,7 @@ def simular(
                 )
                 p_act[p] = False
             margen_usado = 0.0
-            n_ev = _evento(ev, n_ev, k, EV_STOP_OUT, -1, eq)
+            n_ev = _evento(ev, n_ev, k, EV_STOP_OUT, -1, eq_peor)
             eq = balance
         equity[k] = eq
 

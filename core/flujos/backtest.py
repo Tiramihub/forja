@@ -20,6 +20,7 @@ import core
 from core.data.almacen import Almacen, ManifiestoDataset
 from core.data.ficha import FichaSimbolo, fichas_ejemplo, hash_ficha
 from core.data.formato import ts_a_iso
+from core.data.remuestreo import TF_NS
 from core.engine.mercado import construir
 from core.engine.motor import Config, Resultado, ejecutar
 from core.graph.esquema import Grafo
@@ -52,6 +53,17 @@ def _ns(texto: str) -> int:
     if momento.tzinfo is None:
         momento = momento.replace(tzinfo=UTC)
     return int(momento.timestamp() * 10**9)
+
+
+def asegurar_corte(registro: Registro, simbolo: str, tf: str, ts: np.ndarray) -> str:
+    """Corte del holdout del activo; si aún no tiene, se fija con el rango de este dataset
+    (el último 20 % en tiempo de calendario, ADR-0003)."""
+    corte = registro.corte(simbolo)
+    if corte is None:
+        primero = datetime.fromtimestamp(int(ts[0]) / 1e9, tz=UTC)
+        ultimo = datetime.fromtimestamp(int(ts[-1]) / 1e9, tz=UTC)
+        corte = registro.fijar_corte(simbolo, tf, calcular_corte(primero, ultimo))
+    return corte
 
 
 def elegir_dataset(almacen: Almacen, simbolo: str, dataset_id: str | None) -> ManifiestoDataset:
@@ -111,25 +123,20 @@ def backtest(
     ts = tabla.column("ts").to_numpy()
     avisos: list[str] = []
 
-    # --- holdout (ADR-0003)
-    corte = registro.corte(simbolo, tf)
-    if corte is None:
-        primero = datetime.fromtimestamp(int(ts[0]) / 1e9, tz=UTC)
-        ultimo = datetime.fromtimestamp(int(ts[-1]) / 1e9, tz=UTC)
-        corte = registro.fijar_corte(simbolo, tf, calcular_corte(primero, ultimo))
-        avisos.append(f"Corte del holdout de {simbolo} {tf} fijado en {corte} (ADR-0003).")
+    # --- holdout (ADR-0003): un corte por activo, común a todos los timeframes
+    corte = asegurar_corte(registro, simbolo, tf_base, ts)
+    avisos.append(f"Holdout de {simbolo} desde {corte}: el backtest no lo usa (ADR-0003).")
     corte_ns = _ns(corte)
     desde_ns = _ns(desde) if desde else int(ts[0])
-    hasta_ns = _ns(hasta) if hasta else int(ts[-1]) + 1
+    hasta_ns = _ns(hasta) if hasta else int(ts[-1]) + TF_NS[tf_base]
     if desde_ns >= corte_ns:
         raise ErrorBacktest(
             f"el periodo pedido empieza dentro del holdout ({corte}): el holdout solo se abre "
             "en el examen final"
         )
-    if hasta_ns > corte_ns:
-        hasta_ns = corte_ns
-        avisos.append(f"El backtest se detiene en el corte del holdout ({corte}).")
-    sel = (ts >= desde_ns) & (ts < hasta_ns)
+    hasta_ns = min(hasta_ns, corte_ns)
+    # Una barra base solo entra si termina antes del corte (si no, vería minutos del holdout).
+    sel = (ts >= desde_ns) & (ts + TF_NS[tf_base] <= hasta_ns)
     tabla = tabla.filter(pa.array(sel))
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras en el periodo pedido")

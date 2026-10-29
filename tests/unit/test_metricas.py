@@ -67,7 +67,7 @@ def test_sharpe_y_var() -> None:
     eq = 1000 * np.cumprod(np.r_[1.0, 1 + r])
     ts = np.array([T0 + i * DIA_NS for i in range(len(eq))])
     m = calcular(ops([1.0]), eq, ts, capital=1000.0, clase="cripto", calendario=CAL)
-    _, rd = retornos_diarios(eq, ts, CAL)
+    _, rd = retornos_diarios(eq, ts, CAL, 1000.0)
     rd = rd[np.isfinite(rd)]
     esperado = rd.mean() / rd.std(ddof=1) * math.sqrt(365)
     assert m["ratios"]["sharpe"] == pytest.approx(esperado)
@@ -104,3 +104,13 @@ def test_sin_operaciones() -> None:
     assert m["operaciones"]["numero"] == 0
     assert m["operaciones"]["acierto_pct"] is None
     assert m["desgloses"] == {}
+
+
+def test_primer_retorno_diario_contra_el_capital() -> None:
+    """El primer día se mide contra el capital inicial: lo ganado en la primera barra cuenta."""
+    ts = np.array([T0, T0 + H, T0 + DIA_NS])
+    eq = np.array([1010.0, 1020.0, 1020.0])
+    _, rd = retornos_diarios(eq, ts, CAL, 1000.0)
+    assert rd == pytest.approx([0.02, 0.0])
+    _, sin_capital = retornos_diarios(eq, ts, CAL)
+    assert sin_capital[0] == pytest.approx(1020 / 1010 - 1)

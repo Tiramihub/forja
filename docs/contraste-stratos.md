@@ -210,13 +210,13 @@ mercados) o solo los prioritarios del ADR-0008 (oro, índices y forex mayores) p
 fase 1. Recomiendo los prioritarios en la fase 1 y el catálogo amplio como tarea de datos
 en paralelo a la fase 2: un catálogo grande sin motor no sirve de nada.
 
-## Impacto en las fases (si se aprueba todo)
+## Impacto en las fases (aprobado; corregido el 2026-10-28 para que coincida con el ADR-0019)
 
 | Fase | Se añade |
 |---|---|
-| 1 | VaR y CVaR; pestañas del Runner; exclusiones en el registro; nodos de gestión de operaciones manuales en el catálogo |
+| 1 | VaR y CVaR; pestañas del Runner |
 | 2 | Barrido grueso → fino y tabla de exclusiones en Auto-Pro; validación en lote; pantalla de supervivencia por activo (datos); Vision Lab como estrés (D1-B) |
-| 3 | Exportación a MQL de los nodos de IA congelados (árboles, pesos, tabla Q) |
+| 3 | Exportación a MQL de los nodos de IA congelados (árboles, pesos, tabla Q); nodos de gestión de operaciones manuales |
 | 4 | Sistema de diseño; barra de salud, riesgo, régimen y estilo; Flow Heatmap y diagnóstico; Blueprint; biblioteca con huella; Bot Legendario |
 | 5 | Analizador de regímenes (7 estados, transición, Hurst, entropía); Análisis cuantitativo de mercado; escáner; nodos de IA; Self-Healer; Smart Router; indicadores reconstruidos |
 | 6 | Correlation Lab completo; supervisor de cartera; kill switch en escalones; watchdog |

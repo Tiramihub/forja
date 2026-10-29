@@ -17,8 +17,12 @@ ADR-0015 (N, holdout en tiempo e identidad de una prueba). La base de datos es S
   - `metricas_json`, `retornos_ruta` (Parquet de retornos para el PBO y el DSR) y
     `manifiesto_ruta`.
 - **`apertura_holdout`.** Una fila por apertura, con activo, timeframe, corte, estrategia,
-  la prueba que la usó y el veredicto. Lleva `UNIQUE (simbolo, timeframe, hash_logica)`.
-- **`corte_holdout`.** La fecha de inicio del holdout de cada (símbolo, timeframe).
+  la prueba que la usó y el veredicto. Lleva `UNIQUE (simbolo, timeframe, hash_logica)`. Las aperturas se **cuentan por activo**:
+  abrir el holdout del mismo activo en otro timeframe suma a la misma cuenta.
+- **`corte_holdout`.** La fecha de inicio del holdout de cada **activo**, común a todos sus
+  timeframes (si no, un H4 vería el holdout de un H1). Guarda con qué timeframe se fijó,
+  como dato. Un registro antiguo, con un corte por (símbolo, timeframe), se migra al abrirlo
+  quedándose con el corte más antiguo de cada activo.
 
 ## Identidad de una prueba (`clave`)
 
@@ -50,7 +54,8 @@ El N efectivo, que agrupa variantes correlacionadas, se calcula en la fase 2.
 1. **Corte.**
    - `calcular_corte(desde, hasta)` da el inicio del último 20 % en **tiempo de
      calendario**, no en barras.
-   - `fijar_corte(simbolo, tf, corte)` lo fija al registrar el activo por primera vez.
+   - `fijar_corte(simbolo, tf, corte)` lo fija al registrar el activo por primera vez (lo hace
+     `forja datos importar`); `tf` solo se guarda como dato.
      Repetirlo igual no hace nada; moverlo falla (`CorteYaFijado`).
    - Los datos posteriores forman el tramo `fresco`.
 2. **Apertura.** `abrir_holdout(simbolo, tf, hash_logica)` registra la apertura y

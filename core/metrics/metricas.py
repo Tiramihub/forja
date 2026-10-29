@@ -112,15 +112,16 @@ def _curtosis_robusta(x: np.ndarray) -> float:
 
 
 def retornos_diarios(
-    eq: np.ndarray, ts: np.ndarray, cal: Calendario
+    eq: np.ndarray, ts: np.ndarray, cal: Calendario, capital: float | None = None
 ) -> tuple[np.ndarray, np.ndarray]:
-    """(día del bróker, retorno) a partir de la curva de capital por barra."""
+    """(día del bróker, retorno) a partir de la curva de capital por barra. El primer día
+    se mide contra el capital inicial (si no se da, contra la primera barra)."""
     if len(eq) == 0:
         return np.array([], np.int64), np.array([])
     dia = cal.dia(ts)
     fin = np.r_[np.flatnonzero(dia[1:] != dia[:-1]), len(dia) - 1]
     cierre = eq[fin]
-    previo = np.r_[eq[0], cierre[:-1]]
+    previo = np.r_[eq[0] if capital is None else capital, cierre[:-1]]
     with np.errstate(divide="ignore", invalid="ignore"):
         r = cierre / previo - 1.0
     return dia[fin], r
@@ -146,7 +147,7 @@ def calcular(
     final = float(eq[-1]) if len(eq) else capital
     anios = (ts[-1] - ts[0]) / (365.25 * DIA_NS) if len(ts) > 1 else 0.0
 
-    _, rd = retornos_diarios(eq, ts, calendario)
+    _, rd = retornos_diarios(eq, ts, calendario, capital)
     rd = rd[np.isfinite(rd)]
     dd_dinero, dd_pct = _drawdown(eq) if len(eq) else (np.array([0.0]), np.array([0.0]))
     max_dd_pct = float(-dd_pct.min()) * 100 if len(dd_pct) else 0.0
