@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "id": "oraculo-t13",
+  "nombre": "Nota 86 · T13: ruptura de PDH/PDL en EURUSD con filtro de rango",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "M15",
+  "nodos": [
+    {
+      "id": "rango",
+      "tipo": "nivel.rango_dias",
+      "params": {
+        "dias": {
+          "valor": 100
+        },
+        "precio": {
+          "valor": "medio"
+        }
+      }
+    },
+    {
+      "id": "amplio",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rango.rango_hoy",
+        "b": "rango.media"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "dia",
+      "tipo": "nivel.dia",
+      "params": {
+        "cual": {
+          "valor": "en_curso"
+        },
+        "precio": {
+          "valor": "medio"
+        }
+      }
+    },
+    {
+      "id": "entrada",
+      "tipo": "orden.stop",
+      "entradas": {
+        "senal": "amplio",
+        "nivel_largo": "dia.maximo",
+        "nivel_corto": "dia.minimo"
+      },
+      "params": {
+        "direccion": {
+          "valor": "ambos"
+        },
+        "cancelar": {
+          "valor": "fin_dia"
+        },
+        "oco_ambiguo": {
+          "valor": "descartar"
+        },
+        "max_posiciones": {
+          "valor": 1
+        },
+        "colocacion": {
+          "valor": "inicio_dia"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "distancia": {
+          "valor": 0.002
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "objetivo",
+      "tipo": "salida.objetivo_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "distancia": {
+          "valor": 0.004
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "lotes": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}

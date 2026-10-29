@@ -143,6 +143,7 @@ def compilar(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Plan:
         o_int[i, nu.I_OCO] = {"descartar": 0, "largo": 1, "corto": 2}[
             p.get("oco_ambiguo", "descartar")
         ]
+        o_int[i, nu.I_COLOCACION] = {"senal": 0, "inicio_dia": 1}[p.get("colocacion", "senal")]
         senal[i] = resolver(orden.entradas["senal"]).astype(bool)
         if tipo != "mercado":
             for lado, destino in (("nivel_largo", nivel_l), ("nivel_corto", nivel_c)):

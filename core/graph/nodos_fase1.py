@@ -72,6 +72,12 @@ def _orden(nombre: str, desc: str) -> TipoNodo:
                 "descartar",
                 "Si las dos órdenes del OCO se tocan en la misma barra base",
             ),
+            "colocacion": _opcion(
+                ("senal", "inicio_dia"),
+                "senal",
+                "senal: al cierre de la barra con señal; inicio_dia: en la apertura de cada día, "
+                "con la señal y los niveles de la última barra cerrada",
+            ),
         },
         descripcion=desc,
     )

@@ -72,8 +72,8 @@ COLUMNAS_OPS = (
 # Índices de o_int y o_real (ver core/engine/compilar.py).
 I_TIPO, I_DIR, I_MAX, I_CANCEL, I_EXP, I_OCO = 0, 1, 2, 3, 4, 5
 I_S_MODO, I_T_MODO, I_TRAIL, I_BE, I_PARCIAL, I_TI_MODO, I_TI_N = 6, 7, 8, 9, 10, 11, 12
-I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO = 13, 14, 15, 16
-N_INT = 17
+I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO, I_COLOCACION = 13, 14, 15, 16, 17
+N_INT = 18
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
 N_REAL = 5
 
@@ -352,6 +352,9 @@ def simular(
     q_j = np.zeros(cap_q, np.int64)
     q_dia = np.zeros(cap_q, np.int64)
     q_par = np.full(cap_q, -1, np.int64)
+    # Los bucles solo recorren hasta la última casilla usada (rendimiento, §7).
+    p_hi = 0
+    q_hi = 0
 
     cap_t = 16
     for o in range(n_ord):
@@ -368,12 +371,13 @@ def simular(
     nuevas_o = np.empty(n_ord + cap_q, np.int64)
     nuevas_d = np.empty(n_ord + cap_q)
     nuevas_px = np.empty(n_ord + cap_q)
+    nuevas_j = np.empty(n_ord + cap_q, np.int64)
 
     for k in range(n):
         j_acc = accion[k]
 
         # 0. Cancelar las órdenes pendientes que caducan.
-        for q in range(cap_q):
+        for q in range(q_hi):
             if not q_act[q]:
                 continue
             o = q_ord[q]
@@ -385,7 +389,7 @@ def simular(
                 n_ev = _evento(ev, n_ev, k, CANCELADA, o, q_niv[q])
 
         # 1. Salidas en la apertura: tiempo, viernes y señal contraria.
-        for p in range(cap_p):
+        for p in range(p_hi):
             if not p_act[p] or p_kent[p] >= k:
                 continue
             o = p_ord[p]
@@ -445,7 +449,7 @@ def simular(
 
         # 2. Trailing con el cierre de la barra de la estrategia que acaba de terminar.
         if j_acc >= 0:
-            for p in range(cap_p):
+            for p in range(p_hi):
                 if p_act[p] and p_kent[p] < k and o_int[p_ord[p], I_TRAIL] == 1:
                     dist = tr_dist[p_ord[p], j_acc]
                     if np.isfinite(dist):
@@ -454,57 +458,70 @@ def simular(
                         else:
                             p_sl[p] = min(p_sl[p], sac[j_acc] + dist)
 
-        # 3. Señales nuevas: entradas a mercado y órdenes pendientes.
+        # 3. Señales nuevas: entradas a mercado y órdenes pendientes. Una orden se decide al
+        # cierre de su barra (colocación "senal") o en la apertura de la primera barra de cada
+        # día con la última barra cerrada (colocación "inicio_dia", como un EA que actúa en el
+        # primer tick del día). Ninguna de las dos usa datos posteriores a esa barra.
         n_nuevas = 0
-        if j_acc >= 0:
-            for o in range(n_ord):
-                if not senal[o, j_acc]:
+        inicio_dia = k > 0 and es_inicio[k] and jbar[k - 1] >= 0 and jbar[k - 1] != jbar[k]
+        for o in range(n_ord):
+            if o_int[o, I_COLOCACION] == 1:
+                if not inicio_dia:
                     continue
-                ocup = 0
-                for p in range(cap_p):
-                    if p_act[p] and p_ord[p] == o:
-                        ocup += 1
-                for q in range(cap_q):
-                    if q_act[q] and q_ord[q] == o and (q_par[q] < 0 or q_par[q] > q):
-                        ocup += 1
-                if ocup >= o_int[o, I_MAX]:
-                    n_ev = _evento(ev, n_ev, k, MAX_POS, o, 0.0)
+                jj = jbar[k - 1]
+            elif j_acc >= 0:
+                jj = j_acc
+            else:
+                continue
+            if not senal[o, jj]:
+                continue
+            ocup = 0
+            for p in range(p_hi):
+                if p_act[p] and p_ord[p] == o:
+                    ocup += 1
+            for q in range(q_hi):
+                if q_act[q] and q_ord[q] == o and (q_par[q] < 0 or q_par[q] > q):
+                    ocup += 1
+            if ocup >= o_int[o, I_MAX]:
+                n_ev = _evento(ev, n_ev, k, MAX_POS, o, 0.0)
+                continue
+            direc = o_int[o, I_DIR]
+            if o_int[o, I_TIPO] == 0:
+                dd = 1.0 if direc == 1 else -1.0
+                nuevas_o[n_nuevas] = o
+                nuevas_d[n_nuevas] = dd
+                nuevas_px[n_nuevas] = (ao[k] + slip[k]) if dd > 0 else (bo[k] - slip[k])
+                nuevas_j[n_nuevas] = jj
+                n_nuevas += 1
+                continue
+            colocadas = np.full(2, -1, np.int64)
+            nc = 0
+            for lado in (1, -1):
+                if (direc == 1 and lado == -1) or (direc == -1 and lado == 1):
                     continue
-                direc = o_int[o, I_DIR]
-                if o_int[o, I_TIPO] == 0:
-                    dd = 1.0 if direc == 1 else -1.0
-                    nuevas_o[n_nuevas] = o
-                    nuevas_d[n_nuevas] = dd
-                    nuevas_px[n_nuevas] = (ao[k] + slip[k]) if dd > 0 else (bo[k] - slip[k])
-                    n_nuevas += 1
+                niv = nivel_l[o, jj] if lado == 1 else nivel_c[o, jj]
+                if not np.isfinite(niv):
+                    n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, 0.0)
                     continue
-                colocadas = np.full(2, -1, np.int64)
-                nc = 0
-                for lado in (1, -1):
-                    if (direc == 1 and lado == -1) or (direc == -1 and lado == 1):
-                        continue
-                    niv = nivel_l[o, j_acc] if lado == 1 else nivel_c[o, j_acc]
-                    if not np.isfinite(niv):
-                        n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, 0.0)
-                        continue
-                    for q in range(cap_q):
-                        if not q_act[q]:
-                            q_act[q] = True
-                            q_ord[q] = o
-                            q_d[q] = lado
-                            q_niv[q] = niv
-                            q_j[q] = j_acc
-                            q_dia[q] = dia_num[k]
-                            q_par[q] = -1
-                            colocadas[nc] = q
-                            nc += 1
-                            break
-                if nc == 2:
-                    q_par[colocadas[0]] = colocadas[1]
-                    q_par[colocadas[1]] = colocadas[0]
+                for q in range(min(q_hi + 1, cap_q)):
+                    if not q_act[q]:
+                        q_hi = max(q_hi, q + 1)
+                        q_act[q] = True
+                        q_ord[q] = o
+                        q_d[q] = lado
+                        q_niv[q] = niv
+                        q_j[q] = jj
+                        q_dia[q] = dia_num[k]
+                        q_par[q] = -1
+                        colocadas[nc] = q
+                        nc += 1
+                        break
+            if nc == 2:
+                q_par[colocadas[0]] = colocadas[1]
+                q_par[colocadas[1]] = colocadas[0]
 
         # 4. Órdenes pendientes que se tocan en esta barra.
-        for q in range(cap_q):
+        for q in range(q_hi):
             if not q_act[q]:
                 continue
             par = q_par[q]
@@ -548,6 +565,7 @@ def simular(
             nuevas_o[n_nuevas] = o
             nuevas_d[n_nuevas] = q_d[qq]
             nuevas_px[n_nuevas] = pxs[elegida]
+            nuevas_j[n_nuevas] = q_j[qq]
             n_nuevas += 1
             q_act[q] = False
             if par >= 0:
@@ -555,7 +573,7 @@ def simular(
 
         # 5. Abrir las posiciones nuevas: stop, objetivo, tamaño y margen.
         eq_actual = balance
-        for p in range(cap_p):
+        for p in range(p_hi):
             if p_act[p]:
                 marca = bo[k] if p_d[p] > 0 else ao[k]
                 eq_actual += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
@@ -563,7 +581,7 @@ def simular(
             o = nuevas_o[t]
             dd = nuevas_d[t]
             entrada = nuevas_px[t]
-            j_sen = j_acc if j_acc >= 0 else jbar[k]
+            j_sen = nuevas_j[t]  # la barra en que se decidió la entrada
             s_modo = o_int[o, I_S_MODO]
             dist = np.nan
             if s_modo == 1:
@@ -601,12 +619,13 @@ def simular(
                 n_ev = _evento(ev, n_ev, k, RECHAZO_MARGEN, o, req)
                 continue
             p = -1
-            for pp in range(cap_p):
+            for pp in range(min(p_hi + 1, cap_p)):
                 if not p_act[pp]:
                     p = pp
                     break
             if p < 0:
                 continue
+            p_hi = max(p_hi, p + 1)
             p_act[p] = True
             p_ord[p] = o
             p_d[p] = dd
@@ -633,7 +652,7 @@ def simular(
                 p_ktiempo[p] = n + 1
 
         # 6. Dentro de la barra: stop, objetivo, parcial y breakeven.
-        for p in range(cap_p):
+        for p in range(p_hi):
             if not p_act[p]:
                 continue
             o = p_ord[p]
@@ -717,12 +736,12 @@ def simular(
 
         # 7. Valor de la cuenta al cierre y stop out.
         eq = balance
-        for p in range(cap_p):
+        for p in range(p_hi):
             if p_act[p]:
                 marca = bc[k] if p_d[p] > 0 else ac[k]
                 eq += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
         if margen_usado > 0 and eq / margen_usado * 100.0 < stop_out:
-            for p in range(cap_p):
+            for p in range(p_hi):
                 if not p_act[p]:
                     continue
                 px = bc[k] if p_d[p] > 0 else ac[k]
@@ -772,7 +791,7 @@ def simular(
     # Fin de los datos: se cierra lo que quede al último cierre.
     if n > 0:
         k = n - 1
-        for p in range(cap_p):
+        for p in range(p_hi):
             if not p_act[p]:
                 continue
             px = bc[k] if p_d[p] > 0 else ac[k]

@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "id": "oraculo-t12",
+  "nombre": "Nota 86 · T12: primera rotura de PDH/PDL en oro",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "M15",
+  "nodos": [
+    {
+      "id": "siempre",
+      "tipo": "filtro.horario"
+    },
+    {
+      "id": "dia",
+      "tipo": "nivel.dia",
+      "params": {
+        "cual": {
+          "valor": "en_curso"
+        },
+        "precio": {
+          "valor": "medio"
+        }
+      }
+    },
+    {
+      "id": "entrada",
+      "tipo": "orden.stop",
+      "entradas": {
+        "senal": "siempre",
+        "nivel_largo": "dia.maximo",
+        "nivel_corto": "dia.minimo"
+      },
+      "params": {
+        "direccion": {
+          "valor": "ambos"
+        },
+        "cancelar": {
+          "valor": "fin_dia"
+        },
+        "oco_ambiguo": {
+          "valor": "descartar"
+        },
+        "max_posiciones": {
+          "valor": 1
+        },
+        "colocacion": {
+          "valor": "inicio_dia"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "distancia": {
+          "valor": 5.6
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "objetivo",
+      "tipo": "salida.objetivo_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "distancia": {
+          "valor": 14.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "fin_de_dia",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "lotes": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}

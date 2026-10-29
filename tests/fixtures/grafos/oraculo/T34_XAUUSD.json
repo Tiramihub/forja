@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0",
+  "id": "oraculo-t34",
+  "nombre": "Nota 86 · T34: cierre H1 sobre el PDH en oro, solo largos",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "excepcion_sin_stop": "Regla de la nota 86 tal cual: sin stop, salida al final del día del bróker.",
+  "nodos": [
+    {
+      "id": "pdh",
+      "tipo": "nivel.dia",
+      "params": {
+        "cual": {
+          "valor": "anterior"
+        },
+        "precio": {
+          "valor": "medio"
+        }
+      }
+    },
+    {
+      "id": "sobre",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio_medio.close",
+        "b": "pdh.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "primera",
+      "tipo": "logica.primera_vez_dia",
+      "entradas": {
+        "senal": "sobre"
+      }
+    },
+    {
+      "id": "ultima",
+      "tipo": "logica.ultima_barra_dia"
+    },
+    {
+      "id": "no_ultima",
+      "tipo": "logica.no",
+      "entradas": {
+        "a": "ultima"
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "primera",
+        "b": "no_ultima"
+      }
+    },
+    {
+      "id": "entrada",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "fin_de_dia",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "entrada"
+      },
+      "params": {
+        "lotes": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}

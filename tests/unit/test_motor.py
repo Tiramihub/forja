@@ -536,3 +536,41 @@ def test_mercado_sin_ask_ni_spread() -> None:
         construir(t, "M15", "M15", ficha())
     m = construir(t, "M15", "M15", ficha(), spread_puntos=10)
     assert m.base.ao[0] == pytest.approx(100.1)
+
+
+def test_colocacion_al_inicio_del_dia() -> None:
+    """La orden se coloca en la apertura del día con la última barra cerrada del anterior,
+    aunque falte la barra que cierra el día por calendario (un cierre anticipado)."""
+    orden = {
+        "id": "entrada",
+        "tipo": "orden.stop",
+        "entradas": {"senal": "siempre", "nivel_largo": "dia.maximo"},
+        "params": {"direccion": {"valor": "largo"}, "colocacion": {"valor": "inicio_dia"}},
+    }
+    extra = [
+        {"id": "siempre", "tipo": "filtro.horario"},
+        {"id": "dia", "tipo": "nivel.dia", "params": {"cual": {"valor": "en_curso"}}},
+    ]
+    nodos_base = [
+        n for n in grafo([stop(5.0)]).model_dump()["nodos"] if n["id"] not in ("umbral", "cruce")
+    ]
+    # Lunes: 60 barras planas con un máximo de 101 (falta el final del día); martes: sube a 102.
+    lunes = [*plano(30), (100.0, 101.0, 99.9, 100.0), *plano(29)]
+    hueco = 28  # barras que faltan hasta las 22:00 UTC (cierre anticipado)
+    filas = [*lunes, *plano(10, 100.5), (100.5, 102.0, 100.4, 101.8), *plano(5, 101.8)]
+    ts = [T0 + i * M15 for i in range(len(lunes))]
+    ts += [T0 + (len(lunes) + hueco + i) * M15 for i in range(len(filas) - len(lunes))]
+    tabla = barras(filas).set_column(0, "ts", pa.array(ts, pa.int64()))
+    g = cargar(
+        {
+            "schema_version": "1.0",
+            "id": "inicio-dia",
+            "nombre": "inicio de día",
+            "timeframe": "M15",
+            "nodos": [orden, *extra, *[n for n in nodos_base if n["id"] != "entrada"]],
+        }
+    )
+    op = unica(ejecutar(g, construir(tabla, "M15", "M15", ficha()), SIN_SLIP))
+    # El ask llega a 101 en la primera barra del martes que sube (102 + 0,10 de spread).
+    assert op["precio_entrada"] == pytest.approx(101.0)
+    assert op["k_entrada"] == len(lunes) + 10
