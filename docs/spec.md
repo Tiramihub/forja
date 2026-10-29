@@ -303,6 +303,8 @@ representación intermedia escrita a mano.
 - **Parámetros declarativos:** cada parámetro numérico declara mínimo, máximo, paso y si
   es optimizable. De ahí salen el optimizador, la prueba de sensibilidad y los `input`
   del EA.
+  **Cambio (ADR-0024):** en el grafo 1.1, un parámetro de opción (por ejemplo, el lado de
+  la orden) también puede ser optimizable, con su lista de `candidatos`.
 - **Validación al guardar:** sin ciclos, sin nodos sueltos y sin entradas sin salida de
   riesgo. Toda estrategia debe tener stop de pérdida o una excepción explícita aceptada
   por el usuario.

@@ -42,7 +42,9 @@ el motor y lo traduce el generador MQL.
 
 **Parámetros:**
 - Numérico: `{"valor", "min", "max", "paso", "optimizable"}`.
-- Opción: `{"valor": "largo"}`.
+- Opción: `{"valor": "largo"}`. Desde el grafo 1.1 (ADR-0024), también
+  `{"valor": "largo", "optimizable": true, "candidatos": ["largo", "corto", "ambos"]}`: al
+  menos dos candidatos, todos válidos, sin repetir y con el `valor` entre ellos.
 - Un optimizable necesita `min`, `max` y `paso`, y `valor` debe estar en la rejilla
   `min + k·paso`, con una tolerancia de 1e-9 pasos.
 - `true` no es un número, y NaN e infinito no se admiten.

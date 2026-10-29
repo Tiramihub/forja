@@ -30,3 +30,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0021](0021-diseno-visual.md) | Diseño visual en la línea de StratOS, con sistema de diseño propio |
 | [0022](0022-bot-legendario.md) | Bot Legendario con búsqueda en internet |
 | [0023](0023-catalogo-de-mercados.md) | Catálogo amplio de mercados, en paralelo a la fase 2 |
+| [0024](0024-parametros-de-opcion-optimizables.md) | Parámetros de opción optimizables (grafo 1.1) |

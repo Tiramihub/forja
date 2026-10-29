@@ -1,6 +1,6 @@
 # Plan de la Fase 2 — optimización y suite de validación
 
-Fecha: 2026-10-29. Estado: **borrador para revisión**.
+Fecha: 2026-10-29. Estado: **aprobado** (respuestas al final).
 
 Como pide §17, primero se escriben las pruebas de calibración de §14 (que deben fallar) y
 luego la suite, hasta que pasen.
@@ -400,3 +400,28 @@ En paralelo, en otra sesión: el catálogo de mercados (§8).
     - **Propuesta:** una hoja de estilo de impresión y «Imprimir → PDF» desde el
       navegador, sin dependencias nuevas. Si quieres un PDF generado por comando, haría
       falta un navegador sin cabeza (Playwright), que entra en la fase 4 de todas formas.
+
+## Respuestas aprobadas (2026-10-29)
+
+Adrián aprobó el plan con **todas las propuestas**:
+
+1. `forja validar` hace las capas 1-8 y deja un preveredicto. `forja examen` abre el
+   holdout, solo si el preveredicto no es Rechazado, y da el veredicto final.
+2. Genética propia y Optuna fuera de la fase. Nada de DEAP.
+3. La N efectiva agrupa las variantes de la familia con correlación > 0,7. Entra en el
+   Deflated Sharpe, y el azar se corrige con Šidák, con hasta 20.000 simulaciones.
+4. La capa 7 usa un clasificador provisional por reglas (ADX y ATR), causal y con su
+   prueba de lookahead. El Vision Lab va con bloques y GARCH; la cadena de regímenes llega
+   en la fase 5.
+5. El catálogo de mercados va en sesiones aparte, en paralelo. Sonnet 5.5 (esfuerzo
+   medio) escribe y prueba los descargadores; después, Haiku 5.5 (esfuerzo bajo) hace la
+   descarga masiva en M1. yfinance en D1 solo para lo que Dukascopy no tenga.
+6. Grafo 1.1 con parámetros de opción optimizables: **ADR-0024**.
+7. Top 5 diverso: mismo grupo si, en cada parámetro, la distancia es menor del 10 % de su
+   rango.
+8. Calibración: en CI, 100 estrategias al azar sobre series sintéticas y un caso de cada
+   una de las otras pruebas. En local (marca `calibracion`), las 500 sobre los 7 mercados
+   y la curva completa de la ventaja plantada.
+9. Retornos de las variantes en una matriz Parquet por ejecución; cada prueba apunta a su
+   columna.
+10. PDF por impresión desde el navegador, con hoja de estilo de impresión.
