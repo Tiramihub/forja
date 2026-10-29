@@ -170,9 +170,16 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
 
 
 def validar_datos(datos: Any, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Valida un grafo en bruto (dict leído del JSON): primero el esquema, luego las reglas."""
+    """Valida un grafo en bruto (dict leído del JSON): primero el esquema, luego las reglas.
+    Un grafo de una versión anterior se migra antes (sin tocar la entrada)."""
+    from core.graph.migrar import GrafoInvalido, migrar  # migrar importa este módulo
+
     if not isinstance(datos, Mapping):
         return [ErrorGrafo("G00", None, "el grafo debe ser un objeto JSON")]
+    try:
+        datos = migrar(datos)
+    except GrafoInvalido as e:
+        return e.errores
     try:
         grafo = Grafo.model_validate(datos)
     except ValidationError as e:
@@ -348,7 +355,14 @@ def _problemas_param(nombre: str, p: ParamNumerico | ParamOpcion, e: EspecParam)
             return [f"{nombre} es una opción ({', '.join(e.opciones or ())}), no un número"]
         if e.opciones is not None and p.valor not in e.opciones:
             return [f"{nombre}={p.valor!r} no es una opción válida ({', '.join(e.opciones)})"]
-        return []
+        problemas = [f"{nombre}: {x}" for x in p.problemas()]
+        if e.opciones is not None:
+            ajenos = [c for c in p.candidatos or () if c not in e.opciones]
+            if ajenos:
+                problemas.append(
+                    f"{nombre}: candidatos que no son opciones válidas: {', '.join(ajenos)}"
+                )
+        return problemas
     if not isinstance(p, ParamNumerico):
         return [f"{nombre} es numérico ({e.tipo}), no una opción"]
     problemas = [f"{nombre}: {x}" for x in p.problemas()]

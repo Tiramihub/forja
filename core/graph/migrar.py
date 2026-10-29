@@ -1,7 +1,10 @@
 """Migraciones del grafo entre versiones de `schema_version` y carga validada.
 
 `MIGRACIONES` asocia una versión de origen con la función que lleva el JSON a la versión
-siguiente (y la escribe en `schema_version`). En la v1 está vacío.
+siguiente (y la escribe en `schema_version`).
+
+- 1.0 -> 1.1 (ADR-0024): los parámetros de opción admiten `optimizable` y `candidatos`. Un
+  1.0 no los tiene, así que solo cambia la versión.
 """
 
 import copy
@@ -14,10 +17,17 @@ from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo
 from core.graph.validar import ErrorGrafo, normalizar, validar_datos
 
-VERSION_ACTUAL = "1.0"
+VERSION_ACTUAL = "1.1"
 
 Migracion = Callable[[dict[str, Any]], dict[str, Any]]
-MIGRACIONES: dict[str, Migracion] = {}
+
+
+def _1_0_a_1_1(datos: dict[str, Any]) -> dict[str, Any]:
+    datos["schema_version"] = "1.1"
+    return datos
+
+
+MIGRACIONES: dict[str, Migracion] = {"1.0": _1_0_a_1_1}
 
 
 class GrafoInvalido(ValueError):

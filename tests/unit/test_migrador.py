@@ -28,7 +28,7 @@ def _0_9_a_1_0(datos: dict[str, Any]) -> dict[str, Any]:
     return datos
 
 
-JUGUETE = {"0.8": _0_8_a_0_9, "0.9": _0_9_a_1_0}
+JUGUETE = {"0.8": _0_8_a_0_9, "0.9": _0_9_a_1_0, **MIGRACIONES}
 
 
 def version_0_8(grafo_valido: dict[str, Any]) -> dict[str, Any]:
@@ -42,9 +42,22 @@ def version_0_8(grafo_valido: dict[str, Any]) -> dict[str, Any]:
     return viejo
 
 
-def test_registro_vacio_en_v1() -> None:
-    assert VERSION_ACTUAL == "1.0"
-    assert MIGRACIONES == {}
+def test_version_actual() -> None:
+    assert VERSION_ACTUAL == "1.1"
+    assert set(MIGRACIONES) == {"1.0"}  # ADR-0024
+
+
+def test_de_1_0_a_1_1_no_cambia_la_logica(grafo_valido: dict[str, Any]) -> None:
+    """La migración solo sube la versión: los hashes de lógica y de familia no cambian."""
+    from core.graph.hash import hash_familia
+
+    assert grafo_valido["schema_version"] == "1.0"
+    g10 = cargar(grafo_valido)
+    nuevo = copy.deepcopy(grafo_valido) | {"schema_version": "1.1"}
+    g11 = cargar(nuevo)
+    assert g10.schema_version == g11.schema_version == "1.1"
+    assert hash_logica(g10) == hash_logica(g11)
+    assert hash_familia(g10) == hash_familia(g11)
 
 
 def test_migrador(grafo_valido: dict[str, Any]) -> None:
@@ -67,7 +80,7 @@ def test_migrar_en_cadena_parcial(grafo_valido: dict[str, Any]) -> None:
     viejo = version_0_8(grafo_valido)
     viejo["schema_version"] = "0.9"
     next(n for n in viejo["nodos"] if n["id"] == "entrada")["tipo"] = "orden.mercado"
-    assert migrar(viejo, JUGUETE)["schema_version"] == "1.0"
+    assert migrar(viejo, JUGUETE)["schema_version"] == VERSION_ACTUAL
 
 
 def test_version_sin_migracion(grafo_valido: dict[str, Any]) -> None:

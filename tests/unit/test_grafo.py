@@ -9,14 +9,16 @@ import pytest
 from core.graph.catalogo import CATALOGO, Catalogo, EspecParam, TipoNodo
 from core.graph.esquema import Grafo, ParamNumerico, ParamOpcion
 from core.graph.hash import hash_logica
-from core.graph.migrar import GrafoInvalido, cargar
+from core.graph.migrar import GrafoInvalido, cargar, migrar
 from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import validar, validar_datos
 from tests.conftest import leer_grafo
 
 # Hash de lógica del grafo de §5 completado. Si cambia, cambió la forma canónica o la
-# lógica del fixture: es una ruptura de compatibilidad del registro de pruebas.
-HASH_LOGICA_VALIDO = "5801b799da64ad7b0ad9f78472520c6eac930aaa9052fb3e9f5df1fbb8e178e6"
+# lógica del fixture: es una ruptura de compatibilidad del registro de pruebas. Cambió una
+# vez, en el grafo 1.1 (ADR-0024), al sacar `schema_version` del hash de lógica: desde
+# entonces, migrar un grafo no cambia su identidad.
+HASH_LOGICA_VALIDO = "c7dd72a5cbfe17403bd93ce353f48582640ea3c027a62df4e54dc548f7b5ae77"
 
 
 def catalogo_con_repintado() -> Catalogo:
@@ -289,7 +291,7 @@ def test_g10_param_numerico_problemas() -> None:
 
 
 def test_param_opcion_y_numerico_se_distinguen(grafo_valido: dict[str, Any]) -> None:
-    grafo = Grafo.model_validate(grafo_valido)
+    grafo = Grafo.model_validate(migrar(grafo_valido))
     params = {n.id: n.params for n in grafo.nodos}
     assert isinstance(params["entrada"]["direccion"], ParamOpcion)
     assert isinstance(params["ema_rapida"]["periodo"], ParamNumerico)
@@ -408,4 +410,48 @@ def test_cargar_rellena_defectos(grafo_valido: dict[str, Any]) -> None:
 
 
 def test_validar_sobre_modelo(grafo_valido: dict[str, Any]) -> None:
-    assert validar(Grafo.model_validate(grafo_valido)) == []
+    assert validar(Grafo.model_validate(migrar(grafo_valido))) == []
+
+
+# --- ADR-0024: parámetros de opción optimizables (grafo 1.1) --------------------------
+
+
+def con_direccion(grafo_valido: dict[str, Any], **param: Any) -> dict[str, Any]:
+    d = copy.deepcopy(grafo_valido)
+    nodo(d, "entrada")["params"]["direccion"] = param
+    return d
+
+
+def test_opcion_optimizable(grafo_valido: dict[str, Any]) -> None:
+    ok = {"valor": "largo", "optimizable": True, "candidatos": ["largo", "corto"]}
+    assert validar_datos(con_direccion(grafo_valido, **ok)) == []
+    malos = [
+        ({"valor": "largo", "optimizable": True}, "necesita candidatos"),
+        ({"valor": "largo", "candidatos": ["largo", "corto"]}, "solo tienen sentido"),
+        ({"valor": "largo", "optimizable": True, "candidatos": ["largo"]}, "dos candidatos"),
+        ({"valor": "largo", "optimizable": True, "candidatos": ["largo", "largo"]}, "repetidos"),
+        ({"valor": "largo", "optimizable": True, "candidatos": ["corto", "x"]}, "no está entre"),
+        ({"valor": "largo", "optimizable": True, "candidatos": ["largo", "ambos"]}, "ambos"),
+    ]
+    for param, texto in malos:
+        errores = validar_datos(con_direccion(grafo_valido, **param))
+        assert [e.codigo for e in errores] == ["G10"], param
+        assert texto in errores[0].mensaje, (param, errores[0].mensaje)
+
+
+def test_opcion_optimizable_en_los_hashes(grafo_valido: dict[str, Any]) -> None:
+    """Como en los numéricos: el valor de una opción optimizable cambia la lógica, pero no
+    la familia; los candidatos cambian las dos."""
+    from core.graph.hash import hash_familia
+
+    def g(valor: str, candidatos: list[str]) -> Any:
+        return cargar(
+            con_direccion(grafo_valido, valor=valor, optimizable=True, candidatos=candidatos)
+        )
+
+    largo, corto = g("largo", ["largo", "corto"]), g("corto", ["largo", "corto"])
+    assert hash_logica(largo) != hash_logica(corto)
+    assert hash_familia(largo) == hash_familia(corto)
+    assert hash_familia(g("corto", ["corto", "largo"])) != hash_familia(corto)
+    # Una opción sin optimizar no cambia de hash por existir los campos nuevos.
+    assert hash_logica(cargar(grafo_valido)) == HASH_LOGICA_VALIDO

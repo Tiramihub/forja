@@ -130,7 +130,7 @@ Un float entero se escribe como entero (`2.0` → `2`). Los nodos se ordenan por
 
 | Hash | Qué excluye | Uso |
 |---|---|---|
-| `hash_logica` | `nombre`, `propietario`, `nota`, `posicion` | Registro de pruebas |
+| `hash_logica` | `schema_version`, `nombre`, `propietario`, `nota`, `posicion` | Registro de pruebas |
 | `hash_completo` | nada | Versionar |
 | `hash_familia` | lo mismo que `hash_logica` más el `valor` de los optimizables (los rangos se quedan) | PBO (ADR-0007) y N del Deflated Sharpe |
 

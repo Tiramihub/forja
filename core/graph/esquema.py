@@ -1,4 +1,4 @@
-"""Modelos Pydantic del grafo v1 (docs/grafo.md).
+"""Modelos Pydantic del grafo 1.1 (docs/grafo.md; ADR-0024).
 
 Pydantic valida la estructura (campos, tipos, valores permitidos). Las reglas que dependen
 del catálogo o del grafo entero (G01-G11) están en `validar.py`, para que cada error salga
@@ -75,6 +75,27 @@ class ParamNumerico(_Modelo):
 
 class ParamOpcion(_Modelo):
     valor: StrictStr
+    optimizable: StrictBool = False
+    candidatos: list[StrictStr] | None = None  # ADR-0024: las opciones que se prueban
+
+    def problemas(self) -> list[str]:
+        """Coherencia interna; que los candidatos existan lo mira G10 con el catálogo."""
+        if self.candidatos is None:
+            return (
+                ["un parámetro de opción optimizable necesita candidatos"]
+                if self.optimizable
+                else []
+            )
+        if not self.optimizable:
+            return ["los candidatos solo tienen sentido en un parámetro optimizable"]
+        p = []
+        if len(self.candidatos) < 2:
+            p.append("un parámetro optimizable necesita al menos dos candidatos")
+        if len(set(self.candidatos)) != len(self.candidatos):
+            p.append("hay candidatos repetidos")
+        if self.valor not in self.candidatos:
+            p.append(f"valor {self.valor!r} no está entre los candidatos")
+        return p
 
 
 class Nodo(_Modelo):
@@ -87,7 +108,7 @@ class Nodo(_Modelo):
 
 
 class Grafo(_Modelo):
-    schema_version: Literal["1.0"]
+    schema_version: Literal["1.1"]
     id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     nombre: str
     simbolo_por_defecto: str | None = None
