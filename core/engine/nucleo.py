@@ -1,0 +1,818 @@
+"""Bucle de órdenes y posiciones en Numba sobre la serie base (§7).
+
+Sin `fastmath` (ADR-0012). Todo es determinista: el slippage aleatorio llega ya generado con
+la semilla. El mismo `revisar_barra` decide las salidas por stop y objetivo en el motor del
+grafo y en la simulación en lote de entradas arbitrarias (ADR-0005).
+
+Convenciones (§7):
+- los largos entran al ask y salen al bid; los cortos, al revés;
+- si el stop y el objetivo caen en la misma barra base, cuenta el stop;
+- un stop o un objetivo saltado por un gap se ejecuta en la apertura, salvo en la barra de
+  entrada, donde se usa el nivel;
+- una salida en la apertura de la primera barra de un día del bróker no paga esa noche.
+"""
+
+import numpy as np
+from numba import njit
+
+# Motivos de salida.
+TIEMPO, STOP, OBJETIVO, CONTRARIA, VIERNES, STOP_OUT, FIN_DATOS, PARCIAL = range(8)
+MOTIVOS = (
+    "tiempo",
+    "stop",
+    "objetivo",
+    "senal_contraria",
+    "viernes",
+    "stop_out",
+    "fin_datos",
+    "parcial",
+)
+
+# Eventos del registro.
+RECHAZO_LOTE = 1
+RECHAZO_MARGEN = 2
+AJUSTE_STOP = 3
+OCO_AMBIGUO = 4
+EV_STOP_OUT = 5
+CANCELADA = 6
+SIN_NIVEL = 7
+MAX_POS = 8
+EVENTOS = {
+    RECHAZO_LOTE: "rechazo_lote_minimo",
+    RECHAZO_MARGEN: "rechazo_margen",
+    AJUSTE_STOP: "stop_ajustado_al_nivel_minimo",
+    OCO_AMBIGUO: "oco_ambiguo_descartado",
+    EV_STOP_OUT: "stop_out",
+    CANCELADA: "orden_cancelada",
+    SIN_NIVEL: "orden_sin_nivel",
+    MAX_POS: "maximo_de_posiciones",
+}
+
+# Columnas de la tabla de operaciones.
+COLUMNAS_OPS = (
+    "orden",
+    "direccion",
+    "lotes",
+    "k_entrada",
+    "k_salida",
+    "precio_entrada",
+    "precio_salida",
+    "motivo",
+    "bruto",
+    "comision",
+    "swap",
+    "neto",
+    "mae",
+    "mfe",
+    "noches",
+    "r",
+    "riesgo",
+)
+
+# Índices de o_int y o_real (ver core/engine/compilar.py).
+I_TIPO, I_DIR, I_MAX, I_CANCEL, I_EXP, I_OCO = 0, 1, 2, 3, 4, 5
+I_S_MODO, I_T_MODO, I_TRAIL, I_BE, I_PARCIAL, I_TI_MODO, I_TI_N = 6, 7, 8, 9, 10, 11, 12
+I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO = 13, 14, 15, 16
+N_INT = 17
+R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
+N_REAL = 5
+
+INF = np.inf
+
+
+@njit(cache=True)
+def revisar_barra(
+    d: float,
+    sl: float,
+    tp: float,
+    k: int,
+    en_entrada: bool,
+    bo: np.ndarray,
+    bh: np.ndarray,
+    bl: np.ndarray,
+    ao: np.ndarray,
+    ah: np.ndarray,
+    al: np.ndarray,
+) -> tuple[int, float]:
+    """¿Sale la posición en la barra base k por stop u objetivo? Devuelve (motivo, precio),
+    con motivo -1 si no sale."""
+    if d > 0:
+        lo_, hi_, op = bl[k], bh[k], bo[k]
+        if lo_ <= sl:
+            return STOP, (op if (not en_entrada and op < sl) else sl)
+        if hi_ >= tp:
+            return OBJETIVO, (op if (not en_entrada and op > tp) else tp)
+    else:
+        lo_, hi_, op = al[k], ah[k], ao[k]
+        if hi_ >= sl:
+            return STOP, (op if (not en_entrada and op > sl) else sl)
+        if lo_ <= tp:
+            return OBJETIVO, (op if (not en_entrada and op < tp) else tp)
+    return -1, 0.0
+
+
+@njit(cache=True)
+def noches_swap(
+    k_ent: int,
+    k_sal: int,
+    en_apertura: bool,
+    dia_num: np.ndarray,
+    es_inicio: np.ndarray,
+    dow_dia: np.ndarray,
+    triple: int,
+) -> tuple[int, float]:
+    """Noches del bróker con la posición abierta (días con datos, como la nota 86) y su
+    peso: el día del triple swap cuenta 3."""
+    noches = dia_num[k_sal] - dia_num[k_ent]
+    if en_apertura and es_inicio[k_sal] and noches > 0:
+        noches -= 1
+    peso = 0.0
+    for dd in range(dia_num[k_ent], dia_num[k_ent] + noches):
+        peso += 3.0 if dow_dia[dd] == triple else 1.0
+    return noches, peso
+
+
+@njit(cache=True)
+def coste_operacion(
+    d: float,
+    p_ent: float,
+    p_sal: float,
+    lotes: float,
+    peso_noches: float,
+    contrato: float,
+    punto: float,
+    com_modo: int,
+    comision: float,
+    swap_modo: int,
+    swap_l: float,
+    swap_c: float,
+) -> tuple[float, float, float]:
+    """(bruto, comisión, swap) en la divisa de beneficio. La comisión es un coste positivo;
+    el swap lleva el signo de la ficha (negativo = coste)."""
+    bruto = d * (p_sal - p_ent) * contrato * lotes
+    if com_modo == 1:
+        com = comision * lotes
+    elif com_modo == 2:
+        com = comision / 100.0 * p_ent * contrato * lotes
+    else:
+        com = 0.0
+    sw_v = swap_l if d > 0 else swap_c
+    if swap_modo == 0:
+        swap = sw_v * punto * contrato * lotes * peso_noches
+    elif swap_modo == 1:
+        swap = sw_v * lotes * peso_noches
+    else:
+        swap = sw_v / 100.0 / 360.0 * p_ent * contrato * lotes * peso_noches
+    return bruto, com, swap
+
+
+@njit(cache=True)
+def simular_lote(
+    k_ent: np.ndarray,
+    d: np.ndarray,
+    sl: np.ndarray,
+    tp: np.ndarray,
+    k_tiempo: np.ndarray,
+    bo: np.ndarray,
+    bh: np.ndarray,
+    bl: np.ndarray,
+    bc: np.ndarray,
+    ao: np.ndarray,
+    ah: np.ndarray,
+    al: np.ndarray,
+    ac: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Entradas arbitrarias e independientes con la maquinaria de salida del motor
+    (ADR-0005). Devuelve (precio de salida, índice base, motivo)."""
+    m = k_ent.shape[0]
+    n = bo.shape[0]
+    xp = np.empty(m)
+    xi = np.empty(m, np.int64)
+    mot = np.empty(m, np.int64)
+    for t in range(m):
+        hecho = False
+        for k in range(k_ent[t], n):
+            if k >= k_tiempo[t] and k > k_ent[t]:
+                xp[t] = bo[k] if d[t] > 0 else ao[k]
+                xi[t] = k
+                mot[t] = TIEMPO
+                hecho = True
+                break
+            motivo, precio = revisar_barra(
+                d[t], sl[t], tp[t], k, k == k_ent[t], bo, bh, bl, ao, ah, al
+            )
+            if motivo >= 0:
+                xp[t] = precio
+                xi[t] = k
+                mot[t] = motivo
+                hecho = True
+                break
+        if not hecho:
+            xp[t] = bc[n - 1] if d[t] > 0 else ac[n - 1]
+            xi[t] = n - 1
+            mot[t] = FIN_DATOS
+    return xp, xi, mot
+
+
+@njit(cache=True)
+def _evento(ev: np.ndarray, n_ev: int, k: int, codigo: int, orden: int, valor: float) -> int:
+    if n_ev < ev.shape[0]:
+        ev[n_ev, 0] = k
+        ev[n_ev, 1] = codigo
+        ev[n_ev, 2] = orden
+        ev[n_ev, 3] = valor
+        return n_ev + 1
+    return n_ev
+
+
+@njit(cache=True)
+def _anotar(
+    ops: np.ndarray,
+    n_ops: int,
+    orden: int,
+    d: float,
+    lotes: float,
+    k_ent: int,
+    k_sal: int,
+    p_ent: float,
+    p_sal: float,
+    motivo: int,
+    bruto: float,
+    com: float,
+    sw: float,
+    neto: float,
+    mae: float,
+    mfe: float,
+    noches: int,
+    riesgo: float,
+) -> int:
+    r = ops[n_ops]
+    r[0] = orden
+    r[1] = d
+    r[2] = lotes
+    r[3] = k_ent
+    r[4] = k_sal
+    r[5] = p_ent
+    r[6] = p_sal
+    r[7] = motivo
+    r[8] = bruto
+    r[9] = com
+    r[10] = sw
+    r[11] = neto
+    r[12] = mae
+    r[13] = mfe
+    r[14] = noches
+    r[15] = neto / riesgo if riesgo > 0 else np.nan
+    r[16] = riesgo
+    return n_ops + 1
+
+
+@njit(cache=True)
+def simular(
+    bo: np.ndarray,
+    bh: np.ndarray,
+    bl: np.ndarray,
+    bc: np.ndarray,
+    ao: np.ndarray,
+    ah: np.ndarray,
+    al: np.ndarray,
+    ac: np.ndarray,
+    dia_num: np.ndarray,
+    es_inicio: np.ndarray,
+    sig_dia: np.ndarray,
+    dow_dia: np.ndarray,
+    dia_semana: np.ndarray,
+    minuto_broker: np.ndarray,
+    conv: np.ndarray,
+    slip: np.ndarray,
+    accion: np.ndarray,
+    jbar: np.ndarray,
+    i0: np.ndarray,
+    sc: np.ndarray,
+    sac: np.ndarray,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    senal: np.ndarray,
+    nivel_l: np.ndarray,
+    nivel_c: np.ndarray,
+    s_val: np.ndarray,
+    t_val: np.ndarray,
+    tr_dist: np.ndarray,
+    co_senal: np.ndarray,
+    cuenta: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
+    """Motor completo sobre la serie base. Devuelve (operaciones, eventos, equity por barra
+    base, número de operaciones, número de eventos).
+
+    cuenta = [capital, apalancamiento, stop_out_pct, contrato, punto, lote_min, lote_max,
+              lote_paso, stops_min_pts, com_modo, comision, swap_modo, swap_l, swap_c, triple]
+    """
+    n = bo.shape[0]
+    n_ord = o_int.shape[0]
+    nj = sc.shape[0]
+    capital = cuenta[0]
+    apal = cuenta[1]
+    stop_out = cuenta[2]
+    contrato = cuenta[3]
+    punto = cuenta[4]
+    lote_min = cuenta[5]
+    lote_max = cuenta[6]
+    lote_paso = cuenta[7]
+    stops_min = cuenta[8] * punto
+    com_modo = int(cuenta[9])
+    comision = cuenta[10]
+    swap_modo = int(cuenta[11])
+    swap_l = cuenta[12]
+    swap_c = cuenta[13]
+    triple = int(cuenta[14])
+
+    cap_p = 256
+    p_act = np.zeros(cap_p, np.bool_)
+    p_ord = np.zeros(cap_p, np.int64)
+    p_d = np.zeros(cap_p)
+    p_lot = np.zeros(cap_p)
+    p_ent = np.zeros(cap_p)
+    p_kent = np.zeros(cap_p, np.int64)
+    p_sl = np.zeros(cap_p)
+    p_tp = np.zeros(cap_p)
+    p_r = np.zeros(cap_p)
+    p_riesgo = np.zeros(cap_p)
+    p_be = np.zeros(cap_p, np.bool_)
+    p_pa = np.zeros(cap_p, np.bool_)
+    p_ktiempo = np.zeros(cap_p, np.int64)
+    p_mae = np.zeros(cap_p)
+    p_mfe = np.zeros(cap_p)
+    p_margen = np.zeros(cap_p)
+
+    cap_q = 256
+    q_act = np.zeros(cap_q, np.bool_)
+    q_ord = np.zeros(cap_q, np.int64)
+    q_d = np.zeros(cap_q)
+    q_niv = np.zeros(cap_q)
+    q_j = np.zeros(cap_q, np.int64)
+    q_dia = np.zeros(cap_q, np.int64)
+    q_par = np.full(cap_q, -1, np.int64)
+
+    cap_t = 16
+    for o in range(n_ord):
+        for j in range(nj):
+            if senal[o, j]:
+                cap_t += 2
+    ops = np.zeros((cap_t, 17))
+    n_ops = 0
+    ev = np.zeros((2 * n + 16, 4))
+    n_ev = 0
+    equity = np.zeros(n)
+    balance = capital
+    margen_usado = 0.0
+    nuevas_o = np.empty(n_ord + cap_q, np.int64)
+    nuevas_d = np.empty(n_ord + cap_q)
+    nuevas_px = np.empty(n_ord + cap_q)
+
+    for k in range(n):
+        j_acc = accion[k]
+
+        # 0. Cancelar las órdenes pendientes que caducan.
+        for q in range(cap_q):
+            if not q_act[q]:
+                continue
+            o = q_ord[q]
+            canc = o_int[o, I_CANCEL]
+            caduca = canc == 0 and dia_num[k] != q_dia[q]
+            caduca = caduca or (canc == 2 and jbar[k] - (q_j[q] + 1) >= o_int[o, I_EXP])
+            if caduca:
+                q_act[q] = False
+                n_ev = _evento(ev, n_ev, k, CANCELADA, o, q_niv[q])
+
+        # 1. Salidas en la apertura: tiempo, viernes y señal contraria.
+        for p in range(cap_p):
+            if not p_act[p] or p_kent[p] >= k:
+                continue
+            o = p_ord[p]
+            motivo = -1
+            if k >= p_ktiempo[p]:
+                motivo = TIEMPO
+            elif (
+                o_int[o, I_VIERNES] == 1
+                and dia_semana[k] == 4
+                and (minuto_broker[k] >= o_int[o, I_VI_MIN])
+            ):
+                motivo = VIERNES
+            elif o_int[o, I_CONTRARIA] == 1 and j_acc >= 0 and co_senal[o, j_acc]:
+                motivo = CONTRARIA
+            if motivo < 0:
+                continue
+            px = bo[k] if p_d[p] > 0 else ao[k]
+            noches, peso = noches_swap(p_kent[p], k, True, dia_num, es_inicio, dow_dia, triple)
+            bruto, com, sw = coste_operacion(
+                p_d[p],
+                p_ent[p],
+                px,
+                p_lot[p],
+                peso,
+                contrato,
+                punto,
+                com_modo,
+                comision,
+                swap_modo,
+                swap_l,
+                swap_c,
+            )
+            neto = (bruto - com + sw) * conv[k]
+            balance += neto
+            margen_usado -= p_margen[p]
+            n_ops = _anotar(
+                ops,
+                n_ops,
+                o,
+                p_d[p],
+                p_lot[p],
+                p_kent[p],
+                k,
+                p_ent[p],
+                px,
+                motivo,
+                bruto,
+                com,
+                sw,
+                neto,
+                p_mae[p],
+                p_mfe[p],
+                noches,
+                p_riesgo[p],
+            )
+            p_act[p] = False
+
+        # 2. Trailing con el cierre de la barra de la estrategia que acaba de terminar.
+        if j_acc >= 0:
+            for p in range(cap_p):
+                if p_act[p] and p_kent[p] < k and o_int[p_ord[p], I_TRAIL] == 1:
+                    dist = tr_dist[p_ord[p], j_acc]
+                    if np.isfinite(dist):
+                        if p_d[p] > 0:
+                            p_sl[p] = max(p_sl[p], sc[j_acc] - dist)
+                        else:
+                            p_sl[p] = min(p_sl[p], sac[j_acc] + dist)
+
+        # 3. Señales nuevas: entradas a mercado y órdenes pendientes.
+        n_nuevas = 0
+        if j_acc >= 0:
+            for o in range(n_ord):
+                if not senal[o, j_acc]:
+                    continue
+                ocup = 0
+                for p in range(cap_p):
+                    if p_act[p] and p_ord[p] == o:
+                        ocup += 1
+                for q in range(cap_q):
+                    if q_act[q] and q_ord[q] == o and (q_par[q] < 0 or q_par[q] > q):
+                        ocup += 1
+                if ocup >= o_int[o, I_MAX]:
+                    n_ev = _evento(ev, n_ev, k, MAX_POS, o, 0.0)
+                    continue
+                direc = o_int[o, I_DIR]
+                if o_int[o, I_TIPO] == 0:
+                    dd = 1.0 if direc == 1 else -1.0
+                    nuevas_o[n_nuevas] = o
+                    nuevas_d[n_nuevas] = dd
+                    nuevas_px[n_nuevas] = (ao[k] + slip[k]) if dd > 0 else (bo[k] - slip[k])
+                    n_nuevas += 1
+                    continue
+                colocadas = np.full(2, -1, np.int64)
+                nc = 0
+                for lado in (1, -1):
+                    if (direc == 1 and lado == -1) or (direc == -1 and lado == 1):
+                        continue
+                    niv = nivel_l[o, j_acc] if lado == 1 else nivel_c[o, j_acc]
+                    if not np.isfinite(niv):
+                        n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, 0.0)
+                        continue
+                    for q in range(cap_q):
+                        if not q_act[q]:
+                            q_act[q] = True
+                            q_ord[q] = o
+                            q_d[q] = lado
+                            q_niv[q] = niv
+                            q_j[q] = j_acc
+                            q_dia[q] = dia_num[k]
+                            q_par[q] = -1
+                            colocadas[nc] = q
+                            nc += 1
+                            break
+                if nc == 2:
+                    q_par[colocadas[0]] = colocadas[1]
+                    q_par[colocadas[1]] = colocadas[0]
+
+        # 4. Órdenes pendientes que se tocan en esta barra.
+        for q in range(cap_q):
+            if not q_act[q]:
+                continue
+            par = q_par[q]
+            if 0 <= par < q:
+                continue  # el OCO se trata desde su primera pata
+            o = q_ord[q]
+            tocada = np.zeros(2, np.bool_)
+            pxs = np.zeros(2)
+            for t in range(2 if par >= 0 else 1):
+                qq = q if t == 0 else par
+                nivel = q_niv[qq]
+                if o_int[o, I_TIPO] == 1:  # stop
+                    if q_d[qq] > 0 and ah[k] >= nivel:
+                        tocada[t] = True
+                        pxs[t] = max(nivel, ao[k]) + slip[k]
+                    elif q_d[qq] < 0 and bl[k] <= nivel:
+                        tocada[t] = True
+                        pxs[t] = min(nivel, bo[k]) - slip[k]
+                elif q_d[qq] > 0 and al[k] <= nivel:  # límite
+                    tocada[t] = True
+                    pxs[t] = min(nivel, ao[k])
+                elif q_d[qq] < 0 and bh[k] >= nivel:
+                    tocada[t] = True
+                    pxs[t] = max(nivel, bo[k])
+            elegida = -1
+            if tocada[0] and tocada[1]:
+                regla = o_int[o, I_OCO]
+                if regla == 0:
+                    q_act[q] = False
+                    q_act[par] = False
+                    n_ev = _evento(ev, n_ev, k, OCO_AMBIGUO, o, 0.0)
+                    continue
+                elegida = 0 if (q_d[q] > 0) == (regla == 1) else 1
+            elif tocada[0]:
+                elegida = 0
+            elif tocada[1]:
+                elegida = 1
+            if elegida < 0:
+                continue
+            qq = q if elegida == 0 else par
+            nuevas_o[n_nuevas] = o
+            nuevas_d[n_nuevas] = q_d[qq]
+            nuevas_px[n_nuevas] = pxs[elegida]
+            n_nuevas += 1
+            q_act[q] = False
+            if par >= 0:
+                q_act[par] = False
+
+        # 5. Abrir las posiciones nuevas: stop, objetivo, tamaño y margen.
+        eq_actual = balance
+        for p in range(cap_p):
+            if p_act[p]:
+                marca = bo[k] if p_d[p] > 0 else ao[k]
+                eq_actual += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
+        for t in range(n_nuevas):
+            o = nuevas_o[t]
+            dd = nuevas_d[t]
+            entrada = nuevas_px[t]
+            j_sen = j_acc if j_acc >= 0 else jbar[k]
+            s_modo = o_int[o, I_S_MODO]
+            dist = np.nan
+            if s_modo == 1:
+                dist = s_val[o, j_sen]
+            elif s_modo == 2:
+                dist = s_val[o, j_sen] / 100.0 * entrada
+            sl = -INF * dd
+            if s_modo > 0:
+                if not np.isfinite(dist) or dist <= 0:
+                    continue
+                if dist < stops_min:
+                    dist = stops_min
+                    n_ev = _evento(ev, n_ev, k, AJUSTE_STOP, o, entrada)
+                sl = entrada - dd * dist
+            tp = INF * dd
+            t_modo = o_int[o, I_T_MODO]
+            if t_modo == 1 and np.isfinite(t_val[o, j_sen]):
+                tp = entrada + dd * t_val[o, j_sen]
+            elif t_modo == 2 and s_modo > 0:
+                tp = entrada + dd * t_val[o, j_sen] * dist
+            r_modo = o_int[o, I_R_MODO]
+            r_val = o_real[o, R_R_VAL]
+            if r_modo == 0:
+                lotes = r_val
+            else:
+                riesgo = eq_actual * r_val / 100.0 if r_modo == 1 else r_val
+                lotes = riesgo / (dist * contrato * conv[k])
+            lotes = np.floor(lotes / lote_paso + 1e-9) * lote_paso
+            if lotes < lote_min - 1e-12:
+                n_ev = _evento(ev, n_ev, k, RECHAZO_LOTE, o, lotes)
+                continue
+            lotes = min(lotes, lote_max)
+            req = lotes * contrato * entrada * conv[k] / apal
+            if margen_usado + req > eq_actual:
+                n_ev = _evento(ev, n_ev, k, RECHAZO_MARGEN, o, req)
+                continue
+            p = -1
+            for pp in range(cap_p):
+                if not p_act[pp]:
+                    p = pp
+                    break
+            if p < 0:
+                continue
+            p_act[p] = True
+            p_ord[p] = o
+            p_d[p] = dd
+            p_lot[p] = lotes
+            p_ent[p] = entrada
+            p_kent[p] = k
+            p_sl[p] = sl
+            p_tp[p] = tp
+            p_r[p] = dist if s_modo > 0 else np.nan
+            p_riesgo[p] = dist * contrato * lotes * conv[k] if s_modo > 0 else 0.0
+            p_be[p] = False
+            p_pa[p] = False
+            p_mae[p] = 0.0
+            p_mfe[p] = 0.0
+            p_margen[p] = req
+            margen_usado += req
+            ti = o_int[o, I_TI_MODO]
+            if ti == 1:
+                jb = jbar[k] + o_int[o, I_TI_N]
+                p_ktiempo[p] = i0[jb] if jb < nj else n
+            elif ti == 2:
+                p_ktiempo[p] = sig_dia[k]
+            else:
+                p_ktiempo[p] = n + 1
+
+        # 6. Dentro de la barra: stop, objetivo, parcial y breakeven.
+        for p in range(cap_p):
+            if not p_act[p]:
+                continue
+            o = p_ord[p]
+            dd = p_d[p]
+            lo_ = bl[k] if dd > 0 else al[k]
+            hi_ = bh[k] if dd > 0 else ah[k]
+            if dd > 0:
+                p_mae[p] = max(p_mae[p], p_ent[p] - lo_)
+                p_mfe[p] = max(p_mfe[p], hi_ - p_ent[p])
+            else:
+                p_mae[p] = max(p_mae[p], hi_ - p_ent[p])
+                p_mfe[p] = max(p_mfe[p], p_ent[p] - lo_)
+            en_ent = p_kent[p] == k
+            motivo, px = revisar_barra(dd, p_sl[p], p_tp[p], k, en_ent, bo, bh, bl, ao, ah, al)
+            lotes_cierre = p_lot[p]
+            if motivo < 0 and o_int[o, I_PARCIAL] == 1 and not p_pa[p] and np.isfinite(p_r[p]):
+                nivel = p_ent[p] + dd * o_real[o, R_PA_R] * p_r[p]
+                if (hi_ >= nivel) if dd > 0 else (lo_ <= nivel):
+                    p_pa[p] = True
+                    parte = np.floor(p_lot[p] * o_real[o, R_PA_FRAC] / lote_paso + 1e-9) * lote_paso
+                    if parte >= lote_min - 1e-12 and p_lot[p] - parte >= lote_min - 1e-12:
+                        op = bo[k] if dd > 0 else ao[k]
+                        gap = (op > nivel) if dd > 0 else (op < nivel)
+                        motivo = PARCIAL
+                        px = op if (gap and not en_ent) else nivel
+                        lotes_cierre = parte
+            if motivo >= 0:
+                noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
+                bruto, com, sw = coste_operacion(
+                    dd,
+                    p_ent[p],
+                    px,
+                    lotes_cierre,
+                    peso,
+                    contrato,
+                    punto,
+                    com_modo,
+                    comision,
+                    swap_modo,
+                    swap_l,
+                    swap_c,
+                )
+                neto = (bruto - com + sw) * conv[k]
+                balance += neto
+                fr = lotes_cierre / p_lot[p]
+                riesgo_parte = p_riesgo[p] * fr
+                n_ops = _anotar(
+                    ops,
+                    n_ops,
+                    o,
+                    dd,
+                    lotes_cierre,
+                    p_kent[p],
+                    k,
+                    p_ent[p],
+                    px,
+                    motivo,
+                    bruto,
+                    com,
+                    sw,
+                    neto,
+                    p_mae[p],
+                    p_mfe[p],
+                    noches,
+                    riesgo_parte,
+                )
+                if motivo != PARCIAL:
+                    margen_usado -= p_margen[p]
+                    p_act[p] = False
+                    continue
+                margen_usado -= p_margen[p] * fr
+                p_margen[p] *= 1.0 - fr
+                p_riesgo[p] -= riesgo_parte
+                p_lot[p] -= lotes_cierre
+            if o_int[o, I_BE] == 1 and not p_be[p] and np.isfinite(p_r[p]):
+                activa = p_ent[p] + dd * o_real[o, R_BE_ACT] * p_r[p]
+                if (hi_ >= activa) if dd > 0 else (lo_ <= activa):
+                    p_be[p] = True
+                    nuevo = p_ent[p] + dd * o_real[o, R_BE_MARGEN] * p_r[p]
+                    p_sl[p] = max(p_sl[p], nuevo) if dd > 0 else min(p_sl[p], nuevo)
+
+        # 7. Valor de la cuenta al cierre y stop out.
+        eq = balance
+        for p in range(cap_p):
+            if p_act[p]:
+                marca = bc[k] if p_d[p] > 0 else ac[k]
+                eq += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
+        if margen_usado > 0 and eq / margen_usado * 100.0 < stop_out:
+            for p in range(cap_p):
+                if not p_act[p]:
+                    continue
+                px = bc[k] if p_d[p] > 0 else ac[k]
+                noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
+                bruto, com, sw = coste_operacion(
+                    p_d[p],
+                    p_ent[p],
+                    px,
+                    p_lot[p],
+                    peso,
+                    contrato,
+                    punto,
+                    com_modo,
+                    comision,
+                    swap_modo,
+                    swap_l,
+                    swap_c,
+                )
+                neto = (bruto - com + sw) * conv[k]
+                balance += neto
+                n_ops = _anotar(
+                    ops,
+                    n_ops,
+                    p_ord[p],
+                    p_d[p],
+                    p_lot[p],
+                    p_kent[p],
+                    k,
+                    p_ent[p],
+                    px,
+                    STOP_OUT,
+                    bruto,
+                    com,
+                    sw,
+                    neto,
+                    p_mae[p],
+                    p_mfe[p],
+                    noches,
+                    p_riesgo[p],
+                )
+                p_act[p] = False
+            margen_usado = 0.0
+            n_ev = _evento(ev, n_ev, k, EV_STOP_OUT, -1, eq)
+            eq = balance
+        equity[k] = eq
+
+    # Fin de los datos: se cierra lo que quede al último cierre.
+    if n > 0:
+        k = n - 1
+        for p in range(cap_p):
+            if not p_act[p]:
+                continue
+            px = bc[k] if p_d[p] > 0 else ac[k]
+            noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
+            bruto, com, sw = coste_operacion(
+                p_d[p],
+                p_ent[p],
+                px,
+                p_lot[p],
+                peso,
+                contrato,
+                punto,
+                com_modo,
+                comision,
+                swap_modo,
+                swap_l,
+                swap_c,
+            )
+            neto = (bruto - com + sw) * conv[k]
+            balance += neto
+            n_ops = _anotar(
+                ops,
+                n_ops,
+                p_ord[p],
+                p_d[p],
+                p_lot[p],
+                p_kent[p],
+                k,
+                p_ent[p],
+                px,
+                FIN_DATOS,
+                bruto,
+                com,
+                sw,
+                neto,
+                p_mae[p],
+                p_mfe[p],
+                noches,
+                p_riesgo[p],
+            )
+            p_act[p] = False
+        equity[k] = balance
+    return ops, ev, equity, n_ops, n_ev

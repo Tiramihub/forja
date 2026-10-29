@@ -1,0 +1,457 @@
+"""Nodos de la Fase 1 (plan de la Fase 1, §2): los 15 indicadores, niveles, lógica y
+matemática, entradas, salidas y riesgo que necesita el modelo de ejecución de §7.
+
+Ningún nodo es exportable todavía: las plantillas MQL llegan en la fase 3.
+"""
+
+from core.graph.catalogo import Catalogo, EspecParam, TipoNodo
+from core.graph.tipos import TipoPuerto
+
+P = TipoPuerto
+PRECIO_OHLC = ("bid", "medio")
+
+
+def _int(minimo: int, maximo: int, defecto: int | None = None, desc: str = "") -> EspecParam:
+    return EspecParam(tipo="int", min=minimo, max=maximo, por_defecto=defecto, descripcion=desc)
+
+
+def _float(
+    minimo: float, maximo: float, defecto: float | None = None, desc: str = ""
+) -> EspecParam:
+    return EspecParam(tipo="float", min=minimo, max=maximo, por_defecto=defecto, descripcion=desc)
+
+
+def _opcion(opciones: tuple[str, ...], defecto: str, desc: str = "") -> EspecParam:
+    return EspecParam(tipo="opcion", opciones=opciones, por_defecto=defecto, descripcion=desc)
+
+
+def _precio() -> EspecParam:
+    return _opcion(PRECIO_OHLC, "bid", "Precio de las barras: bid (como ve MT5) o medio")
+
+
+def _media(nombre: str, desc: str) -> TipoNodo:
+    return TipoNodo(
+        tipo=f"indicador.{nombre}",
+        categoria="indicador",
+        entradas={"serie": P.SERIE},
+        salidas={"valor": P.SERIE},
+        params={"periodo": _int(1 if nombre != "dema" else 2, 10_000, desc="Barras")},
+        descripcion=desc,
+    )
+
+
+def _salida(
+    nombre: str, params: dict[str, EspecParam], desc: str, *, es_stop: bool = False
+) -> TipoNodo:
+    return TipoNodo(
+        tipo=f"salida.{nombre}",
+        categoria="salida",
+        entradas={"orden": P.ORDEN},
+        params=params,
+        es_stop=es_stop,
+        descripcion=desc,
+    )
+
+
+def _orden(nombre: str, desc: str) -> TipoNodo:
+    return TipoNodo(
+        tipo=f"orden.{nombre}",
+        categoria="orden",
+        entradas={"senal": P.SENAL},
+        entradas_opcionales={"nivel_largo": P.PRECIO, "nivel_corto": P.PRECIO},
+        salidas={"orden": P.ORDEN},
+        params={
+            "direccion": _opcion(("largo", "corto", "ambos"), "largo", "ambos = OCO"),
+            "max_posiciones": _int(1, 100, 1),
+            "cancelar": _opcion(
+                ("fin_dia", "nunca", "barras"), "fin_dia", "Cuándo se cancela la orden"
+            ),
+            "expiracion_barras": _int(1, 100_000, 1, "Si cancelar = barras"),
+            "oco_ambiguo": _opcion(
+                ("descartar", "largo", "corto"),
+                "descartar",
+                "Si las dos órdenes del OCO se tocan en la misma barra base",
+            ),
+        },
+        descripcion=desc,
+    )
+
+
+def registrar(c: Catalogo) -> None:
+    for nodo in _nodos():
+        c.registrar(nodo)
+
+
+def _nodos() -> list[TipoNodo]:
+    n: list[TipoNodo] = []
+
+    # --- fuentes y datos -------------------------------------------------------------
+    n.append(
+        TipoNodo(
+            tipo="fuente.precio_medio",
+            categoria="fuente",
+            salidas={k: P.PRECIO for k in ("close", "open", "high", "low", "tipico", "mediano")},
+            descripcion="Precio medio (bid+ask)/2; sin ask, bid + spread/2.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="datos.otro_timeframe",
+            categoria="datos",
+            salidas={k: P.PRECIO for k in ("close", "open", "high", "low")},
+            params={"timeframe": _opcion(("M30", "H1", "H4", "D1"), "H4"), "precio": _precio()},
+            descripcion="Última barra cerrada de un timeframe superior, alineada a su cierre.",
+        )
+    )
+
+    # --- indicadores (los 15 de la Fase 1, fórmulas de MT5) ----------------------------
+    n.append(_media("sma", "Media simple."))
+    n.append(_media("smma", "Media suavizada de MT5 (arranque con la SMA)."))
+    n.append(_media("lwma", "Media ponderada lineal."))
+    n.append(_media("dema", "Doble EMA de MT5."))
+    n.append(_media("tema", "Triple EMA de MT5."))
+    n.append(
+        TipoNodo(
+            tipo="indicador.rsi",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(1, 1_000, 14)},
+            descripcion="RSI con el suavizado de Wilder de MT5.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="indicador.macd",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"linea": P.SERIE, "senal": P.SERIE, "histograma": P.SERIE},
+            params={
+                "rapida": _int(1, 1_000, 12),
+                "lenta": _int(1, 1_000, 26),
+                "senal": _int(1, 1_000, 9),
+            },
+            descripcion="MACD de MT5: EMA rápida − EMA lenta; señal = SMA de la línea.",
+        )
+    )
+    for nombre, salidas, params, desc in (
+        (
+            "estocastico",
+            {"k": P.SERIE, "d": P.SERIE},
+            {"k": _int(1, 1_000, 5), "d": _int(1, 1_000, 3), "lento": _int(1, 1_000, 3)},
+            "Estocástico de MT5 (%K con ralentización y %D = SMA de %K).",
+        ),
+        ("cci", {"valor": P.SERIE}, {"periodo": _int(2, 1_000, 14)}, "CCI sobre el precio típico."),
+        (
+            "atr",
+            {"valor": P.SERIE},
+            {"periodo": _int(1, 1_000, 14)},
+            "ATR de MT5: media simple del rango verdadero.",
+        ),
+        (
+            "adx",
+            {"adx": P.SERIE, "mas_di": P.SERIE, "menos_di": P.SERIE},
+            {"periodo": _int(1, 1_000, 14)},
+            "ADX de MT5 (iADX).",
+        ),
+        (
+            "sar",
+            {"valor": P.PRECIO},
+            {"paso": _float(0.001, 1.0, 0.02), "maximo": _float(0.01, 1.0, 0.2)},
+            "Parabolic SAR del iSAR nativo de MT5.",
+        ),
+    ):
+        n.append(
+            TipoNodo(
+                tipo=f"indicador.{nombre}",
+                categoria="indicador",
+                salidas=salidas,
+                params={**params, "precio": _precio()},
+                descripcion=desc,
+            )
+        )
+    n.append(
+        TipoNodo(
+            tipo="indicador.bollinger",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"superior": P.SERIE, "media": P.SERIE, "inferior": P.SERIE},
+            params={"periodo": _int(2, 1_000, 20), "desviaciones": _float(0.1, 10.0, 2.0)},
+            descripcion="Bandas de Bollinger de MT5 (desviación poblacional).",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="indicador.desviacion",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(2, 1_000, 20)},
+            descripcion="Desviación estándar de MT5 (iStdDev con MODE_SMA).",
+        )
+    )
+
+    # --- niveles ---------------------------------------------------------------------
+    n.append(
+        TipoNodo(
+            tipo="nivel.dia",
+            categoria="nivel",
+            salidas={"maximo": P.PRECIO, "minimo": P.PRECIO, "rango": P.SERIE},
+            params={
+                "cual": _opcion(
+                    ("anterior", "en_curso"),
+                    "anterior",
+                    "anterior = día del bróker anterior; en_curso = el día hasta esta barra",
+                ),
+                "precio": _precio(),
+            },
+            descripcion="Máximo, mínimo y rango de un día del bróker, sobre la serie base.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="nivel.rango_dias",
+            categoria="nivel",
+            salidas={"rango_hoy": P.SERIE, "media": P.SERIE},
+            params={"dias": _int(1, 1_000, 100), "precio": _precio()},
+            descripcion="Rango del día en curso y media del rango de los N días anteriores.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="nivel.fijo",
+            categoria="nivel",
+            salidas={"valor": P.PRECIO},
+            params={"valor": _float(0.0, 1e12)},
+            descripcion="Un nivel de precio fijo.",
+        )
+    )
+    for nombre, desc in (("maximo_n", "Máximo"), ("minimo_n", "Mínimo")):
+        n.append(
+            TipoNodo(
+                tipo=f"nivel.{nombre}",
+                categoria="nivel",
+                salidas={"valor": P.PRECIO},
+                params={
+                    "barras": _int(1, 10_000, 20),
+                    "incluir_actual": _opcion(("no", "si"), "no"),
+                    "precio": _precio(),
+                },
+                descripcion=f"{desc} de las últimas N barras.",
+            )
+        )
+
+    # --- lógica y matemática ----------------------------------------------------------
+    n.append(
+        TipoNodo(
+            tipo="logica.cruza_abajo",
+            categoria="logica",
+            entradas={"a": P.SERIE, "b": P.SERIE},
+            salidas={"evento": P.EVENTO},
+            descripcion="Evento en la barra en que a pasa de estar por encima de b a debajo.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="logica.comparar",
+            categoria="logica",
+            entradas={"a": P.SERIE, "b": P.SERIE},
+            salidas={"senal": P.SENAL},
+            params={"operador": _opcion((">", "<", ">=", "<=", "==", "!="), ">")},
+            descripcion="Comparación de a con b en cada barra (falso si alguno falta).",
+        )
+    )
+    for nombre, desc in (("y", "Y lógico"), ("o", "O lógico")):
+        n.append(
+            TipoNodo(
+                tipo=f"logica.{nombre}",
+                categoria="logica",
+                entradas={"a": P.SENAL, "b": P.SENAL},
+                salidas={"senal": P.SENAL},
+                descripcion=desc,
+            )
+        )
+    n.append(
+        TipoNodo(
+            tipo="logica.no",
+            categoria="logica",
+            entradas={"a": P.SENAL},
+            salidas={"senal": P.SENAL},
+            descripcion="NO lógico",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="logica.hace_n",
+            categoria="logica",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"barras": _int(1, 10_000, 1)},
+            descripcion="Valor de la serie hace N barras.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="logica.primera_vez_dia",
+            categoria="logica",
+            entradas={"senal": P.SENAL},
+            salidas={"evento": P.EVENTO},
+            descripcion="Evento en la primera barra del día del bróker en que la señal es cierta.",
+        )
+    )
+    for nombre, desc in (
+        ("primera_barra_dia", "Evento en la primera barra de cada día del bróker."),
+        ("ultima_barra_dia", "Evento en la barra que cierra el día del bróker (por calendario)."),
+    ):
+        n.append(
+            TipoNodo(
+                tipo=f"logica.{nombre}",
+                categoria="logica",
+                salidas={"evento": P.EVENTO},
+                descripcion=desc,
+            )
+        )
+    n.append(
+        TipoNodo(
+            tipo="filtro.horario",
+            categoria="filtro",
+            salidas={"senal": P.SENAL},
+            params={
+                "desde_hora": _int(0, 23, 0),
+                "desde_minuto": _int(0, 59, 0),
+                "hasta_hora": _int(0, 24, 24),
+                "hasta_minuto": _int(0, 59, 0),
+                "reloj": _opcion(("broker", "utc", "nueva_york", "londres", "madrid"), "broker"),
+            },
+            descripcion="Cierto si la barra empieza dentro de [desde, hasta) en ese reloj.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="matematica.operacion",
+            categoria="matematica",
+            entradas={"a": P.SERIE, "b": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"operacion": _opcion(("suma", "resta", "producto", "division"), "suma")},
+            descripcion="a ⊕ b barra a barra (división por 0 = NaN).",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="matematica.constante",
+            categoria="matematica",
+            salidas={"valor": P.SERIE},
+            params={"valor": _float(-1e12, 1e12)},
+            descripcion="Una serie constante, para comparar con umbrales.",
+        )
+    )
+
+    # --- entradas ---------------------------------------------------------------------
+    n.append(_orden("stop", "Órdenes stop en los niveles; con 'ambos', OCO."))
+    n.append(_orden("limite", "Órdenes límite en los niveles; con 'ambos', OCO."))
+
+    # --- salidas ----------------------------------------------------------------------
+    unidad = _opcion(("precio", "puntos"), "precio", "Unidad de la distancia")
+    n.append(
+        _salida(
+            "stop_fijo",
+            {"distancia": _float(1e-9, 1e9), "unidad": unidad},
+            "Stop a una distancia fija del precio de entrada.",
+            es_stop=True,
+        )
+    )
+    n.append(
+        _salida(
+            "stop_pct",
+            {"pct": _float(0.001, 100.0)},
+            "Stop a un % del precio de entrada.",
+            es_stop=True,
+        )
+    )
+    n.append(
+        _salida(
+            "objetivo_fijo",
+            {"distancia": _float(1e-9, 1e9), "unidad": unidad},
+            "Objetivo a una distancia fija.",
+        )
+    )
+    n.append(
+        _salida(
+            "objetivo_atr",
+            {"multiplo": _float(0.1, 100.0), "periodo_atr": _int(1, 1_000, 14)},
+            "Objetivo a un múltiplo del ATR.",
+        )
+    )
+    n.append(
+        _salida(
+            "objetivo_r",
+            {"multiplo": _float(0.1, 100.0)},
+            "Objetivo a un múltiplo de la distancia al stop (R).",
+        )
+    )
+    n.append(
+        _salida(
+            "trailing_atr",
+            {"multiplo": _float(0.1, 100.0), "periodo_atr": _int(1, 1_000, 14)},
+            "Stop que sigue al precio a un múltiplo del ATR; solo se acerca.",
+            es_stop=True,
+        )
+    )
+    n.append(
+        _salida(
+            "breakeven",
+            {"activar_r": _float(0.1, 100.0, 1.0), "margen_r": _float(0.0, 10.0, 0.0)},
+            "Lleva el stop a la entrada (+ margen) cuando el beneficio llega a N R.",
+        )
+    )
+    n.append(
+        _salida(
+            "parcial",
+            {"fraccion": _float(0.01, 0.99, 0.5), "objetivo_r": _float(0.1, 100.0, 1.0)},
+            "Cierra una fracción de la posición al llegar a N R.",
+        )
+    )
+    n.append(
+        _salida(
+            "tiempo",
+            {"modo": _opcion(("barras", "fin_dia"), "barras"), "barras": _int(1, 100_000, 10)},
+            "Cierra tras N barras o al final del día del bróker.",
+        )
+    )
+    n.append(
+        _salida(
+            "cierre_viernes",
+            {"hora_broker": _int(0, 23, 23)},
+            "Cierra en la apertura de la primera barra del viernes desde esa hora del bróker.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="salida.senal_contraria",
+            categoria="salida",
+            entradas={"orden": P.ORDEN, "senal": P.SENAL},
+            descripcion="Cierra en la apertura siguiente a la barra en que la señal es cierta.",
+        )
+    )
+
+    # --- riesgo -----------------------------------------------------------------------
+    n.append(
+        TipoNodo(
+            tipo="riesgo.lote_fijo",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={"lotes": _float(0.0001, 10_000.0, 0.1)},
+            descripcion="Siempre el mismo tamaño.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="riesgo.dinero",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={"importe": _float(0.01, 1e9)},
+            requiere_stop=True,
+            descripcion="Tamaño tal que el stop cueste ese importe en la divisa de la cuenta.",
+        )
+    )
+    return n

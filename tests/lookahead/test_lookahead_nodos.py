@@ -1,0 +1,161 @@
+"""Lookahead de todos los nodos de series y del motor (§14): con los datos cortados en t,
+todo lo calculado hasta t sale idéntico, bit a bit.
+
+Se prueba en M15 sobre base M15 y en H1 sobre base M15, para cubrir la alineación de los
+timeframes superiores y de los días del bróker.
+"""
+
+from datetime import UTC, datetime
+from typing import Any
+
+import numpy as np
+import pyarrow as pa
+import pytest
+
+from core.data.ficha import fichas_ejemplo
+from core.engine.compilar import _params
+from core.engine.mercado import Mercado, construir
+from core.engine.motor import Config, ejecutar
+from core.engine.series import EVALUADORES
+from core.graph.catalogo import CATALOGO
+from core.graph.esquema import Nodo, ParamNumerico, ParamOpcion
+from core.graph.migrar import cargar
+from core.graph.tipos import TipoPuerto
+
+M15 = 15 * 60 * 10**9
+T0 = int(datetime(2024, 1, 8, tzinfo=UTC).timestamp()) * 10**9
+N = 96 * 12  # 12 días de M15
+
+
+def _tabla(n: int = N) -> pa.Table:
+    rng = np.random.Generator(np.random.PCG64(1234))
+    c = 2000 + np.cumsum(rng.normal(0, 1.5, n))
+    o = np.r_[c[0], c[:-1]]
+    r = np.abs(rng.normal(0, 1.0, n))
+    h, lo = np.maximum(o, c) + r, np.minimum(o, c) - r
+    sp = 0.2 + np.abs(rng.normal(0, 0.05, n))
+    return pa.table(
+        {
+            "ts": T0 + np.arange(n) * M15,
+            "open": o,
+            "high": h,
+            "low": lo,
+            "close": c,
+            "ask_open": o + sp,
+            "ask_high": h + sp,
+            "ask_low": lo + sp,
+            "ask_close": c + sp,
+            "tick_volume": np.ones(n),
+        }
+    )
+
+
+TABLA = _tabla()
+FICHA = fichas_ejemplo()["XAUUSD"]
+
+
+def _mercado(tf: str, base: pa.Table = TABLA) -> Mercado:
+    return construir(base, "M15", tf, FICHA)
+
+
+def _params_por_defecto(tipo: str) -> dict[str, Any]:
+    t = CATALOGO.obtener(tipo)
+    params: dict[str, ParamNumerico | ParamOpcion] = {}
+    for nombre, e in t.params.items():
+        if e.por_defecto is not None:
+            v = e.por_defecto
+        elif e.tipo == "opcion":
+            v = (e.opciones or ("",))[0]
+        else:
+            v = 5 if e.tipo == "int" else 1.0
+        params[nombre] = ParamOpcion(valor=v) if isinstance(v, str) else ParamNumerico(valor=v)
+    if tipo == "datos.otro_timeframe":
+        params["timeframe"] = ParamOpcion(valor="H4")
+    return _params(Nodo(id="x", tipo=tipo, params=params))
+
+
+def _entradas(tipo: str, m: Mercado) -> dict[str, np.ndarray]:
+    t = CATALOGO.obtener(tipo)
+    c = m.barra.c
+    e: dict[str, np.ndarray] = {}
+    for nombre, puerto in t.entradas.items():
+        if puerto in (TipoPuerto.SENAL, TipoPuerto.EVENTO):
+            e[nombre] = c > np.r_[c[0], c[:-1]]
+        elif nombre == "b":
+            e[nombre] = np.r_[c[0], c[:-1]]
+        else:
+            e[nombre] = c
+    return e
+
+
+SERIES = sorted(t for t in EVALUADORES if not t.startswith("fuente."))
+FUENTES = sorted(t for t in EVALUADORES if t.startswith("fuente."))
+
+
+@pytest.mark.parametrize("tf", ["M15", "H1"])
+@pytest.mark.parametrize("tipo", SERIES + FUENTES)
+def test_lookahead_nodo(tipo: str, tf: str) -> None:
+    completo_m = _mercado(tf)
+    params = _params_por_defecto(tipo) if not tipo.startswith("fuente.") else {}
+    completo = EVALUADORES[tipo](completo_m, _entradas(tipo, completo_m), params)
+    for corte_barra in (40, 200, completo_m.barra.n - 3):
+        k = int(completo_m.i1[corte_barra])  # base (sin fin de semana) hasta esa barra
+        m = _mercado(tf, completo_m.agregado.base.slice(0, k))
+        assert m.barra.n == corte_barra + 1
+        cortado = EVALUADORES[tipo](m, _entradas(tipo, m), params)
+        for puerto, v in cortado.items():
+            np.testing.assert_array_equal(
+                v, completo[puerto][: corte_barra + 1], err_msg=f"{tipo}.{puerto} en {tf}"
+            )
+
+
+def test_todos_los_nodos_de_series_tienen_evaluador() -> None:
+    for tipo in CATALOGO.tipos():
+        t = CATALOGO.obtener(tipo)
+        if t.categoria not in ("orden", "salida", "riesgo"):
+            assert tipo in EVALUADORES, tipo
+
+
+def _grafo_motor() -> Any:
+    return cargar(
+        {
+            "schema_version": "1.0",
+            "id": "lookahead",
+            "nombre": "lookahead",
+            "timeframe": "H1",
+            "nodos": [
+                {"id": "rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+                 "params": {"periodo": {"valor": 5}}},
+                {"id": "lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+                 "params": {"periodo": {"valor": 20}}},
+                {"id": "cruce", "tipo": "logica.cruza_arriba",
+                 "entradas": {"a": "rapida", "b": "lenta"}},
+                {"id": "entrada", "tipo": "orden.mercado", "entradas": {"senal": "cruce"}},
+                {"id": "stop", "tipo": "salida.trailing_atr", "entradas": {"orden": "entrada"},
+                 "params": {"multiplo": {"valor": 2.0}}},
+                {"id": "objetivo", "tipo": "salida.objetivo_r", "entradas": {"orden": "entrada"},
+                 "params": {"multiplo": {"valor": 2.0}}},
+                {"id": "riesgo", "tipo": "riesgo.porcentaje", "entradas": {"orden": "entrada"},
+                 "params": {"riesgo_pct": {"valor": 1.0}}},
+            ],
+        }
+    )  # fmt: skip
+
+
+def test_lookahead_motor() -> None:
+    g = _grafo_motor()
+    largo = _tabla(96 * 60)
+    completo_m = _mercado("H1", largo)
+    completo = ejecutar(g, completo_m, Config())
+    ops = completo.operaciones
+    assert ops.num_rows >= 10
+    base = completo_m.agregado.base
+    for corte in (base.num_rows // 3, base.num_rows // 2, 2 * base.num_rows // 3):
+        cortado = ejecutar(g, _mercado("H1", base.slice(0, corte)), Config())
+        # Las operaciones cerradas antes del final del corte son las mismas.
+        fin = cortado.operaciones.column("k_salida").to_numpy() < corte - 1
+        a = cortado.operaciones.filter(pa.array(fin))
+        b = ops.filter(pa.array(ops.column("k_salida").to_numpy() < corte - 1))
+        assert a.drop_columns(["regimen"]).equals(b.drop_columns(["regimen"]))
+        n = len(cortado.equity) - 1
+        np.testing.assert_array_equal(cortado.equity[:n], completo.equity[:n])

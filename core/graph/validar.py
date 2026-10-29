@@ -147,7 +147,7 @@ class _Contexto:
                 if origen is None:
                     continue
                 if tipo is not None and (
-                    nombre not in tipo.entradas or self.resolver(ref)[1] is not None
+                    nombre not in tipo.todas_las_entradas or self.resolver(ref)[1] is not None
                 ):
                     continue
                 if id_ not in salientes[origen]:
@@ -228,7 +228,7 @@ def _g03_g04_g05_entradas(ctx: _Contexto) -> None:
     for id_, tipo in ctx.tipos.items():
         n = ctx.nodos[id_]
         faltan = [e for e in tipo.entradas if e not in n.entradas]
-        sobran = [e for e in n.entradas if e not in tipo.entradas]
+        sobran = [e for e in n.entradas if e not in tipo.todas_las_entradas]
         if faltan or sobran:
             partes = []
             if faltan:
@@ -237,13 +237,13 @@ def _g03_g04_g05_entradas(ctx: _Contexto) -> None:
                 partes.append(f"{tipo.tipo} no tiene las entradas " + ", ".join(sobran))
             ctx.error("G03", id_, "; ".join(partes))
         for nombre, ref in n.entradas.items():
-            if nombre not in tipo.entradas:
+            if nombre not in tipo.todas_las_entradas:
                 continue
             destino, motivo = ctx.resolver(ref)
             if motivo is not None:
                 ctx.error("G04", id_, f"entrada {nombre!r}: {motivo}")
             elif destino is not None:
-                esperado = tipo.entradas[nombre]
+                esperado = tipo.todas_las_entradas[nombre]
                 if not compatible(salida=destino.tipo, entrada=esperado):
                     ctx.error(
                         "G05",

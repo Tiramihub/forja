@@ -70,7 +70,8 @@ class EspecParam(_Modelo):
 class TipoNodo(_Modelo):
     tipo: str  # "indicador.ema"
     categoria: str
-    entradas: dict[str, TipoPuerto] = Field(default_factory=dict)  # todas obligatorias
+    entradas: dict[str, TipoPuerto] = Field(default_factory=dict)  # obligatorias
+    entradas_opcionales: dict[str, TipoPuerto] = Field(default_factory=dict)
     salidas: dict[str, TipoPuerto] = Field(default_factory=dict)  # la primera, por defecto
     params: dict[str, EspecParam] = Field(default_factory=dict)
     repinta: bool = False  # si True, solo puede usarse su variante confirmada (G11)
@@ -78,6 +79,9 @@ class TipoNodo(_Modelo):
     es_stop: bool = False  # salida que cuenta como stop de pérdida (G09)
     # riesgo que necesita un stop para calcular el tamaño: la excepción no lo exime (G09)
     requiere_stop: bool = False
+    # Tiene plantilla MQL. Hasta la fase 3 ningún nodo la tiene (plan de la Fase 1,
+    # pregunta 2): el motor lo ejecuta, pero el generador no puede exportarlo.
+    exportable: bool = False
     descripcion: str
 
     @model_validator(mode="after")
@@ -91,6 +95,8 @@ class TipoNodo(_Modelo):
             raise ValueError("solo un nodo de la categoría 'salida' puede ser stop")
         if self.requiere_stop and self.categoria != CATEGORIA_RIESGO:
             raise ValueError("solo un nodo de la categoría 'riesgo' puede requerir stop")
+        if set(self.entradas) & set(self.entradas_opcionales):
+            raise ValueError(f"{self.tipo}: una entrada no puede ser obligatoria y opcional")
         if self.categoria == CATEGORIA_FUENTE and (self.entradas or self.params):
             raise ValueError("una fuente de sistema no tiene entradas ni parámetros")
         return self
@@ -102,6 +108,10 @@ class TipoNodo(_Modelo):
     @property
     def es_fuente(self) -> bool:
         return self.categoria == CATEGORIA_FUENTE
+
+    @property
+    def todas_las_entradas(self) -> dict[str, TipoPuerto]:
+        return {**self.entradas, **self.entradas_opcionales}
 
     @property
     def salida_por_defecto(self) -> str | None:
@@ -204,7 +214,7 @@ def _catalogo_de_ejemplo() -> Catalogo:
             salidas={"orden": P.ORDEN},
             params={
                 "direccion": EspecParam(
-                    tipo="opcion", opciones=("largo", "corto", "ambos"), por_defecto="largo"
+                    tipo="opcion", opciones=("largo", "corto"), por_defecto="largo"
                 )
             },
             descripcion="Orden a mercado en la apertura de la barra siguiente a la señal.",
@@ -237,6 +247,9 @@ def _catalogo_de_ejemplo() -> Catalogo:
             descripcion="Tamaño tal que el stop cueste ese % del capital.",
         )
     )
+    from core.graph import nodos_fase1  # import local: nodos_fase1 usa este módulo
+
+    nodos_fase1.registrar(c)
     return c
 
 

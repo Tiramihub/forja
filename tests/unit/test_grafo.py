@@ -211,22 +211,8 @@ def test_g08_dos_riesgos(grafo_valido: dict[str, Any]) -> None:
     assert codigos(grafo_valido) == ["G08"]
 
 
-def catalogo_con_lote_fijo() -> Catalogo:
-    catalogo = CATALOGO.copia()
-    catalogo.registrar(
-        TipoNodo(
-            tipo="riesgo.lote_fijo",
-            categoria="riesgo",
-            entradas={"orden": TipoPuerto.ORDEN},
-            params={"lotes": EspecParam(tipo="float", min=0.01, max=100)},
-            descripcion="Lote fijo (prueba)",
-        )
-    )
-    return catalogo
-
-
 def test_g09_excepcion_explicita(grafo_valido: dict[str, Any]) -> None:
-    catalogo = catalogo_con_lote_fijo()
+    catalogo = CATALOGO  # riesgo.lote_fijo no necesita stop
     grafo_valido["nodos"] = [n for n in grafo_valido["nodos"] if n["id"] != "stop"]
     riesgo = nodo(grafo_valido, "riesgo")
     riesgo["tipo"] = "riesgo.lote_fijo"

@@ -1,0 +1,394 @@
+"""Evaluación de los nodos de series: cada nodo es una función pura de arrays sobre las
+barras de la estrategia. Ninguna usa datos posteriores a la barra que calcula (las pruebas
+de `tests/lookahead/` lo comprueban cortando los datos)."""
+
+from collections.abc import Callable
+from typing import Any
+
+import numpy as np
+
+from core.data.remuestreo import TF_NS, remuestrear
+from core.data.tiempo import DIA_NS, Calendario
+from core.engine.mercado import Mercado
+from core.indicators import medias, osciladores, tendencia, volatilidad
+
+Salidas = dict[str, np.ndarray]
+Evaluador = Callable[[Mercado, dict[str, np.ndarray], dict[str, Any]], Salidas]
+EVALUADORES: dict[str, Evaluador] = {}
+
+
+def evaluador(tipo: str) -> Callable[[Evaluador], Evaluador]:
+    def registrar(f: Evaluador) -> Evaluador:
+        EVALUADORES[tipo] = f
+        return f
+
+    return registrar
+
+
+def desde_validos(f: Callable[[np.ndarray], np.ndarray], x: np.ndarray) -> np.ndarray:
+    """Aplica f desde el primer valor finito de x (como el `begin` de MT5): una EMA de un RSI
+    no arrastra los NaN del calentamiento del RSI."""
+    out = np.full(len(x), np.nan)
+    validos = np.flatnonzero(np.isfinite(x))
+    if len(validos):
+        out[validos[0] :] = f(x[validos[0] :])
+    return out
+
+
+def ohlc(m: Mercado, precio: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    b = m.barra
+    if precio == "medio":
+        return b.mo(), b.mh(), b.ml(), b.mc()
+    return b.o, b.h, b.lo, b.c
+
+
+def _ohlc_base(m: Mercado, precio: str) -> tuple[np.ndarray, np.ndarray]:
+    b = m.base
+    return (b.mh(), b.ml()) if precio == "medio" else (b.h, b.lo)
+
+
+def _salidas_precio(o: np.ndarray, h: np.ndarray, lo: np.ndarray, c: np.ndarray) -> Salidas:
+    return {
+        "close": c,
+        "open": o,
+        "high": h,
+        "low": lo,
+        "tipico": (h + lo + c) / 3,
+        "mediano": (h + lo) / 2,
+    }
+
+
+# --- fuentes ---------------------------------------------------------------------------
+
+
+@evaluador("fuente.precio")
+def _precio(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return _salidas_precio(*ohlc(m, "bid"))
+
+
+@evaluador("fuente.precio_medio")
+def _precio_medio(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return _salidas_precio(*ohlc(m, "medio"))
+
+
+@evaluador("fuente.tiempo")
+def _tiempo(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    b = m.barra
+    return {"hora": (b.hora_broker // 60).astype(np.float64), "dia_semana": b.dia_semana * 1.0}
+
+
+@evaluador("fuente.mercado")
+def _mercado(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    b = m.barra
+    return {"spread": (b.ac - b.c) / m.ficha.punto, "volumen_ticks": b.volumen}
+
+
+@evaluador("datos.otro_timeframe")
+def _otro_tf(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    tf = p["timeframe"]
+    if TF_NS[tf] < TF_NS[m.tf]:
+        raise ValueError(f"datos.otro_timeframe: {tf} es menor que el de la estrategia ({m.tf})")
+    sup = remuestrear(m.agregado.base, m.tf_base, tf, m.calendario)
+    t = sup.tabla
+    if p["precio"] == "medio":
+        cols = {
+            k: (t.column(k).to_numpy() + t.column(f"ask_{k}").to_numpy(zero_copy_only=False)) / 2
+            for k in ("open", "high", "low", "close")
+        }
+    else:
+        cols = {k: t.column(k).to_numpy() for k in ("open", "high", "low", "close")}
+    # Una barra superior está cerrada al final de la barra j si su tramo del reloj del bróker
+    # ya terminó: por calendario, no por datos (con los datos cortados, la última barra
+    # superior está a medio formar y no debe usarse).
+    paso = TF_NS[tf]
+    clave_sup = np.floor_divide(m.calendario.broker(t.column("ts").to_numpy()), paso)
+    clave_fin = np.floor_divide(m.calendario.broker(m.barra.ts + m.paso_ns), paso)
+    k = np.searchsorted(clave_sup, clave_fin, side="left") - 1
+    ok = k >= 0
+    return {nombre: np.where(ok, v[np.maximum(k, 0)], np.nan) for nombre, v in cols.items()}
+
+
+# --- indicadores ----------------------------------------------------------------------
+
+
+def _media(f: Callable[[np.ndarray, int], np.ndarray]) -> Evaluador:
+    def evaluar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+        return {"valor": desde_validos(lambda x: f(x, int(p["periodo"])), e["serie"])}
+
+    return evaluar
+
+
+for _tipo, _f in (
+    ("indicador.sma", medias.sma),
+    ("indicador.ema", medias.ema),
+    ("indicador.smma", medias.smma),
+    ("indicador.lwma", medias.lwma),
+    ("indicador.dema", medias.dema),
+    ("indicador.tema", medias.tema),
+    ("indicador.rsi", osciladores.rsi),
+    ("indicador.desviacion", volatilidad.desviacion),
+):
+    EVALUADORES[_tipo] = _media(_f)
+
+
+def desde_validos_varias(
+    f: Callable[[np.ndarray], tuple[np.ndarray, ...]], x: np.ndarray
+) -> tuple[np.ndarray, ...]:
+    """Como `desde_validos`, para un indicador con varias salidas."""
+    validos = np.flatnonzero(np.isfinite(x))
+    if not len(validos):
+        vacio = np.full(len(x), np.nan)
+        return tuple(vacio.copy() for _ in f(np.full(1, np.nan)))
+    partes = f(x[validos[0] :])
+    salida = []
+    for parte in partes:
+        v = np.full(len(x), np.nan)
+        v[validos[0] :] = parte
+        salida.append(v)
+    return tuple(salida)
+
+
+@evaluador("indicador.macd")
+def _macd(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    rapida, lenta, senal = int(p["rapida"]), int(p["lenta"]), int(p["senal"])
+    partes = desde_validos_varias(lambda v: osciladores.macd(v, rapida, lenta, senal), e["serie"])
+    return dict(zip(("linea", "senal", "histograma"), partes, strict=True))
+
+
+@evaluador("indicador.bollinger")
+def _bollinger(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    periodo, k = int(p["periodo"]), float(p["desviaciones"])
+    partes = desde_validos_varias(lambda v: volatilidad.bollinger(v, periodo, k), e["serie"])
+    return dict(zip(("superior", "media", "inferior"), partes, strict=True))
+
+
+@evaluador("indicador.estocastico")
+def _estocastico(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    k, d = osciladores.estocastico(h, lo, c, int(p["k"]), int(p["d"]), int(p["lento"]))
+    return {"k": k, "d": d}
+
+
+@evaluador("indicador.cci")
+def _cci(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    return {"valor": osciladores.cci(h, lo, c, int(p["periodo"]))}
+
+
+@evaluador("indicador.atr")
+def _atr(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    return {"valor": volatilidad.atr(h, lo, c, int(p["periodo"]))}
+
+
+@evaluador("indicador.adx")
+def _adx(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    pdi, ndi, a = tendencia.adx(h, lo, c, int(p["periodo"]))
+    return {"adx": a, "mas_di": pdi, "menos_di": ndi}
+
+
+@evaluador("indicador.sar")
+def _sar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    return {"valor": tendencia.sar(h, lo, float(p["paso"]), float(p["maximo"]))}
+
+
+# --- niveles ----------------------------------------------------------------------------
+
+
+def _dias_base(m: Mercado, precio: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Por día del bróker con datos: índice del día de cada barra base, y máximo y mínimo."""
+    h, lo = _ohlc_base(m, precio)
+    dia = m.base.dia
+    inicio = np.flatnonzero(np.r_[True, dia[1:] != dia[:-1]])
+    num = np.cumsum(np.r_[True, dia[1:] != dia[:-1]]) - 1
+    return num, inicio, np.maximum.reduceat(h, inicio), np.minimum.reduceat(lo, inicio)
+
+
+def _ultima_base(m: Mercado) -> np.ndarray:
+    """Índice de la última barra base dentro de cada barra de la estrategia."""
+    ultima: np.ndarray = m.i1 - 1
+    return ultima
+
+
+@evaluador("nivel.dia")
+def _nivel_dia(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    num, inicio, dh, dl = _dias_base(m, p["precio"])
+    u = _ultima_base(m)
+    k = num[u]
+    if p["cual"] == "anterior":
+        ok = k >= 1
+        alto = np.where(ok, dh[np.maximum(k - 1, 0)], np.nan)
+        bajo = np.where(ok, dl[np.maximum(k - 1, 0)], np.nan)
+    else:
+        h, lo = _ohlc_base(m, p["precio"])
+        # Máximo y mínimo acumulados dentro de cada día, hasta cada barra base.
+        acum_h = np.empty_like(h)
+        acum_l = np.empty_like(lo)
+        fin = np.r_[inicio[1:], len(h)]
+        for a, b in zip(inicio, fin, strict=True):
+            acum_h[a:b] = np.maximum.accumulate(h[a:b])
+            acum_l[a:b] = np.minimum.accumulate(lo[a:b])
+        alto, bajo = acum_h[u], acum_l[u]
+    return {"maximo": alto, "minimo": bajo, "rango": alto - bajo}
+
+
+@evaluador("nivel.rango_dias")
+def _rango_dias(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    hoy = _nivel_dia(m, e, {"cual": "en_curso", "precio": p["precio"]})["rango"]
+    num, _inicio, dh, dl = _dias_base(m, p["precio"])
+    rango = dh - dl
+    n = int(p["dias"])
+    # media[k] = media de los rangos de los n días anteriores al día k.
+    acum = np.cumsum(np.r_[0.0, rango])
+    media_dia = np.full(len(rango), np.nan)
+    if len(rango) > n:
+        idx = np.arange(n, len(rango))
+        media_dia[idx] = (acum[idx] - acum[idx - n]) / n
+    return {"rango_hoy": hoy, "media": media_dia[num[_ultima_base(m)]]}
+
+
+def _extremo_n(f: Callable[..., np.ndarray], fuente: int) -> Evaluador:
+    def evaluar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+        x = ohlc(m, p["precio"])[fuente]
+        n = int(p["barras"])
+        incluir = p["incluir_actual"] == "si"
+        out = np.full(len(x), np.nan)
+        for j in range(len(x)):
+            fin = j + 1 if incluir else j
+            if fin - n >= 0:
+                out[j] = f(x[fin - n : fin])
+        return {"valor": out}
+
+    return evaluar
+
+
+EVALUADORES["nivel.maximo_n"] = _extremo_n(np.max, 1)
+EVALUADORES["nivel.minimo_n"] = _extremo_n(np.min, 2)
+
+
+# --- lógica y matemática ----------------------------------------------------------------
+
+
+def _cruce(m: Mercado, e: dict[str, np.ndarray], arriba: bool) -> Salidas:
+    a, b = e["a"], e["b"]
+    d = a - b if arriba else b - a
+    ev = np.zeros(len(a), bool)
+    ev[1:] = (d[:-1] <= 0) & (d[1:] > 0)
+    return {"evento": ev}
+
+
+EVALUADORES["logica.cruza_arriba"] = lambda m, e, p: _cruce(m, e, True)
+EVALUADORES["logica.cruza_abajo"] = lambda m, e, p: _cruce(m, e, False)
+
+_OPERADORES: dict[str, Callable[[np.ndarray, np.ndarray], np.ndarray]] = {
+    ">": np.greater,
+    "<": np.less,
+    ">=": np.greater_equal,
+    "<=": np.less_equal,
+    "==": np.equal,
+    "!=": np.not_equal,
+}
+
+
+@evaluador("logica.comparar")
+def _comparar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    a, b = e["a"], e["b"]
+    ok = np.isfinite(a) & np.isfinite(b)
+    with np.errstate(invalid="ignore"):
+        return {"senal": ok & _OPERADORES[p["operador"]](a, b)}
+
+
+EVALUADORES["logica.y"] = lambda m, e, p: {"senal": e["a"].astype(bool) & e["b"].astype(bool)}
+EVALUADORES["logica.o"] = lambda m, e, p: {"senal": e["a"].astype(bool) | e["b"].astype(bool)}
+EVALUADORES["logica.no"] = lambda m, e, p: {"senal": ~e["a"].astype(bool)}
+
+
+@evaluador("logica.hace_n")
+def _hace_n(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    n = int(p["barras"])
+    x = e["serie"]
+    out = np.full(len(x), np.nan)
+    out[n:] = x[:-n] if n < len(x) else out[n:]
+    return {"valor": out}
+
+
+def _dia_barra(m: Mercado) -> np.ndarray:
+    """Día del bróker de cada barra de la estrategia (el de su última barra base)."""
+    dia: np.ndarray = m.base.dia[_ultima_base(m)]
+    return dia
+
+
+@evaluador("logica.primera_vez_dia")
+def _primera_vez_dia(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    s = e["senal"].astype(bool)
+    dia = _dia_barra(m)
+    ev = np.zeros(len(s), bool)
+    visto = -1
+    for j in range(len(s)):
+        if s[j] and dia[j] != visto:
+            ev[j] = True
+            visto = dia[j]
+    return {"evento": ev}
+
+
+@evaluador("logica.primera_barra_dia")
+def _primera_barra(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    dia = _dia_barra(m)
+    return {"evento": np.r_[True, dia[1:] != dia[:-1]]}
+
+
+@evaluador("logica.ultima_barra_dia")
+def _ultima_barra(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Por calendario, no por datos: la barra cierra el día si su fin cae en otro día."""
+    ts = m.barra.ts
+    fin = m.calendario.dia(ts + m.paso_ns)
+    return {"evento": fin != m.calendario.dia(ts)}
+
+
+_RELOJES = {"nueva_york": "America/New_York", "londres": "Europe/London", "madrid": "Europe/Madrid"}
+
+
+@evaluador("filtro.horario")
+def _horario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    ts = m.barra.ts
+    reloj = p["reloj"]
+    if reloj == "broker":
+        local = m.calendario.broker(ts)
+    elif reloj == "utc":
+        local = ts
+    else:
+        local = Calendario(_RELOJES[reloj], "00:00").local(ts)
+    minuto = (local % DIA_NS) // (60 * 10**9)
+    desde = int(p["desde_hora"]) * 60 + int(p["desde_minuto"])
+    hasta = int(p["hasta_hora"]) * 60 + int(p["hasta_minuto"])
+    if desde <= hasta:
+        return {"senal": (minuto >= desde) & (minuto < hasta)}
+    return {"senal": (minuto >= desde) | (minuto < hasta)}
+
+
+@evaluador("matematica.operacion")
+def _operacion(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    a, b = e["a"], e["b"]
+    op = p["operacion"]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        if op == "suma":
+            v = a + b
+        elif op == "resta":
+            v = a - b
+        elif op == "producto":
+            v = a * b
+        else:
+            v = np.where(b != 0, a / np.where(b != 0, b, 1.0), np.nan)
+    return {"valor": v}
+
+
+@evaluador("nivel.fijo")
+def _nivel_fijo(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return {"valor": np.full(m.barra.n, float(p["valor"]))}
+
+
+@evaluador("matematica.constante")
+def _constante(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return {"valor": np.full(m.barra.n, float(p["valor"]))}

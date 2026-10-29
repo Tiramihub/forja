@@ -1,0 +1,177 @@
+"""Interfaz del motor: `ejecutar(grafo, mercado, config) -> Resultado`.
+
+Costes activos por defecto (principio 6): spread real (bid/ask), comisión y swap de la
+ficha, y un slippage de 1 punto por ejecución a mercado o por stop. `Config(sin_costes=True)`
+los quita todos, incluido el spread, y el resultado lo dice.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any, Literal
+
+import numpy as np
+import pyarrow as pa
+
+from core.data.formato import ts_a_iso
+from core.engine import nucleo as nu
+from core.engine.compilar import Plan, compilar
+from core.engine.mercado import Mercado
+from core.graph.catalogo import CATALOGO, Catalogo
+from core.graph.esquema import Grafo
+
+_DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "jueves": 3, "viernes": 4}
+
+
+@dataclass(frozen=True)
+class Config:
+    capital: float = 10_000.0
+    apalancamiento: float = 100.0
+    stop_out_pct: float = 50.0
+    slippage: Literal["fijo", "aleatorio", "atr"] = "fijo"
+    slippage_valor: float = 1.0  # puntos (fijo y aleatorio: máximo) o fracción del ATR
+    semilla: int = 0
+    sin_costes: bool = False
+
+
+@dataclass
+class Resultado:
+    operaciones: Any  # pa.Table
+    equity: np.ndarray  # al cierre de cada barra de la estrategia
+    equity_ts: np.ndarray
+    eventos: Any  # pa.Table
+    config: Config
+    plan: Plan
+    sin_costes: bool
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+def _calendario_base(m: Mercado) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    dia = m.base.dia
+    cambio = np.r_[True, dia[1:] != dia[:-1]]
+    num = np.cumsum(cambio) - 1
+    inicios = np.flatnonzero(cambio)
+    sig = np.r_[inicios[1:], m.base.n][num]
+    dow = (dia[inicios] + 3) % 7
+    return num.astype(np.int64), cambio, sig.astype(np.int64), dow.astype(np.int64)
+
+
+def _slippage(m: Mercado, c: Config) -> np.ndarray:
+    n = m.base.n
+    if c.sin_costes or c.slippage_valor == 0:
+        return np.zeros(n)
+    if c.slippage == "fijo":
+        return np.full(n, c.slippage_valor * m.ficha.punto)
+    if c.slippage == "aleatorio":
+        rng = np.random.Generator(np.random.PCG64(c.semilla))
+        return rng.uniform(0.0, c.slippage_valor, n) * m.ficha.punto
+    from core.indicators.volatilidad import atr
+
+    b = m.barra
+    a = atr(b.h, b.lo, b.c, 14)
+    jbar = np.searchsorted(m.i0, np.arange(n), side="right") - 1
+    return np.nan_to_num(c.slippage_valor * a[np.maximum(jbar - 1, 0)])
+
+
+def ejecutar(
+    grafo: Grafo, m: Mercado, config: Config | None = None, catalogo: Catalogo = CATALOGO
+) -> Resultado:
+    c = config or Config()
+    plan = compilar(grafo, m, catalogo)
+    b = m.base
+    ao, ah, al, ac = b.ao, b.ah, b.al, b.ac
+    sac = m.barra.ac
+    if c.sin_costes:
+        ao, ah, al, ac = b.o, b.h, b.lo, b.c
+        sac = m.barra.c
+    num, inicio, sig, dow = _calendario_base(m)
+    accion = np.full(b.n, -1, np.int64)
+    validos = m.i1 < b.n
+    accion[m.i1[validos]] = np.flatnonzero(validos)
+    jbar = (np.searchsorted(m.i0, np.arange(b.n), side="right") - 1).astype(np.int64)
+    f = m.ficha
+    com_modo = {"ninguna": 0, "por_lote_ida_vuelta": 1, "pct_nominal_ida_vuelta": 2}[
+        f.comision_modo
+    ]
+    swap_modo = {"puntos": 0, "dinero_por_lote": 1, "pct_anual": 2}[f.swap_modo]
+    cuenta = np.array(
+        [
+            c.capital,
+            c.apalancamiento,
+            c.stop_out_pct,
+            f.contrato,
+            f.punto,
+            f.lote_min,
+            f.lote_max,
+            f.lote_paso,
+            f.stops_nivel_min_puntos,
+            0 if c.sin_costes else com_modo,
+            0.0 if c.sin_costes else f.comision,
+            swap_modo,
+            0.0 if c.sin_costes else f.swap_largo,
+            0.0 if c.sin_costes else f.swap_corto,
+            _DIAS[f.triple_swap_dia],
+        ],
+        dtype=np.float64,
+    )
+    ops, ev, equity, n_ops, n_ev = nu.simular(
+        b.o, b.h, b.lo, b.c, ao, ah, al, ac,
+        num, inicio, sig, dow, b.dia_semana.astype(np.int64), b.hora_broker.astype(np.int64),
+        m.conversion, _slippage(m, c),
+        accion, jbar, m.i0.astype(np.int64), m.barra.c, sac,
+        plan.o_int, plan.o_real, plan.senal, plan.nivel_l, plan.nivel_c, plan.s_val, plan.t_val,
+        plan.tr_dist, plan.co_senal, cuenta,
+    )  # fmt: skip
+    return Resultado(
+        operaciones=_tabla_operaciones(ops[:n_ops], m, plan),
+        equity=equity[np.minimum(m.i1, b.n) - 1],
+        equity_ts=m.barra.ts,
+        eventos=_tabla_eventos(ev[:n_ev], m, plan),
+        config=c,
+        plan=plan,
+        sin_costes=c.sin_costes,
+    )
+
+
+def _tabla_operaciones(ops: np.ndarray, m: Mercado, plan: Plan) -> Any:
+    ops = ops[np.lexsort((ops[:, 4], ops[:, 3]))] if len(ops) else ops
+    col = {nombre: ops[:, k] for k, nombre in enumerate(nu.COLUMNAS_OPS)}
+    k_ent = col["k_entrada"].astype(np.int64)
+    k_sal = col["k_salida"].astype(np.int64)
+    ts = m.base.ts
+    return pa.table(
+        {
+            "orden": pa.array([plan.ordenes[int(o)] for o in col["orden"]], pa.string()),
+            "direccion": pa.array(col["direccion"].astype(np.int8)),
+            "lotes": pa.array(col["lotes"]),
+            "entrada_ts": pa.array(ts[k_ent], pa.int64()),
+            "salida_ts": pa.array(ts[k_sal], pa.int64()),
+            "k_entrada": pa.array(k_ent),
+            "k_salida": pa.array(k_sal),
+            "precio_entrada": pa.array(col["precio_entrada"]),
+            "precio_salida": pa.array(col["precio_salida"]),
+            "motivo": pa.array([nu.MOTIVOS[int(x)] for x in col["motivo"]], pa.string()),
+            "bruto": pa.array(col["bruto"]),
+            "comision": pa.array(col["comision"]),
+            "swap": pa.array(col["swap"]),
+            "neto": pa.array(col["neto"]),
+            "mae": pa.array(col["mae"]),
+            "mfe": pa.array(col["mfe"]),
+            "noches": pa.array(col["noches"].astype(np.int64)),
+            "r": pa.array(col["r"]),
+            "riesgo": pa.array(col["riesgo"]),
+            "regimen": pa.nulls(len(ops), pa.string()),  # llega en la fase 5
+        }
+    )
+
+
+def _tabla_eventos(ev: np.ndarray, m: Mercado, plan: Plan) -> Any:
+    k = ev[:, 0].astype(np.int64)
+    return pa.table(
+        {
+            "ts": pa.array([ts_a_iso(int(t)) for t in m.base.ts[k]], pa.string()),
+            "evento": pa.array([nu.EVENTOS[int(x)] for x in ev[:, 1]], pa.string()),
+            "orden": pa.array(
+                [plan.ordenes[int(o)] if o >= 0 else None for o in ev[:, 2]], pa.string()
+            ),
+            "valor": pa.array(ev[:, 3]),
+        }
+    )

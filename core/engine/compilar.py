@@ -1,0 +1,243 @@
+"""Del grafo validado al plan del núcleo: se evalúan los nodos de series en orden
+topológico y se traducen las órdenes, salidas y riesgo a los arrays de `nucleo.simular`.
+
+No hay lógica duplicada a mano (principio 7): cada nodo se evalúa con su evaluador
+registrado en `core/engine/series.py`.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+from core.engine import nucleo as nu
+from core.engine.mercado import Mercado
+from core.engine.series import EVALUADORES, ohlc
+from core.graph.catalogo import CATALOGO, Catalogo
+from core.graph.esquema import Grafo, Nodo
+from core.graph.validar import partir_referencia
+from core.indicators.volatilidad import atr
+
+
+class ErrorCompilacion(ValueError):
+    pass
+
+
+@dataclass
+class Plan:
+    ordenes: list[str]  # id de cada nodo de orden, en el orden de o_int
+    o_int: np.ndarray
+    o_real: np.ndarray
+    senal: np.ndarray
+    nivel_l: np.ndarray
+    nivel_c: np.ndarray
+    s_val: np.ndarray
+    t_val: np.ndarray
+    tr_dist: np.ndarray
+    co_senal: np.ndarray
+    valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
+
+
+def _params(nodo: Nodo) -> dict[str, Any]:
+    return {k: p.valor for k, p in nodo.params.items()}
+
+
+def orden_topologico(grafo: Grafo) -> list[Nodo]:
+    ids = {n.id: n for n in grafo.nodos}
+    pendientes: dict[str, set[str]] = {n.id: set() for n in grafo.nodos}
+    for n in grafo.nodos:
+        for ref in n.entradas.values():
+            partes = partir_referencia(ref)
+            if partes and partes[0] in ids:
+                pendientes[n.id].add(partes[0])
+    orden: list[Nodo] = []
+    hechos: set[str] = set()
+    while len(orden) < len(ids):
+        listos = sorted(i for i, dep in pendientes.items() if i not in hechos and dep <= hechos)
+        if not listos:
+            raise ErrorCompilacion("el grafo tiene un ciclo (¿no se validó?)")
+        for i in listos:
+            orden.append(ids[i])
+            hechos.add(i)
+    return orden
+
+
+class Evaluacion:
+    """Valores de las salidas de los nodos de series y de las fuentes que se usan."""
+
+    def __init__(self, m: Mercado, catalogo: Catalogo) -> None:
+        self.m = m
+        self.catalogo = catalogo
+        self.valores: dict[tuple[str, str], np.ndarray] = {}
+
+    def resolver(self, ref: str) -> np.ndarray:
+        partes = partir_referencia(ref)
+        if partes is None or partes[1] is None:
+            raise ErrorCompilacion(f"referencia sin normalizar: {ref!r} (usa cargar())")
+        nombre, puerto = partes[0], partes[1]
+        if (nombre, puerto) not in self.valores:
+            fuente = self.catalogo.fuente(nombre)
+            if fuente is None:
+                raise ErrorCompilacion(f"referencia sin evaluar: {ref}")
+            for p, v in EVALUADORES[fuente.tipo](self.m, {}, {}).items():
+                self.valores[(nombre, p)] = np.asarray(v)
+        return self.valores[(nombre, puerto)]
+
+
+def evaluar_series(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Evaluacion:
+    ev = Evaluacion(m, catalogo)
+    for nodo in orden_topologico(grafo):
+        tipo = catalogo.obtener(nodo.tipo)
+        if tipo.categoria in ("orden", "salida", "riesgo"):
+            continue
+        evaluar = EVALUADORES.get(nodo.tipo)
+        if evaluar is None:
+            raise ErrorCompilacion(f"{nodo.tipo} no tiene evaluador en el motor")
+        entradas = {k: ev.resolver(ref) for k, ref in nodo.entradas.items()}
+        for puerto, v in evaluar(m, entradas, _params(nodo)).items():
+            ev.valores[(nodo.id, puerto)] = np.asarray(v)
+    return ev
+
+
+def _atr(m: Mercado, periodo: int) -> np.ndarray:
+    _, h, lo, c = ohlc(m, "bid")
+    return atr(h, lo, c, periodo)
+
+
+def compilar(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Plan:
+    ev = evaluar_series(grafo, m, catalogo)
+    resolver = ev.resolver
+    nj = m.barra.n
+    ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
+    if not ordenes:
+        raise ErrorCompilacion("el grafo no tiene ninguna orden")
+    no = len(ordenes)
+    o_int = np.zeros((no, nu.N_INT), np.int64)
+    o_real = np.zeros((no, nu.N_REAL))
+    senal = np.zeros((no, nj), np.bool_)
+    nivel_l = np.full((no, nj), np.nan)
+    nivel_c = np.full((no, nj), np.nan)
+    s_val = np.full((no, nj), np.nan)
+    t_val = np.full((no, nj), np.nan)
+    tr_dist = np.full((no, nj), np.nan)
+    co_senal = np.zeros((no, nj), np.bool_)
+
+    enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
+    for n in grafo.nodos:
+        ref = n.entradas.get("orden")
+        if ref is not None and catalogo.obtener(n.tipo).categoria in ("salida", "riesgo"):
+            partes = partir_referencia(ref)
+            if partes and partes[0] in enganchados:
+                enganchados[partes[0]].append(n)
+
+    for i, orden in enumerate(ordenes):
+        p = _params(orden)
+        tipo = orden.tipo.split(".")[1]
+        o_int[i, nu.I_TIPO] = {"mercado": 0, "stop": 1, "limite": 2}[tipo]
+        o_int[i, nu.I_DIR] = {"largo": 1, "corto": -1, "ambos": 0}[p.get("direccion", "largo")]
+        o_int[i, nu.I_MAX] = int(p.get("max_posiciones", 1))
+        o_int[i, nu.I_CANCEL] = {"fin_dia": 0, "nunca": 1, "barras": 2}[
+            p.get("cancelar", "fin_dia")
+        ]
+        o_int[i, nu.I_EXP] = int(p.get("expiracion_barras", 1))
+        o_int[i, nu.I_OCO] = {"descartar": 0, "largo": 1, "corto": 2}[
+            p.get("oco_ambiguo", "descartar")
+        ]
+        senal[i] = resolver(orden.entradas["senal"]).astype(bool)
+        if tipo != "mercado":
+            for lado, destino in (("nivel_largo", nivel_l), ("nivel_corto", nivel_c)):
+                if lado in orden.entradas:
+                    destino[i] = resolver(orden.entradas[lado])
+            falta = {1: ["nivel_largo"], -1: ["nivel_corto"], 0: ["nivel_largo", "nivel_corto"]}
+            for lado in falta[int(o_int[i, nu.I_DIR])]:
+                if lado not in orden.entradas:
+                    raise ErrorCompilacion(f"{orden.id}: la dirección pide la entrada {lado}")
+
+        stop_inicial = None
+        riesgo = None
+        for nodo in enganchados[orden.id]:
+            q = _params(nodo)
+            nombre = nodo.tipo
+            if nombre in ("salida.stop_fijo", "salida.stop_atr", "salida.stop_pct"):
+                if stop_inicial is not None:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite un stop inicial")
+                stop_inicial = nodo
+                if nombre == "salida.stop_fijo":
+                    o_int[i, nu.I_S_MODO] = 1
+                    mult = m.ficha.punto if q["unidad"] == "puntos" else 1.0
+                    s_val[i] = float(q["distancia"]) * mult
+                elif nombre == "salida.stop_atr":
+                    o_int[i, nu.I_S_MODO] = 1
+                    s_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+                else:
+                    o_int[i, nu.I_S_MODO] = 2
+                    s_val[i] = float(q["pct"])
+            elif nombre in ("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r"):
+                if o_int[i, nu.I_T_MODO] != 0:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite un objetivo")
+                if nombre == "salida.objetivo_fijo":
+                    o_int[i, nu.I_T_MODO] = 1
+                    mult = m.ficha.punto if q["unidad"] == "puntos" else 1.0
+                    t_val[i] = float(q["distancia"]) * mult
+                elif nombre == "salida.objetivo_atr":
+                    o_int[i, nu.I_T_MODO] = 1
+                    t_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+                else:
+                    o_int[i, nu.I_T_MODO] = 2
+                    t_val[i] = float(q["multiplo"])
+            elif nombre == "salida.trailing_atr":
+                o_int[i, nu.I_TRAIL] = 1
+                tr_dist[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+            elif nombre == "salida.breakeven":
+                o_int[i, nu.I_BE] = 1
+                o_real[i, nu.R_BE_ACT] = float(q["activar_r"])
+                o_real[i, nu.R_BE_MARGEN] = float(q["margen_r"])
+            elif nombre == "salida.parcial":
+                o_int[i, nu.I_PARCIAL] = 1
+                o_real[i, nu.R_PA_FRAC] = float(q["fraccion"])
+                o_real[i, nu.R_PA_R] = float(q["objetivo_r"])
+            elif nombre == "salida.tiempo":
+                o_int[i, nu.I_TI_MODO] = 1 if q["modo"] == "barras" else 2
+                o_int[i, nu.I_TI_N] = int(q["barras"])
+            elif nombre == "salida.cierre_viernes":
+                o_int[i, nu.I_VIERNES] = 1
+                o_int[i, nu.I_VI_MIN] = int(q["hora_broker"]) * 60
+            elif nombre == "salida.senal_contraria":
+                o_int[i, nu.I_CONTRARIA] = 1
+                co_senal[i] = resolver(nodo.entradas["senal"]).astype(bool)
+            elif nombre == "riesgo.lote_fijo":
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 0
+                o_real[i, nu.R_R_VAL] = float(q["lotes"])
+            elif nombre == "riesgo.porcentaje":
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 1
+                o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
+            elif nombre == "riesgo.dinero":
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 2
+                o_real[i, nu.R_R_VAL] = float(q["importe"])
+            else:
+                raise ErrorCompilacion(f"{nombre} no tiene traducción en el motor")
+        if riesgo is None:
+            raise ErrorCompilacion(f"{orden.id}: no tiene nodo de riesgo")
+        # Un trailing sin stop inicial pone el stop inicial a su misma distancia.
+        if stop_inicial is None and o_int[i, nu.I_TRAIL] == 1:
+            o_int[i, nu.I_S_MODO] = 1
+            s_val[i] = tr_dist[i]
+        if o_int[i, nu.I_R_MODO] != 0 and o_int[i, nu.I_S_MODO] == 0:
+            raise ErrorCompilacion(f"{orden.id}: el riesgo por % o por dinero necesita un stop")
+
+    return Plan(
+        ordenes=[o.id for o in ordenes],
+        o_int=o_int,
+        o_real=o_real,
+        senal=senal,
+        nivel_l=nivel_l,
+        nivel_c=nivel_c,
+        s_val=s_val,
+        t_val=t_val,
+        tr_dist=tr_dist,
+        co_senal=co_senal,
+        valores=ev.valores,
+    )
