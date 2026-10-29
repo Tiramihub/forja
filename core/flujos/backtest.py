@@ -1,0 +1,269 @@
+"""Flujo completo de un backtest (`forja backtest`), reutilizable por la API de la fase 4.
+
+Protege el holdout desde el primer backtest (ADR-0003): si el activo no tiene corte, se fija
+con el dataset (último 20 % en tiempo de calendario), y el backtest se detiene en el corte.
+El tramo final solo se abre en el examen final (fase 2).
+"""
+
+import json
+import shlex
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+import core
+from core.data.almacen import Almacen, ManifiestoDataset
+from core.data.ficha import FichaSimbolo, fichas_ejemplo, hash_ficha
+from core.data.formato import ts_a_iso
+from core.engine.mercado import construir
+from core.engine.motor import Config, Resultado, ejecutar
+from core.graph.esquema import Grafo
+from core.graph.hash import hash_completo, hash_familia, hash_logica
+from core.graph.migrar import cargar_fichero
+from core.metrics.metricas import calcular
+from core.reportes.html import generar
+from core.trials.manifiesto import Costes, Manifiesto, plataforma_actual
+from core.trials.registro import Prueba, Registro, calcular_corte
+
+
+class ErrorBacktest(ValueError):
+    pass
+
+
+@dataclass
+class Backtest:
+    prueba_id: int
+    carpeta: Path
+    reporte: Path
+    resultado: Resultado
+    metricas: dict[str, Any]
+    dataset: ManifiestoDataset
+    corte_holdout: str
+    avisos: list[str] = field(default_factory=list)
+
+
+def _ns(texto: str) -> int:
+    momento = datetime.fromisoformat(texto)
+    if momento.tzinfo is None:
+        momento = momento.replace(tzinfo=UTC)
+    return int(momento.timestamp() * 10**9)
+
+
+def elegir_dataset(almacen: Almacen, simbolo: str, dataset_id: str | None) -> ManifiestoDataset:
+    """El dataset indicado o, si no, el más reciente que contenga el símbolo (pregunta 6)."""
+    if dataset_id is not None:
+        if not almacen.existe(dataset_id):
+            raise ErrorBacktest(f"no existe el dataset {dataset_id}")
+        m = almacen.manifiesto(dataset_id)
+        if simbolo not in m.simbolos:
+            raise ErrorBacktest(f"el dataset {dataset_id} no tiene {simbolo}")
+        return m
+    candidatos = [m for m in almacen.listar() if simbolo in m.simbolos]
+    if not candidatos:
+        raise ErrorBacktest(f"no hay datos de {simbolo}: usa forja datos importar")
+    return max(candidatos, key=lambda m: (m.creado, m.dataset_id))
+
+
+def _params(grafo: Grafo) -> dict[str, Any]:
+    return {f"{n.id}.{k}": p.valor for n in grafo.nodos for k, p in n.params.items()}
+
+
+def _costes(f: FichaSimbolo, c: Config) -> Costes:
+    if c.sin_costes:
+        return Costes.crear(spread="sin costes", comision="0", swap="0", slippage="0")
+    return Costes.crear(
+        spread="real (bid/ask de los datos)",
+        comision=f"{f.comision_modo} {f.comision}",
+        swap=f"{f.swap_modo} largo {f.swap_largo} corto {f.swap_corto} triple {f.triple_swap_dia}",
+        slippage=f"{c.slippage} {c.slippage_valor}",
+    )
+
+
+def backtest(
+    estrategia: Path,
+    simbolo: str,
+    tf: str | None,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    desde: str | None = None,
+    hasta: str | None = None,
+    dataset_id: str | None = None,
+    config: Config | None = None,
+    base: Path | None = None,
+    comando: list[str] | None = None,
+) -> Backtest:
+    config = config or Config()
+    base = base or Path.cwd()
+    grafo = cargar_fichero(estrategia)
+    tf = tf or grafo.timeframe
+    ficha = fichas_ejemplo().get(simbolo)
+    if ficha is None:
+        raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
+    ds = elegir_dataset(almacen, simbolo, dataset_id)
+    tf_base = ds.timeframes[0]
+    tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
+    ts = tabla.column("ts").to_numpy()
+    avisos: list[str] = []
+
+    # --- holdout (ADR-0003)
+    corte = registro.corte(simbolo, tf)
+    if corte is None:
+        primero = datetime.fromtimestamp(int(ts[0]) / 1e9, tz=UTC)
+        ultimo = datetime.fromtimestamp(int(ts[-1]) / 1e9, tz=UTC)
+        corte = registro.fijar_corte(simbolo, tf, calcular_corte(primero, ultimo))
+        avisos.append(f"Corte del holdout de {simbolo} {tf} fijado en {corte} (ADR-0003).")
+    corte_ns = _ns(corte)
+    desde_ns = _ns(desde) if desde else int(ts[0])
+    hasta_ns = _ns(hasta) if hasta else int(ts[-1]) + 1
+    if desde_ns >= corte_ns:
+        raise ErrorBacktest(
+            f"el periodo pedido empieza dentro del holdout ({corte}): el holdout solo se abre "
+            "en el examen final"
+        )
+    if hasta_ns > corte_ns:
+        hasta_ns = corte_ns
+        avisos.append(f"El backtest se detiene en el corte del holdout ({corte}).")
+    sel = (ts >= desde_ns) & (ts < hasta_ns)
+    tabla = tabla.filter(pa.array(sel))
+    if tabla.num_rows == 0:
+        raise ErrorBacktest("no hay barras en el periodo pedido")
+
+    m = construir(tabla, tf_base, tf, ficha, dataset_id=ds.dataset_id)
+    if tf_base == "M15" and tf in ("M15",):
+        avisos.append("Modelo intrabarra a resolución M15 con «stop primero» (ADR-0008).")
+    resultado = ejecutar(grafo, m, config)
+    metricas = calcular(
+        resultado.operaciones,
+        resultado.equity,
+        resultado.equity_ts,
+        capital=config.capital,
+        clase=ficha.clase,
+        calendario=m.calendario,
+        ts_base=m.base.ts,
+    )
+    costes = _costes(ficha, config)
+    periodo_desde, periodo_hasta = ts_a_iso(int(m.barra.ts[0])), ts_a_iso(int(m.barra.ts[-1]))
+    params = _params(grafo)
+    prueba = Prueba(
+        hash_logica=hash_logica(grafo),
+        hash_familia=hash_familia(grafo),
+        dataset_id=ds.dataset_id,
+        simbolo=simbolo,
+        timeframe=tf,
+        tramo="completo",
+        desde=periodo_desde,
+        hasta=periodo_hasta,
+        tipo="backtest",
+        params=params,
+        costes_hash=costes.hash,
+        semilla=config.semilla,
+        metricas=_resumen(metricas),
+        retornos_ruta="pendiente",
+        manifiesto_ruta="pendiente",
+    )
+    carpeta_rel = Path("resultados") / prueba.clave()[:16]
+    prueba = prueba.model_copy(
+        update={
+            "retornos_ruta": (carpeta_rel / "retornos.parquet").as_posix(),
+            "manifiesto_ruta": (carpeta_rel / "manifest.json").as_posix(),
+        }
+    )
+    prueba_id = registro.registrar(prueba)
+    pruebas = registro.contar(prueba.hash_familia, cuenta_seleccion=None)
+
+    carpeta = almacen.raiz / carpeta_rel
+    carpeta.mkdir(parents=True, exist_ok=True)
+    pq.write_table(resultado.operaciones, carpeta / "operaciones.parquet", compression="zstd")
+    pq.write_table(
+        pa.table({"ts": pa.array(resultado.equity_ts, pa.int64()), "equity": resultado.equity}),
+        carpeta / "retornos.parquet",
+        compression="zstd",
+    )
+    (carpeta / "metricas.json").write_text(
+        json.dumps(metricas, indent=2, ensure_ascii=False, allow_nan=False, default=_json) + "\n",
+        encoding="utf-8",
+    )
+    try:
+        ruta_estrategia = estrategia.resolve().relative_to(base.resolve()).as_posix()
+    except ValueError:
+        ruta_estrategia = str(estrategia.resolve())
+    manifiesto = Manifiesto(
+        plataforma=plataforma_actual(),
+        estrategia={
+            "hash_logica": prueba.hash_logica,
+            "hash_completo": hash_completo(grafo),
+            "ruta": ruta_estrategia,
+        },
+        dataset={
+            "dataset_id": ds.dataset_id,
+            "simbolo": simbolo,
+            "timeframe": tf_base,  # la partición leída; el de la estrategia va en el comando
+            "desde": periodo_desde,
+            "hasta": periodo_hasta,
+        },
+        ficha={
+            "simbolo": simbolo,
+            "vigente_desde": ficha.vigente_desde.isoformat(),
+            "hash": hash_ficha(ficha),
+        },
+        costes=costes,
+        params=params,
+        semilla=config.semilla,
+        comando=shlex.join(comando) if comando else f"forja backtest {ruta_estrategia}",
+        prueba_id=prueba_id,
+    )
+    manifiesto.guardar(carpeta / "manifest.json")
+    contexto = {
+        "simbolo": simbolo,
+        "tf": tf,
+        "tf_base": tf_base,
+        "desde": periodo_desde,
+        "hasta": periodo_hasta,
+        "dataset_id": ds.dataset_id,
+        "avisos": avisos,
+        "forja_version": core.__version__,
+        "motor_version": core.MOTOR_VERSION,
+        "config": {
+            "capital": config.capital,
+            "apalancamiento": f"1:{config.apalancamiento:g}",
+            "stop out": f"{config.stop_out_pct:g} %",
+            "slippage": f"{config.slippage} {config.slippage_valor}",
+            "semilla": config.semilla,
+            "costes": costes.model_dump(exclude={"hash"}),
+            "corte del holdout": corte,
+        },
+    }
+    html = generar(
+        titulo=f"{grafo.nombre} · {simbolo} {tf}",
+        resultado=resultado,
+        metricas=metricas,
+        manifiesto=json.loads(manifiesto.model_dump_json()),
+        pruebas_registradas=pruebas,
+        contexto=contexto,
+    )
+    reporte = carpeta / "reporte.html"
+    reporte.write_text(html, encoding="utf-8")
+    return Backtest(prueba_id, carpeta, reporte, resultado, metricas, ds, corte, avisos)
+
+
+def _json(v: Any) -> Any:
+    if isinstance(v, np.generic):
+        return v.item()
+    raise TypeError(type(v))
+
+
+def _resumen(m: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "n": m["operaciones"]["numero"],
+        "neto": m["rentabilidad"]["beneficio_neto"],
+        "pf": m["ratios"]["profit_factor"],
+        "sharpe": m["ratios"]["sharpe"],
+        "max_dd_pct": m["riesgo"]["max_dd_pct"],
+        "t": m["distribucion"]["t_expectativa"],
+    }

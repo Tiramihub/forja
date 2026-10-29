@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
-from cli import datos
+from cli import backtest, datos
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 
@@ -47,6 +47,7 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("fichero", help="ruta del grafo JSON")
     p.set_defaults(func=_validar_grafo)
     datos.registrar(sub)
+    backtest.registrar(sub)
     return parser
 
 

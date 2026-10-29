@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ titulo }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --azul:#4c8dff; --morado:#9b6cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); display:flex; gap:24px;
+           align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  header .dato { color:var(--suave); }
+  header .dato b { color:var(--texto); font-weight:600; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:#f3d37a; }
+  .aviso.rojo { background:#2b1414; border-color:#7a2323; color:#ff9c9c; font-weight:600; }
+  nav { display:flex; gap:4px; padding:12px 24px 0; flex-wrap:wrap; }
+  nav button { background:var(--panel); color:var(--suave); border:1px solid var(--borde);
+               border-bottom:none; padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer;
+               font:inherit; }
+  nav button.activa { color:var(--fondo); background:var(--lima); border-color:var(--lima); }
+  section { display:none; padding:16px 24px 32px; border-top:1px solid var(--borde); }
+  section.activa { display:block; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:10px;
+             padding:10px 12px; }
+  .tarjeta .k { color:var(--suave); font-size:12px; }
+  .tarjeta .v { font-size:18px; font-variant-numeric:tabular-nums; margin-top:2px; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { text-align:right; padding:5px 8px; border-bottom:1px solid var(--borde); white-space:nowrap; }
+  th { color:var(--suave); font-weight:500; position:sticky; top:0; background:var(--fondo); }
+  td.t, th.t { text-align:left; }
+  .pos { color:var(--lima); } .neg { color:var(--rojo); }
+  .grafico { height:340px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; }
+  .tabla { max-height:560px; overflow:auto; border:1px solid var(--borde); border-radius:10px; }
+  pre { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:12px;
+        overflow:auto; font-size:12px; }
+  .vacio { color:var(--suave); padding:40px; text-align:center; border:1px dashed var(--borde);
+           border-radius:10px; }
+  footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ titulo }}</h1>
+  <span class="dato">Símbolo <b>{{ ctx.simbolo }}</b></span>
+  <span class="dato">Timeframe <b>{{ ctx.tf }}</b> (ejecución en {{ ctx.tf_base }})</span>
+  <span class="dato">Periodo <b>{{ ctx.desde }}</b> → <b>{{ ctx.hasta }}</b></span>
+  <span class="dato">Dataset <b>{{ ctx.dataset_id }}</b></span>
+  <span class="dato">Pruebas registradas de esta familia <b>{{ pruebas }}</b></span>
+</header>
+{% if sin_costes %}
+<div class="aviso rojo">BACKTEST SIN COSTES: sin spread, sin comisión, sin swap y sin slippage. No sirve para decidir nada.</div>
+{% endif %}
+<div class="aviso">Simulación sobre datos pasados. No es una predicción ni promete rentabilidad: un buen resultado aquí solo es el primer filtro (backtest → suite de validación → holdout → paridad con MT5 → demo).</div>
+{% for a in ctx.avisos %}<div class="aviso">{{ a }}</div>{% endfor %}
+
+<nav>
+  {% for id, nombre in [("resumen","Resumen"),("equity","Curva de equity"),("regimenes","Regímenes"),("operaciones","Operaciones"),("analisis","Análisis"),("riesgo","Riesgo"),("montecarlo","Montecarlo")] %}
+  <button data-pestana="{{ id }}" class="{{ 'activa' if loop.first }}">{{ nombre }}</button>
+  {% endfor %}
+</nav>
+
+<section id="resumen" class="activa">
+  <div class="rejilla">
+    {% set r = m.rentabilidad %}{% set g = m.riesgo %}{% set q = m.ratios %}{% set o = m.operaciones %}
+    <div class="tarjeta"><div class="k">Beneficio neto</div><div class="v {{ 'pos' if r.beneficio_neto > 0 else 'neg' }}">{{ r.beneficio_neto|num }}</div></div>
+    <div class="tarjeta"><div class="k">Retorno total</div><div class="v">{{ r.retorno_total_pct|num }} %</div></div>
+    <div class="tarjeta"><div class="k">CAGR</div><div class="v">{{ r.cagr_pct|num }} %</div></div>
+    <div class="tarjeta"><div class="k">Drawdown máximo</div><div class="v neg">{{ g.max_dd_pct|num }} %</div></div>
+    <div class="tarjeta"><div class="k">Sharpe ({{ q.sharpe_convencion }})</div><div class="v">{{ q.sharpe|num }}</div></div>
+    <div class="tarjeta"><div class="k">Sortino</div><div class="v">{{ q.sortino|num }}</div></div>
+    <div class="tarjeta"><div class="k">Profit factor</div><div class="v">{{ q.profit_factor|num }}</div></div>
+    <div class="tarjeta"><div class="k">Operaciones</div><div class="v">{{ o.numero }}</div></div>
+    <div class="tarjeta"><div class="k">Acierto</div><div class="v">{{ o.acierto_pct|num(1) }} %</div></div>
+    <div class="tarjeta"><div class="k">Expectativa (R)</div><div class="v">{{ o.expectativa_r|num(3) }}</div></div>
+    <div class="tarjeta"><div class="k">t de la expectativa (p)</div><div class="v">{{ m.distribucion.t_expectativa|num }} ({{ m.distribucion.p_valor|num(4) }})</div></div>
+    <div class="tarjeta"><div class="k">Exposición</div><div class="v">{{ o.exposicion_pct|num(1) }} %</div></div>
+  </div>
+  {% for grupo, titulo_g in [("rentabilidad","Rentabilidad"),("riesgo","Riesgo"),("ratios","Ratios"),("operaciones","Operaciones"),("estabilidad","Estabilidad"),("distribucion","Distribución")] %}
+  <h2>{{ titulo_g }}</h2>
+  <table><tbody>
+  {% for k, v in m[grupo].items() if v is not mapping %}
+    <tr><td class="t">{{ k.replace('_',' ') }}</td><td>{{ v|num(4) if v is number else (v if v is not none else '—') }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% endfor %}
+  <h2>Configuración</h2>
+  <table><tbody>{% for k, v in ctx.config.items() %}<tr><td class="t">{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<section id="equity">
+  <div id="g_equity" class="grafico"></div>
+  <h2>Drawdown (%)</h2>
+  <div id="g_dd" class="grafico" style="height:220px"></div>
+</section>
+
+<section id="regimenes"><div class="vacio">Disponible en la fase 5: el clasificador de regímenes aún no existe. El campo «régimen al entrar» de cada operación queda vacío.</div></section>
+
+<section id="operaciones">
+  <p class="dato">{{ total_operaciones }} operaciones{% if total_operaciones > max_filas %} (se muestran las primeras {{ max_filas }}; todas están en operaciones.parquet){% endif %}.</p>
+  <div class="tabla"><table>
+    <thead><tr><th class="t">Entrada</th><th class="t">Salida</th><th>Dir.</th><th>Lotes</th><th>Precio entrada</th><th>Precio salida</th><th class="t">Motivo</th><th>Comisión</th><th>Swap</th><th>Neto</th><th>R</th><th>MAE</th><th>MFE</th></tr></thead>
+    <tbody>
+    {% for f in operaciones %}
+      <tr><td class="t">{{ f.entrada }}</td><td class="t">{{ f.salida }}</td><td>{{ 'L' if f.direccion > 0 else 'C' }}</td><td>{{ f.lotes|num }}</td>
+          <td>{{ f.precio_entrada|num(5) }}</td><td>{{ f.precio_salida|num(5) }}</td><td class="t">{{ f.motivo }}</td>
+          <td>{{ f.comision|num }}</td><td>{{ f.swap|num }}</td><td class="{{ 'pos' if f.neto > 0 else 'neg' }}">{{ f.neto|num }}</td>
+          <td>{{ f.r|num(2) }}</td><td>{{ f.mae|num(4) }}</td><td>{{ f.mfe|num(4) }}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  <h2>Registro de eventos ({{ total_eventos }})</h2>
+  <div class="tabla" style="max-height:260px"><table><thead><tr><th class="t">Momento</th><th class="t">Evento</th><th class="t">Orden</th><th>Valor</th></tr></thead><tbody>
+  {% for e in eventos %}<tr><td class="t">{{ e.ts }}</td><td class="t">{{ e.evento }}</td><td class="t">{{ e.orden or '—' }}</td><td>{{ e.valor|num(4) }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section id="analisis">
+  <h2>Beneficio por año</h2><div id="g_anio" class="grafico" style="height:260px"></div>
+  <h2>Mapa de calor: día de la semana × hora del bróker (neto)</h2><div id="g_mapa" class="grafico"></div>
+  <h2>MAE frente a MFE (verde: ganadoras)</h2><div id="g_mae" class="grafico"></div>
+  <h2>Por dirección</h2>
+  <table><tbody>{% for k, v in (m.desgloses.por_direccion or {}).items() %}<tr><td class="t">{{ k }}</td><td>{{ v.numero }} operaciones</td><td>{{ v.neto|num }}</td></tr>{% endfor %}</tbody></table>
+  <h2>MAE y MFE</h2>
+  <pre>{{ m.mae_mfe | tojson(indent=2) }}</pre>
+</section>
+
+<section id="riesgo">
+  <div class="rejilla">
+    <div class="tarjeta"><div class="k">VaR 95 % diario</div><div class="v">{{ m.riesgo.var_95_diario_pct|num(3) }} %</div></div>
+    <div class="tarjeta"><div class="k">CVaR 95 % diario</div><div class="v">{{ m.riesgo.cvar_95_diario_pct|num(3) }} %</div></div>
+    <div class="tarjeta"><div class="k">Peor día</div><div class="v neg">{{ m.riesgo.peor_dia_pct|num(3) }} %</div></div>
+    <div class="tarjeta"><div class="k">Exceso de curtosis</div><div class="v">{{ m.distribucion.curtosis_exceso|num }}</div></div>
+    <div class="tarjeta"><div class="k">Curtosis robusta (Moors)</div><div class="v">{{ m.distribucion.curtosis_robusta_moors|num }}</div></div>
+    <div class="tarjeta"><div class="k">Asimetría</div><div class="v">{{ m.distribucion.asimetria|num }}</div></div>
+    <div class="tarjeta"><div class="k">P1 de las operaciones</div><div class="v neg">{{ m.distribucion.p1_operaciones|num }}</div></div>
+    <div class="tarjeta"><div class="k">Ulcer index</div><div class="v">{{ m.riesgo.ulcer_index|num }}</div></div>
+  </div>
+  <h2>Distribución del neto por operación</h2><div id="g_hist" class="grafico"></div>
+</section>
+
+<section id="montecarlo"><div class="vacio">Disponible en la fase 2: las seis familias de Monte Carlo llegan con la suite de validación.</div></section>
+
+<section id="manifiesto" class="activa" style="display:block">
+  <h2>Manifiesto de reproducibilidad</h2>
+  <pre>{{ manifiesto }}</pre>
+</section>
+<footer>Forja {{ ctx.forja_version }} · motor {{ ctx.motor_version }} · Ningún resultado de este reporte es una promesa de rentabilidad.</footer>
+
+<script>{{ echarts | safe }}</script>
+<script>
+const D = {{ datos | safe }};
+const base = { backgroundColor:'transparent', textStyle:{ color:'#cfd3d8' },
+  grid:{ left:60, right:20, top:20, bottom:40 }, tooltip:{ trigger:'axis' } };
+const eje = { axisLine:{ lineStyle:{ color:'#3a3d44' } }, splitLine:{ lineStyle:{ color:'#26282d' } } };
+const graficos = {};
+function pintar(id, opcion) {
+  const el = document.getElementById(id);
+  if (!el || graficos[id]) return;
+  graficos[id] = echarts.init(el, null, { renderer:'canvas' });
+  graficos[id].setOption(Object.assign({}, base, opcion));
+}
+function dibujar(p) {
+  if (p === 'equity') {
+    pintar('g_equity', { xAxis:Object.assign({ type:'time' }, eje), yAxis:Object.assign({ type:'value', scale:true }, eje),
+      series:[{ type:'line', data:D.equity, showSymbol:false, lineStyle:{ color:'#c4ff1b', width:1.5 } }] });
+    pintar('g_dd', { xAxis:Object.assign({ type:'time' }, eje), yAxis:Object.assign({ type:'value' }, eje),
+      series:[{ type:'line', data:D.drawdown, showSymbol:false, areaStyle:{ color:'rgba(255,92,92,.25)' }, lineStyle:{ color:'#ff5c5c', width:1 } }] });
+  }
+  if (p === 'analisis') {
+    const anios = Object.keys(D.por_anio);
+    pintar('g_anio', { xAxis:Object.assign({ type:'category', data:anios }, eje), yAxis:Object.assign({ type:'value' }, eje),
+      series:[{ type:'bar', data:anios.map(a => ({ value:D.por_anio[a], itemStyle:{ color:D.por_anio[a] >= 0 ? '#c4ff1b' : '#ff5c5c' } })) }] });
+    const dias = ['lun','mar','mié','jue','vie','sáb','dom'], celdas = []; let mx = 1;
+    D.mapa.forEach((fila, d) => fila.forEach((v, h) => { celdas.push([h, d, Math.round(v*100)/100]); mx = Math.max(mx, Math.abs(v)); }));
+    pintar('g_mapa', { tooltip:{ position:'top' }, xAxis:{ type:'category', data:[...Array(24).keys()] }, yAxis:{ type:'category', data:dias },
+      visualMap:{ min:-mx, max:mx, calculable:true, orient:'horizontal', left:'center', bottom:0, inRange:{ color:['#ff5c5c','#1f2125','#c4ff1b'] }, textStyle:{ color:'#cfd3d8' } },
+      grid:{ left:60, right:20, top:10, bottom:70 }, series:[{ type:'heatmap', data:celdas }] });
+    pintar('g_mae', { tooltip:{ trigger:'item' }, xAxis:Object.assign({ type:'value', name:'MAE' }, eje), yAxis:Object.assign({ type:'value', name:'MFE' }, eje),
+      series:[{ type:'scatter', symbolSize:5, data:D.mae.map((v, i) => ({ value:[v, D.mfe[i]], itemStyle:{ color:D.gana[i] ? '#c4ff1b' : '#ff5c5c' } })) }] });
+  }
+  if (p === 'riesgo' && D.neto.length) {
+    const mn = Math.min(...D.neto), mxv = Math.max(...D.neto), n = 40, w = (mxv - mn) / n || 1, cub = Array(n).fill(0);
+    D.neto.forEach(v => cub[Math.min(n - 1, Math.floor((v - mn) / w))]++);
+    pintar('g_hist', { xAxis:Object.assign({ type:'category', data:cub.map((_, i) => (mn + i*w).toFixed(1)) }, eje), yAxis:Object.assign({ type:'value' }, eje),
+      series:[{ type:'bar', data:cub.map((c, i) => ({ value:c, itemStyle:{ color:(mn + (i+.5)*w) >= 0 ? '#c4ff1b' : '#ff5c5c' } })) }] });
+  }
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('activa', x === b));
+  document.querySelectorAll('section:not(#manifiesto)').forEach(s => s.classList.toggle('activa', s.id === b.dataset.pestana));
+  dibujar(b.dataset.pestana);
+  Object.values(graficos).forEach(g => g.resize());
+}));
+window.addEventListener('resize', () => Object.values(graficos).forEach(g => g.resize()));
+</script>
+</body>
+</html>
