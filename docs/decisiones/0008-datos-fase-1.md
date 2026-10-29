@@ -22,3 +22,14 @@ vault ya tiene históricos de Dukascopy con bid y ask:
 **Consecuencias.** Mientras no haya M1 de forex y oro, el modelo intrabarra en esos
 activos es M15 con "stop primero". Es un sesgo conocido y cuantificado en la nota 87 del
 vault (T12), y se marca en los reportes.
+
+**Corrección (2026-10-28, plan de la Fase 1).** Lo comprobado en los ficheros:
+
+| Carpeta | Desde | Excepciones |
+|---|---|---|
+| `data_m15/` (forex) | 2012 | AUDUSD tiene datos desde 2010, y EURJPY y USDJPY desde 2011. Los ficheros de 2010-2011 del resto solo tienen la cabecera |
+| `data_m15_otros/` (oro e índices) | 2013 | XAGUSD empieza en 2014 y AEX en 2017 |
+| `data_idx/` (ES y NQ, M1) | 2013-01 | — |
+
+Dukascopy rellena los festivos con barras planas de volumen 0. Se eliminan al importar y se
+registran en `calidad.json`.

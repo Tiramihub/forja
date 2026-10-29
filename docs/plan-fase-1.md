@@ -1,7 +1,6 @@
 # Plan de la Fase 1 — datos, motor y métricas
 
-Fecha: 2026-10-28. Estado: **borrador para que Adrián lo revise**. No se escribe código
-hasta que este plan esté aprobado y las preguntas del final tengan respuesta.
+Fecha: 2026-10-28. Estado: **aprobado** (respuestas al final).
 
 ## Qué queda hecho al cerrar la fase
 
@@ -339,3 +338,25 @@ Todas con la versión fijada. Nada de pandas en `core/`.
 9. **Corrección del ADR-0008.**
    - **Propuesta:** el forex empieza en 2012, no en 2010. Se añade una nota de corrección
      al ADR con lo comprobado.
+
+## Respuestas aprobadas (2026-10-28)
+
+Adrián aprobó el plan con **todas las propuestas**:
+
+1. Las señales van sobre bid por defecto. La fuente `precio_medio` es explícita, y la usan
+   los grafos del oráculo.
+2. En la fase 1, cada nodo llega con su prueba de lookahead (y su golden, si es
+   indicador). Las plantillas MQL se escriben en la fase 3. Hasta entonces, el catálogo
+   marca esos nodos como "no exportables".
+3. Los golden salen de un símbolo personalizado en el MT5 del PC, con la cuenta demo
+   MetaQuotes-Demo. Claude lanza `terminal64.exe` por línea de comandos con un `.ini` de
+   arranque.
+4. Los 15 indicadores son SMA, EMA, SMMA, LWMA, DEMA, TEMA, RSI, MACD, Estocástico, CCI,
+   ATR, Bollinger, ADX, Parabolic SAR y Desviación estándar.
+5. Las barras de relleno de Dukascopy se eliminan al importar y se registran en
+   `calidad.json`.
+6. `--data` usa el dataset más reciente que contenga el símbolo. `--dataset` fija otro, y
+   el manifiesto guarda cuál se usó.
+7. La cuenta por defecto es de 10.000 USD, con apalancamiento 1:100 y stop out al 50 %.
+8. Los gráficos del reporte van con ECharts incrustado en el HTML.
+9. El ADR-0008 lleva una nota de corrección: el forex empieza en 2012.
