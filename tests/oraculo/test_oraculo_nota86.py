@@ -11,7 +11,7 @@ from core.data.almacen import Almacen
 from tests.oraculo.comparar import RAIZ, REGLAS, comparar
 
 ALMACEN = Almacen(RAIZ / "data_store")
-DISPONIBLES = {s for m in ALMACEN.listar() for s in m.simbolos}
+DISPONIBLES = {s for m in ALMACEN.listar() if m.fuente == "dukascopy" for s in m.simbolos}
 
 
 @pytest.mark.parametrize("regla", sorted(REGLAS))

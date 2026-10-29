@@ -45,7 +45,10 @@ def leer_oraculo(regla: str) -> dict[str, np.ndarray]:
 
 def ejecutar_forja(regla: str, almacen: Almacen) -> pa.Table:
     simbolo, tf = REGLAS[regla]
-    ds = max((m for m in almacen.listar() if simbolo in m.simbolos), key=lambda m: m.creado)
+    ds = max(
+        (m for m in almacen.listar() if simbolo in m.simbolos and m.fuente == "dukascopy"),
+        key=lambda m: m.creado,
+    )
     tabla = almacen.leer(ds.dataset_id, simbolo, "M15")
     # El oráculo hace un cruce interior de bid y ask: sin las barras que no tienen ask.
     tabla = tabla.filter(tabla.column("ask_open").is_valid())

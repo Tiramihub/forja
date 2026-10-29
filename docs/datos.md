@@ -187,3 +187,27 @@ Comandos: `forja datos calidad <dataset_id>` y `forja datos listar`.
    `i1` (la primera barra base tras su cierre). Una señal al cierre de la barra j se
    ejecuta en la apertura de la barra base `i1[j]`: así se ejecuta sobre la base sin mirar
    al futuro.
+
+### MT5 y Binance
+
+- **MT5** (`importar/mt5.py`). Lee el CSV de `mql/export_scripts/exportar_datos.mq5`, que
+  se ejecuta con `uv run python -m scripts.exportar_mt5 EURUSD M15`.
+  - **Barras.** Son bid y traen `spread` en puntos; no traen ask.
+  - **Hora.** MT5 da la hora del servidor, que se pasa a UTC con `--zona-servidor`. Las
+    opciones son:
+    - `ny+7`, por defecto: el día cierra a las 17:00 NY y cambia de hora con EE. UU.;
+    - `eet`: Europe/Athens, cambia con la UE;
+    - `fijo:<horas>`.
+  - **Cómo elegir la zona.** Se comparan las barras con las de Dukascopy en las fechas
+    comunes. En la prueba del 2026-10-28, MetaQuotes-Demo es `eet`: diferencia mediana de
+    1 punto con Dukascopy y p90 de 4. Con `ny+7`, el p90 sube a 11 en las semanas en que la
+    UE y EE. UU. cambian de hora en fechas distintas.
+  - **Comando:** `forja datos importar --fuente mt5 --fichero EURUSD_M15.csv
+    --zona-servidor eet`.
+  - **Ticks.** El script también vuelca ticks (`InpTicks`); su importador llega con la
+    paridad de la fase 3.
+- **Binance** (`importar/binance.py`). Lee los klines mensuales públicos, en CSV o ZIP.
+  - La hora viene en ms, o en µs desde 2025, y se detecta sola.
+  - No hay ask ni spread: el motor necesitará un spread fijo para estos datos.
+  - **Comando:** `forja datos importar --fuente binance --fichero BTCUSDT-1h-*.zip
+    --simbolo BTCUSDT --tf H1`.

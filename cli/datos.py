@@ -2,14 +2,17 @@
 
 import argparse
 import json
+import re
 import sys
 from datetime import UTC, datetime
+from pathlib import Path
 
 from cli.config import raiz_almacen, raiz_dukascopy
 from core.data.almacen import Almacen, DatasetExistente
 from core.data.calidad import informe_calidad
 from core.data.ficha import fichas_ejemplo
 from core.data.formato import hash_contenido
+from core.data.importar import Importado, binance, mt5
 from core.data.importar.dukascopy import importar as importar_dukascopy
 from core.data.importar.dukascopy import localizar
 from core.data.remuestreo import TF_NS
@@ -20,15 +23,39 @@ def _fecha(texto: str | None) -> datetime | None:
     return None if texto is None else datetime.fromisoformat(texto).replace(tzinfo=UTC)
 
 
-def importar(args: argparse.Namespace) -> int:
-    if args.fuente != "dukascopy":
-        print(f"error: la fuente {args.fuente} se importa desde la fase 2", file=sys.stderr)
-        return 2
-    simbolo = args.simbolo.upper()
-    try:
+def _leer_fuente(args: argparse.Namespace) -> tuple[Importado, str, str, str, str]:
+    """(datos importados, símbolo, timeframe, fuente para el manifiesto, nota)."""
+    if args.fuente == "dukascopy":
+        if not args.simbolo:
+            raise ValueError("--simbolo es obligatorio con Dukascopy")
+        simbolo = args.simbolo.upper()
         carpeta, tf = localizar(raiz_dukascopy(), simbolo)
         r = importar_dukascopy(carpeta, simbolo, desde=_fecha(args.desde), hasta=_fecha(args.hasta))
-    except FileNotFoundError as e:
+        return r, simbolo, tf, "dukascopy", f"Importado de {carpeta}"
+    if not args.fichero:
+        raise ValueError(f"--fichero es obligatorio con {args.fuente}")
+    ficheros = [Path(f) for f in args.fichero]
+    if args.fuente == "mt5":
+        meta = mt5.cabecera(ficheros[0])
+        simbolo = (args.simbolo or meta.get("simbolo", "")).upper()
+        tf = args.tf or meta.get("timeframe", "")
+        if not simbolo or tf not in TF_NS:
+            raise ValueError(
+                "el CSV de MT5 no dice el símbolo o el timeframe: usa --simbolo y --tf"
+            )
+        r = mt5.importar(ficheros[0], zona_servidor=args.zona_servidor)
+        servidor = re.sub(r"[^a-z0-9_.-]+", "-", meta.get("servidor", "desconocido").lower())
+        return r, simbolo, tf, f"mt5:{servidor}", f"Exportado de MT5 ({args.zona_servidor})"
+    if not args.simbolo or args.tf not in TF_NS:
+        raise ValueError("Binance necesita --simbolo y --tf")
+    r = binance.importar(ficheros)
+    return r, args.simbolo.upper(), args.tf, "binance", "Klines públicos de Binance"
+
+
+def importar(args: argparse.Namespace) -> int:
+    try:
+        r, simbolo, tf, fuente, nota = _leer_fuente(args)
+    except (FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
     ficha = fichas_ejemplo().get(simbolo)
@@ -41,10 +68,10 @@ def importar(args: argparse.Namespace) -> int:
     try:
         m = almacen.escribir(
             {(simbolo, tf): r.tabla},
-            fuente="dukascopy",
+            fuente=fuente,
             origen=r.origen,
             calidad={f"{simbolo}/{tf}": calidad},
-            nota=f"Importado de {carpeta}",
+            nota=nota,
         )
     except DatasetExistente:
         ya = hash_contenido({(simbolo, tf): r.tabla})[:16]
@@ -53,7 +80,7 @@ def importar(args: argparse.Namespace) -> int:
     almacen.actualizar_catalogo()
     print(f"{simbolo} {tf}: dataset {m.dataset_id}, {m.filas} barras, {m.desde} a {m.hasta}")
     print(
-        f"  relleno eliminado {calidad['barras_relleno_eliminadas']}, "
+        f"  relleno eliminado {calidad.get('barras_relleno_eliminadas', 0)}, "
         f"huecos {calidad['huecos']['numero']}, cobertura {calidad['cobertura_pct']} %"
     )
     return 0
@@ -82,7 +109,12 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     s = p.add_subparsers(dest="accion", required=True)
     i = s.add_parser("importar", help="importa un símbolo al almacén")
     i.add_argument("--fuente", required=True, choices=["dukascopy", "mt5", "binance"])
-    i.add_argument("--simbolo", required=True)
+    i.add_argument("--simbolo", help="obligatorio con Dukascopy y Binance")
+    i.add_argument("--fichero", nargs="+", help="CSV de MT5, o CSV/ZIP de Binance")
+    i.add_argument("--tf", help="timeframe (Binance; en MT5 sale del CSV)")
+    i.add_argument(
+        "--zona-servidor", default="ny+7", help="MT5: ny+7 (por defecto), eet o fijo:<horas>"
+    )
     i.add_argument("--desde")
     i.add_argument("--hasta")
     i.set_defaults(func=importar)
