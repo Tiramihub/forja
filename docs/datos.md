@@ -124,3 +124,66 @@ largos al 5,5 % anual prorrateado por noche (÷360), viernes ×3, cortos sin abo
 
 `vigente_desde` es 2000-01-01 porque el mismo modelo de costes se aplica a todo el
 histórico. El nivel mínimo de stops y el apalancamiento quedan pendientes de broker.
+
+## Fase 1: importación, calidad, calendario y remuestreo
+
+### Importar (`core/data/importar/`)
+
+- **Dukascopy** (`dukascopy.py`): lee los CSV del vault (`SIMBOLO_<periodo>_bid.csv` y
+  `_ask.csv`) en solo lectura (ADR-0008).
+  - Junta el bid y el ask por `ts`. Una barra sin ask lleva las `ask_*` nulas.
+  - Quita los duplicados idénticos. Un `ts` repetido con datos distintos es un error.
+  - Elimina las **barras de relleno** (planas y con volumen 0) y las cuenta.
+  - Guarda en `origen` la ruta y el sha256 de cada fichero.
+- **Comando:** `forja datos importar --fuente dukascopy --simbolo XAUUSD [--desde --hasta]`.
+  - La carpeta y el timeframe salen solos: `data_m15` y `data_m15_otros` son M15;
+    `data_idx`, M1.
+  - Importar dos veces el mismo contenido no duplica el dataset.
+- **Rutas:** `FORJA_DUKASCOPY` (por defecto `D:\Cerebro\Claude\backtest`) y
+  `FORJA_DATA_STORE` (por defecto `./data_store`).
+
+### Calidad (`calidad.py`)
+
+`calidad.json` guarda un informe por partición (`"XAUUSD/M15"`). El informe solo detecta y
+registra: no corrige nada. Contiene:
+
+- filas, desde y hasta;
+- **huecos** dentro del día del bróker (número, barras que faltan y los mayores);
+- **huecos largos** (más de 3,5 días);
+- cortes entre días;
+- **OHLC incoherente** y **precios cero**, con ejemplos;
+- **saltos anómalos**: retornos de más de 10 desviaciones robustas (MAD × 1,4826);
+- **cobertura %** frente a los días laborables del bróker;
+- barras de fin de semana;
+- **spread medio por hora del bróker**, en puntos si hay ficha;
+- lo que contó el importador: relleno eliminado, duplicados y barras sin ask.
+
+Comandos: `forja datos calidad <dataset_id>` y `forja datos listar`.
+
+### Calendario del bróker (`tiempo.py`)
+
+- El día del bróker cierra a `cierre_diario` en `zona_sesion` (de la ficha). Por defecto,
+  a las 17:00 de Nueva York, con el horario de verano.
+- La hora del bróker es la local desplazada para que ese cierre sea las 00:00. Con 17:00
+  NY es NY+7, como un servidor EET-NY.
+- El sábado y el domingo del bróker son fin de semana. El domingo a las 17:00 NY ya es
+  lunes del bróker.
+
+### Remuestreo (`remuestreo.py`)
+
+1. **Fin de semana.** Antes de agregar se quitan las barras del fin de semana del bróker.
+2. **Alineación.** Las barras se alinean al reloj del bróker: H4 empieza a las 00, 04,
+   08... del bróker, y D1 es el día del bróker.
+3. **Reglas de cada columna.**
+
+   | Columna | Regla |
+   |---|---|
+   | OHLC | Las estándar |
+   | `ask_*` | Las mismas, y nulas si falta alguna en la barra |
+   | `tick_volume` | La suma |
+   | `spread` | El máximo |
+
+4. **Enlace con la serie base.** Cada barra agregada guarda `i0` (su primera barra base) e
+   `i1` (la primera barra base tras su cierre). Una señal al cierre de la barra j se
+   ejecuta en la apertura de la barra base `i1[j]`: así se ejecuta sobre la base sin mirar
+   al futuro.

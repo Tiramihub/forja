@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
+from cli import datos
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 
@@ -45,10 +46,15 @@ def construir_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("validar-grafo", help="valida un grafo de estrategia (JSON)")
     p.add_argument("fichero", help="ruta del grafo JSON")
     p.set_defaults(func=_validar_grafo)
+    datos.registrar(sub)
     return parser
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    # La consola de Windows puede no ser UTF-8: mejor un carácter sustituido que un fallo.
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure"):
+            flujo.reconfigure(errors="replace")
     args = construir_parser().parse_args(argv)
     codigo: int = args.func(args)
     return codigo

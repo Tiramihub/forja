@@ -4,7 +4,7 @@
 <raiz>/
   datasets/<dataset_id>/      # dataset_id = 16 primeros hex del hash del contenido
     manifest.json
-    calidad.json              # reporte de calidad (lo rellena la fase 1)
+    calidad.json              # reporte de calidad de cada partición (core/data/calidad.py)
     <simbolo>/<tf>/<año>.parquet
   catalogo.duckdb             # índice de datasets, reconstruido desde los manifest
 ```
@@ -108,6 +108,7 @@ class Almacen:
         padre: str | None = None,
         nota: str | None = None,
         creado: datetime | None = None,
+        calidad: Mapping[str, Any] | None = None,
         compresion: str = "zstd",
     ) -> ManifiestoDataset:
         """Escribe un dataset nuevo y devuelve su manifiesto.
@@ -157,7 +158,7 @@ class Almacen:
                 manifiesto.model_dump_json(indent=2) + "\n", encoding="utf-8"
             )
             (tmp / "calidad.json").write_text(
-                json.dumps({"estado": "pendiente", "nota": "lo rellena la fase 1"}) + "\n",
+                json.dumps(dict(calidad or {}), indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
             os.replace(tmp, self.ruta(dataset_id))
@@ -169,6 +170,12 @@ class Almacen:
     def manifiesto(self, dataset_id: str) -> ManifiestoDataset:
         texto = (self.ruta(dataset_id) / "manifest.json").read_text(encoding="utf-8")
         return ManifiestoDataset.model_validate_json(texto)
+
+    def calidad(self, dataset_id: str) -> dict[str, Any]:
+        """Reporte de calidad por partición ("SIMBOLO/TF")."""
+        texto = (self.ruta(dataset_id) / "calidad.json").read_text(encoding="utf-8")
+        datos: dict[str, Any] = json.loads(texto)
+        return datos
 
     def leer(self, dataset_id: str, simbolo: str, tf: str) -> Any:
         carpeta = self.ruta(dataset_id) / simbolo / tf
