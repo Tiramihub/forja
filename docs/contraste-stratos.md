@@ -1,8 +1,7 @@
 # Contraste con StratOS (plan Power AI de Techain)
 
-Fecha: 2026-10-28. Estado: **borrador para que Adrián decida**. No cambia la especificación
-hasta que se aprueben las propuestas del final. Cada propuesta aprobada se convierte en un
-ADR.
+Fecha: 2026-10-28. Estado: **aprobado**. Adrián aprobó las ocho recomendaciones
+(D1-D8) el 2026-10-28. Están en los ADR 0016-0023 y marcadas en `docs/spec.md` v1.2.
 
 **Objetivo (Adrián, 2026-10-28).** Que Forja se parezca a StratOS en todo, tomando como
 referencia el plan más completo, **Power AI**, en funciones y en diseño. El uso es privado

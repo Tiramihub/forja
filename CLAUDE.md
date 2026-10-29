@@ -2,6 +2,8 @@
 
 La especificación completa está en `docs/spec.md`. Léela antes de cualquier tarea. Las
 decisiones que la cambian están en `docs/decisiones/` (una por fichero, numeradas).
+La referencia de producto es StratOS en su plan Power AI: `docs/contraste-stratos.md` y
+las capturas de `docs/referencia/stratos/` (ADR-0016 a ADR-0023).
 
 Empieza cada respuesta con "Adrián:" (canario de contexto del usuario).
 

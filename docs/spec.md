@@ -1,6 +1,6 @@
 # Forja — plataforma de bots de trading: especificación técnica
 
-Versión 1.1 · 2026-10-26 · Adrián. Este documento parte de la versión del 2026-10-25 (PDF,
+Versión 1.2 · 2026-10-28 · Adrián. Este documento parte de la versión del 2026-10-25 (PDF,
 31 páginas). Los cambios aprobados desde entonces van marcados con
 **Cambio (ADR-NNNN)** y se explican en `docs/decisiones/`.
 
@@ -33,7 +33,7 @@ reproducibles, que su ventaja no es suerte ni sobreajuste.
 | Suite de Validación | Suite de validación (§9) | 2 |
 | Exportación compilada a MT4/MT5 | Generador MQL y paridad (§11) | 3 |
 | Lienzo visual, biblioteca, Bot Legendario | Constructor visual y plantillas (§6) | 4 |
-| Analista y clima de 5 estados | Clasificador de regímenes (§10) | 5 |
+| Analista y clima de 5 estados | Clasificador y analizador de regímenes de 7 estados (§10, ADR-0019) | 5 |
 | Estudio de indicadores, Quant Lab, Fusionador, Ingeniería inversa, Recrear como EA | Quant Lab (§10) | 5 |
 | Copilot, Wizard, Ingeniero IA, Análisis IA | Copilot (§6) | 6 |
 | Prop Firm | Módulo prop firm (§12) | 6 |
@@ -42,7 +42,16 @@ reproducibles, que su ventaja no es suerte ni sobreajuste.
 | Gestor y Guardian (auto-pausa) | Guardian (§5 y §10) | 5 |
 | Importar EA | Importador limitado (§11) | 7 |
 | Replay y simulación | Replay (§12) | 7 |
-| Visión Lab (proyección a 365 días) | No se copia; ver §16 | — |
+| Vision Lab (proyección a 365 días) | Vision Lab como escenarios de estrés (§9, ADR-0016) | 2 |
+| Análisis cuantitativo de mercado | Análisis cuantitativo de mercado (§10, ADR-0019) | 5 |
+| Bloques de IA (Random Forest, Q-learning, Smart Router), Self-Healer | Nodos de IA y Self-Healer (§10, ADR-0017 y ADR-0018) | 5 |
+| Correlation Lab, Challenge Architect | Portafolio y prop firm (§12) | 6 |
+| Diagnóstico de estrategia, Blueprint, huella del bot | Constructor visual (§6, ADR-0019) | 4 |
+
+**Cambio (ADR-0016 a ADR-0023):** la referencia es el plan **Power AI** de StratOS, el
+más completo, y Forja replica todos sus módulos y su línea visual. El contraste módulo a
+módulo y las capturas están en `docs/contraste-stratos.md` y `docs/referencia/stratos/`.
+Forja es de uso personal: no tiene planes ni créditos, y todo está desbloqueado.
 
 ### Dónde Forja supera a StratOS
 
@@ -185,6 +194,10 @@ histórico de Dukascopy (bid y ask, M1 y M15) que ya existe en
 `D:\Cerebro\Claude\backtest\`, importado al formato canónico. Mercados prioritarios: oro,
 índices CFD y forex mayores.
 
+**Cambio (ADR-0023):** en paralelo a la fase 2 se descarga un catálogo amplio,
+comparable al de StratOS (unos 500 mercados de forex, metales, materias primas, índices,
+cripto y acciones, de M1 a D1), con el mismo formato canónico y reporte de calidad.
+
 ### Fuentes
 
 | Fuente | Activos | Resolución | Uso |
@@ -314,9 +327,18 @@ representación intermedia escrita a mano.
 | Filtros | Horario y sesión, día de la semana, spread máximo, volatilidad, régimen, tendencia de timeframe superior, calendario de noticias (CSV opcional) |
 | Entradas | A mercado, límite, stop, con expiración, largo o corto, máximo de posiciones, piramidación con tope |
 | Salidas | Stop fijo, por ATR, por estructura o por %; objetivo fijo, por ATR o múltiplo de R; trailing por ATR, chandelier o escalonado; breakeven; cierre parcial; salida por tiempo; salida por señal contraria; cierre del viernes |
-| Riesgo | Lote fijo, % de riesgo por operación, riesgo fijo en dinero, Kelly fraccional con tope, límite de pérdida diaria y total, máximo de operaciones al día |
-| Guardian | Pausa tras N pérdidas seguidas, pausa por drawdown, pausa por régimen desfavorable, pausa por spread anómalo |
-| Salida visual (indicadores) | Flecha, línea, histograma, zona, alerta |
+| Riesgo | Lote fijo, % de riesgo por operación, riesgo fijo en dinero, Kelly fraccional con tope, Kelly por régimen, modo recuperación, límite de pérdida diaria y total, máximo de operaciones al día |
+| Guardian | Pausa tras N pérdidas seguidas, pausa por drawdown, pausa por régimen desfavorable, pausa por spread anómalo; Self-Healer sin reoptimización en vivo; guardián de anomalías (z-score de volatilidad, spread, gaps, datos congelados) |
+| IA | Detector de régimen, Smart Router, Random Forest, puerta de confianza, perceptrón, LSTM (solo MT5), enjambre de modelos, agente Q-learning; todos entrenados en walk-forward y congelados al exportar |
+| Escáneres | Escáner de 8 familias sobre las últimas N barras, con aviso de cambio de régimen |
+| Gestión manual | Stop, objetivo, trailing y breakeven de operaciones abiertas a mano |
+| Salida visual (indicadores) | Flecha, línea, histograma, zona, alerta; salidas de aviso, señal y continuación; stop y objetivo dibujados por ATR |
+
+**Cambio (ADR-0017, ADR-0018 y ADR-0019):** se añaden las categorías IA, Escáneres y
+Gestión manual, y los indicadores reconstruidos de StratOS: Order Blocks con mitigación
+de 3 estados, Market Cipher, TDI, WaveTrend, TTM Squeeze, Supertrend con triple filtro,
+dashboard multitemporal y Pattern Scalp. Cada nodo nuevo llega con su prueba de
+lookahead y su plantilla MQL.
 
 ### Reglas para los indicadores
 
@@ -346,6 +368,17 @@ acepta o rechaza, y nunca escribe código MQL.
   el lienzo.
 - Atajos de teclado y modo de solo lectura para versiones antiguas.
 - Ejecución con un clic: backtest rápido, optimizar, validar, exportar.
+- **Cambio (ADR-0019 y ADR-0021):** la línea visual es la de StratOS.
+  - **Barra superior:** salud, riesgo, régimen y estilo; estado de guardado;
+    conmutador MQL4/MQL5; Compile.
+  - **Barra lateral:** flujos base, flujos del proyecto, buscador y categorías.
+  - **Tarjeta de cada orden:** distingue los valores que llegan por cable de los
+    parámetros del nodo.
+  - **Flow Heatmap y diagnóstico de estrategia:** cuánto se cumple cada condición y
+    cuál lo bloquea todo.
+  - **Autodisposición** del grafo.
+- **Blueprint** guiado (6 pasos) y avanzado (9 pasos): diseño por formulario, con
+  exclusiones y largo y corto independientes, que produce un grafo.
 
 ### Biblioteca y asistente de inicio
 
@@ -355,6 +388,9 @@ acepta o rechaza, y nunca escribe código MQL.
   obtiene una plantilla configurada como punto de partida.
 - Cada plantilla trae su reporte de validación en datos de ejemplo, para que se vea qué
   tan frágil es antes de usarla.
+- **Cambio (ADR-0019):** la biblioteca de bots y de indicadores se filtra por régimen y
+  por Hurst, y cada bot tiene su **huella**: perfil, Hurst y compatibilidad con mercado y
+  timeframe. La huella no es un backtest, y la pantalla lo dice.
 
 ### Copilot
 
@@ -375,6 +411,12 @@ acepta o rechaza, y nunca escribe código MQL.
 - **Límites:** el Copilot no ve cuentas, credenciales ni dinero, y no puede exportar ni
   operar.
 - **Cambio (ADR-0010):** el proveedor se decide en la fase 6.
+- **Cambio (ADR-0022):** modo **Bot Legendario**.
+  - Recibe estilo, mercado, tipo, timeframe y riesgo, y busca en internet con las fuentes
+    citadas.
+  - Termina en un informe y en una propuesta de grafo.
+  - Lo que trae es una idea, no una prueba, y cada idea probada cuenta en el registro.
+  - El **Chat Ingeniero** diseña por conversación y exporta el informe a PDF.
 
 ### Ingeniería inversa de señales
 
@@ -422,13 +464,16 @@ backtest, en un núcleo.
 | Grupo | Métricas |
 |---|---|
 | Rentabilidad | Beneficio neto, retorno total, CAGR, beneficio por año y por mes |
-| Riesgo | Drawdown máximo (% y dinero), duración del peor drawdown, Ulcer Index, volatilidad anualizada, peor día, peor mes |
+| Riesgo | Drawdown máximo (% y dinero), duración del peor drawdown, Ulcer Index, volatilidad anualizada, peor día, peor mes, **VaR y CVaR al 95 %** (ADR-0019) |
 | Ratios | Sharpe, Sortino, Calmar, MAR, profit factor, recovery factor, SQN |
 | Operaciones | Número, % de acierto, ganancia media / pérdida media, expectativa en dinero y en R, mejor y peor operación, rachas máximas, duración media, exposición (% del tiempo en mercado) |
 | Estabilidad | R² de la curva de capital, estancamiento máximo, % del beneficio que aportan el mejor año y el 5 % de mejores operaciones |
 | Distribución | Asimetría, curtosis (y curtosis robusta por percentiles), estadístico t de la expectativa y su valor p, peor percentil 1 de las operaciones |
 | Desgloses | Por año, mes, día de la semana, hora (mapa de calor), dirección y régimen |
 | MAE y MFE | Gráficos de dispersión y percentiles para calibrar stop y objetivo con datos; ΣMFE/ΣMAE |
+
+**Cambio (ADR-0019):** el Backtest Runner presenta las métricas en las pestañas de
+StratOS: resumen, curva de equity, regímenes, operaciones, análisis, riesgo y Montecarlo.
 
 **Convención del Sharpe:** se calcula sobre los retornos diarios de la curva de capital,
 con tasa libre de riesgo cero. Se anualiza con 252 en acciones e índices, 260 en forex y
@@ -447,6 +492,14 @@ rentable, y avisa cuando el ganador es un pico aislado.
 - Bayesiana (Optuna, TPE) como opción para backtests caros.
 - Presupuesto configurable de combinaciones, sin tope fijo. La interfaz recuerda que más
   pruebas significan más riesgo de seleccionar suerte.
+- **Cambio (ADR-0019), Auto-Pro:**
+  - barrido grueso y luego fino alrededor de las mesetas;
+  - tabla de parámetros a optimizar y de **exclusiones** (días, horas, lados), que son
+    parámetros del grafo y cuentan como pruebas;
+  - botón de "verificar reproducibilidad".
+- **Diseñador Auto-Pro:** clasifica el histórico por régimen, elige una estrategia del
+  catálogo para cada uno, las optimiza y las une con el Smart Router. El resultado pasa
+  por la suite completa.
 
 ### Función objetivo
 
@@ -483,6 +536,8 @@ rentable, y avisa cuando el ganador es un pico aislado.
 
 - Indicadores en caché por combinación de parámetros, para no recalcular lo mismo.
 - Paralelismo local por procesos; workers remotos en el servidor Oracle por la cola Redis.
+- **Cambio (ADR-0019):** validación en lote, con muchas estrategias por muchos activos en
+  paralelo y la misma suite.
 - Progreso en vivo, pausa, reanudación y cancelación.
 
 ## 9. Suite de validación
@@ -516,6 +571,14 @@ qué.
    5. Ruido en los precios (una fracción del ATR en OHLC) y re-ejecución completa de la
       estrategia, no solo de sus operaciones.
    6. Retrasos: ejecución una barra más tarde y fecha de inicio desplazada.
+
+   **Cambio (ADR-0016), Vision Lab:**
+   - Caminos simulados a un horizonte configurable (por defecto, 365 días), por
+     bootstrap por bloques, GARCH y cadena de regímenes, con sus bandas.
+   - El EA se puede ejecutar sobre ellos como **prueba de estrés**. Nunca cuenta como
+     validación ni muestra un "% de precisión".
+   - Diseñar u optimizar sobre esos caminos cuenta en el registro y exige pasar después
+     la suite sobre datos reales.
 6. **Multiactivo y multitimeframe.** La estrategia, sin reoptimizar, en activos de la
    misma clase y de otras. El resultado se da como mapa de supervivencia activo ×
    timeframe.
@@ -623,6 +686,10 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
 - Usos: nodo de filtro en el grafo, desglose de métricas por régimen, reglas del Guardian
   y diseñador multi-régimen.
 - Persistencia mínima configurable, para evitar cambios de estado en cada barra.
+- **Cambio (ADR-0019):** el clasificador pasa a **7 estados**. A los 5 de la tabla se
+  añaden el tendencial o reversivo según Hurst y el paseo aleatorio.
+- **Analizador de regímenes:** reparto del tiempo por estado, Hurst y entropía de cada
+  uno, duración y "fatiga", **matriz de transición** y probabilidad de cambio.
 
 ### Guardian
 
@@ -630,9 +697,15 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
   desfavorable, spread anómalo, hora de noticias.
 - Se valida como parte de la estrategia: el backtest incluye las pausas, para que el
   efecto del Guardian también pase por la suite.
-- El aprendizaje por refuerzo en vivo (el Q-Learning que anuncia StratOS) queda fuera de
-  v1. Si se agrega, solo como gestor de tamaño entrenado y validado en walk-forward, nunca
-  aprendiendo con dinero real.
+- **Cambio (ADR-0017):** los nodos de IA (Random Forest, perceptrón, LSTM, enjambre,
+  Q-learning, Smart Router) se entrenan solo en walk-forward y se congelan al exportar:
+  árboles, pesos, tabla Q, u ONNX en MT5. Nada aprende con dinero real.
+- **Cambio (ADR-0018):** Self-Healer.
+  - Recorta el lote, ajusta stops, desactiva la condición que más pierde y pasa a "coma"
+    en papel hasta que vuelve la ventaja.
+  - **Sin reoptimizar en vivo.**
+  - El guardián de anomalías bloquea la orden ante una volatilidad extrema, un spread
+    anómalo, gaps o datos congelados.
 
 ### Quant Lab de indicadores
 
@@ -647,6 +720,8 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
    incondicional del activo con el mismo horizonte y a la misma hora. Por ejemplo, un
    75 % de "acierto" de una señal de compra en un activo que sube el 74 % de las veces a
    ese horizonte no es nada.
+7. **Cambio (ADR-0019):** las pestañas son las de StratOS: Contexto, Señales, Radar
+   (tasa base), Proyección y Edge Score.
 
 **Veredictos:**
 
@@ -656,6 +731,29 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
 | Fina | Significativa, pero la ventaja media no cubre spread y comisión |
 | Frágil | Significativa solo en ciertos regímenes o años |
 | Sobreajustada | Significativa dentro de muestra y no fuera de muestra |
+
+### Análisis cuantitativo de mercado
+
+**Cambio (ADR-0019).** Es una "radiografía" de un activo en 14 secciones:
+- resumen ejecutivo y distribución;
+- día de la semana, calendario, entrada y sesiones;
+- gaps y rachas;
+- momentum frente a reversión;
+- volatilidad y rangos, y estructura de velas;
+- señales técnicas y divergencias RSI;
+- regímenes y cruce de estadísticas.
+
+El ranking de patrones e ineficiencias se corrige por comparaciones múltiples
+(Benjamini-Hochberg). Se exige estabilidad en tercios del histórico, y cada patrón mirado
+cuenta en el registro.
+
+### Escáner
+
+**Cambio (ADR-0019).** Backtest simultáneo de 8 familias de estrategia (tendencia,
+reversión, momentum, ruptura de volatilidad, sesgo de sesión, divergencia, rango y
+confirmación fractal) sobre las últimas N barras, con 14 métricas. Marca "best" o
+"avoid" y avisa al cambiar de régimen. Es investigación: cada escaneo cuenta en el
+registro.
 
 ### Fusionador y conversión a bot
 
@@ -766,6 +864,14 @@ saltarse la validación.
 - Métricas y Monte Carlo del conjunto; aviso de redundancia cuando dos estrategias hacen
   casi lo mismo.
 - Límite de riesgo total del portafolio repartido entre los EAs.
+- **Cambio (ADR-0019), Correlation Lab:**
+  - pestañas: resumen, equity conjunta, correlaciones (Pearson, Spearman y su
+    diferencia), descorrelación, perfiles estructural y empírico, aportación al riesgo,
+    riesgo y operaciones;
+  - bots en drawdown a la vez y peores episodios conjuntos;
+  - leave-one-out.
+- **Supervisor de cartera:** reparto por estilo (por defecto, 40 % tendencia, 40 %
+  reversión y 20 % híbridos) que enciende y apaga bots según el régimen.
 
 ### GenomeLab
 
@@ -776,6 +882,9 @@ saltarse la validación.
 - Cada individuo cuenta en el registro de pruebas, lo que endurece el Deflated Sharpe de
   los ganadores.
 - Los ganadores pasan obligatoriamente por la suite completa y el holdout.
+- **Cambio (ADR-0020):** las variantes α/β/γ son familias de investigación. No hay
+  ninguna función para ocultar a una prop firm que dos cuentas operan la misma
+  estrategia.
 
 ### Diseñador multi-régimen
 
@@ -794,6 +903,8 @@ saltarse la validación.
 - Semáforo por estrategia contra su línea base: verde no se toca, amarillo a medio
   tamaño, rojo a papel.
 - Interruptor de apagado manual y automático por las reglas del Guardian.
+- **Cambio (ADR-0019):** kill switch en escalones de drawdown (8, 12, 15 y 20 %, con una
+  acción en cada uno) y watchdog de operaciones esperadas frente a observadas.
 - Alertas por Telegram o correo (configurable).
 
 ### Replay
@@ -804,7 +915,9 @@ saltarse la validación.
 
 ## 13. Interfaz, reportes y persistencia
 
-La interfaz es en español, con tema claro y oscuro. Cada pantalla muestra a qué versión
+La interfaz es en español, con tema oscuro por defecto y claro opcional, en la línea
+visual de StratOS (**cambio, ADR-0021**: sistema de diseño propio, sin su marca). Cada
+pantalla muestra a qué versión
 exacta de la estrategia y de los datos corresponde lo que se ve.
 
 ### Pantallas
@@ -923,7 +1036,7 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
   Estocástico) con prueba golden contra MT5
 - [ ] Motor con el modelo de ejecución completo de §7
 - [ ] Pruebas a mano, de propiedades, de lookahead y de determinismo en verde
-- [ ] Todas las métricas de §7
+- [ ] Todas las métricas de §7, incluidos VaR y CVaR (ADR-0019)
 - [ ] Comando `forja backtest` con reporte HTML
 - [ ] 10 años de H1 en menos de 0,2 segundos
 
@@ -939,6 +1052,11 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [ ] Veredicto con explicación y reporte de validación HTML
 - [ ] Calibración: estrategias aleatorias rechazadas en al menos el 95 %, ventaja plantada
   detectada, deriva plantada rechazada
+- [ ] Auto-Pro: barrido grueso → fino, tabla de exclusiones y verificación de
+  reproducibilidad (ADR-0019)
+- [ ] Validación en lote de muchas estrategias por muchos activos (ADR-0019)
+- [ ] Vision Lab como escenarios de estrés (ADR-0016)
+- [ ] En paralelo: catálogo amplio de mercados (ADR-0023)
 
 ### Fase 3: generador MQL y paridad
 
@@ -947,6 +1065,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [ ] Ejecución automática del Strategy Tester y lectura del reporte
 - [ ] Suite de 20 estrategias de referencia con paridad de al menos el 95 %
 - [ ] Generador MQL4 para el mismo subconjunto
+- [ ] Plantillas MQL para modelos congelados: árboles, pesos, tabla Q, ONNX en MT5
+  (ADR-0017)
+- [ ] Nodos de gestión de operaciones manuales (ADR-0019)
 
 ### Fase 4: interfaz principal
 
@@ -955,14 +1076,22 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [ ] Pantallas de datos, backtest, optimización, validación y exportación
 - [ ] Biblioteca de plantillas y asistente de inicio
 - [ ] Versiones de estrategia con diferencias visuales
+- [ ] Sistema de diseño en la línea de StratOS (ADR-0021)
+- [ ] Barra de salud, riesgo, régimen y estilo; Flow Heatmap y diagnóstico de estrategia
+- [ ] Blueprint guiado y avanzado; biblioteca con huella del bot
 
 ### Fase 5: regímenes e indicadores
 
-- [ ] Clasificador de 5 estados por reglas, con prueba de causalidad
+- [ ] Clasificador de 7 estados por reglas, con prueba de causalidad, y analizador de
+  regímenes con matriz de transición (ADR-0019)
 - [ ] Guardian incluido en el motor y en el generador
 - [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
   EA"
-- [ ] Resto del catálogo de indicadores y nodos de estructura
+- [ ] Resto del catálogo de indicadores y nodos de estructura, incluidos los
+  reconstruidos de StratOS
+- [ ] Nodos de IA y Smart Router (ADR-0017); Self-Healer y guardián de anomalías
+  (ADR-0018)
+- [ ] Análisis cuantitativo de mercado y escáner (ADR-0019)
 
 ### Fase 6: Copilot, prop firm y portafolio
 
@@ -970,6 +1099,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [ ] Auditoría de estrategia con reglas fijas y comentario del modelo
 - [ ] Módulo prop firm con simulación y ajuste de riesgo
 - [ ] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
+- [ ] Correlation Lab completo, supervisor de cartera, kill switch en escalones y
+  watchdog (ADR-0019)
+- [ ] Bot Legendario con búsqueda en internet y Chat Ingeniero (ADR-0022)
 
 ### Fase 7: avanzado y operación
 
@@ -987,11 +1119,12 @@ técnicos son la paridad con MetaTrader y el sesgo de selección.
 
 ### Fuera de alcance
 
-- **Visión Lab de StratOS:** proyección del mercado a 365 días con "hasta 92 % de
-  precisión", sin definir qué se mide. Validar un bot sobre un futuro inventado no prueba
-  nada. Su lugar lo ocupan los escenarios de Monte Carlo, el ruido en los precios y las
-  series sintéticas de la calibración, presentados como estrés, no como predicción.
-- Aprendizaje por refuerzo operando en vivo.
+- **Cambio (ADR-0016):** el Vision Lab sí se replica, pero como escenarios de estrés (§9).
+  Lo que queda fuera es presentarlo como predicción, con un "% de precisión", o usarlo
+  como validación.
+- Aprendizaje por refuerzo, o cualquier reoptimización, en vivo con dinero real
+  (ADR-0017 y ADR-0018).
+- Funciones para ocultar a una prop firm que se opera la misma estrategia (ADR-0020).
 - Señales, copytrading o cualquier promesa de rentabilidad.
 - Ejecución directa en brokers fuera de MetaTrader (posible en el futuro, no en v1).
 

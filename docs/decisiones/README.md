@@ -22,3 +22,11 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0013](0013-grafo-ordenes-y-tipos.md) | Grafo v1: puerto ORDEN, referencias con puerto y PRECIO como subtipo de SERIE |
 | [0014](0014-barras-ask.md) | Barras ask opcionales en el formato canónico |
 | [0015](0015-conteo-de-pruebas-y-holdout.md) | Qué suma a N, holdout en tiempo de calendario e identidad de una prueba |
+| [0016](0016-vision-lab-como-estres.md) | Vision Lab como escenarios de estrés, nunca como validación |
+| [0017](0017-nodos-de-ia.md) | Nodos de IA entrenados en walk-forward y congelados al exportar |
+| [0018](0018-self-healer-y-guardian.md) | Self-Healer sin reoptimización en vivo y guardián de anomalías |
+| [0019](0019-modulos-de-stratos.md) | Módulos de StratOS que faltaban en la especificación |
+| [0020](0020-genomelab-sin-camuflaje.md) | GenomeLab como investigación, sin camuflaje ante las prop firms |
+| [0021](0021-diseno-visual.md) | Diseño visual en la línea de StratOS, con sistema de diseño propio |
+| [0022](0022-bot-legendario.md) | Bot Legendario con búsqueda en internet |
+| [0023](0023-catalogo-de-mercados.md) | Catálogo amplio de mercados, en paralelo a la fase 2 |
