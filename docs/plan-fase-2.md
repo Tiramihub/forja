@@ -299,6 +299,16 @@ El PDF sale de imprimir el HTML desde el navegador, con una hoja de estilo de im
   unos 80 GB.
 - **Cuándo se hace.** Como no toca el motor ni la suite, propongo hacerlo en una sesión
   aparte, en paralelo (pregunta 5).
+- **Quién lo hace, para gastar menos.**
+
+| Trabajo | Modelo | Esfuerzo |
+|---|---|---|
+| Descargadores, fichas de los mercados nuevos y sus pruebas. Lo descargado se compara barra a barra con los 7 mercados del vault | Sonnet 5.5 | Medio |
+| Descarga masiva: lanzar, reanudar, importar, anotar la calidad y vigilar el disco, con instrucciones cerradas. Si algo no cuadra, se para y pregunta | Haiku 5.5 | Bajo |
+| Núcleo de la fase: suite, calibración, Deflated Sharpe y PBO | Opus 5.5 (la sesión principal) | El de la sesión |
+
+  La descarga masiva solo empieza cuando las pruebas del descargador están en verde: un
+  error en el divisor de precio de un instrumento no falla, solo da precios falsos.
 
 ## 9. Pruebas de la fase (antes del código)
 
@@ -369,6 +379,8 @@ En paralelo, en otra sesión: el catálogo de mercados (§8).
    - Se descarga todo en M1 (unos 80 GB), empezando por los mercados del Elite de StratOS
      (44) y siguiendo con el resto.
    - yfinance en D1 solo para lo que Dukascopy no tenga.
+   - Primero Sonnet 5.5 (esfuerzo medio) escribe y prueba los descargadores; después
+     Haiku 5.5 (esfuerzo bajo) hace la descarga masiva (tabla de la sección 8).
 6. **Optimizar parámetros de opción** (los lados, el reloj…).
    - Hoy solo se optimizan los numéricos.
    - **Propuesta:** esquema del grafo 1.1, con `optimizable` y `candidatos` en
