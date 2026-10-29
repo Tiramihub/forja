@@ -64,7 +64,7 @@ Son los criterios de §15 (spec v1.2) y los que añaden los ADR:
 - **Datos.** El almacén tiene 7 mercados y ocupa 374 MB. ES y NQ están en M1, con unos
   150 MB cada uno. Hay 1,5 TB libres en `D:`.
 
-## 1. Pruebas de calibración primero (`tests/calibracion/`)
+## 1. Pruebas de calibración primero (`tests/calibration/`)
 
 Se escriben antes que la suite, y al principio fallan porque `core.validate` no existe.
 
