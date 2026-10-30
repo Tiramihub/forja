@@ -1,6 +1,7 @@
 """Capa 9 de la suite (§9): el examen final en el holdout, de un solo uso.
 
-- Solo se abre si el preveredicto no es Rechazado (pregunta 1 del plan de la fase 2).
+- Solo se abre si el preveredicto no es Rechazado (pregunta 1 del plan de la fase 2) y si la
+  validación no se hizo con la configuración reducida (ADR-0027).
 - La apertura queda en el registro, por estrategia y por activo (ADR-0003). A partir de 5
   aperturas del activo, el examen avisa de que su holdout está gastado.
 - **Criterio (ADR-0025).** El holdout falla si no pasa los umbrales del tramo de prueba
@@ -77,6 +78,11 @@ def examen(
     u = cfg.umbrales
     if preveredicto == "rechazado":
         raise ExamenNoPermitido("la estrategia ya está rechazada: no se abre el holdout")
+    if cfg.reducida:
+        raise ExamenNoPermitido(
+            "la validación se hizo con la configuración reducida, que no sirve para un "
+            "veredicto: valida con la de verdad antes de gastar el holdout"
+        )
     corte_iso = registro.corte(simbolo)
     if corte_iso is None:
         raise ExamenNoPermitido(f"{simbolo} no tiene corte de holdout: valida antes")
@@ -86,7 +92,7 @@ def examen(
     if fin <= corte:
         raise ExamenNoPermitido("los datos no llegan al holdout")
 
-    apertura = registro.abrir_holdout(simbolo, tf, hash_logica(grafo))
+    apertura = registro.abrir_holdout(simbolo, tf, hash_logica(grafo), familia=hash_familia(grafo))
     aperturas = apertura.previas + 1
     c = motor or Config()
     m = construir(tabla, tf_base, tf, ficha)

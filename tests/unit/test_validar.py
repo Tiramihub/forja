@@ -12,15 +12,18 @@ from cli.main import main
 from core.data.almacen import Almacen
 from core.flujos.backtest import a_ns
 from core.flujos.validar import examinar_en_almacen, resumen, validar_en_almacen
-from core.trials.registro import HoldoutYaAbierto, Registro
+from core.trials.registro import FamiliaVetada, HoldoutYaAbierto, Registro
 from core.validate.config import ConfigValidacion
 from core.validate.examen import ExamenNoPermitido
+from core.validate.sensibilidad import con_valores
 from core.validate.sinteticas import Ventaja, serie_sintetica
 from core.validate.suite import validar
 from tests.calibration import estrategias as e
 from tests.unit.test_backtest_cli import entorno  # noqa: F401  (fixture)
 
 CFG = ConfigValidacion.rapida()
+# Los mismos tamaños pequeños, pero sin la marca de reducida: el examen rechaza las rápidas.
+CFG_EXAMEN = CFG.model_copy(update={"reducida": False})
 FICHAS = {"SINT": e.ficha_sintetica()}
 VENTAJA = Ventaja(hora=10, barras=4, delta=0.0008)  # 4 veces el coste
 
@@ -37,7 +40,7 @@ def almacen_con(tmp_path: Path, tabla: Any) -> Almacen:
 
 def test_validar_y_examen(tmp_path: Path) -> None:
     almacen = almacen_con(tmp_path, con_ventaja())
-    cfg = CFG.model_copy(update={"cementerio": True})
+    cfg = CFG_EXAMEN.model_copy(update={"cementerio": True})
     with Registro(almacen.raiz / "forja.sqlite") as reg:
         v = validar_en_almacen(
             e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=cfg, fichas=FICHAS
@@ -93,14 +96,25 @@ def test_holdout_sin_ventaja_rechaza_en_el_examen(tmp_path: Path) -> None:
     almacen = almacen_con(tmp_path, tabla)
     with Registro(almacen.raiz / "forja.sqlite") as reg:
         v = validar_en_almacen(
-            e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=CFG, fichas=FICHAS
-        )
+            e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=CFG_EXAMEN,
+            fichas=FICHAS,
+        )  # fmt: skip
         # El holdout (el 20 % final) cae dentro del tramo sin ventaja.
         assert a_ns(reg.corte("SINT") or "") >= corte
         assert v.veredicto in ("moderado", "robusto"), v.informe.explicacion
         r = examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS).resultado
         assert not r.pasa and r.veredicto == "rechazado" and "holdout" in r.motivos
         assert "no se reoptimiza" in r.explicacion
+        # Una hermana de la familia (otro stop fijo: otra estrategia, la misma familia) ya no
+        # puede examinarse en este activo: sería reoptimizar con el holdout a la vista.
+        otro_stop = {"stop_largo.distancia": 2.5, "stop_corto.distancia": 2.5}
+        hermana = validar_en_almacen(
+            con_valores(e.ventaja(), otro_stop), "SINT", "H1", almacen=almacen, registro=reg,
+            config=CFG_EXAMEN, fichas=FICHAS,
+        )  # fmt: skip
+        if hermana.veredicto != "rechazado":
+            with pytest.raises(FamiliaVetada):
+                examinar_en_almacen(hermana.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
 
 
 def test_no_se_examina_una_rechazada(tmp_path: Path) -> None:
@@ -157,10 +171,9 @@ def test_validar_y_examen_por_cli(
     assert "Configuración reducida" in salida
     carpeta = next((entorno / "almacen" / "resultados").glob("validacion-*"))
     datos = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))
-    codigo = main(["examen", str(carpeta)])
-    if datos["veredicto"] == "rechazado":
-        assert codigo == 1 and "no se abre el holdout" in capsys.readouterr().err
-    else:
-        assert codigo == 0
+    # Con --rapida (o rechazada) no se gasta el holdout.
+    assert datos["config"]["reducida"]
+    assert main(["examen", str(carpeta)]) == 1
+    assert "holdout" in capsys.readouterr().err
     assert main(["examen", str(entorno)]) == 2
     assert main(["validar", "no.json", "--data", "XAUUSD"]) == 2

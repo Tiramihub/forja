@@ -232,7 +232,7 @@ class Contexto:
         desde_iso, hasta_iso = ts_a_iso(int(tabla.column("ts")[0].as_py())), ts_a_iso(hasta)
         clave = sha256_canonico(
             {
-                "hash_familia": self.familia,
+                "hash_logica": hash_logica(self.grafo),  # la estrategia, no su familia
                 "dataset_id": self.dataset_id,
                 "simbolo": self.simbolo,
                 "tf": self.tf,

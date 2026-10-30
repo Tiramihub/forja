@@ -43,14 +43,16 @@ def test_autopro_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:
 def test_solo_los_dias_con_barras(entorno: Path) -> None:  # noqa: F811
     almacen = Almacen(entorno / "almacen")
     # La serie de prueba tiene barras todos los días; sin el fin de semana, solo cinco.
-    assert dias_con_barras(almacen, "XAUUSD", None) == DIAS_SEMANA
+    reg = Registro(almacen.raiz / "forja.sqlite")
+    assert dias_con_barras(almacen, reg, "XAUUSD", None) == DIAS_SEMANA
     ds = almacen.listar()[0]
     t = almacen.leer(ds.dataset_id, "XAUUSD", "M15")
     f = fichas_ejemplo()["XAGUSD"]
     broker = Calendario(f.zona_sesion, f.cierre_diario).broker(t.column("ts").to_numpy())
     dia = (broker // DIA_NS + 3) % 7  # en el reloj del bróker, como lo mide Forja
     almacen.escribir({("XAGUSD", "M15"): t.filter(pa.array(dia < 5))}, fuente="dukascopy")
-    assert dias_con_barras(almacen, "XAGUSD", None) == DIAS_SEMANA[:5]
+    assert dias_con_barras(almacen, reg, "XAGUSD", None) == DIAS_SEMANA[:5]
+    reg.cerrar()
 
 
 def _eurusd(almacen: Almacen) -> None:

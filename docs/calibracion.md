@@ -24,10 +24,22 @@ Sin compilar (`NUMBA_DISABLE_JIT=1`, la pasada de cobertura) la calibración no 
   | Costes | 6 |
   | Concentración | 1 |
 
-- **Lo que esto no prueba.** Ninguna llegó a las capas de significación. El azar, el
-  Deflated Sharpe y el PBO no se han medido todavía contra estrategias al azar que pasen el
-  embudo por suerte. Eso lo hará la versión local, con 500 estrategias sobre los 7 mercados.
-  Sigue pendiente de lanzar, porque tarda horas.
+- **Lo que esto no prueba.** Ninguna llegó a las capas de significación, así que una
+  prueba aparte mide la capa 8 sola.
+
+### La capa 8 sola, sin el embudo delante
+
+- **Prueba:** `test_significacion_sobre_entradas_al_azar`, con 60 estrategias al azar en
+  3 series y los parámetros del grafo, sin optimizar.
+- **Azar estratificado** (N = 1, percentil 95): aprueba 1 de 60.
+- **Deflated Sharpe** (N = 1, el PSR contra 0): aprueba 1 de 60.
+- **Lo esperado** es un 5 %. La prueba exige como mucho el 5 % más tres desviaciones
+  binomiales.
+
+### PBO con sobreajuste forzado
+
+- **Prueba:** la de sobreajuste forzado. Además del veredicto, comprueba que el PBO de su
+  matriz de entrenamiento (500 variantes de la genética) suspende por su cuenta: PBO ≥ 0,2.
 
 ### Ventaja plantada
 
@@ -86,6 +98,13 @@ de Frágil.
 3. **Criterio del holdout (ADR-0025).** Los umbrales del tramo de prueba en el holdout y el
    Deflated Sharpe con las aperturas sumadas a la N.
 4. **Ventaja plantada:** detección exigida desde 4 veces el coste, no desde 2 (arriba).
+5. **Revisión de cierre (ADR-0027).**
+   - La familia ya no incluye el `id` ni los valores de los parámetros.
+   - El holdout se abre una sola vez por estrategia y activo, y se veta a la familia si la
+     estrategia suspende.
+   - Sin multiactivo, el techo es Moderado.
+   - El Deflated Sharpe lleva el suelo de la varianza nula: sin él, la N no contaba en las
+     pruebas hechas a mano.
 
 ## Pendiente
 

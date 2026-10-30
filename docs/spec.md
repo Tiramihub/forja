@@ -603,14 +603,21 @@ qué.
    - **Cambio (ADR-0007):** el PBO solo se calcula cuando hay al menos 16 variantes
      registradas de la misma familia. Si no las hay, la capa dice "no aplica" y el peso
      lo lleva el Deflated Sharpe.
+   - **Cambio (ADR-0027):** la familia es la estructura del grafo, sin el `id` ni el valor
+     de ningún parámetro: probar a mano otro valor, o el mismo grafo con otro nombre, suma a
+     la misma N.
 9. **Holdout final.** Una sola ejecución, registrada. Si falla, la estrategia se descarta;
    no se reoptimiza con el holdout a la vista. **Cambio (ADR-0003):** el reporte dice
    cuántas veces se ha abierto antes el holdout de ese activo. **Cambio (ADR-0025):** falla
    si en el holdout no pasa los umbrales del tramo de prueba (Sharpe > 0,5, profit factor
    ≥ 1,2 y al menos 30 operaciones), o si el Deflated Sharpe, con las aperturas del activo
-   sumadas a la N, queda por debajo de 0,95.
+   sumadas a la N, queda por debajo de 0,95. **Cambio (ADR-0027):** una sola apertura por
+   estrategia y activo en cualquier timeframe; si una estrategia suspende, ninguna de su
+   familia vuelve a examinarse en ese activo; y no se examina una validación hecha con la
+   configuración reducida.
 10. **Veredicto.** Cada capa da aprobado, advertencia o falla. El global es Robusto,
-    Moderado, Frágil o Rechazado, con el motivo de cada advertencia.
+    Moderado, Frágil o Rechazado, con el motivo de cada advertencia. **Cambio (ADR-0027):**
+    sin activos relacionados para el multiactivo, el techo es Moderado.
 
 ### Umbrales por defecto
 

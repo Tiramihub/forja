@@ -2,6 +2,9 @@
 
 - **Qué hace.** Corre la suite por cada pareja estrategia × activo, en paralelo por
   procesos. Cada pareja deja su propia carpeta de validación y sus pruebas en el registro.
+- **Determinismo.** Las parejas de una familia comparten su N, así que van en serie y en el
+  orden del lote. Solo las familias distintas van en paralelo: el resultado es el mismo con
+  1 o con N procesos.
 - **Multiactivo.** El de cada pareja usa los demás activos del lote.
 - **Cortes.** Los del holdout se fijan antes de repartir el trabajo, uno por activo. Así dos
   procesos no compiten por fijar el mismo.
@@ -21,6 +24,8 @@ from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.flujos.backtest import asegurar_corte, elegir_dataset
 from core.flujos.validar import validar_en_almacen
+from core.graph.hash import hash_familia
+from core.graph.migrar import cargar_fichero
 from core.reportes.validacion import generar_lote
 from core.trials.registro import Registro
 from core.validate.config import ConfigValidacion
@@ -66,6 +71,10 @@ def _una(trabajo: dict[str, Any]) -> Pareja:
         return Pareja(ruta.name, trabajo["simbolo"], None, [], None, f"{type(e).__name__}: {e}")
 
 
+def _tanda(trabajos: list[dict[str, Any]]) -> list[Pareja]:
+    return [_una(t) for t in trabajos]
+
+
 def _iniciar() -> None:
     for v in _HILOS:
         os.environ[v] = "1"
@@ -105,11 +114,25 @@ def validar_lote(
         for e in estrategias
         for s in simbolos
     ]
-    if procesos <= 1 or len(trabajos) == 1:
-        parejas = [_una(t) for t in trabajos]
+    # Las parejas de una misma familia comparten su N en el registro: cada una ve las que
+    # se validaron antes. Para que el resultado no dependa del orden de los procesos, cada
+    # familia va en serie y en el orden del lote, y las familias distintas, en paralelo.
+    familias: dict[str, list[int]] = {}
+    for i, t in enumerate(trabajos):
+        familia = hash_familia(cargar_fichero(Path(str(t["estrategia"]))))
+        familias.setdefault(familia, []).append(i)
+    tandas = [[trabajos[i] for i in idx] for idx in familias.values()]
+    if procesos <= 1 or len(tandas) == 1:
+        resultados = [_tanda(t) for t in tandas]
     else:
         with ProcessPoolExecutor(max_workers=procesos, initializer=_iniciar) as grupo:
-            parejas = list(grupo.map(_una, trabajos))  # en el orden de los trabajos
+            resultados = list(grupo.map(_tanda, tandas))
+    por_indice = {
+        i: p
+        for idx, res in zip(familias.values(), resultados, strict=True)
+        for i, p in zip(idx, res, strict=True)
+    }
+    parejas = [por_indice[i] for i in range(len(trabajos))]
 
     clave = sha256_canonico([{k: t[k] for k in ("estrategia", "simbolo", "tf")} for t in trabajos])
     carpeta = almacen.raiz / "resultados" / f"lote-{clave[:16]}"

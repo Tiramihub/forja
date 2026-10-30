@@ -511,7 +511,11 @@ def dsr_de(rd: np.ndarray, fam: Familia, minimo: float, extra: int = 0) -> Resul
     asim = float(skew(rd)) if sd > 0 else 0.0
     curt = float(kurtosis(rd, fisher=False)) if sd > 0 else 3.0
     n_efectiva = fam.n_efectiva + extra
-    umbral = sr_umbral(fam.var_sr, n_efectiva)
+    # Suelo de la varianza: la del Sharpe estimado de una estrategia sin ventaja con T
+    # observaciones. Sin matrices de retornos (backtests a mano) V[SR] saldría 0 y la N no
+    # contaría nada.
+    nula = 1.0 / (len(rd) - 1) if len(rd) > 1 else 0.0
+    umbral = sr_umbral(max(fam.var_sr, nula), n_efectiva)
     dsr = psr(sr, len(rd), asim, curt, umbral)
     return ResultadoDSR(
         sr=sr,

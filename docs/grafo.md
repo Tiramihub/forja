@@ -132,7 +132,7 @@ Un float entero se escribe como entero (`2.0` → `2`). Los nodos se ordenan por
 |---|---|---|
 | `hash_logica` | `schema_version`, `nombre`, `propietario`, `nota`, `posicion` | Registro de pruebas |
 | `hash_completo` | nada | Versionar |
-| `hash_familia` | lo mismo que `hash_logica` más el `valor` de los optimizables (los rangos se quedan) | PBO (ADR-0007) y N del Deflated Sharpe |
+| `hash_familia` | lo mismo que `hash_logica`, más el `id`, el `simbolo_por_defecto`, la justificación sin stop y el `valor` de todos los parámetros, fijos u optimizables (los rangos y los candidatos se quedan; ADR-0027) | PBO (ADR-0007) y N del Deflated Sharpe |
 
 El `hash_logica` del ejemplo está fijado en `tests/unit/test_grafo.py`. Si cambia, cambió
 la forma canónica, y los hashes del registro de pruebas dejan de ser comparables.

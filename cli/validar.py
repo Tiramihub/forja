@@ -16,7 +16,7 @@ from core.flujos.backtest import ErrorBacktest
 from core.flujos.lote import validar_lote
 from core.flujos.validar import examinar_en_almacen, validar_en_almacen
 from core.graph.migrar import GrafoInvalido
-from core.trials.registro import HoldoutNoAbierto, HoldoutYaAbierto, Registro
+from core.trials.registro import FamiliaVetada, HoldoutNoAbierto, HoldoutYaAbierto, Registro
 from core.validate.config import ConfigValidacion
 from core.validate.examen import ExamenNoPermitido
 from core.validate.veredicto import NOMBRES
@@ -29,6 +29,7 @@ ERRORES = (
     ExamenNoPermitido,
     HoldoutNoAbierto,
     HoldoutYaAbierto,
+    FamiliaVetada,
     ValueError,
 )
 

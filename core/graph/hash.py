@@ -8,8 +8,11 @@
 - Los campos de una opción que no se usan (`optimizable` falso, sin `candidatos`) no entran
   en ningún hash, así que el grafo 1.1 da los mismos hashes que daba el 1.0 (ADR-0024).
 - `hash_completo`: todo, para versionar.
-- `hash_familia`: como el de lógica, sin los valores de los parámetros optimizables (sus
-  rangos se quedan). Agrupa variantes para el PBO (ADR-0007) y la N del Deflated Sharpe.
+- `hash_familia`: la estructura del grafo, sin el `id`, el símbolo por defecto, la
+  justificación sin stop ni el valor de ningún parámetro, fijo u optimizable (ADR-0027). Los
+  rangos y los candidatos se quedan. Agrupa variantes para el PBO (ADR-0007) y la N del
+  Deflated Sharpe: probar a mano otro valor, o el mismo grafo con otro nombre, suma a la
+  misma N.
 
 Los hashes se calculan sobre el grafo que devuelve `cargar()`, ya normalizado.
 """
@@ -44,8 +47,10 @@ def forma(grafo: Grafo, modo: Modo) -> dict[str, Any]:
         n.pop("posicion")
         if modo == "familia":
             for p in n["params"].values():
-                if p.get("optimizable"):
-                    p.pop("valor")
+                p.pop("valor")
+    if modo == "familia":
+        for campo in ("id", "simbolo_por_defecto", "excepcion_sin_stop"):
+            d.pop(campo, None)
     return d
 
 

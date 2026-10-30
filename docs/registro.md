@@ -17,9 +17,14 @@ ADR-0015 (N, holdout en tiempo e identidad de una prueba). La base de datos es S
   - `semilla` y `motor_version`;
   - `metricas_json`, `retornos_ruta` (Parquet de retornos para el PBO y el DSR) y
     `manifiesto_ruta`.
-- **`apertura_holdout`.** Una fila por apertura, con activo, timeframe, corte, estrategia,
-  la prueba que la usó y el veredicto. Lleva `UNIQUE (simbolo, timeframe, hash_logica)`. Las aperturas se **cuentan por activo**:
-  abrir el holdout del mismo activo en otro timeframe suma a la misma cuenta.
+- **`apertura_holdout`.** Una fila por apertura, con:
+  - el activo, el timeframe, el corte y la estrategia;
+  - su familia (`hash_familia`; vacía en las anteriores al ADR-0027);
+  - la prueba que la usó y el veredicto.
+
+  Cada estrategia abre el holdout de un activo **una sola vez**, en cualquier timeframe.
+  Las aperturas se **cuentan por activo**: abrir el holdout del mismo activo en otro
+  timeframe suma a la misma cuenta.
 - **`corte_holdout`.** La fecha de inicio del holdout de cada **activo**, común a todos sus
   timeframes (si no, un H4 vería el holdout de un H1). Guarda con qué timeframe se fijó,
   como dato. Un registro antiguo, con un corte por (símbolo, timeframe), se migra al abrirlo
@@ -59,10 +64,13 @@ El N efectivo, que agrupa variantes correlacionadas, se calcula en la fase 2.
      `forja datos importar`); `tf` solo se guarda como dato.
      Repetirlo igual no hace nada; moverlo falla (`CorteYaFijado`).
    - Los datos posteriores forman el tramo `fresco`.
-2. **Apertura.** `abrir_holdout(simbolo, tf, hash_logica)` registra la apertura y
-   devuelve `(id, previas)`.
+2. **Apertura.** `abrir_holdout(simbolo, tf, hash_logica, familia=...)` registra la
+   apertura y devuelve `(id, previas)`.
    - Falla si el activo no tiene corte (`HoldoutNoAbierto`).
-   - Falla si esa estrategia ya lo abrió en ese activo (`HoldoutYaAbierto`).
+   - Falla si esa estrategia ya lo abrió en ese activo, en cualquier timeframe
+     (`HoldoutYaAbierto`).
+   - Falla si otra estrategia de su familia ya suspendió el holdout de ese activo
+     (`FamiliaVetada`, ADR-0027): examinar otra sería reoptimizar con el holdout a la vista.
 3. **Ejecución.**
    - Toda prueba con `tramo="holdout"` necesita una apertura libre de esa estrategia en
      ese activo, y queda ligada a ella.
@@ -109,3 +117,10 @@ Es un JSON junto a cada resultado:
 - `costes.hash` es el sha256 canónico de `spread`, `comision`, `swap` y `slippage`. El
   modelo de costes detallado llega con el motor.
 - La reejecución completa desde el manifiesto llega en la fase 1.
+
+## Repeticiones
+
+Repetir exactamente una prueba (la misma clave) no suma. La excepción es una prueba
+registrada antes como robustez y repetida ahora como selección: por ejemplo, una celda del
+multiactivo que luego se valida a mano como estrategia. Desde ese momento cuenta. Al
+revés, nunca se descuenta.

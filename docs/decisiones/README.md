@@ -33,3 +33,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0024](0024-parametros-de-opcion-optimizables.md) | Parámetros de opción optimizables (grafo 1.1) |
 | [0025](0025-calibracion-montecarlo-y-holdout.md) | Umbral del Monte Carlo a 2,0 y criterio del holdout |
 | [0026](0026-meseta-en-el-borde-del-rango.md) | Los vecinos fuera del rango cuentan como malos en la meseta |
+| [0027](0027-familia-holdout-y-techo-robusto.md) | Familia sin valores, holdout único con veto y techo de Robusto |

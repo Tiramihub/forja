@@ -67,8 +67,14 @@ def test_moderado() -> None:
 
 
 def test_lo_que_no_aplica_no_cuenta() -> None:
-    d = decidir(capas(pbo="no_aplica", beta="no_aplica", multiactivo="no_aplica"), 300, 60, 80, CFG)
+    d = decidir(capas(pbo="no_aplica", beta="no_aplica"), 300, 60, 80, CFG)
     assert d.veredicto == "robusto"
+
+
+def test_sin_multiactivo_el_techo_es_moderado() -> None:
+    """Robusto pide sobrevivir en otros activos (ADR-0027): sin activos relacionados, no."""
+    d = decidir(capas(multiactivo="no_aplica"), 1000, 200, 90.0, CFG)
+    assert d.veredicto == "moderado" and "sin_multiactivo" in d.motivos
 
 
 def test_el_rechazo_manda_sobre_la_fragilidad() -> None:

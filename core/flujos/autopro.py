@@ -22,7 +22,7 @@ from core.data.ficha import fichas_ejemplo
 from core.data.remuestreo import TF_NS
 from core.data.tiempo import DIA_NS, DIAS_SEMANA, Calendario
 from core.engine.motor import Config
-from core.flujos.backtest import a_ns, elegir_dataset
+from core.flujos.backtest import a_ns, asegurar_corte, elegir_dataset
 from core.flujos.optimizar import Optimizacion, optimizar_estrategia
 from core.graph.migrar import cargar_fichero
 from core.optimize.autopro import con_exclusiones
@@ -92,11 +92,15 @@ def verificar_reproducibilidad(
     return out
 
 
-def dias_con_barras(almacen: Almacen, simbolo: str, dataset_id: str | None) -> tuple[str, ...]:
-    """Los días del bróker con al menos el 1 % de las barras del activo."""
+def dias_con_barras(
+    almacen: Almacen, registro: Registro, simbolo: str, dataset_id: str | None
+) -> tuple[str, ...]:
+    """Los días del bróker con al menos el 1 % de las barras del activo, antes del corte:
+    tampoco el espacio de búsqueda puede salir del holdout."""
     ficha = fichas_ejemplo()[simbolo]
     ds = elegir_dataset(almacen, simbolo, dataset_id)
     ts = almacen.leer(ds.dataset_id, simbolo, ds.timeframes[0]).column("ts").to_numpy()
+    ts = ts[ts < a_ns(asegurar_corte(registro, simbolo, ds.timeframes[0], ts))]
     dia = Calendario(ficha.zona_sesion, ficha.cierre_diario).broker(ts) // DIA_NS
     cuenta = np.bincount((dia + 3) % 7, minlength=7)
     return tuple(d for k, d in enumerate(DIAS_SEMANA) if cuenta[k] >= 0.01 * len(ts))
@@ -124,7 +128,9 @@ def autopro_estrategia(
     objetivo = objetivo or Objetivo()
     motor = motor or Config()
     grafo = con_exclusiones(
-        cargar_fichero(estrategia), exclusiones, dias_con_barras(almacen, simbolo, dataset_id)
+        cargar_fichero(estrategia),
+        exclusiones,
+        dias_con_barras(almacen, registro, simbolo, dataset_id),
     )
     o = optimizar_estrategia(
         grafo,

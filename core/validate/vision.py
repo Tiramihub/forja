@@ -243,6 +243,12 @@ def camino(h: Historia, cfg: ConfigVision, rng: np.random.Generator) -> pa.Table
     return pa.table(cols).select(ESQUEMA.names).cast(ESQUEMA)
 
 
+def _params_vision(cfg: ConfigVision) -> dict[str, Any]:
+    """Toda la configuración entra en la identidad de cada prueba: otro bloque u otro
+    horizonte da otros caminos y otras pruebas."""
+    return {f"vision.{k}": v for k, v in cfg.model_dump().items()}
+
+
 # --- estrés -----------------------------------------------------------------------
 
 
@@ -343,12 +349,7 @@ def estres(
                 desde=ts_a_iso(inicio),
                 hasta=ts_a_iso(fin),
                 tipo="montecarlo",
-                params=params_de(grafo)
-                | {
-                    "vision.modelo": cfg.modelo,
-                    "vision.camino": k,
-                    "vision.horizonte": cfg.horizonte_dias,
-                },
+                params=params_de(grafo) | _params_vision(cfg) | {"vision.camino": k},
                 costes_hash=costes_de(ficha, c).hash,
                 semilla=semilla,
                 metricas={
@@ -455,8 +456,7 @@ def disenar(
             desde=ts_a_iso(int(ts0[0])),
             hasta=ts_a_iso(int(ts0[-1]) + TF_NS[tf_base]),
             tipo="optimizacion",
-            params=params_de(e.aplicar(grafo, idx))
-            | {"vision.modelo": cfg.modelo, "vision.caminos": cfg.caminos},
+            params=params_de(e.aplicar(grafo, idx)) | _params_vision(cfg),
             costes_hash=costes_de(ficha, c).hash,
             semilla=semilla,
             metricas=ev.metricas | {"puntuacion": ev.puntuacion},

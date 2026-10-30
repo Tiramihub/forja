@@ -69,6 +69,44 @@ def test_entradas_al_azar_rechazadas(registro: Registro) -> None:
     assert rechazadas / total >= 0.95, f"{rechazadas} de {total} rechazadas"
 
 
+def test_significacion_sobre_entradas_al_azar(tmp_path: Path) -> None:
+    """La capa 8 sola, sin el embudo delante: con entradas al azar, el azar estratificado y el
+    Deflated Sharpe (N = 1, el PSR contra 0) aprueban cerca del 5 % de las veces y nunca
+    mucho más. Si una de las dos aprobara siempre, el resto de la calibración no lo vería:
+    el embudo ya rechaza las estrategias al azar."""
+    from core.validate.config import ConfigValidacion
+    from core.validate.contexto import Contexto
+    from core.validate.significacion import azar, deflated_sharpe
+
+    sig = ConfigValidacion.rapida().significacion
+    n_series, por_serie = (10, 30) if COMPLETA else (3, 20)
+    pasa_azar = pasa_dsr = total = 0
+    for s in range(n_series):
+        tabla = serie_sintetica(dias=DIAS, semilla=2000 + s, spread=SPREAD)
+        ts = tabla.column("ts").to_numpy()
+        for k in range(por_serie):
+            with Registro(tmp_path / f"{s}-{k}.sqlite") as reg:
+                ctx = Contexto(
+                    grafo=e.azar(s * 100 + k, ("ambos", "largo", "corto")[k % 3]),
+                    tabla=tabla,
+                    simbolo="SINT",
+                    ficha=e.ficha_sintetica(),
+                    tf_base="H1",
+                    tf="H1",
+                    registro=reg,
+                    raiz=tmp_path,
+                    corte_ns=int(ts[-1]) + 3600 * 10**9,
+                )
+                idx = ctx.espacio.actual
+                pasa_azar += azar(ctx, idx, sig, n_efectiva=1, semilla=k).pasa
+                pasa_dsr += deflated_sharpe(ctx, idx, sig).pasa
+                total += 1
+    # Con n = 60 y p = 0,05, pasar 8 o más tiene una probabilidad del 1,5 %.
+    limite = 0.05 + 3 * (0.05 * 0.95 / total) ** 0.5
+    assert pasa_azar / total <= limite, f"azar: {pasa_azar} de {total}"
+    assert pasa_dsr / total <= limite, f"Deflated Sharpe: {pasa_dsr} de {total}"
+
+
 @pytest.mark.parametrize(
     ("multiplo", "detectada"),
     [(0.0, False), (0.5, False), (1.0, False), (4.0, True)]
@@ -101,6 +139,14 @@ def test_sobreajuste_forzado(registro: Registro) -> None:
     a_fondo = ConfigOptimizacion(metodo="genetica", presupuesto=5000 if COMPLETA else 500)
     inf = validar(e.muchos_parametros(), tabla, registro, semilla=0, optimizacion=a_fondo)
     assert inf.veredicto in ("fragil", "rechazado")
+    # Y el PBO lo ve por su cuenta, aunque el embudo ya la haya parado: la mejor dentro de
+    # muestra no es mejor que la media fuera.
+    from core.validate.config import ConfigSignificacion
+    from core.validate.significacion import pbo_de
+
+    assert inf.optimizacion is not None
+    p = pbo_de(inf.optimizacion.carpeta / "retornos.parquet", ConfigSignificacion())
+    assert p.aplica and p.pbo is not None and not p.pasa, p
 
 
 @pytest.mark.skipif(not COMPLETA, reason="solo en local, con FORJA_CALIBRACION=completa")

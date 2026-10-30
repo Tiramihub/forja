@@ -259,7 +259,7 @@ def validar_en_almacen(
     ]
     if borde:
         avisos.append(aviso_borde(borde))
-    if cfg.optimizacion.presupuesto < ConfigValidacion().optimizacion.presupuesto:
+    if cfg.reducida:
         avisos.append("Configuración reducida: sirve para probar, no para un veredicto de verdad.")
     return Validacion(carpeta, inf, avisos)
 

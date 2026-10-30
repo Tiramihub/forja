@@ -118,6 +118,8 @@ class ConfigValidacion(_Modelo):
     objetivo: Objetivo = Field(default_factory=Objetivo)
     # Para el reporte: las combinaciones de la optimización medidas también en la prueba.
     cementerio: bool = True
+    # La reducida: sirve para probar, nunca para un veredicto. El examen la rechaza.
+    reducida: bool = False
 
     @classmethod
     def rapida(cls) -> Self:
@@ -131,4 +133,5 @@ class ConfigValidacion(_Modelo):
             montecarlo=ConfigMontecarlo(simulaciones=300, reejecuciones=8, desplazamientos=4),
             significacion=ConfigSignificacion(azar_simulaciones=200, azar_tope=2000),
             cementerio=False,
+            reducida=True,
         )

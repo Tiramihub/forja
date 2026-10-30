@@ -56,15 +56,26 @@ def test_hash_familia(grafo_valido: dict[str, Any]) -> None:
     nodo(rango, "ema_rapida")["params"]["periodo"]["max"] = 200
     assert hash_familia(cargar(rango)) != hash_familia(base)
 
-    # Cambiar un parámetro no optimizable también la cambia.
+    # Los valores no son la familia (ADR-0027): ni los fijos ni los lados. Probar a mano otro
+    # stop fijo, o el otro lado, suma a la misma N.
     fijo = copy.deepcopy(grafo_valido)
     nodo(fijo, "riesgo")["params"]["riesgo_pct"]["valor"] = 0.5
-    assert hash_familia(cargar(fijo)) != hash_familia(base)
-
-    # Y cambiar la estructura, también.
+    assert hash_familia(cargar(fijo)) == hash_familia(base)
+    assert hash_logica(cargar(fijo)) != hash_logica(base)
     corto = copy.deepcopy(grafo_valido)
     nodo(corto, "entrada")["params"]["direccion"]["valor"] = "corto"
-    assert hash_familia(cargar(corto)) != hash_familia(base)
+    assert hash_familia(cargar(corto)) == hash_familia(base)
+
+    # Renombrar el grafo tampoco: copiar el JSON con otro id no reinicia la N.
+    renombrado = copy.deepcopy(grafo_valido)
+    renombrado["id"] = "otra-idea"
+    renombrado["simbolo_por_defecto"] = "EURUSD"
+    assert hash_familia(cargar(renombrado)) == hash_familia(base)
+
+    # Cambiar la estructura sí: otro nodo, otra conexión u otro tipo de nodo.
+    estructura = copy.deepcopy(grafo_valido)
+    nodo(estructura, "ema_rapida")["tipo"] = "indicador.sma"
+    assert hash_familia(cargar(estructura)) != hash_familia(base)
 
 
 def test_json_canonico() -> None:

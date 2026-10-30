@@ -15,10 +15,12 @@ from core.engine.mercado import construir
 from core.validate.config import ConfigRegimen, ConfigSignificacion
 from core.validate.regimen import clasificar, concentracion, regimen
 from core.validate.significacion import (
+    Familia,
     alfa_sidak,
     azar,
     control_beta,
     deflated_sharpe,
+    dsr_de,
     grupos,
     pbo,
     pbo_de,
@@ -181,6 +183,15 @@ def test_deflated_sharpe_ejemplo_publicado() -> None:
     assert sr0 == pytest.approx(0.1132, abs=1e-4)
     assert psr(2.5 / np.sqrt(250), 1250, -3.0, 10.0, sr0) == pytest.approx(0.9004, abs=1e-3)
     assert sr_umbral(0.5 / 250, 1) == 0.0  # con una sola prueba, PSR contra 0
+
+
+def test_la_n_cuenta_aunque_no_haya_retornos() -> None:
+    """40 pruebas a mano sin matriz de retornos deben exigir más que una sola."""
+    rng = np.random.Generator(np.random.PCG64(3))
+    rd = rng.normal(0.0004, 0.01, 1500)
+    una = dsr_de(rd, Familia(1, 1, 0.0), 0.95)
+    cuarenta = dsr_de(rd, Familia(40, 40, 0.0), 0.95)
+    assert cuarenta.sr_umbral > 0 and cuarenta.dsr < una.dsr
 
 
 def test_grupos_por_correlacion() -> None:

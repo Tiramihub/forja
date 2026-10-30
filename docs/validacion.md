@@ -226,8 +226,12 @@ Se mide la **entrada**, con las mismas salidas:
     cumplir la duración de la real.
 
   Se simulan con `nucleo.simular_lote`, la maquinaria de salida del motor.
-- **Lo que no se replica.** Las salidas que dependen del camino (trailing, breakeven,
-  parcial, señal contraria, viernes) no se aplican a los gemelos.
+- **Lo que no se replica.**
+  - Las salidas que dependen del camino (trailing, breakeven, parcial, señal contraria,
+    viernes) no se aplican a los gemelos.
+  - Los gemelos entran a mercado en la apertura de su barra, y las posiciones reales de
+    órdenes stop o límite, a su precio de llenado. Con esas órdenes la comparación favorece
+    a una de las dos partes según el tipo de orden.
 - **Criterio.** Una simulación es un gemelo por posición. La media de la estrategia se
   compara con las medias simuladas, y se pide un p ≤ α, con p = (1 + nº de simulaciones
   ≥ real) / (S + 1).
@@ -270,8 +274,14 @@ Se mide la **entrada**, con las mismas salidas:
     determinista y escala a 9.000 variantes.
   - N efectiva = grupos + pruebas de selección sin retornos, y como mínimo 1. El examen le
     sumará las aperturas del holdout.
-- **V[SR].** Es la varianza de los Sharpe de los grupos (la media de cada grupo). Con N = 1,
-  SR* = 0 y queda el PSR contra 0.
+- **V[SR].** Es la varianza de los Sharpe de los grupos (la media de cada grupo), con un
+  suelo: 1 / (T − 1), la varianza del Sharpe estimado de una estrategia sin ventaja. Sin
+  matrices de retornos (pruebas hechas a mano) la varianza saldría 0, y la N no contaría
+  nada. Con N = 1, SR* = 0 y queda el PSR contra 0.
+- **Límite.** Se agrupa dentro de cada matriz (una por optimización), no entre matrices.
+  Las ventanas del walk-forward y las repeticiones suman al menos un grupo cada una, aunque
+  sean la misma idea. La N efectiva sale alta y la corrección es conservadora, más dura de
+  lo necesario. Agrupar sobre los días comunes de todas las matrices queda pendiente.
 - **Criterio.** DSR ≥ 0,95.
 - **Prueba.** Reproduce el ejemplo de Bailey y López de Prado (2014): SR₀ = 0,1132 y
   DSR = 0,9004.
@@ -286,6 +296,9 @@ Se mide la **entrada**, con las mismas salidas:
     de muestra se mide fuera por su rango relativo ω (rango medio entre N + 1).
   - Con λ = ln(ω / (1 − ω)), el PBO es la fracción de combinaciones con λ ≤ 0.
 - **Criterio.** PBO < 0,2.
+- **Regla de selección.** Como en el artículo, dentro de cada combinación se elige el mejor
+  Sharpe dentro de muestra. Forja elige por la meseta, que es más prudente, así que el PBO
+  mide el riesgo de la regla ingenua y es una cota por arriba.
 - **Si no aplica.** Con menos de 16 variantes distintas, la capa dice «no aplica» y el peso
   lo lleva el Deflated Sharpe.
 - **Pruebas.** Sobre ruido, el PBO sale cerca de 0,5; con una variante con ventaja real,
@@ -315,9 +328,14 @@ forja validar-lote <carpeta o lista de .json> --data XAUUSD,EURUSD [--tf H1] [--
 - **Qué se examina.** La combinación elegida, `estrategia.json` de la carpeta de la
   validación. Se comprueba su hash contra el del informe: si no coincide, no se abre el
   holdout.
-- **Cuándo no se abre.** Si el preveredicto es Rechazado.
-- **Una sola vez.** La apertura queda en el registro, por estrategia y por activo. Repetir
-  el examen de la misma estrategia es un error (`HoldoutYaAbierto`). A partir de 5
+- **Cuándo no se abre.**
+  - Si el preveredicto es Rechazado.
+  - Si la validación se hizo con la configuración reducida (ADR-0027).
+  - Si otra estrategia de su familia ya suspendió el holdout de ese activo
+    (`FamiliaVetada`, ADR-0027).
+- **Una sola vez.** La apertura queda en el registro, por estrategia y por activo, en
+  cualquier timeframe. Repetir el examen de la misma estrategia es un error
+  (`HoldoutYaAbierto`). A partir de 5
   aperturas del activo, el examen avisa de que su holdout ya no es una prueba limpia.
 - **Ejecución.** Una sola, sobre la serie entera. El holdout se mide con las operaciones que
   entran en él, y los indicadores llegan calientes con datos anteriores.
@@ -342,7 +360,7 @@ Cada capa da aprobado, advertencia, falla, no aplica o no evaluada.
 | Rechazado | Falla el embudo, el control de beta, el azar, el Deflated Sharpe, el PBO o el holdout; o hay menos de 100 operaciones (ADR-0006) |
 | Frágil | Sin fallas, pero la sensibilidad a ±20 % es < 40 %, o falla el Monte Carlo o el multiactivo |
 | Moderado | Sin fallas ni condiciones de Frágil, con sensibilidad del 40-70 % o con advertencias; o con 100-299 operaciones, o menos de 60 fuera de muestra |
-| Robusto | Todo aprobado, sensibilidad ≥ 70 % a ±20 %, ≥ 300 operaciones y ≥ 60 fuera de muestra |
+| Robusto | Todo aprobado, sensibilidad ≥ 70 % a ±20 %, ≥ 300 operaciones y ≥ 60 fuera de muestra. Sin activos relacionados para el multiactivo, el techo es Moderado (ADR-0027) |
 
 - **Motivos.** Son claves estables: `deriva_del_activo`, `azar`, `deflated_sharpe`, `pbo`,
   `montecarlo_dd`, `muestra`, el filtro del embudo que falló…

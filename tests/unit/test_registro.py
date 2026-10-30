@@ -12,6 +12,7 @@ import core
 from core.trials.registro import (
     AVISO_HOLDOUT_GASTADO,
     CorteYaFijado,
+    FamiliaVetada,
     HoldoutNoAbierto,
     HoldoutYaAbierto,
     Prueba,
@@ -157,13 +158,62 @@ def test_holdout(registro: Registro) -> None:
     assert registro.corte("XAUUSD", "M15") == corte
     with pytest.raises(CorteYaFijado):
         registro.fijar_corte("XAUUSD", "H4", "2024-08-10T00:00:00Z")
-    # Las aperturas se cuentan por activo: cambiar de timeframe no limpia el holdout.
-    assert registro.abrir_holdout("XAUUSD", "M15", HL).previas == 2
+    # Una sola apertura por estrategia y activo (ADR-0027): otro timeframe no da otra.
+    with pytest.raises(HoldoutYaAbierto):
+        registro.abrir_holdout("XAUUSD", "M15", HL)
+    assert registro.abrir_holdout("XAUUSD", "M15", "c" * 64).previas == 2
     assert registro.aperturas("XAUUSD", "M15") == registro.aperturas("XAUUSD") == 3
     # Otro activo lleva su propia cuenta.
     registro.fijar_corte("EURUSD", "H1", "2023-06-01T00:00:00Z")
     assert registro.abrir_holdout("EURUSD", "H1", HL).previas == 0
     assert registro.aperturas("EURUSD") == 1
+
+
+def test_familia_vetada_tras_un_examen_fallido(registro: Registro) -> None:
+    """Si una estrategia falla el holdout de un activo, ninguna de su familia vuelve a
+    examinarse en él: sería reoptimizar con el holdout a la vista (§9, ADR-0027)."""
+    registro.fijar_corte("XAUUSD", "H1", "2023-06-01T00:00:00Z")
+    registro.fijar_corte("EURUSD", "H1", "2023-06-01T00:00:00Z")
+    fam = "f" * 64
+    a = registro.abrir_holdout("XAUUSD", "H1", HL, familia=fam)
+    # Mientras no falla, una hermana sí puede examinarse.
+    b = registro.abrir_holdout("XAUUSD", "H1", "b" * 64, familia=fam)
+    registro.cerrar_holdout(b.id, "robusto")
+    registro.cerrar_holdout(a.id, "rechazado")
+    with pytest.raises(FamiliaVetada, match="XAUUSD"):
+        registro.abrir_holdout("XAUUSD", "H1", "c" * 64, familia=fam)
+    # El veto es del activo y de la familia.
+    registro.abrir_holdout("EURUSD", "H1", "c" * 64, familia=fam)
+    registro.abrir_holdout("XAUUSD", "H1", "d" * 64, familia="e" * 64)
+
+
+def test_migra_las_aperturas_a_una_por_activo(tmp_path: Path) -> None:
+    ruta = tmp_path / "viejo.sqlite"
+    with Registro(ruta) as r:
+        r.fijar_corte("XAUUSD", "H1", "2023-06-01T00:00:00Z")
+    con = sqlite3.connect(ruta)
+    con.executescript(
+        "DROP TABLE apertura_holdout; CREATE TABLE apertura_holdout (id INTEGER PRIMARY KEY, "
+        "creada TEXT NOT NULL, simbolo TEXT NOT NULL, timeframe TEXT NOT NULL, corte TEXT NOT "
+        "NULL, hash_logica TEXT NOT NULL, prueba_id INTEGER REFERENCES prueba(id), veredicto "
+        "TEXT, UNIQUE (simbolo, timeframe, hash_logica));"
+    )
+    filas = [
+        ("2026-10-01T00:00:00Z", "XAUUSD", "H1", "2023-06-01T00:00:00Z", HL, None, "moderado"),
+        ("2026-10-02T00:00:00Z", "XAUUSD", "H4", "2023-06-01T00:00:00Z", HL, None, None),
+    ]
+    con.executemany(
+        "INSERT INTO apertura_holdout (creada, simbolo, timeframe, corte, hash_logica, "
+        "prueba_id, veredicto) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        filas,
+    )
+    con.commit()
+    con.close()
+    with Registro(ruta) as r:
+        # Las dos aperturas antiguas se conservan (cuentan), pero ya no cabe una tercera.
+        assert r.aperturas("XAUUSD") == 2
+        with pytest.raises(HoldoutYaAbierto):
+            r.abrir_holdout("XAUUSD", "M15", HL)
 
 
 def test_migra_el_corte_por_timeframe(tmp_path: Path) -> None:
@@ -236,3 +286,19 @@ def test_registrar_varias(registro: Registro) -> None:
     assert registro.contar(HF) == 3
     with pytest.raises(ValueError, match="holdout"):
         registro.registrar_varias([prueba(tramo="holdout")])
+
+
+def test_repetir_como_seleccion_la_hace_contar(registro: Registro) -> None:
+    """Una celda del multiactivo (backtest sin selección) que luego se prueba a mano como
+    estrategia es la misma prueba, y desde entonces cuenta. Al revés no se descuenta."""
+    base = {
+        "hash_logica": HL, "hash_familia": HF, "dataset_id": "d", "simbolo": "XAUUSD",
+        "timeframe": "H4", "tramo": "completo", "tipo": "backtest", "params": {},
+        "costes_hash": HF, "manifiesto_ruta": "m.json",
+    }  # fmt: skip
+    i = registro.registrar(Prueba(**base, cuenta_seleccion=False))
+    assert registro.contar(HF) == 0
+    assert registro.registrar(Prueba(**base)) == i
+    assert registro.contar(HF) == 1
+    registro.registrar(Prueba(**base, cuenta_seleccion=False))
+    assert registro.contar(HF) == 1

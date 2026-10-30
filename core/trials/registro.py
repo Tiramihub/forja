@@ -82,6 +82,8 @@ CREATE TABLE IF NOT EXISTS apertura_holdout (
   hash_logica TEXT NOT NULL,
   prueba_id INTEGER REFERENCES prueba(id),
   veredicto TEXT,
+  hash_familia TEXT,   -- para vetar a la familia si falla (ADR-0027)
+  -- una por estrategia y activo en cualquier timeframe: lo comprueba abrir_holdout()
   UNIQUE (simbolo, timeframe, hash_logica)
 );
 CREATE TABLE IF NOT EXISTS corte_holdout (   -- un corte por activo, para todos los timeframes
@@ -101,6 +103,10 @@ class HoldoutYaAbierto(ValueError):
 
 class HoldoutNoAbierto(ValueError):
     pass
+
+
+class FamiliaVetada(ValueError):
+    """Otra estrategia de la familia ya falló el holdout de ese activo (ADR-0027)."""
 
 
 class Prueba(BaseModel):
@@ -193,6 +199,7 @@ class Registro:
         self._con.row_factory = sqlite3.Row
         self._con.execute("PRAGMA foreign_keys = ON")
         self._migrar_corte_por_timeframe()
+        self._migrar_apertura_familia()
         self._con.executescript(_ESQUEMA_SQL)
         self._reloj = reloj
 
@@ -212,6 +219,13 @@ class Registro:
                 "GROUP BY simbolo"
             )
             self._con.execute("DROP TABLE corte_holdout_v0")
+
+    def _migrar_apertura_familia(self) -> None:
+        """Las aperturas antiguas no guardaban la familia: se añade la columna, vacía."""
+        columnas = [f["name"] for f in self._con.execute("PRAGMA table_info(apertura_holdout)")]
+        if columnas and "hash_familia" not in columnas:
+            with self._con:
+                self._con.execute("ALTER TABLE apertura_holdout ADD COLUMN hash_familia TEXT")
 
     def __enter__(self) -> Self:
         return self
@@ -255,8 +269,14 @@ class Registro:
 
     def _insertar(self, con: sqlite3.Connection, prueba: Prueba) -> int:
         clave = prueba.clave()
-        fila = con.execute("SELECT id FROM prueba WHERE clave = ?", (clave,)).fetchone()
+        fila = con.execute(
+            "SELECT id, cuenta_seleccion FROM prueba WHERE clave = ?", (clave,)
+        ).fetchone()
         if fila is not None:
+            # La misma prueba hecha antes como robustez y ahora como selección (una celda del
+            # multiactivo que luego se valida a mano) pasa a contar: nunca al revés.
+            if prueba.cuenta_seleccion and not fila["cuenta_seleccion"]:
+                con.execute("UPDATE prueba SET cuenta_seleccion = 1 WHERE id = ?", (fila["id"],))
             return int(fila["id"])
         apertura = None
         if prueba.tramo == "holdout":
@@ -391,11 +411,14 @@ class Registro:
         ).fetchone()
         return None if fila is None else str(fila["corte"])
 
-    def abrir_holdout(self, simbolo: str, timeframe: str, hash_logica: str) -> AperturaHoldout:
+    def abrir_holdout(
+        self, simbolo: str, timeframe: str, hash_logica: str, *, familia: str | None = None
+    ) -> AperturaHoldout:
         """Registra que una estrategia abre el holdout de un activo.
 
-        Falla si el activo no tiene corte o si esa estrategia ya lo abrió. Devuelve el id
-        de la apertura y cuántas aperturas tenía antes ese activo.
+        Falla si el activo no tiene corte, si esa estrategia ya lo abrió en cualquier
+        timeframe, o si otra de su `familia` ya lo suspendió (ADR-0027). Devuelve el id de la
+        apertura y cuántas aperturas tenía antes ese activo.
         """
         with self._transaccion() as con:
             corte = con.execute(
@@ -403,6 +426,25 @@ class Registro:
             ).fetchone()
             if corte is None:
                 raise HoldoutNoAbierto(f"{simbolo} no tiene corte de holdout fijado")
+            ya = con.execute(
+                "SELECT timeframe FROM apertura_holdout WHERE simbolo = ? AND hash_logica = ?",
+                (simbolo, hash_logica),
+            ).fetchone()
+            if ya is not None:
+                raise HoldoutYaAbierto(
+                    f"esta estrategia ya abrió el holdout de {simbolo} (en {ya['timeframe']})"
+                )
+            if familia is not None:
+                vetada = con.execute(
+                    "SELECT 1 FROM apertura_holdout WHERE simbolo = ? AND hash_familia = ? "
+                    "AND veredicto = 'rechazado'",
+                    (simbolo, familia),
+                ).fetchone()
+                if vetada is not None:
+                    raise FamiliaVetada(
+                        f"otra estrategia de esta familia ya falló el holdout de {simbolo}: "
+                        "examinar otra sería reoptimizar con el holdout a la vista (§9)"
+                    )
             # Las aperturas se cuentan por activo: cambiar de timeframe no limpia el holdout.
             previas = int(
                 con.execute(
@@ -412,8 +454,8 @@ class Registro:
             try:
                 cursor = con.execute(
                     "INSERT INTO apertura_holdout (creada, simbolo, timeframe, corte, "
-                    "hash_logica) VALUES (?, ?, ?, ?, ?)",
-                    (self._reloj(), simbolo, timeframe, corte["corte"], hash_logica),
+                    "hash_logica, hash_familia) VALUES (?, ?, ?, ?, ?, ?)",
+                    (self._reloj(), simbolo, timeframe, corte["corte"], hash_logica, familia),
                 )
             except sqlite3.IntegrityError as e:
                 raise HoldoutYaAbierto(

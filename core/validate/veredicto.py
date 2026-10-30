@@ -7,7 +7,8 @@
 - **Moderado:** sin fallas ni condiciones de Frágil, con sensibilidad del 40-70 % o con
   advertencias; o con 100-299 operaciones, o menos de 60 fuera de muestra.
 - **Robusto:** todo aprobado, sensibilidad ≥ 70 %, ≥ 300 operaciones y ≥ 60 fuera de
-  muestra.
+  muestra, y con el multiactivo evaluado: sin activos relacionados, el techo es Moderado
+  (ADR-0027).
 
 El veredicto explica cada falla y cada advertencia en lenguaje sencillo, y nunca promete
 rentabilidad.
@@ -112,6 +113,12 @@ def decidir(
         razones.append(
             f"El {sensibilidad_pct:.0f} % de las variantes a ±20 % pasa el embudo (Robusta "
             f"pide al menos el {cfg.sensibilidad.robusto_pct:g} %)."
+        )
+    if any(c.clave == "multiactivo" and c.estado == "no_aplica" for c in capas):
+        motivos.append("sin_multiactivo")
+        razones.append(
+            "No hay activos relacionados con los que probarla: Robusta pide que sobreviva "
+            "también en otros activos."
         )
     if operaciones < v.robusto_min_operaciones or operaciones_oos < v.robusto_min_oos:
         motivos.append("muestra_moderada")
