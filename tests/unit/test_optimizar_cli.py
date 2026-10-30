@@ -77,5 +77,6 @@ def test_optimizar_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> Non
 def test_optimizar_errores(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:  # noqa: F811
     assert main(["optimizar", "no.json", "--data", "XAUUSD"]) == 2
     # La rejilla completa del grafo de ejemplo no cabe en 20 combinaciones.
-    assert main(["optimizar", "cruce.json", "--data", "XAUUSD", "--presupuesto", "20"]) == 1
+    args = ["optimizar", "cruce.json", "--data", "XAUUSD", "--metodo", "rejilla"]
+    assert main([*args, "--presupuesto", "20"]) == 1
     assert "sobol o genetica" in capsys.readouterr().err

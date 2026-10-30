@@ -368,6 +368,22 @@ def _horario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas
     return {"senal": (minuto >= desde) | (minuto < hasta)}
 
 
+@evaluador("filtro.azar")
+def _azar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El azar de cada barra sale de su fecha y de la semilla (splitmix64), no de su posición:
+    la misma barra da lo mismo en cualquier ventana de datos, y cortar en t no cambia nada
+    antes de t."""
+    with np.errstate(over="ignore"):
+        semilla = np.uint64(int(p["semilla"])) * np.uint64(0x9E3779B97F4A7C15)
+        z = m.barra.ts.astype(np.uint64) ^ semilla
+        z = z + np.uint64(0x9E3779B97F4A7C15)
+        z = (z ^ (z >> np.uint64(30))) * np.uint64(0xBF58476D1CE4E5B9)
+        z = (z ^ (z >> np.uint64(27))) * np.uint64(0x94D049BB133111EB)
+        z = z ^ (z >> np.uint64(31))
+    u = (z >> np.uint64(11)).astype(np.float64) / float(2**53)
+    return {"senal": u < float(p["probabilidad"])}
+
+
 @evaluador("matematica.operacion")
 def _operacion(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     a, b = e["a"], e["b"]

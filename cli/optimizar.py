@@ -84,7 +84,7 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--data", required=True, help="símbolo, p. ej. XAUUSD")
     p.add_argument("--tf", help="timeframe (por defecto, el del grafo)")
     p.add_argument("--dataset", help="dataset_id (por defecto, el más reciente del símbolo)")
-    p.add_argument("--metodo", choices=["rejilla", "sobol", "genetica"], default="rejilla")
+    p.add_argument("--metodo", choices=["auto", "rejilla", "sobol", "genetica"], default="auto")
     p.add_argument("--presupuesto", type=int, default=9000)
     p.add_argument(
         "--objetivo",

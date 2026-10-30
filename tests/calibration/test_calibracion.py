@@ -93,11 +93,10 @@ def test_deriva_plantada_rechazada_por_el_control_de_beta(registro: Registro) ->
 def test_sobreajuste_forzado(registro: Registro) -> None:
     """Diez parámetros optimizados a fondo (genética) sobre un paseo aleatorio."""
     tabla = serie_sintetica(dias=DIAS, semilla=13, spread=SPREAD)
-    presupuesto = 5000 if COMPLETA else 500
-    inf = validar(
-        e.muchos_parametros(), tabla, registro, semilla=0,
-        metodo="genetica", presupuesto=presupuesto,
-    )  # fmt: skip
+    from core.optimize.optimizador import ConfigOptimizacion
+
+    a_fondo = ConfigOptimizacion(metodo="genetica", presupuesto=5000 if COMPLETA else 500)
+    inf = validar(e.muchos_parametros(), tabla, registro, semilla=0, optimizacion=a_fondo)
     assert inf.veredicto in ("fragil", "rechazado")
 
 

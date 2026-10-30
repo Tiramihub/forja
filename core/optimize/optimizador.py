@@ -21,7 +21,8 @@ from core.optimize.top import top_diverso
 class ConfigOptimizacion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    metodo: Literal["rejilla", "sobol", "genetica"] = "rejilla"
+    # auto: la rejilla completa si cabe en el presupuesto; si no, Sobol.
+    metodo: Literal["auto", "rejilla", "sobol", "genetica"] = "rejilla"
     # Por defecto, las 9.000 del Auto-Pro local de StratOS. Más pruebas son más riesgo de
     # seleccionar suerte: todas suman a la N del veredicto.
     presupuesto: int = Field(9000, ge=1)
@@ -78,14 +79,17 @@ def optimizar(
         return [r.evaluados[x] for x in idxs]
 
     # 1. Búsqueda.
-    if config.metodo == "rejilla":
+    metodo = config.metodo
+    if metodo == "auto":
+        metodo = "rejilla" if e.tamano <= config.presupuesto else "sobol"
+    if metodo == "rejilla":
         if e.tamano > config.presupuesto:
             raise ValueError(
                 f"la rejilla completa tiene {e.tamano} combinaciones, más que el presupuesto "
                 f"({config.presupuesto}): usa sobol o genetica, o sube el presupuesto"
             )
         lote(list(rejilla(e)))
-    elif config.metodo == "sobol":
+    elif metodo == "sobol":
         lote(sobol(e, config.presupuesto, semilla))
     else:
         genetica(e, lambda xs: [ev.puntuacion for ev in lote(xs)], config.presupuesto, semilla)

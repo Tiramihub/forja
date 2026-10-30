@@ -334,6 +334,21 @@ def _nodos() -> list[TipoNodo]:
     )
     n.append(
         TipoNodo(
+            tipo="filtro.azar",
+            categoria="filtro",
+            salidas={"senal": P.SENAL},
+            params={
+                "probabilidad": _float(0.0, 1.0, 0.02, "Probabilidad de señal en cada barra"),
+                "semilla": _int(0, 2**31 - 1, 0),
+            },
+            descripcion=(
+                "Señal al azar, determinista por semilla y por fecha de la barra: entradas sin "
+                "ventaja para calibrar la suite (§14) y comparar contra el azar."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
             tipo="matematica.operacion",
             categoria="matematica",
             entradas={"a": P.SERIE, "b": P.SERIE},

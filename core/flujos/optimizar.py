@@ -5,7 +5,8 @@
 - Cada combinación evaluada queda en el registro como prueba de selección (suma a la N).
   Repetir la misma optimización no suma nada.
 - Los retornos diarios de todas las variantes van en una sola matriz Parquet por ejecución
-  (pregunta 9); cada prueba apunta a su columna (`retornos.parquet#<columna>`).
+  (pregunta 9); cada prueba apunta a su columna (`retornos.parquet#<columna>`). El registro
+  de las combinaciones lo hace `core/validate/contexto.py`, el mismo que usa la suite.
 """
 
 import json
@@ -15,10 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pyarrow as pa
-import pyarrow.parquet as pq
 
-from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo, hash_ficha
 from core.data.formato import ts_a_iso
@@ -28,23 +26,21 @@ from core.flujos.backtest import (
     ErrorBacktest,
     a_ns,
     asegurar_corte,
-    costes_de,
     elegir_dataset,
     params_de,
 )
-from core.graph.hash import hash_completo, hash_familia, hash_logica
+from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar_fichero
 from core.optimize.espacio import Espacio, Indice
-from core.optimize.evaluador import EvaluadorBacktest, Tarea
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import (
     Candidato,
     ConfigOptimizacion,
     ResultadoOptimizacion,
-    optimizar,
 )
 from core.trials.manifiesto import Manifiesto, plataforma_actual
-from core.trials.registro import Prueba, Registro
+from core.trials.registro import Registro
+from core.validate.contexto import Contexto
 from core.validate.particion import Particion, recortar
 
 
@@ -92,79 +88,33 @@ def optimizar_estrategia(
     ts = tabla.column("ts").to_numpy()
     corte = asegurar_corte(registro, simbolo, tf_base, ts)
     part = Particion.calcular(int(ts[0]), a_ns(corte))
-    entrenamiento = recortar(tabla, *part.is_, TF_NS[tf_base])
-    if entrenamiento.num_rows == 0:
+    if recortar(tabla, *part.is_, TF_NS[tf_base]).num_rows == 0:
         raise ErrorBacktest("no hay barras en el tramo de entrenamiento")
     avisos = [
         f"Holdout de {simbolo} desde {corte}: no se usa (ADR-0003).",
         f"Se optimiza solo en el entrenamiento, hasta {ts_a_iso(part.corte_is)}: la prueba "
         "y el holdout no se ven (§8).",
     ]
-    desde = ts_a_iso(int(entrenamiento.column("ts")[0].as_py()))
+    ctx = Contexto(
+        grafo=grafo,
+        tabla=recortar(tabla, part.desde, part.corte, TF_NS[tf_base]),
+        simbolo=simbolo,
+        ficha=ficha,
+        tf_base=tf_base,
+        tf=tf,
+        registro=registro,
+        raiz=almacen.raiz,
+        corte_ns=part.corte,
+        dataset_id=ds.dataset_id,
+        motor=motor,
+        objetivo=objetivo,
+        semilla=semilla,
+        procesos=procesos,
+    )
+    o = ctx.optimizar(*part.is_, "is", config)
+    r, por_idx, carpeta = o.resultado, o.pruebas, o.carpeta
+    desde = ts_a_iso(ctx.desde)
     hasta = ts_a_iso(part.corte_is)
-
-    tarea = Tarea(grafo, entrenamiento, tf_base, tf, ficha, motor, objetivo)
-    with EvaluadorBacktest(tarea, procesos) as ev:
-        r = optimizar(espacio, ev, config, semilla)
-        dias = ev.dias()
-
-    costes = costes_de(ficha, motor)
-    familia = hash_familia(grafo)
-    ejecucion = sha256_canonico(
-        {
-            "hash_familia": familia,
-            "dataset_id": ds.dataset_id,
-            "simbolo": simbolo,
-            "tf": tf,
-            "desde": desde,
-            "hasta": hasta,
-            "config": config.model_dump(),
-            "objetivo": objetivo.model_dump(),
-            "costes": costes.hash,
-            "semilla": semilla,
-            "motor_semilla": motor.semilla,
-        }
-    )
-    carpeta_rel = Path("resultados") / f"opt-{ejecucion[:16]}"
-    carpeta = almacen.raiz / carpeta_rel
-    carpeta.mkdir(parents=True, exist_ok=True)
-
-    pruebas: list[Prueba] = []
-    columnas: dict[str, np.ndarray] = {}
-    for idx, evaluado in r.evaluados.items():
-        g = espacio.aplicar(grafo, idx)
-        p = Prueba(
-            hash_logica=hash_logica(g),
-            hash_familia=familia,
-            dataset_id=ds.dataset_id,
-            simbolo=simbolo,
-            timeframe=tf,
-            tramo="is",
-            desde=desde,
-            hasta=hasta,
-            tipo="optimizacion",
-            params=params_de(g),
-            costes_hash=costes.hash,
-            semilla=motor.semilla,
-            metricas=evaluado.metricas | {"puntuacion": evaluado.puntuacion},
-            retornos_ruta="pendiente",
-            manifiesto_ruta=(carpeta_rel / "manifest.json").as_posix(),
-        )
-        col = p.clave()[:16]
-        columnas[col] = np.asarray(evaluado.retornos)
-        pruebas.append(
-            p.model_copy(
-                update={"retornos_ruta": f"{(carpeta_rel / 'retornos.parquet').as_posix()}#{col}"}
-            )
-        )
-    ids = registro.registrar_varias(pruebas)
-    por_idx = dict(zip(r.evaluados, ids, strict=True))
-
-    pq.write_table(
-        pa.table({"dia": pa.array(dias, pa.int64()), **columnas}),
-        carpeta / "retornos.parquet",
-        compression="zstd",
-    )
     resumen = _resultados(r, por_idx, objetivo, desde, hasta, corte)
     (carpeta / "resultados.json").write_text(
         json.dumps(resumen, indent=2, ensure_ascii=False, default=_json) + "\n", encoding="utf-8"
@@ -192,12 +142,12 @@ def optimizar_estrategia(
             "vigente_desde": ficha.vigente_desde.isoformat(),
             "hash": hash_ficha(ficha),
         },
-        costes=costes,
+        costes=ctx.costes,
         params=params_de(grafo),
         semilla=semilla,
         comando=shlex.join(comando) if comando else f"forja optimizar {ruta_estrategia}",
     ).guardar(carpeta / "manifest.json")
-    return Optimizacion(carpeta, r, por_idx, familia, desde, hasta, corte, avisos)
+    return Optimizacion(carpeta, r, por_idx, ctx.familia, desde, hasta, corte, avisos)
 
 
 def _candidato(c: Candidato, ids: dict[Indice, int], r: ResultadoOptimizacion) -> dict[str, Any]:
