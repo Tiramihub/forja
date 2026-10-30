@@ -692,3 +692,30 @@ def test_conversion_con_la_apertura() -> None:
     filas = [(150.0, 151.0, 149.0, 150.5), (150.5, 152.0, 150.0, 151.5)]
     m = construir(barras(filas, 0.0), "M15", "M15", f)
     assert m.conversion == pytest.approx([1 / 150.0, 1 / 150.5])
+
+
+# --- Estrés para el Monte Carlo de la suite (fase 2) -------------------------------
+
+
+def test_spread_mult_y_comision_mult() -> None:
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), *plano(3, 100.9)]
+    g = grafo([stop(5.0)])
+    f = ficha(comision_modo="por_lote_ida_vuelta", comision=2.0)
+    base = unica(correr(filas, g, f))
+    doble = unica(correr(filas, g, f, Config(slippage_valor=0.0, spread_mult=2.0)))
+    # Entra al ask: con el spread al doble, 0,10 más caro.
+    assert doble["precio_entrada"] == pytest.approx(base["precio_entrada"] + SPREAD)
+    assert doble["neto"] == pytest.approx(base["neto"] - SPREAD)
+    com = unica(correr(filas, g, f, Config(slippage_valor=0.0, comision_mult=1.5)))
+    assert com["comision"] == pytest.approx(1.5 * base["comision"])
+    assert unica(correr(filas, g, f, Config(slippage_valor=0.0, spread_mult=1.0))) == base
+
+
+def test_retraso_de_una_barra() -> None:
+    """La misma señal, ejecutada una barra de la estrategia más tarde."""
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (101.2, 101.4, 101.0, 101.3), *plano(3, 101.3)]
+    g = grafo([stop(5.0)])
+    a = unica(correr(filas, g))
+    b = unica(correr(filas, g, config=Config(slippage_valor=0.0, retraso_barras=1)))
+    assert (a["k_entrada"], b["k_entrada"]) == (6, 7)
+    assert b["precio_entrada"] == pytest.approx(101.2 + SPREAD)

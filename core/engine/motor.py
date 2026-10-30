@@ -5,7 +5,7 @@ ficha, y un slippage de 1 punto por ejecución a mercado o por stop. `Config(sin
 los quita todos, incluido el spread, y el resultado lo dice.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 import numpy as np
@@ -30,6 +30,10 @@ class Config:
     slippage_valor: float = 1.0  # puntos (fijo y aleatorio: máximo) o fracción del ATR
     semilla: int = 0
     sin_costes: bool = False
+    # Estrés de la suite (Monte Carlo de §9, familias 4 y 6). En un backtest normal, 1, 1 y 0.
+    spread_mult: float = 1.0  # el ask pasa a bid + k · spread
+    comision_mult: float = 1.0
+    retraso_barras: int = 0  # cada decisión se ejecuta N barras de la estrategia más tarde
 
 
 @dataclass
@@ -52,6 +56,28 @@ def _calendario_base(m: Mercado) -> tuple[np.ndarray, np.ndarray, np.ndarray, np
     sig = np.r_[inicios[1:], m.base.n][num]
     dow = (dia[inicios] + 3) % 7
     return num.astype(np.int64), cambio, sig.astype(np.int64), dow.astype(np.int64)
+
+
+def _retrasar(plan: Plan, r: int) -> Plan:
+    """El plan con cada decisión desplazada `r` barras de la estrategia: lo que se decidía al
+    cierre de j se decide al cierre de j + r, con la información de j (§9, retrasos)."""
+
+    def mover(a: np.ndarray, relleno: float | bool) -> np.ndarray:
+        out = np.full_like(a, relleno)
+        if r < a.shape[1]:
+            out[:, r:] = a[:, : a.shape[1] - r]
+        return out
+
+    return replace(
+        plan,
+        senal=mover(plan.senal, False),
+        co_senal=mover(plan.co_senal, False),
+        nivel_l=mover(plan.nivel_l, np.nan),
+        nivel_c=mover(plan.nivel_c, np.nan),
+        s_val=mover(plan.s_val, np.nan),
+        t_val=mover(plan.t_val, np.nan),
+        tr_dist=mover(plan.tr_dist, np.nan),
+    )
 
 
 def _fijos(m: Mercado) -> tuple[np.ndarray, ...]:
@@ -99,12 +125,18 @@ def ejecutar(
     """`cache`: ver `core/engine/compilar.py` (solo para un mismo mercado)."""
     c = config or Config()
     plan = compilar(grafo, m, catalogo, cache)
+    if c.retraso_barras > 0:
+        plan = _retrasar(plan, c.retraso_barras)
     b = m.base
     ao, ah, al, ac = b.ao, b.ah, b.al, b.ac
     sac = m.barra.ac
     if c.sin_costes:
         ao, ah, al, ac = b.o, b.h, b.lo, b.c
         sac = m.barra.c
+    elif c.spread_mult != 1.0:
+        k = c.spread_mult
+        ao, ah, al, ac = (x + k * (y - x) for x, y in ((b.o, ao), (b.h, ah), (b.lo, al), (b.c, ac)))
+        sac = m.barra.c + k * (sac - m.barra.c)
     num, inicio, sig, dow, accion, jbar, dia_sem, hora, i0 = _fijos(m)
     f = m.ficha
     com_modo = {"ninguna": 0, "por_lote_ida_vuelta": 1, "pct_nominal_ida_vuelta": 2}[
@@ -123,7 +155,7 @@ def ejecutar(
             f.lote_paso,
             f.stops_nivel_min_puntos,
             0 if c.sin_costes else com_modo,
-            0.0 if c.sin_costes else f.comision,
+            0.0 if c.sin_costes else f.comision * c.comision_mult,
             swap_modo,
             0.0 if c.sin_costes else f.swap_largo,
             0.0 if c.sin_costes else f.swap_corto,
