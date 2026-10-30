@@ -41,9 +41,41 @@ class Umbrales(_Modelo):
     wf_rentables_min_pct: float = 60.0
 
 
+class ConfigSensibilidad(_Modelo):
+    """Capa 4. Robusto exige que pase el ±20 % (ADR-0004); ±5 y ±10 son información."""
+
+    niveles_pct: tuple[float, ...] = (5.0, 10.0, 20.0)
+    radios_aleatorios_pct: tuple[float, ...] = (10.0, 20.0)
+    aleatorias: int = Field(200, ge=0)  # por cada radio
+    robusto_pct: float = 70.0
+    moderado_pct: float = 40.0
+
+
+class ConfigMontecarlo(_Modelo):
+    """Capa 5: las seis familias de §9."""
+
+    simulaciones: int = Field(1000, ge=1)  # reordenar, bootstrap y omitir
+    reejecuciones: int = Field(1000, ge=1)  # ruido en los precios (estrategia completa)
+    bloque: int = Field(10, ge=1)  # bootstrap por bloques, en operaciones
+    omitir_pct: tuple[float, float] = (5.0, 10.0)
+    ruido_atr: float = 0.1  # sigma del ruido, en fracciones del ATR(14) de la base
+    desplazamientos: int = Field(20, ge=1)
+    desplazamiento_max_dias: int = 60
+    ruina_pct: float = 50.0  # ruina: el capital cae por debajo de −50 %
+    dd_p95_max: float = 1.5  # DD al percentil 95 < 1,5 × el histórico
+    ruina_max_pct: float = 1.0
+
+
+class ConfigMultiactivo(_Modelo):
+    min_supervivencia_pct: float = 50.0  # en los activos relacionados (misma clase)
+
+
 class ConfigValidacion(_Modelo):
     umbrales: Umbrales = Field(default_factory=Umbrales)
     walkforward: ConfigWalkForward = Field(default_factory=ConfigWalkForward)
+    sensibilidad: ConfigSensibilidad = Field(default_factory=ConfigSensibilidad)
+    montecarlo: ConfigMontecarlo = Field(default_factory=ConfigMontecarlo)
+    multiactivo: ConfigMultiactivo = Field(default_factory=ConfigMultiactivo)
     optimizacion: ConfigOptimizacion = Field(
         default_factory=lambda: ConfigOptimizacion(metodo="auto")
     )
@@ -57,4 +89,6 @@ class ConfigValidacion(_Modelo):
             optimizacion=ConfigOptimizacion(
                 metodo="auto", presupuesto=150, finalistas=5, vecinos_aleatorios=10
             ),
+            sensibilidad=ConfigSensibilidad(aleatorias=20),
+            montecarlo=ConfigMontecarlo(simulaciones=300, reejecuciones=8, desplazamientos=4),
         )

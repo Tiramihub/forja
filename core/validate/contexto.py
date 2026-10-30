@@ -17,7 +17,8 @@ from core.canonico import sha256_canonico
 from core.data.ficha import FichaSimbolo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
-from core.engine.mercado import construir
+from core.engine.compilar import Cache
+from core.engine.mercado import Mercado, construir
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import costes_de, params_de
 from core.graph.esquema import Grafo
@@ -27,9 +28,9 @@ from core.optimize.espacio import Espacio, Indice
 from core.optimize.evaluador import EvaluadorBacktest, Tarea
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion, ResultadoOptimizacion, optimizar
-from core.trials.registro import Prueba, Registro
-from core.validate.particion import recortar
-from core.validate.tramos import Ejecucion
+from core.trials.registro import Prueba, Registro, TipoPrueba
+from core.validate.particion import Particion, recortar
+from core.validate.tramos import Ejecucion, MetricasTramo, metricas_tramo
 
 
 @dataclass
@@ -76,6 +77,8 @@ class Contexto:
         self.espacio = Espacio.desde_grafo(self.grafo)
         self.costes = costes_de(self.ficha, self.motor)
         self.familia = hash_familia(self.grafo)
+        self.particion = Particion.calcular(self.desde, self.corte_ns)
+        self._mercados: dict[tuple[int, int], tuple[Mercado, Cache]] = {}
 
     def recorte(self, desde: int, hasta: int) -> pa.Table:
         return recortar(self.tabla, desde, hasta, self.paso)
@@ -85,12 +88,80 @@ class Contexto:
 
     def ejecutar(self, idx: Indice | None, desde: int, hasta: int) -> Ejecucion:
         """La estrategia (con la combinación `idx`, o la del grafo) sobre [desde, hasta)."""
-        m = construir(self.recorte(desde, hasta), self.tf_base, self.tf, self.ficha)
-        r = ejecutar(self.grafo_de(idx), m, self.motor)
-        dias, rd = retornos_diarios(
-            r.equity, r.equity_ts, m.calendario, self.motor.capital, m.barra.dia
-        )
+        return self.ejecutar_grafo(self.grafo_de(idx), desde, hasta)
+
+    def ejecutar_grafo(
+        self,
+        grafo: Grafo,
+        desde: int,
+        hasta: int,
+        *,
+        motor: Config | None = None,
+        tabla: pa.Table | None = None,
+    ) -> Ejecucion:
+        """Cualquier variante del grafo, con otra configuración del motor (estrés) u otros
+        precios (`tabla`, ya cortada: el ruido del Monte Carlo). Con los precios propios, el
+        mercado y los indicadores se reutilizan entre ejecuciones del mismo periodo."""
+        if tabla is None:
+            clave = (desde, hasta)
+            if clave not in self._mercados:
+                m = construir(self.recorte(desde, hasta), self.tf_base, self.tf, self.ficha)
+                self._mercados[clave] = (m, {})
+            m, cache = self._mercados[clave]
+        else:
+            m, cache = construir(tabla, self.tf_base, self.tf, self.ficha), {}
+        cfg = motor or self.motor
+        r = ejecutar(grafo, m, cfg, cache=cache)
+        dias, rd = retornos_diarios(r.equity, r.equity_ts, m.calendario, cfg.capital, m.barra.dia)
         return Ejecucion(r.operaciones, dias, rd, self.ficha.clase, m.calendario)
+
+    def tramos(self, ej: Ejecucion) -> tuple[MetricasTramo, MetricasTramo, MetricasTramo]:
+        """Entrenamiento, prueba y los dos juntos (nunca el holdout)."""
+        p = self.particion
+        return (
+            metricas_tramo(ej, p.desde, p.corte_is),
+            metricas_tramo(ej, p.corte_is, p.corte),
+            metricas_tramo(ej, p.desde, p.corte),
+        )
+
+    def prueba(
+        self,
+        grafo: Grafo,
+        tipo: TipoPrueba,
+        total: MetricasTramo,
+        *,
+        motor: Config | None = None,
+        desde: int | None = None,
+        extra: dict[str, Any] | None = None,
+        semilla: int | None = None,
+        seleccion: bool | None = None,
+    ) -> Prueba:
+        """Una prueba de robustez (o un backtest sin selección) sobre el tramo anterior al
+        corte, lista para registrar."""
+        cfg = motor or self.motor
+        return Prueba(
+            hash_logica=hash_logica(grafo),
+            hash_familia=hash_familia(grafo),
+            dataset_id=self.dataset_id,
+            simbolo=self.simbolo,
+            timeframe=self.tf,
+            tramo="completo",
+            desde=ts_a_iso(self.desde if desde is None else desde),
+            hasta=ts_a_iso(self.corte_ns),
+            tipo=tipo,
+            cuenta_seleccion=seleccion,
+            params=params_de(grafo) | (extra or {}),
+            costes_hash=costes_de(self.ficha, cfg).hash,
+            semilla=cfg.semilla if semilla is None else semilla,
+            metricas={
+                "n": total.operaciones,
+                "neto": total.neto,
+                "pf": total.pf,
+                "sharpe": total.sharpe,
+                "max_dd_pct": total.max_dd_pct,
+            },
+            manifiesto_ruta=self.manifiesto_ruta or "resultados/validacion/manifest.json",
+        )
 
     def optimizar(
         self, desde: int, hasta: int, tramo: str, config: ConfigOptimizacion

@@ -1,6 +1,7 @@
 """Capas 1-3 de la suite (§9): métricas por tramo, walk-forward y embudo."""
 
 import itertools
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,21 @@ from tests.calibration import estrategias as e
 
 ANIO = int(365.25 * 86_400 * 10**9)
 H1 = TF_NS["H1"]
+
+_ABIERTOS: list[Registro] = []
+
+
+def _abrir(ruta: Path) -> Registro:
+    r = Registro(ruta)
+    _ABIERTOS.append(r)
+    return r
+
+
+@pytest.fixture(autouse=True)
+def _cerrar_registros() -> Iterator[None]:
+    yield
+    while _ABIERTOS:
+        _ABIERTOS.pop().cerrar()
 
 
 def contexto(tmp_path: Path, tabla: Any, grafo: Any, **k: Any) -> Contexto:
@@ -102,7 +118,7 @@ def test_el_holdout_no_entra_en_el_contexto(tmp_path: Path) -> None:
             ficha=e.ficha_sintetica(),
             tf_base="H1",
             tf="H1",
-            registro=Registro(tmp_path / "r.sqlite"),
+            registro=_abrir(tmp_path / "r.sqlite"),
             raiz=tmp_path,
             corte_ns=int(ts[-10]),
         )

@@ -89,9 +89,15 @@ def params_de(grafo: Grafo) -> dict[str, Any]:
 def costes_de(f: FichaSimbolo, c: Config) -> Costes:
     if c.sin_costes:
         return Costes.crear(spread="sin costes", comision="0", swap="0", slippage="0")
+    spread = "real (bid/ask de los datos)"
+    comision = f"{f.comision_modo} {f.comision}"
+    if c.spread_mult != 1.0:
+        spread += f" ×{c.spread_mult:g}"
+    if c.comision_mult != 1.0:
+        comision += f" ×{c.comision_mult:g}"
     return Costes.crear(
-        spread="real (bid/ask de los datos)",
-        comision=f"{f.comision_modo} {f.comision}",
+        spread=spread,
+        comision=comision,
         swap=f"{f.swap_modo} largo {f.swap_largo} corto {f.swap_corto} triple {f.triple_swap_dia}",
         slippage=f"{c.slippage} {c.slippage_valor}",
     )
