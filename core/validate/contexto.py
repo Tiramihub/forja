@@ -19,7 +19,7 @@ from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.compilar import Cache
 from core.engine.mercado import Mercado, construir
-from core.engine.motor import Config, ejecutar
+from core.engine.motor import Config, Resultado, ejecutar
 from core.flujos.backtest import costes_de, params_de
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
@@ -102,6 +102,23 @@ class Contexto:
         """Cualquier variante del grafo, con otra configuración del motor (estrés) u otros
         precios (`tabla`, ya cortada: el ruido del Monte Carlo). Con los precios propios, el
         mercado y los indicadores se reutilizan entre ejecuciones del mismo periodo."""
+        return self.ejecucion(*self.ejecutar_motor(grafo, desde, hasta, motor=motor, tabla=tabla))
+
+    def ejecucion(self, m: Mercado, r: Resultado) -> Ejecucion:
+        cal, capital = m.calendario, r.config.capital
+        dias, rd = retornos_diarios(r.equity, r.equity_ts, cal, capital, m.barra.dia)
+        return Ejecucion(r.operaciones, dias, rd, self.ficha.clase, m.calendario)
+
+    def ejecutar_motor(
+        self,
+        grafo: Grafo,
+        desde: int,
+        hasta: int,
+        *,
+        motor: Config | None = None,
+        tabla: pa.Table | None = None,
+    ) -> tuple[Mercado, Resultado]:
+        """Como `ejecutar_grafo`, pero con el mercado y el resultado del motor (su plan)."""
         if tabla is None:
             clave = (desde, hasta)
             if clave not in self._mercados:
@@ -110,10 +127,7 @@ class Contexto:
             m, cache = self._mercados[clave]
         else:
             m, cache = construir(tabla, self.tf_base, self.tf, self.ficha), {}
-        cfg = motor or self.motor
-        r = ejecutar(grafo, m, cfg, cache=cache)
-        dias, rd = retornos_diarios(r.equity, r.equity_ts, m.calendario, cfg.capital, m.barra.dia)
-        return Ejecucion(r.operaciones, dias, rd, self.ficha.clase, m.calendario)
+        return m, ejecutar(grafo, m, motor or self.motor, cache=cache)
 
     def tramos(self, ej: Ejecucion) -> tuple[MetricasTramo, MetricasTramo, MetricasTramo]:
         """Entrenamiento, prueba y los dos juntos (nunca el holdout)."""
@@ -128,8 +142,9 @@ class Contexto:
         self,
         grafo: Grafo,
         tipo: TipoPrueba,
-        total: MetricasTramo,
+        total: MetricasTramo | None,
         *,
+        metricas: dict[str, Any] | None = None,
         motor: Config | None = None,
         desde: int | None = None,
         extra: dict[str, Any] | None = None,
@@ -137,8 +152,17 @@ class Contexto:
         seleccion: bool | None = None,
     ) -> Prueba:
         """Una prueba de robustez (o un backtest sin selección) sobre el tramo anterior al
-        corte, lista para registrar."""
+        corte, lista para registrar. Sus métricas son las de `total` o, si no hay una
+        ejecución de la estrategia detrás (una referencia simulada), las de `metricas`."""
         cfg = motor or self.motor
+        if total is not None:
+            metricas = {
+                "n": total.operaciones,
+                "neto": total.neto,
+                "pf": total.pf,
+                "sharpe": total.sharpe,
+                "max_dd_pct": total.max_dd_pct,
+            }
         return Prueba(
             hash_logica=hash_logica(grafo),
             hash_familia=hash_familia(grafo),
@@ -153,13 +177,7 @@ class Contexto:
             params=params_de(grafo) | (extra or {}),
             costes_hash=costes_de(self.ficha, cfg).hash,
             semilla=cfg.semilla if semilla is None else semilla,
-            metricas={
-                "n": total.operaciones,
-                "neto": total.neto,
-                "pf": total.pf,
-                "sharpe": total.sharpe,
-                "max_dd_pct": total.max_dd_pct,
-            },
+            metricas=metricas,
             manifiesto_ruta=self.manifiesto_ruta or "resultados/validacion/manifest.json",
         )
 

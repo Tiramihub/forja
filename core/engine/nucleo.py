@@ -73,6 +73,8 @@ COLUMNAS_OPS = (
     "noches",
     "r",
     "riesgo",
+    "dist_stop",  # distancias iniciales (NaN sin stop, inf sin objetivo): las usa el azar
+    "dist_objetivo",
 )
 
 # Índices de o_int y o_real (ver core/engine/compilar.py).
@@ -251,6 +253,8 @@ def _anotar(
     mfe: float,
     noches: int,
     riesgo: float,
+    dist_stop: float,
+    dist_obj: float,
 ) -> int:
     r = ops[n_ops]
     r[0] = orden
@@ -270,6 +274,8 @@ def _anotar(
     r[14] = noches
     r[15] = neto / riesgo if riesgo > 0 else np.nan
     r[16] = riesgo
+    r[17] = dist_stop
+    r[18] = dist_obj
     return n_ops + 1
 
 
@@ -368,7 +374,7 @@ def simular(
         for j in range(nj):
             if senal[o, j]:
                 cap_t += 2
-    ops = np.zeros((cap_t, 17))
+    ops = np.zeros((cap_t, 19))
     n_ops = 0
     ev = np.zeros((2 * n + 16, 4))
     n_ev = 0
@@ -452,6 +458,8 @@ def simular(
                 p_mfe[p],
                 noches,
                 p_riesgo[p],
+                p_r[p],
+                abs(p_tp[p] - p_ent[p]),
             )
             p_act[p] = False
 
@@ -750,6 +758,8 @@ def simular(
                     p_mfe[p],
                     noches,
                     riesgo_parte,
+                    p_r[p],
+                    abs(p_tp[p] - p_ent[p]),
                 )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
@@ -816,6 +826,8 @@ def simular(
                     p_mfe[p],
                     noches,
                     p_riesgo[p],
+                    p_r[p],
+                    abs(p_tp[p] - p_ent[p]),
                 )
                 p_act[p] = False
             margen_usado = 0.0
@@ -866,6 +878,8 @@ def simular(
                 p_mfe[p],
                 noches,
                 p_riesgo[p],
+                p_r[p],
+                abs(p_tp[p] - p_ent[p]),
             )
             p_act[p] = False
         equity[k] = balance

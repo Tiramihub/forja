@@ -345,6 +345,17 @@ class Registro:
             args += (int(cuenta_seleccion),)
         return int(self._con.execute(sql, args).fetchone()[0])
 
+    def retornos_seleccion(self, hash_familia: str) -> tuple[list[str], int]:
+        """Las rutas de los retornos de las pruebas de selección de una familia (`ruta#col`,
+        para la N efectiva y el PBO) y cuántas de esas pruebas no los tienen."""
+        filas = self._con.execute(
+            "SELECT retornos_ruta FROM prueba WHERE hash_familia = ? AND cuenta_seleccion = 1 "
+            "ORDER BY id",
+            (hash_familia,),
+        ).fetchall()
+        rutas = [f[0] for f in filas if f[0] and "#" in f[0]]
+        return rutas, len(filas) - len(rutas)
+
     # --- holdout ------------------------------------------------------------------
 
     def fijar_corte(self, simbolo: str, timeframe: str, corte: datetime | str) -> str:

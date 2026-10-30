@@ -78,28 +78,32 @@ def azar(semilla: int, lado: str, probabilidad: float = 0.02) -> Grafo:
     return _grafo(f"azar-{lado}-{semilla}", nodos)
 
 
-def ventaja(hora: int = 10, barras: int = 4) -> Grafo:
+def ventaja(hora: int = 10, barras: int = 4, lados: tuple[str, ...] = ("largo", "corto")) -> Grafo:
     """Explota la ventaja plantada de `sinteticas.Ventaja`: al cierre de la barra que acaba
-    a la `hora` del bróker, entra en la dirección de esa barra y sale por tiempo."""
+    a la `hora` del bróker, entra en la dirección de esa barra y sale por tiempo. Con un
+    solo lado, solo ese (para el control de beta)."""
     nodos: list[dict[str, Any]] = [
         {"id": "en_hora", "tipo": "filtro.horario",
          "params": {"desde_hora": fijo(hora - 1), "hasta_hora": fijo(hora)}},
-        {"id": "sube", "tipo": "logica.comparar",
-         "entradas": {"a": "precio.close", "b": "precio.open"}, "params": {"operador": fijo(">")}},
-        {"id": "baja", "tipo": "logica.comparar",
-         "entradas": {"a": "precio.close", "b": "precio.open"}, "params": {"operador": fijo("<")}},
-        {"id": "senal_largo", "tipo": "logica.y", "entradas": {"a": "sube", "b": "en_hora"}},
-        {"id": "senal_corto", "tipo": "logica.y", "entradas": {"a": "baja", "b": "en_hora"}},
     ]  # fmt: skip
+    for lado, nombre, operador in (("largo", "sube", ">"), ("corto", "baja", "<")):
+        if lado in lados:
+            nodos += [
+                {"id": nombre, "tipo": "logica.comparar",
+                 "entradas": {"a": "precio.close", "b": "precio.open"},
+                 "params": {"operador": fijo(operador)}},
+                {"id": f"senal_{lado}", "tipo": "logica.y",
+                 "entradas": {"a": nombre, "b": "en_hora"}},
+            ]  # fmt: skip
     salidas = [
         {"id": "stop", "tipo": "salida.stop_fijo",
          "params": {"distancia": fijo(3.0), "unidad": fijo("precio")}},
         {"id": "tiempo", "tipo": "salida.tiempo",
          "params": {"modo": fijo("barras"), "barras": opt(barras, 2, 6, 1)}},
     ]  # fmt: skip
-    nodos += _orden("largo", "senal_largo", "largo", salidas)
-    nodos += _orden("corto", "senal_corto", "corto", salidas)
-    return _grafo("ventaja", nodos)
+    for lado in lados:
+        nodos += _orden(lado, f"senal_{lado}", lado, salidas)
+    return _grafo("ventaja" if len(lados) == 2 else f"ventaja-{lados[0]}", nodos)
 
 
 def solo_compras_cruce_ema() -> Grafo:

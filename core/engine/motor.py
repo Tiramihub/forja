@@ -98,7 +98,8 @@ def _fijos(m: Mercado) -> tuple[np.ndarray, ...]:
     return fijos
 
 
-def _slippage(m: Mercado, c: Config) -> np.ndarray:
+def slippage(m: Mercado, c: Config) -> np.ndarray:
+    """Slippage de cada barra base, en precio (se suma a las entradas a mercado)."""
     n = m.base.n
     if c.sin_costes or c.slippage_valor == 0:
         return np.zeros(n)
@@ -113,6 +114,21 @@ def _slippage(m: Mercado, c: Config) -> np.ndarray:
     a = atr(b.h, b.lo, b.c, 14)
     jbar = np.searchsorted(m.i0, np.arange(n), side="right") - 1
     return np.nan_to_num(c.slippage_valor * a[np.maximum(jbar - 1, 0)])
+
+
+def limite_tiempo(
+    plan: Plan, m: Mercado, orden: np.ndarray, k: np.ndarray, duracion: np.ndarray
+) -> np.ndarray:
+    """Barra base de la salida por tiempo de una posición de `orden` abierta en la barra base
+    `k`, con la regla de la orden (§7). Si la orden no sale por tiempo, la de `duracion`
+    barras base. Lo usa la simulación en lote de entradas al azar (ADR-0005)."""
+    _, _, sig, _, _, jbar, _, _, i0 = _fijos(m)
+    n, nj = m.base.n, len(i0)
+    modo = plan.o_int[orden, nu.I_TI_MODO]
+    jb = jbar[k] + plan.o_int[orden, nu.I_TI_N]
+    por_barras = np.where(jb < nj, i0[np.minimum(jb, nj - 1)], n)
+    limite: np.ndarray = np.where(modo == 1, por_barras, np.where(modo == 2, sig[k], k + duracion))
+    return limite.astype(np.int64)
 
 
 def ejecutar(
@@ -166,7 +182,7 @@ def ejecutar(
     ops, ev, equity, n_ops, n_ev = nu.simular(
         b.o, b.h, b.lo, b.c, ao, ah, al, ac,
         num, inicio, sig, dow, dia_sem, hora,
-        m.conversion, _slippage(m, c),
+        m.conversion, slippage(m, c),
         accion, jbar, i0, m.barra.c, sac,
         plan.o_int, plan.o_real, plan.senal, plan.nivel_l, plan.nivel_c, plan.s_val, plan.t_val,
         plan.tr_dist, plan.co_senal, cuenta,
@@ -209,6 +225,8 @@ def _tabla_operaciones(ops: np.ndarray, m: Mercado, plan: Plan) -> Any:
             "noches": pa.array(col["noches"].astype(np.int64)),
             "r": pa.array(col["r"]),
             "riesgo": pa.array(col["riesgo"]),
+            "dist_stop": pa.array(col["dist_stop"]),
+            "dist_objetivo": pa.array(col["dist_objetivo"]),
             "regimen": pa.nulls(len(ops), pa.string()),  # llega en la fase 5
         }
     )

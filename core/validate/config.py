@@ -70,12 +70,40 @@ class ConfigMultiactivo(_Modelo):
     min_supervivencia_pct: float = 50.0  # en los activos relacionados (misma clase)
 
 
+class ConfigRegimen(_Modelo):
+    """Capa 7, con el clasificador provisional por reglas (pregunta 4 del plan): tendencia si
+    el ADX supera el umbral, volatilidad alta si el ATR supera su mediana del último año."""
+
+    adx_periodo: int = Field(14, ge=2)
+    adx_umbral: float = 25.0
+    atr_periodo: int = Field(14, ge=2)
+    ventana_dias: int = Field(365, ge=30)
+    concentracion_pct: float = 80.0  # aviso si un régimen da al menos esto del neto
+
+
+class ConfigSignificacion(_Modelo):
+    """Capa 8: azar estratificado, control de beta, Deflated Sharpe y PBO."""
+
+    confianza: float = Field(0.95, gt=0, lt=1)  # percentil 95, corregido con Šidák
+    azar_simulaciones: int = Field(1000, ge=100)  # mínimo
+    azar_tope: int = Field(20_000, ge=100)
+    azar_resolucion: float = 20.0  # simulaciones por cada unidad de 1/alfa
+    beta_t_min: float = 2.0
+    correlacion_grupo: float = Field(0.7, gt=0, lt=1)  # N efectiva
+    dsr_min: float = 0.95
+    pbo_particiones: int = Field(16, ge=2)
+    pbo_min_variantes: int = Field(16, ge=2)
+    pbo_max: float = 0.2
+
+
 class ConfigValidacion(_Modelo):
     umbrales: Umbrales = Field(default_factory=Umbrales)
     walkforward: ConfigWalkForward = Field(default_factory=ConfigWalkForward)
     sensibilidad: ConfigSensibilidad = Field(default_factory=ConfigSensibilidad)
     montecarlo: ConfigMontecarlo = Field(default_factory=ConfigMontecarlo)
     multiactivo: ConfigMultiactivo = Field(default_factory=ConfigMultiactivo)
+    regimen: ConfigRegimen = Field(default_factory=ConfigRegimen)
+    significacion: ConfigSignificacion = Field(default_factory=ConfigSignificacion)
     optimizacion: ConfigOptimizacion = Field(
         default_factory=lambda: ConfigOptimizacion(metodo="auto")
     )
@@ -91,4 +119,5 @@ class ConfigValidacion(_Modelo):
             ),
             sensibilidad=ConfigSensibilidad(aleatorias=20),
             montecarlo=ConfigMontecarlo(simulaciones=300, reejecuciones=8, desplazamientos=4),
+            significacion=ConfigSignificacion(azar_simulaciones=200, azar_tope=2000),
         )

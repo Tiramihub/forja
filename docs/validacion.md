@@ -11,7 +11,9 @@ fase 2. Este documento crece con ella.
 | 4. Sensibilidad | Hecha |
 | 5. Monte Carlo | Hecho |
 | 6. Multiactivo | Hecho |
-| 7-10 | Pendientes (pasos 5 y 6 del plan) |
+| 7. Régimen | Hecho (clasificador provisional) |
+| 8. Significación | Hecha |
+| 9-10 | Pendientes (paso 6 del plan) |
 
 ## Lo que la suite ve: el `Contexto`
 
@@ -152,13 +154,115 @@ y 0 no cambia nada.
 - **Registro.** Cada celda queda como `backtest` con `cuenta_seleccion = False`: no suma a
   la N.
 
+## Capa 7: régimen (`regimen.py`)
+
+Es un clasificador **provisional** por reglas (pregunta 4 del plan), hasta el de 7 estados
+de la fase 5. Va por barra de la estrategia:
+- **tendencia** si el ADX(14) > 25; si no, **rango**;
+- **volatilidad alta** si el ATR(14) supera su mediana de los últimos 365 días; si no,
+  **baja**.
+
+Es causal: el régimen de una barra solo usa esa barra y las anteriores, y lo comprueba
+`tests/lookahead/test_lookahead_regimen.py`. Sin historia (las primeras 28 barras, o menos de
+100 barras en la ventana de la mediana) la barra queda **sin dato**.
+
+- **Operaciones.** Cada una toma el régimen de la última barra cerrada antes de su entrada.
+  Por régimen se da: operaciones, neto, PF y R medio.
+- **Aviso.** Si un eje gana y un solo régimen da al menos el 80 % de su neto (o gana
+  mientras el otro pierde), la capa avisa. No mata.
+
+## Capa 8: significación (`significacion.py`)
+
+### Unidades
+
+Se mide la **entrada**, con las mismas salidas:
+- El resultado de una posición es el movimiento del precio dividido entre la distancia del
+  stop (en R). Si la orden no lleva stop, se divide entre el precio de entrada.
+- Lleva el spread y el slippage de entrada. No lleva la comisión ni el swap: los costes los
+  mide el embudo.
+- Las salidas parciales se juntan con su posición, ponderadas por sus lotes.
+
+### Azar estratificado (ADR-0005)
+
+- **Gemelos.** Cada posición real tiene un gemelo al azar:
+  - en una barra base de su mismo trimestre y a su misma hora del bróker;
+  - con su dirección y sus distancias de stop y objetivo;
+  - con la regla de tiempo de su orden. Si la orden no sale por tiempo, el gemelo sale al
+    cumplir la duración de la real.
+
+  Se simulan con `nucleo.simular_lote`, la maquinaria de salida del motor.
+- **Lo que no se replica.** Las salidas que dependen del camino (trailing, breakeven,
+  parcial, señal contraria, viernes) no se aplican a los gemelos.
+- **Criterio.** Una simulación es un gemelo por posición. La media de la estrategia se
+  compara con las medias simuladas, y se pide un p ≤ α, con p = (1 + nº de simulaciones
+  ≥ real) / (S + 1).
+- **Šidák.** α = 1 − 0,95^(1/N efectiva). Las simulaciones son S = 20 / α, entre 1.000 y
+  20.000.
+- **Límite.** Con el tope de 20.000, el p más pequeño posible es 1/20.001. Por encima de unas
+  1.025 pruebas efectivas, α queda por debajo y la capa no puede aprobar.
+- **Registro.** Queda una prueba `azar` (robustez).
+- **Coste.** 20.000 simulaciones de 2.600 posiciones cuestan unos 6 s.
+
+### Control de beta (ADR-0005)
+
+- **A quién aplica.** Solo a las estrategias de un solo lado: todas sus órdenes van al
+  mismo lado.
+- **Referencia.** Entrar cada día en la primera barra base de la hora mediana de las
+  entradas reales, del mismo lado, con:
+  - el stop y el objetivo de la mediana de las reales, en fracción del precio;
+  - la regla de tiempo de la orden más usada, o la duración mediana.
+- **Criterio.** La regla debe ganarle con t ≥ 2 (Welch, sobre el resultado por posición) y
+  con más media que la referencia en el tramo de prueba. Si no, el motivo es
+  `deriva_del_activo`, aunque pase lo demás.
+- **Siempre**, también con dos lados, se informa:
+  - del reparto por lado;
+  - del **espejo**: la misma regla con largo ↔ corto, ejecutada entera.
+- **Registro.** La referencia queda como prueba `azar`, y el espejo como `backtest` con
+  `cuenta_seleccion = False`.
+
+### Deflated Sharpe (§9)
+
+- **Fórmulas.** PSR y SR* con las fórmulas de §9:
+  - el Sharpe es por día, sin anualizar, sobre los retornos diarios del tramo anterior al
+    corte;
+  - la curtosis va sin restar 3.
+- **N efectiva.**
+  - Se leen las columnas de retornos de todas las pruebas de selección de la familia en el
+    registro, una matriz por optimización.
+  - Las columnas repetidas cuentan una vez.
+  - Se agrupan por correlación > 0,7, con líderes: cada columna se une al líder más
+    correlacionado o abre un grupo, y las planas forman uno aparte. El método es
+    determinista y escala a 9.000 variantes.
+  - N efectiva = grupos + pruebas de selección sin retornos, y como mínimo 1. El examen le
+    sumará las aperturas del holdout.
+- **V[SR].** Es la varianza de los Sharpe de los grupos (la media de cada grupo). Con N = 1,
+  SR* = 0 y queda el PSR contra 0.
+- **Criterio.** DSR ≥ 0,95.
+- **Prueba.** Reproduce el ejemplo de Bailey y López de Prado (2014): SR₀ = 0,1132 y
+  DSR = 0,9004.
+
+### PBO por CSCV (ADR-0007)
+
+- **Matriz.** La de retornos de la optimización (días × variantes). Las columnas repetidas
+  cuentan una vez, y nunca se fabrican variantes.
+- **Cálculo.**
+  - Los días se parten en S = 16 bloques seguidos.
+  - En cada una de las C(16, 8) = 12.870 combinaciones, la variante con mejor Sharpe dentro
+    de muestra se mide fuera por su rango relativo ω (rango medio entre N + 1).
+  - Con λ = ln(ω / (1 − ω)), el PBO es la fracción de combinaciones con λ ≤ 0.
+- **Criterio.** PBO < 0,2.
+- **Si no aplica.** Con menos de 16 variantes distintas, la capa dice «no aplica» y el peso
+  lo lleva el Deflated Sharpe.
+- **Pruebas.** Sobre ruido, el PBO sale cerca de 0,5; con una variante con ventaja real,
+  cerca de 0.
+
 ## Configuración
 
 - **`ConfigValidacion()`** es la de verdad: optimización `auto` con 9.000 combinaciones, que
   hace la rejilla completa si cabe y si no, Sobol.
 - **`ConfigValidacion.rapida()`** tiene los mismos umbrales y menos cálculo: 150
   combinaciones, 20 variantes al azar por radio, 300 simulaciones y 8 reejecuciones con
-  ruido. Es para la CI y las pruebas, nunca para un veredicto.
+  ruido, y de 200 a 2.000 simulaciones al azar. Es para la CI y las pruebas, nunca para un veredicto.
 
 ## Nodo `filtro.azar`
 

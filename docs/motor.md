@@ -62,6 +62,8 @@ en rojo.
     parcial;
   - bruto, comisión, swap y neto (en la divisa de la cuenta);
   - MAE y MFE (en precio), noches, R y riesgo;
+  - las distancias iniciales del stop y del objetivo (NaN sin stop, infinito sin objetivo),
+    que usan los gemelos al azar de la suite;
   - régimen al entrar, vacío hasta la fase 5.
 - **Curva de capital** al cierre de cada barra de la estrategia, marcada a mercado.
 - **Registro de eventos.** Contiene:
@@ -75,7 +77,8 @@ en rojo.
   - máximo de posiciones;
   - sin casilla libre (más de 256 posiciones o pendientes a la vez).
 - **Entradas arbitrarias en lote.** `nucleo.simular_lote` usa la misma `revisar_barra` que
-  el motor (ADR-0005), para el control de beta de la fase 2.
+  el motor (ADR-0005), para el azar y el control de beta de la fase 2. `motor.limite_tiempo`
+  da la salida por tiempo de cada entrada con la regla de su orden.
 
 ## `forja backtest`
 
