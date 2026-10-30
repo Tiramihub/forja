@@ -68,6 +68,7 @@ class ServidorBinance:
         self.meses = meses_con_datos
         self.checksum_malo = checksum_malo
         self.unidad = unidad
+        self.zips: dict[str, bytes] = {}
 
     def __call__(self, peticion: Any, timeout: float = 0) -> Respuesta:
         url: str = peticion.full_url
@@ -78,7 +79,12 @@ class ServidorBinance:
         aaaa_mm = nombre.removesuffix(".zip")[-7:]
         if aaaa_mm not in self.meses:
             raise error_http(404)
-        datos = zip_de(nombre, csv_mes(int(aaaa_mm[:4]), int(aaaa_mm[5:]), unidad=self.unidad))
+        # El mismo ZIP en el fichero y en el checksum: un ZIP lleva la hora de creación y
+        # dos construcciones en segundos distintos darían sumas distintas.
+        if nombre not in self.zips:
+            csv = csv_mes(int(aaaa_mm[:4]), int(aaaa_mm[5:]), unidad=self.unidad)
+            self.zips[nombre] = zip_de(nombre, csv)
+        datos = self.zips[nombre]
         if url.endswith(sufijo):
             suma = hashlib.sha256(datos).hexdigest()
             if self.checksum_malo:
