@@ -106,6 +106,79 @@ de Frágil.
    - El Deflated Sharpe lleva el suelo de la varianza nula: sin él, la N no contaba en las
      pruebas hechas a mano.
 
+## Calibración local (2026-10-30)
+
+Lanzada con `FORJA_CALIBRACION=completa uv run pytest tests/calibration`, con el código de
+la suite del commit `92ea7af` (los commits siguientes son de la Fase 3 y no tocan `core`,
+`cli` ni `tests/calibration`). Sin tocar código ni umbrales. Tiempo total: 1345 s (22 min 25 s).
+
+**Resultado: 8 pruebas en verde y 1 en rojo.** Falla la de los mercados reales, que es la
+que ponía a prueba la significación.
+
+### Resultado y tiempo de cada prueba
+
+| Prueba | Tamaño | Resultado | Tiempo |
+|---|---|---|---|
+| `test_entradas_al_azar_rechazadas` | 500 al azar (25 series sintéticas × 20) | Verde | 875,5 s |
+| `test_significacion_sobre_entradas_al_azar` | Capa 8 sola, 300 estrategias (10 series × 30) | Verde | 54,2 s |
+| `test_ventaja_plantada` (δ = 0, 0,5 y 1 veces el coste) | Serie 7 | Verde, las tres rechazadas | 1,1 s cada una |
+| `test_ventaja_plantada` (δ = 4 veces el coste) | Serie 7 | Verde, detectada | 39,5 s |
+| `test_deriva_plantada_rechazada_por_el_control_de_beta` | Serie 11 | Verde | 0,6 s |
+| `test_sobreajuste_forzado` | Genética, 5.000 evaluaciones | Verde | 142,4 s |
+| `test_entradas_al_azar_en_mercados_reales` | 500 al azar en 7 mercados | **Roja** | 226,8 s |
+
+- **Lo que las pruebas en verde no dicen.** Solo afirman su umbral y no imprimen los
+  conteos. Del primer caso se sabe que se rechazó al menos el 95 % de las 500; la cifra
+  exacta y sus motivos no quedaron anotados.
+- **La capa 8 sola** también quedó bajo su techo (el 5 % más tres desviaciones binomiales),
+  sin cifra exacta.
+- **La ventaja plantada** corrió solo con la serie 7. La curva de 25 series sigue
+  pendiente.
+
+### Mercados reales: fallo de la prueba
+
+- **Qué pasó.** La prueba se detuvo en la estrategia 5 de 500 (la primera sobre GDAXI) con
+  una excepción, antes de llegar a ningún conteo:
+
+  ```
+  core.engine.mercado.ErrorMercado: para pasar EUR a USD hace falta la serie de
+  conversión (el par a la misma hora)
+  ```
+
+- **Dónde.** `core/engine/mercado.py:140` (`_conversion`), llamada desde
+  `validar_en_almacen`. La ficha de GDAXI gana en EUR y la cuenta es en USD. La ruta del
+  almacén no entrega la serie de conversión EURUSD a esa prueba.
+- **No es un fallo de umbral.** Es un error de ejecución. Ningún umbral se ha tocado ni se
+  propone tocarlo aquí.
+- **Efecto.** Se validaron 4 de las 500: una por mercado, EURUSD, GBPUSD, USDJPY y XAUUSD.
+  Quedan sin ejecutar GDAXI, ES y NQ, y con ellos 496 de las 500. **No hay veredicto
+  sobre la significación en datos reales.**
+- **Dataset.** El más reciente del almacén, en M1 (`validar_en_almacen` lo elige solo),
+  con la H1 sacada de él. El corte del holdout quedó en 2022-02-17.
+
+Las 4 que sí corrieron:
+
+| Estrategia | Mercado | Lado | Veredicto | Motivos |
+|---|---|---|---|---|
+| `azar-ambos-0` | EURUSD | Ambos | Rechazada | `rendimiento_oos` |
+| `azar-largo-1` | GBPUSD | Largo | Rechazada | `rendimiento_oos`, `deriva_del_activo` (t = 0,10) |
+| `azar-corto-2` | USDJPY | Corto | Rechazada | `rendimiento_oos`, `deriva_del_activo` (t = −0,11) |
+| `azar-ambos-3` | XAUUSD | Ambos | Rechazada | `rendimiento_oos` |
+
+- **Rechazadas:** 4 de 4. Todas caen en el embudo, por el Sharpe del tramo de prueba
+  (mínimo 0,5). Con 4 casos no se puede sacar una tasa.
+- **Tiempo por estrategia**, según la hora de los informes: unos 110 s en EURUSD (con la
+  carga de datos), unos 19 s en GBPUSD y USDJPY y unos 80 s en XAUUSD. Con 500 estrategias
+  saldrían entre 3 y 11 horas, si la prueba llegara al final.
+
+### Qué decide Adrián
+
+- Cómo se resuelve la conversión de divisa de GDAXI en `validar_en_almacen`. Es cambio de
+  código, no de umbrales.
+- Después hay que repetir la prueba de mercados reales completa. Los conteos y los motivos
+  de las 500 salen de los `informe.json` que deja cada validación en
+  `data_store/resultados/`, porque la prueba solo cuenta rechazadas y no los imprime.
+
 ## Pendiente
 
 - **Versión local con datos reales.** Las 500 estrategias al azar sobre los 7 mercados del
