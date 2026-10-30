@@ -418,7 +418,10 @@ Adrián aprobó el plan con **todas las propuestas**:
    descarga masiva en M1. yfinance en D1 solo para lo que Dukascopy no tenga.
 6. Grafo 1.1 con parámetros de opción optimizables: **ADR-0024**.
 7. Top 5 diverso: mismo grupo si, en cada parámetro, la distancia es menor del 10 % de su
-   rango.
+   rango. **Ajuste al implementarlo (2026-10-30):** con rejillas de menos de 11 valores, un
+   solo paso ya supera el 10 % y cada combinación sería su propio grupo, así que el Top 5
+   podía volver a ser cinco vecinos del mismo pico. Ahora el grupo es ±2 pasos (la vecindad
+   de la meseta) o el 10 % del rango, lo que sea mayor (`docs/optimizacion.md`).
 8. Calibración: en CI, 100 estrategias al azar sobre series sintéticas y un caso de cada
    una de las otras pruebas. En local (marca `calibracion`), las 500 sobre los 7 mercados
    y la curva completa de la ventaja plantada.

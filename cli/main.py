@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
-from cli import backtest, datos
+from cli import backtest, datos, optimizar
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 
@@ -48,6 +48,7 @@ def construir_parser() -> argparse.ArgumentParser:
     p.set_defaults(func=_validar_grafo)
     datos.registrar(sub)
     backtest.registrar(sub)
+    optimizar.registrar(sub)
     return parser
 
 
