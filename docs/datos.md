@@ -213,3 +213,112 @@ Comandos: `forja datos calidad <dataset_id>` y `forja datos listar`.
   - No hay ask ni spread: el motor necesitará un spread fijo para estos datos.
   - **Comando:** `forja datos importar --fuente binance --fichero BTCUSDT-1h-*.zip
     --simbolo BTCUSDT --tf H1`.
+
+## Fase 2: descarga del catálogo amplio (ADR-0023)
+
+Código: `core/data/descargar/`, `core/flujos/descarga.py`, `forja datos descargar`. El manual
+para la descarga masiva está en `docs/descarga-catalogo.md`.
+
+### Dukascopy
+
+- **Dos servidores con la misma información** (comprobado el 2026-10-29 con EUR/USD del
+  2024-01-02: OHLC idénticos y volumen igual).
+  - `jetta` (por defecto): `jetta.dukascopy.com/v1`, la API de exportación. Un JSON por día y
+    lado, con los precios en incrementos y el `multiplier` (el divisor del precio). Pide la
+    cabecera `Referer` del widget de exportación.
+  - `datafeed`: `datafeed.dukascopy.com/datafeed`, los `.bi5` clásicos. Desde 2026-10 responde
+    con 429/503, 301 a HTTPS y cortes de conexión: queda como alternativa (`--backend datafeed`).
+    No trae divisor: se usa el `priceScale` del catálogo.
+- **Formato `.bi5`** (verificado byte a byte contra el JSON): LZMA con registros big-endian.
+  - Velas, 24 bytes `>iiiiif`: segundos desde las 00:00 UTC, **open, close, low, high**
+    (¡ese orden!) y volumen float32.
+  - Ticks, 20 bytes `>iiiff`: ms desde el inicio de la hora, ask, bid, volumen ask y bid.
+  - En el JSON, los volúmenes de los ticks vienen ×10^6 respecto al `.bi5`.
+- **Divisor.** Es 10^`priceScale` de los metadatos del instrumento: 5 en los pares de 5
+  decimales, 3 en los JPY, el oro, los índices, las acciones y el petróleo, 1 en el BTC.
+  Con `jetta` se lee del `multiplier` de cada respuesta y se contrasta con el catálogo: si no
+  cuadran, el proceso se detiene (`EscalaInconsistente`).
+- **Qué baja.** Las velas M1 de bid y de ask por día. Si un día laborable no tiene velas, pide
+  los ticks horarios (empieza por las 12:00: sin ticks a mediodía, es festivo y cuesta una
+  petición) y los agrega a M1. Los ticks agregados dan exactamente las velas del día
+  (comprobado con EUR/USD, 2024-01-03: OHLC y volumen, bid y ask).
+- **Caché y reanudación.** Todo lo bajado queda en `data_store/descargas/` (fuera de git), un
+  fichero por día y lado. Un 404 se anota como «sin datos» y no se repite. El día en curso no
+  se pide ni se guarda. Repetir el comando no hace ninguna petición.
+- **Límite de velocidad y reintentos.** Un intervalo mínimo entre peticiones (`--intervalo`,
+  0,1 s), reintentos con espera creciente (2, 4, 8... s, tope 120) en 408/425/429/5xx y errores
+  de red, y respeto de `Retry-After`. Antes de empezar y cada 200 días comprueba que queden
+  `--minimo-disco-gb` (20) libres.
+- **Origen del manifiesto.** Una huella sha256 por mes de ficheros, no por día.
+- **`tick_volume`** es el volumen de las velas bid, igual que el importador del vault.
+
+### Binance
+
+`data.binance.vision/data/spot/monthly/klines/<PAR>/1m/`: un ZIP por mes, con su `.CHECKSUM`
+(se verifica). Solo meses cerrados. Un mes inexistente se anota como vacío. El ZIP pasa por
+`core/data/importar/binance.py`, el mismo importador de los ZIP locales. Sin ask ni spread.
+
+### Mismo camino que lo importado
+
+`core/flujos/datos.py::guardar_importado`: calidad, `Almacen.escribir`, catálogo y
+`asegurar_corte` (holdout, ADR-0003). Lo usan `forja datos importar` y `forja datos descargar`.
+Cada descarga añade una línea a `data_store/descargas/registro.jsonl` y marca el dataset con la
+nota «Descargado de...».
+
+> **Cuidado con el holdout.** El corte se fija con el primer dataset del activo y ya no se
+> mueve. Por eso un `--desde`/`--hasta` parcial en un mercado sin corte se rechaza, salvo con
+> `--rango-parcial`.
+
+### Catálogo (`catalogo_mercados.json`)
+
+Lo genera `scripts/generar_catalogo.py` desde Dukascopy y Binance: 518 mercados.
+
+| Clase | Mercados | Fuente |
+|---|---|---|
+| Forex | 55 | Dukascopy |
+| Metales | 12 | Dukascopy |
+| Materias primas | 11 | Dukascopy |
+| Índices | 19 | Dukascopy |
+| Acciones (CFD) | 296 (250 de EE. UU., 46 europeas) | Dukascopy |
+| ETF | 25 | Dukascopy |
+| Cripto | 100 | Binance (spot USDT) |
+
+Prioridad 1: los 7 del almacén. Prioridad 2: 37 más líquidos (hasta 44, la cifra del plan Elite
+de StratOS; **su lista exacta no está documentada**, así que es una estimación). Prioridad 3:
+el resto. Dukascopy solo tiene 11 materias primas (StratOS anuncia 30).
+
+### Fichas de los mercados nuevos
+
+`core/data/descargar/fichas.py`. Punto y dígitos salen del `priceScale` de los metadatos. Los
+costes salen de `core/data/descargar/costes_por_clase.json`, **en estado `propuesta`**: no se
+generan fichas hasta que Adrián apruebe la tabla (`forja datos fichas` la muestra; con
+`--generar` se niega mientras no esté aprobada).
+
+### Comparación con los 7 mercados del vault (2026-10-29)
+
+`uv run python -m scripts.comparar_descarga` (y `pytest -m red`). Se baja un mes en M1, bid y
+ask, se remuestrea a M15 (cubos UTC; ES y NQ ya son M1) y se compara con el dataset importado.
+Dos meses, 2024-03 y 2015-06:
+
+| Mercado | Barras comunes 2024-03 | Barras comunes 2015-06 | Bid y ask iguales |
+|---|---|---|---|
+| EURUSD (M15) | 2.020 | 2.112 | 100 % |
+| GBPUSD (M15) | 2.020 | 2.112 | 100 % |
+| USDJPY (M15) | 2.020 | 2.112 | 100 % |
+| XAUUSD (M15) | 1.844 | 2.016 | 100 % |
+| GDAXI (M15) | 1.777 | 1.235 | 100 % |
+| ES (M1) | 25.874 | 18.333 | 100 % |
+| NQ (M1) | 26.643 | 18.428 | 100 % |
+
+Diferencia máxima: 0,0 puntos en las ocho columnas de precio, en todos. Las únicas diferencias
+son barras sueltas en las pausas diarias (hasta 13 por mes, el 1 % o menos): el vault conserva
+barras M15 con volumen 0 a las 20:00-21:00 UTC que no tienen ninguna barra M1 debajo, y en el
+GDAXI de 2015 la descarga tiene 13 barras de volumen casi nulo que el vault no tiene. No hay
+discrepancias de precio, de hora ni de lado.
+
+### Pendiente para la sesión principal (motor)
+
+`core/data/remuestreo.py` quita siempre las barras del fin de semana del bróker. Con la cripto
+(24/7) eso borraría sábados y domingos al remuestrear. No se ha tocado (`core/engine/` y
+compañía no son de esta tarea). Además, el reporte de calidad de la cripto usa el calendario
+de lunes a viernes (de ahí una cobertura de 133 %).
