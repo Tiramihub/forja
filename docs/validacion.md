@@ -13,7 +13,41 @@ fase 2. Este documento crece con ella.
 | 6. Multiactivo | Hecho |
 | 7. Régimen | Hecho (clasificador provisional) |
 | 8. Significación | Hecha |
-| 9-10 | Pendientes (paso 6 del plan) |
+| 9. Holdout (`forja examen`) | Hecho |
+| 10. Veredicto | Hecho |
+
+## La suite entera: `forja validar` (`suite.py`)
+
+`validar(...)` hace las capas 1 a 8 y deja un **preveredicto**. El holdout lo abre aparte
+`forja examen` (pregunta 1 del plan). El orden es:
+
+1. **Partición y selección.** Si hay parámetros optimizables, se optimiza en el
+   entrenamiento y se elige el centro de la mejor meseta. Una estrategia hecha a mano se
+   registra como una prueba de selección.
+2. **Control de beta**, en las de un solo lado, siempre y antes de cualquier veredicto
+   (ADR-0005).
+3. **Embudo.** Primero sin el walk-forward. Si ya falla así, el walk-forward no se calcula,
+   porque con él no podría aprobar. Si no, walk-forward y embudo completo.
+4. **Significación:** el Deflated Sharpe (da la N efectiva), el azar con esa N y el PBO de
+   la matriz del entrenamiento.
+5. **Robustez:** sensibilidad, Monte Carlo, multiactivo y régimen.
+
+Si falla una capa de rechazo (embudo, beta, azar, Deflated Sharpe o PBO), la suite para:
+el veredicto ya es Rechazado, y las capas que faltan salen como «no evaluada».
+
+**Cementerio del sobreajuste.** Con `ConfigValidacion.cementerio` (lo trae la de verdad, no
+la rápida), cada combinación de la optimización se mide también en la prueba. Esas
+mediciones se registran como backtests que no suman a la N. Elegir por ellas sería
+sobreajustar a la prueba, y el reporte lo dice.
+
+**Salida** (`resultados/validacion-<clave>/`):
+- `informe.json`;
+- `reporte.html`;
+- `estrategia.json`, con la combinación elegida;
+- `manifest.json`.
+
+**Multiactivo.** Si no se dan `--activos`, usa los activos de la misma clase que hay en el
+almacén, cada uno con su propio corte.
 
 ## Lo que la suite ve: el `Contexto`
 
@@ -129,11 +163,12 @@ reejecuciones por familia, por defecto.
 | 6. Retrasos | Reejecución con cada decisión una barra más tarde, y con el inicio desplazado de 1 a 60 días | Neto y su distribución |
 
 - **Umbrales:**
-  - el DD al percentil 95 de las reordenaciones debe ser menor que 1,5 veces el histórico;
+  - el DD al percentil 95 de las reordenaciones debe ser menor que 2 veces el histórico
+    (era 1,5; ADR-0025, tras la calibración);
   - la probabilidad de ruina (bootstrap simple), menor que el 1 %.
 
-  Un camino histórico con suerte, con un DD menor que lo típico, no pasa el primero, y eso
-  es lo que se busca.
+  Un camino histórico con mucha suerte, con un DD muy por debajo de lo típico, no pasa el
+  primero.
 - **Registro.** Las reejecuciones quedan como pruebas de `montecarlo`, y las familias de
   remuestreo como una prueba cada una. Ninguna suma a la N.
 - **Coste.** Con 10 años de M15, el ruido es la familia cara: unos 0,25 s por reejecución,
@@ -255,6 +290,56 @@ Se mide la **entrada**, con las mismas salidas:
   lo lleva el Deflated Sharpe.
 - **Pruebas.** Sobre ruido, el PBO sale cerca de 0,5; con una variante con ventaja real,
   cerca de 0.
+
+## Capa 9: holdout (`examen.py`, `forja examen <carpeta>`)
+
+- **Qué se examina.** La combinación elegida, `estrategia.json` de la carpeta de la
+  validación. Se comprueba su hash contra el del informe: si no coincide, no se abre el
+  holdout.
+- **Cuándo no se abre.** Si el preveredicto es Rechazado.
+- **Una sola vez.** La apertura queda en el registro, por estrategia y por activo. Repetir
+  el examen de la misma estrategia es un error (`HoldoutYaAbierto`). A partir de 5
+  aperturas del activo, el examen avisa de que su holdout ya no es una prueba limpia.
+- **Ejecución.** Una sola, sobre la serie entera. El holdout se mide con las operaciones que
+  entran en él, y los indicadores llegan calientes con datos anteriores.
+- **Criterio (ADR-0025).** Falla si no cumple cualquiera de estas condiciones:
+  - en el holdout, Sharpe > 0,5, PF ≥ 1,2 y al menos 30 operaciones;
+  - el Deflated Sharpe de la serie entera ≥ 0,95, con N = la efectiva de la familia más
+    las aperturas del activo.
+- **Resultado.**
+  - Si falla, el veredicto final es Rechazado y la estrategia se descarta: no se reoptimiza
+    con el holdout a la vista.
+  - Si pasa, se mantiene el preveredicto.
+- **Registro.** La ejecución queda como `backtest` del tramo `holdout`, ligada a su apertura
+  y sin sumar a la N: las aperturas ya suman al Deflated Sharpe.
+- **Salida.** `examen.json`, en la carpeta de la validación.
+
+## Capa 10: veredicto (`veredicto.py`)
+
+Cada capa da aprobado, advertencia, falla, no aplica o no evaluada.
+
+| Veredicto | Condición |
+|---|---|
+| Rechazado | Falla el embudo, el control de beta, el azar, el Deflated Sharpe, el PBO o el holdout; o hay menos de 100 operaciones (ADR-0006) |
+| Frágil | Sin fallas, pero la sensibilidad a ±20 % es < 40 %, o falla el Monte Carlo o el multiactivo |
+| Moderado | Sin fallas ni condiciones de Frágil, con sensibilidad del 40-70 % o con advertencias; o con 100-299 operaciones, o menos de 60 fuera de muestra |
+| Robusto | Todo aprobado, sensibilidad ≥ 70 % a ±20 %, ≥ 300 operaciones y ≥ 60 fuera de muestra |
+
+- **Motivos.** Son claves estables: `deriva_del_activo`, `azar`, `deflated_sharpe`, `pbo`,
+  `montecarlo_dd`, `muestra`, el filtro del embudo que falló…
+- **Explicación.** Cuenta cada falla y cada advertencia en lenguaje sencillo, y termina
+  siempre con el mismo aviso: no promete rentabilidad.
+
+## Reportes HTML (`core/reportes/validacion.py`)
+
+- **Validación.** Pestañas de capas, embudo, cementerio, walk-forward, sensibilidad, Monte
+  Carlo (el abanico del bootstrap), significación (beta con el espejo, azar, Deflated Sharpe
+  y PBO), multiactivo, régimen y manifiesto.
+- **Optimización** (`forja optimizar`). El Top 5 con su meseta y un mapa de calor por cada
+  par de parámetros.
+
+Los dos son autocontenidos, con ECharts incrustado. Llevan una hoja de estilo de impresión
+para sacar el PDF desde el navegador.
 
 ## Configuración
 

@@ -524,6 +524,9 @@ rentable, y avisa cuando el ganador es un pico aislado.
    - **pico aislado:** no se cumple ninguna.
 4. La puntuación final premia la estabilidad: se ordena por el percentil 10 de la
    vecindad, no por el valor del candidato.
+5. **Cambio (ADR-0026):** un paso de ±1 o ±2 que cae fuera de la rejilla cuenta como un
+   vecino no rentable, con puntuación 0. Así un punto pegado al borde no gana por tener
+   menos vecinos, y se avisa de que conviene ampliar el rango.
 
 ### Resultados
 
@@ -602,7 +605,10 @@ qué.
      lo lleva el Deflated Sharpe.
 9. **Holdout final.** Una sola ejecución, registrada. Si falla, la estrategia se descarta;
    no se reoptimiza con el holdout a la vista. **Cambio (ADR-0003):** el reporte dice
-   cuántas veces se ha abierto antes el holdout de ese activo.
+   cuántas veces se ha abierto antes el holdout de ese activo. **Cambio (ADR-0025):** falla
+   si en el holdout no pasa los umbrales del tramo de prueba (Sharpe > 0,5, profit factor
+   ≥ 1,2 y al menos 30 operaciones), o si el Deflated Sharpe, con las aperturas del activo
+   sumadas a la N, queda por debajo de 0,95.
 10. **Veredicto.** Cada capa da aprobado, advertencia o falla. El global es Robusto,
     Moderado, Frágil o Rechazado, con el motivo de cada advertencia.
 
@@ -621,7 +627,7 @@ qué.
 | Concentración | Beneficio sin el mejor año y sin el 5 % de mejores operaciones | Sigue siendo positivo |
 | Walk-forward | Ventanas de prueba rentables | Al menos 60 % |
 | Sensibilidad | Variantes que pasan | Robusto ≥ 70 %, moderado 40-70 %, frágil < 40 % |
-| Monte Carlo | Drawdown al percentil 95 | Menor que 1,5 veces el drawdown histórico |
+| Monte Carlo | Drawdown al percentil 95 | Menor que 1,5 veces el drawdown histórico. **Cambio (ADR-0025):** 2 veces, tras la calibración |
 | Monte Carlo | Probabilidad de ruina (capital bajo −50 %, configurable) | Menor que 1 % |
 | Multiactivo | Activos relacionados donde sobrevive | Al menos 50 % |
 | Contra el azar | Percentil frente a entradas aleatorias | Al menos 95 (corregido por el número de pruebas) |

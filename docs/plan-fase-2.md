@@ -79,7 +79,7 @@ Se escriben antes que la suite, y al principio fallan porque `core.validate` no 
 | Prueba | Montaje | Criterio |
 |---|---|---|
 | Entradas al azar | Estrategias con entradas aleatorias, de los dos lados y de uno solo, sobre los 7 mercados reales y sobre paseos aleatorios | Rechazadas en ≥ 95 % de los casos |
-| Ventaja plantada | Una regla que explota el evento, con δ de 0 a 4 veces el coste de una operación | Rechazada con δ por debajo del coste; Moderado o mejor con δ ≥ 2 veces el coste |
+| Ventaja plantada | Una regla que explota el evento, con δ de 0 a 4 veces el coste de una operación | Rechazada con δ por debajo del coste; Moderado o mejor con δ ≥ 2 veces el coste. **Ajuste (2026-10-30, Adrián):** detectada desde 4 veces; 2 y 3 veces son zona gris (`docs/calibracion.md`) |
 | Deriva plantada | Serie con deriva alcista y una regla de solo compras sin ventaja | Rechazada por el control de beta, con el motivo «deriva del activo» |
 | Sobreajuste forzado | Una regla de 8 parámetros optimizada a fondo (genética, 5.000 evaluaciones) sobre un paseo aleatorio | Frágil o Rechazado |
 
@@ -428,3 +428,18 @@ Adrián aprobó el plan con **todas las propuestas**:
 9. Retornos de las variantes en una matriz Parquet por ejecución; cada prueba apunta a su
    columna.
 10. PDF por impresión desde el navegador, con hoja de estilo de impresión.
+
+## Decisiones durante la implementación (2026-10-30)
+
+Las tomó Adrián en el paso 6, con los números de la calibración:
+
+- **ADR-0025.**
+  - El umbral del Monte Carlo pasa de 1,5 a 2 veces el DD histórico.
+  - El holdout falla si no pasa los umbrales del tramo de prueba (Sharpe > 0,5, PF ≥ 1,2
+    y 30 operaciones), o si el Deflated Sharpe con las aperturas sumadas a la N queda por
+    debajo de 0,95.
+- **ADR-0026.** En la meseta, los vecinos que caen fuera del rango cuentan como no
+  rentables, con puntuación 0. Así el borde no gana por tener menos vecinos.
+- **Calibración de la ventaja plantada.** Con 2 veces el coste, la ventaja neta es igual al
+  coste y el ruido de muestreo de 2 años de prueba la tumba en el embudo. Se exige la
+  detección desde 4 veces el coste, sin aflojar umbrales (`docs/calibracion.md`).

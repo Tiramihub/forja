@@ -13,7 +13,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from core.optimize.espacio import Espacio, Indice, Valor
-from core.optimize.meseta import Meseta, clasificar, vecinos
+from core.optimize.meseta import Meseta, clasificar, fuera_del_rango, vecinos
 from core.optimize.metodos import genetica, rejilla, sobol
 from core.optimize.top import top_diverso
 
@@ -105,10 +105,11 @@ def optimizar(
     # 3. Clasificación y orden por el percentil 10 de la vecindad.
     for f in finalistas:
         vs = [r.evaluados[x] for x in vecindad[f.idx]]
+        fuera = fuera_del_rango(e, f.idx)  # vecinos que no existen: cuentan como malos
         m = clasificar(
             f.puntuacion,
-            np.array([v.puntuacion for v in vs]),
-            np.array([v.rentable for v in vs], np.bool_),
+            np.array([v.puntuacion for v in vs] + [0.0] * fuera),
+            np.array([v.rentable for v in vs] + [False] * fuera, np.bool_),
         )
         r.candidatos.append(Candidato(f.idx, f.valores, f.puntuacion, m))
     r.candidatos.sort(key=lambda c: (-_finito(c.meseta.p10), -c.puntuacion, c.idx))

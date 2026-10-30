@@ -31,3 +31,5 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0022](0022-bot-legendario.md) | Bot Legendario con búsqueda en internet |
 | [0023](0023-catalogo-de-mercados.md) | Catálogo amplio de mercados, en paralelo a la fase 2 |
 | [0024](0024-parametros-de-opcion-optimizables.md) | Parámetros de opción optimizables (grafo 1.1) |
+| [0025](0025-calibracion-montecarlo-y-holdout.md) | Umbral del Monte Carlo a 2,0 y criterio del holdout |
+| [0026](0026-meseta-en-el-borde-del-rango.md) | Los vecinos fuera del rango cuentan como malos en la meseta |

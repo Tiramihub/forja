@@ -33,6 +33,11 @@ Avisa cuando el ganador es un pico aislado (§8).
    - cualquier otro candidato en las opciones;
    - 50 combinaciones con los numéricos movidos dentro de ±10 %.
 
+   Los pasos de ±1 y ±2 que caen fuera de la rejilla cuentan como vecinos no rentables,
+   con puntuación 0 (ADR-0026). Así un punto pegado al borde no gana por tener menos
+   vecinos. Si la elegida queda en el borde de algún parámetro, se avisa de que conviene
+   ampliar el rango.
+
    Se calculan la mediana, el percentil 10 y el % de vecinos rentables. La clasificación es:
    - **meseta:** mediana ≥ 80 % del candidato y ≥ 90 % de vecinos rentables;
    - **ladera:** se cumple una de las dos;

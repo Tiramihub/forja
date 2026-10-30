@@ -4,6 +4,7 @@ falla; los siguientes no se evalúan. Las advertencias no matan, pero quedan en 
 El orden es el de la tabla "Umbrales por defecto" de §9.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal, Protocol
 
@@ -54,7 +55,7 @@ def embudo(
     is_: MetricasTramo,
     oos: MetricasTramo,
     total: MetricasTramo,
-    wf: dict[str, WalkForward] | None,
+    wf: Mapping[str, WalkForward] | None,
     u: Umbrales,
 ) -> Embudo:
     """`total` es entrenamiento + prueba (nunca el holdout). `wf`, los resultados del

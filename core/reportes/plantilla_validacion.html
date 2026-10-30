@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validación {{ d.estrategia.id }} · {{ d.simbolo }} {{ d.tf }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --ambar:#f3d37a; --azul:#4c8dff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); display:flex; gap:24px;
+           align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  header .dato { color:var(--suave); }
+  header .dato b { color:var(--texto); font-weight:600; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); }
+  .veredicto { margin:16px 24px 0; padding:16px 18px; border-radius:10px; background:var(--panel);
+               border:1px solid var(--borde); }
+  .veredicto .nombre { font-size:26px; font-weight:700; }
+  .robusto .nombre { color:var(--lima); } .moderado .nombre { color:var(--azul); }
+  .fragil .nombre { color:var(--ambar); } .rechazado .nombre { color:var(--rojo); }
+  .veredicto p { margin:8px 0 0; max-width:980px; }
+  nav { display:flex; gap:4px; padding:12px 24px 0; flex-wrap:wrap; }
+  nav button { background:var(--panel); color:var(--suave); border:1px solid var(--borde);
+               border-bottom:none; padding:8px 14px; border-radius:8px 8px 0 0; cursor:pointer;
+               font:inherit; }
+  nav button.activa { color:var(--fondo); background:var(--lima); border-color:var(--lima); }
+  section { display:none; padding:16px 24px 32px; border-top:1px solid var(--borde); }
+  section.activa { display:block; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { text-align:right; padding:5px 8px; border-bottom:1px solid var(--borde); }
+  th { color:var(--suave); font-weight:500; background:var(--fondo); }
+  td.t, th.t { text-align:left; }
+  .e-aprobado { color:var(--lima); } .e-falla { color:var(--rojo); }
+  .e-advertencia { color:var(--ambar); } .e-no_aplica, .e-no_evaluada { color:var(--suave); }
+  .pos { color:var(--lima); } .neg { color:var(--rojo); }
+  .grafico { height:360px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  .tabla { max-height:560px; overflow:auto; border:1px solid var(--borde); border-radius:10px; }
+  pre { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:12px;
+        overflow:auto; font-size:12px; }
+  .vacio { color:var(--suave); padding:30px; text-align:center; border:1px dashed var(--borde);
+           border-radius:10px; }
+  footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+  @media print {
+    body { background:#fff; color:#000; }
+    nav, .grafico { display:none; }
+    section { display:block !important; border:none; page-break-inside:avoid; }
+    th { background:#fff; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Validación de {{ d.estrategia.id }}</h1>
+  <span class="dato">Símbolo <b>{{ d.simbolo }}</b></span>
+  <span class="dato">Timeframe <b>{{ d.tf }}</b> (ejecución en {{ d.tf_base }})</span>
+  <span class="dato">Dataset <b>{{ d.dataset_id }}</b></span>
+  <span class="dato">Holdout desde <b>{{ d.corte_holdout }}</b> (sin abrir)</span>
+  <span class="dato">Pruebas de la familia <b>{{ d.pruebas_familia }}</b></span>
+</header>
+<div class="aviso">{{ d.aviso }} Esto es un <b>preveredicto</b>: el holdout no se ha abierto. Lo abre una sola vez <code>forja examen</code>.</div>
+
+{% if d.borde %}<div class="aviso">La combinación elegida está en el borde del rango de {{ d.borde|join(", ") }}: conviene ampliarlo, porque no se sabe qué hay al otro lado.</div>{% endif %}
+<div class="veredicto {{ d.veredicto }}">
+  <div class="nombre">{{ nombre }}</div>
+  <p>{{ d.explicacion }}</p>
+</div>
+
+<nav>
+  {% for id, n in [("capas","Capas"),("embudo","Embudo"),("cementerio","Cementerio"),("wf","Walk-forward"),("sens","Sensibilidad"),("mc","Monte Carlo"),("sig","Significación"),("multi","Multiactivo"),("regimen","Régimen"),("manifiesto","Manifiesto")] %}
+  <button data-pestana="{{ id }}" class="{{ 'activa' if loop.first }}">{{ n }}</button>
+  {% endfor %}
+</nav>
+
+<section id="capas" class="activa">
+  <table>
+    <tr><th class="t">Capa</th><th class="t">Estado</th><th class="t">Explicación</th></tr>
+    {% for c in d.capas %}
+    <tr><td class="t">{{ c.nombre }}</td><td class="t e-{{ c.estado }}">{{ estados[c.estado] }}</td><td class="t">{{ c.explicacion }}</td></tr>
+    {% endfor %}
+  </table>
+  <h2>Combinación elegida (centro de la mejor meseta)</h2>
+  <table>
+    {% for k, v in d.elegida.items() %}<tr><td class="t">{{ k }}</td><td>{{ v }}</td></tr>{% endfor %}
+  </table>
+  <h2>Tramos</h2>
+  <table>
+    <tr><th class="t">Tramo</th><th>Operaciones</th><th>Neto</th><th>PF</th><th>Sharpe</th><th>Retorno anual %</th><th>DD máx. %</th></tr>
+    {% for nombre_t, t in [("Entrenamiento", d.tramos.entrenamiento), ("Prueba", d.tramos.prueba), ("Los dos", d.tramos.total)] %}
+    <tr><td class="t">{{ nombre_t }}</td><td>{{ t.operaciones }}</td><td class="{{ 'pos' if t.neto > 0 else 'neg' }}">{{ t.neto|num }}</td><td>{{ t.pf|num }}</td><td>{{ t.sharpe|num }}</td><td>{{ t.retorno_anual_pct|num }}</td><td>{{ t.max_dd_pct|num }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section id="embudo">
+  {% if d.embudo %}
+  <table>
+    <tr><th class="t">Filtro</th><th class="t">Estado</th><th class="t">Detalle</th></tr>
+    {% for f in d.embudo %}
+    <tr><td class="t">{{ f.nombre }}</td><td class="t e-{{ f.estado }}">{{ estados[f.estado] }}</td><td class="t">{{ f.explicacion }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="nota">La estrategia muere en el primer filtro que falla; los siguientes no se evalúan.</p>
+  {% else %}<div class="vacio">Sin embudo.</div>{% endif %}
+</section>
+
+<section id="cementerio">
+  {% if d.cementerio %}
+  <div id="g_cementerio" class="grafico"></div>
+  <p class="nota">Cada punto es una combinación de la optimización: su Sharpe en el entrenamiento (donde se eligió) frente al de la prueba (donde solo se mide). Lo normal es que la nube caiga hacia abajo: lo que se gana eligiendo dentro de muestra no se conserva fuera. Elegir por el eje vertical sería sobreajustar a la prueba. La elegida va en lima.</p>
+  {% else %}<div class="vacio">Sin cementerio (sin optimización, o con la configuración reducida).</div>{% endif %}
+</section>
+
+<section id="wf">
+  {% if d.walkforward %}
+  {% for modo, r in d.walkforward.items() %}
+  <h2>{{ modo|capitalize }}: WFE {{ r.wfe|num }}, {{ r.pct_rentables|num(0) }} % de ventanas rentables{% if r.reducidas %} (ventanas reducidas: la historia no daba para las pedidas){% endif %}</h2>
+  <table>
+    <tr><th>Ventana</th><th class="t">Prueba</th><th>Sharpe dentro</th><th>Sharpe fuera</th><th>Neto fuera</th><th class="t">Valores</th></tr>
+    {% for v in r.ventanas %}
+    <tr><td>{{ v.k }}</td><td class="t">{{ v.prueba_desde[:10] }} → {{ v.prueba_hasta[:10] }}</td><td>{{ v.sharpe_dentro|num }}</td><td>{{ v.sharpe_fuera|num }}</td><td class="{{ 'pos' if v.neto_fuera > 0 else 'neg' }}">{{ v.neto_fuera|num }}</td><td class="t">{{ v.valores }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+  {% else %}<div class="vacio">No evaluado.</div>{% endif %}
+</section>
+
+<section id="sens">
+  {% if d.sensibilidad and d.sensibilidad.clase != "no_aplica" %}
+  <div id="g_sens" class="grafico" style="height:260px"></div>
+  <h2>Variantes</h2>
+  <div class="tabla"><table>
+    <tr><th class="t">Nivel</th><th class="t">Parámetro</th><th class="t">Valores</th><th class="t">Pasa</th><th class="t">Primer fallo</th><th>Sharpe fuera</th></tr>
+    {% for v in d.sensibilidad.variantes %}
+    <tr><td class="t">±{{ v.nivel }} %</td><td class="t">{{ v.param or "todos (azar)" }}</td><td class="t">{{ v.valores }}</td><td class="t {{ 'pos' if v.pasa else 'neg' }}">{{ "sí" if v.pasa else "no" }}</td><td class="t">{{ v.primer_fallo or "" }}</td><td>{{ v.sharpe_fuera|num }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<div class="vacio">No evaluada.</div>{% endif %}
+</section>
+
+<section id="mc">
+  {% set m = d.montecarlo %}
+  {% if m %}
+  <div id="g_abanico" class="grafico"></div>
+  <p class="nota">Bootstrap de las operaciones: bandas del 5, 25, 50, 75 y 95 % del capital tras cada operación. Son escenarios a partir del pasado, no una predicción.</p>
+  <table>
+    <tr><th class="t">Familia</th><th>p5</th><th>p50</th><th>p95</th></tr>
+    {% for n, k in [("Bootstrap simple","bootstrap"),("Bootstrap por bloques","bloques"),("Omitir 5-10 %","omitir"),("Ruido en los precios","ruido"),("Inicio desplazado","desplazado")] %}
+    <tr><td class="t">{{ n }}</td><td>{{ m[k].p5|num }}</td><td>{{ m[k].p50|num }}</td><td>{{ m[k].p95|num }}</td></tr>
+    {% endfor %}
+  </table>
+  <h2>Costes peores y retraso (neto)</h2>
+  <table>
+    <tr><th class="t">Escenario</th><th>Neto</th><th>PF</th><th>Sharpe</th></tr>
+    <tr><td class="t">Base</td><td>{{ m.neto_base|num }}</td><td></td><td></td></tr>
+    {% for e in m.costes + ([m.retraso] if m.retraso else []) %}
+    <tr><td class="t">{{ e.nombre }}</td><td class="{{ 'pos' if e.neto > 0 else 'neg' }}">{{ e.neto|num }}</td><td>{{ e.pf|num }}</td><td>{{ e.sharpe|num }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="nota">DD al percentil 95 de las reordenaciones: {{ m.dd_p95_pct|num }} % frente al histórico {{ m.dd_historico_pct|num }} %. Probabilidad de pérdida {{ m.prob_perdida_pct|num(1) }} %; de ruina {{ m.ruina_pct|num(1) }} %.</p>
+  {% else %}<div class="vacio">No evaluado.</div>{% endif %}
+</section>
+
+<section id="sig">
+  {% set b = d.beta %}
+  <h2>Control de beta</h2>
+  {% if b %}
+  <table>
+    <tr><th class="t">Lado</th><th>Operaciones</th><th>Neto</th><th>R medio</th></tr>
+    {% for lado, v in b.reparto.items() %}<tr><td class="t">{{ lado }}</td><td>{{ v.operaciones }}</td><td class="{{ 'pos' if v.neto > 0 else 'neg' }}">{{ v.neto|num }}</td><td>{{ v.r_medio|num(3) }}</td></tr>{% endfor %}
+    {% if b.espejo %}<tr><td class="t">Espejo (la misma regla del otro lado)</td><td>{{ b.espejo.operaciones }}</td><td class="{{ 'pos' if b.espejo.neto > 0 else 'neg' }}">{{ b.espejo.neto|num }}</td><td></td></tr>{% endif %}
+  </table>
+  {% if b.aplica %}<p class="nota">Media por posición {{ b.media_real|num(3) }} R frente a {{ b.media_referencia|num(3) }} R de entrar cada día a las {{ b.hora }} h ({{ b.referencia_n }} días): t = {{ b.t|num }}; diferencia en la prueba {{ b.diferencia_oos|num(3) }} R.</p>
+  {% else %}<p class="nota">Opera los dos lados: el control de beta no aplica, pero el espejo y el reparto se informan igual.</p>{% endif %}
+  {% else %}<div class="vacio">No evaluado.</div>{% endif %}
+  <h2>Contra el azar</h2>
+  {% if d.azar %}<p>Percentil {{ d.azar.percentil|num(1) }} frente a {{ d.azar.simulaciones }} simulaciones (p = {{ d.azar.p|num(4) }}, exigido {{ d.azar.alfa|num(4) }}). Media real {{ d.azar.media_real|num(3) }} R; las simuladas, p5 {{ d.azar.medias_p[0]|num(3) }}, p50 {{ d.azar.medias_p[1]|num(3) }}, p95 {{ d.azar.medias_p[2]|num(3) }}.</p>{% else %}<div class="vacio">No evaluado.</div>{% endif %}
+  <h2>Deflated Sharpe</h2>
+  {% if d.dsr %}<p>DSR {{ d.dsr.dsr|num(3) }}: Sharpe diario {{ d.dsr.sr|num(4) }} sobre {{ d.dsr.t }} días, asimetría {{ d.dsr.asimetria|num }}, curtosis {{ d.dsr.curtosis|num }}; umbral SR* {{ d.dsr.sr_umbral|num(4) }} con {{ d.dsr.n_efectiva }} pruebas efectivas de {{ d.dsr.n_pruebas }}.</p>{% else %}<div class="vacio">No evaluado.</div>{% endif %}
+  <h2>PBO</h2>
+  {% if d.pbo %}<p>{% if d.pbo.aplica %}PBO {{ d.pbo.pbo|num }} con {{ d.pbo.variantes }} variantes distintas (CSCV, 16 bloques).{% else %}No aplica: {{ d.pbo.variantes }} variantes distintas, hacen falta 16.{% endif %}</p>{% else %}<div class="vacio">No evaluado.</div>{% endif %}
+</section>
+
+<section id="multi">
+  {% if d.multiactivo and d.multiactivo.celdas %}
+  <table>
+    <tr><th class="t">Activo</th><th class="t">Timeframe</th><th class="t">Sobrevive</th><th class="t">Primer fallo</th><th>Sharpe fuera</th><th>Neto</th><th>Operaciones</th></tr>
+    {% for c in d.multiactivo.celdas %}
+    <tr><td class="t">{{ c.simbolo }}</td><td class="t">{{ c.tf }}</td><td class="t {{ 'pos' if c.pasa else 'neg' }}">{{ "sí" if c.pasa else "no" }}</td><td class="t">{{ c.primer_fallo or "" }}</td><td>{{ c.sharpe_oos|num }}</td><td>{{ c.neto|num }}</td><td>{{ c.operaciones }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<div class="vacio">No evaluado o sin otros activos.</div>{% endif %}
+</section>
+
+<section id="regimen">
+  {% if d.regimen %}
+  <table>
+    <tr><th class="t">Régimen</th><th>Operaciones</th><th>Neto</th><th>PF</th><th>R medio</th></tr>
+    {% for n, c in d.regimen.celdas.items() %}<tr><td class="t">{{ n.replace("_", " ") }}</td><td>{{ c.operaciones }}</td><td class="{{ 'pos' if c.neto > 0 else 'neg' }}">{{ c.neto|num }}</td><td>{{ c.pf|num }}</td><td>{{ c.r_medio|num(3) }}</td></tr>{% endfor %}
+  </table>
+  <p class="nota">Clasificador provisional: tendencia si el ADX(14) &gt; 25; volatilidad alta si el ATR(14) supera su mediana del último año. El de 7 estados llega en la fase 5.</p>
+  {% else %}<div class="vacio">No evaluado.</div>{% endif %}
+</section>
+
+<section id="manifiesto">
+  <pre>{{ manifiesto }}</pre>
+</section>
+<footer>Forja {{ version }} · motor {{ motor_version }} · semilla {{ d.semilla }} · {{ d.aviso }}</footer>
+
+<script>{{ echarts | safe }}</script>
+<script>
+const G = {{ graficos | safe }};
+const base = { backgroundColor:'transparent', textStyle:{ color:'#cfd3d8' },
+  grid:{ left:60, right:20, top:20, bottom:40 }, tooltip:{ trigger:'axis' } };
+const eje = { axisLine:{ lineStyle:{ color:'#3a3d44' } }, splitLine:{ lineStyle:{ color:'#26282d' } } };
+const graficos = {};
+function pintar(id, opcion) {
+  const el = document.getElementById(id);
+  if (!el || graficos[id]) return;
+  graficos[id] = echarts.init(el, null, { renderer:'canvas' });
+  graficos[id].setOption(Object.assign({}, base, opcion));
+}
+function dibujar(p) {
+  if (p === 'cementerio' && G.cementerio.length) {
+    const pts = G.cementerio.filter(c => c.dentro !== null && c.fuera !== null);
+    pintar('g_cementerio', { tooltip:{ trigger:'item', formatter:x => JSON.stringify(x.data.v) },
+      xAxis:Object.assign({ type:'value', name:'Sharpe dentro', scale:true }, eje),
+      yAxis:Object.assign({ type:'value', name:'Sharpe fuera', scale:true }, eje),
+      series:[{ type:'scatter', symbolSize:5, data:pts.map(c => ({ value:[c.dentro, c.fuera], v:c.valores,
+        itemStyle:{ color:c.elegida ? '#c4ff1b' : 'rgba(154,160,168,.55)' }, symbolSize:c.elegida ? 12 : 5 })) }] });
+  }
+  if (p === 'mc' && G.abanico.operacion) {
+    // Bandas apiladas: la base invisible (p5 o p25) y encima el ancho de la banda. ECharts
+    // solo apila sobre un eje de categorías.
+    const a = G.abanico, x = a.operacion.map(String);
+    const banda = (inf, sup, color) => [
+      { type:'line', data:a[inf], stack:inf + sup, showSymbol:false, lineStyle:{ opacity:0 } },
+      { type:'line', data:a[sup].map((v, i) => v - a[inf][i]), stack:inf + sup, showSymbol:false, lineStyle:{ opacity:0 }, areaStyle:{ color } } ];
+    pintar('g_abanico', { xAxis:Object.assign({ type:'category', data:x, name:'operación', boundaryGap:false }, eje),
+      yAxis:Object.assign({ type:'value', scale:true }, eje), tooltip:{ trigger:'axis', formatter:p => 'operación ' + p[0].axisValue + ': mediana ' + a.p50[p[0].dataIndex] },
+      series:[...banda('p5', 'p95', 'rgba(76,141,255,.18)'), ...banda('p25', 'p75', 'rgba(76,141,255,.35)'),
+        { type:'line', data:a.p50, showSymbol:false, lineStyle:{ color:'#c4ff1b', width:1.5 } }] });
+  }
+  if (p === 'sens') {
+    const niveles = Object.keys(G.sensibilidad);
+    pintar('g_sens', { xAxis:Object.assign({ type:'category', data:niveles.map(n => '±' + n + ' %') }, eje),
+      yAxis:Object.assign({ type:'value', max:100, name:'% que pasa' }, eje),
+      series:[{ type:'bar', data:niveles.map(n => ({ value:G.sensibilidad[n], itemStyle:{ color:G.sensibilidad[n] >= 70 ? '#c4ff1b' : G.sensibilidad[n] >= 40 ? '#f3d37a' : '#ff5c5c' } })) }] });
+  }
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('activa', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('activa', s.id === b.dataset.pestana));
+  dibujar(b.dataset.pestana);
+  Object.values(graficos).forEach(g => g.resize());
+}));
+window.addEventListener('resize', () => Object.values(graficos).forEach(g => g.resize()));
+</script>
+</body>
+</html>

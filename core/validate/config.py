@@ -62,7 +62,7 @@ class ConfigMontecarlo(_Modelo):
     desplazamientos: int = Field(20, ge=1)
     desplazamiento_max_dias: int = 60
     ruina_pct: float = 50.0  # ruina: el capital cae por debajo de −50 %
-    dd_p95_max: float = 1.5  # DD al percentil 95 < 1,5 × el histórico
+    dd_p95_max: float = 2.0  # DD al percentil 95 < 2 × el histórico (ADR-0025)
     ruina_max_pct: float = 1.0
 
 
@@ -96,6 +96,13 @@ class ConfigSignificacion(_Modelo):
     pbo_max: float = 0.2
 
 
+class ConfigVeredicto(_Modelo):
+    """Capa 10 (ADR-0006): lo que pide Robusto además de aprobarlo todo."""
+
+    robusto_min_operaciones: int = 300
+    robusto_min_oos: int = 60
+
+
 class ConfigValidacion(_Modelo):
     umbrales: Umbrales = Field(default_factory=Umbrales)
     walkforward: ConfigWalkForward = Field(default_factory=ConfigWalkForward)
@@ -104,10 +111,13 @@ class ConfigValidacion(_Modelo):
     multiactivo: ConfigMultiactivo = Field(default_factory=ConfigMultiactivo)
     regimen: ConfigRegimen = Field(default_factory=ConfigRegimen)
     significacion: ConfigSignificacion = Field(default_factory=ConfigSignificacion)
+    veredicto: ConfigVeredicto = Field(default_factory=ConfigVeredicto)
     optimizacion: ConfigOptimizacion = Field(
         default_factory=lambda: ConfigOptimizacion(metodo="auto")
     )
     objetivo: Objetivo = Field(default_factory=Objetivo)
+    # Para el reporte: las combinaciones de la optimización medidas también en la prueba.
+    cementerio: bool = True
 
     @classmethod
     def rapida(cls) -> Self:
@@ -120,4 +130,5 @@ class ConfigValidacion(_Modelo):
             sensibilidad=ConfigSensibilidad(aleatorias=20),
             montecarlo=ConfigMontecarlo(simulaciones=300, reejecuciones=8, desplazamientos=4),
             significacion=ConfigSignificacion(azar_simulaciones=200, azar_tope=2000),
+            cementerio=False,
         )

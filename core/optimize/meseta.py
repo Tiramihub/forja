@@ -44,6 +44,29 @@ def vecinos(
     return list(out)
 
 
+def fuera_del_rango(e: Espacio, idx: Indice) -> int:
+    """Los pasos de ±1 y ±2 de los parámetros numéricos que caen fuera de la rejilla. Cuentan
+    como vecinos no rentables, con puntuación 0 (ADR-0026): no se sabe qué hay ahí, y así un
+    punto pegado al borde no gana por tener menos vecinos."""
+    return sum(
+        1
+        for k, d in enumerate(e.dims)
+        if d.numerica
+        for s in (-2, -1, 1, 2)
+        if not 0 <= idx[k] + s < len(d.valores)
+    )
+
+
+def en_el_borde(e: Espacio, idx: Indice) -> list[str]:
+    """Los parámetros numéricos cuyo valor es el primero o el último de la rejilla: conviene
+    ampliar el rango, porque no se sabe qué hay al otro lado."""
+    return [
+        d.clave
+        for k, d in enumerate(e.dims)
+        if d.numerica and len(d.valores) > 1 and idx[k] in (0, len(d.valores) - 1)
+    ]
+
+
 def clasificar(
     candidato: float,
     puntuaciones: np.ndarray,

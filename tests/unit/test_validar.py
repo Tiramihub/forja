@@ -1,0 +1,166 @@
+"""`forja validar` y `forja examen` (capas 1-10): el flujo con el almacén, el reporte, el
+examen de un solo uso y que ninguna capa 1-8 lee el holdout."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pyarrow as pa
+import pytest
+
+from cli.main import main
+from core.data.almacen import Almacen
+from core.flujos.backtest import a_ns
+from core.flujos.validar import examinar_en_almacen, resumen, validar_en_almacen
+from core.trials.registro import HoldoutYaAbierto, Registro
+from core.validate.config import ConfigValidacion
+from core.validate.examen import ExamenNoPermitido
+from core.validate.sinteticas import Ventaja, serie_sintetica
+from core.validate.suite import validar
+from tests.calibration import estrategias as e
+from tests.unit.test_backtest_cli import entorno  # noqa: F401  (fixture)
+
+CFG = ConfigValidacion.rapida()
+FICHAS = {"SINT": e.ficha_sintetica()}
+VENTAJA = Ventaja(hora=10, barras=4, delta=0.0008)  # 4 veces el coste
+
+
+def con_ventaja(semilla: int = 8, anios: int = 10) -> Any:
+    return serie_sintetica(dias=anios * 260, semilla=semilla, vol_diaria=0.005, ventaja=VENTAJA)
+
+
+def almacen_con(tmp_path: Path, tabla: Any) -> Almacen:
+    a = Almacen(tmp_path / "almacen")
+    a.escribir({("SINT", "H1"): tabla}, fuente="dukascopy")
+    return a
+
+
+def test_validar_y_examen(tmp_path: Path) -> None:
+    almacen = almacen_con(tmp_path, con_ventaja())
+    cfg = CFG.model_copy(update={"cementerio": True})
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        v = validar_en_almacen(
+            e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=cfg, fichas=FICHAS
+        )
+        assert v.veredicto in ("moderado", "robusto"), v.informe.explicacion
+        assert v.informe.preveredicto and reg.aperturas("SINT") == 0  # el holdout sigue cerrado
+        for f in ("informe.json", "reporte.html", "estrategia.json", "manifest.json"):
+            assert (v.carpeta / f).exists(), f
+        datos = json.loads((v.carpeta / "informe.json").read_text(encoding="utf-8"))
+        assert [c["clave"] for c in datos["capas"]][:2] == ["embudo", "beta"]
+        assert all(c["estado"] != "no_evaluada" for c in datos["capas"])
+        assert len(datos["cementerio"]) == len(v.informe.optimizacion.resultado.evaluados)  # type: ignore[union-attr]
+        assert sum(c["elegida"] for c in datos["cementerio"]) == 1
+        html = (v.carpeta / "reporte.html").read_text(encoding="utf-8")
+        assert "preveredicto" in html and "no promete rentabilidad" in html
+        # El cementerio se mide sin elegir: no suma a la N.
+        fila = reg._con.execute(
+            "SELECT count(*), sum(cuenta_seleccion) FROM prueba WHERE tramo = 'oos'"
+        ).fetchone()
+        assert fila[0] > 0 and fila[1] == 0
+
+        ex = examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
+        r = ex.resultado
+        assert r.pasa and r.veredicto == v.veredicto and r.aperturas == 1 and not r.gastado
+        assert r.dsr.n_efectiva == v.informe.dsr.n_efectiva + 1  # type: ignore[union-attr]
+        assert (v.carpeta / "examen.json").exists()
+        assert reg.aperturas("SINT") == 1
+        assert reg.apertura(r.apertura_id)["veredicto"] == v.veredicto
+        # De un solo uso.
+        with pytest.raises(HoldoutYaAbierto):
+            examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
+
+
+def _empalme(antes: Any, despues: Any, corte: int) -> Any:
+    """`antes` hasta el corte y `despues` desde él, reescalada para que empalme."""
+    ts = antes.column("ts").to_numpy()
+    a = antes.filter(pa.array(ts < corte))
+    b = despues.filter(pa.array(ts >= corte))
+    k = a.column("close")[-1].as_py() / b.column("open")[0].as_py()
+    cols = {"ts": b.column("ts")}
+    for c in b.column_names:
+        if c != "ts":
+            x = b.column(c).to_numpy()
+            cols[c] = pa.array(x * k if c != "tick_volume" else x)
+    return pa.concat_tables([a, pa.table(cols).select(a.column_names).cast(a.schema)])
+
+
+def test_holdout_sin_ventaja_rechaza_en_el_examen(tmp_path: Path) -> None:
+    base = con_ventaja()
+    ts = base.column("ts").to_numpy()
+    corte = int(ts[0] + (ts[-1] - ts[0]) * 0.8)
+    tabla = _empalme(base, serie_sintetica(dias=10 * 260, semilla=99, vol_diaria=0.005), corte)
+    almacen = almacen_con(tmp_path, tabla)
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        v = validar_en_almacen(
+            e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=CFG, fichas=FICHAS
+        )
+        # El holdout (el 20 % final) cae dentro del tramo sin ventaja.
+        assert a_ns(reg.corte("SINT") or "") >= corte
+        assert v.veredicto in ("moderado", "robusto"), v.informe.explicacion
+        r = examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS).resultado
+        assert not r.pasa and r.veredicto == "rechazado" and "holdout" in r.motivos
+        assert "no se reoptimiza" in r.explicacion
+
+
+def test_no_se_examina_una_rechazada(tmp_path: Path) -> None:
+    almacen = almacen_con(tmp_path, serie_sintetica(dias=4 * 260, semilla=5))
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        v = validar_en_almacen(
+            e.azar(1, "ambos"),
+            "SINT",
+            "H1",
+            almacen=almacen,
+            registro=reg,
+            config=CFG,
+            fichas=FICHAS,
+        )
+        assert v.veredicto == "rechazado"
+        with pytest.raises(ExamenNoPermitido):
+            examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
+        assert reg.aperturas("SINT") == 0
+
+
+def test_ninguna_capa_lee_el_holdout(tmp_path: Path) -> None:
+    """Con los precios del holdout cambiados por completo, la validación da lo mismo."""
+    base = con_ventaja(anios=6)
+    ts = base.column("ts").to_numpy()
+    otra = _empalme(base, serie_sintetica(dias=6 * 260, semilla=50), int(ts[int(len(ts) * 0.85)]))
+    resultados = []
+    for i, t in enumerate((base, otra)):
+        with Registro(tmp_path / f"r{i}" / "forja.sqlite") as reg:
+            inf = validar(
+                e.ventaja(),
+                t,
+                simbolo="SINT",
+                ficha=e.ficha_sintetica(),
+                tf_base="H1",
+                tf="H1",
+                registro=reg,
+                config=CFG,
+            )
+            d = resumen(inf)
+            resultados.append((d["veredicto"], d["tramos"], d["dsr"], d["capas"]))
+    assert resultados[0] == resultados[1]
+    # Y llega hasta el final: todas las capas se evalúan.
+    assert all(c["estado"] != "no_evaluada" for c in resultados[0][3])
+
+
+def test_validar_y_examen_por_cli(
+    entorno: Path,  # noqa: F811
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = ["validar", "cruce.json", "--data", "XAUUSD", "--tf", "H1", "--rapida"]
+    assert main([*args, "--procesos", "1"]) == 0
+    salida = capsys.readouterr().out
+    assert "Preveredicto:" in salida and "no promete rentabilidad" in salida
+    assert "Configuración reducida" in salida
+    carpeta = next((entorno / "almacen" / "resultados").glob("validacion-*"))
+    datos = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))
+    codigo = main(["examen", str(carpeta)])
+    if datos["veredicto"] == "rechazado":
+        assert codigo == 1 and "no se abre el holdout" in capsys.readouterr().err
+    else:
+        assert codigo == 0
+    assert main(["examen", str(entorno)]) == 2
+    assert main(["validar", "no.json", "--data", "XAUUSD"]) == 2

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optimización · {{ simbolo }} {{ tf }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --ambar:#f3d37a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); display:flex; gap:24px;
+           align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  header .dato { color:var(--suave); }
+  header .dato b { color:var(--texto); font-weight:600; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); }
+  main { padding:8px 24px 32px; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { text-align:right; padding:5px 8px; border-bottom:1px solid var(--borde); }
+  th { color:var(--suave); font-weight:500; }
+  td.t, th.t { text-align:left; }
+  .meseta { color:var(--lima); } .ladera { color:var(--ambar); } .pico { color:var(--rojo); }
+  .mapas { display:grid; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); gap:12px; }
+  .grafico { height:360px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Optimización</h1>
+  <span class="dato">Símbolo <b>{{ simbolo }}</b></span>
+  <span class="dato">Timeframe <b>{{ tf }}</b></span>
+  <span class="dato">Entrenamiento <b>{{ r.tramo.desde[:10] }}</b> → <b>{{ r.tramo.hasta[:10] }}</b></span>
+  <span class="dato">Holdout desde <b>{{ r.tramo.corte_holdout[:10] }}</b> (sin usar)</span>
+  <span class="dato">Combinaciones <b>{{ r.evaluadas }}</b> ({{ r.evaluadas_busqueda }} en la búsqueda)</span>
+</header>
+<div class="aviso">{{ r.aviso }} Solo se ha mirado el entrenamiento: la prueba y el holdout los mide después <code>forja validar</code>.</div>
+<main>
+  <h2>Top 5 diverso, por el percentil 10 de su vecindad</h2>
+  <table>
+    <tr><th>#</th><th class="t">Meseta</th><th>p10</th><th>Mediana</th><th>Vecinos rentables</th><th>Objetivo</th><th class="t">Valores</th></tr>
+    {% for c in r.top %}
+    <tr><td>{{ loop.index }}</td><td class="t {{ c.meseta.clase }}">{{ c.meseta.clase }}</td><td>{{ c.meseta.p10|num(3) }}</td><td>{{ c.meseta.mediana|num(3) }}</td><td>{{ c.meseta.pct_rentables|num(0) }} %</td><td>{{ c.puntuacion|num(3) }}</td><td class="t">{{ c.valores }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="nota">Una meseta es una zona donde los vecinos (±1 y ±2 pasos y 50 al azar dentro del ±10 %) también funcionan. Un pico aislado suele ser sobreajuste: el Top 5 se ordena por lo peor de su vecindad, no por lo mejor de un punto.</p>
+  {% if r.mapas %}
+  <h2>Mapas de calor (la mejor puntuación de cada par de valores)</h2>
+  <div class="mapas">{% for m in r.mapas %}<div id="mapa{{ loop.index0 }}" class="grafico"></div>{% endfor %}</div>
+  {% endif %}
+</main>
+<footer>Forja {{ version }} · {{ r.aviso }}</footer>
+<script>{{ echarts | safe }}</script>
+<script>
+const M = {{ mapas | safe }};
+M.forEach((m, k) => {
+  const datos = []; let lo = Infinity, hi = -Infinity;
+  m.z.forEach((fila, i) => fila.forEach((v, j) => { if (v !== null) { datos.push([i, j, v]); lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+  echarts.init(document.getElementById('mapa' + k)).setOption({
+    backgroundColor:'transparent', textStyle:{ color:'#cfd3d8' }, tooltip:{ position:'top' },
+    grid:{ left:70, right:20, top:30, bottom:80 }, title:{ text:m.x + ' × ' + m.y, textStyle:{ color:'#cfd3d8', fontSize:13 } },
+    xAxis:{ type:'category', data:m.valores_x, name:m.x }, yAxis:{ type:'category', data:m.valores_y, name:m.y },
+    visualMap:{ min:lo, max:hi, calculable:true, orient:'horizontal', left:'center', bottom:0,
+      inRange:{ color:['#ff5c5c', '#1f2125', '#c4ff1b'] }, textStyle:{ color:'#cfd3d8' } },
+    series:[{ type:'heatmap', data:datos }] });
+});
+</script>
+</body>
+</html>

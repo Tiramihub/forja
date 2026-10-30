@@ -36,6 +36,7 @@ from core.engine.mercado import Mercado
 from core.engine.motor import Config, Resultado, limite_tiempo, slippage
 from core.graph.esquema import Grafo
 from core.optimize.espacio import Indice
+from core.trials.registro import Registro
 from core.validate.config import ConfigSignificacion
 from core.validate.contexto import Contexto
 from core.validate.tramos import MetricasTramo
@@ -472,12 +473,17 @@ class ResultadoDSR:
     pasa: bool
 
 
-def deflated_sharpe(
-    ctx: Contexto, idx: Indice, cfg: ConfigSignificacion, extra: int = 0
-) -> ResultadoDSR:
-    """`extra`: pruebas que no están en la familia del registro pero cuentan (las aperturas
-    del holdout en el examen)."""
-    rutas, sin_retornos = ctx.registro.retornos_seleccion(ctx.familia)
+@dataclass(frozen=True)
+class Familia:
+    n_pruebas: int  # de selección, en el registro
+    n_efectiva: int  # sin las pruebas de fuera (las aperturas del holdout)
+    var_sr: float
+
+
+def familia(registro: Registro, hash_familia: str, raiz: Path, umbral: float) -> Familia:
+    """La N efectiva de una familia y la varianza de los Sharpe de sus grupos, con las
+    matrices de retornos de sus pruebas de selección."""
+    rutas, sin_retornos = registro.retornos_seleccion(hash_familia)
     por_fichero: dict[str, list[str]] = {}
     for ruta in rutas:
         fichero, col = ruta.split("#", 1)
@@ -485,36 +491,49 @@ def deflated_sharpe(
     srs: list[float] = []
     n_grupos = 0
     for fichero in sorted(por_fichero):
-        x = _matriz(ctx.raiz / fichero, ["dia", *dict.fromkeys(por_fichero[fichero])])
+        x = _matriz(raiz / fichero, ["dia", *dict.fromkeys(por_fichero[fichero])])
         if x.shape[1] == 0:
             continue
-        etiquetas = grupos(x, cfg.correlacion_grupo)
+        etiquetas = grupos(x, umbral)
         for g in np.unique(etiquetas):
             srs.append(float(_sharpe(x[:, etiquetas == g].mean(axis=1, keepdims=True))[0]))
         n_grupos += len(np.unique(etiquetas))
-    n_efectiva = max(1, n_grupos + sin_retornos) + extra
     var_sr = float(np.var(srs, ddof=1)) if len(srs) > 1 else 0.0
+    return Familia(len(rutas) + sin_retornos, max(1, n_grupos + sin_retornos), var_sr)
 
-    ej = ctx.ejecutar(idx, ctx.desde, ctx.fin)
-    rd = ej.retornos[np.isfinite(ej.retornos)]
+
+def dsr_de(rd: np.ndarray, fam: Familia, minimo: float, extra: int = 0) -> ResultadoDSR:
+    """El Deflated Sharpe de unos retornos diarios. `extra`: pruebas que no están en la
+    familia del registro pero cuentan (las aperturas del holdout en el examen)."""
+    rd = rd[np.isfinite(rd)]
     sd = float(rd.std(ddof=1)) if len(rd) > 1 else 0.0
     sr = float(rd.mean() / sd) if sd > 0 else 0.0
     asim = float(skew(rd)) if sd > 0 else 0.0
     curt = float(kurtosis(rd, fisher=False)) if sd > 0 else 3.0
-    umbral = sr_umbral(var_sr, n_efectiva)
+    n_efectiva = fam.n_efectiva + extra
+    umbral = sr_umbral(fam.var_sr, n_efectiva)
     dsr = psr(sr, len(rd), asim, curt, umbral)
     return ResultadoDSR(
         sr=sr,
         t=len(rd),
         asimetria=asim,
         curtosis=curt,
-        n_pruebas=len(rutas) + sin_retornos,
+        n_pruebas=fam.n_pruebas,
         n_efectiva=n_efectiva,
-        var_sr=var_sr,
+        var_sr=fam.var_sr,
         sr_umbral=umbral,
         dsr=dsr,
-        pasa=dsr >= cfg.dsr_min,
+        pasa=dsr >= minimo,
     )
+
+
+def deflated_sharpe(
+    ctx: Contexto, idx: Indice, cfg: ConfigSignificacion, extra: int = 0
+) -> ResultadoDSR:
+    """El de la estrategia elegida sobre el tramo anterior al corte."""
+    fam = familia(ctx.registro, ctx.familia, ctx.raiz, cfg.correlacion_grupo)
+    ej = ctx.ejecutar(idx, ctx.desde, ctx.fin)
+    return dsr_de(ej.retornos, fam, cfg.dsr_min, extra)
 
 
 # --- PBO --------------------------------------------------------------------------

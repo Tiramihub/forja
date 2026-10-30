@@ -45,6 +45,8 @@ def test_optimizar_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert res["evaluadas_busqueda"] == 20
     assert 1 <= len(res["top"]) <= 5
     assert len(res["mapas"]) == 3  # tres parámetros numéricos: tres pares
+    html = (carpeta / "reporte.html").read_text(encoding="utf-8")
+    assert "Top 5 diverso" in html and "no promete rentabilidad" in html
     matriz = pq.read_table(carpeta / "retornos.parquet")
     assert matriz.num_columns == 1 + res["evaluadas"]
 

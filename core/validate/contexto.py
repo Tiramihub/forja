@@ -181,6 +181,43 @@ class Contexto:
             manifiesto_ruta=self.manifiesto_ruta or "resultados/validacion/manifest.json",
         )
 
+    def medir(
+        self, idxs: list[Indice], desde: int, hasta: int, tramo: str
+    ) -> dict[Indice, dict[str, Any]]:
+        """Mide combinaciones en [desde, hasta) sin elegir entre ellas: se registran como
+        backtests que no suman a la N (el cementerio del sobreajuste del reporte)."""
+        tabla = self.recorte(desde, hasta)
+        tarea = Tarea(
+            self.grafo, tabla, self.tf_base, self.tf, self.ficha, self.motor, self.objetivo
+        )
+        with EvaluadorBacktest(tarea, self.procesos) as ev:
+            evaluados = ev(idxs)
+        desde_iso, hasta_iso = ts_a_iso(int(tabla.column("ts")[0].as_py())), ts_a_iso(hasta)
+        pruebas = []
+        for idx, e in zip(idxs, evaluados, strict=True):
+            g = self.espacio.aplicar(self.grafo, idx)
+            pruebas.append(
+                Prueba(
+                    hash_logica=hash_logica(g),
+                    hash_familia=self.familia,
+                    dataset_id=self.dataset_id,
+                    simbolo=self.simbolo,
+                    timeframe=self.tf,
+                    tramo=tramo,
+                    desde=desde_iso,
+                    hasta=hasta_iso,
+                    tipo="backtest",
+                    cuenta_seleccion=False,
+                    params=params_de(g),
+                    costes_hash=self.costes.hash,
+                    semilla=self.motor.semilla,
+                    metricas=e.metricas,
+                    manifiesto_ruta=self.manifiesto_ruta or "resultados/validacion/manifest.json",
+                )
+            )
+        self.registro.registrar_varias(pruebas)
+        return {idx: e.metricas for idx, e in zip(idxs, evaluados, strict=True)}
+
     def optimizar(
         self, desde: int, hasta: int, tramo: str, config: ConfigOptimizacion
     ) -> OptimizacionTramo:

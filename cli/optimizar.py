@@ -74,6 +74,7 @@ def ejecutar(args: argparse.Namespace) -> int:
             f"({m.pct_rentables:.0f} % de vecinos rentables)  {valores}"
         )
     print(f"  resultados: {o.carpeta / 'resultados.json'}")
+    print(f"  reporte: {o.carpeta / 'reporte.html'}")
     print("  Optimización sobre datos pasados: no promete rentabilidad.")
     return 0
 

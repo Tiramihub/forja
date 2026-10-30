@@ -121,9 +121,8 @@ def test_montecarlo(tmp_path: Path) -> None:
     # Reordenar no cambia el beneficio final, solo el camino.
     assert r.reorden.final_constante
     assert r.dd_p95_pct >= r.dd_historico_pct * 0.5
-    # El DD al percentil 95 se compara con el histórico (§9: < 1,5 veces). Aquí el camino
-    # histórico tuvo suerte y su DD queda por debajo de lo típico: es lo que debe cazar.
-    assert r.aprueba_dd == (r.dd_p95_pct <= 1.5 * r.dd_historico_pct)
+    # El DD al percentil 95 se compara con el histórico (§9: < 2 veces, ADR-0025).
+    assert r.aprueba_dd == (r.dd_p95_pct <= 2.0 * r.dd_historico_pct)
     assert r.aprueba_ruina and r.ruina_pct < 1
     netos = {c.nombre: c.neto for c in r.costes}
     assert netos["spread ×2"] < netos["spread ×1,5"] < r.neto_base

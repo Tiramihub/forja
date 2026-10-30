@@ -97,6 +97,8 @@ class ResultadoMC:
     retraso: Escenario | None = None
     desplazado: Distribucion = field(default_factory=lambda: Distribucion(np.array([])))
     ruido: Distribucion = field(default_factory=lambda: Distribucion(np.array([])))
+    # Abanico del bootstrap simple para el reporte: operación → percentiles 5, 25, 50, 75, 95.
+    abanico: dict[str, list[float]] = field(default_factory=dict)
     dd_p95_pct: float = 0.0
     aprueba_dd: bool = False
     aprueba_ruina: bool = False
@@ -176,6 +178,11 @@ def montecarlo(ctx: Contexto, idx: Indice, cfg: ConfigMontecarlo, semilla: int) 
             Distribucion(np.array(omitidos)),
             ruina,
         )
+        pasos = np.unique(np.linspace(0, n - 1, min(n, 200)).astype(np.int64))
+        res.abanico = {"operacion": (pasos + 1).tolist()} | {
+            f"p{q}": np.percentile(eq[:, pasos], q, axis=0).round(2).tolist()
+            for q in (5, 25, 50, 75, 95)
+        }
     else:
         vacia = Distribucion(np.zeros(1))
         res = ResultadoMC(total.neto, dd_hist, reorden, vacia, vacia, vacia, 0.0)

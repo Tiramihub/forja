@@ -11,7 +11,7 @@ import pytest
 
 from core.graph.migrar import cargar
 from core.optimize.espacio import Espacio
-from core.optimize.meseta import clasificar, vecinos
+from core.optimize.meseta import clasificar, en_el_borde, fuera_del_rango, vecinos
 from core.optimize.metodos import genetica, rejilla, sobol
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion, Evaluado, optimizar
@@ -231,8 +231,9 @@ def test_optimizar_prefiere_la_meseta_al_pico() -> None:
             if x == (3, 5, 4):
                 out.append(5.0)  # pico aislado
             else:
-                d = np.abs(np.array(x) - np.array((0, 1, 0))).max()
-                out.append(2.0 if d <= 2 else -1.0)  # meseta ancha alrededor de (0, 1, 0)
+                # Meseta ancha alrededor de (1, 2, 2), un poco más alta en el centro.
+                d = np.abs(np.array(x) - np.array((1, 2, 2))).max()
+                out.append(2.0 - 0.01 * d if d <= 2 else -1.0)
         return out
 
     cfg = ConfigOptimizacion(metodo="rejilla")
@@ -243,6 +244,29 @@ def test_optimizar_prefiere_la_meseta_al_pico() -> None:
     pico_ = next(c for c in r.candidatos if c.idx == (3, 5, 4))
     assert pico_.meseta.clase == "pico"
     assert r.top == optimizar(e, evaluador_analitico(e, f), cfg, semilla=0).top
+
+
+def test_fuera_del_rango() -> None:
+    e = Espacio.desde_grafo(grafo())  # l: 4 valores, r: 6, s: 5
+    assert fuera_del_rango(e, (0, 0, 0)) == 6  # −1 y −2 de cada parámetro
+    assert fuera_del_rango(e, (1, 2, 2)) == 1  # solo el −2 de l
+    assert fuera_del_rango(e, (3, 5, 4)) == 6
+    assert en_el_borde(e, (1, 2, 2)) == []
+    assert en_el_borde(e, (0, 2, 4)) == ["l.periodo", "s.distancia"]
+
+
+def test_el_borde_no_gana_por_tener_menos_vecinos() -> None:
+    """El óptimo dentro y una caída suave hacia el borde (la ventaja plantada de 4 barras con
+    salidas de 2 a 6): el borde solo ve vecinos buenos, pero los que no existen cuentan como
+    malos (ADR-0026), y la elegida no es el borde."""
+    e = Espacio.desde_grafo(grafo())
+    curva = [0.5, 1.0, 3.6, 3.4, 3.2, 3.1]  # por el índice de r
+
+    def f(lote: list[tuple[int, ...]]) -> list[float]:
+        return [curva[x[1]] for x in lote]
+
+    r = optimizar(e, evaluador_analitico(e, f), ConfigOptimizacion(metodo="rejilla"), semilla=0)
+    assert r.top[0].idx[1] in (2, 3)
 
 
 def test_optimizar_respeta_el_presupuesto_y_el_metodo() -> None:

@@ -32,12 +32,14 @@ from core.flujos.backtest import (
 from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar_fichero
 from core.optimize.espacio import Espacio, Indice
+from core.optimize.meseta import en_el_borde
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import (
     Candidato,
     ConfigOptimizacion,
     ResultadoOptimizacion,
 )
+from core.reportes.validacion import generar_optimizacion
 from core.trials.manifiesto import Manifiesto, plataforma_actual
 from core.trials.registro import Registro
 from core.validate.contexto import Contexto
@@ -113,12 +115,17 @@ def optimizar_estrategia(
     )
     o = ctx.optimizar(*part.is_, "is", config)
     r, por_idx, carpeta = o.resultado, o.pruebas, o.carpeta
+    if r.top and (borde := en_el_borde(espacio, r.top[0].idx)):
+        avisos.append(aviso_borde(borde))
     desde = ts_a_iso(ctx.desde)
     hasta = ts_a_iso(part.corte_is)
     resumen = _resultados(r, por_idx, objetivo, desde, hasta, corte)
     (carpeta / "resultados.json").write_text(
         json.dumps(resumen, indent=2, ensure_ascii=False, default=_json) + "\n", encoding="utf-8"
     )
+    plano = json.loads(json.dumps(resumen, default=_json))
+    html = generar_optimizacion(plano, simbolo, tf)
+    (carpeta / "reporte.html").write_text(html, encoding="utf-8")
     try:
         ruta_estrategia = estrategia.resolve().relative_to(base.resolve()).as_posix()
     except ValueError:
@@ -148,6 +155,13 @@ def optimizar_estrategia(
         comando=shlex.join(comando) if comando else f"forja optimizar {ruta_estrategia}",
     ).guardar(carpeta / "manifest.json")
     return Optimizacion(carpeta, r, por_idx, ctx.familia, desde, hasta, corte, avisos)
+
+
+def aviso_borde(borde: list[str]) -> str:
+    return (
+        f"La mejor combinación está en el borde del rango de {', '.join(borde)}: conviene "
+        "ampliarlo, porque no se sabe qué hay al otro lado (ADR-0026)."
+    )
 
 
 def _candidato(c: Candidato, ids: dict[Indice, int], r: ResultadoOptimizacion) -> dict[str, Any]:
