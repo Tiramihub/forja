@@ -226,3 +226,13 @@ def test_persiste_entre_conexiones(tmp_path: Path) -> None:
     with Registro(ruta) as r:
         assert r.registrar(prueba()) == pid
         assert r.contar(HF) == 1
+
+
+def test_registrar_varias(registro: Registro) -> None:
+    """En una sola transacción, con el mismo dedupe que una a una."""
+    ids = registro.registrar_varias([prueba(semilla=s) for s in (1, 2, 1, 3)])
+    assert ids[0] == ids[2] and len(set(ids)) == 3
+    assert registro.registrar(prueba(semilla=2)) == ids[1]
+    assert registro.contar(HF) == 3
+    with pytest.raises(ValueError, match="holdout"):
+        registro.registrar_varias([prueba(tramo="holdout")])

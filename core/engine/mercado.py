@@ -2,7 +2,7 @@
 estrategia (donde se calculan las señales), con el día del bróker y la conversión a la
 divisa de la cuenta."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -69,6 +69,9 @@ class Mercado:
     divisa_cuenta: str
     dataset_id: str | None = None
     barras_sin_ask_rellenadas: int = 0
+    # Arrays que solo dependen del mercado y que el motor reutiliza en cada ejecución
+    # (el optimizador ejecuta miles de combinaciones sobre el mismo mercado).
+    memo: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     @property
     def paso_ns(self) -> int:

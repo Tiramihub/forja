@@ -112,13 +112,18 @@ def _curtosis_robusta(x: np.ndarray) -> float:
 
 
 def retornos_diarios(
-    eq: np.ndarray, ts: np.ndarray, cal: Calendario, capital: float | None = None
+    eq: np.ndarray,
+    ts: np.ndarray,
+    cal: Calendario,
+    capital: float | None = None,
+    dia: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """(día del bróker, retorno) a partir de la curva de capital por barra. El primer día
-    se mide contra el capital inicial (si no se da, contra la primera barra)."""
+    se mide contra el capital inicial (si no se da, contra la primera barra). `dia`, si se
+    da, es el día del bróker de cada `ts` ya calculado (el de la serie del mercado)."""
     if len(eq) == 0:
         return np.array([], np.int64), np.array([])
-    dia = cal.dia(ts)
+    dia = cal.dia(ts) if dia is None else dia
     fin = np.r_[np.flatnonzero(dia[1:] != dia[:-1]), len(dia) - 1]
     cierre = eq[fin]
     previo = np.r_[eq[0] if capital is None else capital, cierre[:-1]]
@@ -136,7 +141,10 @@ def calcular(
     clase: str,
     calendario: Calendario,
     ts_base: np.ndarray | None = None,
+    dia_equity: np.ndarray | None = None,
 ) -> dict[str, Any]:
+    """Todas las métricas de §7. `dia_equity`: el día del bróker de cada punto de la curva,
+    si ya se tiene (evita recalcularlo en cada combinación de una optimización)."""
     ops = operaciones
     neto = ops.column("neto").to_numpy() if ops.num_rows else np.array([])
     r_mult = ops.column("r").to_numpy() if ops.num_rows else np.array([])
@@ -147,7 +155,7 @@ def calcular(
     final = float(eq[-1]) if len(eq) else capital
     anios = (ts[-1] - ts[0]) / (365.25 * DIA_NS) if len(ts) > 1 else 0.0
 
-    _, rd = retornos_diarios(eq, ts, calendario, capital)
+    _, rd = retornos_diarios(eq, ts, calendario, capital, dia_equity)
     rd = rd[np.isfinite(rd)]
     dd_dinero, dd_pct = _drawdown(eq) if len(eq) else (np.array([0.0]), np.array([0.0]))
     max_dd_pct = float(-dd_pct.min()) * 100 if len(dd_pct) else 0.0
@@ -189,7 +197,9 @@ def calcular(
         "mar": _f(cagr / max_dd_pct) if max_dd_pct > 0 else None,
         "profit_factor": _f(pf),
         "recovery_factor": _f((final - capital) / max_dd) if max_dd > 0 else None,
-        "sqn": _f(math.sqrt(len(r_ok)) * r_ok.mean() / r_ok.std(ddof=1)) if len(r_ok) > 1 else None,
+        "sqn": _f(math.sqrt(len(r_ok)) * r_ok.mean() / r_ok.std(ddof=1))
+        if len(r_ok) > 1 and r_ok.std(ddof=1) > 0
+        else None,
     }
     met["ratios"]["dias_con_perdida"] = len(abajo)
 
@@ -341,4 +351,17 @@ def _mae_mfe(ops: Any) -> dict[str, Any]:
         "eficiencia_mfe_pct": _f(float(np.mean(movido[con_mfe] / mfe[con_mfe])) * 100)
         if con_mfe.any()
         else None,
+    }
+
+
+def resumen(m: dict[str, Any]) -> dict[str, Any]:
+    """Las cifras que se guardan en el registro de pruebas para cada prueba."""
+    return {
+        "n": m["operaciones"]["numero"],
+        "neto": m["rentabilidad"]["beneficio_neto"],
+        "pf": m["ratios"]["profit_factor"],
+        "sharpe": m["ratios"]["sharpe"],
+        "sqn": m["ratios"]["sqn"],
+        "max_dd_pct": m["riesgo"]["max_dd_pct"],
+        "t": m["distribucion"]["t_expectativa"],
     }

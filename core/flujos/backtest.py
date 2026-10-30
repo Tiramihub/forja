@@ -26,10 +26,11 @@ from core.engine.motor import Config, Resultado, ejecutar
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import cargar_fichero
-from core.metrics.metricas import calcular
+from core.metrics.metricas import calcular, resumen
 from core.reportes.html import generar
 from core.trials.manifiesto import Costes, Manifiesto, plataforma_actual
 from core.trials.registro import Prueba, Registro, calcular_corte
+from core.validate.particion import recortar
 
 
 class ErrorBacktest(ValueError):
@@ -48,7 +49,7 @@ class Backtest:
     avisos: list[str] = field(default_factory=list)
 
 
-def _ns(texto: str) -> int:
+def a_ns(texto: str) -> int:
     momento = datetime.fromisoformat(texto)
     if momento.tzinfo is None:
         momento = momento.replace(tzinfo=UTC)
@@ -81,11 +82,11 @@ def elegir_dataset(almacen: Almacen, simbolo: str, dataset_id: str | None) -> Ma
     return max(candidatos, key=lambda m: (m.creado, m.dataset_id))
 
 
-def _params(grafo: Grafo) -> dict[str, Any]:
+def params_de(grafo: Grafo) -> dict[str, Any]:
     return {f"{n.id}.{k}": p.valor for n in grafo.nodos for k, p in n.params.items()}
 
 
-def _costes(f: FichaSimbolo, c: Config) -> Costes:
+def costes_de(f: FichaSimbolo, c: Config) -> Costes:
     if c.sin_costes:
         return Costes.crear(spread="sin costes", comision="0", swap="0", slippage="0")
     return Costes.crear(
@@ -126,9 +127,9 @@ def backtest(
     # --- holdout (ADR-0003): un corte por activo, común a todos los timeframes
     corte = asegurar_corte(registro, simbolo, tf_base, ts)
     avisos.append(f"Holdout de {simbolo} desde {corte}: el backtest no lo usa (ADR-0003).")
-    corte_ns = _ns(corte)
-    desde_ns = _ns(desde) if desde else int(ts[0])
-    hasta_ns = _ns(hasta) if hasta else int(ts[-1]) + TF_NS[tf_base]
+    corte_ns = a_ns(corte)
+    desde_ns = a_ns(desde) if desde else int(ts[0])
+    hasta_ns = a_ns(hasta) if hasta else int(ts[-1]) + TF_NS[tf_base]
     if desde_ns >= corte_ns:
         raise ErrorBacktest(
             f"el periodo pedido empieza dentro del holdout ({corte}): el holdout solo se abre "
@@ -136,8 +137,7 @@ def backtest(
         )
     hasta_ns = min(hasta_ns, corte_ns)
     # Una barra base solo entra si termina antes del corte (si no, vería minutos del holdout).
-    sel = (ts >= desde_ns) & (ts + TF_NS[tf_base] <= hasta_ns)
-    tabla = tabla.filter(pa.array(sel))
+    tabla = recortar(tabla, desde_ns, hasta_ns, TF_NS[tf_base])
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras en el periodo pedido")
 
@@ -154,9 +154,9 @@ def backtest(
         calendario=m.calendario,
         ts_base=m.base.ts,
     )
-    costes = _costes(ficha, config)
+    costes = costes_de(ficha, config)
     periodo_desde, periodo_hasta = ts_a_iso(int(m.barra.ts[0])), ts_a_iso(int(m.barra.ts[-1]))
-    params = _params(grafo)
+    params = params_de(grafo)
     prueba = Prueba(
         hash_logica=hash_logica(grafo),
         hash_familia=hash_familia(grafo),
@@ -170,7 +170,7 @@ def backtest(
         params=params,
         costes_hash=costes.hash,
         semilla=config.semilla,
-        metricas=_resumen(metricas),
+        metricas=resumen(metricas),
         retornos_ruta="pendiente",
         manifiesto_ruta="pendiente",
     )
@@ -263,14 +263,3 @@ def _json(v: Any) -> Any:
     if isinstance(v, np.generic):
         return v.item()
     raise TypeError(type(v))
-
-
-def _resumen(m: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "n": m["operaciones"]["numero"],
-        "neto": m["rentabilidad"]["beneficio_neto"],
-        "pf": m["ratios"]["profit_factor"],
-        "sharpe": m["ratios"]["sharpe"],
-        "max_dd_pct": m["riesgo"]["max_dd_pct"],
-        "t": m["distribucion"]["t_expectativa"],
-    }

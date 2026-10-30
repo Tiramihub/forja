@@ -239,61 +239,73 @@ class Registro:
         Una prueba en el tramo holdout necesita una apertura de esa estrategia en ese
         activo sin usar todavía, y queda ligada a ella.
         """
-        clave = prueba.clave()
         with self._transaccion() as con:
-            fila = con.execute("SELECT id FROM prueba WHERE clave = ?", (clave,)).fetchone()
-            if fila is not None:
-                return int(fila["id"])
-            apertura = None
-            if prueba.tramo == "holdout":
-                apertura = con.execute(
-                    "SELECT id, prueba_id FROM apertura_holdout "
-                    "WHERE simbolo = ? AND timeframe = ? AND hash_logica = ?",
-                    (prueba.simbolo, prueba.timeframe, prueba.hash_logica),
-                ).fetchone()
-                if apertura is None:
-                    raise HoldoutNoAbierto(
-                        f"la estrategia no ha abierto el holdout de {prueba.simbolo} "
-                        f"{prueba.timeframe}: usa abrir_holdout() antes"
-                    )
-                if apertura["prueba_id"] is not None:
-                    raise HoldoutYaAbierto(
-                        f"el holdout de {prueba.simbolo} {prueba.timeframe} ya se usó para "
-                        f"esta estrategia (prueba {apertura['prueba_id']})"
-                    )
-            cursor = con.execute(
-                "INSERT INTO prueba (creada, clave, hash_logica, hash_familia, dataset_id, "
-                "simbolo, timeframe, tramo, desde, hasta, tipo, cuenta_seleccion, params_json, "
-                "costes_hash, semilla, motor_version, metricas_json, retornos_ruta, "
-                "manifiesto_ruta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    self._reloj(),
-                    clave,
-                    prueba.hash_logica,
-                    prueba.hash_familia,
-                    prueba.dataset_id,
-                    prueba.simbolo,
-                    prueba.timeframe,
-                    prueba.tramo,
-                    prueba.desde,
-                    prueba.hasta,
-                    prueba.tipo,
-                    int(bool(prueba.cuenta_seleccion)),
-                    json_canonico(prueba.params),
-                    prueba.costes_hash,
-                    prueba.semilla,
-                    prueba.motor_version,
-                    None if prueba.metricas is None else json_canonico(prueba.metricas),
-                    prueba.retornos_ruta,
-                    prueba.manifiesto_ruta,
-                ),
-            )
-            pid = int(cursor.lastrowid or 0)
-            if apertura is not None:
-                con.execute(
-                    "UPDATE apertura_holdout SET prueba_id = ? WHERE id = ?", (pid, apertura["id"])
+            return self._insertar(con, prueba)
+
+    def registrar_varias(self, pruebas: list[Prueba]) -> list[int]:
+        """Como `registrar`, pero todas en una sola transacción (una optimización anota
+        miles de combinaciones). No admite pruebas del holdout: esas van de una en una,
+        ligadas a su apertura."""
+        if any(p.tramo == "holdout" for p in pruebas):
+            raise ValueError("las pruebas del holdout se registran de una en una")
+        with self._transaccion() as con:
+            return [self._insertar(con, p) for p in pruebas]
+
+    def _insertar(self, con: sqlite3.Connection, prueba: Prueba) -> int:
+        clave = prueba.clave()
+        fila = con.execute("SELECT id FROM prueba WHERE clave = ?", (clave,)).fetchone()
+        if fila is not None:
+            return int(fila["id"])
+        apertura = None
+        if prueba.tramo == "holdout":
+            apertura = con.execute(
+                "SELECT id, prueba_id FROM apertura_holdout "
+                "WHERE simbolo = ? AND timeframe = ? AND hash_logica = ?",
+                (prueba.simbolo, prueba.timeframe, prueba.hash_logica),
+            ).fetchone()
+            if apertura is None:
+                raise HoldoutNoAbierto(
+                    f"la estrategia no ha abierto el holdout de {prueba.simbolo} "
+                    f"{prueba.timeframe}: usa abrir_holdout() antes"
                 )
-            return pid
+            if apertura["prueba_id"] is not None:
+                raise HoldoutYaAbierto(
+                    f"el holdout de {prueba.simbolo} {prueba.timeframe} ya se usó para "
+                    f"esta estrategia (prueba {apertura['prueba_id']})"
+                )
+        cursor = con.execute(
+            "INSERT INTO prueba (creada, clave, hash_logica, hash_familia, dataset_id, "
+            "simbolo, timeframe, tramo, desde, hasta, tipo, cuenta_seleccion, params_json, "
+            "costes_hash, semilla, motor_version, metricas_json, retornos_ruta, "
+            "manifiesto_ruta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                self._reloj(),
+                clave,
+                prueba.hash_logica,
+                prueba.hash_familia,
+                prueba.dataset_id,
+                prueba.simbolo,
+                prueba.timeframe,
+                prueba.tramo,
+                prueba.desde,
+                prueba.hasta,
+                prueba.tipo,
+                int(bool(prueba.cuenta_seleccion)),
+                json_canonico(prueba.params),
+                prueba.costes_hash,
+                prueba.semilla,
+                prueba.motor_version,
+                None if prueba.metricas is None else json_canonico(prueba.metricas),
+                prueba.retornos_ruta,
+                prueba.manifiesto_ruta,
+            ),
+        )
+        pid = int(cursor.lastrowid or 0)
+        if apertura is not None:
+            con.execute(
+                "UPDATE apertura_holdout SET prueba_id = ? WHERE id = ?", (pid, apertura["id"])
+            )
+        return pid
 
     def obtener(self, prueba_id: int) -> Prueba:
         fila = self._con.execute("SELECT * FROM prueba WHERE id = ?", (prueba_id,)).fetchone()

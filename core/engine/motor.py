@@ -13,7 +13,7 @@ import pyarrow as pa
 
 from core.data.formato import ts_a_iso
 from core.engine import nucleo as nu
-from core.engine.compilar import Plan, compilar
+from core.engine.compilar import Cache, Plan, compilar
 from core.engine.mercado import Mercado
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo
@@ -54,6 +54,24 @@ def _calendario_base(m: Mercado) -> tuple[np.ndarray, np.ndarray, np.ndarray, np
     return num.astype(np.int64), cambio, sig.astype(np.int64), dow.astype(np.int64)
 
 
+def _fijos(m: Mercado) -> tuple[np.ndarray, ...]:
+    """Arrays del motor que solo dependen del mercado, calculados una vez por mercado."""
+    fijos: tuple[np.ndarray, ...] | None = m.memo.get("motor")
+    if fijos is None:
+        b = m.base
+        num, inicio, sig, dow = _calendario_base(m)
+        accion = np.full(b.n, -1, np.int64)
+        validos = m.i1 < b.n
+        accion[m.i1[validos]] = np.flatnonzero(validos)
+        jbar = (np.searchsorted(m.i0, np.arange(b.n), side="right") - 1).astype(np.int64)
+        fijos = (
+            num, inicio, sig, dow, accion, jbar,
+            b.dia_semana.astype(np.int64), b.hora_broker.astype(np.int64), m.i0.astype(np.int64),
+        )  # fmt: skip
+        m.memo["motor"] = fijos
+    return fijos
+
+
 def _slippage(m: Mercado, c: Config) -> np.ndarray:
     n = m.base.n
     if c.sin_costes or c.slippage_valor == 0:
@@ -72,21 +90,22 @@ def _slippage(m: Mercado, c: Config) -> np.ndarray:
 
 
 def ejecutar(
-    grafo: Grafo, m: Mercado, config: Config | None = None, catalogo: Catalogo = CATALOGO
+    grafo: Grafo,
+    m: Mercado,
+    config: Config | None = None,
+    catalogo: Catalogo = CATALOGO,
+    cache: Cache | None = None,
 ) -> Resultado:
+    """`cache`: ver `core/engine/compilar.py` (solo para un mismo mercado)."""
     c = config or Config()
-    plan = compilar(grafo, m, catalogo)
+    plan = compilar(grafo, m, catalogo, cache)
     b = m.base
     ao, ah, al, ac = b.ao, b.ah, b.al, b.ac
     sac = m.barra.ac
     if c.sin_costes:
         ao, ah, al, ac = b.o, b.h, b.lo, b.c
         sac = m.barra.c
-    num, inicio, sig, dow = _calendario_base(m)
-    accion = np.full(b.n, -1, np.int64)
-    validos = m.i1 < b.n
-    accion[m.i1[validos]] = np.flatnonzero(validos)
-    jbar = (np.searchsorted(m.i0, np.arange(b.n), side="right") - 1).astype(np.int64)
+    num, inicio, sig, dow, accion, jbar, dia_sem, hora, i0 = _fijos(m)
     f = m.ficha
     com_modo = {"ninguna": 0, "por_lote_ida_vuelta": 1, "pct_nominal_ida_vuelta": 2}[
         f.comision_modo
@@ -114,9 +133,9 @@ def ejecutar(
     )
     ops, ev, equity, n_ops, n_ev = nu.simular(
         b.o, b.h, b.lo, b.c, ao, ah, al, ac,
-        num, inicio, sig, dow, b.dia_semana.astype(np.int64), b.hora_broker.astype(np.int64),
+        num, inicio, sig, dow, dia_sem, hora,
         m.conversion, _slippage(m, c),
-        accion, jbar, m.i0.astype(np.int64), m.barra.c, sac,
+        accion, jbar, i0, m.barra.c, sac,
         plan.o_int, plan.o_real, plan.senal, plan.nivel_l, plan.nivel_c, plan.s_val, plan.t_val,
         plan.tr_dist, plan.co_senal, cuenta,
     )  # fmt: skip

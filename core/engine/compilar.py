@@ -3,6 +3,10 @@ topológico y se traducen las órdenes, salidas y riesgo a los arrays de `nucleo
 
 No hay lógica duplicada a mano (principio 7): cada nodo se evalúa con su evaluador
 registrado en `core/engine/series.py`.
+
+`cache` (opcional) guarda las salidas de cada nodo por su firma: tipo, parámetros y firmas
+de sus entradas. Sirve para un mismo mercado: el optimizador evalúa miles de combinaciones
+que comparten indicadores (§8, "indicadores en caché por combinación de parámetros").
 """
 
 from dataclasses import dataclass, field
@@ -10,6 +14,7 @@ from typing import Any
 
 import numpy as np
 
+from core.canonico import json_canonico
 from core.engine import nucleo as nu
 from core.engine.mercado import Mercado
 from core.engine.series import EVALUADORES, ohlc
@@ -21,6 +26,12 @@ from core.indicators.volatilidad import atr
 
 class ErrorCompilacion(ValueError):
     pass
+
+
+Cache = dict[Any, Any]
+# Solo se guardan los nodos caros de calcular; la lógica (señales booleanas, una por
+# combinación) se recalcula, para que la caché no crezca con el número de combinaciones.
+CATEGORIAS_EN_CACHE = frozenset({"indicador", "nivel", "datos"})
 
 
 @dataclass
@@ -84,8 +95,18 @@ class Evaluacion:
         return self.valores[(nombre, puerto)]
 
 
-def evaluar_series(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Evaluacion:
+def evaluar_series(
+    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+) -> Evaluacion:
     ev = Evaluacion(m, catalogo)
+    firmas: dict[str, Any] = {}
+
+    def firma_ref(ref: str) -> Any:
+        partes = partir_referencia(ref)
+        assert partes is not None
+        nombre, puerto = partes
+        return (firmas[nombre], puerto) if nombre in firmas else ("fuente", nombre, puerto)
+
     for nodo in orden_topologico(grafo):
         tipo = catalogo.obtener(nodo.tipo)
         if tipo.categoria in ("orden", "salida", "riesgo"):
@@ -93,19 +114,40 @@ def evaluar_series(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> E
         evaluar = EVALUADORES.get(nodo.tipo)
         if evaluar is None:
             raise ErrorCompilacion(f"{nodo.tipo} no tiene evaluador en el motor")
-        entradas = {k: ev.resolver(ref) for k, ref in nodo.entradas.items()}
-        for puerto, v in evaluar(m, entradas, _params(nodo)).items():
-            ev.valores[(nodo.id, puerto)] = np.asarray(v)
+        firma = (
+            nodo.tipo,
+            json_canonico(_params(nodo)),
+            tuple(sorted((k, firma_ref(r)) for k, r in nodo.entradas.items())),
+        )
+        firmas[nodo.id] = firma
+        guardar = cache is not None and tipo.categoria in CATEGORIAS_EN_CACHE
+        salidas = cache.get(firma) if guardar and cache is not None else None
+        if salidas is None:
+            entradas = {k: ev.resolver(ref) for k, ref in nodo.entradas.items()}
+            salidas = {p: np.asarray(v) for p, v in evaluar(m, entradas, _params(nodo)).items()}
+            if guardar and cache is not None:
+                cache[firma] = salidas
+        for puerto, v in salidas.items():
+            ev.valores[(nodo.id, puerto)] = v
     return ev
 
 
-def _atr(m: Mercado, periodo: int) -> np.ndarray:
+def _atr(m: Mercado, periodo: int, cache: Cache | None = None) -> np.ndarray:
+    clave = ("atr", periodo)
+    if cache is not None and clave in cache:
+        guardado: np.ndarray = cache[clave]
+        return guardado
     _, h, lo, c = ohlc(m, "bid")
-    return atr(h, lo, c, periodo)
+    valor = atr(h, lo, c, periodo)
+    if cache is not None:
+        cache[clave] = valor
+    return valor
 
 
-def compilar(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Plan:
-    ev = evaluar_series(grafo, m, catalogo)
+def compilar(
+    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+) -> Plan:
+    ev = evaluar_series(grafo, m, catalogo, cache)
     resolver = ev.resolver
     nj = m.barra.n
     ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
@@ -169,7 +211,7 @@ def compilar(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Plan:
                     s_val[i] = float(q["distancia"]) * mult
                 elif nombre == "salida.stop_atr":
                     o_int[i, nu.I_S_MODO] = 1
-                    s_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+                    s_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
                 else:
                     o_int[i, nu.I_S_MODO] = 2
                     s_val[i] = float(q["pct"])
@@ -182,13 +224,13 @@ def compilar(grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO) -> Plan:
                     t_val[i] = float(q["distancia"]) * mult
                 elif nombre == "salida.objetivo_atr":
                     o_int[i, nu.I_T_MODO] = 1
-                    t_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+                    t_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
                 else:
                     o_int[i, nu.I_T_MODO] = 2
                     t_val[i] = float(q["multiplo"])
             elif nombre == "salida.trailing_atr":
                 o_int[i, nu.I_TRAIL] = 1
-                tr_dist[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]))
+                tr_dist[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
             elif nombre == "salida.breakeven":
                 o_int[i, nu.I_BE] = 1
                 o_real[i, nu.R_BE_ACT] = float(q["activar_r"])
