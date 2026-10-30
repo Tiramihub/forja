@@ -1,24 +1,26 @@
-"""`forja datos importar | calidad | listar`."""
+"""`forja datos importar | descargar | calidad | listar`."""
 
 import argparse
 import json
 import re
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from cli.config import raiz_almacen, raiz_dukascopy
-from core.data.almacen import Almacen, DatasetExistente
-from core.data.calidad import informe_calidad
+from core.data.almacen import Almacen
+from core.data.descargar import DiscoInsuficiente, ErrorDescarga, SinDatos
+from core.data.descargar.catalogo import buscar, seleccionar
+from core.data.descargar.catalogo import cargar as cargar_catalogo
+from core.data.descargar.dukascopy import EscalaInconsistente
+from core.data.descargar.fichas import TablaSinAprobar, cargar_costes, generar_fichas
 from core.data.ficha import fichas_ejemplo
-from core.data.formato import hash_contenido
 from core.data.importar import Importado, binance, mt5
 from core.data.importar.dukascopy import importar as importar_dukascopy
 from core.data.importar.dukascopy import localizar
 from core.data.remuestreo import TF_NS
-from core.data.tiempo import Calendario
-from core.flujos.backtest import asegurar_corte
-from core.trials.registro import Registro
+from core.flujos.datos import guardar_importado
+from core.flujos.descarga import Opciones, descargado, descargar_mercado
 
 
 def _fecha(texto: str | None) -> datetime | None:
@@ -60,35 +62,112 @@ def importar(args: argparse.Namespace) -> int:
     except (FileNotFoundError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
-    ficha = fichas_ejemplo().get(simbolo)
-    cal = Calendario(ficha.zona_sesion, ficha.cierre_diario) if ficha else Calendario()
-    calidad = informe_calidad(
-        r.tabla, paso_ns=TF_NS[tf], calendario=cal, punto=ficha.punto if ficha else None
-    )
-    calidad.update(r.informe)
-    almacen = Almacen(raiz_almacen())
-    try:
-        m = almacen.escribir(
-            {(simbolo, tf): r.tabla},
-            fuente=fuente,
-            origen=r.origen,
-            calidad={f"{simbolo}/{tf}": calidad},
-            nota=nota,
-        )
-    except DatasetExistente:
-        ya = hash_contenido({(simbolo, tf): r.tabla})[:16]
-        print(f"{simbolo} {tf}: ya está en el almacén como {ya}")
+    g = guardar_importado(r, simbolo, tf, fuente=fuente, nota=nota, raiz_almacen=raiz_almacen())
+    if g.ya_existia:
+        print(f"{simbolo} {tf}: ya está en el almacén como {g.dataset_id}")
         return 0
-    almacen.actualizar_catalogo()
-    # El corte del holdout se fija al registrar el primer dataset del activo (ADR-0003).
-    with Registro(almacen.raiz / "forja.sqlite") as registro:
-        corte = asegurar_corte(registro, simbolo, tf, r.tabla.column("ts").to_numpy())
-    print(f"{simbolo} {tf}: dataset {m.dataset_id}, {m.filas} barras, {m.desde} a {m.hasta}")
-    print(f"  holdout del activo desde {corte}")
+    print(f"{simbolo} {tf}: dataset {g.dataset_id}, {g.filas} barras, {g.desde} a {g.hasta}")
+    print(f"  holdout del activo desde {g.corte}")
     print(
-        f"  relleno eliminado {calidad.get('barras_relleno_eliminadas', 0)}, "
-        f"huecos {calidad['huecos']['numero']}, cobertura {calidad['cobertura_pct']} %"
+        f"  relleno eliminado {g.calidad.get('barras_relleno_eliminadas', 0)}, "
+        f"huecos {g.calidad['huecos']['numero']}, cobertura {g.calidad['cobertura_pct']} %"
     )
+    return 0
+
+
+def _hace(texto: str | None) -> date | None:
+    return None if texto is None else date.fromisoformat(texto)
+
+
+def descargar(args: argparse.Namespace) -> int:
+    """0 = todo bien; 2 = argumentos; 3 = alerta de calidad (se para); 4 = fallo de descarga o
+    de disco (se para). Con `--todos`, volver a lanzarlo salta lo ya descargado."""
+    try:
+        catalogo = cargar_catalogo()
+        if args.todos:
+            mercados = seleccionar(catalogo, prioridad_max=args.prioridad, fuente=args.fuente)
+        elif args.fuente and args.simbolo:
+            mercados = [buscar(catalogo, args.simbolo, args.fuente)]
+        else:
+            raise ValueError("indica --fuente y --simbolo, o bien --todos")
+        desde, hasta = _hace(args.desde), _hace(args.hasta)
+    except (KeyError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    raiz = raiz_almacen()
+    almacen = Almacen(raiz)
+    pendientes = [m for m in mercados if args.rehacer or not descargado(almacen, m.simbolo)]
+    print(f"{len(pendientes)} mercados por descargar de {len(mercados)} elegidos")
+    if args.simulacro:
+        for m in pendientes:
+            print(f"  P{m.prioridad} {m.fuente:9s} {m.simbolo:14s} {m.clase:13s} desde {m.desde}")
+        return 0
+    opciones = Opciones(
+        backend=args.backend,
+        hilos=args.hilos,
+        intervalo_s=args.intervalo,
+        ticks_si_faltan=not args.sin_ticks,
+        minimo_disco_gb=args.minimo_disco_gb,
+        borrar_cache=args.borrar_cache,
+    )
+    sin_datos: list[str] = []
+    for i, m in enumerate(pendientes, start=1):
+        print(f"[{i}/{len(pendientes)}] {m.simbolo} ({m.fuente} {m.codigo}, P{m.prioridad})",
+              flush=True)  # fmt: skip
+        try:
+            r = descargar_mercado(
+                m,
+                raiz,
+                desde=desde,
+                hasta=hasta,
+                opciones=opciones,
+                rango_parcial=args.rango_parcial,
+            )
+        except SinDatos as e:
+            print(f"  SIN DATOS: {m.simbolo}: {e}", file=sys.stderr)
+            sin_datos.append(m.simbolo)
+            continue
+        except (ErrorDescarga, DiscoInsuficiente, EscalaInconsistente, ValueError) as e:
+            print(f"error: {m.simbolo}: {e}", file=sys.stderr)
+            return 4
+        estado = "ya estaba" if r.ya_existia else "guardado"
+        print(
+            f"  {estado}: dataset {r.dataset_id}, {r.filas} barras, {r.desde} a {r.hasta}, "
+            f"{r.segundos} s"
+        )
+        print(f"  holdout desde {r.corte}; {json.dumps(r.resumen, ensure_ascii=False)}")
+        if r.alertas:
+            for a in r.alertas:
+                print(f"  ALERTA: {a}", file=sys.stderr)
+            print(f"parada: {m.simbolo} tiene alertas de calidad; revisar antes de seguir",
+                  file=sys.stderr)  # fmt: skip
+            return 3
+    if sin_datos:
+        print(f"mercados sin datos en la fuente: {', '.join(sin_datos)}", file=sys.stderr)
+        return 5
+    return 0
+
+
+def fichas(args: argparse.Namespace) -> int:
+    """Muestra el estado de la tabla de costes por clase y, con --generar, escribe las fichas
+    de los mercados del catálogo que aún no tienen una. Se niega mientras la tabla sea una
+    propuesta sin aprobar."""
+    tabla = cargar_costes()
+    print(f"tabla de costes por clase: {tabla.estado}")
+    if not args.generar:
+        for clase, c in tabla.clases.items():
+            print(f"  {clase:14s} contrato {c.contrato:g}, comisión {c.comision:g} "
+                  f"({c.comision_modo}), swap {c.swap_largo:g}/{c.swap_corto:g} "
+                  f"({c.swap_modo})  [{c.base}]")  # fmt: skip
+        return 0
+    try:
+        escritas = generar_fichas(
+            cargar_catalogo(), tabla, Path(args.destino), existentes=set(fichas_ejemplo())
+        )
+    except TablaSinAprobar as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"{len(escritas)} fichas escritas en {args.destino}")
     return 0
 
 
@@ -124,6 +203,32 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     i.add_argument("--desde")
     i.add_argument("--hasta")
     i.set_defaults(func=importar)
+    d = s.add_parser("descargar", help="descarga mercados del catálogo (Dukascopy, Binance)")
+    d.add_argument("--fuente", choices=["dukascopy", "binance"])
+    d.add_argument("--simbolo", help="símbolo del catálogo (EURUSD, BTCUSDT...)")
+    d.add_argument("--todos", action="store_true", help="todo el catálogo (o la --fuente)")
+    d.add_argument("--prioridad", type=int, choices=[1, 2, 3], default=3,
+                   help="con --todos: hasta esta prioridad (1, 2 o 3)")  # fmt: skip
+    d.add_argument("--desde", help="AAAA-MM-DD; por defecto el primer día con datos")
+    d.add_argument("--hasta", help="AAAA-MM-DD exclusivo; por defecto hoy")
+    d.add_argument("--backend", choices=["jetta", "datafeed"], default="jetta")
+    d.add_argument("--hilos", type=int, default=4)
+    d.add_argument("--intervalo", type=float, default=0.1, help="segundos entre peticiones")
+    d.add_argument("--sin-ticks", action="store_true", help="no rellenar días con ticks")
+    d.add_argument("--minimo-disco-gb", type=float, default=20.0)
+    d.add_argument("--borrar-cache", action="store_true", help="borra lo bajado al guardar")
+    d.add_argument("--rehacer", action="store_true", help="con --todos: también los ya bajados")
+    d.add_argument(
+        "--rango-parcial",
+        action="store_true",
+        help="permite un --desde/--hasta parcial en un mercado sin holdout fijado",
+    )
+    d.add_argument("--simulacro", action="store_true", help="solo lista lo que se descargaría")
+    d.set_defaults(func=descargar)
+    f = s.add_parser("fichas", help="fichas de los mercados del catálogo (costes por clase)")
+    f.add_argument("--generar", action="store_true", help="escribe las fichas (tabla aprobada)")
+    f.add_argument("--destino", default="core/data/fichas")
+    f.set_defaults(func=fichas)
     c = s.add_parser("calidad", help="muestra el reporte de calidad de un dataset")
     c.add_argument("dataset_id")
     c.set_defaults(func=calidad)

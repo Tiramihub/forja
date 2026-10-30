@@ -15,7 +15,7 @@ def datos(simbolo: str = "XAUUSD") -> dict[str, Any]:
 
 def test_ficha() -> None:
     fichas = fichas_ejemplo()
-    assert set(fichas) == {"XAUUSD", "EURUSD"}
+    assert {"XAUUSD", "EURUSD"} <= set(fichas)  # y las del catálogo, ya aprobadas
     xau, eur = fichas["XAUUSD"], fichas["EURUSD"]
     # Costes de las notas 76 y 86 del vault, provisionales hasta tener broker.
     assert xau.fuente_ficha == eur.fuente_ficha == "manual"
@@ -26,7 +26,7 @@ def test_ficha() -> None:
     assert (eur.punto, eur.digitos, eur.contrato) == (0.00001, 5, 100_000)
     assert (eur.comision_modo, eur.comision) == ("por_lote_ida_vuelta", 6.0)
     assert eur.nota is not None and "pendiente" in eur.nota.lower()
-    for f in fichas.values():
+    for f in (xau, eur):
         assert f.cierre_diario == "17:00"
         assert f.zona_sesion == "America/New_York"
         # Ida y vuelta por JSON sin pérdidas.
