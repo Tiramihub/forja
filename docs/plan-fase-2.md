@@ -1,6 +1,6 @@
 # Plan de la Fase 2 — optimización y suite de validación
 
-Fecha: 2026-10-29. Estado: **aprobado** (respuestas al final).
+Fecha: 2026-10-29. Estado: **cerrado** el 2026-10-30 (respuestas y cierre al final).
 
 Como pide §17, primero se escriben las pruebas de calibración de §14 (que deben fallar) y
 luego la suite, hasta que pasen.
@@ -443,3 +443,86 @@ Las tomó Adrián en el paso 6, con los números de la calibración:
 - **Calibración de la ventaja plantada.** Con 2 veces el coste, la ventaja neta es igual al
   coste y el ruido de muestreo de 2 años de prueba la tumba en el embudo. Se exige la
   detección desde 4 veces el coste, sin aflojar umbrales (`docs/calibracion.md`).
+
+## Cierre de la fase (2026-10-30)
+
+### Criterios, uno por uno
+
+| # | Criterio | Evidencia |
+|---|---|---|
+| 1 | Optimizador: rejilla, Sobol, genética, meseta, Top 5 diverso y registro | `test_optimizador.py`, `test_evaluador.py` (en serie y en paralelo, el mismo resultado). Rendimiento: 1.000 combinaciones de 10 años de XAUUSD en 17,6 s (meta: 30 s) |
+| 2 | Partición 60/20/20 con el holdout bloqueado, y examen con su apertura por estrategia y activo | `test_validacion_tramos.py`. `test_ninguna_capa_lee_el_holdout`: con el holdout cambiado entero, la validación da lo mismo. `test_validar_y_examen`: una sola vez. Veto a la familia (ADR-0027) |
+| 3 | Walk-forward rodante y anclado, con la regla de meseta | `test_ventanas_rodantes_y_ancladas`, `test_walkforward_con_ventaja_plantada` |
+| 4 | Embudo de §9, configurable | `test_embudo_*` |
+| 5 | Sensibilidad, Monte Carlo en seis familias, multiactivo y régimen | `test_robustez.py`, `test_significacion.py` (régimen) y su prueba de lookahead |
+| 6 | Azar, control de beta, Deflated Sharpe y PBO | `test_significacion.py`: reproduce el ejemplo de Bailey y López de Prado (SR₀ = 0,1132 y DSR = 0,9004). Medida sola, la capa 8 aprueba 1 de 60 estrategias al azar |
+| 7 | Veredicto con explicación, techo por muestra y reporte HTML | `test_veredicto.py`, una prueba por fila. Reportes revisados en el navegador |
+| 8 | Calibración | Ver `docs/calibracion.md`. 100 de 100 estrategias al azar rechazadas; ventaja plantada detectada desde 4 veces el coste; deriva plantada rechazada por el control de beta; sobreajuste forzado rechazado, y su PBO suspende por su cuenta |
+| 9 | Auto-Pro: grueso → fino, exclusiones y reproducibilidad | `test_autopro.py`, `test_autopro_cli.py`: el Top 5 se rehace bit a bit |
+| 10 | Validación en lote, en paralelo, con mapa de supervivencia | `test_validar_lote_cli`: el mismo resultado con 1 y con 2 procesos |
+| 11 | Vision Lab como estrés | `test_vision.py`: caminos coherentes y deterministas, GARCH recuperado y caminos que no ven el holdout |
+| 12 | Catálogo de mercados, en paralelo | Descargadores fusionados (PR 1, sesión de Sonnet). Descarga masiva: la prioridad 1 completa (7 mercados en M1, 14 de 14 verificados). La prioridad 2 está parada en AUDCAD, esperando el visto bueno de Adrián |
+
+En total hay 548 pruebas en verde, más la pasada de cobertura sin JIT, ruff y mypy. La CI
+está en verde.
+
+### Con datos reales
+
+Prueba: el cruce de EMA de los fixtures, sobre la base M15 del vault, en un almacén temporal
+(no se tocó el registro de Adrián).
+
+- **XAUUSD H1, configuración completa.** 9.600 combinaciones en 119 s, todas en el
+  registro. Rechazada:
+  - en el embudo (Sharpe de la prueba −0,21);
+  - en el control de beta (t = 0,89 contra entrar cada día a las 12 h): lo que gana es la
+    deriva del oro.
+- **EURUSD H1**, con GBPUSD y USDJPY en el multiactivo y un presupuesto de 1.000 por
+  optimización. Rechazada en 44 s: Sharpe de la prueba −0,62, y beta con t = −1,60.
+
+Una estrategia que pase el embudo añade el walk-forward: 12 reoptimizaciones con el mismo
+presupuesto, del orden de 10 a 15 minutos más con la configuración completa.
+
+### Revisión (fugas del holdout, conteo de pruebas y calibración)
+
+Un subagente revisó el código de la fase. Las fórmulas cuadran con sus artículos: PSR, SR*,
+Šidák, el p del azar, CSCV y Welch. Se corrigió, con su prueba, lo siguiente:
+
+1. **El Deflated Sharpe no contaba la N** si la familia no tenía matrices de retornos (las
+   pruebas hechas a mano). Ahora V[SR] lleva el suelo de la varianza nula, 1 / (T − 1).
+2. **La familia se reiniciaba** al renombrar el grafo o cambiar un parámetro fijo. Ahora es
+   la estructura del grafo, sin el `id` ni el valor de ningún parámetro (ADR-0027).
+3. **El holdout se abría una vez por timeframe.** Ahora es una vez por estrategia y activo,
+   y la familia queda vetada en el activo si una estrategia suspende (ADR-0027).
+4. **Una prueba repetida como selección seguía sin contar** si antes se había registrado
+   como robustez. Ahora pasa a contar.
+5. **El lote dependía del orden de los procesos**, porque las parejas de una familia
+   comparten la N. Ahora cada familia va en serie y en orden.
+6. **El Auto-Pro contaba los días con barras sobre todo el dataset**, con el holdout. Ahora
+   cuenta solo antes del corte.
+7. **Dos diseños del Vision Lab** con otro bloque daban la misma prueba. Ahora toda la
+   configuración entra en la identidad de cada prueba.
+8. **La calibración de la CI no llegaba a la capa 8.** Ahora hay una prueba que la mide sola,
+   y el PBO del sobreajuste forzado se comprueba aparte.
+9. **Veredicto:**
+   - sin multiactivo, el techo es Moderado;
+   - el examen rechaza una validación hecha con la configuración reducida (ADR-0027).
+
+Al corregir el punto 2 apareció otro fallo, también corregido: las optimizaciones se
+guardaban por familia, y dos hermanas se pisaban la matriz de retornos. Ahora van por
+estrategia.
+
+**Documentado, no corregido:**
+- Los gemelos del azar entran a mercado, aunque la estrategia use órdenes stop o límite.
+- El PBO elige por el mejor Sharpe dentro de muestra, como el artículo, no por la meseta.
+- La N efectiva se agrupa dentro de cada matriz y no entre matrices. Sale alta: la
+  corrección es conservadora.
+
+### Pendiente para después de la fase
+
+- **Calibración local.** Las 500 estrategias al azar sobre los mercados reales
+  (`FORJA_CALIBRACION=completa`) y la curva de 25 series de la ventaja plantada. Tardan
+  horas.
+- **Agrupar la N efectiva entre matrices**, sobre los días comunes.
+- **Descarga masiva.** La prioridad 2 y siguientes; está parada en AUDCAD.
+- **PR 2 de Tiramihub/forja**, de la sesión aparte. Es una prueba de regresión de la regla
+  G10 para «ambos» en las órdenes a mercado, que ya funcionaba.

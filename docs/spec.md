@@ -1057,21 +1057,22 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 2: optimización y suite de validación
 
-- [ ] Rejilla, Sobol y genética con detección de meseta y Top 5 diverso
-- [ ] Partición con holdout bloqueado y registro de aperturas (por estrategia y por
+- [x] Rejilla, Sobol y genética con detección de meseta y Top 5 diverso
+- [x] Partición con holdout bloqueado y registro de aperturas (por estrategia y por
   activo)
-- [ ] Walk-forward rodante y anclado
-- [ ] Embudo con los umbrales de §9, configurables
-- [ ] Sensibilidad, las seis familias de Monte Carlo y multiactivo
-- [ ] Prueba contra el azar con control de beta, Deflated Sharpe y PBO
-- [ ] Veredicto con explicación y reporte de validación HTML
-- [ ] Calibración: estrategias aleatorias rechazadas en al menos el 95 %, ventaja plantada
+- [x] Walk-forward rodante y anclado
+- [x] Embudo con los umbrales de §9, configurables
+- [x] Sensibilidad, las seis familias de Monte Carlo y multiactivo
+- [x] Prueba contra el azar con control de beta, Deflated Sharpe y PBO
+- [x] Veredicto con explicación y reporte de validación HTML
+- [x] Calibración: estrategias aleatorias rechazadas en al menos el 95 %, ventaja plantada
   detectada, deriva plantada rechazada
-- [ ] Auto-Pro: barrido grueso → fino, tabla de exclusiones y verificación de
+- [x] Auto-Pro: barrido grueso → fino, tabla de exclusiones y verificación de
   reproducibilidad (ADR-0019)
-- [ ] Validación en lote de muchas estrategias por muchos activos (ADR-0019)
-- [ ] Vision Lab como escenarios de estrés (ADR-0016)
-- [ ] En paralelo: catálogo amplio de mercados (ADR-0023)
+- [x] Validación en lote de muchas estrategias por muchos activos (ADR-0019)
+- [x] Vision Lab como escenarios de estrés (ADR-0016)
+- [x] En paralelo: catálogo amplio de mercados (ADR-0023). Los descargadores están hechos; la
+  descarga masiva sigue (prioridad 1 completa)
 
 ### Fase 3: generador MQL y paridad
 
