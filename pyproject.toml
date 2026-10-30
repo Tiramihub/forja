@@ -60,7 +60,8 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+addopts = "-ra -m \"not red\""
+markers = ["red: usa la red (Dukascopy, Binance); se omite en CI, se lanza con -m red"]
 
 [tool.coverage.run]
 branch = true

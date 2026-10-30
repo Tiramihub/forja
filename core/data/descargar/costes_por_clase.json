@@ -1,0 +1,85 @@
+{
+  "estado": "propuesta",
+  "aprobada_por": null,
+  "clases": {
+    "forex": {
+      "contrato": 100000, "lote_min": 0.01, "lote_max": 100, "lote_paso": 0.01,
+      "swap_modo": "dinero_por_lote", "swap_largo": 0, "swap_corto": 0, "triple_swap_dia": "miercoles",
+      "comision_modo": "por_lote_ida_vuelta", "comision": 6,
+      "zona_sesion": "America/New_York",
+      "sesiones": [
+        {"dias": ["domingo"], "desde": "17:00", "hasta": "24:00"},
+        {"dias": ["lunes", "martes", "miercoles", "jueves"], "desde": "00:00", "hasta": "24:00"},
+        {"dias": ["viernes"], "desde": "00:00", "hasta": "17:00"}
+      ],
+      "cierre_diario": "17:00",
+      "base": "ficha EURUSD del vault (notas 76 y 86): 6 USD por lote ida y vuelta, swap 0 hasta tener broker"
+    },
+    "metal": {
+      "contrato": 100, "lote_min": 0.01, "lote_max": 100, "lote_paso": 0.01,
+      "swap_modo": "dinero_por_lote", "swap_largo": -28, "swap_corto": 0, "triple_swap_dia": "miercoles",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.005,
+      "zona_sesion": "America/New_York",
+      "sesiones": [
+        {"dias": ["domingo"], "desde": "18:00", "hasta": "24:00"},
+        {"dias": ["lunes", "martes", "miercoles", "jueves"], "desde": "00:00", "hasta": "17:00"},
+        {"dias": ["lunes", "martes", "miercoles", "jueves"], "desde": "18:00", "hasta": "24:00"},
+        {"dias": ["viernes"], "desde": "00:00", "hasta": "17:00"}
+      ],
+      "cierre_diario": "17:00",
+      "base": "ficha XAUUSD del vault (notas 76 y 86); la plata, el platino y el paladio no tienen base propia y heredan la del oro"
+    },
+    "indice": {
+      "contrato": 1, "lote_min": 0.1, "lote_max": 1000, "lote_paso": 0.1,
+      "swap_modo": "pct_anual", "swap_largo": -5.5, "swap_corto": 0, "triple_swap_dia": "viernes",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.005,
+      "zona_sesion": "America/New_York",
+      "sesiones": [{"dias": ["lunes", "martes", "miercoles", "jueves", "viernes"], "desde": "00:00", "hasta": "24:00"}],
+      "cierre_diario": "17:00",
+      "base": "docs/datos.md: financiación de los largos al 5,5 % anual (÷360, viernes ×3, cortos sin abono); la comisión no tiene base propia y hereda la del oro"
+    },
+    "materia_prima": {
+      "contrato": 1, "lote_min": 0.01, "lote_max": 1000, "lote_paso": 0.01,
+      "swap_modo": "pct_anual", "swap_largo": -5.5, "swap_corto": 0, "triple_swap_dia": "viernes",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.005,
+      "zona_sesion": "America/New_York",
+      "sesiones": [{"dias": ["lunes", "martes", "miercoles", "jueves", "viernes"], "desde": "00:00", "hasta": "24:00"}],
+      "cierre_diario": "17:00",
+      "base": "sin base propia: se copia la financiación y la comisión de los índices"
+    },
+    "accion": {
+      "contrato": 1, "lote_min": 1, "lote_max": 100000, "lote_paso": 1,
+      "swap_modo": "pct_anual", "swap_largo": -5.5, "swap_corto": 0, "triple_swap_dia": "viernes",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.005,
+      "zona_sesion": "America/New_York",
+      "sesiones": [{"dias": ["lunes", "martes", "miercoles", "jueves", "viernes"], "desde": "00:00", "hasta": "24:00"}],
+      "cierre_diario": "17:00",
+      "base": "sin base propia: se copia la financiación y la comisión de los índices"
+    },
+    "etf": {
+      "contrato": 1, "lote_min": 1, "lote_max": 100000, "lote_paso": 1,
+      "swap_modo": "pct_anual", "swap_largo": -5.5, "swap_corto": 0, "triple_swap_dia": "viernes",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.005,
+      "zona_sesion": "America/New_York",
+      "sesiones": [{"dias": ["lunes", "martes", "miercoles", "jueves", "viernes"], "desde": "00:00", "hasta": "24:00"}],
+      "cierre_diario": "17:00",
+      "base": "sin base propia: se copia la financiación y la comisión de los índices"
+    },
+    "cripto": {
+      "contrato": 1, "lote_min": 0.001, "lote_max": 100000, "lote_paso": 0.001,
+      "swap_modo": "dinero_por_lote", "swap_largo": 0, "swap_corto": 0, "triple_swap_dia": "viernes",
+      "comision_modo": "pct_nominal_ida_vuelta", "comision": 0.2,
+      "zona_sesion": "UTC",
+      "sesiones": [{"dias": ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"], "desde": "00:00", "hasta": "24:00"}],
+      "cierre_diario": "00:00",
+      "base": "tarifa pública de Binance al contado: 0,1 % por lado (nivel sin descuento), 0,2 % ida y vuelta; sin swap porque es spot"
+    }
+  },
+  "excepciones": {
+    "XAGUSD": {"contrato": 5000},
+    "XPT.CMD": {"contrato": 100},
+    "XPD.CMD": {"contrato": 100},
+    "LIGHT.CMD": {"contrato": 1000},
+    "BRENT.CMD": {"contrato": 1000}
+  }
+}
