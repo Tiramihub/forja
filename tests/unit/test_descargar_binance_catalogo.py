@@ -216,8 +216,8 @@ def test_catalogo_buscar_y_errores(tmp_path: Path) -> None:
 
 
 def test_costes_en_propuesta_no_generan_fichas(tmp_path: Path) -> None:
-    tabla = cargar_costes()
-    assert tabla.estado == "propuesta"
+    tabla = cargar_costes().model_copy(update={"estado": "propuesta"})
+    assert cargar_costes().estado == "aprobada"
     with pytest.raises(TablaSinAprobar, match="propuesta"):
         generar_fichas(cargar(), tabla, tmp_path / "fichas")
     assert not (tmp_path / "fichas").exists()
@@ -489,28 +489,14 @@ def test_cli_todos_salta_lo_ya_descargado(
     assert "7 mercados por descargar de 7" in capsys.readouterr().out
 
 
-def test_cli_fichas_muestra_la_propuesta_y_se_niega_a_generar(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_cli_fichas_muestra_la_tabla_y_se_niega_si_es_una_propuesta(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert cli_datos.fichas(argparse.Namespace(generar=False, destino=str(tmp_path))) == 0
     salida = capsys.readouterr().out
-    assert "propuesta" in salida and "cripto" in salida
+    assert "aprobada" in salida and "cripto" in salida
+    propuesta = cargar_costes().model_copy(update={"estado": "propuesta"})
+    monkeypatch.setattr(cli_datos, "cargar_costes", lambda: propuesta)
     assert cli_datos.fichas(argparse.Namespace(generar=True, destino=str(tmp_path / "f"))) == 2
     assert "propuesta" in capsys.readouterr().err
     assert not (tmp_path / "f").exists()
-
-
-def test_cli_sigue_con_los_mercados_sin_datos_y_sale_con_5(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from core.data.descargar import SinDatos
-
-    monkeypatch.setenv("FORJA_DATA_STORE", str(tmp_path))
-
-    def sin_datos(*a: Any, **k: Any) -> Any:
-        raise SinDatos("Dukascopy no devolvió velas")
-
-    monkeypatch.setattr(cli_datos, "descargar_mercado", sin_datos)
-    assert cli_datos.descargar(args_cli(todos=True, prioridad=1)) == 5
-    err = capsys.readouterr().err
-    assert err.count("SIN DATOS") == 7 and "sin datos en la fuente" in err

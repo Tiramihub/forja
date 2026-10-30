@@ -290,9 +290,9 @@ el resto. Dukascopy solo tiene 11 materias primas (StratOS anuncia 30).
 ### Fichas de los mercados nuevos
 
 `core/data/descargar/fichas.py`. Punto y dígitos salen del `priceScale` de los metadatos. Los
-costes salen de `core/data/descargar/costes_por_clase.json`, **en estado `propuesta`**: no se
-generan fichas hasta que Adrián apruebe la tabla (`forja datos fichas` la muestra; con
-`--generar` se niega mientras no esté aprobada).
+costes salen de `core/data/descargar/costes_por_clase.json`, **aprobada por Adrián el
+2026-10-30** (`docs/costes-propuestos.md`). `forja datos fichas --generar` escribió las 516
+fichas que faltaban en `core/data/fichas/`; se niega si la tabla vuelve a `propuesta`.
 
 ### Comparación con los 7 mercados del vault (2026-10-29)
 

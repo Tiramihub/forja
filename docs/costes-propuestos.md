@@ -1,8 +1,8 @@
-# Costes por clase de activo: propuesta para aprobar
+# Costes por clase de activo (aprobada por Adrián el 2026-10-30)
 
-Fichero: `core/data/descargar/costes_por_clase.json` (estado `propuesta`). Mientras no se
-apruebe, `forja datos fichas --generar` no escribe nada. Para aprobarla: cambiar `estado` a
-`aprobada` y `aprobada_por` a tu nombre, y ajustar los números que no te convenzan.
+Fichero: `core/data/descargar/costes_por_clase.json` (estado `aprobada`, aprobada tal cual). Las
+fichas de los 516 mercados sin ficha se generaron con `forja datos fichas --generar` y están en
+`core/data/fichas/`. Los números «sin base» siguen siendo provisionales hasta tener bróker.
 
 | Clase | Contrato | Comisión (ida y vuelta) | Swap largos / cortos | Base del número |
 |---|---|---|---|---|
