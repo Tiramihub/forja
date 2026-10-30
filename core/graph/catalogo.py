@@ -213,6 +213,8 @@ def _catalogo_de_ejemplo() -> Catalogo:
             entradas={"senal": P.SENAL},
             salidas={"orden": P.ORDEN},
             params={
+                # Sin «ambos»: es un OCO y solo existe en las pendientes (stop y límite).
+                # G10 lo rechaza aquí; el motor lo ejecutaría como corto.
                 "direccion": EspecParam(
                     tipo="opcion", opciones=("largo", "corto"), por_defecto="largo"
                 )
