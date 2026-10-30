@@ -20,7 +20,7 @@ import pyarrow as pa
 from core.data.ficha import FichaSimbolo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
-from core.engine.mercado import construir
+from core.engine.mercado import SerieConversion, construir
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import a_ns, costes_de, params_de
 from core.graph.esquema import Grafo
@@ -71,6 +71,7 @@ def examen(
     dataset_id: str = "sintetico",
     motor: Config | None = None,
     manifiesto_ruta: str = "resultados/validacion/manifest.json",
+    conversion: SerieConversion | None = None,
 ) -> ResultadoExamen:
     """`grafo` es la combinación elegida por la validación, y `tabla`, la serie base entera
     (con el holdout)."""
@@ -95,7 +96,7 @@ def examen(
     apertura = registro.abrir_holdout(simbolo, tf, hash_logica(grafo), familia=hash_familia(grafo))
     aperturas = apertura.previas + 1
     c = motor or Config()
-    m = construir(tabla, tf_base, tf, ficha)
+    m = construir(tabla, tf_base, tf, ficha, conversion=conversion)
     r = ejecutar(grafo, m, c)
     dias, rd = retornos_diarios(r.equity, r.equity_ts, m.calendario, c.capital, m.barra.dia)
     ej = Ejecucion(r.operaciones, dias, rd, ficha.clase, m.calendario)

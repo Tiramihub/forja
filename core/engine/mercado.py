@@ -123,9 +123,29 @@ def _serie(
     return serie, rellenadas
 
 
+@dataclass(frozen=True, eq=False)
+class SerieConversion:
+    """Cuánto vale una unidad de la divisa de beneficio en la de la cuenta, a la apertura de
+    cada barra del par de conversión (GDAXI gana en EUR: la apertura del EURUSD). Es
+    independiente de la serie base: se alinea con ella al construir el mercado, así que
+    sirve igual con cualquier recorte, fin de semana quitado o ruido del Monte Carlo."""
+
+    ts: np.ndarray  # int64, ns UTC, estrictamente creciente
+    valor: np.ndarray  # float64, positivo y finito
+
+    def alinear(self, ts_base: np.ndarray) -> np.ndarray:
+        """El último valor conocido en cada barra base. Falla si la serie empieza después."""
+        if len(ts_base) and (len(self.ts) == 0 or int(ts_base[0]) < int(self.ts[0])):
+            raise ErrorMercado("la serie de conversión empieza después de la serie base")
+        i = np.searchsorted(self.ts, ts_base, side="right") - 1
+        return np.asarray(self.valor[np.maximum(i, 0)], np.float64)
+
+
 def _conversion(base: Serie, ficha: FichaSimbolo, divisa_cuenta: str, externa: Any) -> np.ndarray:
     if ficha.divisa_beneficio == divisa_cuenta:
         return np.ones(base.n)
+    if isinstance(externa, SerieConversion):
+        return externa.alinear(base.ts)
     if externa is not None:
         conv = np.asarray(externa, np.float64)
         if conv.shape != (base.n,):

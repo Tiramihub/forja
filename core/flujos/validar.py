@@ -36,6 +36,7 @@ from core.flujos.backtest import (
     costes_de,
     elegir_dataset,
     params_de,
+    serie_conversion,
 )
 from core.flujos.optimizar import aviso_borde
 from core.graph.esquema import Grafo
@@ -102,14 +103,16 @@ def _activos(
         t = almacen.leer(ds.dataset_id, s, tf_base)
         ts = t.column("ts").to_numpy()
         corte = a_ns(asegurar_corte(registro, s, tf_base, ts))
+        ficha_s = _ficha(s, fichas)
         out.append(
             Activo(
                 s,
                 recortar(t, int(ts[0]), corte, TF_NS[tf_base]),
-                _ficha(s, fichas),
+                ficha_s,
                 tf_base,
                 corte,
                 ds.dataset_id,
+                serie_conversion(almacen, ficha_s),
             )
         )
     return out
@@ -194,6 +197,7 @@ def validar_en_almacen(
         activos=otros,
         procesos=procesos,
         manifiesto_ruta=manifiesto_ruta,
+        conversion=serie_conversion(almacen, ficha),
     )
     elegido = con_valores(grafo, inf.elegida)
     if isinstance(estrategia, Path):
@@ -283,11 +287,12 @@ def examinar_en_almacen(
     ds = elegir_dataset(almacen, simbolo, datos["dataset_id"])
     tabla = almacen.leer(ds.dataset_id, simbolo, datos["tf_base"])
     cfg = ConfigValidacion.model_validate(datos["config"])
+    ficha = _ficha(simbolo, fichas)
     r = examen(
         elegido,
         tabla,
         simbolo=simbolo,
-        ficha=_ficha(simbolo, fichas),
+        ficha=ficha,
         tf_base=datos["tf_base"],
         tf=tf,
         registro=registro,
@@ -298,6 +303,7 @@ def examinar_en_almacen(
         dataset_id=ds.dataset_id,
         motor=motor,
         manifiesto_ruta=f"{carpeta.relative_to(almacen.raiz).as_posix()}/manifest.json",
+        conversion=serie_conversion(almacen, ficha),
     )
     salida = {
         "apertura_id": r.apertura_id,

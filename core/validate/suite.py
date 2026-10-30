@@ -25,6 +25,7 @@ import numpy as np
 
 from core.data.ficha import FichaSimbolo
 from core.data.remuestreo import TF_NS
+from core.engine.mercado import SerieConversion
 from core.engine.motor import Config
 from core.flujos.backtest import a_ns, asegurar_corte
 from core.graph.esquema import Grafo
@@ -259,6 +260,7 @@ def validar(
     activos: list[Activo] | None = None,
     procesos: int = 1,
     manifiesto_ruta: str | None = None,
+    conversion: SerieConversion | None = None,
 ) -> Informe:
     """Capas 1-8 y el preveredicto. `tabla` es la serie base del activo: el holdout se corta
     aquí, con el corte del registro (o se fija si aún no hay, ADR-0003)."""
@@ -281,6 +283,7 @@ def validar(
         semilla=semilla,
         procesos=procesos,
         manifiesto_ruta=manifiesto_ruta,
+        conversion=conversion,
     )
     p, sig = ctx.particion, cfg.significacion
 

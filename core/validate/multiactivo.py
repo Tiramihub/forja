@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from core.data.ficha import FichaSimbolo
+from core.engine.mercado import SerieConversion
 from core.optimize.espacio import Indice
 from core.validate.config import Umbrales
 from core.validate.contexto import Contexto
@@ -33,6 +34,7 @@ class Activo:
     tf_base: str
     corte_ns: int
     dataset_id: str
+    conversion: SerieConversion | None = None
 
 
 @dataclass(frozen=True)
@@ -55,7 +57,9 @@ def multiactivo(
     ctx: Contexto, idx: Indice, activos: list[Activo], umbrales: Umbrales
 ) -> ResultadoMultiactivo:
     g = ctx.grafo_de(idx)
-    propio = Activo(ctx.simbolo, ctx.tabla, ctx.ficha, ctx.tf_base, ctx.corte_ns, ctx.dataset_id)
+    propio = Activo(
+        ctx.simbolo, ctx.tabla, ctx.ficha, ctx.tf_base, ctx.corte_ns, ctx.dataset_id, ctx.conversion
+    )
     res = ResultadoMultiactivo()
     pruebas = []
     for a in [propio, *activos]:
@@ -76,6 +80,7 @@ def multiactivo(
                 motor=ctx.motor,
                 objetivo=ctx.objetivo,
                 manifiesto_ruta=ctx.manifiesto_ruta,
+                conversion=a.conversion,
             )
             is_, oos, total = sub.tramos(sub.ejecutar(None, sub.desde, sub.fin))
             e = embudo(is_, oos, total, None, umbrales)

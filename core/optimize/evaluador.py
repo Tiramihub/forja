@@ -16,7 +16,7 @@ import numpy as np
 
 from core.data.ficha import FichaSimbolo
 from core.engine.compilar import Cache
-from core.engine.mercado import Mercado, construir
+from core.engine.mercado import Mercado, SerieConversion, construir
 from core.engine.motor import Config, ejecutar
 from core.graph.esquema import Grafo
 from core.metrics.metricas import calcular, resumen, retornos_diarios
@@ -37,12 +37,13 @@ class Tarea:
     ficha: FichaSimbolo
     config: Config = field(default_factory=Config)
     objetivo: Objetivo = field(default_factory=Objetivo)
+    conversion: SerieConversion | None = None
 
 
 class _Estado:
     def __init__(self, t: Tarea) -> None:
         self.t = t
-        self.m: Mercado = construir(t.tabla, t.tf_base, t.tf, t.ficha)
+        self.m: Mercado = construir(t.tabla, t.tf_base, t.tf, t.ficha, conversion=t.conversion)
         self.espacio = Espacio.desde_grafo(t.grafo)
         self.cache: Cache = {}
 

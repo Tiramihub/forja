@@ -15,7 +15,7 @@ import pytest
 
 from core.data.ficha import FichaSimbolo, fichas_ejemplo
 from core.engine.compilar import ErrorCompilacion
-from core.engine.mercado import ErrorMercado, construir
+from core.engine.mercado import ErrorMercado, SerieConversion, construir
 from core.engine.motor import Config, Resultado, ejecutar
 from core.engine.nucleo import simular_lote
 from core.graph.migrar import cargar
@@ -692,6 +692,23 @@ def test_conversion_con_la_apertura() -> None:
     filas = [(150.0, 151.0, 149.0, 150.5), (150.5, 152.0, 150.0, 151.5)]
     m = construir(barras(filas, 0.0), "M15", "M15", f)
     assert m.conversion == pytest.approx([1 / 150.0, 1 / 150.5])
+
+
+def test_conversion_con_una_serie_externa_sin_mirar_adelante() -> None:
+    """GDAXI gana en EUR: la serie del EURUSD, más lenta que la base, se alinea con el último
+    valor conocido en cada barra y nunca con uno posterior."""
+    f = ficha(simbolo="GDAXI", divisa_beneficio="EUR")
+    filas = plano(4)
+    ts = np.array([T0 - M15, T0 + 2 * M15], np.int64)
+    conv = SerieConversion(ts, np.array([1.10, 1.20]))
+    m = construir(barras(filas), "M15", "M15", f, conversion=conv)
+    assert m.conversion == pytest.approx([1.10, 1.10, 1.20, 1.20])
+    with pytest.raises(ErrorMercado, match="empieza después"):
+        construir(
+            barras(filas), "M15", "M15", f, conversion=SerieConversion(ts[1:], np.array([1.20]))
+        )
+    with pytest.raises(ErrorMercado, match="serie de conversión"):
+        construir(barras(filas), "M15", "M15", f)
 
 
 # --- Estrés para el Monte Carlo de la suite (fase 2) -------------------------------

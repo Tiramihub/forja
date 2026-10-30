@@ -18,7 +18,7 @@ from core.data.ficha import FichaSimbolo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.compilar import Cache
-from core.engine.mercado import Mercado, construir
+from core.engine.mercado import Mercado, SerieConversion, construir
 from core.engine.motor import Config, Resultado, ejecutar
 from core.flujos.backtest import costes_de, params_de
 from core.graph.esquema import Grafo
@@ -62,6 +62,8 @@ class Contexto:
     procesos: int = 1
     # El manifiesto al que apuntan las pruebas; si no se da, el de cada optimización.
     manifiesto_ruta: str | None = None
+    # La conversión a la divisa de la cuenta, si la ficha no gana en ella (GDAXI: EUR).
+    conversion: SerieConversion | None = None
 
     def __post_init__(self) -> None:
         self.paso = TF_NS[self.tf_base]
@@ -122,11 +124,18 @@ class Contexto:
         if tabla is None:
             clave = (desde, hasta)
             if clave not in self._mercados:
-                m = construir(self.recorte(desde, hasta), self.tf_base, self.tf, self.ficha)
+                m = construir(
+                    self.recorte(desde, hasta),
+                    self.tf_base,
+                    self.tf,
+                    self.ficha,
+                    conversion=self.conversion,
+                )
                 self._mercados[clave] = (m, {})
             m, cache = self._mercados[clave]
         else:
-            m, cache = construir(tabla, self.tf_base, self.tf, self.ficha), {}
+            m = construir(tabla, self.tf_base, self.tf, self.ficha, conversion=self.conversion)
+            cache = {}
         return m, ejecutar(grafo, m, motor or self.motor, cache=cache)
 
     def tramos(self, ej: Ejecucion) -> tuple[MetricasTramo, MetricasTramo, MetricasTramo]:
@@ -188,7 +197,14 @@ class Contexto:
         backtests que no suman a la N (el cementerio del sobreajuste del reporte)."""
         tabla = self.recorte(desde, hasta)
         tarea = Tarea(
-            self.grafo, tabla, self.tf_base, self.tf, self.ficha, self.motor, self.objetivo
+            self.grafo,
+            tabla,
+            self.tf_base,
+            self.tf,
+            self.ficha,
+            self.motor,
+            self.objetivo,
+            self.conversion,
         )
         with EvaluadorBacktest(tarea, self.procesos) as ev:
             evaluados = ev(idxs)
@@ -224,7 +240,14 @@ class Contexto:
         """Optimiza en [desde, hasta) y anota cada combinación como prueba de selección."""
         tabla = self.recorte(desde, hasta)
         tarea = Tarea(
-            self.grafo, tabla, self.tf_base, self.tf, self.ficha, self.motor, self.objetivo
+            self.grafo,
+            tabla,
+            self.tf_base,
+            self.tf,
+            self.ficha,
+            self.motor,
+            self.objetivo,
+            self.conversion,
         )
         with EvaluadorBacktest(tarea, self.procesos) as ev:
             r = optimizar(self.espacio, ev, config, self.semilla)
