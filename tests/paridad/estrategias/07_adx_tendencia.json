@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-07-adx-tendencia",
+  "nombre": "Referencia 7: ADX con filtro de tendencia: y, o y no",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "adx",
+      "tipo": "indicador.adx",
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "veinticinco",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 25.0
+        }
+      }
+    },
+    {
+      "id": "treinta",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 30.0
+        }
+      }
+    },
+    {
+      "id": "fuerte",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "adx.adx",
+        "b": "veinticinco"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "muy_fuerte",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "adx.adx",
+        "b": "treinta"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "alcista",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "adx.mas_di",
+        "b": "adx.menos_di"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "bajista",
+      "tipo": "logica.no",
+      "entradas": {
+        "a": "alcista"
+      }
+    },
+    {
+      "id": "tendencia",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "fuerte",
+        "b": "muy_fuerte"
+      }
+    },
+    {
+      "id": "larga",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "tendencia",
+        "b": "alcista"
+      }
+    },
+    {
+      "id": "corta",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "tendencia",
+        "b": "bajista"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "larga"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "tiempo_compra",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 24
+        }
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "corta"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "tiempo_venta",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 24
+        }
+      }
+    }
+  ]
+}

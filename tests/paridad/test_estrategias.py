@@ -1,0 +1,30 @@
+"""Las 20 estrategias de referencia de la paridad (plan de la fase 3, §6): son válidas,
+operan y, entre todas, cubren todos los nodos que se pueden exportar."""
+
+from pathlib import Path
+
+import pytest
+
+from core.graph.catalogo import CATALOGO
+from core.graph.migrar import cargar_fichero
+
+ESTRATEGIAS = sorted((Path(__file__).parent / "estrategias").glob("*.json"))
+NO_EXPORTABLES = {"filtro.azar"}  # solo sirve para calibrar la suite
+
+
+def test_son_20_y_validas() -> None:
+    assert len(ESTRATEGIAS) == 20
+    for f in ESTRATEGIAS:
+        g = cargar_fichero(f)
+        assert g.timeframe == "H1" and g.simbolo_por_defecto in ("XAUUSD", "EURUSD"), f.name
+
+
+def test_cubren_todos_los_nodos() -> None:
+    usados = {n.tipo for f in ESTRATEGIAS for n in cargar_fichero(f).nodos}
+    nodos = {t for t in CATALOGO.tipos() if not t.startswith("fuente.")}
+    assert nodos - NO_EXPORTABLES - usados == set()
+
+
+@pytest.mark.parametrize("tipo", ["orden.mercado", "orden.stop", "orden.limite"])
+def test_cubren_los_tipos_de_orden(tipo: str) -> None:
+    assert any(n.tipo == tipo for f in ESTRATEGIAS for n in cargar_fichero(f).nodos)

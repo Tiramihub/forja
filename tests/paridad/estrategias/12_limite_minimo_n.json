@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-12-limite-minimo-n",
+  "nombre": "Referencia 12: límite en el mínimo de N barras con caducidad",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "tendencia",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 200
+        }
+      }
+    },
+    {
+      "id": "minimo",
+      "tipo": "nivel.minimo_n",
+      "params": {
+        "barras": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "encima",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "tendencia"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.limite",
+      "entradas": {
+        "senal": "encima",
+        "nivel_largo": "minimo"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        },
+        "cancelar": {
+          "valor": "barras"
+        },
+        "expiracion_barras": {
+          "valor": 5
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 400
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    }
+  ]
+}

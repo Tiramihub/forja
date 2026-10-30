@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-13-primera-barra",
+  "nombre": "Referencia 13: primera barra del día y primera vez del día",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "primera",
+      "tipo": "logica.primera_barra_dia"
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "larga",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "primera",
+        "b": "sube"
+      }
+    },
+    {
+      "id": "baja_primera",
+      "tipo": "logica.primera_vez_dia",
+      "entradas": {
+        "senal": "baja"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "larga"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 12.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "tiempo_compra",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        }
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "baja_primera"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "distancia": {
+          "valor": 12.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    },
+    {
+      "id": "tiempo_venta",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-19-varias-posiciones",
+  "nombre": "Referencia 19: hasta 3 posiciones a la vez con órdenes límite",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "hace3",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "hace3"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "desv",
+      "tipo": "indicador.desviacion",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "desv_antes",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "desv"
+      },
+      "params": {
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "agita",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "desv",
+        "b": "desv_antes"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "techo",
+      "tipo": "nivel.maximo_n",
+      "params": {
+        "barras": {
+          "valor": 50
+        }
+      }
+    },
+    {
+      "id": "lejos",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "techo"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "sube",
+        "b": "agita"
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "s1",
+        "b": "lejos"
+      }
+    },
+    {
+      "id": "suelo",
+      "tipo": "nivel.minimo_n",
+      "params": {
+        "barras": {
+          "valor": 5
+        }
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.limite",
+      "entradas": {
+        "senal": "senal",
+        "nivel_largo": "suelo"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        },
+        "max_posiciones": {
+          "valor": 3
+        },
+        "cancelar": {
+          "valor": "barras"
+        },
+        "expiracion_barras": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    }
+  ]
+}

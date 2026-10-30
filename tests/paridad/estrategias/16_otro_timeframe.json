@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-16-otro-timeframe",
+  "nombre": "Referencia 16: confirmación con la última vela H4 cerrada",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "h4",
+      "tipo": "datos.otro_timeframe",
+      "params": {
+        "timeframe": {
+          "valor": "H4"
+        }
+      }
+    },
+    {
+      "id": "media",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "precio.close",
+        "b": "media"
+      }
+    },
+    {
+      "id": "h4_sube",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "h4.close",
+        "b": "h4.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce",
+        "b": "h4_sube"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "tiempo_compra",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 8
+        }
+      }
+    }
+  ]
+}

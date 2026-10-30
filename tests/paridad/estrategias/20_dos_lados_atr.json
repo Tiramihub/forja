@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-20-dos-lados-atr",
+  "nombre": "Referencia 20: las dos direcciones con lote fijo y filtro de ATR",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "atr",
+      "tipo": "indicador.atr",
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "atr_medio",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "atr"
+      },
+      "params": {
+        "periodo": {
+          "valor": 50
+        }
+      }
+    },
+    {
+      "id": "media",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 100
+        }
+      }
+    },
+    {
+      "id": "volatil",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "atr",
+        "b": "atr_medio"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "precio.close",
+        "b": "media"
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.cruza_abajo",
+      "entradas": {
+        "a": "precio.close",
+        "b": "media"
+      }
+    },
+    {
+      "id": "larga",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "sube",
+        "b": "volatil"
+      }
+    },
+    {
+      "id": "corta",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "baja",
+        "b": "volatil"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "larga"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "corta"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "objetivo_venta",
+      "tipo": "salida.objetivo_atr",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    }
+  ]
+}

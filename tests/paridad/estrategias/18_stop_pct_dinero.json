@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-18-stop-pct-dinero",
+  "nombre": "Referencia 18: stop en % y riesgo fijo en dinero",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rsi",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "cincuenta",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 50.0
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "rsi",
+        "b": "cincuenta"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cruce"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.dinero",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "importe": {
+          "valor": 100.0
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_pct",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "pct": {
+          "valor": 0.3
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_r",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-06-estocastico-parcial",
+  "nombre": "Referencia 6: estocástico con cierre parcial",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "esto",
+      "tipo": "indicador.estocastico",
+      "params": {
+        "k": {
+          "valor": 14
+        },
+        "d": {
+          "valor": 3
+        },
+        "lento": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "veinte",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 20.0
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "esto.k",
+        "b": "esto.d"
+      }
+    },
+    {
+      "id": "bajo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "esto.k",
+        "b": "veinte"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce",
+        "b": "bajo"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 250
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_r",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "parcial_compra",
+      "tipo": "salida.parcial",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "fraccion": {
+          "valor": 0.5
+        },
+        "objetivo_r": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}

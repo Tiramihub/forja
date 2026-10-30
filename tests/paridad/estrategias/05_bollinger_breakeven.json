@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-05-bollinger-breakeven",
+  "nombre": "Referencia 5: Bollinger con breakeven",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "bandas",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        },
+        "desviaciones": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "toca",
+      "tipo": "logica.cruza_abajo",
+      "entradas": {
+        "a": "precio.close",
+        "b": "bandas.inferior"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "toca"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 1.5
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "be_compra",
+      "tipo": "salida.breakeven",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "activar_r": {
+          "valor": 1.0
+        },
+        "margen_r": {
+          "valor": 0.1
+        }
+      }
+    }
+  ]
+}

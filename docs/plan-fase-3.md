@@ -1,6 +1,6 @@
 # Plan de la Fase 3 — generador MQL y paridad con MetaTrader
 
-Fecha: 2026-10-30. Estado: **pendiente de revisión por Adrián** (preguntas al final).
+Fecha: 2026-10-30. Estado: **aprobado** (respuestas al final).
 
 Como pide §17: primero este plan, luego las pruebas y luego el código. La regla de la fase,
 de §11: un EA solo se da por bueno cuando el Strategy Tester de MT5 reproduce las
@@ -295,3 +295,25 @@ y 6.
       principal (Opus 5.5). Las plantillas de nodos de series (paso 4), en una sesión de
       Sonnet 5.5 con esfuerzo medio, con instrucciones cerradas: cada plantilla debe pasar
       su golden.
+
+## Respuestas aprobadas (2026-10-30)
+
+Adrián aprobó el plan con **todas las propuestas**:
+
+1. **Datos.** La paridad corre sobre las barras M1 del bróker, exportadas al almacén. El
+   símbolo personalizado con datos de Dukascopy, solo para diagnosticar.
+2. **Modelo de ticks.** «1 minuto OHLC» para la suite, y una pasada informativa con «Cada
+   tick real» en 2 estrategias.
+3. **Operaciones.** Salen del volcado CSV del EA. Del informe solo se lee el beneficio neto.
+4. **Bróker.** MetaQuotes-Demo, con fichas `mt5:<servidor>` sacadas de `SymbolInfo`.
+5. **MQL4.** El generador y sus instantáneas, en esta fase. La compilación y la paridad,
+   cuando Adrián instale un terminal MT4.
+6. **Modelos congelados.** Las plantillas y su golden con modelos de referencia, en esta
+   fase.
+7. **Gestión manual.** Un grafo «gestor», sin órdenes y solo exportable, probado con un EA
+   auxiliar en el tester.
+8. **Diferencias con MT5.** Se miden primero. El motor solo cambia donde rompan la paridad,
+   cada vez con su ADR.
+9. **Estrategias de referencia.** La lista del §6.
+10. **Modelos.** El núcleo, en la sesión principal (Opus 5.5). Las plantillas de nodos de
+    series, en una sesión de Sonnet 5.5 con esfuerzo medio.

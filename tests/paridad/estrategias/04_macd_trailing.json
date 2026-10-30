@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-04-macd-trailing",
+  "nombre": "Referencia 4: MACD con stop y trailing ATR",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "macd",
+      "tipo": "indicador.macd",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "rapida": {
+          "valor": 12
+        },
+        "lenta": {
+          "valor": 26
+        },
+        "senal": {
+          "valor": 9
+        }
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "macd.linea",
+        "b": "macd.senal"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "sube"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "trailing_compra",
+      "tipo": "salida.trailing_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    }
+  ]
+}

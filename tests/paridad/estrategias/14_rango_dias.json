@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-14-rango-dias",
+  "nombre": "Referencia 14: expansión del rango de N días, con nivel fijo",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rango",
+      "tipo": "nivel.rango_dias",
+      "params": {
+        "dias": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "suelo",
+      "tipo": "nivel.fijo",
+      "params": {
+        "valor": {
+          "valor": 0.5
+        }
+      }
+    },
+    {
+      "id": "expansion",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rango.rango_hoy",
+        "b": "rango.media"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "cara",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "suelo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "e1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "expansion",
+        "b": "baja"
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "e1",
+        "b": "cara"
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    },
+    {
+      "id": "objetivo_venta",
+      "tipo": "salida.objetivo_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    }
+  ]
+}

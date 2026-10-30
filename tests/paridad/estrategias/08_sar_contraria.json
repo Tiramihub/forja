@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-08-sar-contraria",
+  "nombre": "Referencia 8: SAR parabólico con salida por señal contraria",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "sar",
+      "tipo": "indicador.sar",
+      "params": {
+        "paso": {
+          "valor": 0.02
+        },
+        "maximo": {
+          "valor": 0.2
+        }
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "precio.close",
+        "b": "sar"
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.cruza_abajo",
+      "entradas": {
+        "a": "precio.close",
+        "b": "sar"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "sube"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "contraria_compra",
+      "tipo": "salida.senal_contraria",
+      "entradas": {
+        "orden": "compra",
+        "senal": "baja"
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "baja"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "contraria_venta",
+      "tipo": "salida.senal_contraria",
+      "entradas": {
+        "orden": "venta",
+        "senal": "sube"
+      }
+    }
+  ]
+}

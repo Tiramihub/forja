@@ -25,6 +25,7 @@ from cli.config import raiz_almacen
 from core.data.almacen import Almacen
 from core.data.remuestreo import remuestrear
 from core.data.tiempo import Calendario
+from core.flujos.descarga import PREFIJO_NOTA
 
 MT5 = Path(r"C:\Program Files\MetaTrader 5")
 RAIZ = Path(__file__).resolve().parents[1]
@@ -45,7 +46,9 @@ def carpeta_terminal() -> Path:
 def exportar_velas(almacen: Almacen, dataset: str | None, comun: Path) -> Path:
     candidatos = [m for m in almacen.listar() if "XAUUSD" in m.simbolos]
     m = next((c for c in candidatos if c.dataset_id == dataset), None) if dataset else None
-    m = m or max(candidatos, key=lambda c: c.creado)
+    # Por defecto, la base M15 importada del vault, no un dataset descargado después en M1.
+    del_vault = [c for c in candidatos if not (c.nota or "").startswith(PREFIJO_NOTA)]
+    m = m or max(del_vault, key=lambda c: (c.creado, c.dataset_id))
     base = almacen.leer(m.dataset_id, "XAUUSD", "M15")
     h1 = remuestrear(base, "M15", "H1", Calendario()).tabla
     ts = h1.column("ts").to_numpy()

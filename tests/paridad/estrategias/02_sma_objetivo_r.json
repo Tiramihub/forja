@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-02-sma-objetivo-r",
+  "nombre": "Referencia 2: cruce de SMA con objetivo en R y riesgo en %",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rapida",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10
+        }
+      }
+    },
+    {
+      "id": "lenta",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 30
+        }
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "rapida",
+        "b": "lenta"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "sube"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.porcentaje",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "riesgo_pct": {
+          "valor": 1.0
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_r",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    }
+  ]
+}
