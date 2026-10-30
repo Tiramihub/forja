@@ -41,6 +41,13 @@ def test_rechazado_por_cada_capa_de_rechazo() -> None:
 def test_rechazado_por_muestra() -> None:
     d = decidir(capas(), 99, 40, 90.0, CFG)  # ADR-0006
     assert d.veredicto == "rechazado" and "muestra" in d.motivos
+    # Si ya lo dijo el filtro de muestra del embudo, no se repite.
+    embudo = [
+        c if c.clave != "embudo" else Capa("embudo", "Embudo", "falla", "x", "muestra")
+        for c in capas()
+    ]
+    d = decidir(embudo, 99, 40, 90.0, CFG)
+    assert d.motivos == ["muestra"] and d.explicacion.count("ADR-0006") == 0
 
 
 def test_fragil() -> None:

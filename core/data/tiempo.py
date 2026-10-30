@@ -10,6 +10,9 @@ from dataclasses import dataclass
 import numpy as np
 import polars as pl
 
+# 0 = lunes, como `dia_semana` de las series.
+DIAS_SEMANA = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo")
+
 DIA_NS = 86_400 * 10**9
 
 

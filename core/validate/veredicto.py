@@ -81,7 +81,7 @@ def decidir(
     if operaciones < u.min_operaciones or rechazo:
         motivos = _motivos(rechazo)
         razones = [c.explicacion for c in rechazo]
-        if operaciones < u.min_operaciones:
+        if operaciones < u.min_operaciones and "muestra" not in motivos:  # ya lo dijo el embudo
             motivos.append("muestra")
             razones.append(
                 f"Solo {operaciones} operaciones: hacen falta al menos {u.min_operaciones} "

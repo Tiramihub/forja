@@ -4,6 +4,7 @@ matemática, entradas, salidas y riesgo que necesita el modelo de ejecución de 
 Ningún nodo es exportable todavía: las plantillas MQL llegan en la fase 3.
 """
 
+from core.data.tiempo import DIAS_SEMANA
 from core.graph.catalogo import Catalogo, EspecParam, TipoNodo
 from core.graph.tipos import TipoPuerto
 
@@ -330,6 +331,18 @@ def _nodos() -> list[TipoNodo]:
                 "reloj": _opcion(("broker", "utc", "nueva_york", "londres", "madrid"), "broker"),
             },
             descripcion="Cierto si la barra empieza dentro de [desde, hasta) en ese reloj.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="filtro.dia_semana",
+            categoria="filtro",
+            salidas={"senal": P.SENAL},
+            params={dia: _opcion(("operar", "excluir"), "operar") for dia in DIAS_SEMANA},
+            descripcion=(
+                "Cierto si el día del bróker de la barra no está excluido. Sus días son las "
+                "exclusiones del Auto-Pro (ADR-0019)."
+            ),
         )
     )
     n.append(

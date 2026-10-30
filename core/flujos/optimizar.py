@@ -29,6 +29,7 @@ from core.flujos.backtest import (
     elegir_dataset,
     params_de,
 )
+from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar_fichero
 from core.optimize.espacio import Espacio, Indice
@@ -56,10 +57,13 @@ class Optimizacion:
     hasta: str
     corte_holdout: str
     avisos: list[str] = field(default_factory=list)
+    grafo: Grafo | None = None  # el optimizado (con las exclusiones, en el Auto-Pro)
+    simbolo: str = ""
+    tf: str = ""
 
 
 def optimizar_estrategia(
-    estrategia: Path,
+    estrategia: Path | Grafo,
     simbolo: str,
     tf: str | None,
     *,
@@ -76,7 +80,7 @@ def optimizar_estrategia(
 ) -> Optimizacion:
     motor = motor or Config()
     base = base or Path.cwd()
-    grafo = cargar_fichero(estrategia)
+    grafo = estrategia if isinstance(estrategia, Grafo) else cargar_fichero(estrategia)
     tf = tf or grafo.timeframe
     ficha = fichas_ejemplo().get(simbolo)
     if ficha is None:
@@ -126,10 +130,14 @@ def optimizar_estrategia(
     plano = json.loads(json.dumps(resumen, default=_json))
     html = generar_optimizacion(plano, simbolo, tf)
     (carpeta / "reporte.html").write_text(html, encoding="utf-8")
+    # La estrategia optimizada va con los resultados: con ella y el manifiesto se rehace todo.
+    fichero = carpeta / "estrategia.json"
+    fichero.write_text(grafo.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8")
+    origen = estrategia if isinstance(estrategia, Path) else fichero
     try:
-        ruta_estrategia = estrategia.resolve().relative_to(base.resolve()).as_posix()
+        ruta_estrategia = origen.resolve().relative_to(base.resolve()).as_posix()
     except ValueError:
-        ruta_estrategia = str(estrategia.resolve())
+        ruta_estrategia = str(origen.resolve())
     Manifiesto(
         plataforma=plataforma_actual(),
         estrategia={
@@ -154,7 +162,9 @@ def optimizar_estrategia(
         semilla=semilla,
         comando=shlex.join(comando) if comando else f"forja optimizar {ruta_estrategia}",
     ).guardar(carpeta / "manifest.json")
-    return Optimizacion(carpeta, r, por_idx, ctx.familia, desde, hasta, corte, avisos)
+    return Optimizacion(
+        carpeta, r, por_idx, ctx.familia, desde, hasta, corte, avisos, grafo, simbolo, tf
+    )
 
 
 def aviso_borde(borde: list[str]) -> str:

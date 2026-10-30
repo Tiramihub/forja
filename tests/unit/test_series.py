@@ -85,6 +85,18 @@ def test_filtro_horario() -> None:
     assert noche[0] and noche[3] and not noche[4] and noche[92]
 
 
+def test_filtro_dia_semana() -> None:
+    m = _mercado(_dias(5))  # de lunes a viernes del bróker
+    dias = {d: "operar" for d in ("lunes", "martes", "miercoles", "jueves", "viernes")}
+    dias |= {"sabado": "operar", "domingo": "operar"}
+    todo = ev("filtro.dia_semana", m, **dias)["senal"]
+    assert todo.all()
+    sin = ev("filtro.dia_semana", m, **(dias | {"martes": "excluir", "viernes": "excluir"}))
+    dia = m.barra.dia_semana
+    assert set(dia[sin["senal"]].tolist()) == {0, 2, 3}  # lunes, miércoles y jueves
+    assert not sin["senal"][dia == 1].any() and not sin["senal"][dia == 4].any()
+
+
 def test_otro_timeframe_alineado_al_cierre() -> None:
     filas = [(float(i), i + 0.5, i - 0.5, i + 0.25) for i in range(2 * DIA)]
     m = _mercado(filas)

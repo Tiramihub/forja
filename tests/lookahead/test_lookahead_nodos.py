@@ -71,6 +71,8 @@ def _params_por_defecto(tipo: str) -> dict[str, Any]:
         params[nombre] = ParamOpcion(valor=v) if isinstance(v, str) else ParamNumerico(valor=v)
     if tipo == "datos.otro_timeframe":
         params["timeframe"] = ParamOpcion(valor="H4")
+    if tipo == "filtro.dia_semana":  # con todo "operar" la señal sería trivial
+        params["martes"] = params["viernes"] = ParamOpcion(valor="excluir")
     return _params(Nodo(id="x", tipo=tipo, params=params))
 
 

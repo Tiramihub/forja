@@ -4,6 +4,7 @@
   sensibilidad, abanico de Monte Carlo, significación (azar, beta con el espejo, Deflated
   Sharpe y PBO), mapa de supervivencia, régimen y manifiesto.
 - **Optimización:** el Top 5 con su meseta y los mapas de calor.
+- **Lote:** el mapa de supervivencia estrategia × activo, con enlaces a cada validación.
 
 ECharts va incrustado, como en el reporte de la fase 1. Nunca promete rentabilidad: el aviso
 va arriba y abajo, y el preveredicto dice que el holdout aún no se ha abierto. Se imprime a
@@ -76,3 +77,13 @@ def generar_optimizacion(resultados: dict[str, Any], simbolo: str, tf: str) -> s
         echarts=_echarts(),
         version=core.__version__,
     )
+
+
+def generar_lote(datos: dict[str, Any]) -> str:
+    """El reporte de `forja validar-lote`: el mapa de supervivencia estrategia × activo."""
+    plantilla = (
+        resources.files("core.reportes").joinpath("plantilla_lote.html").read_text(encoding="utf-8")
+    )
+    env = Environment(autoescape=select_autoescape(default=True, default_for_string=True))
+    celdas = {(p["estrategia"], p["simbolo"]): p for p in datos["parejas"]}
+    return env.from_string(plantilla).render(d=datos, celdas=celdas, nombres=NOMBRES)

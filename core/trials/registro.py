@@ -188,7 +188,8 @@ class Registro:
     def __init__(self, ruta: Path, *, reloj: Callable[[], str] = _ahora_iso) -> None:
         ruta.parent.mkdir(parents=True, exist_ok=True)
         self.ruta = ruta
-        self._con = sqlite3.connect(ruta)
+        # La validación en lote escribe desde varios procesos: se espera al bloqueo.
+        self._con = sqlite3.connect(ruta, timeout=120.0)
         self._con.row_factory = sqlite3.Row
         self._con.execute("PRAGMA foreign_keys = ON")
         self._migrar_corte_por_timeframe()

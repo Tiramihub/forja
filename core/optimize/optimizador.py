@@ -12,6 +12,7 @@ from typing import Any, Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
+from core.optimize.autopro import barrido
 from core.optimize.espacio import Espacio, Indice, Valor
 from core.optimize.meseta import Meseta, clasificar, fuera_del_rango, vecinos
 from core.optimize.metodos import genetica, rejilla, sobol
@@ -21,8 +22,9 @@ from core.optimize.top import top_diverso
 class ConfigOptimizacion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    # auto: la rejilla completa si cabe en el presupuesto; si no, Sobol.
-    metodo: Literal["auto", "rejilla", "sobol", "genetica"] = "rejilla"
+    # auto: la rejilla completa si cabe en el presupuesto; si no, Sobol. autopro: barrido
+    # grueso → fino (core/optimize/autopro.py).
+    metodo: Literal["auto", "rejilla", "sobol", "genetica", "autopro"] = "rejilla"
     # Por defecto, las 9.000 del Auto-Pro local de StratOS. Más pruebas son más riesgo de
     # seleccionar suerte: todas suman a la N del veredicto.
     presupuesto: int = Field(9000, ge=1)
@@ -91,6 +93,8 @@ def optimizar(
         lote(list(rejilla(e)))
     elif metodo == "sobol":
         lote(sobol(e, config.presupuesto, semilla))
+    elif metodo == "autopro":
+        barrido(e, lambda xs: [ev.puntuacion for ev in lote(xs)], config.presupuesto, semilla)
     else:
         genetica(e, lambda xs: [ev.puntuacion for ev in lote(xs)], config.presupuesto, semilla)
     r.evaluadas_busqueda = len(r.evaluados)

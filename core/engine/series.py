@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 
 from core.data.remuestreo import TF_NS, remuestrear
-from core.data.tiempo import DIA_NS, Calendario
+from core.data.tiempo import DIA_NS, DIAS_SEMANA, Calendario
 from core.engine.mercado import Mercado
 from core.indicators import medias, osciladores, tendencia, volatilidad
 
@@ -366,6 +366,13 @@ def _horario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas
     if desde <= hasta:
         return {"senal": (minuto >= desde) & (minuto < hasta)}
     return {"senal": (minuto >= desde) | (minuto < hasta)}
+
+
+@evaluador("filtro.dia_semana")
+def _dia_semana(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El día del bróker de la barra se sabe en su apertura: no mira el futuro."""
+    excluidos = [k for k, dia in enumerate(DIAS_SEMANA) if p[dia] == "excluir"]
+    return {"senal": ~np.isin(m.barra.dia_semana, excluidos)}
 
 
 @evaluador("filtro.azar")

@@ -291,6 +291,25 @@ Se mide la **entrada**, con las mismas salidas:
 - **Pruebas.** Sobre ruido, el PBO sale cerca de 0,5; con una variante con ventaja real,
   cerca de 0.
 
+## Validación en lote: `forja validar-lote` (`core/flujos/lote.py`)
+
+```
+forja validar-lote <carpeta o lista de .json> --data XAUUSD,EURUSD [--tf H1] [--rapida]
+                   [--config validacion.json] [--semilla 0] [--procesos N]
+```
+
+- **Qué hace.** Corre la suite por cada pareja estrategia × activo, en paralelo por
+  procesos, uno por validación. El resultado es el mismo con 1 o con N procesos.
+- **Cortes.** Los del holdout de cada activo se fijan antes de repartir el trabajo. Así dos
+  procesos no compiten por fijar el mismo.
+- **Registro.** Escriben todos en el mismo fichero: SQLite espera al bloqueo hasta 120 s.
+- **Multiactivo.** El de cada pareja usa los demás activos del lote.
+- **Si una pareja falla**, el lote sigue y la pareja queda anotada con su error.
+- **Salida** (`resultados/lote-<clave>/`):
+  - `lote.json`;
+  - `reporte.html`, con el mapa de supervivencia estrategia × activo. Cada celda lleva al
+    reporte de su validación.
+
 ## Capa 9: holdout (`examen.py`, `forja examen <carpeta>`)
 
 - **Qué se examina.** La combinación elegida, `estrategia.json` de la carpeta de la

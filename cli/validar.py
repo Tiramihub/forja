@@ -13,6 +13,7 @@ from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.engine.motor import Config
 from core.flujos.backtest import ErrorBacktest
+from core.flujos.lote import validar_lote
 from core.flujos.validar import examinar_en_almacen, validar_en_almacen
 from core.graph.migrar import GrafoInvalido
 from core.trials.registro import HoldoutNoAbierto, HoldoutYaAbierto, Registro
@@ -105,6 +106,47 @@ def examinar(args: argparse.Namespace) -> int:
     return 0
 
 
+def _estrategias(fuente: str) -> list[Path]:
+    """Una carpeta (todos sus .json) o una lista de ficheros separados por comas."""
+    carpeta = Path(fuente)
+    if carpeta.is_dir():
+        return sorted(carpeta.glob("*.json"))
+    return [Path(x.strip()) for x in fuente.split(",") if x.strip()]
+
+
+def validar_lote_cli(args: argparse.Namespace) -> int:
+    estrategias = _estrategias(args.estrategias)
+    faltan = [e for e in estrategias if not e.is_file()]
+    if not estrategias or faltan:
+        print(f"error: no hay estrategias o no existen: {faltan}", file=sys.stderr)
+        return 2
+    simbolos = [s.strip().upper() for s in args.data.split(",") if s.strip()]
+    almacen = Almacen(raiz_almacen())
+    try:
+        lote = validar_lote(
+            estrategias,
+            simbolos,
+            args.tf,
+            almacen=almacen,
+            config=_config(args.config, args.rapida),
+            semilla=args.semilla,
+            procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
+        )
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(
+        f"{len(lote.parejas)} validaciones ({len(estrategias)} estrategias × "
+        f"{len(simbolos)} activos):"
+    )
+    for p in lote.parejas:
+        estado = NOMBRES[p.veredicto] if p.veredicto else f"error: {p.error}"
+        print(f"  {p.estrategia:<30} {p.simbolo:<10} {estado}")
+    print(f"  reporte: {lote.carpeta / 'reporte.html'}")
+    print("  Preveredictos sobre datos pasados: no prometen rentabilidad.")
+    return 0 if all(p.veredicto for p in lote.parejas) else 1
+
+
 def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p = sub.add_parser("validar", help="suite de validación (capas 1-8): deja un preveredicto")
     p.add_argument("estrategia", help="grafo JSON")
@@ -125,6 +167,17 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
         "--procesos", type=int, help="por defecto, los núcleos físicos (la mitad de los lógicos)"
     )
     p.set_defaults(func=validar)
+    lote = sub.add_parser(
+        "validar-lote", help="la suite por cada pareja estrategia × activo, en paralelo"
+    )
+    lote.add_argument("estrategias", help="carpeta de grafos JSON o lista separada por comas")
+    lote.add_argument("--data", required=True, help="símbolos separados por comas")
+    lote.add_argument("--tf", help="timeframe (por defecto, el de cada grafo)")
+    lote.add_argument("--config", help="JSON con la ConfigValidacion")
+    lote.add_argument("--rapida", action="store_true", help="configuración reducida")
+    lote.add_argument("--semilla", type=int, default=0)
+    lote.add_argument("--procesos", type=int, help="validaciones a la vez")
+    lote.set_defaults(func=validar_lote_cli)
     e = sub.add_parser("examen", help="abre el holdout una sola vez y da el veredicto final")
     e.add_argument("validacion", help="carpeta de resultados de `forja validar`")
     e.set_defaults(func=examinar)

@@ -99,11 +99,63 @@ M15 (236.000 barras):
 ## Comando
 
 ```
-forja optimizar <estrategia.json> --data XAUUSD [--tf H1] [--metodo rejilla|sobol|genetica]
+forja optimizar <estrategia.json> --data XAUUSD [--tf H1] [--metodo auto|rejilla|sobol|genetica|autopro]
                 [--presupuesto 9000] [--objetivo sharpe|profit_factor|retorno_dd|sqn|compuesto]
                 [--min-operaciones 30 --max-dd --min-pf] [--semilla 0] [--procesos N]
 ```
 
 Imprime el Top 5 con su clase de meseta, su percentil 10 y el % de vecinos rentables, y
-cuántas pruebas suma ya la familia en el registro. El reporte HTML (Top 5 con su curva y los
-mapas de calor) llega con el de validación, en el paso 6 del plan.
+cuántas pruebas suma ya la familia en el registro. Deja en `resultados/opt-<clave>/`:
+- `resultados.json`;
+- `reporte.html`, con el Top 5 y los mapas de calor;
+- `estrategia.json`, el grafo optimizado;
+- `manifest.json`;
+- la matriz de retornos.
+
+## Auto-Pro (`core/optimize/autopro.py`, `core/flujos/autopro.py`; ADR-0019)
+
+```
+forja autopro <estrategia.json> --data XAUUSD [--tf H1] [--exclusiones dias,horas,lados]
+              [--presupuesto 9000] [--objetivo sharpe] [--semilla 0] [--procesos N]
+```
+
+- **Barrido grueso → fino** (el método `autopro` del optimizador):
+  1. **Rejilla gruesa.** Como mucho 8 valores por parámetro numérico, con los dos
+     extremos, y todas las opciones. Si no cabe en la mitad del presupuesto, se toma una
+     muestra.
+  2. **Mesetas gruesas.** Cada punto se puntúa por el percentil 10 de sus vecinos gruesos.
+     Los que caen fuera cuentan como 0 (ADR-0026). Se eligen las 3 mejores con el Top
+     diverso.
+  3. **Rejilla fina.** Alrededor de cada una, todos los valores originales entre sus dos
+     vecinos gruesos, con lo que queda del presupuesto.
+
+  Después sigue como cualquier método: vecindad de los finalistas, meseta y Top 5. Las dos
+  fases cuentan en el registro.
+- **Exclusiones.** Son parámetros del grafo, así que cuentan como pruebas. Cambian la
+  familia: el grafo con exclusiones es otro.
+  - **Días.** Un nodo `filtro.dia_semana` nuevo (`excl_dias`). Solo se optimizan los días
+    con al menos el 1 % de las barras del activo, en el reloj del bróker: excluir un día
+    sin datos no cambia nada, pero sumaría pruebas.
+  - **Horas.** Un `filtro.horario` nuevo (`excl_horas`), con la hora de inicio (0-23) y la
+    de fin (1-24) optimizables. Si el inicio es mayor que el fin, el tramo cruza la
+    medianoche.
+  - **Lados.** La `direccion` de cada orden pasa a ser optimizable:
+    - a mercado, entre largo y corto;
+    - pendiente, entre los lados que tienen su nivel, y «ambos» si tiene los dos.
+
+  Los filtros se combinan con la señal de cada orden. El grafo por defecto no excluye nada.
+- **Reproducibilidad.** Cada combinación del Top 5 se rehace desde el manifiesto:
+  - la estrategia guardada;
+  - los parámetros de su prueba en el registro;
+  - el dataset, cargado de nuevo del almacén.
+
+  Se evalúa en un evaluador nuevo. Sus retornos diarios y sus métricas deben ser los mismos,
+  bit a bit. Si no, el comando falla.
+
+## Nodo `filtro.dia_semana`
+
+Cierto si el día del bróker de la barra no está excluido. Cada día (`lunes` … `domingo`) es
+una opción: `operar` o `excluir`.
+- **Sin lookahead.** El día se sabe en la apertura de la barra, y lo comprueba la prueba de
+  lookahead con martes y viernes excluidos.
+- **Exportación.** No es exportable hasta la fase 3, como el resto de nodos.

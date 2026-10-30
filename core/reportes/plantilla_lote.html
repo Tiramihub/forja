@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validación en lote · {{ d.tf or "" }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --ambar:#f3d37a; --azul:#4c8dff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:20px; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); }
+  main { padding:8px 24px 32px; overflow-x:auto; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { padding:6px 10px; border:1px solid var(--borde); text-align:center; }
+  th { color:var(--suave); font-weight:500; }
+  td.t, th.t { text-align:left; }
+  td a { color:inherit; text-decoration:none; }
+  .robusto { background:rgba(196,255,27,.22); } .moderado { background:rgba(76,141,255,.22); }
+  .fragil { background:rgba(243,211,122,.22); } .rechazado { background:rgba(255,92,92,.18); }
+  .error { background:#2c2f35; color:var(--suave); }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+</style>
+</head>
+<body>
+<header><h1>Validación en lote{% if d.tf %} · {{ d.tf }}{% endif %}</h1></header>
+<div class="aviso">Preveredictos sobre datos pasados, sin abrir el holdout. No prometen rentabilidad. Cada pareja estrategia × activo es una validación completa, y todas suman al registro de pruebas.</div>
+<main>
+  <h2>Mapa de supervivencia</h2>
+  <table>
+    <tr><th class="t">Estrategia</th>{% for s in d.simbolos %}<th>{{ s }}</th>{% endfor %}</tr>
+    {% for e in d.estrategias %}
+    <tr><td class="t">{{ e }}</td>
+      {% for s in d.simbolos %}{% set p = celdas[(e, s)] %}
+      {% if p.veredicto %}<td class="{{ p.veredicto }}" title="{{ p.motivos|join(', ') }}"><a href="../{{ p.carpeta.split('/')[-1] }}/reporte.html">{{ nombres[p.veredicto] }}</a></td>
+      {% else %}<td class="error" title="{{ p.error }}">Error</td>{% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  <p class="nota">Cada celda lleva al reporte de su validación. Al pasar el ratón se ven los motivos.</p>
+  <h2>Veredictos</h2>
+  <table>
+    <tr><th class="t">Estrategia</th><th class="t">Activo</th><th class="t">Preveredicto</th><th class="t">Motivos</th></tr>
+    {% for p in d.parejas %}
+    <tr><td class="t">{{ p.estrategia }}</td><td class="t">{{ p.simbolo }}</td><td class="t {{ p.veredicto or 'error' }}">{{ nombres[p.veredicto] if p.veredicto else "Error" }}</td><td class="t">{{ p.motivos|join(", ") if p.veredicto else p.error }}</td></tr>
+    {% endfor %}
+  </table>
+</main>
+</body>
+</html>
