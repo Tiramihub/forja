@@ -10,7 +10,8 @@ ADR-0015 (N, holdout en tiempo e identidad de una prueba). La base de datos es S
   - `clave` única;
   - `hash_logica` y `hash_familia`;
   - `dataset_id`, `simbolo`, `timeframe`;
-  - `tramo` (`is`, `oos`, `wf_<k>`, `holdout`, `fresco` o `completo`), `desde`, `hasta`;
+  - `tramo` (`is`, `oos`, `wf_<k>`, `holdout`, `fresco`, `completo` o `simulado`, el de los
+    caminos del Vision Lab), `desde`, `hasta`;
   - `tipo` y `cuenta_seleccion`;
   - `params_json` y `costes_hash`;
   - `semilla` y `motor_version`;

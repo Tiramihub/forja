@@ -43,7 +43,7 @@ TipoPrueba = Literal[
 ]
 # Pruebas que nunca entran en N.
 TIPOS_ROBUSTEZ = frozenset({"sensibilidad", "montecarlo", "azar", "paridad"})
-PATRON_TRAMO = r"^(is|oos|holdout|fresco|completo|wf_[0-9]+)$"
+PATRON_TRAMO = r"^(is|oos|holdout|fresco|completo|simulado|wf_[0-9]+)$"
 PATRON_SHA256 = r"^[0-9a-f]{64}$"
 
 # A partir de tantas aperturas, el holdout de un activo se da por gastado (ADR-0003).

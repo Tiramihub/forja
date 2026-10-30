@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision Lab · {{ d.simbolo }} {{ d.tf }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --ambar:#f3d37a; --azul:#4c8dff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); display:flex; gap:24px;
+           align-items:baseline; flex-wrap:wrap; }
+  header h1 { margin:0; font-size:20px; }
+  header .dato { color:var(--suave); }
+  header .dato b { color:var(--texto); font-weight:600; }
+  .aviso { margin:12px 24px 0; padding:12px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); font-weight:600; }
+  main { padding:8px 24px 32px; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  .rejilla { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:10px; }
+  .tarjeta { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:10px 12px; }
+  .tarjeta .k { color:var(--suave); font-size:12px; }
+  .tarjeta .v { font-size:18px; font-variant-numeric:tabular-nums; margin-top:2px; }
+  .grafico { height:360px; background:var(--panel); border:1px solid var(--borde); border-radius:10px; }
+  .dos { display:grid; grid-template-columns:repeat(auto-fill, minmax(420px, 1fr)); gap:12px; }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { padding:5px 10px; border-bottom:1px solid var(--borde); text-align:right; }
+  th { color:var(--suave); font-weight:500; } td.t, th.t { text-align:left; }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Vision Lab</h1>
+  <span class="dato">Símbolo <b>{{ d.simbolo }}</b></span>
+  <span class="dato">Timeframe <b>{{ d.tf }}</b></span>
+  <span class="dato">Modelo <b>{{ "bootstrap de semanas" if d.modelo == "bloques" else "GARCH(1,1)" }}</b></span>
+  <span class="dato">Caminos <b>{{ d.caminos }}</b> a <b>{{ d.horizonte_dias }}</b> días</span>
+  <span class="dato">Semilla <b>{{ d.semilla }}</b></span>
+</header>
+<div class="aviso">{{ d.aviso }} Es una prueba de estrés: no valida la estrategia ni sustituye al holdout.{% if d.disenada %} La estrategia se diseñó sobre estos caminos: tiene que pasar <code>forja validar</code> con datos reales.{% endif %}</div>
+<main>
+  <div class="rejilla">
+    <div class="tarjeta"><div class="k">Neto, mediana</div><div class="v">{{ d.neto.p50|num }}</div></div>
+    <div class="tarjeta"><div class="k">Neto, p5 · p95</div><div class="v">{{ d.neto.p5|num }} · {{ d.neto.p95|num }}</div></div>
+    <div class="tarjeta"><div class="k">Caminos con pérdida</div><div class="v">{{ d.prob_perdida_pct|num(1) }} %</div></div>
+    <div class="tarjeta"><div class="k">Drawdown, mediana · p95</div><div class="v">{{ d.dd.p50|num }} % · {{ d.dd.p95|num }} %</div></div>
+    <div class="tarjeta"><div class="k">Sharpe, mediana</div><div class="v">{{ d.sharpe.p50|num }}</div></div>
+    <div class="tarjeta"><div class="k">Operaciones, mediana</div><div class="v">{{ d.operaciones_mediana|num(0) }}</div></div>
+  </div>
+  <h2>Precio: el histórico real y los caminos simulados</h2>
+  <div id="g_precio" class="grafico"></div>
+  <h2>Capital del EA sobre los caminos</h2>
+  <div id="g_equity" class="grafico"></div>
+  <p class="nota">Bandas del 5, 25, 50, 75 y 95 % de los caminos, día a día, desde el {{ d.inicio[:10] }}. Los caminos remuestrean semanas reales anteriores al corte del holdout: el holdout no entra.</p>
+  <div class="dos">
+    <div><h2>Neto por camino</h2><div id="g_neto" class="grafico"></div></div>
+    <div><h2>Drawdown máximo por camino</h2><div id="g_dd" class="grafico"></div></div>
+  </div>
+</main>
+<footer>{{ d.aviso }}</footer>
+<script>{{ echarts | safe }}</script>
+<script>
+const D = {{ datos | safe }};
+const base = { backgroundColor:'transparent', textStyle:{ color:'#cfd3d8' },
+  grid:{ left:70, right:20, top:20, bottom:40 }, tooltip:{ trigger:'axis' } };
+const eje = { axisLine:{ lineStyle:{ color:'#3a3d44' } }, splitLine:{ lineStyle:{ color:'#26282d' } } };
+function pintar(id, o) { echarts.init(document.getElementById(id)).setOption(Object.assign({}, base, o)); }
+function abanico(b, x, previo) {
+  // Bandas apiladas sobre un eje de categorías: la base invisible y encima el ancho.
+  const n = previo.length, rel = k => [...Array(n).fill(null), ...b[k]];
+  const ancho = (i, s) => [...Array(n).fill(null), ...b[s].map((v, j) => v - b[i][j])];
+  return [
+    { type:'line', data:previo.concat(Array(b.dia.length).fill(null)), showSymbol:false, lineStyle:{ color:'#e7e9ec', width:1.2 } },
+    { type:'line', data:rel('p5'), stack:'a', showSymbol:false, lineStyle:{ opacity:0 } },
+    { type:'line', data:ancho('p5', 'p95'), stack:'a', showSymbol:false, lineStyle:{ opacity:0 }, areaStyle:{ color:'rgba(76,141,255,.18)' } },
+    { type:'line', data:rel('p25'), stack:'b', showSymbol:false, lineStyle:{ opacity:0 } },
+    { type:'line', data:ancho('p25', 'p75'), stack:'b', showSymbol:false, lineStyle:{ opacity:0 }, areaStyle:{ color:'rgba(76,141,255,.35)' } },
+    { type:'line', data:rel('p50'), showSymbol:false, lineStyle:{ color:'#c4ff1b', width:1.5 } } ];
+}
+if (D.bandas_precio.dia) {
+  const previo = D.historico.map(p => p[1]);
+  const x = [...D.historico.map(p => new Date(p[0]).toISOString().slice(0, 10)), ...D.bandas_precio.dia.map(d => '+' + d)];
+  pintar('g_precio', { xAxis:Object.assign({ type:'category', data:x, boundaryGap:false }, eje), yAxis:Object.assign({ type:'value', scale:true }, eje),
+    series:abanico(D.bandas_precio, x, previo) });
+}
+if (D.bandas_equity.dia) {
+  const x = D.bandas_equity.dia.map(d => '+' + d);
+  pintar('g_equity', { xAxis:Object.assign({ type:'category', data:x, boundaryGap:false }, eje), yAxis:Object.assign({ type:'value', scale:true }, eje),
+    series:abanico(D.bandas_equity, x, []) });
+}
+function histograma(id, v, color) {
+  if (!v.length) return;
+  const mn = Math.min(...v), mx = Math.max(...v), n = 30, w = (mx - mn) / n || 1, c = Array(n).fill(0);
+  v.forEach(x => c[Math.min(n - 1, Math.floor((x - mn) / w))]++);
+  pintar(id, { xAxis:Object.assign({ type:'category', data:c.map((_, i) => (mn + i * w).toFixed(1)) }, eje), yAxis:Object.assign({ type:'value' }, eje),
+    series:[{ type:'bar', data:c.map((k, i) => ({ value:k, itemStyle:{ color:color(mn + (i + .5) * w) } })) }] });
+}
+histograma('g_neto', D.netos, x => x >= 0 ? '#c4ff1b' : '#ff5c5c');
+histograma('g_dd', D.dd_pct, () => '#ff5c5c');
+</script>
+</body>
+</html>

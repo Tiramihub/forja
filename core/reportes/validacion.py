@@ -5,6 +5,7 @@
   Sharpe y PBO), mapa de supervivencia, régimen y manifiesto.
 - **Optimización:** el Top 5 con su meseta y los mapas de calor.
 - **Lote:** el mapa de supervivencia estrategia × activo, con enlaces a cada validación.
+- **Vision Lab:** el histórico, el abanico de los caminos y la distribución del EA sobre ellos.
 
 ECharts va incrustado, como en el reporte de la fase 1. Nunca promete rentabilidad: el aviso
 va arriba y abajo, y el preveredicto dice que el holdout aún no se ha abierto. Se imprime a
@@ -87,3 +88,16 @@ def generar_lote(datos: dict[str, Any]) -> str:
     env = Environment(autoescape=select_autoescape(default=True, default_for_string=True))
     celdas = {(p["estrategia"], p["simbolo"]): p for p in datos["parejas"]}
     return env.from_string(plantilla).render(d=datos, celdas=celdas, nombres=NOMBRES)
+
+
+def generar_estres(datos: dict[str, Any]) -> str:
+    """El reporte del Vision Lab: el histórico, el abanico de caminos y la distribución del EA
+    sobre ellos. Siempre con «Escenarios simulados a partir del pasado. No es una predicción.»"""
+    plantilla = (
+        resources.files("core.reportes")
+        .joinpath("plantilla_estres.html")
+        .read_text(encoding="utf-8")
+    )
+    env = Environment(autoescape=select_autoescape(default=True, default_for_string=True))
+    env.filters["num"] = _numero
+    return env.from_string(plantilla).render(d=datos, datos=json.dumps(datos), echarts=_echarts())

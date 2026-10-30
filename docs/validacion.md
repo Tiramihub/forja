@@ -360,6 +360,71 @@ Cada capa da aprobado, advertencia, falla, no aplica o no evaluada.
 Los dos son autocontenidos, con ECharts incrustado. Llevan una hoja de estilo de impresión
 para sacar el PDF desde el navegador.
 
+## Vision Lab como estrés (`vision.py`, `forja estres`; ADR-0016)
+
+```
+forja estres <estrategia.json> --data XAUUSD [--tf H1] [--modelo bloques|garch]
+             [--horizonte 365] [--caminos 1000] [--bloque 1] [--semilla 0]
+             [--disenar --presupuesto 500]
+```
+
+«Escenarios simulados a partir del pasado. No es una predicción.» Va en el comando y en el
+reporte, y nunca aparece un «% de precisión» ni de «fiabilidad».
+
+### Caminos
+
+Salen solo del tramo anterior al corte: el holdout no entra, y lo comprueba una prueba
+que cambia el holdout entero.
+
+- **Bloques** (el modelo por defecto).
+  - Se remuestrean semanas enteras del bróker, en bloques de `--bloque` semanas seguidas,
+    con reemplazo. La primera y la última semana de la historia, que pueden estar a
+    medias, no entran.
+  - Cada barra se toma relativa al cierre anterior (apertura, máximo, mínimo y cierre), con
+    su spread relativo, y se encadena desde el último cierre real.
+  - Así se conservan la forma de cada día, los huecos del fin de semana y lo que pasa
+    dentro del día: una ventaja horaria sigue ahí, como comprueba
+    `test_bloques_conserva_la_forma_intradia`.
+- **GARCH(1,1).**
+  - Se ajusta a los retornos diarios por máxima verosimilitud, con α, β ≥ 0 y α + β < 1.
+    La prueba recupera los parámetros de una serie GARCH conocida.
+  - Los días remuestreados se reescalan, en log, por la σ simulada entre la σ que tenía ese
+    día en la historia. La recursión sigue con el retorno ya reescalado.
+- **Fechas.** Las semanas se trasladan de 7 en 7 días en la hora del bróker, y se vuelven a
+  UTC con la diferencia horaria de la fecha nueva. Así una semana de invierno puesta en
+  verano no lleva barras del viernes al sábado.
+- **Semilla.** Cada camino tiene la suya, `(semilla, 10, k)`: misma semilla, mismos
+  caminos.
+- **Regímenes.** La cadena de regímenes llega con el clasificador de la fase 5.
+
+### Estrés
+
+- **Ejecución.** El EA, con los valores del grafo, se ejecuta con el mismo motor sobre cada
+  camino. Lleva delante los últimos 120 días reales, para que los indicadores lleguen
+  calientes, y se mide solo la parte simulada.
+- **Resultado.**
+  - la distribución del neto, del drawdown y del Sharpe (p5 a p95);
+  - el % de caminos con pérdida;
+  - dos abanicos del 5, 25, 50, 75 y 95 %: el del precio, junto al histórico real del
+    último año, y el del capital del EA.
+- **Registro.** Cada camino es una prueba `montecarlo` del tramo `simulado`: no suma a la N.
+- **Coste.** 1.000 caminos de un año en H1 cuestan unos 17 s.
+
+### Diseñar sobre el futuro proyectado (`--disenar`)
+
+- **Cómo.** Optimiza con la mediana del objetivo sobre los caminos (20 por defecto), que
+  empiezan en frío, sin la cola real.
+- **Registro.** Cada combinación es una prueba `optimizacion` del tramo `simulado`: **suma a
+  la N**, y endurece el Deflated Sharpe de la familia.
+- **Después.** Lo elegido se guarda en `estrategia.json` y se estresa. El comando recuerda
+  que tiene que pasar `forja validar` con datos reales.
+
+**Salida** (`resultados/estres-<clave>/`):
+- `estres.json`;
+- `reporte.html`;
+- `manifest.json`;
+- con `--disenar`, `estrategia.json` y `diseno.json`.
+
 ## Configuración
 
 - **`ConfigValidacion()`** es la de verdad: optimización `auto` con 9.000 combinaciones, que
