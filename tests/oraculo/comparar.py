@@ -12,6 +12,7 @@ from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo
 from core.engine.mercado import construir
 from core.engine.motor import Config, ejecutar
+from core.flujos.descarga import PREFIJO_NOTA
 from core.graph.migrar import cargar_fichero
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -45,8 +46,16 @@ def leer_oraculo(regla: str) -> dict[str, np.ndarray]:
 
 def ejecutar_forja(regla: str, almacen: Almacen) -> pa.Table:
     simbolo, tf = REGLAS[regla]
+    # Los datos del vault, los mismos que usó el motor de referencia: nunca un dataset
+    # descargado después (en M1, con otra procedencia), aunque sea más reciente.
     ds = max(
-        (m for m in almacen.listar() if simbolo in m.simbolos and m.fuente == "dukascopy"),
+        (
+            m
+            for m in almacen.listar()
+            if simbolo in m.simbolos
+            and m.fuente == "dukascopy"
+            and not (m.nota or "").startswith(PREFIJO_NOTA)
+        ),
         key=lambda m: m.creado,
     )
     tabla = almacen.leer(ds.dataset_id, simbolo, "M15")

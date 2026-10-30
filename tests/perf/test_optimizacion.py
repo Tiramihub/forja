@@ -10,6 +10,7 @@ import pytest
 from cli.config import raiz_almacen
 from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo
+from core.flujos.descarga import PREFIJO_NOTA
 from core.optimize.espacio import Espacio
 from core.optimize.evaluador import EvaluadorBacktest, Tarea
 from core.optimize.metodos import sobol
@@ -22,7 +23,14 @@ DIEZ_ANIOS = 10 * 365 * 86_400 * 10**9
 
 def _xauusd() -> object:
     almacen = Almacen(Path(raiz_almacen()))
-    candidatos = [m for m in almacen.listar() if "XAUUSD" in m.simbolos and m.fuente == "dukascopy"]
+    # La base M15 importada del vault, no un dataset descargado después en M1.
+    candidatos = [
+        m
+        for m in almacen.listar()
+        if "XAUUSD" in m.simbolos
+        and m.fuente == "dukascopy"
+        and not (m.nota or "").startswith(PREFIJO_NOTA)
+    ]
     if not candidatos:
         pytest.skip("falta el dataset de XAUUSD (forja datos importar)")
     m = max(candidatos, key=lambda x: (x.creado, x.dataset_id))

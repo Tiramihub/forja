@@ -8,10 +8,16 @@ El oráculo está en `tests/fixtures/oraculo/` (scripts/oraculo_nota86.py).
 import pytest
 
 from core.data.almacen import Almacen
+from core.flujos.descarga import PREFIJO_NOTA
 from tests.oraculo.comparar import RAIZ, REGLAS, comparar
 
 ALMACEN = Almacen(RAIZ / "data_store")
-DISPONIBLES = {s for m in ALMACEN.listar() if m.fuente == "dukascopy" for s in m.simbolos}
+DISPONIBLES = {
+    s
+    for m in ALMACEN.listar()
+    if m.fuente == "dukascopy" and not (m.nota or "").startswith(PREFIJO_NOTA)
+    for s in m.simbolos
+}
 
 
 @pytest.mark.parametrize("regla", sorted(REGLAS))
