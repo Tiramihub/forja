@@ -35,6 +35,7 @@ from core.mql.paridad import (
     ResultadoParidad,
     comparar,
     ficha_de_broker,
+    fuente_de_servidor,
     leer_volcado,
     operaciones_motor,
 )
@@ -79,7 +80,7 @@ def datos_del_broker(
     try:
         m = almacen.escribir(
             {(simbolo, "M1"): r.tabla},
-            fuente=f"mt5:{meta.get('servidor', '')}",
+            fuente=fuente_de_servidor(meta.get("servidor", "desconocido")),
             origen=r.origen,
             calidad={f"{simbolo}/M1": calidad},
             nota=f"Exportado de MT5 para la paridad ({zona})",

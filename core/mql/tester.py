@@ -25,7 +25,12 @@ _NETO = re.compile(
     r"(?:Total Net Profit|Beneficio Neto Total)\s*:\s*</td>\s*<td[^>]*>\s*(?:<b>)?\s*(-?[\d\s.,]+)",
     re.IGNORECASE,
 )
-_CUENTA = re.compile(r"authorization on (\S+) failed \(([^)]*)\)", re.IGNORECASE)
+_CUENTA = re.compile(
+    r"authorization on (?P<servidor>\S+) failed \((?P<causa>[^)]*)\)"
+    r"|(?P<entro>authorized on \S+)"
+    r"|(?P<sin_cuenta>account is not specified)",
+    re.IGNORECASE,
+)
 
 
 class ErrorTerminal(RuntimeError):
@@ -95,12 +100,20 @@ def beneficio_del_informe(html: str) -> float | None:
 
 
 def motivo_del_terminal(registro: str) -> str | None:
-    """Por qué el terminal no pudo trabajar, si su registro lo dice."""
-    m = _CUENTA.search(registro)
-    if m is None:
+    """Por qué el terminal no pudo trabajar, si su registro lo dice. Cuenta lo último que pasó
+    con la cuenta: el registro es de todo el día, y un fallo anterior ya puede estar resuelto."""
+    eventos = list(_CUENTA.finditer(registro))
+    if not eventos or eventos[-1]["entro"]:
         return None
+    m = eventos[-1]
+    if m["sin_cuenta"]:
+        return (
+            "el terminal arranca sin cuenta: entra en ella en MT5, marcando Guardar contraseña, "
+            "porque el tester arranca sin ventana y no puede pedirla. Luego ciérralo y vuelve a "
+            "lanzar esto."
+        )
     return (
-        f"el terminal no entra en la cuenta de {m.group(1)} ({m.group(2)}). Las cuentas demo "
+        f"el terminal no entra en la cuenta de {m['servidor']} ({m['causa']}). Las cuentas demo "
         "caducan: abre una nueva en MT5 (Archivo > Abrir una cuenta) y vuelve a lanzar esto."
     )
 

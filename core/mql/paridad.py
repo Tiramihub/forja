@@ -198,6 +198,11 @@ def comparar(
     )
 
 
+def fuente_de_servidor(servidor: str) -> str:
+    """El nombre con el que se anotan los datos y la ficha de un servidor de MT5."""
+    return f"mt5:{servidor.lower()}"
+
+
 def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet") -> FichaSimbolo:
     """La ficha con los datos que da `SymbolInfo` en la cabecera de la exportación. La
     paridad usa los costes del bróker, no los provisionales del vault. `SymbolInfo` no da la
@@ -211,7 +216,7 @@ def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet")
     reloj_zona, cierre = RELOJ_SERVIDOR[zona]
     datos = base.model_dump()
     datos |= {
-        "fuente_ficha": f"mt5:{servidor.lower()}",
+        "fuente_ficha": fuente_de_servidor(servidor),
         "punto": float(meta["punto"]),
         "digitos": int(meta["digitos"]),
         "contrato": float(meta["contrato"]),

@@ -19,6 +19,7 @@ from core.mql.paridad import (
     OperacionMT5,
     comparar,
     ficha_de_broker,
+    fuente_de_servidor,
     leer_volcado,
     operaciones_motor,
 )
@@ -81,6 +82,22 @@ def test_motivo_del_terminal() -> None:
     linea = "Network\t'1': authorization on MetaQuotes-Demo failed (Invalid account)"
     assert "cuenta" in (motivo_del_terminal(linea) or "")
     assert motivo_del_terminal("GQ\t0\t22:08:34\tTerminal\tstarted") is None
+
+
+def test_el_motivo_es_lo_ultimo_que_paso_con_la_cuenta() -> None:
+    fallo = "Network\t'1': authorization on MetaQuotes-Demo failed (Invalid account)"
+    entro = "Network\t'2': authorized on MetaQuotes-Demo through Access Point US 1"
+    sin_cuenta = "Tester\ttester not started because the account is not specified"
+    # Un fallo de hace un rato no explica lo de ahora, si después entró.
+    assert motivo_del_terminal(f"{fallo}\n{entro}") is None
+    assert "Invalid account" in (motivo_del_terminal(f"{entro}\n{fallo}") or "")
+    # Sin contraseña guardada el tester ni lo intenta: el aviso debe decir qué hacer.
+    motivo = motivo_del_terminal(f"{fallo}\n{entro}\n{sin_cuenta}") or ""
+    assert "cuenta" in motivo and "Guardar contraseña" in motivo
+
+
+def test_la_fuente_de_los_datos_cumple_el_formato_del_almacen() -> None:
+    assert fuente_de_servidor("MetaQuotes-Demo") == "mt5:metaquotes-demo"
 
 
 @pytest.mark.parametrize(
