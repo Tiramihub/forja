@@ -55,9 +55,45 @@ class SalidaTester:
     neto_informe: float | None  # None si el informe no se pudo leer
 
 
-def ini_tester(experto: str, c: ConfigTester, informe: str, set_fichero: str) -> str:
+def cuenta_del_terminal(terminal: Path) -> tuple[str, str] | None:
+    """La cuenta (número y servidor) con la que quedó el terminal, de su `common.ini`."""
+    ini = terminal / "config" / "common.ini"
+    if not ini.exists():
+        return None
+    seccion = ""
+    datos: dict[str, str] = {}
+    for linea in ini.read_bytes().decode("utf-16", errors="ignore").splitlines():
+        if linea.startswith("["):
+            seccion = linea.strip()
+        elif seccion == "[Common]" and "=" in linea:
+            clave, valor = linea.split("=", 1)
+            datos[clave.strip()] = valor.strip()
+    if not datos.get("Login") or not datos.get("Server"):
+        return None
+    return datos["Login"], datos["Server"]
+
+
+def seccion_cuenta(cuenta: tuple[str, str]) -> str:
+    """Un `.ini` de arranque debe decir la cuenta: sin ella, el terminal prueba otra o ninguna, y
+    el tester no arranca. La contraseña nunca va aquí: sale de la base de cuentas del terminal."""
+    return f"[Common]\nLogin={cuenta[0]}\nServer={cuenta[1]}\n"
+
+
+def _cuenta_o_error(terminal: Path) -> tuple[str, str]:
+    cuenta = cuenta_del_terminal(terminal)
+    if cuenta is None:
+        raise ErrorTerminal(
+            "el terminal no tiene cuenta: entra en una demo en MT5 (Archivo > Abrir una cuenta), "
+            "ciérralo y vuelve a lanzar esto."
+        )
+    return cuenta
+
+
+def ini_tester(
+    experto: str, c: ConfigTester, informe: str, set_fichero: str, cuenta: tuple[str, str]
+) -> str:
     """`experto` e `informe` van relativos a `MQL5\\Experts` y a la carpeta del terminal."""
-    return "\n".join(
+    return seccion_cuenta(cuenta) + "\n".join(
         [
             "[Tester]",
             f"Expert={experto}",
@@ -175,7 +211,9 @@ def ejecutar(texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path) -> Sali
     informe.unlink(missing_ok=True)
     ini = terminal / f"forja_tester_{id_ea}.ini"
     ini.write_text(
-        ini_tester(f"Forja\\{id_ea}", c, informe_rel, set_nombre), encoding="utf-16", newline="\n"
+        ini_tester(f"Forja\\{id_ea}", c, informe_rel, set_nombre, _cuenta_o_error(terminal)),
+        encoding="utf-16",
+        newline="\n",
     )
     _lanzar(terminal, ini)
     if not volcado.exists():
@@ -205,8 +243,9 @@ def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:
         raise ErrorTerminal("no compila el script de exportación")
     ini = terminal / "forja_datos.ini"
     ini.write_text(
-        f"[StartUp]\nScript=Forja\\exportar_datos\nSymbol={simbolo}\nPeriod={tf}\n"
-        "ShutdownTerminal=1\n",
+        seccion_cuenta(_cuenta_o_error(terminal))
+        + f"[StartUp]\nScript=Forja\\exportar_datos\nSymbol={simbolo}\nPeriod={tf}\n"
+        + "ShutdownTerminal=1\n",
         encoding="utf-16",
     )
     salida = terminal.parent / "Common" / "Files" / "Forja" / f"{simbolo}_{tf}.csv"

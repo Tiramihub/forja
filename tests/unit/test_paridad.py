@@ -27,6 +27,7 @@ from core.mql.tester import (
     ConfigTester,
     _registro_de_hoy,
     beneficio_del_informe,
+    cuenta_del_terminal,
     ini_tester,
     motivo_del_terminal,
     set_tester,
@@ -47,7 +48,8 @@ def test_el_ea_vuelca_sus_operaciones() -> None:
 
 def test_ini_del_tester() -> None:
     c = ConfigTester("XAUUSD", "H1", date(2024, 1, 1), date(2024, 12, 31))
-    ini = ini_tester("Forja\\ea", c, "Forja\\informe", "ea.set")
+    cuenta = ("123", "MetaQuotes-Demo")
+    ini = ini_tester("Forja\\ea", c, "Forja\\informe", "ea.set", cuenta)
     for linea in (
         "[Tester]",
         "Expert=Forja\\ea",
@@ -66,7 +68,7 @@ def test_ini_del_tester() -> None:
     ):
         assert linea in ini.splitlines(), linea
     ticks = ConfigTester("XAUUSD", "H1", date(2024, 1, 1), date(2024, 2, 1), modelo="ticks_reales")
-    assert "Model=4" in ini_tester("e", ticks, "i", "s").splitlines()
+    assert "Model=4" in ini_tester("e", ticks, "i", "s", cuenta).splitlines()
     assert set_tester({"ForjaVolcado": "true"}) == "ForjaVolcado=true\n"
 
 
@@ -82,6 +84,20 @@ def test_motivo_del_terminal() -> None:
     linea = "Network\t'1': authorization on MetaQuotes-Demo failed (Invalid account)"
     assert "cuenta" in (motivo_del_terminal(linea) or "")
     assert motivo_del_terminal("GQ\t0\t22:08:34\tTerminal\tstarted") is None
+
+
+def test_la_cuenta_sale_del_terminal_y_la_contrasena_no_va_en_el_ini(tmp_path: Path) -> None:
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "common.ini").write_text(
+        "[Email]\nLogin=correo\n[Common]\nLogin=123\nServer=MetaQuotes-Demo\n[Charts]\nMaxBars=9\n",
+        encoding="utf-16",
+    )
+    assert cuenta_del_terminal(tmp_path) == ("123", "MetaQuotes-Demo")
+    assert cuenta_del_terminal(tmp_path / "otra") is None
+    c = ConfigTester("XAUUSD", "H1", date(2025, 1, 1), date(2025, 12, 31))
+    ini = ini_tester("Forja\\x", c, "Forja\\i", "x.set", ("123", "MetaQuotes-Demo"))
+    assert ini.startswith("[Common]\nLogin=123\nServer=MetaQuotes-Demo\n[Tester]\n")
+    assert "Password" not in ini
 
 
 def test_el_motivo_es_lo_ultimo_que_paso_con_la_cuenta() -> None:
