@@ -36,6 +36,7 @@ from core.flujos.backtest import (
     costes_de,
     elegir_dataset,
     params_de,
+    ref_conversion,
     serie_conversion,
 )
 from core.flujos.optimizar import aviso_borde
@@ -164,6 +165,7 @@ def validar_en_almacen(
     ds = elegir_dataset(almacen, simbolo, dataset_id)
     tf_base = ds.timeframes[0]
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
+    conversion = serie_conversion(almacen, ficha)
     clave = sha256_canonico(
         {
             "hash_completo": hash_completo(grafo),
@@ -175,6 +177,7 @@ def validar_en_almacen(
             "semilla": semilla,
             "activos": activos,
         }
+        | ({"conversion": conversion.dataset_id} if conversion else {})
     )
     carpeta_rel = Path("resultados") / f"validacion-{clave[:16]}"
     carpeta = almacen.raiz / carpeta_rel
@@ -197,7 +200,7 @@ def validar_en_almacen(
         activos=otros,
         procesos=procesos,
         manifiesto_ruta=manifiesto_ruta,
-        conversion=serie_conversion(almacen, ficha),
+        conversion=conversion,
     )
     elegido = con_valores(grafo, inf.elegida)
     if isinstance(estrategia, Path):
@@ -224,6 +227,7 @@ def validar_en_almacen(
         "dataset_id": ds.dataset_id,
         "corte_holdout": ts_a_iso(inf.corte_holdout_ns),
         "activos": [a.simbolo for a in otros],
+        "conversion": ref_conversion(conversion),
     }
     (carpeta / "estrategia.json").write_text(
         elegido.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8"
@@ -243,6 +247,7 @@ def validar_en_almacen(
             "desde": ts_a_iso(int(tabla.column("ts")[0].as_py())),
             "hasta": ts_a_iso(inf.corte_holdout_ns),
         },
+        conversion=ref_conversion(conversion),
         ficha={
             "simbolo": simbolo,
             "vigente_desde": ficha.vigente_desde.isoformat(),
@@ -303,7 +308,10 @@ def examinar_en_almacen(
         dataset_id=ds.dataset_id,
         motor=motor,
         manifiesto_ruta=f"{carpeta.relative_to(almacen.raiz).as_posix()}/manifest.json",
-        conversion=serie_conversion(almacen, ficha),
+        # La misma conversión que tuvo la validación, aunque luego haya otro dataset del par.
+        conversion=serie_conversion(
+            almacen, ficha, dataset_id=(datos.get("conversion") or {}).get("dataset_id")
+        ),
     )
     salida = {
         "apertura_id": r.apertura_id,

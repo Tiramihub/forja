@@ -11,6 +11,10 @@
   remuestreados se reescalan, en log, por σ simulada / σ de ese día en la historia.
 - La cadena de regímenes llega con el clasificador de la fase 5.
 
+**Conversión de divisa.** Solo con los tipos de cambio anteriores al corte: en las fechas
+simuladas se queda el último conocido. Si no, los caminos tomarían tipos reales de dentro del
+holdout.
+
 **Estrés.** El EA se ejecuta sobre cada camino con el mismo motor:
 - con los últimos `calentamiento_dias` reales delante, para que los indicadores lleguen
   calientes;
@@ -41,7 +45,7 @@ from core.data.ficha import FichaSimbolo
 from core.data.formato import ESQUEMA, a_canonico, ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.data.tiempo import DIA_NS, Calendario
-from core.engine.mercado import construir
+from core.engine.mercado import SerieConversion, construir
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import a_ns, asegurar_corte, costes_de, params_de
 from core.graph.esquema import Grafo
@@ -305,11 +309,13 @@ def estres(
     motor: Config | None = None,
     dataset_id: str = "sintetico",
     manifiesto_ruta: str = "resultados/estres/manifest.json",
+    conversion: SerieConversion | None = None,
 ) -> ResultadoEstres:
     """El EA tal cual (con los valores del grafo) sobre `caminos` caminos simulados."""
     cfg = config or ConfigVision()
     c = motor or Config()
-    pre, _ = _antes_del_corte(tabla, registro, simbolo, tf_base)
+    pre, corte = _antes_del_corte(tabla, registro, simbolo, tf_base)
+    conv = conversion.hasta(corte) if conversion else None
     h = Historia.desde_tabla(pre, ficha, tf_base)
     cola = _cola(pre, cfg.calentamiento_dias)
     netos, dds, sharpes, ops = [], [], [], []
@@ -321,7 +327,7 @@ def estres(
         sim = camino(h, cfg, np.random.default_rng([semilla, 10, k]))
         ts_sim = sim.column("ts").to_numpy()
         inicio, fin = int(ts_sim[0]), int(ts_sim[-1]) + TF_NS[tf_base]
-        m = construir(pa.concat_tables([cola, sim]), tf_base, tf, ficha)
+        m = construir(pa.concat_tables([cola, sim]), tf_base, tf, ficha, conversion=conv)
         r = ejecutar(grafo, m, c)
         dias, rd = retornos_diarios(r.equity, r.equity_ts, m.calendario, c.capital, m.barra.dia)
         met = metricas_tramo(
@@ -402,6 +408,7 @@ def disenar(
     motor: Config | None = None,
     dataset_id: str = "sintetico",
     manifiesto_ruta: str = "resultados/estres/manifest.json",
+    conversion: SerieConversion | None = None,
 ) -> ResultadoOptimizacion:
     """Optimiza con la mediana del objetivo sobre los caminos. Cada combinación suma a la N
     (tramo `simulado`), y lo elegido tiene que pasar después la suite con datos reales."""
@@ -409,12 +416,13 @@ def disenar(
     opt = optimizacion or ConfigOptimizacion(metodo="auto")
     obj = objetivo or Objetivo()
     c = motor or Config()
-    pre, _ = _antes_del_corte(tabla, registro, simbolo, tf_base)
+    pre, corte = _antes_del_corte(tabla, registro, simbolo, tf_base)
+    conv = conversion.hasta(corte) if conversion else None
     h = Historia.desde_tabla(pre, ficha, tf_base)
     caminos = [camino(h, cfg, np.random.default_rng([semilla, 10, k])) for k in range(cfg.caminos)]
     e = Espacio.desde_grafo(grafo)
     evaluadores = [
-        EvaluadorBacktest(Tarea(grafo, t, tf_base, tf, ficha, c, obj), 1) for t in caminos
+        EvaluadorBacktest(Tarea(grafo, t, tf_base, tf, ficha, c, obj, conv), 1) for t in caminos
     ]
 
     def evaluar(idxs: list[Indice]) -> list[Evaluado]:

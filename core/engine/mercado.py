@@ -2,7 +2,7 @@
 estrategia (donde se calculan las señales), con el día del bróker y la conversión a la
 divisa de la cuenta."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -132,6 +132,15 @@ class SerieConversion:
 
     ts: np.ndarray  # int64, ns UTC, estrictamente creciente
     valor: np.ndarray  # float64, positivo y finito
+    par: str = ""  # de dónde sale, para el manifiesto (vacío en las pruebas)
+    dataset_id: str = ""
+    invertida: bool = False  # el par va al revés (USDCAD para CAD)
+
+    def hasta(self, corte_ns: int) -> SerieConversion:
+        """Solo lo conocido antes del corte. Quien simula fechas posteriores (Vision Lab) no
+        debe tomar tipos de cambio reales de dentro del holdout."""
+        sel = self.ts < corte_ns
+        return replace(self, ts=self.ts[sel], valor=self.valor[sel])
 
     def alinear(self, ts_base: np.ndarray) -> np.ndarray:
         """El último valor conocido en cada barra base. Falla si la serie empieza después."""

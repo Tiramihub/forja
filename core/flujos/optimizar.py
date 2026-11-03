@@ -28,6 +28,8 @@ from core.flujos.backtest import (
     asegurar_corte,
     elegir_dataset,
     params_de,
+    ref_conversion,
+    serie_conversion,
 )
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_logica
@@ -101,6 +103,7 @@ def optimizar_estrategia(
         f"Se optimiza solo en el entrenamiento, hasta {ts_a_iso(part.corte_is)}: la prueba "
         "y el holdout no se ven (§8).",
     ]
+    conversion = serie_conversion(almacen, ficha)
     ctx = Contexto(
         grafo=grafo,
         tabla=recortar(tabla, part.desde, part.corte, TF_NS[tf_base]),
@@ -116,6 +119,7 @@ def optimizar_estrategia(
         objetivo=objetivo,
         semilla=semilla,
         procesos=procesos,
+        conversion=conversion,
     )
     o = ctx.optimizar(*part.is_, "is", config)
     r, por_idx, carpeta = o.resultado, o.pruebas, o.carpeta
@@ -152,6 +156,7 @@ def optimizar_estrategia(
             "desde": desde,
             "hasta": hasta,
         },
+        conversion=ref_conversion(conversion),
         ficha={
             "simbolo": simbolo,
             "vigente_desde": ficha.vigente_desde.isoformat(),

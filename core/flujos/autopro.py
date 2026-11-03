@@ -5,9 +5,9 @@
 2. Se optimiza en el entrenamiento con el barrido grueso → fino. Es `forja optimizar` con el
    método `autopro`: cada combinación de las dos fases es una prueba de selección.
 3. **Reproducibilidad.** Cada combinación del Top 5 se rehace desde el manifiesto: la
-   estrategia guardada, los parámetros de su prueba en el registro y el dataset, cargado de
-   nuevo del almacén y en un evaluador nuevo. Sus retornos diarios y sus métricas deben ser
-   los mismos, bit a bit.
+   estrategia guardada, los parámetros de su prueba en el registro y el dataset y el par de
+   conversión, cargados de nuevo del almacén y en un evaluador nuevo. Sus retornos diarios y
+   sus métricas deben ser los mismos, bit a bit.
 """
 
 import json
@@ -22,7 +22,7 @@ from core.data.ficha import fichas_ejemplo
 from core.data.remuestreo import TF_NS
 from core.data.tiempo import DIA_NS, DIAS_SEMANA, Calendario
 from core.engine.motor import Config
-from core.flujos.backtest import a_ns, asegurar_corte, elegir_dataset
+from core.flujos.backtest import a_ns, asegurar_corte, elegir_dataset, serie_conversion
 from core.flujos.optimizar import Optimizacion, optimizar_estrategia
 from core.graph.migrar import cargar_fichero
 from core.optimize.autopro import con_exclusiones
@@ -68,7 +68,12 @@ def verificar_reproducibilidad(
     ficha = fichas_ejemplo()[d.simbolo]
     tabla = almacen.leer(d.dataset_id, d.simbolo, d.timeframe)
     tabla = recortar(tabla, a_ns(d.desde), a_ns(d.hasta), TF_NS[d.timeframe])
-    tarea = Tarea(grafo, tabla, d.timeframe, o.tf, ficha, motor, objetivo)
+    conversion = (
+        serie_conversion(almacen, ficha, dataset_id=m.conversion.dataset_id)
+        if m.conversion
+        else None
+    )
+    tarea = Tarea(grafo, tabla, d.timeframe, o.tf, ficha, motor, objetivo, conversion)
     out = []
     with EvaluadorBacktest(tarea, 1) as ev:
         for c in o.resultado.top:

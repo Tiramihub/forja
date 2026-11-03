@@ -25,7 +25,14 @@ from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo, hash_ficha
 from core.data.formato import ts_a_iso
 from core.engine.motor import Config
-from core.flujos.backtest import ErrorBacktest, costes_de, elegir_dataset, params_de
+from core.flujos.backtest import (
+    ErrorBacktest,
+    costes_de,
+    elegir_dataset,
+    params_de,
+    ref_conversion,
+    serie_conversion,
+)
 from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar_fichero
 from core.optimize.objetivo import Objetivo
@@ -77,6 +84,7 @@ def estres_en_almacen(
     ds = elegir_dataset(almacen, simbolo, dataset_id)
     tf_base = ds.timeframes[0]
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
+    conversion = serie_conversion(almacen, ficha)
     clave = sha256_canonico(
         {
             "hash_completo": hash_completo(grafo),
@@ -87,6 +95,7 @@ def estres_en_almacen(
             "semilla": semilla,
             "diseno": None if diseno is None else diseno.model_dump(),
         }
+        | ({"conversion": conversion.dataset_id} if conversion else {})
     )
     carpeta_rel = Path("resultados") / f"estres-{clave[:16]}"
     carpeta = almacen.raiz / carpeta_rel
@@ -103,6 +112,7 @@ def estres_en_almacen(
         "motor": motor,
         "dataset_id": ds.dataset_id,
         "manifiesto_ruta": manifiesto_ruta,
+        "conversion": conversion,
     }
     avisos = [AVISO]
     resultado_diseno = None
@@ -175,6 +185,7 @@ def estres_en_almacen(
             "desde": ts_a_iso(int(tabla.column("ts")[0].as_py())),
             "hasta": ts_a_iso(r.inicio_ns),
         },
+        conversion=ref_conversion(conversion),
         ficha={
             "simbolo": simbolo,
             "vigente_desde": ficha.vigente_desde.isoformat(),

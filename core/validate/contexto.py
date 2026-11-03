@@ -268,6 +268,7 @@ class Contexto:
                 "semilla": self.semilla,
                 "motor_semilla": self.motor.semilla,
             }
+            | ({"conversion": self.conversion.dataset_id} if self.conversion else {})
         )
         carpeta_rel = Path("resultados") / f"opt-{clave[:16]}"
         carpeta = self.raiz / carpeta_rel

@@ -82,26 +82,47 @@ def elegir_dataset(almacen: Almacen, simbolo: str, dataset_id: str | None) -> Ma
     return max(candidatos, key=lambda m: (m.creado, m.dataset_id))
 
 
+def ref_conversion(conversion: SerieConversion | None) -> dict[str, Any] | None:
+    """Lo que va al manifiesto: el par y el dataset que convirtieron."""
+    if conversion is None:
+        return None
+    return {
+        "par": conversion.par,
+        "dataset_id": conversion.dataset_id,
+        "invertida": conversion.invertida,
+    }
+
+
 def serie_conversion(
-    almacen: Almacen, ficha: FichaSimbolo, divisa_cuenta: str = "USD"
+    almacen: Almacen,
+    ficha: FichaSimbolo,
+    divisa_cuenta: str = "USD",
+    *,
+    dataset_id: str | None = None,
 ) -> SerieConversion | None:
     """La serie con la que pasar el beneficio de la ficha a la divisa de la cuenta, o None si
     el motor no la necesita (la ficha ya gana en ella, o el propio símbolo convierte).
 
     Es la apertura del par del almacén (`EURUSD` para EUR) o la inversa del par al revés
     (`USDEUR`), en su propio timeframe base. El motor toma el último valor conocido en cada
-    barra (ADR-0028)."""
+    barra (ADR-0028). Por defecto, el dataset más reciente del par; con `dataset_id`, ese, para
+    rehacer un resultado con la misma conversión que tuvo."""
     beneficio = ficha.divisa_beneficio
     if beneficio == divisa_cuenta or ficha.divisa_base == divisa_cuenta:
         return None
+    disponibles = [almacen.manifiesto(dataset_id)] if dataset_id else almacen.listar()
     for par, invertir in ((beneficio + divisa_cuenta, False), (divisa_cuenta + beneficio, True)):
-        if not any(par in m.simbolos for m in almacen.listar()):
+        if not any(par in m.simbolos for m in disponibles):
             continue
-        ds = elegir_dataset(almacen, par, None)
+        ds = elegir_dataset(almacen, par, dataset_id)
         t = almacen.leer(ds.dataset_id, par, ds.timeframes[0])
         valor = t.column("open").to_numpy(zero_copy_only=False).astype(np.float64)
         return SerieConversion(
-            t.column("ts").to_numpy().astype(np.int64), 1.0 / valor if invertir else valor
+            t.column("ts").to_numpy().astype(np.int64),
+            1.0 / valor if invertir else valor,
+            par,
+            ds.dataset_id,
+            invertir,
         )
     raise ErrorBacktest(
         f"{ficha.simbolo} gana en {beneficio} y la cuenta es en {divisa_cuenta}: hace falta "
@@ -174,14 +195,8 @@ def backtest(
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras en el periodo pedido")
 
-    m = construir(
-        tabla,
-        tf_base,
-        tf,
-        ficha,
-        conversion=serie_conversion(almacen, ficha),
-        dataset_id=ds.dataset_id,
-    )
+    conversion = serie_conversion(almacen, ficha)
+    m = construir(tabla, tf_base, tf, ficha, conversion=conversion, dataset_id=ds.dataset_id)
     if tf_base == "M15" and tf in ("M15",):
         avisos.append("Modelo intrabarra a resolución M15 con «stop primero» (ADR-0008).")
     resultado = ejecutar(grafo, m, config)
@@ -254,6 +269,7 @@ def backtest(
             "desde": periodo_desde,
             "hasta": periodo_hasta,
         },
+        conversion=ref_conversion(conversion),
         ficha={
             "simbolo": simbolo,
             "vigente_desde": ficha.vigente_desde.isoformat(),

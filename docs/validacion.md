@@ -413,6 +413,8 @@ que cambia el holdout entero.
   verano no lleva barras del viernes al sábado.
 - **Semilla.** Cada camino tiene la suya, `(semilla, 10, k)`: misma semilla, mismos
   caminos.
+- **Conversión de divisa.** Solo con los tipos de cambio anteriores al corte: en las fechas
+  simuladas se queda el último conocido (ADR-0028).
 - **Regímenes.** La cadena de regímenes llega con el clasificador de la fase 5.
 
 ### Estrés

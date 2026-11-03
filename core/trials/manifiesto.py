@@ -55,6 +55,14 @@ class RefDataset(_Modelo):
     hasta: str
 
 
+class RefConversion(_Modelo):
+    """El par que pasó el beneficio a la divisa de la cuenta (ADR-0028)."""
+
+    par: str
+    dataset_id: str
+    invertida: bool
+
+
 class RefFicha(_Modelo):
     simbolo: str
     vigente_desde: str
@@ -106,6 +114,7 @@ class Manifiesto(_Modelo):
     plataforma: Plataforma = Field(default_factory=plataforma_actual)
     estrategia: RefEstrategia
     dataset: RefDataset
+    conversion: RefConversion | None = None  # None: la ficha ya gana en esa divisa o se basta
     ficha: RefFicha
     costes: Costes
     params: dict[str, ValorParam]
@@ -141,6 +150,13 @@ class Manifiesto(_Modelo):
             problemas.append(f"dataset: {d.dataset_id} no existe en el almacén")
         elif not (almacen.ruta(d.dataset_id) / d.simbolo / d.timeframe).is_dir():
             problemas.append(f"dataset: {d.dataset_id} no tiene {d.simbolo} {d.timeframe}")
+
+        c = self.conversion
+        if c is not None and (
+            not almacen.existe(c.dataset_id)
+            or c.par not in almacen.manifiesto(c.dataset_id).simbolos
+        ):
+            problemas.append(f"conversion: el dataset {c.dataset_id} no tiene {c.par}")
 
         e = self.estrategia
         ruta = base / e.ruta
