@@ -50,11 +50,13 @@ def servidor(*guion: Any) -> tuple[Any, list[str]]:
     return abrir, llamadas
 
 
-def error_http(codigo: int, retry_after: str | None = None) -> urllib.error.HTTPError:
+def error_http(
+    codigo: int, retry_after: str | None = None, cuerpo: bytes = b""
+) -> urllib.error.HTTPError:
     cabeceras = Message()
     if retry_after:
         cabeceras["Retry-After"] = retry_after
-    return urllib.error.HTTPError("http://x", codigo, "x", cabeceras, io.BytesIO())
+    return urllib.error.HTTPError("http://x", codigo, "x", cabeceras, io.BytesIO(cuerpo))
 
 
 def test_limitador_separa_las_peticiones() -> None:
@@ -120,6 +122,28 @@ def test_pedir_no_reintenta_un_403() -> None:
     with pytest.raises(ErrorDescarga, match="HTTP 403"):
         pedir("http://x/a", abrir=abrir, dormir=lambda s: None)
     assert len(llamadas) == 1
+
+
+def test_pedir_reintenta_un_400_suelto() -> None:
+    """Dukascopy dio un 400 tras miles de peticiones buenas, y la misma URL volvió a responder
+    (AUD-CAD, 2018-01-29): un 400 aislado no debe parar toda la tanda."""
+    abrir, llamadas = servidor(400, b"ok")
+    assert pedir("http://x/a", abrir=abrir, dormir=lambda s: None) == b"ok"
+    assert len(llamadas) == 2
+
+
+def test_pedir_para_si_el_400_persiste_y_dice_que_respondio() -> None:
+    abrir, llamadas = servidor(*(error_http(400, cuerpo=b" fecha\n no valida ") for _ in "123"))
+    with pytest.raises(ErrorDescarga, match=r"HTTP 400: fecha no valida tras 3 intentos"):
+        pedir("http://x/a", abrir=abrir, reintentos=2, dormir=lambda s: None)
+    assert len(llamadas) == 3
+
+
+def test_pedir_recorta_la_respuesta_del_error() -> None:
+    abrir, _ = servidor(error_http(403, cuerpo=b"x" * 1000))
+    with pytest.raises(ErrorDescarga) as e:
+        pedir("http://x/a", abrir=abrir, dormir=lambda s: None)
+    assert str(e.value) == "http://x/a: HTTP 403: " + "x" * 300
 
 
 def test_pedir_pasa_por_el_limitador() -> None:

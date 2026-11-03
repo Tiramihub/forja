@@ -19,7 +19,10 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-ESTADOS_REINTENTABLES = {408, 425, 429, 500, 502, 503, 504}
+# El 400 va aquí porque Dukascopy lo da suelto: AUD-CAD del 2018-01-29 lo dio tras miles de
+# peticiones buenas y la misma URL volvió a responder. Si persiste, se para igual.
+ESTADOS_REINTENTABLES = {400, 408, 425, 429, 500, 502, 503, 504}
+MAX_TEXTO_ERROR = 300
 SIN_DATOS = b""  # lo que guarda la caché de una petición que respondió «no hay datos»
 
 
@@ -74,6 +77,16 @@ def comprobar_disco(ruta: Path, minimo_bytes: int) -> int:
     return libres
 
 
+def _texto_error(e: urllib.error.HTTPError) -> str:
+    """Lo que respondió el servidor junto al error, en una línea y recortado."""
+    try:
+        cuerpo = e.read(MAX_TEXTO_ERROR * 4)
+    except OSError, ValueError:
+        return ""
+    texto = " ".join(cuerpo.decode("utf-8", "replace").split())[:MAX_TEXTO_ERROR]
+    return f": {texto}" if texto else ""
+
+
 def pedir(
     url: str,
     *,
@@ -89,7 +102,8 @@ def pedir(
     """GET de `url`. Devuelve los bytes, o `None` si el servidor dice 404 (no hay datos).
 
     Reintenta con espera creciente (2, 4, 8... s, con tope) los errores de red y los estados
-    408/425/429/5xx; respeta `Retry-After`. Tras `reintentos` fallos levanta `ErrorDescarga`.
+    400/408/425/429/5xx; respeta `Retry-After`. Tras `reintentos` fallos levanta
+    `ErrorDescarga`, con lo que respondió el servidor.
     """
     ultimo = "sin intentos"
     for intento in range(reintentos + 1):
@@ -104,7 +118,7 @@ def pedir(
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            ultimo = f"HTTP {e.code}"
+            ultimo = f"HTTP {e.code}{_texto_error(e)}"
             if e.code not in ESTADOS_REINTENTABLES:
                 raise ErrorDescarga(f"{url}: {ultimo}") from e
             retry = e.headers.get("Retry-After") if e.headers else None

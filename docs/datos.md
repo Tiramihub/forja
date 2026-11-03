@@ -246,7 +246,7 @@ para la descarga masiva está en `docs/descarga-catalogo.md`.
   fichero por día y lado. Un 404 se anota como «sin datos» y no se repite. El día en curso no
   se pide ni se guarda. Repetir el comando no hace ninguna petición.
 - **Límite de velocidad y reintentos.** Un intervalo mínimo entre peticiones (`--intervalo`,
-  0,1 s), reintentos con espera creciente (2, 4, 8... s, tope 120) en 408/425/429/5xx y errores
+  0,1 s), reintentos con espera creciente (2, 4, 8... s, tope 120) en 400/408/425/429/5xx y errores
   de red, y respeto de `Retry-After`. Antes de empezar y cada 200 días comprueba que queden
   `--minimo-disco-gb` (20) libres.
 - **Origen del manifiesto.** Una huella sha256 por mes de ficheros, no por día.
