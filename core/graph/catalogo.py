@@ -6,6 +6,7 @@ implícitas de sistema (`precio`, `tiempo`, `mercado`). Las fórmulas llegan en 
 
 import copy
 import re
+from collections.abc import Iterable
 from typing import Literal, Self
 
 from pydantic import (
@@ -79,8 +80,7 @@ class TipoNodo(_Modelo):
     es_stop: bool = False  # salida que cuenta como stop de pérdida (G09)
     # riesgo que necesita un stop para calcular el tamaño: la excepción no lo exime (G09)
     requiere_stop: bool = False
-    # Tiene plantilla MQL. Hasta la fase 3 ningún nodo la tiene (plan de la Fase 1,
-    # pregunta 2): el motor lo ejecuta, pero el generador no puede exportarlo.
+    # Tiene plantilla MQL. Si no, el motor lo ejecuta, pero el generador no puede exportarlo.
     exportable: bool = False
     descripcion: str
 
@@ -136,6 +136,10 @@ class Catalogo:
                     "antes y no repintar"
                 )
         self._tipos[tipo_nodo.tipo] = tipo_nodo
+
+    def marcar_exportables(self, tipos: Iterable[str]) -> None:
+        for t in tipos:
+            self._tipos[t] = self._tipos[t].model_copy(update={"exportable": True})
 
     def obtener(self, tipo: str) -> TipoNodo:
         return self._tipos[tipo]

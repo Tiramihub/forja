@@ -1,6 +1,6 @@
-"""Generador MQL (§11, plan de la fase 3 §1, §2 y §10). Se escriben antes que el generador:
-mientras `core.mql.generador` no exista, fallan. Van con `xfail(strict=True)`, así que la
-CI sigue en verde y, en cuanto pasen, obligan a quitar la marca.
+"""Generador MQL (§11, plan de la fase 3 §1, §2 y §10). Se escribieron antes que el
+generador. Lo que aún no cubre va con `xfail(strict=True)`: la CI sigue en verde y, en cuanto
+una pase, obliga a quitar la marca.
 
 - **Determinismo.** El mismo grafo da el mismo código, byte a byte: dos veces, en otro
   proceso y con los nodos del JSON en otro orden.
@@ -14,6 +14,7 @@ CI sigue en verde y, en cuanto pasen, obligan a quitar la marca.
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,16 +22,19 @@ from typing import Any
 
 import pytest
 
+from core.graph.catalogo import CATALOGO
 from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar, cargar_fichero
 from tests.calibration import estrategias as e
-
-pytestmark = pytest.mark.xfail(reason="generador MQL de la fase 3 aún sin implementar", strict=True)
 
 RAIZ = Path(__file__).resolve().parents[2]
 ESTRATEGIAS = sorted((RAIZ / "tests" / "paridad" / "estrategias").glob("*.json"))
 INSTANTANEAS = RAIZ / "tests" / "paridad" / "mq5"
 ACTUALIZAR = os.environ.get("FORJA_ACTUALIZAR_INSTANTANEAS") == "1"
+# Las estrategias cuyos nodos ya tienen plantilla. Crece con los pasos 4 y 5 del plan.
+CUBIERTAS = {"01_cruce_ema"}
+MQL4 = pytest.mark.xfail(reason="MQL4 llega en el paso 7 del plan", strict=True)
+SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
 
 def generar(grafo: Any, lenguaje: str = "mql5") -> str:
@@ -40,7 +44,7 @@ def generar(grafo: Any, lenguaje: str = "mql5") -> str:
     return texto
 
 
-@pytest.mark.parametrize("lenguaje", ["mql5", "mql4"])
+@pytest.mark.parametrize("lenguaje", ["mql5", pytest.param("mql4", marks=MQL4)])
 def test_determinista(lenguaje: str) -> None:
     g = cargar_fichero(ESTRATEGIAS[0])
     a = generar(g, lenguaje)
@@ -59,7 +63,7 @@ def test_determinista(lenguaje: str) -> None:
 
 
 def test_el_orden_del_json_no_cambia_el_codigo() -> None:
-    datos = json.loads(ESTRATEGIAS[6].read_text(encoding="utf-8"))
+    datos = json.loads(ESTRATEGIAS[0].read_text(encoding="utf-8"))
     al_reves = datos | {"nodos": list(reversed(datos["nodos"]))}
     assert generar(cargar(datos)) == generar(cargar(al_reves))
 
@@ -74,8 +78,9 @@ def test_un_nodo_no_exportable_para_la_exportacion() -> None:
 def test_cabecera_y_vuelta_completa() -> None:
     from core.mql.generador import grafo_de_mq
 
-    g = cargar_fichero(ESTRATEGIAS[10])
+    g = cargar_fichero(ESTRATEGIAS[0])
     texto = generar(g)
+    assert texto.isascii()  # MetaEditor y los diffs no dependen de ninguna codificación
     assert hash_logica(g) in texto and hash_completo(g) in texto
     assert "Generado por Forja" in texto
     vuelta = grafo_de_mq(texto)
@@ -84,15 +89,74 @@ def test_cabecera_y_vuelta_completa() -> None:
 
 
 def test_un_input_por_parametro() -> None:
-    g = cargar_fichero(ESTRATEGIAS[1])
-    texto = generar(g)
-    for n in g.nodos:
-        for p in n.params:
-            assert "input " in texto and f"{n.id}_{p}" in texto, f"{n.id}.{p}"
+    g = cargar_fichero(ESTRATEGIAS[0])
+    entradas = re.findall(r"^input \w+ (\w+) =", generar(g), re.MULTILINE)
+    assert {f"{n.id}_{p}" for n in g.nodos for p in n.params} <= set(entradas)
 
 
-@pytest.mark.parametrize("estrategia", ESTRATEGIAS, ids=lambda p: p.stem)
-@pytest.mark.parametrize("lenguaje", ["mql5", "mql4"])
+def test_un_fichero_que_no_es_de_forja_no_tiene_grafo() -> None:
+    from core.mql.generador import ErrorExportacion, grafo_de_mq
+
+    with pytest.raises(ErrorExportacion, match="no lo gener"):
+        grafo_de_mq("void OnTick() {}\n")
+
+
+def test_exportable_es_tener_plantilla() -> None:
+    from core.mql.generador import plantillas_de_nodos
+
+    exportables = {t for t in CATALOGO.tipos() if CATALOGO.obtener(t).exportable}
+    assert exportables == set(plantillas_de_nodos())
+
+
+def test_la_senal_se_lee_de_barras_cerradas() -> None:
+    """Sin lookahead: decide con la barra 1 (la última cerrada) y nunca copia la 0."""
+    texto = generar(cargar_fichero(ESTRATEGIAS[0]))
+    assert "CopyBuffer(h_rapida, 0, 1, FORJA_PROFUNDIDAD" in texto
+    assert not re.search(r"Copy\w+\([^,]+, [^,]+, 0,", texto)
+    assert "FORJA_PROFUNDIDAD = 2;" in texto  # la cruz necesita dos barras
+
+
+def test_compilar_lee_el_registro() -> None:
+    from core.mql.terminal import leer_registro
+
+    assert leer_registro("Result: 0 errors, 0 warnings, 900 msec elapsed")[:2] == (0, 0)
+    e, a, lineas = leer_registro(
+        "ea.mq5(10,3) : error 256: undeclared identifier\n"
+        "ea.mq5(12,1) : warning 43: possible loss of data\n"
+        "Result: 1 errors, 1 warnings, 900 msec elapsed"
+    )
+    assert (e, a) == (1, 1) and len(lineas) == 2
+    assert leer_registro("")[0] == 1  # un registro vacío nunca es una compilación limpia
+
+
+def test_exportar_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    from cli.main import main
+
+    assert main(["exportar", str(ESTRATEGIAS[0]), "--salida", str(tmp_path)]) == 0
+    salida = capsys.readouterr().out
+    assert "no promete rentabilidad" in salida.lower() and "paridad" in salida
+    assert (tmp_path / "ref-01-cruce-ema.mq5").read_text(encoding="ascii") == generar(
+        cargar_fichero(ESTRATEGIAS[0])
+    )
+    assert main(["exportar", str(ESTRATEGIAS[1]), "--salida", str(tmp_path)]) == 1
+    assert "sin plantilla" in capsys.readouterr().err
+
+
+CASOS = [
+    pytest.param(
+        f,
+        lenguaje,
+        id=f"{lenguaje}-{f.stem}",
+        marks=()
+        if lenguaje == "mql5" and f.stem in CUBIERTAS
+        else (MQL4 if lenguaje == "mql4" else SIN_PLANTILLA),
+    )
+    for f in ESTRATEGIAS
+    for lenguaje in ("mql5", "mql4")
+]
+
+
+@pytest.mark.parametrize(("estrategia", "lenguaje"), CASOS)
 def test_instantaneas(estrategia: Path, lenguaje: str) -> None:
     texto = generar(cargar_fichero(estrategia), lenguaje)
     ruta = INSTANTANEAS / f"{estrategia.stem}.{'mq5' if lenguaje == 'mql5' else 'mq4'}"

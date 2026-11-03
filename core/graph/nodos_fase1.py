@@ -1,7 +1,7 @@
 """Nodos de la Fase 1 (plan de la Fase 1, §2): los 15 indicadores, niveles, lógica y
 matemática, entradas, salidas y riesgo que necesita el modelo de ejecución de §7.
 
-Ningún nodo es exportable todavía: las plantillas MQL llegan en la fase 3.
+Son exportables los de `EXPORTABLES`, los que ya tienen plantilla en `mql/templates/`.
 """
 
 from core.data.tiempo import DIAS_SEMANA
@@ -84,9 +84,22 @@ def _orden(nombre: str, desc: str) -> TipoNodo:
     )
 
 
+EXPORTABLES = frozenset(
+    {
+        "indicador.ema",
+        "logica.cruza_abajo",
+        "logica.cruza_arriba",
+        "orden.mercado",
+        "riesgo.lote_fijo",
+        "salida.stop_fijo",
+    }
+)
+
+
 def registrar(c: Catalogo) -> None:
     for nodo in _nodos():
         c.registrar(nodo)
+    c.marcar_exportables(EXPORTABLES)
 
 
 def _nodos() -> list[TipoNodo]:

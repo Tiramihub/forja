@@ -12,7 +12,6 @@ Uso: `uv run python -m scripts.golden_mt5 [--dataset ID]`
 
 import argparse
 import gzip
-import os
 import shutil
 import subprocess
 import sys
@@ -26,21 +25,10 @@ from core.data.almacen import Almacen
 from core.data.remuestreo import remuestrear
 from core.data.tiempo import Calendario
 from core.flujos.descarga import PREFIJO_NOTA
+from core.mql.terminal import MT5, carpeta_terminal
 
-MT5 = Path(r"C:\Program Files\MetaTrader 5")
 RAIZ = Path(__file__).resolve().parents[1]
 DESTINO = RAIZ / "tests" / "golden" / "datos"
-
-
-def carpeta_terminal() -> Path:
-    base = Path(os.environ["APPDATA"]) / "MetaQuotes" / "Terminal"
-    for d in base.iterdir():
-        origen = d / "origin.txt"
-        if origen.is_file():
-            texto = origen.read_bytes().decode("utf-16", errors="ignore").strip("\ufeff\x00 \r\n")
-            if Path(texto) == MT5:
-                return d
-    raise FileNotFoundError("no se encuentra la carpeta de datos del terminal de MT5")
 
 
 def exportar_velas(almacen: Almacen, dataset: str | None, comun: Path) -> Path:

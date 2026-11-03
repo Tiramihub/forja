@@ -1,0 +1,53 @@
+"""`forja exportar <estrategia.json> [--mql5 | --mql4] [--compilar] [--salida CARPETA]`."""
+
+import argparse
+import sys
+from pathlib import Path
+
+from cli.config import raiz_almacen
+from core.graph.hash import hash_completo
+from core.graph.migrar import GrafoInvalido, cargar_fichero
+from core.mql.generador import ErrorExportacion, generar
+from core.mql.terminal import ErrorCompilacionMql, compilar
+
+
+def ejecutar(args: argparse.Namespace) -> int:
+    ruta = Path(args.estrategia)
+    if not ruta.is_file():
+        print(f"error: {ruta} no existe", file=sys.stderr)
+        return 2
+    lenguaje = "mql4" if args.mql4 else "mql5"
+    try:
+        grafo = cargar_fichero(ruta)
+        texto = generar(grafo, lenguaje)
+        destino = (
+            Path(args.salida)
+            if args.salida
+            else Path(raiz_almacen()) / "resultados" / f"ea-{hash_completo(grafo)[:16]}"
+        )
+        if args.compilar:
+            c = compilar(texto, grafo.id, destino)
+            print(f"Compilado sin errores ni advertencias: {c.ex5}")
+            fichero = c.mq5
+        else:
+            destino.mkdir(parents=True, exist_ok=True)
+            fichero = destino / f"{grafo.id}.{'mq4' if args.mql4 else 'mq5'}"
+            fichero.write_text(texto, encoding="ascii", newline="\n")
+    except (ErrorExportacion, ErrorCompilacionMql, GrafoInvalido) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    print(f"Código: {fichero}")
+    print("Un EA generado no se da por bueno hasta pasar la paridad con el Strategy Tester (§11).")
+    print("No promete rentabilidad.")
+    return 0
+
+
+def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    p = sub.add_parser("exportar", help="genera el EA de una estrategia, de forma determinista")
+    p.add_argument("estrategia", help="grafo JSON")
+    lenguaje = p.add_mutually_exclusive_group()
+    lenguaje.add_argument("--mql5", action="store_true", help="MQL5 (por defecto)")
+    lenguaje.add_argument("--mql4", action="store_true", help="MQL4")
+    p.add_argument("--compilar", action="store_true", help="compila con MetaEditor (solo MQL5)")
+    p.add_argument("--salida", help="carpeta (por defecto, resultados/ea-<hash> del almacén)")
+    p.set_defaults(func=ejecutar)

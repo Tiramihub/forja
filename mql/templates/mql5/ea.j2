@@ -1,0 +1,191 @@
+//+------------------------------------------------------------------+
+//| Generado por Forja {{ forja_version }} (generador {{ generador_version }}). No lo edites a mano: |
+//| cambia la estrategia y vuelve a generarlo.                       |
+//+------------------------------------------------------------------+
+// forja-id: {{ ea.id }}
+// hash_logica: {{ hash_logica }}
+// hash_completo: {{ hash_completo }}
+{{ inicio_grafo }}
+{% for linea in grafo_lineas %}
+// {{ linea }}
+{% endfor %}
+{{ fin_grafo }}
+#property copyright "Generado por Forja"
+#property version   "1.00"
+
+#include <Trade/Trade.mqh>
+
+//--- parametros de la estrategia
+{% for p in ea.parametros %}
+input {{ p.tipo }} {{ p.nombre }} = {{ p.literal }}; // {{ p.clave }}: {{ p.comentario }}
+{% endfor %}
+//--- operativa
+input long   ForjaMagico = {{ ea.magico }};  // numero magico base (cada orden suma su indice)
+input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
+input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
+
+const ENUM_TIMEFRAMES FORJA_TF = {{ ea.timeframe }};
+const int FORJA_PROFUNDIDAD = {{ ea.profundidad }};  // barras cerradas en cada array
+
+CTrade   comercio;
+datetime ultima_barra = 0;
+
+//--- arrays: el indice 0 es la ultima barra cerrada
+{% for a in arrays %}
+double {{ a }}[];
+{% endfor %}
+{% for n in ea.series %}
+{{ macro(n, "globales") }}
+{% endfor %}
+
+//+------------------------------------------------------------------+
+//| Un valor de indicador sin calcular no cuenta: ni cruza ni compara |
+//+------------------------------------------------------------------+
+bool Valido(const double x)
+  {
+   return x != EMPTY_VALUE && MathIsValidNumber(x);
+  }
+
+//+------------------------------------------------------------------+
+//| Posiciones abiertas de una orden del EA en este simbolo          |
+//+------------------------------------------------------------------+
+int ContarPosiciones(const long magico)
+  {
+   int n = 0;
+   for(int i = PositionsTotal() - 1; i >= 0; i--)
+     {
+      if(PositionGetTicket(i) > 0 && PositionGetString(POSITION_SYMBOL) == _Symbol
+         && PositionGetInteger(POSITION_MAGIC) == magico)
+         n++;
+     }
+   return n;
+  }
+
+//+------------------------------------------------------------------+
+//| Al paso del simbolo, hacia abajo, y sin pasar del maximo. 0 si no |
+//| llega al minimo: la orden no se envia, como en el motor.         |
+//+------------------------------------------------------------------+
+double NormalizarLote(const double lotes)
+  {
+   double paso = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+   double minimo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+   double maximo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MAX);
+   double l = MathFloor(lotes / paso + 1e-9) * paso;
+   if(l < minimo - 1e-12)
+     {
+      PrintFormat("Forja: lote %.4f por debajo del minimo %.4f", l, minimo);
+      return 0.0;
+     }
+   return MathMin(l, maximo);
+  }
+
+//+------------------------------------------------------------------+
+//| Entrada a mercado, en la apertura de la barra siguiente a la que |
+//| decidio. El stop y el objetivo se miden desde el precio de       |
+//| entrada, con el nivel minimo de stops del broker.                |
+//+------------------------------------------------------------------+
+bool EntrarMercado(const long magico, const double sentido, double dist_stop, const double dist_objetivo,
+                   const double lotes_pedidos, const string comentario)
+  {
+   double lotes = NormalizarLote(lotes_pedidos);
+   if(lotes <= 0.0)
+      return false;
+   double minimo = (double)SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   if(dist_stop > 0.0 && dist_stop < minimo)
+      dist_stop = minimo;
+   ENUM_ORDER_TYPE tipo = sentido > 0.0 ? ORDER_TYPE_BUY : ORDER_TYPE_SELL;
+   comercio.SetExpertMagicNumber((ulong)magico);
+   for(int intento = 0; intento < 3; intento++)
+     {
+      double precio = SymbolInfoDouble(_Symbol, sentido > 0.0 ? SYMBOL_ASK : SYMBOL_BID);
+      double margen = 0.0;
+      if(!OrderCalcMargin(tipo, _Symbol, lotes, precio, margen) || margen > AccountInfoDouble(ACCOUNT_MARGIN_FREE))
+        {
+         PrintFormat("Forja: margen insuficiente para %.2f lotes (%.2f)", lotes, margen);
+         return false;
+        }
+      double sl = dist_stop > 0.0 ? NormalizeDouble(precio - sentido * dist_stop, _Digits) : 0.0;
+      double tp = dist_objetivo > 0.0 ? NormalizeDouble(precio + sentido * dist_objetivo, _Digits) : 0.0;
+      bool enviada = sentido > 0.0 ? comercio.Buy(lotes, _Symbol, 0.0, sl, tp, comentario)
+                                   : comercio.Sell(lotes, _Symbol, 0.0, sl, tp, comentario);
+      uint codigo = comercio.ResultRetcode();
+      if(enviada && (codigo == TRADE_RETCODE_DONE || codigo == TRADE_RETCODE_PLACED))
+         return true;
+      PrintFormat("Forja: orden rechazada (%u): %s", codigo, comercio.ResultRetcodeDescription());
+      if(codigo != TRADE_RETCODE_REQUOTE && codigo != TRADE_RETCODE_PRICE_CHANGED
+         && codigo != TRADE_RETCODE_PRICE_OFF && codigo != TRADE_RETCODE_TIMEOUT
+         && codigo != TRADE_RETCODE_CONNECTION)
+         return false;
+      Sleep(200);
+     }
+   return false;
+  }
+
+//+------------------------------------------------------------------+
+//| Las series, en orden: false si aun no hay barras suficientes     |
+//+------------------------------------------------------------------+
+bool CalcularSeries()
+  {
+{% for a, puerto in ea.fuentes.items() %}
+   if({{ fuente_copia[puerto] }}(_Symbol, FORJA_TF, 1, FORJA_PROFUNDIDAD, {{ a }}) < FORJA_PROFUNDIDAD)
+      return false;
+{% endfor %}
+{% for n in ea.series %}
+{{ macro(n, "calcular") }}
+{% endfor %}
+   return true;
+  }
+
+int OnInit()
+  {
+   if(FORJA_PROFUNDIDAD < 1 || SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP) <= 0.0)
+      return INIT_FAILED;
+{% for a in arrays %}
+   ArraySetAsSeries({{ a }}, true);
+{% endfor %}
+{% for a in calculados %}
+   ArrayResize({{ a }}, FORJA_PROFUNDIDAD);
+{% endfor %}
+{% for n in ea.series %}
+{{ macro(n, "iniciar") }}
+{% endfor %}
+   comercio.SetTypeFillingBySymbol(_Symbol);
+   comercio.SetDeviationInPoints((ulong)ForjaDeslizamiento);
+   return INIT_SUCCEEDED;
+  }
+
+void OnDeinit(const int motivo)
+  {
+{% for n in ea.series %}
+{{ macro(n, "liberar") }}
+{% endfor %}
+  }
+
+//+------------------------------------------------------------------+
+//| Se decide una vez por barra, con barras cerradas: la senal es la |
+//| del cierre de t y la orden sale en la apertura de t+1.           |
+//+------------------------------------------------------------------+
+void OnTick()
+  {
+   datetime barra = iTime(_Symbol, FORJA_TF, 0);
+   if(barra == ultima_barra)
+      return;
+   if(!CalcularSeries())
+      return;  // se reintenta en el tick siguiente
+   ultima_barra = barra;
+   if(ForjaSpreadMaximo > 0.0 && (double)SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > ForjaSpreadMaximo)
+     {
+      Print("Forja: spread por encima del maximo: no se opera en esta barra");
+      return;
+     }
+{% for o in ea.ordenes %}
+   // {{ o.nodo.id }}
+   if(s_{{ o.nodo.refs["senal"][0] }}_{{ o.nodo.refs["senal"][1] }}[0] != 0.0 && ContarPosiciones(ForjaMagico + {{ o.indice }}) < 1)
+      EntrarMercado(ForjaMagico + {{ o.indice }},
+                    {{ o.nodo.p["direccion"] }} == "largo" ? 1.0 : -1.0,
+                    {{ macro(o.stop, "distancia") if o.stop else "0.0" }},
+                    {{ macro(o.objetivo, "distancia") if o.objetivo else "0.0" }},
+                    {{ macro(o.riesgo, "lotes") }},
+                    "Forja {{ o.nodo.id }}");
+{% endfor %}
+  }

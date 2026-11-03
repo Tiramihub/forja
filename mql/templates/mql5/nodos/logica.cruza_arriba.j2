@@ -1,0 +1,16 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: a pasa de no estar por encima de b a estarlo (d[t-1] <= 0 y d[t] > 0, con d = a - b)
+   ArrayInitialize({{ n.salidas["evento"] }}, 0.0);
+   for(int i = FORJA_PROFUNDIDAD - 2; i >= 0; i--)
+     {
+      if(Valido({{ n.e["a"] }}[i]) && Valido({{ n.e["b"] }}[i]) && Valido({{ n.e["a"] }}[i + 1]) && Valido({{ n.e["b"] }}[i + 1])
+         && {{ n.e["a"] }}[i + 1] - {{ n.e["b"] }}[i + 1] <= 0.0 && {{ n.e["a"] }}[i] - {{ n.e["b"] }}[i] > 0.0)
+         {{ n.salidas["evento"] }}[i] = 1.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
