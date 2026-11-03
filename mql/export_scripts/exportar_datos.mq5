@@ -49,6 +49,15 @@ void OnStart()
    FileWriteString(f, "# desfase_servidor_actual_s=" + IntegerToString(desfase) + "\n");
    FileWriteString(f, "# digitos=" + IntegerToString((int)SymbolInfoInteger(sim, SYMBOL_DIGITS)) + "\n");
    FileWriteString(f, "# punto=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_POINT), 10) + "\n");
+   FileWriteString(f, "# contrato=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_TRADE_CONTRACT_SIZE), 2) + "\n");
+   FileWriteString(f, "# lote_min=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_VOLUME_MIN), 4) + "\n");
+   FileWriteString(f, "# lote_max=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_VOLUME_MAX), 4) + "\n");
+   FileWriteString(f, "# lote_paso=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_VOLUME_STEP), 4) + "\n");
+   FileWriteString(f, "# stops_nivel=" + IntegerToString(SymbolInfoInteger(sim, SYMBOL_TRADE_STOPS_LEVEL)) + "\n");
+   FileWriteString(f, "# swap_modo=" + EnumToString((ENUM_SYMBOL_SWAP_MODE)SymbolInfoInteger(sim, SYMBOL_SWAP_MODE)) + "\n");
+   FileWriteString(f, "# swap_largo=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_SWAP_LONG), 6) + "\n");
+   FileWriteString(f, "# swap_corto=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_SWAP_SHORT), 6) + "\n");
+   FileWriteString(f, "# swap_triple=" + IntegerToString(SymbolInfoInteger(sim, SYMBOL_SWAP_ROLLOVER3DAYS)) + "\n");
    FileWriteString(f, "time_servidor,open,high,low,close,tick_volume,spread,real_volume\n");
    int dig = (int)SymbolInfoInteger(sim, SYMBOL_DIGITS);
    for(int i = 0; i < n; i++)

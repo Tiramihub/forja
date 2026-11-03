@@ -1,0 +1,233 @@
+"""La comparación con el Strategy Tester (§11, plan de la fase 3 §5).
+
+- **Criterios por defecto.** Al menos el 95 % de las posiciones coinciden en dirección y en
+  entrada (±1 barra de la estrategia), y el beneficio neto difiere menos del 5 %.
+- **Posiciones, no filas.** Las salidas parciales son la misma posición, en los dos lados.
+- **Al acabar.** Una posición que sigue abierta en el volcado del EA la cierra después el
+  tester: cuenta para coincidir, pero su neto no se compara en ningún lado.
+- **Si no se cumple,** se señala la primera divergencia. Con el modo diagnóstico (paso 4 del
+  plan) se llegará hasta el nodo y su valor en cada lado.
+"""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+
+from core.data.ficha import FichaSimbolo
+from core.data.formato import ts_a_iso
+from core.data.importar.mt5 import a_utc
+
+COINCIDENCIA_MIN_PCT = 95.0
+NETO_MAX_PCT = 5.0
+SWAP_MODOS = {
+    "SYMBOL_SWAP_MODE_POINTS": "puntos",
+    "SYMBOL_SWAP_MODE_CURRENCY_SYMBOL": "dinero_por_lote",
+    "SYMBOL_SWAP_MODE_CURRENCY_MARGIN": "dinero_por_lote",
+    "SYMBOL_SWAP_MODE_CURRENCY_DEPOSIT": "dinero_por_lote",
+    "SYMBOL_SWAP_MODE_INTEREST_CURRENT": "pct_anual",
+    "SYMBOL_SWAP_MODE_INTEREST_OPEN": "pct_anual",
+}
+DIAS_MQL = {1: "lunes", 2: "martes", 3: "miercoles", 4: "jueves", 5: "viernes"}
+# Zona y cierre del día del servidor, para que el día del motor sea el suyo.
+RELOJ_SERVIDOR = {"eet": ("Europe/Athens", "00:00"), "ny+7": ("America/New_York", "17:00")}
+TODA_LA_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"]
+
+
+@dataclass(frozen=True)
+class OperacionMT5:
+    posicion: int
+    entrada_ns: int  # UTC
+    direccion: int  # +1 largo, −1 corto
+    lotes: float
+    precio_entrada: float
+    precio_salida: float | None  # la última salida
+    salida_ns: int | None
+    neto: float  # beneficio, comisión y swap de la posición
+    cerrada: bool
+
+
+@dataclass(frozen=True)
+class PosicionMotor:
+    entrada_ns: int
+    direccion: int
+    neto: float
+
+
+@dataclass
+class ResultadoParidad:
+    n_motor: int
+    n_mt5: int
+    coincidentes: int
+    pct_coincidencia: float
+    neto_motor: float
+    neto_mt5: float
+    dif_neto_pct: float | None  # None si el neto del tester es 0
+    pasa: bool
+    primera_divergencia: str | None = None
+    solo_motor: list[int] = field(default_factory=list)  # entrada, ns
+    solo_mt5: list[int] = field(default_factory=list)
+
+
+def leer_volcado(texto: str, zona_servidor: str) -> list[OperacionMT5]:
+    """El CSV que escribe el EA con `ForjaVolcado`, en posiciones y con las horas en UTC."""
+    filas = [x.split(",") for x in texto.splitlines() if x and not x.startswith("#")]
+    if not filas or filas[0][0] != "ticket":
+        raise ValueError("el volcado del EA no tiene la cabecera esperada")
+    col = {nombre: i for i, nombre in enumerate(filas[0])}
+    por_posicion: dict[int, list[list[str]]] = {}
+    for f in filas[1:]:
+        por_posicion.setdefault(int(f[col["posicion"]]), []).append(f)
+
+    def numero(f: list[str], c: str) -> float:
+        return float(f[col[c]])
+
+    def utc(s: str) -> int:
+        return int(a_utc(np.array([int(s)], np.int64), zona_servidor)[0])
+
+    ops = []
+    for pos, deals in por_posicion.items():
+        entradas = [d for d in deals if d[col["entrada"]] == "in"]
+        salidas = [d for d in deals if d[col["entrada"]] == "out"]
+        if not entradas:
+            continue
+        e = entradas[0]
+        lotes = sum(numero(d, "lotes") for d in entradas)
+        cerrada = abs(sum(numero(d, "lotes") for d in salidas) - lotes) < 1e-9
+        neto = sum(numero(d, c) for d in deals for c in ("beneficio", "comision", "swap"))
+        ops.append(
+            OperacionMT5(
+                posicion=pos,
+                entrada_ns=utc(e[col["tiempo_servidor"]]),
+                direccion=1 if e[col["tipo"]] == "buy" else -1,
+                lotes=lotes,
+                precio_entrada=numero(e, "precio"),
+                precio_salida=numero(salidas[-1], "precio") if salidas else None,
+                salida_ns=utc(salidas[-1][col["tiempo_servidor"]]) if salidas else None,
+                neto=neto if salidas else 0.0,
+                cerrada=cerrada,
+            )
+        )
+    return sorted(ops, key=lambda o: (o.entrada_ns, o.posicion))
+
+
+def operaciones_motor(ops: Any) -> list[PosicionMotor]:
+    """La tabla de operaciones del motor, por posición: las parciales son la misma."""
+    if ops.num_rows == 0:
+        return []
+    juntas: dict[tuple[str, int, int], float] = {}
+    for orden, t, d, n in zip(
+        ops.column("orden").to_pylist(),
+        ops.column("entrada_ts").to_pylist(),
+        ops.column("direccion").to_pylist(),
+        ops.column("neto").to_pylist(),
+        strict=True,
+    ):
+        juntas[(orden, t, d)] = juntas.get((orden, t, d), 0.0) + n
+    return sorted(
+        (PosicionMotor(t, d, n) for (_, t, d), n in juntas.items()), key=lambda p: p.entrada_ns
+    )
+
+
+def _lado(d: int) -> str:
+    return "largo" if d > 0 else "corto"
+
+
+def comparar(
+    motor: list[PosicionMotor],
+    mt5: list[OperacionMT5],
+    barra_ns: int,
+    coincidencia_min_pct: float = COINCIDENCIA_MIN_PCT,
+    neto_max_pct: float = NETO_MAX_PCT,
+) -> ResultadoParidad:
+    """Empareja en orden de tiempo. Cada posición se usa una vez, con la más cercana de su
+    dirección a ±1 barra de la estrategia."""
+    libres = list(range(len(mt5)))
+    parejas: list[tuple[int, int]] = []
+    solo_motor: list[int] = []
+    for i, p in enumerate(motor):
+        candidatas = [
+            j
+            for j in libres
+            if mt5[j].direccion == p.direccion and abs(mt5[j].entrada_ns - p.entrada_ns) <= barra_ns
+        ]
+        if candidatas:
+            j = min(candidatas, key=lambda k: (abs(mt5[k].entrada_ns - p.entrada_ns), k))
+            parejas.append((i, j))
+            libres.remove(j)
+        else:
+            solo_motor.append(i)
+
+    # El neto se compara sobre lo cerrado en MT5: lo abierto lo cierra después el tester.
+    abiertas = {i for i, j in parejas if not mt5[j].cerrada}
+    neto_motor = sum((p.neto for i, p in enumerate(motor) if i not in abiertas), 0.0)
+    neto_mt5 = sum((o.neto for o in mt5), 0.0)
+    total = max(len(motor), len(mt5))
+    pct = 100.0 * len(parejas) / total if total else 100.0
+    if neto_mt5:
+        dif: float | None = abs(neto_motor - neto_mt5) / abs(neto_mt5) * 100
+    else:
+        dif = 0.0 if neto_motor == 0.0 else None  # no hay referencia con la que medir
+    pasa = pct >= coincidencia_min_pct and dif is not None and dif < neto_max_pct
+
+    divergencia = None
+    if not pasa:
+        eventos = [(motor[i].entrada_ns, 0, motor[i].direccion) for i in solo_motor]
+        eventos += [(mt5[j].entrada_ns, 1, mt5[j].direccion) for j in libres]
+        if eventos:
+            t, lado, d = min(eventos)
+            donde = "solo en MT5" if lado else "solo en el motor"
+            divergencia = f"{ts_a_iso(t)}: posición {_lado(d)} {donde}"
+        else:
+            divergencia = (
+                f"las posiciones coinciden, pero el neto no: motor {neto_motor:.2f}, "
+                f"MT5 {neto_mt5:.2f}"
+            )
+    return ResultadoParidad(
+        n_motor=len(motor),
+        n_mt5=len(mt5),
+        coincidentes=len(parejas),
+        pct_coincidencia=pct,
+        neto_motor=neto_motor,
+        neto_mt5=neto_mt5,
+        dif_neto_pct=dif,
+        pasa=pasa,
+        primera_divergencia=divergencia,
+        solo_motor=[motor[i].entrada_ns for i in solo_motor],
+        solo_mt5=[mt5[j].entrada_ns for j in libres],
+    )
+
+
+def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet") -> FichaSimbolo:
+    """La ficha con los datos que da `SymbolInfo` en la cabecera de la exportación. La
+    paridad usa los costes del bróker, no los provisionales del vault. `SymbolInfo` no da la
+    comisión: el demo de MetaQuotes no cobra ninguna."""
+    if "contrato" not in meta:
+        raise ValueError("la exportación no trae el contrato: repítela con el script actual")
+    swap = SWAP_MODOS.get(meta.get("swap_modo", ""))
+    if swap is None:
+        raise ValueError(f"modo de swap sin equivalente: {meta.get('swap_modo')!r}")
+    servidor = meta.get("servidor", "desconocido")
+    reloj_zona, cierre = RELOJ_SERVIDOR[zona]
+    datos = base.model_dump()
+    datos |= {
+        "fuente_ficha": f"mt5:{servidor.lower()}",
+        "punto": float(meta["punto"]),
+        "digitos": int(meta["digitos"]),
+        "contrato": float(meta["contrato"]),
+        "lote_min": float(meta["lote_min"]),
+        "lote_max": float(meta["lote_max"]),
+        "lote_paso": float(meta["lote_paso"]),
+        "stops_nivel_min_puntos": int(meta["stops_nivel"]),
+        "swap_modo": swap,
+        "swap_largo": float(meta["swap_largo"]),
+        "swap_corto": float(meta["swap_corto"]),
+        "triple_swap_dia": DIAS_MQL.get(int(meta["swap_triple"]), base.triple_swap_dia),
+        "comision_modo": "ninguna",
+        "comision": 0.0,
+        "zona_sesion": reloj_zona,
+        "cierre_diario": cierre,
+        "sesiones": [{"dias": TODA_LA_SEMANA, "desde": "00:00", "hasta": "24:00"}],
+        "nota": f"Datos de SymbolInfo del servidor {servidor}; sin comisión. Solo para la paridad.",
+    }
+    return FichaSimbolo.model_validate(datos)

@@ -4,14 +4,15 @@ Código: `core/mql/` y plantillas en `mql/templates/`. Plan: `docs/plan-fase-3.m
 documento crece con la fase.
 
 Un EA generado **no se da por bueno hasta pasar la paridad** con el Strategy Tester (§11).
-Hoy el circuito llega hasta la compilación: todavía no hay paridad medida.
+**Todavía no hay ninguna paridad medida:** la cuenta demo de MT5 de este PC ya no es válida, y
+sin conexión no hay barras del bróker ni tester con datos.
 
 | Pieza | Estado |
 |---|---|
 | Representación intermedia y generador determinista | Hecho |
 | Compilación con MetaEditor | Hecha |
 | Plantillas de nodos | 6: los de la estrategia 01 (`indicador.ema`, los dos cruces, `orden.mercado`, `salida.stop_fijo` y `riesgo.lote_fijo`) |
-| Tester, volcado y paridad | Pendiente (paso 3) |
+| Tester, volcado y comparación | Escrito, con sus pruebas, pero sin ejecutar nunca contra el tester real: espera una cuenta demo |
 | Resto de nodos, órdenes pendientes y salidas | Pendiente (pasos 4 y 5) |
 | MQL4 | Pendiente (paso 7) |
 
@@ -58,9 +59,56 @@ un cambio voluntario se reescriben con `FORJA_ACTUALIZAR_INSTANTANEAS=1` y se re
 - **Indicadores nativos.** Se usan los de MT5 (`iMA`), que ya cuadran con los de Python
   (golden de la fase 1).
 
+## Paridad (`core/mql/paridad.py`, `core/mql/tester.py`, `core/flujos/paridad.py`)
+
+```
+forja paridad <estrategia.json> [--data XAUUSD] --desde AAAA-MM-DD --hasta AAAA-MM-DD
+              [--modelo 1m_ohlc|ticks_reales] [--zona-servidor eet]
+```
+
+Con MT5 cerrado, porque el tester arranca el terminal por línea de comandos:
+
+1. **Datos.** Exporta las barras M1 del bróker a un almacén aparte, `<almacén>/paridad`, para
+   que no pasen a ser «el dataset más reciente» de `backtest` o `validar`.
+2. **Ficha del bróker.** Sale de `SymbolInfo`, en la cabecera de la exportación. El día del
+   motor es el del servidor. `SymbolInfo` no da la comisión: la ficha no lleva ninguna.
+3. **Motor.** Sobre esas barras, sin slippage, con el mismo capital y apalancamiento. Las barras
+   anteriores (200 días) solo calientan los indicadores: `Config.operar_desde_ns` no abre nada
+   hasta el inicio del periodo.
+4. **Tester.** `.ini` y `.set` generados, «1 minuto OHLC» por defecto, y el EA con
+   `ForjaVolcado=true` escribe sus operaciones en `Common\Files\Forja\`.
+5. **Comparación.**
+   - Por posiciones: las parciales se juntan.
+   - Se empareja por dirección y entrada, a ±1 barra de la estrategia.
+   - Hace falta ≥ 95 % de coincidencia, sobre el lado con más posiciones, y < 5 % de diferencia
+     de neto.
+   - Si no se cumple, da la primera divergencia. El nodo y su valor llegan con el modo
+     diagnóstico (paso 4).
+   - Una posición aún abierta en el volcado la cierra después el tester: cuenta para coincidir,
+     pero su neto no se compara en ningún lado.
+6. **Registro.** Una prueba `paridad`, que no suma a la N, y `resultados/paridad-<clave>/`.
+
+**El holdout.** El tester corre sobre datos reales. Si el periodo cae dentro del holdout del
+activo, el comando avisa: el resultado se ve igual que un examen, y mirar el beneficio de una
+estrategia que aún se puede cambiar gasta el holdout.
+
+**Si el terminal no deja resultado,** se lee su registro para decir por qué: por ejemplo, que
+la cuenta ya no entra.
+
+**Sin ejecutar todavía contra el tester real.** Hay que confirmarlo con la primera medida:
+- el formato del `.ini` y del `.set`;
+- que `FILE_COMMON` funciona desde el agente del tester;
+- si las posiciones abiertas se cierran antes o después de `OnDeinit`;
+- la lectura del informe, que depende del idioma del terminal.
+
 ## Pruebas
 
 - **En la CI:** `tests/unit/test_mql_generador.py` y `tests/paridad/test_estrategias.py`.
   Lo que aún no está cubierto va con `xfail(strict=True)`.
-- **En local, con MT5** (`uv run pytest -m mt5`): `tests/paridad/test_compilacion.py` compila
-  de verdad. Se exige que no haya errores ni advertencias, y un error bloquea la entrega.
+- **En local, con MT5** (`uv run pytest -m mt5`):
+  - `tests/paridad/test_compilacion.py` compila de verdad. Se exige que no haya errores ni
+    advertencias, y un error bloquea la entrega.
+  - `tests/paridad/test_paridad_real.py` pasa la suite por el tester. Sin una cuenta que entre
+    en el servidor, se omite y dice por qué.
+- **En la CI, sin terminal:** `tests/unit/test_paridad.py` prueba el `.ini`, la lectura del
+  volcado, la ficha del bróker y la comparación con operaciones escritas a mano.

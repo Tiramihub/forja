@@ -57,6 +57,7 @@ input string venta_direccion = "corto"; // venta.direccion: largo|corto
 input long   ForjaMagico = 209471044;  // numero magico base (cada orden suma su indice)
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
+input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
 
 const ENUM_TIMEFRAMES FORJA_TF = PERIOD_H1;
 const int FORJA_PROFUNDIDAD = 2;  // barras cerradas en cada array
@@ -210,8 +211,54 @@ int OnInit()
    return INIT_SUCCEEDED;
   }
 
+//+------------------------------------------------------------------+
+//| Las operaciones de este EA en Common\\Files\\Forja\\, para compararlas |
+//| con el motor. Hora del servidor. Una posicion aun abierta no tiene |
+//| salida: el tester la cierra despues.                             |
+//+------------------------------------------------------------------+
+void VolcarOperaciones()
+  {
+   if(!HistorySelect(0, TimeCurrent()))
+      return;
+   int f = FileOpen("Forja\\volcado_ref-01-cruce-ema.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   if(f == INVALID_HANDLE)
+     {
+      PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
+      return;
+     }
+   FileWriteString(f, "# forja volcado v1\n");
+   FileWriteString(f, "# id=ref-01-cruce-ema\n");
+   FileWriteString(f, "# servidor=" + AccountInfoString(ACCOUNT_SERVER) + "\n");
+   FileWriteString(f, "ticket,posicion,tiempo_servidor,tipo,entrada,lotes,precio,beneficio,comision,swap,magico,motivo\n");
+   int total = HistoryDealsTotal();
+   for(int i = 0; i < total; i++)
+     {
+      ulong t = HistoryDealGetTicket(i);
+      long magico = HistoryDealGetInteger(t, DEAL_MAGIC);
+      long tipo = HistoryDealGetInteger(t, DEAL_TYPE);
+      if(magico < ForjaMagico || magico >= ForjaMagico + 2 || (tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL))
+         continue;
+      long entrada = HistoryDealGetInteger(t, DEAL_ENTRY);
+      FileWriteString(f, StringFormat("%I64u,%I64d,%I64d,%s,%s,%s,%s,%s,%s,%s,%I64d,%s\n", t,
+                                      HistoryDealGetInteger(t, DEAL_POSITION_ID),
+                                      HistoryDealGetInteger(t, DEAL_TIME),
+                                      tipo == DEAL_TYPE_BUY ? "buy" : "sell",
+                                      entrada == DEAL_ENTRY_IN ? "in" : "out",
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_VOLUME), 4),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_PRICE), _Digits),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_PROFIT), 2),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_COMMISSION), 2),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_SWAP), 2),
+                                      magico,
+                                      EnumToString((ENUM_DEAL_REASON)HistoryDealGetInteger(t, DEAL_REASON))));
+     }
+   FileClose(f);
+  }
+
 void OnDeinit(const int motivo)
   {
+   if(ForjaVolcado)
+      VolcarOperaciones();
    IndicatorRelease(h_lenta);
    IndicatorRelease(h_rapida);
 

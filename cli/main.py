@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
-from cli import autopro, backtest, datos, estres, exportar, optimizar, validar
+from cli import autopro, backtest, datos, estres, exportar, optimizar, paridad, validar
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 
@@ -53,6 +53,7 @@ def construir_parser() -> argparse.ArgumentParser:
     autopro.registrar(sub)
     estres.registrar(sub)
     exportar.registrar(sub)
+    paridad.registrar(sub)
     return parser
 
 

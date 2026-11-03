@@ -34,6 +34,9 @@ class Config:
     spread_mult: float = 1.0  # el ask pasa a bid + k · spread
     comision_mult: float = 1.0
     retraso_barras: int = 0  # cada decisión se ejecuta N barras de la estrategia más tarde
+    # Paridad con el tester: las barras de antes solo calientan los indicadores. No abre nada
+    # hasta entonces, como un EA que empieza a correr en esa fecha.
+    operar_desde_ns: int | None = None
 
 
 @dataclass
@@ -78,6 +81,15 @@ def _retrasar(plan: Plan, r: int) -> Plan:
         t_val=mover(plan.t_val, np.nan),
         tr_dist=mover(plan.tr_dist, np.nan),
     )
+
+
+def _operar_desde(plan: Plan, m: Mercado, desde_ns: int) -> Plan:
+    """El plan sin las decisiones que se ejecutarían antes de `desde_ns`."""
+    ts = np.r_[m.base.ts, np.iinfo(np.int64).max]
+    antes = ts[np.minimum(m.i1, m.base.n)] < desde_ns
+    senal = plan.senal.copy()
+    senal[:, antes] = False
+    return replace(plan, senal=senal)
 
 
 def _fijos(m: Mercado) -> tuple[np.ndarray, ...]:
@@ -143,6 +155,8 @@ def ejecutar(
     plan = compilar(grafo, m, catalogo, cache)
     if c.retraso_barras > 0:
         plan = _retrasar(plan, c.retraso_barras)
+    if c.operar_desde_ns is not None:
+        plan = _operar_desde(plan, m, c.operar_desde_ns)
     b = m.base
     ao, ah, al, ac = b.ao, b.ah, b.al, b.ac
     sac = m.barra.ac
