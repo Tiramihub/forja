@@ -21,7 +21,8 @@ def test_son_20_y_validas() -> None:
 
 def test_cubren_todos_los_nodos() -> None:
     usados = {n.tipo for f in ESTRATEGIAS for n in cargar_fichero(f).nodos}
-    nodos = {t for t in CATALOGO.tipos() if not t.startswith("fuente.")}
+    # Los de gestión no van aquí: un gestor no opera solo (tests/paridad/test_gestor_real.py).
+    nodos = {t for t in CATALOGO.tipos() if not t.startswith(("fuente.", "gestion."))}
     assert nodos - NO_EXPORTABLES - usados == set()
 
 
