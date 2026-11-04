@@ -6,7 +6,11 @@ double {{ nombre }}(const double &x[])
    static const double pesos[] = { {% for p in m.pesos %}{{ p | d }}{{ ", " if not loop.last }}{% endfor %} };
    double z = {{ m.sesgo | d }};
    for(int i = 0; i < {{ m.pesos | length }}; i++)
+     {
+      if(x[i] == EMPTY_VALUE || !MathIsValidNumber(x[i]))
+         return EMPTY_VALUE;  // una entrada sin valor no da senal
       z += pesos[i] * x[i];
+     }
 {% if m.activacion == "sigmoide" %}
    return 1.0 / (1.0 + MathExp(-z));
 {% elif m.activacion == "escalon" %}

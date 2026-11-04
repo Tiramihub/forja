@@ -77,39 +77,48 @@ bool Valido(const double x)
 //+------------------------------------------------------------------+
 //| Pone el stop y el objetivo que falten y recuerda la posicion     |
 //+------------------------------------------------------------------+
+double AjustarStop(const double dist)
+  {
+   double minimo = (double)SymbolInfoInteger(_Symbol, SYMBOL_TRADE_STOPS_LEVEL) * _Point;
+   return dist > 0.0 && dist < minimo ? minimo : dist;
+  }
+
 int Recordar(const ulong ticket, const long magico, const double d, const double entrada, double &sl, double &tp)
   {
-   for(int i = 0; i < ArraySize(llevadas); i++)
+   int i = -1;
+   for(int k = 0; k < ArraySize(llevadas) && i < 0; k++)
+      if(llevadas[k].ticket == ticket)
+         i = k;
+   if(i < 0)
      {
-      if(llevadas[i].ticket == ticket)
-        {
-         llevadas[i].vista = true;
-         return i;
-        }
+      i = ArraySize(llevadas);
+      ArrayResize(llevadas, i + 1, 64);
+      ZeroMemory(llevadas[i]);
+      llevadas[i].ticket = ticket;
+      llevadas[i].minuto = (long)TimeCurrent() / 60;
+      // Tras reiniciar: si el stop ya esta en beneficio, el breakeven y el parcial estan hechos.
+      llevadas[i].hecho_be = sl > 0.0 && d * (sl - entrada) >= 0.0;
+      llevadas[i].hecho_parcial = llevadas[i].hecho_be;
      }
+   llevadas[i].vista = true;
+   // Lo que falte se pone, y si el servidor lo rechaza se reintenta en el tick siguiente.
    double nuevo_sl = sl, nuevo_tp = tp;
 {% for n in ea.gestion if n.tipo == "gestion.stop" %}
    if(magico == {{ n.p["magico"] }} && nuevo_sl == 0.0)
-      nuevo_sl = NormalizeDouble(entrada - d * {{ macro(n, "distancia") }}, _Digits);
+      nuevo_sl = NormalizeDouble(entrada - d * AjustarStop({{ macro(n, "distancia") }}), _Digits);
 {% endfor %}
 {% for n in ea.gestion if n.tipo == "gestion.objetivo" %}
    if(magico == {{ n.p["magico"] }} && nuevo_tp == 0.0)
       nuevo_tp = NormalizeDouble(entrada + d * {{ macro(n, "distancia") }}, _Digits);
 {% endfor %}
-   if(nuevo_sl != sl || nuevo_tp != tp)
+   if((nuevo_sl != sl || nuevo_tp != tp) && comercio.PositionModify(ticket, nuevo_sl, nuevo_tp))
      {
-      comercio.PositionModify(ticket, nuevo_sl, nuevo_tp);
       sl = nuevo_sl;
       tp = nuevo_tp;
      }
-   int n = ArraySize(llevadas);
-   ArrayResize(llevadas, n + 1, 64);
-   ZeroMemory(llevadas[n]);
-   llevadas[n].ticket = ticket;
-   llevadas[n].dist_r = sl > 0.0 ? MathAbs(entrada - sl) : 0.0;
-   llevadas[n].minuto = (long)TimeCurrent() / 60;
-   llevadas[n].vista = true;
-   return n;
+   if(llevadas[i].dist_r <= 0.0 && sl > 0.0)
+      llevadas[i].dist_r = MathAbs(entrada - sl);
+   return i;
   }
 
 void Olvidar()
@@ -254,13 +263,15 @@ void OnTick()
          double nivel = entrada + d * {{ n.p["objetivo_r"] }} * llevadas[i].dist_r;
          if(d > 0.0 ? bid >= nivel : ask <= nivel)
            {
-            llevadas[i].hecho_parcial = true;
             double paso = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
             double minimo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
             double lotes = PositionGetDouble(POSITION_VOLUME);
             double parte = MathFloor(lotes * {{ n.p["fraccion"] }} / paso + 1e-9) * paso;
-            if(parte >= minimo - 1e-12 && lotes - parte >= minimo - 1e-12)
-               comercio.PositionClosePartial(ticket, parte, (ulong)ForjaDeslizamiento);
+            if(parte < minimo - 1e-12 || lotes - parte < minimo - 1e-12)
+               llevadas[i].hecho_parcial = true;
+            else
+               if(comercio.PositionClosePartial(ticket, parte, (ulong)ForjaDeslizamiento))
+                  llevadas[i].hecho_parcial = true;
             if(!PositionSelectByTicket(ticket))
                continue;
            }
@@ -272,11 +283,10 @@ void OnTick()
          double activa = entrada + d * {{ n.p["activar_r"] }} * llevadas[i].dist_r;
          if(d > 0.0 ? bid >= activa : ask <= activa)
            {
-            llevadas[i].hecho_be = true;
             double nuevo = entrada + d * {{ n.p["margen_r"] }} * llevadas[i].dist_r;
             nuevo = NormalizeDouble(d > 0.0 ? MathMax(sl, nuevo) : (sl > 0.0 ? MathMin(sl, nuevo) : nuevo), _Digits);
-            if(MathAbs(nuevo - sl) >= _Point / 2.0)
-               comercio.PositionModify(ticket, nuevo, tp);
+            if(MathAbs(nuevo - sl) < _Point / 2.0 || comercio.PositionModify(ticket, nuevo, tp))
+               llevadas[i].hecho_be = true;
            }
         }
 {% endfor %}

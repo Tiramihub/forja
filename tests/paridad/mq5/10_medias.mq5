@@ -121,7 +121,8 @@ struct Registro
    ulong  par;            // la otra pata del OCO
    bool   hecho_be;
    bool   hecho_parcial;
-   bool   cerrar;         // senal contraria con el mercado cerrado: sale al abrir
+   bool   cerrar;         // senal contraria que aun no se ha podido ejecutar
+   int    intentos;       // ticks esperando a que aparezca la posicion de una orden llenada
    bool   borrar;
   };
 Registro reg[];
@@ -319,15 +320,14 @@ bool EntrarMercado(const int orden, const double sentido, const double dist_stop
       bool enviada = sentido > 0.0 ? comercio.Buy(lotes, _Symbol, 0.0, sl, tp, comentario)
                                    : comercio.Sell(lotes, _Symbol, 0.0, sl, tp, comentario);
       uint codigo = comercio.ResultRetcode();
-      if(enviada && (codigo == TRADE_RETCODE_DONE || codigo == TRADE_RETCODE_PLACED))
+      if(enviada && (codigo == TRADE_RETCODE_DONE || codigo == TRADE_RETCODE_DONE_PARTIAL || codigo == TRADE_RETCODE_PLACED))
         {
          Anotar(comercio.ResultOrder(), orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, false, 0);
          return true;
         }
       PrintFormat("Forja: orden rechazada (%u): %s", codigo, comercio.ResultRetcodeDescription());
-      if(codigo != TRADE_RETCODE_REQUOTE && codigo != TRADE_RETCODE_PRICE_CHANGED
-         && codigo != TRADE_RETCODE_PRICE_OFF && codigo != TRADE_RETCODE_TIMEOUT
-         && codigo != TRADE_RETCODE_CONNECTION)
+      // Tras un fallo de conexion no se reintenta: la orden pudo llegar, y se duplicaria.
+      if(codigo != TRADE_RETCODE_REQUOTE && codigo != TRADE_RETCODE_PRICE_CHANGED && codigo != TRADE_RETCODE_PRICE_OFF)
          return false;
       Sleep(200);
      }
@@ -357,7 +357,7 @@ ulong Colocar(const int orden, const double sentido, const bool es_stop, const d
    else
       enviada = es_stop ? comercio.SellStop(lotes, precio, _Symbol, sl, tp, ORDER_TIME_GTC, 0, comentario)
                         : comercio.SellLimit(lotes, precio, _Symbol, sl, tp, ORDER_TIME_GTC, 0, comentario);
-   if(!enviada || comercio.ResultRetcode() != TRADE_RETCODE_DONE)
+   if(!enviada || (comercio.ResultRetcode() != TRADE_RETCODE_DONE && comercio.ResultRetcode() != TRADE_RETCODE_PLACED))
      {
       PrintFormat("Forja: pendiente rechazada (%u): %s", comercio.ResultRetcode(), comercio.ResultRetcodeDescription());
       return 0;
@@ -405,6 +405,27 @@ void Pendientes(const int orden, const string direccion, const bool es_stop, con
             reg[i].par = largo;
         }
      }
+  }
+
+//+------------------------------------------------------------------+
+//| Con un OCO, cae la otra pata. Si no se puede, se insiste en cada |
+//| tick: viva podria abrir el lado contrario.                       |
+//+------------------------------------------------------------------+
+void BorrarPendiente(const ulong ticket);
+
+void AtenderOco(const int i)
+  {
+   ulong otra = reg[i].par;
+   for(int j = 0; j < ArraySize(reg); j++)
+     {
+      if(reg[j].ticket != otra || reg[j].borrar)
+         continue;
+      if(reg[j].abierta)
+         break;
+      BorrarPendiente(otra);
+      return;
+     }
+   reg[i].par = 0;
   }
 
 void BorrarPendiente(const ulong ticket)
@@ -477,6 +498,9 @@ void ComprobarLlenados()
         {
          if(!PositionSelectByTicket(reg[i].ticket))
             reg[i].borrar = true;
+         else
+            if(reg[i].par != 0)
+               AtenderOco(i);
          continue;
         }
       if(PositionSelectByTicket(reg[i].ticket))
@@ -494,10 +518,24 @@ void ComprobarLlenados()
          if(MathAbs(sl - PositionGetDouble(POSITION_SL)) >= _Point / 2.0 || MathAbs(tp - PositionGetDouble(POSITION_TP)) >= _Point / 2.0)
             comercio.PositionModify(reg[i].ticket, sl, tp);
          if(reg[i].par != 0)
-            BorrarPendiente(reg[i].par);
+            AtenderOco(i);
          continue;
         }
-      if(!OrderSelect(reg[i].ticket))
+      if(OrderSelect(reg[i].ticket))
+         continue;  // sigue pendiente
+      // Ya no esta activa. Si se cancelo, se olvida. Si se lleno, en vivo la posicion puede tardar
+      // en aparecer: se espera, para no dejarla sin gestion ni sin contar.
+      if(HistoryOrderSelect(reg[i].ticket))
+        {
+         long estado = HistoryOrderGetInteger(reg[i].ticket, ORDER_STATE);
+         if(estado == ORDER_STATE_CANCELED || estado == ORDER_STATE_REJECTED || estado == ORDER_STATE_EXPIRED)
+           {
+            reg[i].borrar = true;
+            continue;
+           }
+        }
+      reg[i].intentos++;
+      if(reg[i].intentos > 200)
          reg[i].borrar = true;
      }
    int vivos = 0;
@@ -586,6 +624,63 @@ void Entradas()
      }
   }
 
+//+------------------------------------------------------------------+
+//| Tras reiniciar el EA, recupera lo suyo: sin esto contaria 0      |
+//| posiciones, volveria a entrar y dejaria las otras sin gestion.   |
+//| El R sale del stop actual; si ya esta en beneficio, el breakeven |
+//| y el parcial se dan por hechos.                                  |
+//+------------------------------------------------------------------+
+void Recuperar()
+  {
+   for(int p = PositionsTotal() - 1; p >= 0; p--)
+     {
+      ulong t = PositionGetTicket(p);
+      long magico = PositionGetInteger(POSITION_MAGIC);
+      if(t == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol || magico < ForjaMagico || magico >= ForjaMagico + 1)
+         continue;
+      double d = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1.0 : -1.0;
+      double entrada = PositionGetDouble(POSITION_PRICE_OPEN);
+      double sl = PositionGetDouble(POSITION_SL);
+      double tp = PositionGetDouble(POSITION_TP);
+      datetime abierta = (datetime)PositionGetInteger(POSITION_TIME);
+      Anotar(t, (int)(magico - ForjaMagico), d, sl > 0.0 ? MathAbs(entrada - sl) : 0.0, 0.0, tp > 0.0 ? MathAbs(tp - entrada) : 0.0, 0.0, false, 0);
+      int n = ArraySize(reg) - 1;
+      reg[n].abierta = true;
+      reg[n].dist_r = reg[n].dist_stop;
+      reg[n].barra = -MathMax(iBarShift(_Symbol, FORJA_TF, abierta, false), 0);
+      reg[n].dia = DiaDe(abierta);
+      reg[n].minuto = (long)abierta / 60;
+      reg[n].hecho_be = sl > 0.0 && d * (sl - entrada) >= 0.0;
+      reg[n].hecho_parcial = reg[n].hecho_be;
+     }
+   for(int o = OrdersTotal() - 1; o >= 0; o--)
+     {
+      ulong t = OrderGetTicket(o);
+      long magico = OrderGetInteger(ORDER_MAGIC);
+      if(t == 0 || OrderGetString(ORDER_SYMBOL) != _Symbol || magico < ForjaMagico || magico >= ForjaMagico + 1)
+         continue;
+      long tipo = OrderGetInteger(ORDER_TYPE);
+      double d = (tipo == ORDER_TYPE_BUY_STOP || tipo == ORDER_TYPE_BUY_LIMIT) ? 1.0 : -1.0;
+      double nivel = OrderGetDouble(ORDER_PRICE_OPEN);
+      double sl = OrderGetDouble(ORDER_SL);
+      double tp = OrderGetDouble(ORDER_TP);
+      datetime puesta = (datetime)OrderGetInteger(ORDER_TIME_SETUP);
+      Anotar(t, (int)(magico - ForjaMagico), d, sl > 0.0 ? MathAbs(nivel - sl) : 0.0, 0.0, tp > 0.0 ? MathAbs(tp - nivel) : 0.0, 0.0,
+             tipo == ORDER_TYPE_BUY_LIMIT || tipo == ORDER_TYPE_SELL_LIMIT, 0);
+      int n = ArraySize(reg) - 1;
+      reg[n].barra = -MathMax(iBarShift(_Symbol, FORJA_TF, puesta, false), 0);
+      reg[n].dia = DiaDe(puesta);
+     }
+   // Dos pendientes de la misma orden y de lados contrarios son un OCO.
+   for(int i = 0; i < ArraySize(reg); i++)
+      for(int j = i + 1; j < ArraySize(reg); j++)
+         if(!reg[i].abierta && !reg[j].abierta && reg[i].orden == reg[j].orden && reg[i].sentido != reg[j].sentido)
+           {
+            reg[i].par = reg[j].ticket;
+            reg[j].par = reg[i].ticket;
+           }
+  }
+
 int OnInit()
   {
    if(FORJA_PROFUNDIDAD < 1 || SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP) <= 0.0)
@@ -634,6 +729,8 @@ int OnInit()
 
    comercio.SetTypeFillingBySymbol(_Symbol);
    comercio.SetDeviationInPoints((ulong)ForjaDeslizamiento);
+   Recuperar();
+   ultima_barra = iTime(_Symbol, FORJA_TF, 0);  // la barra en curso ya se decidio, o empieza a mitad
    if(ForjaDiagnostico)
      {
       diagnostico = FileOpen("Forja\\diag_ref-10-medias.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);

@@ -5,18 +5,85 @@ documento crece con la fase.
 
 Un EA generado **no se da por bueno hasta pasar la paridad** con el Strategy Tester (§11).
 
-**Primera medida real (2026-11-04, build 6296).** Estrategia 01, XAUUSD H1, 2025, MetaQuotes-Demo,
-«1 minuto OHLC»: 41 posiciones en cada lado, 100 % de coincidencia, y el neto de las cerradas
-difiere un 0,002 % (−605,69 frente a −605,68).
+**Última medida (2026-11-04, build 6296).** Las 20 estrategias de referencia, dos años (2024-2025),
+MetaQuotes-Demo, «1 minuto OHLC». El neto compara solo las posiciones cerradas.
+
+| Estrategia | Posiciones (motor / MT5) | Coinciden | Neto motor | Neto MT5 | Diferencia | ¿Cumple? |
+|---|---|---|---|---|---|---|
+| 01 cruce EMA | 71 / 71 | 100 % | −1.068,23 | −1.069,45 | 0,11 % | Sí |
+| 02 SMA, objetivo en R | 185 / 185 | 100 % | 161,51 | 161,88 | 0,23 % | Sí |
+| 03 RSI | 95 / 95 | 100 % | 121,05 | 120,85 | 0,17 % | Sí |
+| 04 MACD, trailing | 376 / 376 | 100 % | 21,69 | 15,48 | 40,09 % | **No** |
+| 05 Bollinger, breakeven | 284 / 284 | 100 % | 254,34 | 253,37 | 0,38 % | Sí |
+| 06 estocástico, parcial | 245 / 245 | 100 % | 72,97 | 125,51 | 41,86 % | **No** |
+| 07 ADX | 770 / 771 | 99,9 % | 1.568,72 | 1.531,46 | 2,43 % | Sí |
+| 08 SAR, contraria | 1.074 / 1.075 | 98,0 % | −2.762,72 | −2.799,25 | 1,30 % | Sí |
+| 09 CCI, tiempo | 351 / 351 | 100 % | 4,29 | 2,60 | 64,92 % | **No** |
+| 10 medias | 204 / 204 | 100 % | −608,44 | −619,98 | 1,86 % | Sí |
+| 11 ruptura OCO | 361 / 361 | 100 % | 338,30 | 337,85 | 0,13 % | Sí |
+| 12 límite | 159 / 159 | 99,4 % | 331,32 | 331,25 | 0,02 % | Sí |
+| 13 primera barra | 814 / 814 | 100 % | 611,75 | 605,00 | 1,12 % | Sí |
+| 14 rango de días | 328 / 327 | 99,7 % | −388,50 | −419,30 | 7,35 % | **No** |
+| 15 filtros | 47 / 47 | 100 % | −117,57 | −117,62 | 0,04 % | Sí |
+| 16 otro timeframe | 340 / 340 | 100 % | −259,96 | −269,58 | 3,57 % | Sí |
+| 17 viernes y día | 509 / 509 | 100 % | 1.262,17 | 1.258,44 | 0,30 % | Sí |
+| 18 stop en %, riesgo en dinero | 233 / 233 | 100 % | 723,72 | 722,80 | 0,13 % | Sí |
+| 19 varias posiciones | 370 / 370 | 100 % | 200,78 | 200,52 | 0,13 % | Sí |
+| 20 dos lados | 239 / 239 | 100 % | −330,86 | −331,00 | 0,04 % | Sí |
+
+**Las cuatro que no cumplen coinciden en más del 99,7 %; solo falla el neto:**
+- **04 y 09:** el neto está cerca de 0. La diferencia es de 6,21 y 1,69 unidades de la cuenta en 376 y
+  351 posiciones. Sale de pequeñas diferencias de spread en la entrada.
+- **06:** el parcial. Con «1 minuto OHLC» el EA solo ve cuatro precios por minuto, y cierra la parte
+  en el primero que pasa el nivel, a veces bastante más allá. El motor lo cierra en el nivel.
+- **14:** un solo objetivo, tocado por muy poco en el motor y no en el tester, que además cambia lo
+  que viene después (unas 31 unidades).
+
+Decidir si el criterio del 5 % sobre un neto cercano a 0 es el correcto le toca a Adrián.
+`ResultadoParidad.dinero_movido` da la referencia para medirlo sobre lo movido.
+
+**Con «Cada tick real»** (informativo, junio y julio de 2025; no cuenta para los criterios):
+
+| Estrategia | Modelo | Posiciones (motor / MT5) | Coinciden | Neto motor | Neto MT5 |
+|---|---|---|---|---|---|
+| 01 | 1 minuto OHLC | 13 / 13 | 100 % | −185,02 | −185,17 |
+| 01 | Cada tick real | 13 / 13 | 100 % | −185,02 | −189,84 |
+| 06 | 1 minuto OHLC | 23 / 23 | 100 % | 86,59 | 112,71 |
+| 06 | Cada tick real | 23 / 24 | 95,8 % | 86,59 | 175,83 |
 
 | Pieza | Estado |
 |---|---|
-| Representación intermedia y generador determinista | Hecho |
-| Compilación con MetaEditor | Hecha |
-| Plantillas de nodos | 6: los de la estrategia 01 (`indicador.ema`, los dos cruces, `orden.mercado`, `salida.stop_fijo` y `riesgo.lote_fijo`) |
-| Tester, volcado y comparación | Hecho y medido con la estrategia 01 |
-| Resto de nodos, órdenes pendientes y salidas | Pendiente (pasos 4 y 5) |
-| MQL4 | Pendiente (paso 7) |
+| Representación intermedia y generador determinista | Hecho, para MQL5 y MQL4 |
+| Compilación con MetaEditor | Hecha. Las 20 de MQL5 con 0 errores y 0 advertencias |
+| Plantillas de nodos | Todas, salvo `filtro.azar`, que no se exporta nunca |
+| Golden de nodos en MT5 | 8 familias, todas pasan (`tests/paridad/familias/`) |
+| Tester, volcado y comparación | Hecho y medido. `forja paridad --suite` corre las 20 |
+| Modelos congelados | Bosque, pesos, tabla Q y ONNX. MT5 da lo mismo que Python (`core/mql/modelos.py`) |
+| Gestor de operaciones manuales | Hecho y medido (`gestion.*`, `tests/paridad/test_gestor_real.py`) |
+| MQL4 | Generado, con instantáneas. **Sin compilar ni medir**: aquí no hay MT4 |
+
+**Lo que no se exporta a MQL, con error claro:**
+- el precio medio (`precio = medio`), que no tiene equivalente exacto en las barras de MT5;
+- `filtro.horario` en un reloj distinto del bróker;
+- un indicador sobre una serie que no sea el precio o un indicador de una sola salida;
+- en MQL4: un gestor, ONNX, DEMA y TEMA fuera del cierre, y otra cosa que SMA o LWMA sobre un
+  indicador.
+
+**La cuenta debe ser hedging.** Cada orden del grafo es una posición con su mágico. En una cuenta
+netting, el EA no arranca.
+
+**Reinicios.** Al arrancar, el EA recupera sus posiciones y pendientes por el número mágico, y no
+decide en la barra en curso. Si el stop ya está en beneficio, da por hechos el breakeven y el parcial.
+
+**Diferencias que quedan entre el EA y el motor:**
+- **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA
+  llena la primera que toca: en vivo no hay ambigüedad.
+- **Caducidad con gap.** Si una pendiente caduca y el primer tick del día ya la toca, el tester la
+  llena antes de que el EA la cancele. El motor la cancela antes.
+- **Objetivo en la barra de llenado de una límite.** El motor lo ignora, y el servidor no.
+- **Tamaño de una pendiente con riesgo.** El EA lo fija al colocarla; el motor, al llenarse.
+- **Tamaño de tick.** Los precios se normalizan a `_Digits`, no al tick: un índice con tick 0,25
+  podría rechazar órdenes. Hay que medirlo cuando se exporte el primero.
 
 ## Comando
 
@@ -98,19 +165,23 @@ estrategia que aún se puede cambiar gasta el holdout.
 la cuenta ya no entra.
 
 **Confirmado con el tester real:**
-- el `.ini` y el `.set` valen, y el `.ini` debe llevar `[Common] Login=` sin contraseña: la
-  toma de la base de cuentas del terminal. Sin `Login`, el tester no arranca (`the account is
-  not specified`);
+- el `.ini` y el `.set` valen, y el `.ini` lleva `[Common] Login=` sin contraseña: la toma de la base
+  de cuentas del terminal;
 - `FILE_COMMON` funciona desde el agente;
-- `OnDeinit` corre **antes** de que el tester cierre lo abierto. Por eso el volcado no ve ese
-  cierre, y con una posición abierta el neto del informe no se puede cruzar;
+- `OnDeinit` corre **antes** de que el tester cierre lo abierto. Por eso el volcado no ve ese cierre,
+  y con una posición abierta el neto del informe no se puede cruzar;
+- el tester acaba al empezar `ToDate`: el `.ini` lleva el día siguiente al último;
 - el informe se lee con el terminal en inglés. En otro idioma, el cruce se omite y se avisa;
-- el histórico M1 hace falta con «Máx. barras en la ventana» por encima de las barras pedidas.
+- «Máx. barras en la ventana» debe superar las barras pedidas.
+
+**El motor en modo tester (ADR-0030).** La paridad corre con `Config.como_tester`, que reproduce lo
+que hace el tester y no hace un backtest normal: stops y objetivos en su nivel aunque haya gap, y nada
+con el mercado cerrado según las sesiones del bróker. **El tester es optimista en los gaps.**
 
 **Desde Claude Desktop.** Es una app empaquetada de Windows: sus procesos ven una copia aparte
 de `%APPDATA%\MetaQuotes`, sin las cuentas ni el histórico del terminal real. Las pruebas `mt5`
-se lanzan allí como un proceso normal de Windows (un `.cmd` abierto con `explorer.exe`), no como
-hijas de la sesión. Desde una terminal normal no hay que hacer nada.
+se lanzan allí con `scripts/sin_paquete.ps1`, como un proceso normal de Windows. Desde una terminal
+normal no hay que hacer nada.
 
 ## Pruebas
 

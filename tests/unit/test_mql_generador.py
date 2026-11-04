@@ -224,3 +224,15 @@ def test_mql4_no_se_compila_con_metaeditor_5(
     args = ["exportar", str(ESTRATEGIAS[0]), "--mql4", "--compilar", "--salida", str(tmp_path)]
     assert main(args) == 1
     assert "MetaEditor de MT4" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("lenguaje", ["mql5", "mql4"])
+def test_al_reiniciar_recupera_su_estado_y_no_repite_la_barra(lenguaje: str) -> None:
+    texto = generar(cargar_fichero(ESTRATEGIAS[0]), lenguaje)
+    assert "Recuperar();" in texto
+    assert "ultima_barra = iTime(_Symbol, FORJA_TF, 0);" in texto
+
+
+def test_tras_un_fallo_de_conexion_no_reenvia_la_orden() -> None:
+    texto = generar(cargar_fichero(ESTRATEGIAS[0]))
+    assert "TRADE_RETCODE_TIMEOUT" not in texto and "TRADE_RETCODE_CONNECTION" not in texto

@@ -97,7 +97,7 @@ struct Registro
    int    par;            // la otra pata del OCO
    bool   hecho_be;
    bool   hecho_parcial;
-   bool   cerrar;         // senal contraria con el mercado cerrado: sale al abrir
+   bool   cerrar;         // senal contraria que aun no se ha podido ejecutar
    bool   borrar;
   };
 Registro reg[];
@@ -271,11 +271,8 @@ bool EntrarMercado(const int orden, const double sentido, const double dist_stop
          PrintFormat("Forja: margen insuficiente para %.2f lotes", lotes);
          return false;
         }
-      double dist = AjustarStop(pct_stop > 0.0 ? pct_stop / 100.0 * precio : dist_stop);
-      double hasta = r_objetivo > 0.0 ? r_objetivo * dist : dist_objetivo;
-      double sl = dist > 0.0 ? NormalizeDouble(precio - sentido * dist, _Digits) : 0.0;
-      double tp = hasta > 0.0 ? NormalizeDouble(precio + sentido * hasta, _Digits) : 0.0;
-      int ticket = OrderSend(_Symbol, tipo, lotes, precio, ForjaDeslizamiento, sl, tp, comentario, ForjaMagico + orden);
+      // Con ejecucion de mercado, muchos brokers rechazan los stops en el envio: se ponen al llenarse.
+      int ticket = OrderSend(_Symbol, tipo, lotes, precio, ForjaDeslizamiento, 0.0, 0.0, comentario, ForjaMagico + orden);
       if(ticket > 0)
         {
          Anotar(ticket, orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, false);
@@ -283,8 +280,8 @@ bool EntrarMercado(const int orden, const double sentido, const double dist_stop
         }
       int codigo = GetLastError();
       PrintFormat("Forja: orden rechazada (%d)", codigo);
-      if(codigo != ERR_REQUOTE && codigo != ERR_PRICE_CHANGED && codigo != ERR_OFF_QUOTES
-         && codigo != ERR_SERVER_BUSY && codigo != ERR_NO_CONNECTION)
+      // Tras un fallo de conexion no se reintenta: la orden pudo llegar, y se duplicaria.
+      if(codigo != ERR_REQUOTE && codigo != ERR_PRICE_CHANGED && codigo != ERR_OFF_QUOTES)
          return false;
       Sleep(200);
      }
@@ -353,8 +350,26 @@ void Pendientes(const int orden, const string direccion, const bool es_stop, con
   }
 
 //+------------------------------------------------------------------+
-//| En MQL4 el OCO no existe: la otra pata se borra a mano           |
+//| En MQL4 el OCO no existe: la otra pata se borra a mano, y si no  |
+//| se puede, se insiste en cada tick.                               |
 //+------------------------------------------------------------------+
+void BorrarPendiente(const int ticket);
+
+void AtenderOco(const int i)
+  {
+   int otra = reg[i].par;
+   for(int j = 0; j < ArraySize(reg); j++)
+     {
+      if(reg[j].ticket != otra || reg[j].borrar)
+         continue;
+      if(reg[j].abierta)
+         break;
+      BorrarPendiente(otra);
+      return;
+     }
+   reg[i].par = 0;
+  }
+
 void BorrarPendiente(const int ticket)
   {
    for(int i = 0; i < ArraySize(reg); i++)
@@ -414,6 +429,8 @@ void ComprobarLlenados()
          reg[i].borrar = true;
          continue;
         }
+      if(reg[i].abierta && reg[i].par != 0)
+         AtenderOco(i);
       if(reg[i].abierta || OrderType() > OP_SELL)
          continue;
       double entrada = OrderOpenPrice();
@@ -430,7 +447,7 @@ void ComprobarLlenados()
          && !OrderModify(reg[i].ticket, entrada, sl, tp, 0))
          PrintFormat("Forja: no se ponen el stop y el objetivo (%d)", GetLastError());
       if(reg[i].par != 0)
-         BorrarPendiente(reg[i].par);
+         AtenderOco(i);
      }
    int vivos = 0;
    for(int i = 0; i < ArraySize(reg); i++)
@@ -512,6 +529,43 @@ void Entradas()
      }
   }
 
+//+------------------------------------------------------------------+
+//| Tras reiniciar el EA, recupera lo suyo: sin esto contaria 0      |
+//| posiciones, volveria a entrar y dejaria las otras sin gestion.   |
+//+------------------------------------------------------------------+
+void Recuperar()
+  {
+   for(int k = OrdersTotal() - 1; k >= 0; k--)
+     {
+      if(!OrderSelect(k, SELECT_BY_POS) || OrderSymbol() != _Symbol || OrderMagicNumber() < ForjaMagico
+         || OrderMagicNumber() >= ForjaMagico + 2)
+         continue;
+      int tipo = OrderType();
+      double d = (tipo == OP_BUY || tipo == OP_BUYSTOP || tipo == OP_BUYLIMIT) ? 1.0 : -1.0;
+      double precio = OrderOpenPrice();
+      double sl = OrderStopLoss();
+      double tp = OrderTakeProfit();
+      Anotar(OrderTicket(), OrderMagicNumber() - ForjaMagico, d, sl > 0.0 ? MathAbs(precio - sl) : 0.0, 0.0,
+             tp > 0.0 ? MathAbs(tp - precio) : 0.0, 0.0, tipo == OP_BUYLIMIT || tipo == OP_SELLLIMIT);
+      int n = ArraySize(reg) - 1;
+      reg[n].abierta = tipo <= OP_SELL;
+      reg[n].dist_r = reg[n].dist_stop;
+      reg[n].barra = -MathMax(iBarShift(_Symbol, FORJA_TF, OrderOpenTime(), false), 0);
+      reg[n].dia = DiaDe(OrderOpenTime());
+      reg[n].minuto = (long)OrderOpenTime() / 60;
+      reg[n].hecho_be = reg[n].abierta && sl > 0.0 && d * (sl - precio) >= 0.0;
+      reg[n].hecho_parcial = reg[n].hecho_be;
+     }
+   // Dos pendientes de la misma orden y de lados contrarios son un OCO.
+   for(int i = 0; i < ArraySize(reg); i++)
+      for(int j = i + 1; j < ArraySize(reg); j++)
+         if(!reg[i].abierta && !reg[j].abierta && reg[i].orden == reg[j].orden && reg[i].sentido != reg[j].sentido)
+           {
+            reg[i].par = reg[j].ticket;
+            reg[j].par = reg[i].ticket;
+           }
+  }
+
 int OnInit()
   {
    if(FORJA_PROFUNDIDAD < 1 || MarketInfo(_Symbol, MODE_LOTSTEP) <= 0.0)
@@ -526,6 +580,8 @@ int OnInit()
    ArrayResize(s_lenta_valor, FORJA_PROFUNDIDAD);
    ArrayResize(s_rapida_valor, FORJA_PROFUNDIDAD);
    ArrayResize(s_sube_evento, FORJA_PROFUNDIDAD);
+   Recuperar();
+   ultima_barra = iTime(_Symbol, FORJA_TF, 0);  // la barra en curso ya se decidio, o empieza a mitad
    if(ForjaDiagnostico)
      {
       diagnostico = FileOpen("Forja\\diag_ref-01-cruce-ema.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);

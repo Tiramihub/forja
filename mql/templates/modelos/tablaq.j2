@@ -13,6 +13,9 @@ double {{ nombre }}(const double &x[])
       { {% for v in fila %}{{ v | d }}{{ ", " if not loop.last }}{% endfor %} }{{ "," if not loop.last }}
 {% endfor %}
      };
+   for(int i = 0; i < {{ m.cortes | length }}; i++)
+      if(x[i] == EMPTY_VALUE || !MathIsValidNumber(x[i]))
+         return EMPTY_VALUE;  // una entrada sin valor no da senal
    int estado = 0;
 {% for cortes in m.cortes %}
      {

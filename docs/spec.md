@@ -1076,14 +1076,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 3: generador MQL y paridad
 
-- [ ] Generador MQL5 determinista para todos los nodos existentes
-- [ ] Compilación por línea de comandos con lectura de errores
-- [ ] Ejecución automática del Strategy Tester y lectura del reporte
-- [ ] Suite de 20 estrategias de referencia con paridad de al menos el 95 %
-- [ ] Generador MQL4 para el mismo subconjunto
-- [ ] Plantillas MQL para modelos congelados: árboles, pesos, tabla Q, ONNX en MT5
+- [x] Generador MQL5 determinista para todos los nodos existentes
+- [x] Compilación por línea de comandos con lectura de errores
+- [x] Ejecución automática del Strategy Tester y lectura del reporte
+- [ ] Suite de 20 estrategias de referencia con paridad de al menos el 95 %. **Las 20 coinciden en
+  al menos el 98 %; 4 no cumplen el 5 % de neto. Pendiente de la decisión de Adrián (`docs/mql.md`).**
+- [ ] Generador MQL4 para el mismo subconjunto. **Generado; sin compilar ni medir, falta un MT4.**
+- [x] Plantillas MQL para modelos congelados: árboles, pesos, tabla Q, ONNX en MT5
   (ADR-0017)
-- [ ] Nodos de gestión de operaciones manuales (ADR-0019)
+- [x] Nodos de gestión de operaciones manuales (ADR-0019)
 
 ### Fase 4: interfaz principal
 

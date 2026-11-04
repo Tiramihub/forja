@@ -14,9 +14,9 @@ ejecución, ninguna de lógica:
 
 **Decisión.**
 - **`Config.como_tester`**, solo para `forja paridad`:
-  - los stops y objetivos se llenan en su nivel. Las pendientes, al precio del gap, como en el
-    motor: se probó a llenar la límite en su nivel y la estrategia 12 empeoró (del 99,4 % al 93,9 %
-    de coincidencia);
+  - los stops y objetivos se llenan en su nivel. También la orden límite que ya estaba puesta,
+    aunque el precio abra mejor. La orden stop, al precio del gap, como en el motor, y la límite
+    que se pone ya superada, a mercado;
   - el stop o el objetivo que el precio ya ha saltado en la apertura salen antes de que el EA decida
     esa barra, porque el tester los ejecuta antes de llamar al EA;
   - la salida después de medianoche paga esa noche, aunque sea la primera barra del día porque el

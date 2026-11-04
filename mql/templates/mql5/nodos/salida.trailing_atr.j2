@@ -13,4 +13,4 @@ int h_{{ n.id }} = INVALID_HANDLE;
 {% macro liberar(n) %}
    IndicatorRelease(h_{{ n.id }});
 {% endmacro %}
-{% macro distancia(n) %}(Valido({{ n.salidas["atr"] }}[0]) ? {{ n.p["multiplo"] }} * {{ n.salidas["atr"] }}[0] : -1.0){% endmacro %}
+{% macro distancia(n) %}(Valido({{ n.salidas["atr"] }}[0]) && {{ n.salidas["atr"] }}[0] > 0.0 ? {{ n.p["multiplo"] }} * {{ n.salidas["atr"] }}[0] : -1.0){% endmacro %}

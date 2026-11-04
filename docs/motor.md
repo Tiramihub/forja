@@ -124,7 +124,17 @@ Están todas las de §7, más VaR y CVaR al 95 % diarios (ADR-0019).
 ## Diferencias conocidas con MT5 (paridad de la fase 3)
 
 La revisión del cierre de la fase 1 dejó anotadas estas diferencias. No dan ventajas falsas
-en el backtest, pero la fase 3 las medirá contra el probador de MT5:
+en el backtest. La fase 3 las midió con las 20 estrategias de referencia (`docs/mql.md`):
+ninguna rompe la coincidencia de operaciones, y las que mueven el neto están en el ADR-0030.
+
+**Medidas en la fase 3 (`Config.como_tester`, solo para la paridad):**
+- el tester llena stops y objetivos en su nivel aunque haya gap: el motor sale en la apertura, que
+  es lo que pasa en vivo;
+- MetaQuotes-Demo no deja operar XAUUSD a las 23:00 del servidor aunque haya barras: el backtest
+  normal no lo modela, y queda como decisión abierta;
+- el `iSAR` del tester difiere del de una pasada: el motor sigue al del tester (ADR-0029).
+
+**Anotadas en la fase 1:**
 
 - el swap se cobra en la apertura del día siguiente y la comisión, entera, a la salida;
 - el nivel mínimo de stops se mide desde el precio de entrada, no desde el bid o el ask del

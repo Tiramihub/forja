@@ -5,7 +5,7 @@
 {% macro calcular(n) %}
    // {{ n.id }}: MQL4 no la trae; EMAs encadenadas sobre el historial
    {
-    double precio[], e1[], e2[], e3[];
+    double precio[], e1[], e2[];
     ArraySetAsSeries(precio, true);
     int largo = FORJA_PROFUNDIDAD + 20 * {{ n.p["periodo"] }};
     if(CopyClose(_Symbol, FORJA_TF, 1, largo, precio) < largo)

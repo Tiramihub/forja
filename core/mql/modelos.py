@@ -76,12 +76,14 @@ def estado_q(m: TablaQ, x: tuple[float, ...]) -> int:
 
 def evaluar(m: Modelo, x: tuple[float, ...]) -> float:
     """La referencia en Python de lo que debe devolver MT5."""
+    if isinstance(m, Pesos | TablaQ) and any(math.isnan(v) for v in x):
+        return math.nan  # MQL: EMPTY_VALUE. Una entrada sin valor no da señal.
     if isinstance(m, Bosque):
         return math.fsum(_evaluar_arbol(a, x) for a in m.arboles) / len(m.arboles)
     if isinstance(m, Pesos):
         z = math.fsum(p * v for p, v in zip(m.pesos, x, strict=True)) + m.sesgo
         if m.activacion == "sigmoide":
-            return 1.0 / (1.0 + math.exp(-z))
+            return 1.0 / (1.0 + math.exp(max(-z, -700.0))) if z < 700.0 else 1.0
         if m.activacion == "escalon":
             return 1.0 if z > 0.0 else 0.0
         return z

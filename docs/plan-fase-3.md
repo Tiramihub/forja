@@ -317,3 +317,30 @@ Adrián aprobó el plan con **todas las propuestas**:
 9. **Estrategias de referencia.** La lista del §6.
 10. **Modelos.** El núcleo, en la sesión principal (Opus 5.5). Las plantillas de nodos de
     series, en una sesión de Sonnet 5.5 con esfuerzo medio.
+
+## Estado del cierre (2026-11-04)
+
+La fase **no está cerrada**: faltan dos cosas que dependen de Adrián.
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | Generador MQL5 determinista | Hecho. Mismos bytes con otro orden y otro proceso |
+| 2 | Compilación, con errores y advertencias que bloquean | Hecho. 0 errores y 0 advertencias en las 20 |
+| 3 | Strategy Tester automático | Hecho |
+| 4 | Paridad: ≥ 95 % de operaciones y < 5 % de neto | 20 de 20 en operaciones, con al menos el 98 %. **16 de 20 en neto** |
+| 5 | Generador MQL4 | Generado. **Sin compilar**: necesita un MT4 |
+| 6 | Modelos congelados | Hecho. El golden coincide con Python en MT5, ONNX incluido |
+| 7 | Gestión manual | Hecho. 4 de 4 en paridad con la estrategia equivalente |
+
+**Pendiente de Adrián:**
+1. El criterio de neto para las 4 que fallan (04, 06, 09 y 14). Los detalles, en `docs/mql.md`.
+2. Instalar un terminal MT4 para compilar y medir MQL4.
+3. Leer los ADR-0029 y 0030, que cambian el motor: se tomaron de noche, con la respuesta 8 del plan.
+
+**Revisión del cierre.** Un subagente revisó el determinismo, la semántica de las órdenes y las
+diferencias con MT5. Sin fallos en determinismo ni lookahead, y con `como_tester` apagado el motor da
+lo mismo que antes, byte a byte, en 120 casos sintéticos. Encontró fallos para operar en vivo, ya
+corregidos: el EA perdía su estado al reiniciar, una orden llenada podía quedar sin gestión, la otra
+pata de un OCO podía seguir viva y el gestor podía dejar una posición sin stop. **Esas correcciones
+solo están probadas para no romper la paridad. Reiniciar el EA con posiciones abiertas no se ha
+probado:** el tester no reinicia. Hay que probarlo en la demo antes de operar con dinero.

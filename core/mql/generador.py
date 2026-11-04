@@ -26,7 +26,8 @@ __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
 GENERADOR_VERSION = "0.2.0"
 PLANTILLAS = Path(__file__).resolve().parents[2] / "mql" / "templates"
 LENGUAJES = ("mql5", "mql4")
-MEDIAS_SOBRE_ARRAY = ("indicador.sma", "indicador.ema", "indicador.smma", "indicador.lwma")
+# Solo las de ventana: una EMA o una SMMA necesitarían toda la historia del otro indicador.
+MEDIAS_SOBRE_ARRAY = ("indicador.sma", "indicador.lwma")
 INICIO_GRAFO = "// forja-grafo-inicio"
 FIN_GRAFO = "// forja-grafo-fin"
 # Lo que `iMA` y compañía entienden como precio aplicado.

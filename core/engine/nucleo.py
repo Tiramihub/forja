@@ -374,6 +374,7 @@ def simular(
     q_j = np.zeros(cap_q, np.int64)
     q_dia = np.zeros(cap_q, np.int64)
     q_par = np.full(cap_q, -1, np.int64)
+    q_k = np.zeros(cap_q, np.int64)  # la barra base en que se colocó
     # Los bucles solo recorren hasta la última casilla usada (rendimiento, §7).
     p_hi = 0
     q_hi = 0
@@ -558,6 +559,7 @@ def simular(
                         q_j[q] = jj
                         q_dia[q] = dia_num[k]
                         q_par[q] = -1
+                        q_k[q] = k
                         colocadas[nc] = q
                         nc += 1
                         libre = True
@@ -590,10 +592,12 @@ def simular(
                         pxs[t] = min(nivel, bo[k]) - slip[k]
                 elif q_d[qq] > 0 and al[k] <= nivel:  # límite
                     tocada[t] = True
-                    pxs[t] = min(nivel, ao[k])
+                    # En el tester, la límite que ya estaba puesta se llena en su nivel aunque el
+                    # precio abra mejor. La que se pone ya superada se llena a mercado.
+                    pxs[t] = nivel if al_nivel and q_k[qq] < k else min(nivel, ao[k])
                 elif q_d[qq] < 0 and bh[k] >= nivel:
                     tocada[t] = True
-                    pxs[t] = max(nivel, bo[k])
+                    pxs[t] = nivel if al_nivel and q_k[qq] < k else max(nivel, bo[k])
             elegida = -1
             if tocada[0] and tocada[1]:
                 regla = o_int[o, I_OCO]
