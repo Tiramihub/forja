@@ -79,7 +79,10 @@ def grafo_de_mq(texto: str) -> Grafo:
     return cargar(base64.b64decode("".join(t.removeprefix("// ") for t in trozos)).decode("utf-8"))
 
 
-def generar(grafo: Grafo, lenguaje: str = "mql5") -> str:
+def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | None = None) -> str:
+    """`auxiliar`, solo para probar un gestor en el tester, donde no hay nadie que abra a mano:
+    `magico`, `sentido` y `lotes` de una posición en la barra siguiente a la primera de cada día.
+    """
     if lenguaje != "mql5":
         raise ErrorExportacion(f"{lenguaje}: el generador todavía no lo escribe")
     ea = construir(grafo)
@@ -99,8 +102,10 @@ def generar(grafo: Grafo, lenguaje: str = "mql5") -> str:
     env.globals["macro"] = macro
     canonico = json_canonico(forma(grafo, "completo"))
     grafo_b64 = base64.b64encode(canonico.encode("utf-8")).decode("ascii")
-    texto = env.get_template(f"{lenguaje}/ea.j2").render(
+    esqueleto = "gestor" if ea.gestion else "ea"
+    texto = env.get_template(f"{lenguaje}/{esqueleto}.j2").render(
         ea=ea,
+        auxiliar=auxiliar,
         arrays=sorted(
             {
                 *ea.fuentes,

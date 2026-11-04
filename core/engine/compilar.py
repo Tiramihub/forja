@@ -109,7 +109,7 @@ def evaluar_series(
 
     for nodo in orden_topologico(grafo):
         tipo = catalogo.obtener(nodo.tipo)
-        if tipo.categoria in ("orden", "salida", "riesgo"):
+        if tipo.categoria in ("orden", "salida", "riesgo", "gestion"):
             continue
         evaluar = EVALUADORES.get(nodo.tipo)
         if evaluar is None:
@@ -147,12 +147,12 @@ def _atr(m: Mercado, periodo: int, cache: Cache | None = None) -> np.ndarray:
 def compilar(
     grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
 ) -> Plan:
+    ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
+    if not ordenes:
+        raise ErrorCompilacion("el grafo no tiene ninguna orden: un gestor solo se exporta")
     ev = evaluar_series(grafo, m, catalogo, cache)
     resolver = ev.resolver
     nj = m.barra.n
-    ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
-    if not ordenes:
-        raise ErrorCompilacion("el grafo no tiene ninguna orden")
     no = len(ordenes)
     o_int = np.zeros((no, nu.N_INT), np.int64)
     o_real = np.zeros((no, nu.N_REAL))

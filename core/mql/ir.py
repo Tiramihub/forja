@@ -56,8 +56,11 @@ PRECIOS_PROPIOS = {
     "nivel.maximo_n": ("high",),
     "nivel.minimo_n": ("low",),
     "salida.trailing_atr": ("close",),
+    "gestion.trailing": ("close",),
 }
-AUXILIARES = frozenset({"salida.stop_atr", "salida.objetivo_atr", "salida.trailing_atr"})
+AUXILIARES = frozenset(
+    {"salida.stop_atr", "salida.objetivo_atr", "salida.trailing_atr", "gestion.trailing"}
+)
 MAX_IDENTIFICADOR = 63  # el límite de MQL
 
 
@@ -116,6 +119,7 @@ class EaIR:
     profundidad: int
     ventanas: list[str]  # inputs que se suman a la profundidad al iniciar
     magico: int
+    gestion: list[NodoIR] = field(default_factory=list)  # si no está vacío, el EA es un gestor
 
 
 def _array(nodo: str, puerto: str) -> str:
@@ -245,7 +249,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
     series = [
         nodos[n.id]
         for n in orden_topologico(grafo)
-        if catalogo.obtener(n.tipo).categoria not in ("orden", "salida", "riesgo")
+        if catalogo.obtener(n.tipo).categoria not in ("orden", "salida", "riesgo", "gestion")
     ]
     parametros = [_parametro(n, k, catalogo) for n in por_id for k in sorted(n.params)]
     return EaIR(
@@ -259,4 +263,5 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
         profundidad=profundidad,
         ventanas=[f"{n.id}_{VENTANA[n.tipo]}" for n in por_id if n.tipo in VENTANA],
         magico=0,
+        gestion=[nodos[n.id] for n in por_id if catalogo.obtener(n.tipo).categoria == "gestion"],
     )

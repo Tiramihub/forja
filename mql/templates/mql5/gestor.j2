@@ -1,0 +1,259 @@
+//+------------------------------------------------------------------+
+//| Generado por Forja {{ forja_version }} (generador {{ generador_version }}). No lo edites a mano: |
+//| cambia la estrategia y vuelve a generarlo.                       |
+//| Gestor: lleva posiciones ya abiertas y no abre ninguna.          |
+//+------------------------------------------------------------------+
+// forja-id: {{ ea.id }}
+// hash_logica: {{ hash_logica }}
+// hash_completo: {{ hash_completo }}
+{{ inicio_grafo }}
+{% for linea in grafo_lineas %}
+// {{ linea }}
+{% endfor %}
+{{ fin_grafo }}
+#property copyright "Generado por Forja"
+#property version   "1.00"
+
+#include <Trade/Trade.mqh>
+
+//--- parametros de la estrategia
+{% for p in ea.parametros %}
+input {{ p.tipo }} {{ p.nombre }} = {{ p.literal }}; // {{ p.clave }}: {{ p.comentario }}
+{% endfor %}
+//--- operativa
+input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
+input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+
+const ENUM_TIMEFRAMES FORJA_TF = {{ ea.timeframe }};
+
+CTrade   comercio;
+datetime ultima_barra = 0;
+{% for a in arrays %}
+double {{ a }}[];
+{% endfor %}
+{% for n in ea.auxiliares %}
+{{ macro(n, "globales") }}
+{% endfor %}
+
+struct Llevada
+  {
+   ulong  ticket;
+   double dist_r;  // la distancia inicial al stop: un R
+   long   minuto;
+   bool   hecho_be;
+   bool   hecho_parcial;
+   bool   vista;
+  };
+Llevada llevadas[];
+
+bool Valido(const double x)
+  {
+   return x != EMPTY_VALUE && MathIsValidNumber(x);
+  }
+
+//+------------------------------------------------------------------+
+//| Pone el stop y el objetivo que falten y recuerda la posicion     |
+//+------------------------------------------------------------------+
+int Recordar(const ulong ticket, const long magico, const double d, const double entrada, double &sl, double &tp)
+  {
+   for(int i = 0; i < ArraySize(llevadas); i++)
+     {
+      if(llevadas[i].ticket == ticket)
+        {
+         llevadas[i].vista = true;
+         return i;
+        }
+     }
+   double nuevo_sl = sl, nuevo_tp = tp;
+{% for n in ea.gestion if n.tipo == "gestion.stop" %}
+   if(magico == {{ n.p["magico"] }} && nuevo_sl == 0.0)
+      nuevo_sl = NormalizeDouble(entrada - d * {{ macro(n, "distancia") }}, _Digits);
+{% endfor %}
+{% for n in ea.gestion if n.tipo == "gestion.objetivo" %}
+   if(magico == {{ n.p["magico"] }} && nuevo_tp == 0.0)
+      nuevo_tp = NormalizeDouble(entrada + d * {{ macro(n, "distancia") }}, _Digits);
+{% endfor %}
+   if(nuevo_sl != sl || nuevo_tp != tp)
+     {
+      comercio.PositionModify(ticket, nuevo_sl, nuevo_tp);
+      sl = nuevo_sl;
+      tp = nuevo_tp;
+     }
+   int n = ArraySize(llevadas);
+   ArrayResize(llevadas, n + 1, 64);
+   ZeroMemory(llevadas[n]);
+   llevadas[n].ticket = ticket;
+   llevadas[n].dist_r = sl > 0.0 ? MathAbs(entrada - sl) : 0.0;
+   llevadas[n].minuto = (long)TimeCurrent() / 60;
+   llevadas[n].vista = true;
+   return n;
+  }
+
+void Olvidar()
+  {
+   int vivas = 0;
+   for(int i = 0; i < ArraySize(llevadas); i++)
+     {
+      if(!llevadas[i].vista)
+         continue;
+      llevadas[i].vista = false;
+      if(i != vivas)
+         llevadas[vivas] = llevadas[i];
+      vivas++;
+     }
+   ArrayResize(llevadas, vivas, 64);
+  }
+
+int OnInit()
+  {
+{% for a in arrays %}
+   ArraySetAsSeries({{ a }}, true);
+{% endfor %}
+{% for n in ea.auxiliares %}
+{{ macro(n, "iniciar") }}
+{% endfor %}
+   comercio.SetTypeFillingBySymbol(_Symbol);
+   comercio.SetDeviationInPoints((ulong)ForjaDeslizamiento);
+   return INIT_SUCCEEDED;
+  }
+
+void VolcarOperaciones()
+  {
+   if(!HistorySelect(0, TimeCurrent()))
+      return;
+   int f = FileOpen("Forja\\volcado_{{ ea.id }}.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   if(f == INVALID_HANDLE)
+      return;
+   FileWriteString(f, "# forja volcado v1\n");
+   FileWriteString(f, "# id={{ ea.id }}\n");
+   FileWriteString(f, "# servidor=" + AccountInfoString(ACCOUNT_SERVER) + "\n");
+   FileWriteString(f, "ticket,posicion,tiempo_servidor,tipo,entrada,lotes,precio,beneficio,comision,swap,magico,motivo\n");
+   int total = HistoryDealsTotal();
+   for(int i = 0; i < total; i++)
+     {
+      ulong t = HistoryDealGetTicket(i);
+      long tipo = HistoryDealGetInteger(t, DEAL_TYPE);
+      if(tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL)
+         continue;
+      long entrada = HistoryDealGetInteger(t, DEAL_ENTRY);
+      FileWriteString(f, StringFormat("%I64u,%I64d,%I64d,%s,%s,%s,%s,%s,%s,%s,%I64d,%s\n", t,
+                                      HistoryDealGetInteger(t, DEAL_POSITION_ID),
+                                      HistoryDealGetInteger(t, DEAL_TIME),
+                                      tipo == DEAL_TYPE_BUY ? "buy" : "sell",
+                                      entrada == DEAL_ENTRY_IN ? "in" : "out",
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_VOLUME), 4),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_PRICE), _Digits),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_PROFIT), 2),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_COMMISSION), 2),
+                                      DoubleToString(HistoryDealGetDouble(t, DEAL_SWAP), 2),
+                                      HistoryDealGetInteger(t, DEAL_MAGIC),
+                                      EnumToString((ENUM_DEAL_REASON)HistoryDealGetInteger(t, DEAL_REASON))));
+     }
+   FileClose(f);
+  }
+
+void OnDeinit(const int motivo)
+  {
+   if(ForjaVolcado)
+      VolcarOperaciones();
+{% for n in ea.auxiliares %}
+{{ macro(n, "liberar") }}
+{% endfor %}
+  }
+
+void OnTick()
+  {
+   datetime barra = iTime(_Symbol, FORJA_TF, 0);
+   bool barra_nueva = barra != ultima_barra;
+{% if ea.auxiliares %}
+   if(barra_nueva && (CopyClose(_Symbol, FORJA_TF, 1, 1, s_precio_close) < 1
+{% for n in ea.auxiliares %}
+                      || CopyBuffer(h_{{ n.id }}, 0, 1, 1, {{ n.salidas["atr"] }}) < 1
+{% endfor %}
+                     ))
+      barra_nueva = false;
+{% endif %}
+   if(barra_nueva)
+      ultima_barra = barra;
+{% if auxiliar %}
+   //--- solo para la prueba: abre sin stop, en la barra siguiente a la primera de cada dia
+   if(barra_nueva && (long)iTime(_Symbol, FORJA_TF, 1) / 86400 != (long)iTime(_Symbol, FORJA_TF, 2) / 86400)
+     {
+      comercio.SetExpertMagicNumber({{ auxiliar.magico }});
+      {{ "comercio.Buy" if auxiliar.sentido > 0 else "comercio.Sell" }}({{ auxiliar.lotes }}, _Symbol);
+     }
+{% endif %}
+   double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+   double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+   for(int p = PositionsTotal() - 1; p >= 0; p--)
+     {
+      ulong ticket = PositionGetTicket(p);
+      if(ticket == 0 || PositionGetString(POSITION_SYMBOL) != _Symbol)
+         continue;
+      long magico = PositionGetInteger(POSITION_MAGIC);
+      double d = PositionGetInteger(POSITION_TYPE) == POSITION_TYPE_BUY ? 1.0 : -1.0;
+      double entrada = PositionGetDouble(POSITION_PRICE_OPEN);
+      double sl = PositionGetDouble(POSITION_SL);
+      double tp = PositionGetDouble(POSITION_TP);
+      bool la_lleva = false;
+{% for n in ea.gestion %}
+      la_lleva = la_lleva || magico == {{ n.p["magico"] }};
+{% endfor %}
+      if(!la_lleva)
+         continue;
+      int i = Recordar(ticket, magico, d, entrada, sl, tp);
+{% for n in ea.gestion if n.tipo == "gestion.trailing" %}
+      if(barra_nueva && magico == {{ n.p["magico"] }} && (long)TimeCurrent() / 60 > llevadas[i].minuto)
+        {
+         double dist = {{ macro(n, "distancia") }};
+         if(dist > 0.0)
+           {
+            double base = d > 0.0 ? s_precio_close[0] - dist : s_precio_close[0] + (double)iSpread(_Symbol, PERIOD_M1, 1) * _Point + dist;
+            double nuevo = NormalizeDouble(d > 0.0 ? MathMax(sl, base) : (sl > 0.0 ? MathMin(sl, base) : base), _Digits);
+            if(MathAbs(nuevo - sl) >= _Point / 2.0)
+              {
+               comercio.PositionModify(ticket, nuevo, tp);
+               sl = nuevo;
+               if(llevadas[i].dist_r <= 0.0)
+                  llevadas[i].dist_r = MathAbs(entrada - nuevo);
+              }
+           }
+        }
+{% endfor %}
+      if(llevadas[i].dist_r <= 0.0)
+         continue;
+{% for n in ea.gestion if n.tipo == "gestion.parcial" %}
+      if(magico == {{ n.p["magico"] }} && !llevadas[i].hecho_parcial)
+        {
+         double nivel = entrada + d * {{ n.p["objetivo_r"] }} * llevadas[i].dist_r;
+         if(d > 0.0 ? bid >= nivel : ask <= nivel)
+           {
+            llevadas[i].hecho_parcial = true;
+            double paso = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_STEP);
+            double minimo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+            double lotes = PositionGetDouble(POSITION_VOLUME);
+            double parte = MathFloor(lotes * {{ n.p["fraccion"] }} / paso + 1e-9) * paso;
+            if(parte >= minimo - 1e-12 && lotes - parte >= minimo - 1e-12)
+               comercio.PositionClosePartial(ticket, parte, (ulong)ForjaDeslizamiento);
+            if(!PositionSelectByTicket(ticket))
+               continue;
+           }
+        }
+{% endfor %}
+{% for n in ea.gestion if n.tipo == "gestion.breakeven" %}
+      if(magico == {{ n.p["magico"] }} && !llevadas[i].hecho_be)
+        {
+         double activa = entrada + d * {{ n.p["activar_r"] }} * llevadas[i].dist_r;
+         if(d > 0.0 ? bid >= activa : ask <= activa)
+           {
+            llevadas[i].hecho_be = true;
+            double nuevo = entrada + d * {{ n.p["margen_r"] }} * llevadas[i].dist_r;
+            nuevo = NormalizeDouble(d > 0.0 ? MathMax(sl, nuevo) : (sl > 0.0 ? MathMin(sl, nuevo) : nuevo), _Digits);
+            if(MathAbs(nuevo - sl) >= _Point / 2.0)
+               comercio.PositionModify(ticket, nuevo, tp);
+           }
+        }
+{% endfor %}
+     }
+   Olvidar();
+  }

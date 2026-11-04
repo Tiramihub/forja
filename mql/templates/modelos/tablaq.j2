@@ -1,0 +1,30 @@
+//+------------------------------------------------------------------+
+//| Tabla Q congelada: la accion con mas valor en el estado. En vivo |
+//| no aprende (ADR-0017).                                           |
+//+------------------------------------------------------------------+
+double {{ nombre }}(const double &x[])
+  {
+{% for cortes in m.cortes %}
+   static const double cortes{{ loop.index0 }}[] = { {% for c in cortes %}{{ c | d }}{{ ", " if not loop.last }}{% endfor %} };
+{% endfor %}
+   static const double q[{{ m.q | length }}][{{ m.q[0] | length }}] =
+     {
+{% for fila in m.q %}
+      { {% for v in fila %}{{ v | d }}{{ ", " if not loop.last }}{% endfor %} }{{ "," if not loop.last }}
+{% endfor %}
+     };
+   int estado = 0;
+{% for cortes in m.cortes %}
+     {
+      int e = 0;
+      while(e < {{ cortes | length }} && cortes{{ loop.index0 }}[e] <= x[{{ loop.index0 }}])
+         e++;
+      estado = estado * {{ radices[loop.index0] }} + e;
+     }
+{% endfor %}
+   int mejor = 0;
+   for(int a = 1; a < {{ m.q[0] | length }}; a++)
+      if(q[estado][a] > q[estado][mejor])
+         mejor = a;
+   return (double)mejor;
+  }

@@ -1,0 +1,18 @@
+{% for arbol in arboles %}
+double {{ nombre }}_arbol{{ loop.index0 }}(const double &x[])
+  {
+{{ arbol }}
+  }
+
+{% endfor %}
+//+------------------------------------------------------------------+
+//| Bosque congelado: la media de las hojas de sus arboles           |
+//+------------------------------------------------------------------+
+double {{ nombre }}(const double &x[])
+  {
+   double suma = 0.0;
+{% for arbol in arboles %}
+   suma += {{ nombre }}_arbol{{ loop.index0 }}(x);
+{% endfor %}
+   return suma / {{ arboles | length }}.0;
+  }

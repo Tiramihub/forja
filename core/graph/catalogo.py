@@ -23,10 +23,11 @@ from core.graph.tipos import TipoPuerto
 
 CATEGORIA_FUENTE = "fuente"
 # Categorías cuyos nodos son destino final del grafo (regla G07).
-CATEGORIAS_SUMIDERO = frozenset({"orden", "visual"})
+CATEGORIAS_SUMIDERO = frozenset({"orden", "visual", "gestion"})
 CATEGORIA_ORDEN = "orden"
 CATEGORIA_SALIDA = "salida"
 CATEGORIA_RIESGO = "riesgo"
+CATEGORIA_GESTION = "gestion"
 
 _PATRON_TIPO = re.compile(r"^([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*)$")
 
@@ -251,9 +252,10 @@ def _catalogo_de_ejemplo() -> Catalogo:
             descripcion="Tamaño tal que el stop cueste ese % del capital.",
         )
     )
-    from core.graph import nodos_fase1  # import local: nodos_fase1 usa este módulo
+    from core.graph import nodos_fase1, nodos_gestion  # import local: usan este módulo
 
     nodos_fase1.registrar(c)
+    nodos_gestion.registrar(c)
     return c
 
 

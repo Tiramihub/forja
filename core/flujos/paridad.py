@@ -160,12 +160,16 @@ def paridad_estrategia(
     deposito: float = 10_000.0,
     apalancamiento: int = 100,
     modelo: str = "1m_ohlc",
+    ea: tuple[str, str] | None = None,
 ) -> Paridad:
+    """`ea` (id y código) sustituye al EA generado del grafo: un gestor se compara con el motor
+    sobre la estrategia equivalente, que abre donde lo hace su prueba y sale con las mismas reglas.
+    """
     tf = tf or grafo.timeframe
     if tf != grafo.timeframe:
         raise ErrorBacktest("el EA generado opera en el timeframe del grafo")
     tabla, ficha, dataset_id = datos_del_broker(raiz, simbolo, barras, zona)
-    texto = generar(grafo)
+    id_ea, texto = ea or (grafo.id, generar(grafo))
     clave = sha256_canonico(
         {
             "hash_logica": hash_logica(grafo),
@@ -205,7 +209,7 @@ def paridad_estrategia(
     r_motor = ejecutar(grafo, construir(base, "M1", tf, ficha), motor)
     salida = ejecutar_tester(
         texto,
-        grafo.id,
+        id_ea,
         ConfigTester(simbolo, tf, desde, hasta, deposito, apalancamiento, modelo),  # type: ignore[arg-type]
         carpeta,
     )

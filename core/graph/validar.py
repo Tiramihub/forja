@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G11).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G12).
 
 | Código | Regla |
 |---|---|
@@ -14,6 +14,7 @@
 | G09 | cada orden tiene al menos un stop, o `excepcion_sin_stop` no vacío |
 | G10 | parámetros dentro del rango del catálogo y del propio parámetro |
 | G11 | ningún nodo que repinta; se usa su variante confirmada |
+| G12 | un gestor (nodos `gestion.*`) no lleva órdenes: gestiona, no abre |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -28,6 +29,7 @@ from pydantic import ValidationError
 
 from core.graph.catalogo import (
     CATALOGO,
+    CATEGORIA_GESTION,
     CATEGORIA_ORDEN,
     CATEGORIA_RIESGO,
     CATEGORIAS_SUMIDERO,
@@ -156,7 +158,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G11 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G12 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -166,6 +168,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g08_g09_ordenes(ctx)
     _g10_params(ctx)
     _g11_repintado(ctx)
+    _g12_gestor(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -309,6 +312,17 @@ def _g07_sueltos(ctx: _Contexto) -> None:
     for id_ in ctx.tipos:
         if id_ not in utiles:
             ctx.error("G07", id_, "nodo suelto: no llega a ninguna orden ni salida visual")
+
+
+def _g12_gestor(ctx: _Contexto) -> None:
+    categorias: dict[str, list[str]] = {}
+    for n in ctx.grafo.nodos:
+        tipo = ctx.catalogo.buscar(n.tipo)
+        if tipo is not None:
+            categorias.setdefault(tipo.categoria, []).append(n.id)
+    if CATEGORIA_GESTION in categorias and CATEGORIA_ORDEN in categorias:
+        for id_ in sorted(categorias[CATEGORIA_GESTION]):
+            ctx.error("G12", id_, "un gestor no lleva órdenes: separa los dos grafos")
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:
