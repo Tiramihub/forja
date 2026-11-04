@@ -1,0 +1,562 @@
+//+------------------------------------------------------------------+
+//| Generado por Forja 0.0.1 (generador 0.2.0). No lo edites a mano: |
+//| cambia la estrategia y vuelve a generarlo.                       |
+//+------------------------------------------------------------------+
+// forja-id: ref-02-sma-objetivo-r
+// hash_logica: 4b00d91a21593f6d52baf093cb653fc5968ab2bc5fbf28533ce07982723dc5b7
+// hash_completo: 3b8bd627fd1043b7016e162a8010b3500de70d7b3c2d25d6e45dd42f4b3d4f92
+// forja-grafo-inicio
+// eyJleGNlcGNpb25fc2luX3N0b3AiOm51bGwsImlkIjoicmVmLTAyLXNtYS1vYmpldGl2by1yIiwibm9kb3MiOlt7Im
+// VudHJhZGFzIjp7InNlbmFsIjoic3ViZS5ldmVudG8ifSwiaWQiOiJjb21wcmEiLCJub3RhIjpudWxsLCJwYXJhbXMi
+// OnsiZGlyZWNjaW9uIjp7InZhbG9yIjoibGFyZ28ifX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoib3JkZW4ubWVyY2
+// FkbyJ9LHsiZW50cmFkYXMiOnsic2VyaWUiOiJwcmVjaW8uY2xvc2UifSwiaWQiOiJsZW50YSIsIm5vdGEiOm51bGws
+// InBhcmFtcyI6eyJwZXJpb2RvIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc2
+// 8iOm51bGwsInZhbG9yIjozMH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImluZGljYWRvci5zbWEifSx7ImVudHJh
+// ZGFzIjp7Im9yZGVuIjoiY29tcHJhLm9yZGVuIn0sImlkIjoib2JqZXRpdm9fY29tcHJhIiwibm90YSI6bnVsbCwicG
+// FyYW1zIjp7Im11bHRpcGxvIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28i
+// Om51bGwsInZhbG9yIjoyfX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoic2FsaWRhLm9iamV0aXZvX3IifSx7ImVudH
+// JhZGFzIjp7InNlcmllIjoicHJlY2lvLmNsb3NlIn0sImlkIjoicmFwaWRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7
+// InBlcmlvZG8iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidm
+// Fsb3IiOjEwfX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoiaW5kaWNhZG9yLnNtYSJ9LHsiZW50cmFkYXMiOnsib3Jk
+// ZW4iOiJjb21wcmEub3JkZW4ifSwiaWQiOiJyaWVzZ29fY29tcHJhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7InJpZX
+// Nnb19wY3QiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFs
+// b3IiOjF9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJyaWVzZ28ucG9yY2VudGFqZSJ9LHsiZW50cmFkYXMiOnsib3
+// JkZW4iOiJjb21wcmEub3JkZW4ifSwiaWQiOiJzdG9wX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJkaXN0
+// YW5jaWEiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3
+// IiOjMwMH0sInVuaWRhZCI6eyJ2YWxvciI6InB1bnRvcyJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEu
+// c3RvcF9maWpvIn0seyJlbnRyYWRhcyI6eyJhIjoicmFwaWRhLnZhbG9yIiwiYiI6ImxlbnRhLnZhbG9yIn0sImlkIj
+// oic3ViZSIsIm5vdGEiOm51bGwsInBhcmFtcyI6e30sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLmNydXph
+// X2FycmliYSJ9XSwibm9tYnJlIjoiUmVmZXJlbmNpYSAyOiBjcnVjZSBkZSBTTUEgY29uIG9iamV0aXZvIGVuIFIgeS
+// ByaWVzZ28gZW4gJSIsInByb3BpZXRhcmlvIjpudWxsLCJzY2hlbWFfdmVyc2lvbiI6IjEuMSIsInNpbWJvbG9fcG9y
+// X2RlZmVjdG8iOiJFVVJVU0QiLCJ0aW1lZnJhbWUiOiJIMSJ9
+// forja-grafo-fin
+#property copyright "Generado por Forja"
+#property version   "1.00"
+#property strict
+
+//--- parametros de la estrategia
+input string compra_direccion = "largo"; // compra.direccion: largo|corto
+input int lenta_periodo = 30; // lenta.periodo: fijo
+input double objetivo_compra_multiplo = 2.0; // objetivo_compra.multiplo: fijo
+input int rapida_periodo = 10; // rapida.periodo: fijo
+input double riesgo_compra_riesgo_pct = 1.0; // riesgo_compra.riesgo_pct: fijo
+input double stop_compra_distancia = 300.0; // stop_compra.distancia: fijo
+input string stop_compra_unidad = "puntos"; // stop_compra.unidad: precio|puntos
+//--- operativa
+input int    ForjaMagico = 78646673;  // numero magico base (cada orden suma su indice)
+input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
+input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
+input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
+
+const ENUM_TIMEFRAMES FORJA_TF = PERIOD_H1;
+int FORJA_PROFUNDIDAD = 2;  // barras cerradas en cada array
+
+datetime ultima_barra = 0;
+int      forja_barra = 0;  // barras de la estrategia desde que arranco el EA
+int      diagnostico = INVALID_HANDLE;
+datetime t_barra[];
+double   s_vacio[1];  // el nivel de la direccion que una orden no usa
+
+//--- arrays: el indice 0 es la ultima barra cerrada
+double s_lenta_valor[];
+double s_rapida_valor[];
+double s_sube_evento[];
+
+//+------------------------------------------------------------------+
+//| Lo que el EA recuerda de cada orden pendiente y de cada posicion.|
+//| En MQL4 el ticket no cambia al llenarse, pero un cierre parcial  |
+//| deja el resto en un ticket nuevo.                                |
+//+------------------------------------------------------------------+
+struct Registro
+  {
+   int    ticket;
+   bool   abierta;        // ya es una posicion
+   int    orden;          // indice de la orden del grafo
+   double sentido;
+   double dist_stop;      // 0 = sin stop
+   double pct_stop;       // si es > 0, el stop se mide en % del precio de llenado
+   double dist_objetivo;  // 0 = sin objetivo
+   double r_objetivo;     // si es > 0, el objetivo se mide en R
+   double dist_r;         // la distancia real al stop, desde el llenado
+   bool   limite;
+   int    barra;          // barra en que se coloco o se lleno
+   long   dia;
+   long   minuto;         // minuto del llenado
+   int    par;            // la otra pata del OCO
+   bool   hecho_be;
+   bool   hecho_parcial;
+   bool   borrar;
+  };
+Registro reg[];
+
+bool Valido(const double x)
+  {
+   return x != EMPTY_VALUE && MathIsValidNumber(x);
+  }
+
+long DiaDe(const datetime t)
+  {
+   return (long)t / 86400;
+  }
+
+bool Comparar(const double a, const string operador, const double b)
+  {
+   if(!Valido(a) || !Valido(b))
+      return false;
+   if(operador == ">")
+      return a > b;
+   if(operador == "<")
+      return a < b;
+   if(operador == ">=")
+      return a >= b;
+   if(operador == "<=")
+      return a <= b;
+   if(operador == "==")
+      return a == b;
+   return a != b;
+  }
+
+//+------------------------------------------------------------------+
+//| MQL4 no trae la DEMA ni la TEMA: una EMA sobre un array, de la   |
+//| barra mas antigua a la mas nueva.                                |
+//+------------------------------------------------------------------+
+void EmaSobre(const double &x[], const int periodo, double &y[])
+  {
+   int n = ArraySize(x);
+   ArrayResize(y, n);
+   ArraySetAsSeries(y, true);
+   double k = 2.0 / (periodo + 1.0);
+   y[n - 1] = x[n - 1];
+   for(int i = n - 2; i >= 0; i--)
+      y[i] = x[i] * k + y[i + 1] * (1.0 - k);
+  }
+
+bool CopiarPrecio(const string puerto, double &destino[])
+  {
+   int n = FORJA_PROFUNDIDAD;
+   if(puerto == "close")
+      return CopyClose(_Symbol, FORJA_TF, 1, n, destino) >= n;
+   if(puerto == "open")
+      return CopyOpen(_Symbol, FORJA_TF, 1, n, destino) >= n;
+   if(puerto == "high")
+      return CopyHigh(_Symbol, FORJA_TF, 1, n, destino) >= n;
+   if(puerto == "low")
+      return CopyLow(_Symbol, FORJA_TF, 1, n, destino) >= n;
+   double h[], l[], c[];
+   ArraySetAsSeries(h, true);
+   ArraySetAsSeries(l, true);
+   ArraySetAsSeries(c, true);
+   if(CopyHigh(_Symbol, FORJA_TF, 1, n, h) < n || CopyLow(_Symbol, FORJA_TF, 1, n, l) < n
+      || CopyClose(_Symbol, FORJA_TF, 1, n, c) < n)
+      return false;
+   ArrayResize(destino, n);
+   for(int i = 0; i < n; i++)
+      destino[i] = puerto == "tipico" ? (h[i] + l[i] + c[i]) / 3.0 : (h[i] + l[i]) / 2.0;
+   return true;
+  }
+
+int Ocupacion(const int orden)
+  {
+   int posiciones = 0, sueltas = 0, patas = 0;
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].orden != orden || reg[i].borrar)
+         continue;
+      if(reg[i].abierta)
+         posiciones++;
+      else
+         if(reg[i].par == 0)
+            sueltas++;
+         else
+            patas++;
+     }
+   return posiciones + sueltas + patas / 2;
+  }
+
+double NormalizarLote(const double lotes)
+  {
+   double paso = MarketInfo(_Symbol, MODE_LOTSTEP);
+   double minimo = MarketInfo(_Symbol, MODE_MINLOT);
+   double maximo = MarketInfo(_Symbol, MODE_MAXLOT);
+   double l = MathFloor(lotes / paso + 1e-9) * paso;
+   if(l < minimo - 1e-12)
+     {
+      PrintFormat("Forja: lote %.4f por debajo del minimo %.4f", l, minimo);
+      return 0.0;
+     }
+   return MathMin(l, maximo);
+  }
+
+double LotesPorRiesgo(const double dinero, const double dist)
+  {
+   double valor = MarketInfo(_Symbol, MODE_TICKVALUE) / MarketInfo(_Symbol, MODE_TICKSIZE);
+   if(dist <= 0.0 || valor <= 0.0)
+      return 0.0;
+   return dinero / (dist * valor);
+  }
+
+double AjustarStop(const double dist)
+  {
+   double minimo = MarketInfo(_Symbol, MODE_STOPLEVEL) * _Point;
+   return dist > 0.0 && dist < minimo ? minimo : dist;
+  }
+
+void Anotar(const int ticket, const int orden, const double sentido, const double dist_stop, const double pct_stop,
+            const double dist_objetivo, const double r_objetivo, const bool limite)
+  {
+   int n = ArraySize(reg);
+   ArrayResize(reg, n + 1, 64);
+   ZeroMemory(reg[n]);
+   reg[n].ticket = ticket;
+   reg[n].orden = orden;
+   reg[n].sentido = sentido;
+   reg[n].dist_stop = dist_stop;
+   reg[n].pct_stop = pct_stop;
+   reg[n].dist_objetivo = dist_objetivo;
+   reg[n].r_objetivo = r_objetivo;
+   reg[n].limite = limite;
+   reg[n].barra = forja_barra;
+   reg[n].dia = DiaDe(TimeCurrent());
+  }
+
+bool EntrarMercado(const int orden, const double sentido, const double dist_stop, const double pct_stop,
+                   const double dist_objetivo, const double r_objetivo, const double lotes_pedidos, const string comentario)
+  {
+   double lotes = NormalizarLote(lotes_pedidos);
+   if(lotes <= 0.0)
+      return false;
+   int tipo = sentido > 0.0 ? OP_BUY : OP_SELL;
+   for(int intento = 0; intento < 3; intento++)
+     {
+      RefreshRates();
+      double precio = sentido > 0.0 ? Ask : Bid;
+      if(AccountFreeMarginCheck(_Symbol, tipo, lotes) <= 0.0 || GetLastError() == ERR_NOT_ENOUGH_MONEY)
+        {
+         PrintFormat("Forja: margen insuficiente para %.2f lotes", lotes);
+         return false;
+        }
+      double dist = AjustarStop(pct_stop > 0.0 ? pct_stop / 100.0 * precio : dist_stop);
+      double hasta = r_objetivo > 0.0 ? r_objetivo * dist : dist_objetivo;
+      double sl = dist > 0.0 ? NormalizeDouble(precio - sentido * dist, _Digits) : 0.0;
+      double tp = hasta > 0.0 ? NormalizeDouble(precio + sentido * hasta, _Digits) : 0.0;
+      int ticket = OrderSend(_Symbol, tipo, lotes, precio, ForjaDeslizamiento, sl, tp, comentario, ForjaMagico + orden);
+      if(ticket > 0)
+        {
+         Anotar(ticket, orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, false);
+         return true;
+        }
+      int codigo = GetLastError();
+      PrintFormat("Forja: orden rechazada (%d)", codigo);
+      if(codigo != ERR_REQUOTE && codigo != ERR_PRICE_CHANGED && codigo != ERR_OFF_QUOTES
+         && codigo != ERR_SERVER_BUSY && codigo != ERR_NO_CONNECTION)
+         return false;
+      Sleep(200);
+     }
+   return false;
+  }
+
+int Colocar(const int orden, const double sentido, const bool es_stop, const double nivel, const double dist_stop,
+            const double pct_stop, const double dist_objetivo, const double r_objetivo, const double lotes_pedidos, const string comentario)
+  {
+   double lotes = NormalizarLote(lotes_pedidos);
+   if(lotes <= 0.0)
+      return 0;
+   double precio = NormalizeDouble(nivel, _Digits);
+   double dist = AjustarStop(pct_stop > 0.0 ? pct_stop / 100.0 * precio : dist_stop);
+   double hasta = r_objetivo > 0.0 ? r_objetivo * dist : dist_objetivo;
+   double sl = dist > 0.0 ? NormalizeDouble(precio - sentido * dist, _Digits) : 0.0;
+   double tp = hasta > 0.0 ? NormalizeDouble(precio + sentido * hasta, _Digits) : 0.0;
+   int tipo;
+   if(sentido > 0.0)
+      tipo = es_stop ? OP_BUYSTOP : OP_BUYLIMIT;
+   else
+      tipo = es_stop ? OP_SELLSTOP : OP_SELLLIMIT;
+   int ticket = OrderSend(_Symbol, tipo, lotes, precio, ForjaDeslizamiento, sl, tp, comentario, ForjaMagico + orden);
+   if(ticket <= 0)
+     {
+      PrintFormat("Forja: pendiente rechazada (%d)", GetLastError());
+      return 0;
+     }
+   Anotar(ticket, orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, !es_stop);
+   return ticket;
+  }
+
+void Pendientes(const int orden, const string direccion, const bool es_stop, const string oco_ambiguo, const double nivel_largo,
+                const double nivel_corto, const double dist_stop, const double pct_stop, const double dist_objetivo,
+                const double r_objetivo, const double lotes, const string comentario)
+  {
+   bool quiere_largo = direccion != "corto" && Valido(nivel_largo);
+   bool quiere_corto = direccion != "largo" && Valido(nivel_corto);
+   RefreshRates();
+   bool toca_largo = quiere_largo && (es_stop ? Ask >= nivel_largo : Ask <= nivel_largo);
+   bool toca_corto = quiere_corto && (es_stop ? Bid <= nivel_corto : Bid >= nivel_corto);
+   if(toca_largo && toca_corto)
+     {
+      if(oco_ambiguo == "descartar")
+         return;
+      toca_largo = oco_ambiguo == "largo";
+      toca_corto = !toca_largo;
+     }
+   if(toca_largo || toca_corto)
+     {
+      EntrarMercado(orden, toca_largo ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo, lotes, comentario);
+      return;
+     }
+   int largo = quiere_largo ? Colocar(orden, 1.0, es_stop, nivel_largo, dist_stop, pct_stop, dist_objetivo, r_objetivo, lotes, comentario) : 0;
+   int corto = quiere_corto ? Colocar(orden, -1.0, es_stop, nivel_corto, dist_stop, pct_stop, dist_objetivo, r_objetivo, lotes, comentario) : 0;
+   if(largo != 0 && corto != 0)
+     {
+      for(int i = 0; i < ArraySize(reg); i++)
+        {
+         if(reg[i].ticket == largo)
+            reg[i].par = corto;
+         if(reg[i].ticket == corto)
+            reg[i].par = largo;
+        }
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| En MQL4 el OCO no existe: la otra pata se borra a mano           |
+//+------------------------------------------------------------------+
+void BorrarPendiente(const int ticket)
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].ticket == ticket && !reg[i].abierta && !reg[i].borrar)
+        {
+         if(!OrderDelete(ticket))
+            PrintFormat("Forja: no se borra la pendiente (%d)", GetLastError());
+         reg[i].borrar = true;
+        }
+     }
+  }
+
+void CancelarCaducadas()
+  {
+   long hoy = DiaDe(TimeCurrent());
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].abierta || reg[i].borrar)
+         continue;
+      bool caduca = false;
+      if(caduca)
+         BorrarPendiente(reg[i].ticket);
+     }
+  }
+
+void CerrarPosicion(const int i, const string motivo)
+  {
+   if(!OrderSelect(reg[i].ticket, SELECT_BY_TICKET))
+      return;
+   RefreshRates();
+   if(!OrderClose(reg[i].ticket, OrderLots(), OrderType() == OP_BUY ? Bid : Ask, ForjaDeslizamiento))
+      PrintFormat("Forja: no se cierra la posicion (%s, %d)", motivo, GetLastError());
+  }
+
+void SalidasEnApertura(const bool barra_nueva)
+  {
+   datetime ahora = TimeCurrent();
+   MqlDateTime hora;
+   TimeToStruct(ahora, hora);
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(!reg[i].abierta || reg[i].borrar || (long)ahora / 60 <= reg[i].minuto)
+         continue;
+     }
+  }
+
+void ComprobarLlenados()
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+      if(!OrderSelect(reg[i].ticket, SELECT_BY_TICKET) || OrderCloseTime() != 0)
+        {
+         reg[i].borrar = true;
+         continue;
+        }
+      if(reg[i].abierta || OrderType() > OP_SELL)
+         continue;
+      double entrada = OrderOpenPrice();
+      reg[i].abierta = true;
+      reg[i].barra = forja_barra;
+      reg[i].dia = DiaDe(TimeCurrent());
+      reg[i].minuto = (long)TimeCurrent() / 60;
+      double dist = AjustarStop(reg[i].pct_stop > 0.0 ? reg[i].pct_stop / 100.0 * entrada : reg[i].dist_stop);
+      double hasta = reg[i].r_objetivo > 0.0 ? reg[i].r_objetivo * dist : reg[i].dist_objetivo;
+      reg[i].dist_r = dist;
+      double sl = dist > 0.0 ? NormalizeDouble(entrada - reg[i].sentido * dist, _Digits) : 0.0;
+      double tp = hasta > 0.0 ? NormalizeDouble(entrada + reg[i].sentido * hasta, _Digits) : 0.0;
+      if((MathAbs(sl - OrderStopLoss()) >= _Point / 2.0 || MathAbs(tp - OrderTakeProfit()) >= _Point / 2.0)
+         && !OrderModify(reg[i].ticket, entrada, sl, tp, 0))
+         PrintFormat("Forja: no se ponen el stop y el objetivo (%d)", GetLastError());
+      if(reg[i].par != 0)
+         BorrarPendiente(reg[i].par);
+     }
+   int vivos = 0;
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+      if(i != vivos)
+         reg[vivos] = reg[i];
+      vivos++;
+     }
+   ArrayResize(reg, vivos, 64);
+  }
+
+bool CalcularSeries()
+  {
+   if(CopyTime(_Symbol, FORJA_TF, 1, FORJA_PROFUNDIDAD, t_barra) < FORJA_PROFUNDIDAD)
+      return false;
+   // lenta
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      s_lenta_valor[i] = iMA(_Symbol, FORJA_TF, lenta_periodo, 0, MODE_SMA, PRICE_CLOSE, i + 1);
+     }
+   // rapida
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      s_rapida_valor[i] = iMA(_Symbol, FORJA_TF, rapida_periodo, 0, MODE_SMA, PRICE_CLOSE, i + 1);
+     }
+   // sube: a pasa de no estar por encima de b a estarlo (d[t-1] <= 0 y d[t] > 0, con d = a - b)
+   ArrayInitialize(s_sube_evento, 0.0);
+   for(int i = FORJA_PROFUNDIDAD - 2; i >= 0; i--)
+     {
+      if(Valido(s_rapida_valor[i]) && Valido(s_lenta_valor[i]) && Valido(s_rapida_valor[i + 1]) && Valido(s_lenta_valor[i + 1])
+         && s_rapida_valor[i + 1] - s_lenta_valor[i + 1] <= 0.0 && s_rapida_valor[i] - s_lenta_valor[i] > 0.0)
+         s_sube_evento[i] = 1.0;
+     }
+   return true;
+  }
+
+void Entradas()
+  {
+   double dist_stop, pct_stop, dist_objetivo, r_objetivo, dist, entrada;
+   // compra
+   if(s_sube_evento[0] != 0.0 && Ocupacion(0) < 1)
+     {
+      entrada = compra_direccion == "largo" ? Ask : Bid;
+      dist_stop = (stop_compra_unidad == "puntos" ? stop_compra_distancia * _Point : stop_compra_distancia);
+      pct_stop = 0.0;
+      dist = AjustarStop(dist_stop);
+      dist_objetivo = 0.0;
+      r_objetivo = objetivo_compra_multiplo;
+      if(dist_stop >= 0.0 && dist_objetivo >= 0.0)  // sin el stop o el objetivo pedidos no se entra
+        {
+         EntrarMercado(0, compra_direccion == "largo" ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo,
+                       LotesPorRiesgo(AccountInfoDouble(ACCOUNT_EQUITY) * riesgo_compra_riesgo_pct / 100.0, dist), "Forja compra");
+        }
+     }
+  }
+
+int OnInit()
+  {
+   if(FORJA_PROFUNDIDAD < 1 || MarketInfo(_Symbol, MODE_LOTSTEP) <= 0.0)
+      return INIT_FAILED;
+   ArraySetAsSeries(t_barra, true);
+   s_vacio[0] = EMPTY_VALUE;
+   ArraySetAsSeries(s_lenta_valor, true);
+   ArraySetAsSeries(s_rapida_valor, true);
+   ArraySetAsSeries(s_sube_evento, true);
+   ArrayResize(s_lenta_valor, FORJA_PROFUNDIDAD);
+   ArrayResize(s_rapida_valor, FORJA_PROFUNDIDAD);
+   ArrayResize(s_sube_evento, FORJA_PROFUNDIDAD);
+   if(ForjaDiagnostico)
+     {
+      diagnostico = FileOpen("Forja\\diag_ref-02-sma-objetivo-r.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+      if(diagnostico == INVALID_HANDLE)
+         return INIT_FAILED;
+      FileWriteString(diagnostico, "tiempo_servidor,lenta.valor,rapida.valor,sube.evento\n");
+     }
+   return INIT_SUCCEEDED;
+  }
+
+string ValorDiagnostico(const double x)
+  {
+   return Valido(x) ? DoubleToString(x, 10) : "nan";
+  }
+
+void VolcarDiagnostico()
+  {
+   string linea = IntegerToString((long)t_barra[0]);
+   linea += "," + ValorDiagnostico(s_lenta_valor[0]);
+   linea += "," + ValorDiagnostico(s_rapida_valor[0]);
+   linea += "," + ValorDiagnostico(s_sube_evento[0]);
+   FileWriteString(diagnostico, linea + "\n");
+  }
+
+//+------------------------------------------------------------------+
+//| Las operaciones de este EA, con las columnas del volcado de MQL5. |
+//| Las partes de un cierre parcial comparten hora de entrada, y esa  |
+//| hora identifica la posicion.                                      |
+//+------------------------------------------------------------------+
+void VolcarOperaciones()
+  {
+   int f = FileOpen("Forja\\volcado_ref-02-sma-objetivo-r.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   if(f == INVALID_HANDLE)
+     {
+      PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
+      return;
+     }
+   FileWriteString(f, "# forja volcado v1\n");
+   FileWriteString(f, "# id=ref-02-sma-objetivo-r\n");
+   FileWriteString(f, "# servidor=" + AccountServer() + "\n");
+   FileWriteString(f, "ticket,posicion,tiempo_servidor,tipo,entrada,lotes,precio,beneficio,comision,swap,magico,motivo\n");
+   for(int i = 0; i < OrdersHistoryTotal(); i++)
+     {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + 1)
+         continue;
+      string tipo = OrderType() == OP_BUY ? "buy" : "sell";
+      string contrario = OrderType() == OP_BUY ? "sell" : "buy";
+      string lotes = DoubleToString(OrderLots(), 4);
+      long posicion = (long)OrderOpenTime() * 100 + OrderMagicNumber() % 100;
+      FileWriteString(f, StringFormat("%d,%I64d,%I64d,%s,in,%s,%s,0.00,0.00,0.00,%d,ORDEN\n", OrderTicket(), posicion, (long)OrderOpenTime(),
+                                      tipo, lotes, DoubleToString(OrderOpenPrice(), _Digits), OrderMagicNumber()));
+      FileWriteString(f, StringFormat("%d,%I64d,%I64d,%s,out,%s,%s,%s,%s,%s,%d,ORDEN\n", OrderTicket(), posicion, (long)OrderCloseTime(),
+                                      contrario, lotes, DoubleToString(OrderClosePrice(), _Digits), DoubleToString(OrderProfit(), 2),
+                                      DoubleToString(OrderCommission(), 2), DoubleToString(OrderSwap(), 2), OrderMagicNumber()));
+     }
+   FileClose(f);
+  }
+
+void OnDeinit(const int motivo)
+  {
+   if(ForjaVolcado)
+      VolcarOperaciones();
+   if(diagnostico != INVALID_HANDLE)
+      FileClose(diagnostico);
+  }
+
+//+------------------------------------------------------------------+
+//| Se decide una vez por barra, con barras cerradas: la senal es la |
+//| del cierre de t y la orden sale en la apertura de t+1. El orden  |
+//| es el del motor.                                                 |
+//+------------------------------------------------------------------+
+void OnTick()
+  {
+   datetime barra = iTime(_Symbol, FORJA_TF, 0);
+   bool barra_nueva = barra != ultima_barra && CalcularSeries();
+   if(barra_nueva)
+     {
+      ultima_barra = barra;
+      forja_barra++;
+      if(ForjaDiagnostico)
+         VolcarDiagnostico();
+     }
+   ComprobarLlenados();
+   CancelarCaducadas();
+   SalidasEnApertura(barra_nueva);
+   if(barra_nueva)
+     {
+      if(ForjaSpreadMaximo > 0.0 && MarketInfo(_Symbol, MODE_SPREAD) > ForjaSpreadMaximo)
+         Print("Forja: spread por encima del maximo: no se opera en esta barra");
+      else
+         Entradas();
+     }
+   ComprobarLlenados();
+  }

@@ -10,7 +10,7 @@ import pytest
 from core.engine.compilar import ErrorCompilacion, compilar
 from core.graph.migrar import cargar
 from core.graph.validar import validar, validar_datos
-from core.mql.generador import generar, grafo_de_mq
+from core.mql.generador import ErrorExportacion, generar, grafo_de_mq
 
 REFERENCIA = Path(__file__).resolve().parents[1] / "paridad" / "estrategias" / "01_cruce_ema.json"
 
@@ -63,6 +63,11 @@ def test_el_gestor_no_abre_nada() -> None:
         assert abrir not in texto
     assert generar(g) == texto
     assert generar(grafo_de_mq(texto)) == texto
+
+
+def test_un_gestor_aun_no_va_en_mql4() -> None:
+    with pytest.raises(ErrorExportacion, match="solo se exporta a MQL5"):
+        generar(cargar(_datos_validos()), "mql4")
 
 
 def test_la_ayuda_de_la_prueba_solo_entra_si_se_pide() -> None:

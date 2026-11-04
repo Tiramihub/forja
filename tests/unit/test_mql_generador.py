@@ -54,7 +54,6 @@ CUBIERTAS = {
     "19_varias_posiciones",
     "20_dos_lados_atr",
 }
-MQL4 = pytest.mark.xfail(reason="MQL4 llega en el paso 7 del plan", strict=True)
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
 
@@ -65,7 +64,7 @@ def generar(grafo: Any, lenguaje: str = "mql5") -> str:
     return texto
 
 
-@pytest.mark.parametrize("lenguaje", ["mql5", pytest.param("mql4", marks=MQL4)])
+@pytest.mark.parametrize("lenguaje", ["mql5", "mql4"])
 def test_determinista(lenguaje: str) -> None:
     g = cargar_fichero(ESTRATEGIAS[0])
     a = generar(g, lenguaje)
@@ -177,9 +176,7 @@ CASOS = [
         f,
         lenguaje,
         id=f"{lenguaje}-{f.stem}",
-        marks=()
-        if lenguaje == "mql5" and f.stem in CUBIERTAS
-        else (MQL4 if lenguaje == "mql4" else SIN_PLANTILLA),
+        marks=() if f.stem in CUBIERTAS else SIN_PLANTILLA,
     )
     for f in ESTRATEGIAS
     for lenguaje in ("mql5", "mql4")
@@ -194,3 +191,36 @@ def test_instantaneas(estrategia: Path, lenguaje: str) -> None:
         ruta.parent.mkdir(parents=True, exist_ok=True)
         ruta.write_text(texto, encoding="utf-8", newline="\n")
     assert ruta.read_text(encoding="utf-8") == texto
+
+
+@pytest.mark.parametrize("fichero", ESTRATEGIAS, ids=lambda f: f.stem)
+def test_mql4_no_usa_nada_de_mql5(fichero: Path) -> None:
+    """Sin compilador de MQL4 en este PC: al menos, ni handles ni la librería de MT5."""
+    texto = generar(cargar_fichero(fichero), "mql4")
+    assert texto.isascii() and "#property strict" in texto
+    for de_mql5 in ("CopyBuffer", "CTrade", "Trade.mqh", "comercio.", "PositionSelect"):
+        assert de_mql5 not in texto, de_mql5
+    assert not re.search(r"\bh_\w+", texto), "un handle en MQL4"
+
+
+def test_mql4_rechaza_lo_que_no_puede_calcular() -> None:
+    from core.mql.generador import ErrorExportacion
+
+    g = cargar_fichero(ESTRATEGIAS[0])
+    datos = json.loads(g.model_dump_json())
+    for n in datos["nodos"]:
+        if n["id"] == "rapida":
+            n["tipo"] = "indicador.dema"
+            n["entradas"]["serie"] = "precio.open"
+    with pytest.raises(ErrorExportacion, match="sobre el cierre"):
+        generar(cargar(datos), "mql4")
+
+
+def test_mql4_no_se_compila_con_metaeditor_5(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from cli.main import main
+
+    args = ["exportar", str(ESTRATEGIAS[0]), "--mql4", "--compilar", "--salida", str(tmp_path)]
+    assert main(args) == 1
+    assert "MetaEditor de MT4" in capsys.readouterr().err

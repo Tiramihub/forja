@@ -25,6 +25,8 @@ __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
 
 GENERADOR_VERSION = "0.2.0"
 PLANTILLAS = Path(__file__).resolve().parents[2] / "mql" / "templates"
+LENGUAJES = ("mql5", "mql4")
+MEDIAS_SOBRE_ARRAY = ("indicador.sma", "indicador.ema", "indicador.smma", "indicador.lwma")
 INICIO_GRAFO = "// forja-grafo-inicio"
 FIN_GRAFO = "// forja-grafo-fin"
 # Lo que `iMA` y compañía entienden como precio aplicado.
@@ -70,6 +72,19 @@ def _aplicado(n: NodoIR, nodos: dict[str, NodoIR]) -> str:
     )
 
 
+def _adaptar_a_mql4(n: NodoIR, ventanas: list[str]) -> None:
+    """MQL4 no tiene handles. Una media sobre otro indicador usa `iMAOnArray` sobre su array, que
+    necesita un periodo más de barras. La DEMA y la TEMA se calculan sobre el cierre."""
+    if n.tipo in ("indicador.dema", "indicador.tema") and n.extra["aplicado"] != "PRICE_CLOSE":
+        raise ErrorExportacion(f"{n.id}: en MQL4 la {n.tipo} solo va sobre el cierre")
+    if not n.extra["aplicado"].startswith("h_"):
+        return
+    if n.tipo not in MEDIAS_SOBRE_ARRAY:
+        raise ErrorExportacion(f"{n.id}: MQL4 no calcula {n.tipo} sobre otro indicador")
+    n.extra["e"] = n.e["serie"]
+    ventanas.append(n.p["periodo"])
+
+
 def grafo_de_mq(texto: str) -> Grafo:
     """La vuelta completa: el grafo que lleva dentro un EA generado por Forja."""
     lineas = texto.splitlines()
@@ -83,9 +98,11 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     """`auxiliar`, solo para probar un gestor en el tester, donde no hay nadie que abra a mano:
     `magico`, `sentido` y `lotes` de una posición en la barra siguiente a la primera de cada día.
     """
-    if lenguaje != "mql5":
-        raise ErrorExportacion(f"{lenguaje}: el generador todavía no lo escribe")
+    if lenguaje not in LENGUAJES:
+        raise ErrorExportacion(f"{lenguaje}: el generador no lo escribe")
     ea = construir(grafo)
+    if lenguaje == "mql4" and ea.gestion:
+        raise ErrorExportacion("un gestor solo se exporta a MQL5, de momento")
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.
     ea.magico = int(hash_logica(grafo)[:7], 16)
     env = _entorno()
@@ -93,9 +110,14 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     for n in ea.series:
         if "serie" in n.refs and n.tipo.startswith("indicador."):
             n.extra["aplicado"] = _aplicado(n, nodos)
+            if lenguaje == "mql4":
+                _adaptar_a_mql4(n, ea.ventanas)
 
     def macro(n: NodoIR, nombre: str) -> str:
-        modulo: Any = env.get_template(f"{lenguaje}/nodos/{n.tipo}.j2").module
+        # MQL4 solo tiene plantilla propia donde difiere: lo demás es igual en los dos.
+        propia = f"{lenguaje}/nodos/{n.tipo}.j2"
+        comun = f"mql5/nodos/{n.tipo}.j2"
+        modulo: Any = env.select_template([propia, comun]).module
         texto: str = getattr(modulo, nombre)(n)
         return texto.rstrip("\n")
 

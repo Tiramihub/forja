@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["linea"] }}[i] = iMACD(_Symbol, FORJA_TF, {{ n.p["rapida"] }}, {{ n.p["lenta"] }}, {{ n.p["senal"] }}, {{ n.extra["aplicado"] }}, MODE_MAIN, i + 1);
+      {{ n.salidas["senal"] }}[i] = iMACD(_Symbol, FORJA_TF, {{ n.p["rapida"] }}, {{ n.p["lenta"] }}, {{ n.p["senal"] }}, {{ n.extra["aplicado"] }}, MODE_SIGNAL, i + 1);
+      {{ n.salidas["histograma"] }}[i] = {{ n.salidas["linea"] }}[i] - {{ n.salidas["senal"] }}[i];
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

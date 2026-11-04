@@ -25,6 +25,13 @@ def ejecutar(args: argparse.Namespace) -> int:
             if args.salida
             else Path(raiz_almacen()) / "resultados" / f"ea-{hash_completo(grafo)[:16]}"
         )
+        if args.compilar and args.mql4:
+            print(
+                "error: el código MQL4 se genera, pero compilarlo pide el MetaEditor de MT4, que "
+                "no está en este PC. Exporta sin --compilar y ábrelo en MT4.",
+                file=sys.stderr,
+            )
+            return 1
         if args.compilar:
             c = compilar(texto, grafo.id, destino)
             print(f"Compilado sin errores ni advertencias: {c.ex5}")

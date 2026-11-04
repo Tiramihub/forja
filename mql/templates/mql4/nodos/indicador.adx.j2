@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["adx"] }}[i] = iADX(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, PRICE_CLOSE, MODE_MAIN, i + 1);
+      {{ n.salidas["mas_di"] }}[i] = iADX(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, PRICE_CLOSE, MODE_PLUSDI, i + 1);
+      {{ n.salidas["menos_di"] }}[i] = iADX(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, PRICE_CLOSE, MODE_MINUSDI, i + 1);
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

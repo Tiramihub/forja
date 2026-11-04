@@ -1,0 +1,10 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   {{ n.salidas["atr"] }}[0] = iATR(_Symbol, FORJA_TF, {{ n.p["periodo_atr"] }}, 1);
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
+{% macro distancia(n) %}(Valido({{ n.salidas["atr"] }}[0]) && {{ n.salidas["atr"] }}[0] > 0.0 ? {{ n.p["multiplo"] }} * {{ n.salidas["atr"] }}[0] : -1.0){% endmacro %}

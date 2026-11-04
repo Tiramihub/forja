@@ -1,0 +1,20 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: MQL4 no la trae; EMAs encadenadas sobre el historial
+   {
+    double precio[], e1[], e2[], e3[];
+    ArraySetAsSeries(precio, true);
+    int largo = FORJA_PROFUNDIDAD + 20 * {{ n.p["periodo"] }};
+    if(CopyClose(_Symbol, FORJA_TF, 1, largo, precio) < largo)
+       return false;
+    EmaSobre(precio, {{ n.p["periodo"] }}, e1);
+    EmaSobre(e1, {{ n.p["periodo"] }}, e2);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+       {{ n.salidas["valor"] }}[i] = 2.0 * e1[i] - e2[i];
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
