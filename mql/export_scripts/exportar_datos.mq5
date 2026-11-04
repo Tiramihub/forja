@@ -26,6 +26,11 @@ void OnStart()
   {
    string sim = _Symbol;
    string tf = NombrePeriodo(_Period);
+   // Los datos del símbolo (swaps, lotes) deben ser los del servidor, no los de la última sesión.
+   for(int i = 0; i < 60 && !TerminalInfoInteger(TERMINAL_CONNECTED); i++)
+      Sleep(500);
+   if(!TerminalInfoInteger(TERMINAL_CONNECTED))
+      Print("Forja: sin conexión con el servidor; los datos del símbolo pueden estar anticuados");
    MqlRates rates[];
    ArraySetAsSeries(rates, false);
    int n = CopyRates(sim, _Period, 0, InpBarras, rates);

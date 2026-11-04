@@ -76,7 +76,7 @@ def cuenta_del_terminal(terminal: Path) -> tuple[str, str] | None:
 def seccion_cuenta(cuenta: tuple[str, str]) -> str:
     """Un `.ini` de arranque debe decir la cuenta: sin ella, el terminal prueba otra o ninguna, y
     el tester no arranca. La contraseña nunca va aquí: sale de la base de cuentas del terminal."""
-    return f"[Common]\nLogin={cuenta[0]}\nServer={cuenta[1]}\n"
+    return f"[Common]\nLogin={cuenta[0]}\n\n"
 
 
 def _cuenta_o_error(terminal: Path) -> tuple[str, str]:
@@ -230,8 +230,11 @@ def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:
     destino = terminal / "MQL5" / "Scripts" / "Forja"
     destino.mkdir(parents=True, exist_ok=True)
     fuente = Path(__file__).resolve().parents[2] / "mql" / "export_scripts" / "exportar_datos.mq5"
-    texto = fuente.read_text(encoding="utf-8").replace(
-        "input int  InpBarras = 100000;", f"input int  InpBarras = {barras};"
+    # Sin el diálogo de parámetros: con el terminal a la vista se quedaría esperando respuesta.
+    texto = (
+        fuente.read_text(encoding="utf-8")
+        .replace("input int  InpBarras = 100000;", f"input int  InpBarras = {barras};")
+        .replace("#property script_show_inputs\n", "")
     )
     mq5 = destino / fuente.name
     mq5.write_text(texto, encoding="utf-16")

@@ -158,12 +158,12 @@ def paridad_estrategia(
     r = comparar(operaciones_motor(r_motor.operaciones), mt5_ops, TF_NS[tf])
     if salida.neto_informe is None:
         avisos.append("No se pudo leer el beneficio del informe del tester: no se ha cruzado.")
-    elif abs(sum(o.neto for o in mt5_ops if o.cerrada) - salida.neto_informe) > max(
-        NETO_CRUCE_TOLERANCIA, 0.01 * abs(salida.neto_informe)
-    ):
+    elif all(o.cerrada for o in mt5_ops) and abs(
+        sum(o.neto for o in mt5_ops) - salida.neto_informe
+    ) > max(NETO_CRUCE_TOLERANCIA, 0.01 * abs(salida.neto_informe)):
+        # Con una posición abierta no se puede cruzar: el tester la cierra después del volcado.
         avisos.append(
-            f"El volcado y el informe del tester no cuadran: informe {salida.neto_informe:.2f}. "
-            "Puede ser una posición que el tester cerró al acabar."
+            f"El volcado y el informe del tester no cuadran: informe {salida.neto_informe:.2f}."
         )
     registro.registrar(
         Prueba(

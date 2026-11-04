@@ -96,8 +96,8 @@ def test_la_cuenta_sale_del_terminal_y_la_contrasena_no_va_en_el_ini(tmp_path: P
     assert cuenta_del_terminal(tmp_path / "otra") is None
     c = ConfigTester("XAUUSD", "H1", date(2025, 1, 1), date(2025, 12, 31))
     ini = ini_tester("Forja\\x", c, "Forja\\i", "x.set", ("123", "MetaQuotes-Demo"))
-    assert ini.startswith("[Common]\nLogin=123\nServer=MetaQuotes-Demo\n[Tester]\n")
-    assert "Password" not in ini
+    assert ini.startswith("[Common]\nLogin=123\n\n[Tester]\n")
+    assert "Password" not in ini and "Server" not in ini
 
 
 def test_el_motivo_es_lo_ultimo_que_paso_con_la_cuenta() -> None:

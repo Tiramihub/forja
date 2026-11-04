@@ -4,15 +4,17 @@ Código: `core/mql/` y plantillas en `mql/templates/`. Plan: `docs/plan-fase-3.m
 documento crece con la fase.
 
 Un EA generado **no se da por bueno hasta pasar la paridad** con el Strategy Tester (§11).
-**Todavía no hay ninguna paridad medida:** la cuenta demo de MT5 de este PC ya no es válida, y
-sin conexión no hay barras del bróker ni tester con datos.
+
+**Primera medida real (2026-11-04, build 6296).** Estrategia 01, XAUUSD H1, 2025, MetaQuotes-Demo,
+«1 minuto OHLC»: 41 posiciones en cada lado, 100 % de coincidencia, y el neto de las cerradas
+difiere un 0,002 % (−605,69 frente a −605,68).
 
 | Pieza | Estado |
 |---|---|
 | Representación intermedia y generador determinista | Hecho |
 | Compilación con MetaEditor | Hecha |
 | Plantillas de nodos | 6: los de la estrategia 01 (`indicador.ema`, los dos cruces, `orden.mercado`, `salida.stop_fijo` y `riesgo.lote_fijo`) |
-| Tester, volcado y comparación | Escrito, con sus pruebas, pero sin ejecutar nunca contra el tester real: espera una cuenta demo |
+| Tester, volcado y comparación | Hecho y medido con la estrategia 01 |
 | Resto de nodos, órdenes pendientes y salidas | Pendiente (pasos 4 y 5) |
 | MQL4 | Pendiente (paso 7) |
 
@@ -95,11 +97,20 @@ estrategia que aún se puede cambiar gasta el holdout.
 **Si el terminal no deja resultado,** se lee su registro para decir por qué: por ejemplo, que
 la cuenta ya no entra.
 
-**Sin ejecutar todavía contra el tester real.** Hay que confirmarlo con la primera medida:
-- el formato del `.ini` y del `.set`;
-- que `FILE_COMMON` funciona desde el agente del tester;
-- si las posiciones abiertas se cierran antes o después de `OnDeinit`;
-- la lectura del informe, que depende del idioma del terminal.
+**Confirmado con el tester real:**
+- el `.ini` y el `.set` valen, y el `.ini` debe llevar `[Common] Login=` sin contraseña: la
+  toma de la base de cuentas del terminal. Sin `Login`, el tester no arranca (`the account is
+  not specified`);
+- `FILE_COMMON` funciona desde el agente;
+- `OnDeinit` corre **antes** de que el tester cierre lo abierto. Por eso el volcado no ve ese
+  cierre, y con una posición abierta el neto del informe no se puede cruzar;
+- el informe se lee con el terminal en inglés. En otro idioma, el cruce se omite y se avisa;
+- el histórico M1 hace falta con «Máx. barras en la ventana» por encima de las barras pedidas.
+
+**Desde Claude Desktop.** Es una app empaquetada de Windows: sus procesos ven una copia aparte
+de `%APPDATA%\MetaQuotes`, sin las cuentas ni el histórico del terminal real. Las pruebas `mt5`
+se lanzan allí como un proceso normal de Windows (un `.cmd` abierto con `explorer.exe`), no como
+hijas de la sesión. Desde una terminal normal no hay que hacer nada.
 
 ## Pruebas
 
