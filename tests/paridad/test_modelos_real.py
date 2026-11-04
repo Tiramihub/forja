@@ -48,7 +48,8 @@ void Escribir(const int f, const string nombre, Funcion g)
      {{
       for(int k = 0; k < {r.RASGOS}; k++)
          x[k] = REJILLA[i][k];
-      FileWriteString(f, nombre + "," + IntegerToString(i) + "," + DoubleToString(g(x), 12) + "\\n");
+      string valor = DoubleToString(g(x), 12);
+      FileWriteString(f, nombre + "," + IntegerToString(i) + "," + valor + "\\n");
      }}
   }}
 
