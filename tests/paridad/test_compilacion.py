@@ -15,7 +15,28 @@ pytestmark = [
 ]
 
 ESTRATEGIAS = Path(__file__).parent / "estrategias"
-CUBIERTAS = ["01_cruce_ema"]  # crece con los pasos 4 y 5 del plan
+# Falta la 08: indicador.sar no pasa el golden.
+CUBIERTAS = [
+    "01_cruce_ema",
+    "02_sma_objetivo_r",
+    "03_rsi_media",
+    "04_macd_trailing",
+    "05_bollinger_breakeven",
+    "06_estocastico_parcial",
+    "07_adx_tendencia",
+    "09_cci_tiempo",
+    "10_medias",
+    "11_ruptura_dia_oco",
+    "12_limite_minimo_n",
+    "13_primera_barra",
+    "14_rango_dias",
+    "15_filtros",
+    "16_otro_timeframe",
+    "17_viernes_y_dia",
+    "18_stop_pct_dinero",
+    "19_varias_posiciones",
+    "20_dos_lados_atr",
+]
 
 
 @pytest.mark.parametrize("nombre", CUBIERTAS)

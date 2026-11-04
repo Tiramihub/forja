@@ -1,0 +1,20 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iMACD(_Symbol, FORJA_TF, {{ n.p["rapida"] }}, {{ n.p["lenta"] }}, {{ n.p["senal"] }}, {{ n.extra["aplicado"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+{% endmacro %}
+{% macro calcular(n) %}
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, {{ n.salidas["linea"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 1, 1, FORJA_PROFUNDIDAD, {{ n.salidas["senal"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {{ n.salidas["histograma"] }}[i] = Valido({{ n.salidas["linea"] }}[i]) && Valido({{ n.salidas["senal"] }}[i])
+                                         ? {{ n.salidas["linea"] }}[i] - {{ n.salidas["senal"] }}[i] : EMPTY_VALUE;
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}

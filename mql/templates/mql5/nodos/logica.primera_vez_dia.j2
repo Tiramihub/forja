@@ -1,0 +1,21 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: la primera barra de cada dia con la senal cierta, de la mas antigua a la mas nueva
+   {
+    long visto = -1;
+    for(int i = FORJA_PROFUNDIDAD - 1; i >= 0; i--)
+      {
+       {{ n.salidas["evento"] }}[i] = 0.0;
+       if({{ n.e["senal"] }}[i] != 0.0 && DiaDe(t_barra[i]) != visto)
+         {
+          {{ n.salidas["evento"] }}[i] = 1.0;
+          visto = DiaDe(t_barra[i]);
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

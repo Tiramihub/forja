@@ -31,8 +31,28 @@ RAIZ = Path(__file__).resolve().parents[2]
 ESTRATEGIAS = sorted((RAIZ / "tests" / "paridad" / "estrategias").glob("*.json"))
 INSTANTANEAS = RAIZ / "tests" / "paridad" / "mq5"
 ACTUALIZAR = os.environ.get("FORJA_ACTUALIZAR_INSTANTANEAS") == "1"
-# Las estrategias cuyos nodos ya tienen plantilla. Crece con los pasos 4 y 5 del plan.
-CUBIERTAS = {"01_cruce_ema"}
+# Las estrategias cuyos nodos ya tienen plantilla (falta la 08: indicador.sar no pasa el golden).
+CUBIERTAS = {
+    "01_cruce_ema",
+    "02_sma_objetivo_r",
+    "03_rsi_media",
+    "04_macd_trailing",
+    "05_bollinger_breakeven",
+    "06_estocastico_parcial",
+    "07_adx_tendencia",
+    "09_cci_tiempo",
+    "10_medias",
+    "11_ruptura_dia_oco",
+    "12_limite_minimo_n",
+    "13_primera_barra",
+    "14_rango_dias",
+    "15_filtros",
+    "16_otro_timeframe",
+    "17_viernes_y_dia",
+    "18_stop_pct_dinero",
+    "19_varias_posiciones",
+    "20_dos_lados_atr",
+}
 MQL4 = pytest.mark.xfail(reason="MQL4 llega en el paso 7 del plan", strict=True)
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
@@ -144,7 +164,10 @@ def test_exportar_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert (tmp_path / "ref-01-cruce-ema.mq5").read_text(encoding="ascii") == generar(
         cargar_fichero(ESTRATEGIAS[0])
     )
-    assert main(["exportar", str(ESTRATEGIAS[1]), "--salida", str(tmp_path)]) == 1
+    # filtro.azar no es exportable nunca: sirve de ejemplo estable.
+    azar = tmp_path / "azar.json"
+    azar.write_text(e.azar(0, "largo").model_dump_json(), encoding="utf-8")
+    assert main(["exportar", str(azar), "--salida", str(tmp_path)]) == 1
     assert "sin plantilla" in capsys.readouterr().err
 
 

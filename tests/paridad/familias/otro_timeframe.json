@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-otro_timeframe",
+  "nombre": "Familia: otro timeframe",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "h4",
+      "tipo": "datos.otro_timeframe",
+      "params": {
+        "timeframe": {
+          "valor": "H4"
+        }
+      }
+    },
+    {
+      "id": "d1",
+      "tipo": "datos.otro_timeframe",
+      "params": {
+        "timeframe": {
+          "valor": "D1"
+        }
+      }
+    },
+    {
+      "id": "h1",
+      "tipo": "datos.otro_timeframe",
+      "params": {
+        "timeframe": {
+          "valor": "H1"
+        }
+      }
+    },
+    {
+      "id": "c_h4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "h4.close",
+        "b": "h4.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_h4hl",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "h4.high",
+        "b": "precio.high"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_d1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "d1.close",
+        "b": "d1.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_d1c",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "d1.high"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_d1l",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "d1.low",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_h1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "h1.close",
+        "b": "h1.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "c_h4",
+        "b": "c_h4hl"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "c_d1"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "c_d1c"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "c_d1l"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "c_h1"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union5"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

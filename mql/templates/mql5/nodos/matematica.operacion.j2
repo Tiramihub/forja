@@ -1,0 +1,26 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: a <operacion> b; sin un operando o dividiendo por 0, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double a = {{ n.e["a"] }}[i], b = {{ n.e["b"] }}[i];
+      double r = EMPTY_VALUE;
+      if(Valido(a) && Valido(b))
+        {
+         if({{ n.p["operacion"] }} == "suma")
+            r = a + b;
+         else if({{ n.p["operacion"] }} == "resta")
+            r = a - b;
+         else if({{ n.p["operacion"] }} == "producto")
+            r = a * b;
+         else if(b != 0.0)
+            r = a / b;
+        }
+      {{ n.salidas["valor"] }}[i] = r;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

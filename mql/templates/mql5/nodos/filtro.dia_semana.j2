@@ -1,0 +1,21 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: el dia de la barra no esta excluido (0 = lunes)
+   {
+    string excluido[7];
+    excluido[0] = {{ n.p["lunes"] }};
+    excluido[1] = {{ n.p["martes"] }};
+    excluido[2] = {{ n.p["miercoles"] }};
+    excluido[3] = {{ n.p["jueves"] }};
+    excluido[4] = {{ n.p["viernes"] }};
+    excluido[5] = {{ n.p["sabado"] }};
+    excluido[6] = {{ n.p["domingo"] }};
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+       {{ n.salidas["senal"] }}[i] = excluido[(int)((DiaDe(t_barra[i]) + 3) % 7)] == "excluir" ? 0.0 : 1.0;
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

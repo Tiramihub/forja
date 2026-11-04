@@ -1,0 +1,19 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iBands(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, 0, {{ n.p["desviaciones"] }}, {{ n.extra["aplicado"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+{% endmacro %}
+{% macro calcular(n) %}
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, {{ n.salidas["media"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 1, 1, FORJA_PROFUNDIDAD, {{ n.salidas["superior"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 2, 1, FORJA_PROFUNDIDAD, {{ n.salidas["inferior"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}

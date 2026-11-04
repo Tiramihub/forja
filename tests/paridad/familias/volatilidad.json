@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-volatilidad",
+  "nombre": "Familia: volatilidad",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "atr",
+      "tipo": "indicador.atr",
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "adx",
+      "tipo": "indicador.adx",
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "bb",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        },
+        "desviaciones": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "dev",
+      "tipo": "indicador.desviacion",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "v25",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 25.0
+        }
+      }
+    },
+    {
+      "id": "c_adx",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "adx.adx",
+        "b": "v25.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_di",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "adx.mas_di",
+        "b": "adx.menos_di"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_bb_sup",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "bb.superior"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_bb_inf",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "bb.inferior",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_bb_med",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "bb.media"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_dev",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "dev.valor",
+        "b": "atr.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_atr",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "atr.valor",
+        "b": "dev.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "c_adx",
+        "b": "c_di"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "c_bb_sup"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "c_bb_inf"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "c_bb_med"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "c_dev"
+      }
+    },
+    {
+      "id": "union6",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union5",
+        "b": "c_atr"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union6"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

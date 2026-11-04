@@ -1,0 +1,12 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: el valor de la serie hace N barras; sin dato, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {{ n.salidas["valor"] }}[i] = (i + {{ n.p["barras"] }} < FORJA_PROFUNDIDAD && Valido({{ n.e["serie"] }}[i + {{ n.p["barras"] }}]))
+                                    ? {{ n.e["serie"] }}[i + {{ n.p["barras"] }}] : EMPTY_VALUE;
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

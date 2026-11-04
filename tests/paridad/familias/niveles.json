@@ -1,0 +1,385 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-niveles",
+  "nombre": "Familia: niveles",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "ayer",
+      "tipo": "nivel.dia",
+      "params": {
+        "cual": {
+          "valor": "anterior"
+        }
+      }
+    },
+    {
+      "id": "hoy",
+      "tipo": "nivel.dia",
+      "params": {
+        "cual": {
+          "valor": "en_curso"
+        }
+      }
+    },
+    {
+      "id": "rd",
+      "tipo": "nivel.rango_dias",
+      "params": {
+        "dias": {
+          "valor": 5
+        }
+      }
+    },
+    {
+      "id": "rd20",
+      "tipo": "nivel.rango_dias",
+      "params": {
+        "dias": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "fijo",
+      "tipo": "nivel.fijo",
+      "params": {
+        "valor": {
+          "valor": 3000.0
+        }
+      }
+    },
+    {
+      "id": "max20",
+      "tipo": "nivel.maximo_n",
+      "params": {
+        "barras": {
+          "valor": 20
+        },
+        "incluir_actual": {
+          "valor": "no"
+        }
+      }
+    },
+    {
+      "id": "max10i",
+      "tipo": "nivel.maximo_n",
+      "params": {
+        "barras": {
+          "valor": 10
+        },
+        "incluir_actual": {
+          "valor": "si"
+        }
+      }
+    },
+    {
+      "id": "min20",
+      "tipo": "nivel.minimo_n",
+      "params": {
+        "barras": {
+          "valor": 20
+        },
+        "incluir_actual": {
+          "valor": "no"
+        }
+      }
+    },
+    {
+      "id": "min10i",
+      "tipo": "nivel.minimo_n",
+      "params": {
+        "barras": {
+          "valor": 10
+        },
+        "incluir_actual": {
+          "valor": "si"
+        }
+      }
+    },
+    {
+      "id": "c_ayer_max",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "ayer.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_ayer_min",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ayer.minimo",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_ayer_rango",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ayer.rango",
+        "b": "hoy.rango"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_hoy_max",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "hoy.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">="
+        }
+      }
+    },
+    {
+      "id": "c_hoy_min",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hoy.minimo",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">="
+        }
+      }
+    },
+    {
+      "id": "c_rd",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rd.rango_hoy",
+        "b": "rd.media"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_rd20",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rd20.rango_hoy",
+        "b": "rd20.media"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_fijo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "fijo.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_max20",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "max20.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_max10i",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "max10i.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">="
+        }
+      }
+    },
+    {
+      "id": "c_min20",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "min20.valor",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_min10i",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "min10i.valor",
+        "b": "precio.low"
+      },
+      "params": {
+        "operador": {
+          "valor": ">="
+        }
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "c_ayer_max",
+        "b": "c_ayer_min"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "c_ayer_rango"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "c_hoy_max"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "c_hoy_min"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "c_rd"
+      }
+    },
+    {
+      "id": "union6",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union5",
+        "b": "c_rd20"
+      }
+    },
+    {
+      "id": "union7",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union6",
+        "b": "c_fijo"
+      }
+    },
+    {
+      "id": "union8",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union7",
+        "b": "c_max20"
+      }
+    },
+    {
+      "id": "union9",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union8",
+        "b": "c_max10i"
+      }
+    },
+    {
+      "id": "union10",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union9",
+        "b": "c_min20"
+      }
+    },
+    {
+      "id": "union11",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union10",
+        "b": "c_min10i"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union11"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

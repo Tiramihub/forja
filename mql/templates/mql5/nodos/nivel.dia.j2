@@ -1,0 +1,55 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: maximo, minimo y rango de un dia del broker
+   {
+    int previo = -2;
+    double alto_dia = EMPTY_VALUE, bajo_dia = EMPTY_VALUE;
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double alto = EMPTY_VALUE, bajo = EMPTY_VALUE;
+       if({{ n.p["cual"] }} == "anterior")
+         {
+          // el ultimo dia con datos anterior al de la barra, en D1
+          int d = iBarShift(_Symbol, PERIOD_D1, t_barra[i], false);
+          if(d < 0)
+             return false;
+          if(d != previo)
+            {
+             double h1[], l1[];
+             previo = d;
+             alto_dia = EMPTY_VALUE;
+             bajo_dia = EMPTY_VALUE;
+             if(CopyHigh(_Symbol, PERIOD_D1, d + 1, 1, h1) == 1 && CopyLow(_Symbol, PERIOD_D1, d + 1, 1, l1) == 1)
+               {
+                alto_dia = h1[0];
+                bajo_dia = l1[0];
+               }
+             else if(i == 0)
+                return false;
+            }
+          alto = alto_dia;
+          bajo = bajo_dia;
+         }
+       else
+         {
+          // el dia en curso: desde su primera barra hasta la barra i
+          long dia = DiaDe(t_barra[i]);
+          alto = s_precio_high[i];
+          bajo = s_precio_low[i];
+          for(int j = i + 1; j < FORJA_PROFUNDIDAD && DiaDe(t_barra[j]) == dia; j++)
+            {
+             alto = MathMax(alto, s_precio_high[j]);
+             bajo = MathMin(bajo, s_precio_low[j]);
+            }
+         }
+       {{ n.salidas["maximo"] }}[i] = alto;
+       {{ n.salidas["minimo"] }}[i] = bajo;
+       {{ n.salidas["rango"] }}[i] = (Valido(alto) && Valido(bajo)) ? alto - bajo : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-medias",
+  "nombre": "Familia: medias",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "sma",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "smma",
+      "tipo": "indicador.smma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 21
+        }
+      }
+    },
+    {
+      "id": "lwma",
+      "tipo": "indicador.lwma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 15
+        }
+      }
+    },
+    {
+      "id": "dema",
+      "tipo": "indicador.dema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "tema",
+      "tipo": "indicador.tema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 12
+        }
+      }
+    },
+    {
+      "id": "atr14",
+      "tipo": "indicador.atr",
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "sma_atr",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "atr14.valor"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10
+        }
+      }
+    },
+    {
+      "id": "c_sma",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "sma.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_smma",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "smma.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_lwma",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "lwma.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_dema",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "dema.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_tema",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "tema.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_sma_atr",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "atr14.valor",
+        "b": "sma_atr.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "c_sma",
+        "b": "c_smma"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "c_lwma"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "c_dema"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "c_tema"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "c_sma_atr"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union5"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

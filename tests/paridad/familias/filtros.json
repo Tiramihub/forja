@@ -1,0 +1,164 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-filtros",
+  "nombre": "Familia: filtros",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "manana",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 8
+        },
+        "hasta_hora": {
+          "valor": 17
+        }
+      }
+    },
+    {
+      "id": "medio",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 10
+        },
+        "desde_minuto": {
+          "valor": 30
+        },
+        "hasta_hora": {
+          "valor": 14
+        },
+        "hasta_minuto": {
+          "valor": 15
+        }
+      }
+    },
+    {
+      "id": "noche",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 22
+        },
+        "hasta_hora": {
+          "valor": 6
+        }
+      }
+    },
+    {
+      "id": "completo",
+      "tipo": "filtro.horario"
+    },
+    {
+      "id": "dias",
+      "tipo": "filtro.dia_semana",
+      "params": {
+        "lunes": {
+          "valor": "excluir"
+        },
+        "viernes": {
+          "valor": "excluir"
+        }
+      }
+    },
+    {
+      "id": "finde",
+      "tipo": "filtro.dia_semana",
+      "params": {
+        "martes": {
+          "valor": "excluir"
+        },
+        "jueves": {
+          "valor": "excluir"
+        },
+        "domingo": {
+          "valor": "excluir"
+        },
+        "sabado": {
+          "valor": "excluir"
+        }
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "manana",
+        "b": "medio"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "noche"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "completo"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "dias"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "finde"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union5"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: rango del dia en curso y media del rango de los N dias anteriores (D1)
+   {
+    int previo = -2;
+    double media_dia = EMPTY_VALUE;
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       long dia = DiaDe(t_barra[i]);
+       double alto = s_precio_high[i], bajo = s_precio_low[i];
+       for(int j = i + 1; j < FORJA_PROFUNDIDAD && DiaDe(t_barra[j]) == dia; j++)
+         {
+          alto = MathMax(alto, s_precio_high[j]);
+          bajo = MathMin(bajo, s_precio_low[j]);
+         }
+       {{ n.salidas["rango_hoy"] }}[i] = alto - bajo;
+       int d = iBarShift(_Symbol, PERIOD_D1, t_barra[i], false);
+       if(d < 0)
+          return false;
+       if(d != previo)
+         {
+          double h1[], l1[];
+          previo = d;
+          media_dia = EMPTY_VALUE;
+          if(CopyHigh(_Symbol, PERIOD_D1, d + 1, {{ n.p["dias"] }}, h1) == {{ n.p["dias"] }}
+             && CopyLow(_Symbol, PERIOD_D1, d + 1, {{ n.p["dias"] }}, l1) == {{ n.p["dias"] }})
+            {
+             double suma = 0.0;
+             for(int k = 0; k < {{ n.p["dias"] }}; k++)
+                suma += h1[k] - l1[k];
+             media_dia = suma / {{ n.p["dias"] }};
+            }
+         }
+       {{ n.salidas["media"] }}[i] = media_dia;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -1,0 +1,17 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: la barra abre dentro de [desde, hasta), hora del servidor
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int minuto = (int)(((long)t_barra[i] % 86400) / 60);
+      int desde = {{ n.p["desde_hora"] }} * 60 + {{ n.p["desde_minuto"] }};
+      int hasta = {{ n.p["hasta_hora"] }} * 60 + {{ n.p["hasta_minuto"] }};
+      bool dentro = desde <= hasta ? (minuto >= desde && minuto < hasta) : (minuto >= desde || minuto < hasta);
+      {{ n.salidas["senal"] }}[i] = dentro ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

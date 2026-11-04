@@ -1,0 +1,28 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: la ultima barra cerrada del timeframe superior al cierre de cada barra
+   {
+    ENUM_TIMEFRAMES tf = PERIOD_H4;
+    if({{ n.p["timeframe"] }} == "M30")
+       tf = PERIOD_M30;
+    else if({{ n.p["timeframe"] }} == "H1")
+       tf = PERIOD_H1;
+    else if({{ n.p["timeframe"] }} == "D1")
+       tf = PERIOD_D1;
+    long paso = PeriodSeconds(tf);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       datetime limite = (datetime)((((long)t_barra[i] + PeriodSeconds(FORJA_TF)) / paso) * paso - 1);
+       int k = iBarShift(_Symbol, tf, limite, false);
+       {{ n.salidas["open"] }}[i] = k >= 0 ? iOpen(_Symbol, tf, k) : EMPTY_VALUE;
+       {{ n.salidas["high"] }}[i] = k >= 0 ? iHigh(_Symbol, tf, k) : EMPTY_VALUE;
+       {{ n.salidas["low"] }}[i] = k >= 0 ? iLow(_Symbol, tf, k) : EMPTY_VALUE;
+       {{ n.salidas["close"] }}[i] = k >= 0 ? iClose(_Symbol, tf, k) : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

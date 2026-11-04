@@ -1,0 +1,512 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-logica",
+  "nombre": "Familia: logica y matematica",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "ema",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "lenta",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 50
+        }
+      }
+    },
+    {
+      "id": "dos",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "suma",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "dos.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma"
+        }
+      }
+    },
+    {
+      "id": "resta",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta"
+        }
+      }
+    },
+    {
+      "id": "prod",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "resta.valor",
+        "b": "dos.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "producto"
+        }
+      }
+    },
+    {
+      "id": "div",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "resta.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division"
+        }
+      }
+    },
+    {
+      "id": "hace3",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "ema.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "hace_cierre",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "cero",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 0.0
+        }
+      }
+    },
+    {
+      "id": "op0",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "op1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "op2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">="
+        }
+      }
+    },
+    {
+      "id": "op3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<="
+        }
+      }
+    },
+    {
+      "id": "op4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.open",
+        "b": "hace_cierre.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "=="
+        }
+      }
+    },
+    {
+      "id": "op5",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.open",
+        "b": "hace_cierre.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "!="
+        }
+      }
+    },
+    {
+      "id": "c_cero",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "resta.valor",
+        "b": "cero.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_suma",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "suma.valor",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_prod",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "prod.valor",
+        "b": "dos.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_div",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "div.valor",
+        "b": "dos.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_hace",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace3.valor",
+        "b": "ema.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "c_hace1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace_cierre.valor",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "op0",
+        "b": "c_suma"
+      }
+    },
+    {
+      "id": "o_uno",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "op1",
+        "b": "c_prod"
+      }
+    },
+    {
+      "id": "no1",
+      "tipo": "logica.no",
+      "entradas": {
+        "a": "op2"
+      }
+    },
+    {
+      "id": "cruza",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "ema.valor",
+        "b": "lenta.valor"
+      }
+    },
+    {
+      "id": "pbd",
+      "tipo": "logica.primera_barra_dia"
+    },
+    {
+      "id": "ubd",
+      "tipo": "logica.ultima_barra_dia"
+    },
+    {
+      "id": "pvd",
+      "tipo": "logica.primera_vez_dia",
+      "entradas": {
+        "senal": "op0"
+      }
+    },
+    {
+      "id": "union1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "op0",
+        "b": "op1"
+      }
+    },
+    {
+      "id": "union2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union1",
+        "b": "op2"
+      }
+    },
+    {
+      "id": "union3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union2",
+        "b": "op3"
+      }
+    },
+    {
+      "id": "union4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union3",
+        "b": "op4"
+      }
+    },
+    {
+      "id": "union5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union4",
+        "b": "op5"
+      }
+    },
+    {
+      "id": "union6",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union5",
+        "b": "c_cero"
+      }
+    },
+    {
+      "id": "union7",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union6",
+        "b": "c_suma"
+      }
+    },
+    {
+      "id": "union8",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union7",
+        "b": "c_prod"
+      }
+    },
+    {
+      "id": "union9",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union8",
+        "b": "c_div"
+      }
+    },
+    {
+      "id": "union10",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union9",
+        "b": "c_hace"
+      }
+    },
+    {
+      "id": "union11",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union10",
+        "b": "c_hace1"
+      }
+    },
+    {
+      "id": "union12",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union11",
+        "b": "y1"
+      }
+    },
+    {
+      "id": "union13",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union12",
+        "b": "o_uno"
+      }
+    },
+    {
+      "id": "union14",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union13",
+        "b": "no1"
+      }
+    },
+    {
+      "id": "union15",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union14",
+        "b": "cruza"
+      }
+    },
+    {
+      "id": "union16",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union15",
+        "b": "pbd"
+      }
+    },
+    {
+      "id": "union17",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union16",
+        "b": "ubd"
+      }
+    },
+    {
+      "id": "union18",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "union17",
+        "b": "pvd"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "union18"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

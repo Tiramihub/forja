@@ -1,0 +1,14 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: la barra abre un dia del broker distinto al de la anterior
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      datetime anterior = (i + 1 < FORJA_PROFUNDIDAD) ? t_barra[i + 1] : iTime(_Symbol, FORJA_TF, i + 2);
+      {{ n.salidas["evento"] }}[i] = (anterior == 0 || DiaDe(t_barra[i]) != DiaDe(anterior)) ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

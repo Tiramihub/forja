@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iDEMA(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, 0, {{ n.extra["aplicado"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+{% endmacro %}
+{% macro calcular(n) %}
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, {{ n.salidas["valor"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}

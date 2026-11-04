@@ -1,0 +1,22 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: extremo de las ultimas N barras; sin barras suficientes, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int inicio = {{ n.p["incluir_actual"] }} == "si" ? i : i + 1;
+      double extremo = EMPTY_VALUE;
+      if(inicio + {{ n.p["barras"] }} <= FORJA_PROFUNDIDAD)
+        {
+         extremo = s_precio_low[inicio];
+         for(int j = inicio + 1; j < inicio + {{ n.p["barras"] }}; j++)
+            if(s_precio_low[j] < extremo)
+               extremo = s_precio_low[j];
+        }
+      {{ n.salidas["valor"] }}[i] = extremo;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
