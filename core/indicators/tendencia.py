@@ -55,14 +55,12 @@ def adx(
 
 @njit(cache=True)
 def _sar(h: np.ndarray, lo: np.ndarray, paso: float, maximo: float) -> np.ndarray:
-    """SAR que reproduce el `iSAR` nativo de MT5 barra a barra (comprobado con los golden).
+    """SAR que reproduce el `iSAR` nativo de MT5 en el Strategy Tester, barra a barra (golden de
+    la fase 3; ADR-0029). De una sola pasada, MT5 da algo distinto tras algunos giros.
 
-    Difiere del ejemplo `ParabolicSAR.mq5` en cuatro cosas:
+    Difiere del ejemplo `ParabolicSAR.mq5` en tres cosas:
     - arranca en largo, con SAR[1] = mín(L0, L1) y EP = H1;
     - en un giro, el SAR pasa al EP de la tendencia anterior (EP de i-1);
-    - tras un giro, la comprobación de giro de la barra siguiente usa un tope que solo mira
-      la barra anterior al giro, mientras que el valor mostrado (y del que se calcula el
-      siguiente) lleva el tope de las dos barras;
     - procesa también la última barra, para que el valor en t sea el definitivo con datos
       hasta t (MT5 deja la última sin revisar su giro).
     """
@@ -70,7 +68,6 @@ def _sar(h: np.ndarray, lo: np.ndarray, paso: float, maximo: float) -> np.ndarra
     vis = np.full(n, np.nan)
     if n < 3:
         return vis
-    chk = np.full(n, np.nan)
     af = np.zeros(n)
     ep = np.zeros(n)
     af[0] = paso
@@ -78,22 +75,18 @@ def _sar(h: np.ndarray, lo: np.ndarray, paso: float, maximo: float) -> np.ndarra
     ultimo = 0
     largo = True
     vis[1] = min(lo[0], lo[1])
-    chk[1] = vis[1]
     ep[0] = h[1]
     ep[1] = h[1]
     for i in range(1, n):
-        x = chk[i] if ultimo == i - 1 else vis[i]
-        if largo and x > lo[i]:
+        if largo and vis[i] > lo[i]:
             largo = False
             vis[i] = ep[i - 1]
-            chk[i] = vis[i]
             ep[i] = lo[i]
             ultimo = i
             af[i] = paso
-        elif not largo and x < h[i]:
+        elif not largo and vis[i] < h[i]:
             largo = True
             vis[i] = ep[i - 1]
-            chk[i] = vis[i]
             ep[i] = h[i]
             ultimo = i
             af[i] = paso
@@ -111,10 +104,8 @@ def _sar(h: np.ndarray, lo: np.ndarray, paso: float, maximo: float) -> np.ndarra
             siguiente = vis[i] + af[i] * (ep[i] - vis[i])
             if largo:
                 vis[i + 1] = min(siguiente, lo[i], lo[i - 1])
-                chk[i + 1] = min(siguiente, lo[i - 1]) if i == ultimo else vis[i + 1]
             else:
                 vis[i + 1] = max(siguiente, h[i], h[i - 1])
-                chk[i + 1] = max(siguiente, h[i - 1]) if i == ultimo else vis[i + 1]
     return vis
 
 

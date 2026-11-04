@@ -90,6 +90,7 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "indicador.adx",
+        "indicador.sar",
         "indicador.atr",
         "indicador.bollinger",
         "indicador.cci",

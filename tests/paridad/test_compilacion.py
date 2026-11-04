@@ -24,6 +24,7 @@ CUBIERTAS = [
     "05_bollinger_breakeven",
     "06_estocastico_parcial",
     "07_adx_tendencia",
+    "08_sar_contraria",
     "09_cci_tiempo",
     "10_medias",
     "11_ruptura_dia_oco",

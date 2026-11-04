@@ -61,13 +61,13 @@ CASOS: dict[str, Callable[[], np.ndarray]] = {
     "adx_mas_di": lambda: tendencia.adx(V["h"], V["l"], V["c"], 14)[0],
     "adx_menos_di": lambda: tendencia.adx(V["h"], V["l"], V["c"], 14)[1],
     "adx_adx": lambda: tendencia.adx(V["h"], V["l"], V["c"], 14)[2],
-    "sar_002_02": lambda: tendencia.sar(V["h"], V["l"], 0.02, 0.2),
     "desviacion_20": lambda: volatilidad.desviacion(V["c"], 20),
 }
 
 
 def test_todos_los_indicadores_tienen_golden() -> None:
-    assert set(CASOS) == set(MT5) - {"unix_s"}
+    # El SAR se compara en el tester, no aquí: el de una pasada es distinto (ADR-0029).
+    assert set(CASOS) == set(MT5) - {"unix_s", "sar_002_02"}
 
 
 @pytest.mark.parametrize("nombre", sorted(CASOS))
@@ -77,9 +77,6 @@ def test_golden(nombre: str) -> None:
     assert nuestro.shape == suyo.shape
     sel = np.arange(len(suyo)) >= CALENTAMIENTO
     sel &= np.abs(suyo) < VACIO_MT5
-    # La última barra del SAR: MT5 aún no ha revisado su giro (ver core/indicators/tendencia).
-    if nombre.startswith("sar"):
-        sel[-1] = False
     a, b = nuestro[sel], suyo[sel]
     assert np.isfinite(a).all(), f"{nombre}: NaN donde MT5 tiene valor"
     error = np.abs(a - b) / np.maximum(np.abs(b), 1.0)

@@ -18,8 +18,8 @@ pytestmark = [
 ]
 
 ESTRATEGIAS = Path(__file__).parent / "estrategias"
-CUBIERTAS = ["01_cruce_ema"]  # crece con los pasos 4 y 5 del plan
-DESDE, HASTA = date(2025, 1, 1), date(2025, 12, 31)
+CUBIERTAS = sorted(f.stem for f in ESTRATEGIAS.glob("*.json"))
+DESDE, HASTA = date(2024, 1, 1), date(2025, 12, 31)  # plan de la fase 3, §6: dos años
 
 
 @pytest.mark.parametrize("nombre", CUBIERTAS)

@@ -117,7 +117,7 @@ Están todas las de §7, más VaR y CVaR al 95 % diarios (ADR-0019).
 | `tests/unit/test_motor.py` | Escenarios calculados a mano |
 | `tests/unit/test_propiedades.py` | Hypothesis: más comisión o swap nunca mejora el resultado; la suma de las operaciones iguala la curva; invertir la señal invierte las operaciones. Y el determinismo bit a bit |
 | `tests/lookahead/` | Todos los nodos de series y el motor, cortando los datos en t |
-| `tests/golden/` | Los 15 indicadores contra los nativos de MT5 (< 1e-6) |
+| `tests/golden/` | 14 indicadores contra los nativos de MT5 (< 1e-6), y todos los nodos, también el SAR, contra el EA en el tester (ADR-0029) |
 | `tests/oraculo/` | T12, T13 y T34 de la nota 86: las 5.543 operaciones idénticas (ADR-0011). Es local, porque necesita los datos |
 | `tests/perf/` | 60.000 barras H1 sobre la base M15 en menos de 0,2 s (unos 0,035 s en el PC) |
 
