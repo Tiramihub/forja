@@ -51,10 +51,11 @@ def _suite(args: argparse.Namespace) -> int:
                 continue
             fallos += not r.pasa
             dif = "-" if r.dif_neto_pct is None else f"{r.dif_neto_pct:.2f} %"
+            movido = "-" if r.dif_movido_pct is None else f"{r.dif_movido_pct:.2f} %"
             print(
                 f"{ruta.stem:28} {'cumple' if r.pasa else 'NO cumple':10} "
                 f"{r.coincidentes}/{max(r.n_motor, r.n_mt5)} ({r.pct_coincidencia:.1f} %), "
-                f"neto {dif}"
+                f"neto {dif}, sobre lo movido {movido}"
             )
             if r.primera_divergencia:
                 print(f"{'':28} {r.primera_divergencia}")
@@ -110,6 +111,8 @@ def ejecutar(args: argparse.Namespace) -> int:
     print(f"Motor: {r.n_motor} posiciones. MT5: {r.n_mt5}. Coinciden: {r.coincidentes}.")
     print(f"Coincidencia: {r.pct_coincidencia:.1f} % (mínimo 95 %).")
     print(f"Neto: motor {r.neto_motor:.2f}, MT5 {r.neto_mt5:.2f}. Diferencia: {dif} (máximo 5 %).")
+    movido = "sin referencia" if r.dif_movido_pct is None else f"{r.dif_movido_pct:.2f} %"
+    print(f"Sobre {r.dinero_movido:.2f} de dinero movido: {movido} (o, como mucho, 1 %).")
     print("Paridad: " + ("cumple" if r.pasa else "NO cumple"))
     if r.primera_divergencia:
         print(f"Primera divergencia: {r.primera_divergencia}")

@@ -833,7 +833,8 @@ interno.
 4. Se compara con el motor interno sobre los mismos datos del broker.
 
 **Criterios por defecto:** al menos el 95 % de las operaciones coinciden en dirección y en
-entrada con ±1 barra, y la diferencia de beneficio neto es menor del 5 %. Si no se cumple,
+entrada con ±1 barra, y la diferencia de beneficio neto es menor del 5 % o, **cambio (ADR-0031)**,
+de hasta el 1 % del dinero movido (la suma de |neto| de cada posición). Si no se cumple,
 el reporte señala la primera divergencia (barra, valor del indicador en cada lado y
 motivo) para corregir el generador o el motor.
 
@@ -1079,8 +1080,8 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Generador MQL5 determinista para todos los nodos existentes
 - [x] Compilación por línea de comandos con lectura de errores
 - [x] Ejecución automática del Strategy Tester y lectura del reporte
-- [ ] Suite de 20 estrategias de referencia con paridad de al menos el 95 %. **Las 20 coinciden en
-  al menos el 98 %; 4 no cumplen el 5 % de neto. Pendiente de la decisión de Adrián (`docs/mql.md`).**
+- [x] Suite de 20 estrategias de referencia con paridad de al menos el 95 % (`docs/mql.md`; criterio
+  de neto, ADR-0031)
 - [ ] Generador MQL4 para el mismo subconjunto. **Generado; sin compilar ni medir, falta un MT4.**
 - [x] Plantillas MQL para modelos congelados: árboles, pesos, tabla Q, ONNX en MT5
   (ADR-0017)

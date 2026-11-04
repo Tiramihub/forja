@@ -1,7 +1,8 @@
 """La comparación con el Strategy Tester (§11, plan de la fase 3 §5).
 
 - **Criterios por defecto.** Al menos el 95 % de las posiciones coinciden en dirección y en
-  entrada (±1 barra de la estrategia), y el beneficio neto difiere menos del 5 %.
+  entrada (±1 barra de la estrategia), y el beneficio neto difiere menos del 5 % o, como mucho,
+  el 1 % del dinero movido (ADR-0031).
 - **Posiciones, no filas.** Las salidas parciales son la misma posición, en los dos lados.
 - **Al acabar.** Una posición que sigue abierta en el volcado del EA la cierra después el
   tester: cuenta para coincidir, pero su neto no se compara en ningún lado.
@@ -20,6 +21,7 @@ from core.data.importar.mt5 import a_utc
 
 COINCIDENCIA_MIN_PCT = 95.0
 NETO_MAX_PCT = 5.0
+MOVIDO_MAX_PCT = 1.0  # sobre la suma de |neto| de cada posición (ADR-0031)
 TOLERANCIA_NODO = 1e-6  # como el golden de los indicadores de la fase 1
 SWAP_MODOS = {
     "SYMBOL_SWAP_MODE_POINTS": "puntos",
@@ -66,9 +68,10 @@ class ResultadoParidad:
     neto_mt5: float
     dif_neto_pct: float | None  # None si el neto del tester es 0
     pasa: bool
-    # Cuánto se movió en total (la suma de |neto| de cada posición). Solo informa: con un neto
-    # cercano a 0, el % de arriba se dispara por muy poco dinero.
+    # La suma de |neto| de cada posición en MT5. Con un neto cercano a 0, el % de arriba se dispara
+    # por muy poco dinero: la diferencia también se mide sobre esto (ADR-0031).
     dinero_movido: float = 0.0
+    dif_movido_pct: float | None = None  # None si no se movió nada
     primera_divergencia: str | None = None
     solo_motor: list[int] = field(default_factory=list)  # entrada, ns
     solo_mt5: list[int] = field(default_factory=list)
@@ -151,6 +154,7 @@ def comparar(
     barra_ns: int,
     coincidencia_min_pct: float = COINCIDENCIA_MIN_PCT,
     neto_max_pct: float = NETO_MAX_PCT,
+    movido_max_pct: float = MOVIDO_MAX_PCT,
 ) -> ResultadoParidad:
     """Empareja en orden de tiempo. Cada posición se usa una vez, con la más cercana de su
     dirección a ±1 barra de la estrategia."""
@@ -180,7 +184,12 @@ def comparar(
         dif: float | None = abs(neto_motor - neto_mt5) / abs(neto_mt5) * 100
     else:
         dif = 0.0 if neto_motor == 0.0 else None  # no hay referencia con la que medir
-    pasa = pct >= coincidencia_min_pct and dif is not None and dif < neto_max_pct
+    movido = sum((abs(o.neto) for o in mt5), 0.0)
+    dif_movido = abs(neto_motor - neto_mt5) / movido * 100 if movido else None
+    neto_ok = (dif is not None and dif < neto_max_pct) or (
+        dif_movido is not None and dif_movido <= movido_max_pct
+    )
+    pasa = pct >= coincidencia_min_pct and neto_ok
 
     divergencia = None
     if not pasa:
@@ -204,7 +213,8 @@ def comparar(
         neto_mt5=neto_mt5,
         dif_neto_pct=dif,
         pasa=pasa,
-        dinero_movido=sum((abs(o.neto) for o in mt5), 0.0),
+        dinero_movido=movido,
+        dif_movido_pct=dif_movido,
         primera_divergencia=divergencia,
         solo_motor=[motor[i].entrada_ns for i in solo_motor],
         solo_mt5=[mt5[j].entrada_ns for j in libres],

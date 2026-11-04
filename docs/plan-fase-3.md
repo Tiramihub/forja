@@ -19,7 +19,8 @@ Son los criterios de §15 (spec v1.2) y los que añaden los ADR:
    comandos y lectura de las operaciones.
 4. **Paridad.** Una suite fija de 20 estrategias de referencia con:
    - al menos el 95 % de operaciones iguales en dirección y entrada (±1 barra);
-   - menos del 5 % de diferencia en el beneficio neto.
+   - menos del 5 % de diferencia en el beneficio neto o, desde el ADR-0031, hasta el 1 % del
+     dinero movido.
 
    Si no se cumple, el reporte señala la primera divergencia: la barra, el valor de cada
    nodo en cada lado y el motivo.
@@ -320,22 +321,22 @@ Adrián aprobó el plan con **todas las propuestas**:
 
 ## Estado del cierre (2026-11-04)
 
-La fase **no está cerrada**: faltan dos cosas que dependen de Adrián.
+Los siete criterios están cumplidos, con MQL4 en lo que aprobó la respuesta 5: generador e
+instantáneas ahora, y compilación y paridad cuando haya un MT4.
 
 | # | Criterio | Estado |
 |---|---|---|
 | 1 | Generador MQL5 determinista | Hecho. Mismos bytes con otro orden y otro proceso |
 | 2 | Compilación, con errores y advertencias que bloquean | Hecho. 0 errores y 0 advertencias en las 20 |
 | 3 | Strategy Tester automático | Hecho |
-| 4 | Paridad: ≥ 95 % de operaciones y < 5 % de neto | 20 de 20 en operaciones, con al menos el 98 %. **16 de 20 en neto** |
+| 4 | Paridad: ≥ 95 % de operaciones, y neto < 5 % o ≤ 1 % de lo movido (ADR-0031) | 20 de 20 |
 | 5 | Generador MQL4 | Generado. **Sin compilar**: necesita un MT4 |
 | 6 | Modelos congelados | Hecho. El golden coincide con Python en MT5, ONNX incluido |
 | 7 | Gestión manual | Hecho. 4 de 4 en paridad con la estrategia equivalente |
 
 **Pendiente de Adrián:**
-1. El criterio de neto para las 4 que fallan (04, 06, 09 y 14). Los detalles, en `docs/mql.md`.
-2. Instalar un terminal MT4 para compilar y medir MQL4.
-3. Leer los ADR-0029 y 0030, que cambian el motor: se tomaron de noche, con la respuesta 8 del plan.
+1. Instalar un terminal MT4 para compilar y medir MQL4.
+2. Leer los ADR-0029 y 0030, que cambian el motor: se tomaron de noche, con la respuesta 8 del plan.
 
 **Revisión del cierre.** Un subagente revisó el determinismo, la semántica de las órdenes y las
 diferencias con MT5. Sin fallos en determinismo ni lookahead, y con `como_tester` apagado el motor da

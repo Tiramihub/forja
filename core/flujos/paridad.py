@@ -245,6 +245,7 @@ def paridad_estrategia(
             metricas={
                 "coincidencia_pct": r.pct_coincidencia,
                 "dif_neto_pct": r.dif_neto_pct,
+                "dif_movido_pct": r.dif_movido_pct,
                 "pasa": r.pasa,
             },
             manifiesto_ruta=(carpeta_rel / "paridad.json").as_posix(),

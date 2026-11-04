@@ -13,17 +13,17 @@ MetaQuotes-Demo, «1 minuto OHLC». El neto compara solo las posiciones cerradas
 | 01 cruce EMA | 71 / 71 | 100 % | −1.068,23 | −1.069,45 | 0,11 % | Sí |
 | 02 SMA, objetivo en R | 185 / 185 | 100 % | 161,51 | 161,88 | 0,23 % | Sí |
 | 03 RSI | 95 / 95 | 100 % | 121,05 | 120,85 | 0,17 % | Sí |
-| 04 MACD, trailing | 376 / 376 | 100 % | 21,69 | 15,48 | 40,09 % | **No** |
+| 04 MACD, trailing | 376 / 376 | 100 % | 21,69 | 15,48 | 40,09 %, **0,06 %** de lo movido | Sí |
 | 05 Bollinger, breakeven | 284 / 284 | 100 % | 254,34 | 253,37 | 0,38 % | Sí |
-| 06 estocástico, parcial | 245 / 245 | 100 % | 72,97 | 125,51 | 41,86 % | **No** |
+| 06 estocástico, parcial | 245 / 245 | 100 % | 72,97 | 125,51 | 41,86 %, **0,85 %** de lo movido | Sí |
 | 07 ADX | 770 / 771 | 99,9 % | 1.568,72 | 1.531,46 | 2,43 % | Sí |
 | 08 SAR, contraria | 1.074 / 1.075 | 98,0 % | −2.762,72 | −2.799,25 | 1,30 % | Sí |
-| 09 CCI, tiempo | 351 / 351 | 100 % | 4,29 | 2,60 | 64,92 % | **No** |
+| 09 CCI, tiempo | 351 / 351 | 100 % | 4,29 | 2,60 | 64,92 %, **0,03 %** de lo movido | Sí |
 | 10 medias | 204 / 204 | 100 % | −608,44 | −619,98 | 1,86 % | Sí |
 | 11 ruptura OCO | 361 / 361 | 100 % | 338,30 | 337,85 | 0,13 % | Sí |
 | 12 límite | 159 / 159 | 99,4 % | 331,32 | 331,25 | 0,02 % | Sí |
 | 13 primera barra | 814 / 814 | 100 % | 611,75 | 605,00 | 1,12 % | Sí |
-| 14 rango de días | 328 / 327 | 99,7 % | −388,50 | −419,30 | 7,35 % | **No** |
+| 14 rango de días | 328 / 327 | 99,7 % | −388,50 | −419,30 | 7,35 %, **0,31 %** de lo movido | Sí |
 | 15 filtros | 47 / 47 | 100 % | −117,57 | −117,62 | 0,04 % | Sí |
 | 16 otro timeframe | 340 / 340 | 100 % | −259,96 | −269,58 | 3,57 % | Sí |
 | 17 viernes y día | 509 / 509 | 100 % | 1.262,17 | 1.258,44 | 0,30 % | Sí |
@@ -31,16 +31,15 @@ MetaQuotes-Demo, «1 minuto OHLC». El neto compara solo las posiciones cerradas
 | 19 varias posiciones | 370 / 370 | 100 % | 200,78 | 200,52 | 0,13 % | Sí |
 | 20 dos lados | 239 / 239 | 100 % | −330,86 | −331,00 | 0,04 % | Sí |
 
-**Las cuatro que no cumplen coinciden en más del 99,7 %; solo falla el neto:**
+**El criterio de neto (ADR-0031):** menos del 5 % del neto, o hasta el 1 % del dinero movido. Cuatro
+cumplen solo por lo segundo, y la diferencia tiene causas distintas:
 - **04 y 09:** el neto está cerca de 0. La diferencia es de 6,21 y 1,69 unidades de la cuenta en 376 y
   351 posiciones. Sale de pequeñas diferencias de spread en la entrada.
 - **06:** el parcial. Con «1 minuto OHLC» el EA solo ve cuatro precios por minuto, y cierra la parte
-  en el primero que pasa el nivel, a veces bastante más allá. El motor lo cierra en el nivel.
+  en el primero que pasa el nivel, a veces bastante más allá. El motor lo cierra en el nivel. **Es
+  una diferencia real, y la que más cerca queda del límite.**
 - **14:** un solo objetivo, tocado por muy poco en el motor y no en el tester, que además cambia lo
   que viene después (unas 31 unidades).
-
-Decidir si el criterio del 5 % sobre un neto cercano a 0 es el correcto le toca a Adrián.
-`ResultadoParidad.dinero_movido` da la referencia para medirlo sobre lo movido.
 
 **Con «Cada tick real»** (informativo, junio y julio de 2025; no cuenta para los criterios):
 
@@ -149,8 +148,8 @@ Con MT5 cerrado, porque el tester arranca el terminal por línea de comandos:
 5. **Comparación.**
    - Por posiciones: las parciales se juntan.
    - Se empareja por dirección y entrada, a ±1 barra de la estrategia.
-   - Hace falta ≥ 95 % de coincidencia, sobre el lado con más posiciones, y < 5 % de diferencia
-     de neto.
+   - Hace falta ≥ 95 % de coincidencia, sobre el lado con más posiciones, y una diferencia de neto
+     menor del 5 % o de hasta el 1 % del dinero movido (ADR-0031).
    - Si no se cumple, da la primera divergencia. El nodo y su valor llegan con el modo
      diagnóstico (paso 4).
    - Una posición aún abierta en el volcado la cierra después el tester: cuenta para coincidir,

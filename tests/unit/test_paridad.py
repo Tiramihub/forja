@@ -358,3 +358,27 @@ def test_las_divergencias_de_los_nodos() -> None:
     assert "no est" in divergencias_de_nodos(ts, mt5, ts, {"b.evento": mt5["b.evento"]})["a.valor"]
     with pytest.raises(ValueError, match="ninguna barra"):
         divergencias_de_nodos(ts, mt5, ts + 10**12, igual)
+
+
+def test_el_neto_cumple_tambien_sobre_el_dinero_movido() -> None:
+    """ADR-0031. Dos posiciones casi iguales y opuestas: neto casi 0, y mucho dinero movido."""
+    tester = mt5((0, 1, 100.0), (2, 1, -99.0))  # neto 1, movido 199
+    cerca = comparar(operaciones_motor(_ops((0, 1, 101.0), (2, 1, -99.0))), tester, H1)
+    assert cerca.dif_neto_pct == pytest.approx(100.0)  # 1 de diferencia sobre un neto de 1
+    assert cerca.dinero_movido == 199.0
+    assert cerca.dif_movido_pct == pytest.approx(100 / 199)
+    assert cerca.pasa
+    lejos = comparar(operaciones_motor(_ops((0, 1, 103.0), (2, 1, -99.0))), tester, H1)
+    assert lejos.dif_movido_pct is not None and lejos.dif_movido_pct > 1.0 and not lejos.pasa
+    assert "neto" in (lejos.primera_divergencia or "")
+
+
+def test_el_dinero_movido_no_salva_una_mala_coincidencia() -> None:
+    tester = mt5((0, 1, 100.0), (2, 1, -99.0))
+    r = comparar(operaciones_motor(_ops((0, 1, 1.0))), tester, H1)
+    assert r.pct_coincidencia == 50.0 and not r.pasa
+
+
+def test_sin_dinero_movido_no_hay_ese_porcentaje() -> None:
+    r = comparar([], [], H1)
+    assert r.dif_movido_pct is None and r.pasa
