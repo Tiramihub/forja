@@ -18,8 +18,10 @@ from core.mql.generador import generar
 from core.mql.paridad import (
     OperacionMT5,
     comparar,
+    divergencias_de_nodos,
     ficha_de_broker,
     fuente_de_servidor,
+    leer_diagnostico,
     leer_volcado,
     operaciones_motor,
 )
@@ -98,6 +100,13 @@ def test_la_cuenta_sale_del_terminal_y_la_contrasena_no_va_en_el_ini(tmp_path: P
     ini = ini_tester("Forja\\x", c, "Forja\\i", "x.set", ("123", "MetaQuotes-Demo"))
     assert ini.startswith("[Common]\nLogin=123\n\n[Tester]\n")
     assert "Password" not in ini and "Server" not in ini
+
+
+def test_sin_estrategia_ni_suite_el_comando_lo_dice(capsys: pytest.CaptureFixture[str]) -> None:
+    from cli.main import main
+
+    assert main(["paridad", "--desde", "2025-01-01", "--hasta", "2025-02-01"]) == 2
+    assert "--suite" in capsys.readouterr().err
 
 
 def test_el_motivo_es_lo_ultimo_que_paso_con_la_cuenta() -> None:
@@ -287,3 +296,29 @@ def test_operar_desde_no_abre_antes_y_no_cambia_lo_demas() -> None:
     assert set(entradas.tolist()) >= {t for t in resto.tolist() if t >= corte + 48 * H1}
     # Por defecto no cambia nada.
     assert ejecutar(g, m, Config(operar_desde_ns=None)).operaciones.equals(todas)
+
+
+def test_el_diagnostico_se_lee_por_nodo() -> None:
+    texto = "tiempo_servidor,a.valor,b.evento\n1735689600,1.5,1.0000000000\n1735693200,nan,0\n"
+    ts, v = leer_diagnostico(texto, "eet")
+    assert len(ts) == 2 and ts[1] - ts[0] == 3600 * 10**9
+    assert v["a.valor"][0] == 1.5 and np.isnan(v["a.valor"][1])
+    with pytest.raises(ValueError, match="cabecera"):
+        leer_diagnostico("otra cosa\n", "eet")
+
+
+def test_las_divergencias_de_los_nodos() -> None:
+    ts = np.array([1, 2, 3, 4], np.int64) * 10**9
+    mt5 = {"a.valor": np.array([np.nan, 2.0, 3.0, 4.0]), "b.evento": np.array([0.0, 1.0, 0.0, 0.0])}
+    igual = {"a.valor": np.array([np.nan, 2.0, 3.0000000001, 4.0]), "b.evento": mt5["b.evento"]}
+    assert divergencias_de_nodos(ts, mt5, ts, igual) == {}
+    # El calentamiento distinto no cuenta si es antes del corte.
+    otra = {"a.valor": np.array([1.0, 2.0, 3.0, 4.0]), "b.evento": mt5["b.evento"]}
+    assert divergencias_de_nodos(ts, mt5, ts, otra, desde_ns=2 * 10**9) == {}
+    assert "a.valor" in divergencias_de_nodos(ts, mt5, ts, otra)
+    mal = {"a.valor": igual["a.valor"], "b.evento": np.array([0.0, 0.0, 0.0, 0.0])}
+    d = divergencias_de_nodos(ts, mt5, ts, mal)
+    assert list(d) == ["b.evento"] and "1 barras" in d["b.evento"]
+    assert "no est" in divergencias_de_nodos(ts, mt5, ts, {"b.evento": mt5["b.evento"]})["a.valor"]
+    with pytest.raises(ValueError, match="ninguna barra"):
+        divergencias_de_nodos(ts, mt5, ts + 10**12, igual)

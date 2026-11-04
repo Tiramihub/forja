@@ -1,5 +1,6 @@
 """`forja paridad <estrategia.json> --data SIMBOLO --desde AAAA-MM-DD --hasta AAAA-MM-DD`: el EA
-generado en el Strategy Tester, comparado con el motor (§11). Necesita el terminal de MT5."""
+generado en el Strategy Tester, comparado con el motor (§11). Con `--suite`, las 20 estrategias
+de referencia. Necesita el terminal de MT5."""
 
 import argparse
 import sys
@@ -17,8 +18,56 @@ from core.mql.terminal import ErrorCompilacionMql
 from core.mql.tester import ErrorTerminal
 from core.trials.registro import Registro
 
+SUITE = Path(__file__).resolve().parents[1] / "tests" / "paridad" / "estrategias"
+
+
+def _suite(args: argparse.Namespace) -> int:
+    """Una línea por estrategia. Una que falla no para a las demás."""
+    raiz = Path(raiz_almacen())
+    fallos = 0
+    with Registro(raiz / "forja.sqlite") as registro:
+        for ruta in sorted(SUITE.glob("*.json")):
+            try:
+                grafo = cargar_fichero(ruta)
+                r = paridad_estrategia(
+                    grafo,
+                    grafo.simbolo_por_defecto or "",
+                    date.fromisoformat(args.desde),
+                    date.fromisoformat(args.hasta),
+                    raiz=raiz,
+                    registro=registro,
+                    modelo=args.modelo,
+                    zona=args.zona_servidor,
+                ).resultado
+            except (
+                ErrorBacktest,
+                ErrorCompilacion,
+                ErrorExportacion,
+                ErrorTerminal,
+                ValueError,
+            ) as e:
+                fallos += 1
+                print(f"{ruta.stem:28} error: {e}")
+                continue
+            fallos += not r.pasa
+            dif = "-" if r.dif_neto_pct is None else f"{r.dif_neto_pct:.2f} %"
+            print(
+                f"{ruta.stem:28} {'cumple' if r.pasa else 'NO cumple':10} "
+                f"{r.coincidentes}/{max(r.n_motor, r.n_mt5)} ({r.pct_coincidencia:.1f} %), "
+                f"neto {dif}"
+            )
+            if r.primera_divergencia:
+                print(f"{'':28} {r.primera_divergencia}")
+    print("  La paridad dice que el EA hace lo mismo que el motor. No promete rentabilidad.")
+    return 1 if fallos else 0
+
 
 def ejecutar(args: argparse.Namespace) -> int:
+    if args.suite:
+        return _suite(args)
+    if not args.estrategia:
+        print("error: di la estrategia, o --suite", file=sys.stderr)
+        return 2
     ruta = Path(args.estrategia)
     if not ruta.is_file():
         print(f"error: {ruta} no existe", file=sys.stderr)
@@ -71,7 +120,8 @@ def ejecutar(args: argparse.Namespace) -> int:
 
 def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p = sub.add_parser("paridad", help="compara el EA en el Strategy Tester con el motor")
-    p.add_argument("estrategia", help="grafo JSON")
+    p.add_argument("estrategia", nargs="?", help="grafo JSON")
+    p.add_argument("--suite", action="store_true", help="las 20 estrategias de referencia")
     p.add_argument("--data", help="símbolo (por defecto, el del grafo)")
     p.add_argument("--desde", required=True, help="AAAA-MM-DD")
     p.add_argument("--hasta", required=True, help="AAAA-MM-DD")
