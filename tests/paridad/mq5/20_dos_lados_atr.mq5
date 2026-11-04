@@ -800,6 +800,7 @@ void OnTick()
      }
    CancelarCaducadas();
    SalidasEnApertura(barra_nueva);
+   ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)
      {
       if(ForjaSpreadMaximo > 0.0 && (double)SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > ForjaSpreadMaximo)

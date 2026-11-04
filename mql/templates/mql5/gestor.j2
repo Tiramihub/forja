@@ -201,8 +201,9 @@ void OnTick()
    if(!MercadoAbierto())
       return;
 {% if auxiliar %}
-   //--- solo para la prueba: abre sin stop, en la barra siguiente a la primera de cada dia
-   if(barra_nueva && (long)iTime(_Symbol, FORJA_TF, 1) / 86400 != (long)iTime(_Symbol, FORJA_TF, 2) / 86400)
+   //--- solo para la prueba: abre sin stop, en la barra siguiente a la primera de cada dia,
+   //--- si no hay otra abierta (como una orden del motor con una posicion como maximo)
+   if(barra_nueva && PositionsTotal() == 0 && (long)iTime(_Symbol, FORJA_TF, 1) / 86400 != (long)iTime(_Symbol, FORJA_TF, 2) / 86400)
      {
       comercio.SetExpertMagicNumber({{ auxiliar.magico }});
       {{ "comercio.Buy" if auxiliar.sentido > 0 else "comercio.Sell" }}({{ auxiliar.lotes }}, _Symbol);

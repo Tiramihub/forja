@@ -66,6 +66,9 @@ class ResultadoParidad:
     neto_mt5: float
     dif_neto_pct: float | None  # None si el neto del tester es 0
     pasa: bool
+    # Cuánto se movió en total (la suma de |neto| de cada posición). Solo informa: con un neto
+    # cercano a 0, el % de arriba se dispara por muy poco dinero.
+    dinero_movido: float = 0.0
     primera_divergencia: str | None = None
     solo_motor: list[int] = field(default_factory=list)  # entrada, ns
     solo_mt5: list[int] = field(default_factory=list)
@@ -117,18 +120,25 @@ def operaciones_motor(ops: Any) -> list[PosicionMotor]:
     """La tabla de operaciones del motor, por posición: las parciales son la misma."""
     if ops.num_rows == 0:
         return []
-    juntas: dict[tuple[str, int, int], float] = {}
-    for orden, t, d, n in zip(
+    # Una parcial no cierra la posición: su neto va con el cierre que venga después. Dos posiciones
+    # de una orden pueden entrar en la misma barra base: cada cierre es una.
+    parciales: dict[tuple[str, int, int], float] = {}
+    posiciones = []
+    for orden, t, d, n, motivo in zip(
         ops.column("orden").to_pylist(),
         ops.column("entrada_ts").to_pylist(),
         ops.column("direccion").to_pylist(),
         ops.column("neto").to_pylist(),
+        ops.column("motivo").to_pylist(),
         strict=True,
     ):
-        juntas[(orden, t, d)] = juntas.get((orden, t, d), 0.0) + n
-    return sorted(
-        (PosicionMotor(t, d, n) for (_, t, d), n in juntas.items()), key=lambda p: p.entrada_ns
-    )
+        clave = (orden, t, d)
+        if motivo == "parcial":
+            parciales[clave] = parciales.get(clave, 0.0) + n
+        else:
+            posiciones.append(PosicionMotor(t, d, n + parciales.pop(clave, 0.0)))
+    posiciones.extend(PosicionMotor(t, d, n) for (_, t, d), n in parciales.items())
+    return sorted(posiciones, key=lambda p: p.entrada_ns)
 
 
 def _lado(d: int) -> str:
@@ -194,6 +204,7 @@ def comparar(
         neto_mt5=neto_mt5,
         dif_neto_pct=dif,
         pasa=pasa,
+        dinero_movido=sum((abs(o.neto) for o in mt5), 0.0),
         primera_divergencia=divergencia,
         solo_motor=[motor[i].entrada_ns for i in solo_motor],
         solo_mt5=[mt5[j].entrada_ns for j in libres],

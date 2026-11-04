@@ -59,7 +59,7 @@ def test_ini_del_tester() -> None:
         "Period=H1",
         "Model=1",  # 1 minuto OHLC: lo que modela el motor con base M1
         "FromDate=2024.01.01",
-        "ToDate=2024.12.31",
+        "ToDate=2025.01.01",
         "Deposit=10000",
         "Currency=USD",
         "Leverage=100",
@@ -225,8 +225,18 @@ def test_comparar_criterios_del_95_y_del_5() -> None:
 
 def test_comparar_junta_las_parciales_del_motor() -> None:
     motor = _ops((0, 1, 5.0), (0, 1, 7.0))
+    i = motor.schema.get_field_index("motivo")
+    motor = motor.set_column(i, "motivo", pa.array(["parcial", "stop"], pa.string()))
     r = comparar(operaciones_motor(motor), mt5((0, 1, 12.0)), H1)
     assert r.n_motor == 1 and r.coincidentes == 1 and r.dif_neto_pct == 0.0
+
+
+def test_dos_posiciones_que_entran_a_la_vez_no_se_juntan() -> None:
+    motor = operaciones_motor(_ops((0, 1, 5.0), (0, 1, 7.0)))
+    assert [p.neto for p in motor] == [5.0, 7.0]
+    r = comparar(motor, mt5((0, 1, 5.0), (0, 1, 7.0)), H1)
+    assert r.n_motor == 2 and r.coincidentes == 2 and r.pasa
+    assert r.dinero_movido == 12.0
 
 
 def test_una_posicion_abierta_al_acabar_no_cuenta_en_el_neto() -> None:

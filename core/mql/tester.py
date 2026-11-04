@@ -8,7 +8,7 @@ resultado, se lee su registro para decir por qué.
 import re
 import subprocess
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Literal
 
@@ -107,7 +107,7 @@ def ini_tester(
             "ForwardMode=0",
             "Visual=0",
             f"FromDate={c.desde:%Y.%m.%d}",
-            f"ToDate={c.hasta:%Y.%m.%d}",
+            f"ToDate={c.hasta + timedelta(days=1):%Y.%m.%d}",  # el tester acaba al empezar ese día
             f"Deposit={c.deposito:.0f}",
             f"Currency={c.divisa}",
             f"Leverage={c.apalancamiento}",

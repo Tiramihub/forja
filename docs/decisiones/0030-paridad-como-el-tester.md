@@ -14,7 +14,13 @@ ejecución, ninguna de lógica:
 
 **Decisión.**
 - **`Config.como_tester`**, solo para `forja paridad`:
-  - los stops, objetivos y pendientes se llenan en su nivel;
+  - los stops y objetivos se llenan en su nivel. Las pendientes, al precio del gap, como en el
+    motor: se probó a llenar la límite en su nivel y la estrategia 12 empeoró (del 99,4 % al 93,9 %
+    de coincidencia);
+  - el stop o el objetivo que el precio ya ha saltado en la apertura salen antes de que el EA decida
+    esa barra, porque el tester los ejecuta antes de llamar al EA;
+  - la salida después de medianoche paga esa noche, aunque sea la primera barra del día porque el
+    mercado estaba cerrado;
   - la barra con el mercado cerrado, según las sesiones de la ficha, no hace nada: no entra, no
     sale, no toca stops. Las salidas pendientes salen al abrir. Una señal cae, igual que en el EA.
 - **Las sesiones de la ficha del bróker** salen de `SymbolInfoSessionTrade`, en la cabecera de la

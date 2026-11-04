@@ -13,8 +13,8 @@ Convenciones (§7):
   los cortos) y liquida a ese precio;
 - un stop o un objetivo saltado por un gap se ejecuta en la apertura, salvo en la barra de
   entrada, donde se usa el nivel;
-- `como_tester` (solo para la paridad; ADR-0030) reproduce al Strategy Tester: las órdenes se
-  llenan en su nivel aunque haya gap, y con el mercado cerrado no pasa nada;
+- `como_tester` (solo para la paridad; ADR-0030) reproduce al Strategy Tester: el stop y el
+  objetivo se llenan en su nivel aunque haya gap, y con el mercado cerrado no pasa nada;
 - una salida en la apertura de la primera barra de un día del bróker no paga esa noche.
 """
 
@@ -421,7 +421,17 @@ def simular(
             if not abierto[k]:
                 continue
             motivo = -1
-            if k >= p_ktiempo[p]:
+            px = bo[k] if p_d[p] > 0 else ao[k]
+            # En el tester, el stop saltado en la apertura sale antes de que el EA decida.
+            if al_nivel:
+                motivo, nivel_gap = revisar_barra(
+                    p_d[p], p_sl[p], p_tp[p], k, False, bo, bo, bo, ao, ao, ao, True
+                )
+                if motivo >= 0:
+                    px = nivel_gap
+            if motivo >= 0:
+                pass
+            elif k >= p_ktiempo[p]:
                 motivo = TIEMPO
             elif (
                 o_int[o, I_VIERNES] == 1
@@ -433,8 +443,10 @@ def simular(
                 motivo = CONTRARIA
             if motivo < 0:
                 continue
-            px = bo[k] if p_d[p] > 0 else ao[k]
-            noches, peso = noches_swap(p_kent[p], k, True, dia_num, es_inicio, dow_dia, triple)
+            # En el tester paga la noche quien sale después de medianoche, aunque sea la primera
+            # barra del día porque antes el mercado estaba cerrado.
+            sin_noche = not al_nivel or minuto_broker[k] == 0
+            noches, peso = noches_swap(p_kent[p], k, sin_noche, dia_num, es_inicio, dow_dia, triple)
             bruto, com, sw = coste_operacion(
                 p_d[p],
                 p_ent[p],
@@ -572,16 +584,16 @@ def simular(
                 if o_int[o, I_TIPO] == 1:  # stop
                     if q_d[qq] > 0 and ah[k] >= nivel:
                         tocada[t] = True
-                        pxs[t] = (nivel if al_nivel else max(nivel, ao[k])) + slip[k]
+                        pxs[t] = max(nivel, ao[k]) + slip[k]
                     elif q_d[qq] < 0 and bl[k] <= nivel:
                         tocada[t] = True
-                        pxs[t] = (nivel if al_nivel else min(nivel, bo[k])) - slip[k]
+                        pxs[t] = min(nivel, bo[k]) - slip[k]
                 elif q_d[qq] > 0 and al[k] <= nivel:  # límite
                     tocada[t] = True
-                    pxs[t] = nivel if al_nivel else min(nivel, ao[k])
+                    pxs[t] = min(nivel, ao[k])
                 elif q_d[qq] < 0 and bh[k] >= nivel:
                     tocada[t] = True
-                    pxs[t] = nivel if al_nivel else max(nivel, bo[k])
+                    pxs[t] = max(nivel, bo[k])
             elegida = -1
             if tocada[0] and tocada[1]:
                 regla = o_int[o, I_OCO]
