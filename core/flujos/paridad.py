@@ -17,6 +17,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+import numpy as np
+
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen, DatasetExistente
 from core.data.calidad import informe_calidad
@@ -25,6 +27,7 @@ from core.data.formato import hash_contenido, ts_a_iso
 from core.data.importar import mt5 as importar_mt5
 from core.data.remuestreo import TF_NS
 from core.data.tiempo import Calendario
+from core.engine.compilar import evaluar_series
 from core.engine.mercado import construir
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import ErrorBacktest, a_ns, costes_de, params_de
@@ -34,8 +37,10 @@ from core.mql.generador import generar
 from core.mql.paridad import (
     ResultadoParidad,
     comparar,
+    divergencias_de_nodos,
     ficha_de_broker,
     fuente_de_servidor,
+    leer_diagnostico,
     leer_volcado,
     operaciones_motor,
 )
@@ -89,6 +94,56 @@ def datos_del_broker(
     except DatasetExistente:
         dataset_id = hash_contenido({(simbolo, "M1"): r.tabla})[:16]
     return r.tabla, ficha, dataset_id
+
+
+@dataclass
+class GoldenNodos:
+    """Los nodos de un grafo en los dos lados, barra a barra, sobre los mismos datos."""
+
+    ts: np.ndarray  # el tiempo de cada barra del tester, en UTC
+    mt5: dict[str, np.ndarray]
+    divergencias: dict[str, str]  # nodo.puerto -> su primera divergencia
+    tabla: Any  # las barras M1 del bróker
+    ficha: FichaSimbolo
+
+
+def valores_del_motor(grafo: Grafo, mercado: Any) -> dict[str, np.ndarray]:
+    ev = evaluar_series(grafo, mercado)
+    return {f"{n}.{p}": np.asarray(v, np.float64) for (n, p), v in ev.valores.items()}
+
+
+def golden_nodos(
+    grafo: Grafo,
+    simbolo: str,
+    desde: date,
+    hasta: date,
+    *,
+    raiz: Path,
+    barras: int = 2_000_000,
+    zona: str = "eet",
+    margen_dias: int = 30,
+) -> GoldenNodos:
+    """Pasa el grafo por el tester en modo diagnóstico y lo compara con `core/engine/series.py`
+    (plan de la fase 3, §4). Los primeros `margen_dias` no se comparan: en los dos lados las
+    series calientan con historias de distinto largo."""
+    tabla, ficha, _ = datos_del_broker(raiz, simbolo, barras, zona)
+    salida = ejecutar_tester(
+        generar(grafo),
+        grafo.id,
+        ConfigTester(simbolo, grafo.timeframe, desde, hasta, diagnostico=True),
+        raiz / "golden" / grafo.id,
+    )
+    if salida.diagnostico is None:
+        raise ErrorBacktest("el EA no escribió el diagnóstico")
+    ts, mt5 = leer_diagnostico(salida.diagnostico, zona)
+    ini_ns = _inicio_utc(desde)
+    fin_ns = _inicio_utc(hasta + timedelta(days=1))
+    base = recortar(tabla, ini_ns - CALENTAMIENTO_DIAS * 86_400 * 10**9, fin_ns, TF_NS["M1"])
+    m = construir(base, "M1", grafo.timeframe, ficha)
+    divergencias = divergencias_de_nodos(
+        ts, mt5, m.barra.ts, valores_del_motor(grafo, m), ini_ns + margen_dias * 86_400 * 10**9
+    )
+    return GoldenNodos(ts, mt5, divergencias, tabla, ficha)
 
 
 def paridad_estrategia(

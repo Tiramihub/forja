@@ -23,7 +23,7 @@ from core.mql.ir import ErrorExportacion, NodoIR, construir
 
 __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
 
-GENERADOR_VERSION = "0.1.0"
+GENERADOR_VERSION = "0.2.0"
 PLANTILLAS = Path(__file__).resolve().parents[2] / "mql" / "templates"
 INICIO_GRAFO = "// forja-grafo-inicio"
 FIN_GRAFO = "// forja-grafo-fin"
@@ -55,12 +55,19 @@ def _entorno() -> Environment:
     )
 
 
-def _aplicado(n: NodoIR) -> str:
-    """El precio aplicado de un indicador nativo sobre una fuente de precio."""
+def _aplicado(n: NodoIR, nodos: dict[str, NodoIR]) -> str:
+    """Lo que recibe un indicador nativo como precio: el aplicado, o el handle de otro indicador
+    nativo de una sola salida (MT5 lo calcula desde su primer valor, como `desde_validos`)."""
     fuente, puerto = n.refs["serie"]
-    if fuente != "precio" or puerto not in APLICADOS:
-        raise ErrorExportacion(f"{n.id}: un indicador sobre otra serie aún no tiene plantilla")
-    return APLICADOS[puerto]
+    if fuente == "precio" and puerto in APLICADOS:
+        return APLICADOS[puerto]
+    origen = nodos.get(fuente)
+    if origen is not None and origen.tipo.startswith("indicador.") and len(origen.salidas) == 1:
+        return f"h_{fuente}"
+    raise ErrorExportacion(
+        f"{n.id}: un indicador sobre {fuente}.{puerto} no tiene equivalente en MQL: solo sobre "
+        "el precio o sobre un indicador de una sola salida"
+    )
 
 
 def grafo_de_mq(texto: str) -> Grafo:
@@ -79,9 +86,10 @@ def generar(grafo: Grafo, lenguaje: str = "mql5") -> str:
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.
     ea.magico = int(hash_logica(grafo)[:7], 16)
     env = _entorno()
+    nodos = {n.id: n for n in ea.series}
     for n in ea.series:
         if "serie" in n.refs and n.tipo.startswith("indicador."):
-            n.extra["aplicado"] = _aplicado(n)
+            n.extra["aplicado"] = _aplicado(n, nodos)
 
     def macro(n: NodoIR, nombre: str) -> str:
         modulo: Any = env.get_template(f"{lenguaje}/nodos/{n.tipo}.j2").module
@@ -94,9 +102,17 @@ def generar(grafo: Grafo, lenguaje: str = "mql5") -> str:
     texto = env.get_template(f"{lenguaje}/ea.j2").render(
         ea=ea,
         arrays=sorted(
-            [*ea.fuentes, *(a for n in ea.series for a in n.salidas.values())],
+            {
+                *ea.fuentes,
+                *(a for n in [*ea.series, *ea.auxiliares] for a in n.salidas.values()),
+            }
         ),
-        calculados=sorted(a for n in ea.series for a in n.salidas.values()),
+        calculados=sorted(a for n in [*ea.series, *ea.auxiliares] for a in n.salidas.values()),
+        diagnostico=[
+            {"nombre": f"{n.id}.{puerto}", "array": a}
+            for n in sorted(ea.series, key=lambda x: x.id)
+            for puerto, a in sorted(n.salidas.items())
+        ],
         forja_version=core.__version__,
         generador_version=GENERADOR_VERSION,
         hash_logica=hash_logica(grafo),
@@ -104,12 +120,6 @@ def generar(grafo: Grafo, lenguaje: str = "mql5") -> str:
         inicio_grafo=INICIO_GRAFO,
         fin_grafo=FIN_GRAFO,
         grafo_lineas=textwrap.wrap(grafo_b64, 90),
-        fuente_copia={
-            "close": "CopyClose",
-            "open": "CopyOpen",
-            "high": "CopyHigh",
-            "low": "CopyLow",
-        },
     )
     if not texto.isascii():  # el grafo va en Base64: lo demás debe ser ASCII
         raise ErrorExportacion("el código generado no es ASCII: revisa las plantillas")

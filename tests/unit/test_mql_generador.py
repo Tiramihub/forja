@@ -116,6 +116,12 @@ def test_la_senal_se_lee_de_barras_cerradas() -> None:
     assert "FORJA_PROFUNDIDAD = 2;" in texto  # la cruz necesita dos barras
 
 
+def test_el_diagnostico_vuelca_cada_nodo() -> None:
+    texto = generar(cargar_fichero(ESTRATEGIAS[0]))
+    assert "tiempo_servidor,baja.evento,lenta.valor,rapida.valor,sube.evento" in texto
+    assert "ValorDiagnostico(s_rapida_valor[0])" in texto
+
+
 def test_compilar_lee_el_registro() -> None:
     from core.mql.terminal import leer_registro
 

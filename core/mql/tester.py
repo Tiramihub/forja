@@ -47,12 +47,14 @@ class ConfigTester:
     apalancamiento: int = 100
     modelo: Literal["1m_ohlc", "ticks_reales"] = "1m_ohlc"
     divisa: str = "USD"
+    diagnostico: bool = False  # el EA vuelca también el valor de cada nodo en cada barra
 
 
 @dataclass(frozen=True)
 class SalidaTester:
     volcado: str  # el CSV del EA
     neto_informe: float | None  # None si el informe no se pudo leer
+    diagnostico: str | None = None  # el valor de cada nodo en cada barra, si se pidió
 
 
 def cuenta_del_terminal(terminal: Path) -> tuple[str, str] | None:
@@ -198,12 +200,18 @@ def ejecutar(texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path) -> Sali
     comun.mkdir(parents=True, exist_ok=True)
     volcado = comun / f"volcado_{id_ea}.csv"
     volcado.unlink(missing_ok=True)
+    diag = comun / f"diag_{id_ea}.csv"
+    diag.unlink(missing_ok=True)
 
     perfiles = terminal / "MQL5" / "Profiles" / "Tester"
     perfiles.mkdir(parents=True, exist_ok=True)
     set_nombre = f"forja_{id_ea}.set"
     (perfiles / set_nombre).write_text(
-        set_tester({"ForjaVolcado": "true"}), encoding="utf-16", newline="\n"
+        set_tester(
+            {"ForjaVolcado": "true", "ForjaDiagnostico": "true" if c.diagnostico else "false"}
+        ),
+        encoding="utf-16",
+        newline="\n",
     )
     informe_rel = f"Forja\\informe_{id_ea}"
     (terminal / "Forja").mkdir(exist_ok=True)
@@ -221,7 +229,11 @@ def ejecutar(texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path) -> Sali
     neto = None
     if informe.exists():
         neto = beneficio_del_informe(informe.read_bytes().decode("utf-16", errors="ignore"))
-    return SalidaTester(volcado.read_text(encoding="ascii"), neto)
+    return SalidaTester(
+        volcado.read_text(encoding="ascii"),
+        neto,
+        diag.read_text(encoding="ascii") if c.diagnostico and diag.exists() else None,
+    )
 
 
 def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:

@@ -1,0 +1,16 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iATR(_Symbol, FORJA_TF, {{ n.p["periodo_atr"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+{% endmacro %}
+{% macro calcular(n) %}
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, 1, {{ n.salidas["atr"] }}) < 1)
+      return false;
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}
+{% macro distancia(n) %}(Valido({{ n.salidas["atr"] }}[0]) ? {{ n.p["multiplo"] }} * {{ n.salidas["atr"] }}[0] : -1.0){% endmacro %}

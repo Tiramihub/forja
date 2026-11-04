@@ -20,6 +20,7 @@ from core.data.importar.mt5 import a_utc
 
 COINCIDENCIA_MIN_PCT = 95.0
 NETO_MAX_PCT = 5.0
+TOLERANCIA_NODO = 1e-6  # como el golden de los indicadores de la fase 1
 SWAP_MODOS = {
     "SYMBOL_SWAP_MODE_POINTS": "puntos",
     "SYMBOL_SWAP_MODE_CURRENCY_SYMBOL": "dinero_por_lote",
@@ -201,6 +202,55 @@ def comparar(
 def fuente_de_servidor(servidor: str) -> str:
     """El nombre con el que se anotan los datos y la ficha de un servidor de MT5."""
     return f"mt5:{servidor.lower()}"
+
+
+def leer_diagnostico(texto: str, zona_servidor: str) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """El volcado de `ForjaDiagnostico`: el tiempo de cada barra en UTC y, por `nodo.puerto`, su
+    valor en esa barra (NaN si estaba sin calcular)."""
+    lineas = [x for x in texto.splitlines() if x]
+    if not lineas or not lineas[0].startswith("tiempo_servidor"):
+        raise ValueError("el diagnóstico del EA no tiene la cabecera esperada")
+    columnas = lineas[0].split(",")[1:]
+    datos = np.array([[float(v) for v in x.split(",")] for x in lineas[1:]], np.float64).reshape(
+        -1, len(columnas) + 1
+    )
+    ts = a_utc(datos[:, 0].astype(np.int64), zona_servidor)
+    return ts, {c: datos[:, k + 1] for k, c in enumerate(columnas)}
+
+
+def divergencias_de_nodos(
+    ts_mt5: np.ndarray,
+    mt5: dict[str, np.ndarray],
+    ts_motor: np.ndarray,
+    motor: dict[str, np.ndarray],
+    desde_ns: int = 0,
+    tolerancia: float = TOLERANCIA_NODO,
+) -> dict[str, str]:
+    """Compara nodo a nodo, en las barras comunes desde `desde_ns`: las señales, exactas; los
+    números, con error relativo. Da, por `nodo.puerto`, su primera divergencia."""
+    comunes, i_mt5, i_motor = np.intersect1d(ts_mt5, ts_motor, return_indices=True)
+    if not len(comunes):
+        raise ValueError("el diagnóstico y el motor no tienen ninguna barra en común")
+    usar = comunes >= desde_ns
+    salida: dict[str, str] = {}
+    for nombre, valores in mt5.items():
+        if nombre not in motor:
+            salida[nombre] = "no está en el motor"
+            continue
+        a = valores[i_mt5][usar]
+        b = np.asarray(motor[nombre], np.float64)[i_motor][usar]
+        con_valor = np.isfinite(a) & np.isfinite(b)
+        escala = np.maximum(np.abs(a), np.abs(b))
+        with np.errstate(invalid="ignore", divide="ignore"):
+            rel = np.where(escala > 1e-12, np.abs(a - b) / escala, np.abs(a - b))
+        mal = np.where(con_valor, rel > tolerancia, np.isfinite(a) != np.isfinite(b))
+        if mal.any():
+            k = int(np.flatnonzero(mal)[0])
+            salida[nombre] = (
+                f"{int(mal.sum())} barras; la primera, {ts_a_iso(int(comunes[usar][k]))}: "
+                f"MT5 {a[k]}, motor {b[k]}"
+            )
+    return salida
 
 
 def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet") -> FichaSimbolo:

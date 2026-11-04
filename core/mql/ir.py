@@ -12,6 +12,8 @@ Si un nodo no es exportable, la exportación falla con la lista de nodos.
 from dataclasses import dataclass, field
 from typing import Any
 
+from core.data.remuestreo import TF_NS
+from core.data.tiempo import DIA_NS
 from core.engine.compilar import orden_topologico
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo, Nodo, ParamNumerico, ParamOpcion
@@ -28,8 +30,34 @@ TIMEFRAMES = {
 }
 # Barras de más que necesita un nodo de sus entradas, además de las que le piden a él.
 EXTRA = {"logica.cruza_arriba": 1, "logica.cruza_abajo": 1}
+# Los que miran atrás dentro del día del bróker: necesitan un día entero de barras.
+MIRAN_EL_DIA = frozenset({"logica.primera_vez_dia", "nivel.dia", "nivel.rango_dias"})
+# Los que miran atrás un número de barras que es un input: la profundidad se calcula al iniciar.
+VENTANA = {"logica.hace_n": "barras", "nivel.maximo_n": "barras", "nivel.minimo_n": "barras"}
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
-NATIVOS = frozenset({"indicador.ema"})
+NATIVOS = frozenset(
+    {
+        "indicador.sma",
+        "indicador.ema",
+        "indicador.smma",
+        "indicador.lwma",
+        "indicador.dema",
+        "indicador.tema",
+        "indicador.rsi",
+        "indicador.macd",
+        "indicador.bollinger",
+        "indicador.desviacion",
+    }
+)
+# Los precios que un nodo lee por su cuenta, sin tenerlos como entrada.
+PRECIOS_PROPIOS = {
+    "nivel.dia": ("high", "low"),
+    "nivel.rango_dias": ("high", "low"),
+    "nivel.maximo_n": ("high",),
+    "nivel.minimo_n": ("low",),
+    "salida.trailing_atr": ("close",),
+}
+AUXILIARES = frozenset({"salida.stop_atr", "salida.objetivo_atr", "salida.trailing_atr"})
 MAX_IDENTIFICADOR = 63  # el límite de MQL
 
 
@@ -62,8 +90,18 @@ class OrdenIR:
     nodo: NodoIR
     indice: int  # el número mágico de la orden es el del EA más este índice
     riesgo: NodoIR
-    stop: NodoIR | None = None
+    stop: NodoIR | None = None  # el stop inicial; sin él, el trailing hace de stop inicial
     objetivo: NodoIR | None = None
+    trailing: NodoIR | None = None
+    breakeven: NodoIR | None = None
+    parcial: NodoIR | None = None
+    tiempo: NodoIR | None = None
+    viernes: NodoIR | None = None
+    contraria: NodoIR | None = None
+
+    @property
+    def clase(self) -> str:
+        return self.nodo.tipo.split(".")[1]  # mercado, stop o limite
 
 
 @dataclass
@@ -73,8 +111,10 @@ class EaIR:
     parametros: list[ParametroIR]
     fuentes: dict[str, str]  # array -> puerto de la fuente de precio
     series: list[NodoIR]
+    auxiliares: list[NodoIR]  # las salidas que necesitan su propio indicador
     ordenes: list[OrdenIR]
     profundidad: int
+    ventanas: list[str]  # inputs que se suman a la profundidad al iniciar
     magico: int
 
 
@@ -99,6 +139,20 @@ def _parametro(n: Nodo, nombre: str, catalogo: Catalogo) -> ParametroIR:
     return ParametroIR(ident, f"{n.id}.{nombre}", "double", repr(float(p.valor)), rango)
 
 
+def _comprobar_sin_equivalente(n: Nodo) -> None:
+    """Lo que el motor calcula y MT5 no puede reproducir exacto: mejor no exportar que divergir."""
+    precio = n.params.get("precio")
+    if isinstance(precio, ParamOpcion) and "medio" in {precio.valor, *(precio.candidatos or ())}:
+        raise ErrorExportacion(f"{n.id}: el precio medio no tiene equivalente en las barras de MT5")
+    reloj = n.params.get("reloj")
+    if isinstance(reloj, ParamOpcion) and {reloj.valor, *(reloj.candidatos or ())} != {"broker"}:
+        raise ErrorExportacion(f"{n.id}: en MQL el filtro horario solo va en la hora del bróker")
+
+
+def _barras_por_dia(timeframe: str) -> int:
+    return DIA_NS // TF_NS[timeframe] + 1
+
+
 def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
     no_exportables = sorted(
         {n.tipo for n in grafo.nodos if not catalogo.obtener(n.tipo).exportable}
@@ -109,6 +163,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
     fuentes: dict[str, str] = {}
     nodos: dict[str, NodoIR] = {}
     for n in orden_topologico(grafo):
+        _comprobar_sin_equivalente(n)
         tipo = catalogo.obtener(n.tipo)
         e: dict[str, str] = {}
         refs: dict[str, tuple[str, str]] = {}
@@ -117,21 +172,31 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             assert partes is not None and partes[1] is not None
             nombre, puerto = partes[0], partes[1]
             refs[entrada] = (nombre, puerto)
-            if tipo.entradas.get(entrada) is not None and entrada != "orden":
+            if entrada != "orden" and tipo.todas_las_entradas.get(entrada) is not None:
                 e[entrada] = _array(nombre, puerto)
                 if catalogo.fuente(nombre) is not None:
                     if nombre != "precio":
                         raise ErrorExportacion(f"la fuente {nombre} aún no tiene plantilla")
                     if n.tipo not in NATIVOS:  # el indicador nativo lee el precio él mismo
                         fuentes[e[entrada]] = puerto
+        for puerto in PRECIOS_PROPIOS.get(n.tipo, ()):
+            fuentes[_array("precio", puerto)] = puerto
+        salidas = {p: _array(n.id, p) for p in tipo.salidas if tipo.categoria != "orden"}
+        if n.tipo in AUXILIARES:
+            salidas = {"atr": _array(n.id, "atr")}
         nodos[n.id] = NodoIR(
             id=n.id,
             tipo=n.tipo,
             p={k: f"{n.id}_{k}" for k in n.params},
             e=e,
             refs=refs,
-            salidas={p: _array(n.id, p) for p in tipo.salidas if tipo.categoria != "orden"},
+            salidas=salidas,
         )
+
+    def extra(tipo_nodo: str) -> int:
+        if tipo_nodo in MIRAN_EL_DIA:
+            return _barras_por_dia(grafo.timeframe)
+        return EXTRA.get(tipo_nodo, 0)
 
     # Las barras que hacen falta: de las órdenes hacia atrás. Una orden lee la última cerrada.
     pide: dict[str, int] = {n.id: 1 for n in grafo.nodos}
@@ -140,10 +205,10 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             partes = partir_referencia(ref)
             assert partes is not None
             if partes[0] in pide:
-                pide[partes[0]] = max(pide[partes[0]], pide[n.id] + EXTRA.get(n.tipo, 0))
-    profundidad = max(
-        [pide[n.id] + EXTRA.get(n.tipo, 0) for n in grafo.nodos] + list(pide.values())
-    )
+                pide[partes[0]] = max(pide[partes[0]], pide[n.id] + extra(n.tipo))
+    profundidad = max([pide[n.id] + extra(n.tipo) for n in grafo.nodos] + list(pide.values()))
+    for n in grafo.nodos:
+        nodos[n.id].extra["pide"] = pide[n.id]
 
     ordenes: list[OrdenIR] = []
     por_id = sorted(grafo.nodos, key=lambda x: x.id)
@@ -155,16 +220,25 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             for m in por_id
             if (partir_referencia(m.entradas.get("orden", "")) or ("",))[0] == n.id
         ]
+
+        def uno(*tipos: str) -> NodoIR | None:
+            cuales = [m for m in enganchados if m.tipo in tipos]  # noqa: B023
+            return nodos[cuales[0].id] if cuales else None
+
         riesgo = next(m for m in enganchados if m.tipo.startswith("riesgo."))
-        stops = [m for m in enganchados if catalogo.obtener(m.tipo).es_stop]
-        objetivos = [m for m in enganchados if m.tipo.startswith("salida.objetivo")]
         ordenes.append(
             OrdenIR(
                 nodo=nodos[n.id],
                 indice=len(ordenes),
                 riesgo=nodos[riesgo.id],
-                stop=nodos[stops[0].id] if stops else None,
-                objetivo=nodos[objetivos[0].id] if objetivos else None,
+                stop=uno("salida.stop_fijo", "salida.stop_atr", "salida.stop_pct"),
+                objetivo=uno("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r"),
+                trailing=uno("salida.trailing_atr"),
+                breakeven=uno("salida.breakeven"),
+                parcial=uno("salida.parcial"),
+                tiempo=uno("salida.tiempo"),
+                viernes=uno("salida.cierre_viernes"),
+                contraria=uno("salida.senal_contraria"),
             )
         )
 
@@ -180,7 +254,9 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
         parametros=parametros,
         fuentes=dict(sorted(fuentes.items())),
         series=series,
+        auxiliares=[nodos[n.id] for n in por_id if n.tipo in AUXILIARES],
         ordenes=ordenes,
         profundidad=profundidad,
+        ventanas=[f"{n.id}_{VENTANA[n.tipo]}" for n in por_id if n.tipo in VENTANA],
         magico=0,
     )
