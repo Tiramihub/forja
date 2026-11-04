@@ -204,7 +204,11 @@ def paridad_estrategia(
 
     # Sin slippage: el tester tampoco lo pone. Mismo capital y apalancamiento que el tester.
     motor = Config(
-        capital=deposito, apalancamiento=apalancamiento, slippage_valor=0.0, operar_desde_ns=ini_ns
+        capital=deposito,
+        apalancamiento=apalancamiento,
+        slippage_valor=0.0,
+        operar_desde_ns=ini_ns,
+        como_tester=True,
     )
     r_motor = ejecutar(grafo, construir(base, "M1", tf, ficha), motor)
     salida = ejecutar_tester(

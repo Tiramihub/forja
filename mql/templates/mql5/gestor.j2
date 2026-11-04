@@ -46,6 +46,29 @@ struct Llevada
   };
 Llevada llevadas[];
 
+//+------------------------------------------------------------------+
+//| Con el mercado cerrado no se puede hacer nada. La sesion se mira |
+//| una vez por minuto.                                              |
+//+------------------------------------------------------------------+
+bool MercadoAbierto()
+  {
+   static long minuto_visto = -1;
+   static bool abierto = false;
+   long ahora = (long)TimeCurrent();
+   if(ahora / 60 == minuto_visto)
+      return abierto;
+   minuto_visto = ahora / 60;
+   abierto = false;
+   MqlDateTime h;
+   TimeToStruct((datetime)ahora, h);
+   long segundo = ahora % 86400;
+   datetime desde, hasta;
+   for(int s = 0; SymbolInfoSessionTrade(_Symbol, (ENUM_DAY_OF_WEEK)h.day_of_week, s, desde, hasta); s++)
+      if(segundo >= (long)desde && segundo < (long)hasta)
+         abierto = true;
+   return abierto;
+  }
+
 bool Valido(const double x)
   {
    return x != EMPTY_VALUE && MathIsValidNumber(x);
@@ -175,6 +198,8 @@ void OnTick()
 {% endif %}
    if(barra_nueva)
       ultima_barra = barra;
+   if(!MercadoAbierto())
+      return;
 {% if auxiliar %}
    //--- solo para la prueba: abre sin stop, en la barra siguiente a la primera de cada dia
    if(barra_nueva && (long)iTime(_Symbol, FORJA_TF, 1) / 86400 != (long)iTime(_Symbol, FORJA_TF, 2) / 86400)

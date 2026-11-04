@@ -63,6 +63,14 @@ void OnStart()
    FileWriteString(f, "# swap_largo=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_SWAP_LONG), 6) + "\n");
    FileWriteString(f, "# swap_corto=" + DoubleToString(SymbolInfoDouble(sim, SYMBOL_SWAP_SHORT), 6) + "\n");
    FileWriteString(f, "# swap_triple=" + IntegerToString(SymbolInfoInteger(sim, SYMBOL_SWAP_ROLLOVER3DAYS)) + "\n");
+   string sesiones = "";
+   for(int dia = 0; dia < 7; dia++)
+     {
+      datetime desde, hasta;
+      for(int s = 0; SymbolInfoSessionTrade(sim, (ENUM_DAY_OF_WEEK)dia, s, desde, hasta); s++)
+         sesiones += StringFormat("%s%d:%d-%d", sesiones == "" ? "" : ";", dia, (long)desde, (long)hasta);
+     }
+   FileWriteString(f, "# sesiones=" + sesiones + "\n");
    FileWriteString(f, "time_servidor,open,high,low,close,tick_volume,spread,real_volume\n");
    int dig = (int)SymbolInfoInteger(sim, SYMBOL_DIGITS);
    for(int i = 0; i < n; i++)

@@ -235,6 +235,32 @@ def test_una_posicion_abierta_al_acabar_no_cuenta_en_el_neto() -> None:
     assert r.coincidentes == 1 and r.dif_neto_pct == 0.0 and r.neto_motor == 0.0
 
 
+def test_las_sesiones_de_la_ficha_salen_de_mt5() -> None:
+    base = fichas_ejemplo()["XAUUSD"]
+    meta = {
+        "punto": "0.01",
+        "digitos": "2",
+        "contrato": "100.0",
+        "lote_min": "0.01",
+        "lote_max": "50.0",
+        "lote_paso": "0.01",
+        "stops_nivel": "0",
+        "swap_modo": "SYMBOL_SWAP_MODE_POINTS",
+        "swap_largo": "-1",
+        "swap_corto": "-1",
+        "swap_triple": "3",
+        "sesiones": "1:3600-82800;5:0-79200;2:0-0",
+    }
+    s = ficha_de_broker(meta, base).sesiones
+    assert [(x.dias, x.desde, x.hasta) for x in s] == [
+        (["lunes"], "01:00", "23:00"),
+        (["viernes"], "00:00", "22:00"),
+    ]
+    # Sin ese dato, no se inventa ningún cierre.
+    meta.pop("sesiones")
+    assert ficha_de_broker(meta, base).sesiones[0].hasta == "24:00"
+
+
 def test_ficha_del_broker() -> None:
     base = fichas_ejemplo()["XAUUSD"]
     meta = {

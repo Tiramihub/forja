@@ -12,6 +12,7 @@ import numpy as np
 import pyarrow as pa
 
 from core.data.formato import ts_a_iso
+from core.data.tiempo import DIA_NS, DIAS_SEMANA
 from core.engine import nucleo as nu
 from core.engine.compilar import Cache, Plan, compilar
 from core.engine.mercado import Mercado
@@ -37,6 +38,9 @@ class Config:
     # Paridad con el tester: las barras de antes solo calientan los indicadores. No abre nada
     # hasta entonces, como un EA que empieza a correr en esa fecha.
     operar_desde_ns: int | None = None
+    # Paridad con el tester (ADR-0030): llena en el nivel aunque haya gap y respeta las sesiones
+    # de la ficha. Un backtest no lo usa: el gap es un coste real, y el motor se queda con él.
+    como_tester: bool = False
 
 
 @dataclass
@@ -108,6 +112,19 @@ def _fijos(m: Mercado) -> tuple[np.ndarray, ...]:
         )  # fmt: skip
         m.memo["motor"] = fijos
     return fijos
+
+
+def _abierto(m: Mercado) -> np.ndarray:
+    """Por barra base, si su inicio cae en una sesión de la ficha."""
+    local = m.calendario.local(m.base.ts)
+    dia = (np.floor_divide(local, DIA_NS) + 3) % 7  # 0 = lunes
+    minuto = (local % DIA_NS) // (60 * 10**9)
+    abierto = np.zeros(m.base.n, np.bool_)
+    for s in m.ficha.sesiones:
+        horas = [int(x[:2]) * 60 + int(x[3:]) for x in (s.desde, s.hasta)]
+        dias = np.isin(dia, [DIAS_SEMANA.index(d) for d in s.dias])
+        abierto |= dias & (minuto >= horas[0]) & (minuto < horas[1])
+    return abierto
 
 
 def slippage(m: Mercado, c: Config) -> np.ndarray:
@@ -190,6 +207,7 @@ def ejecutar(
             0.0 if c.sin_costes else f.swap_largo,
             0.0 if c.sin_costes else f.swap_corto,
             _DIAS[f.triple_swap_dia],
+            1.0 if c.como_tester else 0.0,
         ],
         dtype=np.float64,
     )
@@ -200,6 +218,7 @@ def ejecutar(
         accion, jbar, i0, m.barra.c, sac,
         plan.o_int, plan.o_real, plan.senal, plan.nivel_l, plan.nivel_c, plan.s_val, plan.t_val,
         plan.tr_dist, plan.co_senal, cuenta,
+        _abierto(m) if c.como_tester else np.ones(b.n, np.bool_),
     )  # fmt: skip
     return Resultado(
         operaciones=_tabla_operaciones(ops[:n_ops], m, plan),

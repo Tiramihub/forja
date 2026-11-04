@@ -32,6 +32,7 @@ SWAP_MODOS = {
 DIAS_MQL = {1: "lunes", 2: "martes", 3: "miercoles", 4: "jueves", 5: "viernes"}
 # Zona y cierre del día del servidor, para que el día del motor sea el suyo.
 RELOJ_SERVIDOR = {"eet": ("Europe/Athens", "00:00"), "ny+7": ("America/New_York", "17:00")}
+DIAS_MQL_TODOS = ("domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado")
 TODA_LA_SEMANA = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"]
 
 
@@ -253,6 +254,26 @@ def divergencias_de_nodos(
     return salida
 
 
+def _sesiones(texto: str) -> list[dict[str, Any]]:
+    """Las sesiones de operar de `SymbolInfoSessionTrade`, `dia:desde-hasta;...` en segundos, con
+    el 0 de MQL (domingo). Sin ese dato (una exportación antigua), toda la semana."""
+    if not texto:
+        return [{"dias": TODA_LA_SEMANA, "desde": "00:00", "hasta": "24:00"}]
+
+    def hora(segundos: int) -> str:
+        return f"{segundos // 3600:02d}:{segundos % 3600 // 60:02d}"
+
+    sesiones = []
+    for tramo in texto.split(";"):
+        dia, rango = tramo.split(":")
+        desde, hasta = (int(x) for x in rango.split("-"))
+        if desde < hasta:
+            sesiones.append(
+                {"dias": [DIAS_MQL_TODOS[int(dia)]], "desde": hora(desde), "hasta": hora(hasta)}
+            )
+    return sesiones or [{"dias": TODA_LA_SEMANA, "desde": "00:00", "hasta": "24:00"}]
+
+
 def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet") -> FichaSimbolo:
     """La ficha con los datos que da `SymbolInfo` en la cabecera de la exportación. La
     paridad usa los costes del bróker, no los provisionales del vault. `SymbolInfo` no da la
@@ -282,7 +303,7 @@ def ficha_de_broker(meta: dict[str, str], base: FichaSimbolo, zona: str = "eet")
         "comision": 0.0,
         "zona_sesion": reloj_zona,
         "cierre_diario": cierre,
-        "sesiones": [{"dias": TODA_LA_SEMANA, "desde": "00:00", "hasta": "24:00"}],
+        "sesiones": _sesiones(meta.get("sesiones", "")),
         "nota": f"Datos de SymbolInfo del servidor {servidor}; sin comisión. Solo para la paridad.",
     }
     return FichaSimbolo.model_validate(datos)

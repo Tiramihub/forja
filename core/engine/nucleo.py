@@ -13,6 +13,8 @@ Convenciones (§7):
   los cortos) y liquida a ese precio;
 - un stop o un objetivo saltado por un gap se ejecuta en la apertura, salvo en la barra de
   entrada, donde se usa el nivel;
+- `como_tester` (solo para la paridad; ADR-0030) reproduce al Strategy Tester: las órdenes se
+  llenan en su nivel aunque haya gap, y con el mercado cerrado no pasa nada;
 - una salida en la apertura de la primera barra de un día del bróker no paga esa noche.
 """
 
@@ -101,21 +103,23 @@ def revisar_barra(
     ao: np.ndarray,
     ah: np.ndarray,
     al: np.ndarray,
+    al_nivel: bool = False,
 ) -> tuple[int, float]:
     """¿Sale la posición en la barra base k por stop u objetivo? Devuelve (motivo, precio),
-    con motivo -1 si no sale."""
+    con motivo -1 si no sale. `al_nivel`: como el tester, sin precio de gap."""
+    nivel = en_entrada or al_nivel
     if d > 0:
         lo_, hi_, op = bl[k], bh[k], bo[k]
         if lo_ <= sl:
-            return STOP, (op if (not en_entrada and op < sl) else sl)
+            return STOP, (op if (not nivel and op < sl) else sl)
         if hi_ >= tp:
-            return OBJETIVO, (op if (not en_entrada and op > tp) else tp)
+            return OBJETIVO, (op if (not nivel and op > tp) else tp)
     else:
         lo_, hi_, op = al[k], ah[k], ao[k]
         if hi_ >= sl:
-            return STOP, (op if (not en_entrada and op > sl) else sl)
+            return STOP, (op if (not nivel and op > sl) else sl)
         if lo_ <= tp:
-            return OBJETIVO, (op if (not en_entrada and op < tp) else tp)
+            return OBJETIVO, (op if (not nivel and op < tp) else tp)
     return -1, 0.0
 
 
@@ -312,12 +316,15 @@ def simular(
     tr_dist: np.ndarray,
     co_senal: np.ndarray,
     cuenta: np.ndarray,
+    abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
     """Motor completo sobre la serie base. Devuelve (operaciones, eventos, equity por barra
     base, número de operaciones, número de eventos).
 
     cuenta = [capital, apalancamiento, stop_out_pct, contrato, punto, lote_min, lote_max,
-              lote_paso, stops_min_pts, com_modo, comision, swap_modo, swap_l, swap_c, triple]
+              lote_paso, stops_min_pts, com_modo, comision, swap_modo, swap_l, swap_c, triple,
+              al_nivel]
+    abierto: por barra base, si se puede operar (todo cierto salvo en la paridad).
     """
     n = bo.shape[0]
     n_ord = o_int.shape[0]
@@ -337,6 +344,7 @@ def simular(
     swap_l = cuenta[12]
     swap_c = cuenta[13]
     triple = int(cuenta[14])
+    al_nivel = cuenta[15] != 0.0
 
     cap_p = 256
     p_act = np.zeros(cap_p, np.bool_)
@@ -356,6 +364,7 @@ def simular(
     p_mfe = np.zeros(cap_p)
     p_margen = np.zeros(cap_p)
     p_lim = np.zeros(cap_p, np.bool_)  # entró con una orden límite
+    p_cerrar = np.zeros(cap_p, np.bool_)  # señal contraria con el mercado cerrado: sale al abrir
 
     cap_q = 256
     q_act = np.zeros(cap_q, np.bool_)
@@ -407,6 +416,10 @@ def simular(
             if not p_act[p] or p_kent[p] >= k:
                 continue
             o = p_ord[p]
+            if o_int[o, I_CONTRARIA] == 1 and j_acc >= 0 and co_senal[o, j_acc]:
+                p_cerrar[p] = True
+            if not abierto[k]:
+                continue
             motivo = -1
             if k >= p_ktiempo[p]:
                 motivo = TIEMPO
@@ -416,7 +429,7 @@ def simular(
                 and (minuto_broker[k] >= o_int[o, I_VI_MIN])
             ):
                 motivo = VIERNES
-            elif o_int[o, I_CONTRARIA] == 1 and j_acc >= 0 and co_senal[o, j_acc]:
+            elif p_cerrar[p]:
                 motivo = CONTRARIA
             if motivo < 0:
                 continue
@@ -464,7 +477,7 @@ def simular(
             p_act[p] = False
 
         # 2. Trailing con el cierre de la barra de la estrategia que acaba de terminar.
-        if j_acc >= 0:
+        if j_acc >= 0 and abierto[k]:
             for p in range(p_hi):
                 if p_act[p] and p_kent[p] < k and o_int[p_ord[p], I_TRAIL] == 1:
                     dist = tr_dist[p_ord[p], j_acc]
@@ -481,6 +494,8 @@ def simular(
         n_nuevas = 0
         inicio_dia = k > 0 and es_inicio[k] and jbar[k - 1] >= 0 and jbar[k - 1] != jbar[k]
         for o in range(n_ord):
+            if not abierto[k]:
+                break
             if o_int[o, I_COLOCACION] == 1:
                 if not inicio_dia:
                     continue
@@ -543,7 +558,7 @@ def simular(
 
         # 4. Órdenes pendientes que se tocan en esta barra.
         for q in range(q_hi):
-            if not q_act[q]:
+            if not q_act[q] or not abierto[k]:
                 continue
             par = q_par[q]
             if 0 <= par < q:
@@ -557,16 +572,16 @@ def simular(
                 if o_int[o, I_TIPO] == 1:  # stop
                     if q_d[qq] > 0 and ah[k] >= nivel:
                         tocada[t] = True
-                        pxs[t] = max(nivel, ao[k]) + slip[k]
+                        pxs[t] = (nivel if al_nivel else max(nivel, ao[k])) + slip[k]
                     elif q_d[qq] < 0 and bl[k] <= nivel:
                         tocada[t] = True
-                        pxs[t] = min(nivel, bo[k]) - slip[k]
+                        pxs[t] = (nivel if al_nivel else min(nivel, bo[k])) - slip[k]
                 elif q_d[qq] > 0 and al[k] <= nivel:  # límite
                     tocada[t] = True
-                    pxs[t] = min(nivel, ao[k])
+                    pxs[t] = nivel if al_nivel else min(nivel, ao[k])
                 elif q_d[qq] < 0 and bh[k] >= nivel:
                     tocada[t] = True
-                    pxs[t] = max(nivel, bo[k])
+                    pxs[t] = nivel if al_nivel else max(nivel, bo[k])
             elegida = -1
             if tocada[0] and tocada[1]:
                 regla = o_int[o, I_OCO]
@@ -672,6 +687,7 @@ def simular(
             p_mfe[p] = 0.0
             p_margen[p] = req
             p_lim[p] = nuevas_lim[t]
+            p_cerrar[p] = False
             margen_usado += req
             ti = o_int[o, I_TI_MODO]
             if ti == 1:
@@ -684,7 +700,7 @@ def simular(
 
         # 6. Dentro de la barra: stop, objetivo, parcial y breakeven.
         for p in range(p_hi):
-            if not p_act[p]:
+            if not p_act[p] or not abierto[k]:
                 continue
             o = p_ord[p]
             dd = p_d[p]
@@ -700,7 +716,9 @@ def simular(
             # Llenado de una límite: no se sabe si el extremo favorable fue antes o después.
             solo_stop = en_ent and p_lim[p]
             tp_k = INF * dd if solo_stop else p_tp[p]
-            motivo, px = revisar_barra(dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al)
+            motivo, px = revisar_barra(
+                dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al, al_nivel
+            )
             lotes_cierre = p_lot[p]
             if (
                 motivo < 0
@@ -717,7 +735,7 @@ def simular(
                         op = bo[k] if dd > 0 else ao[k]
                         gap = (op > nivel) if dd > 0 else (op < nivel)
                         motivo = PARCIAL
-                        px = op if (gap and not en_ent) else nivel
+                        px = op if (gap and not en_ent and not al_nivel) else nivel
                         lotes_cierre = parte
             if motivo >= 0:
                 noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)

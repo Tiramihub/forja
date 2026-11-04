@@ -111,6 +111,7 @@ struct Registro
    ulong  par;            // la otra pata del OCO
    bool   hecho_be;
    bool   hecho_parcial;
+   bool   cerrar;         // senal contraria con el mercado cerrado: sale al abrir
    bool   borrar;
   };
 Registro reg[];
@@ -129,6 +130,29 @@ bool Valido(const double x)
 long DiaDe(const datetime t)
   {
    return (long)t / 86400;
+  }
+
+//+------------------------------------------------------------------+
+//| Con el mercado cerrado no se puede hacer nada. La sesion se mira |
+//| una vez por minuto.                                              |
+//+------------------------------------------------------------------+
+bool MercadoAbierto()
+  {
+   static long minuto_visto = -1;
+   static bool abierto = false;
+   long ahora = (long)TimeCurrent();
+   if(ahora / 60 == minuto_visto)
+      return abierto;
+   minuto_visto = ahora / 60;
+   abierto = false;
+   MqlDateTime h;
+   TimeToStruct((datetime)ahora, h);
+   long segundo = ahora % 86400;
+   datetime desde, hasta;
+   for(int s = 0; SymbolInfoSessionTrade(_Symbol, (ENUM_DAY_OF_WEEK)h.day_of_week, s, desde, hasta); s++)
+      if(segundo >= (long)desde && segundo < (long)hasta)
+         abierto = true;
+   return abierto;
   }
 
 //+------------------------------------------------------------------+
@@ -377,11 +401,8 @@ void BorrarPendiente(const ulong ticket)
   {
    for(int i = 0; i < ArraySize(reg); i++)
      {
-      if(reg[i].ticket == ticket && !reg[i].abierta && !reg[i].borrar)
-        {
-         comercio.OrderDelete(ticket);
-         reg[i].borrar = true;
-        }
+      if(reg[i].ticket == ticket && !reg[i].abierta && !reg[i].borrar && comercio.OrderDelete(ticket))
+         reg[i].borrar = true;  // si no se pudo, se reintenta en el tick siguiente
      }
   }
 
@@ -422,7 +443,7 @@ void SalidasEnApertura(const bool barra_nueva)
          continue;
       if(reg[i].orden == 0)
         {
-         if(barra_nueva && s_baja_evento[0] != 0.0)
+         if(reg[i].cerrar || (barra_nueva && s_baja_evento[0] != 0.0))
            {
             CerrarPosicion(i, "senal contraria");
             continue;
@@ -430,12 +451,25 @@ void SalidasEnApertura(const bool barra_nueva)
         }
       if(reg[i].orden == 1)
         {
-         if(barra_nueva && s_sube_evento[0] != 0.0)
+         if(reg[i].cerrar || (barra_nueva && s_sube_evento[0] != 0.0))
            {
             CerrarPosicion(i, "senal contraria");
             continue;
            }
         }
+     }
+  }
+
+void MarcarContrarias()
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(!reg[i].abierta || reg[i].borrar)
+         continue;
+      if(reg[i].orden == 0 && s_baja_evento[0] != 0.0)
+         reg[i].cerrar = true;
+      if(reg[i].orden == 1 && s_sube_evento[0] != 0.0)
+         reg[i].cerrar = true;
      }
   }
 
@@ -697,6 +731,12 @@ void OnTick()
          VolcarDiagnostico();
      }
    ComprobarLlenados();
+   if(!MercadoAbierto())
+     {
+      if(barra_nueva)
+         MarcarContrarias();
+      return;
+     }
    CancelarCaducadas();
    SalidasEnApertura(barra_nueva);
    if(barra_nueva)

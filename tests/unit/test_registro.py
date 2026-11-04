@@ -74,7 +74,7 @@ def test_registro_dedupe(registro: Registro) -> None:
     assert registro.contar(HF) == 3
     registro.registrar(prueba(params={"ema_rapida.periodo": 21, "stop.multiplo": 2.0}))
     assert registro.contar(HF) == 4
-    registro.registrar(prueba(motor_version="0.0.2"))
+    registro.registrar(prueba(motor_version="9.9.9"))
     assert registro.contar(HF) == 5
     # Otro periodo del mismo tramo (otra configuración de walk-forward) es otra prueba.
     registro.registrar(prueba(tramo="wf_3", desde="2017-01-01T00:00:00Z"))

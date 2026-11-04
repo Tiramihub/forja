@@ -36,3 +36,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0027](0027-familia-holdout-y-techo-robusto.md) | Familia sin valores, holdout único con veto y techo de Robusto |
 | [0028](0028-serie-de-conversion-en-la-suite.md) | La serie de conversión de divisa viaja con el contexto de la suite |
 | [0029](0029-sar-como-en-el-tester.md) | El SAR del motor es el que ve un EA en el tester |
+| [0030](0030-paridad-como-el-tester.md) | La paridad compara con el motor en modo tester; el backtest no cambia |
