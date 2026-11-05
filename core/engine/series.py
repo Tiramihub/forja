@@ -9,7 +9,7 @@ import numpy as np
 
 from core.data.remuestreo import TF_NS, remuestrear
 from core.data.tiempo import DIA_NS, DIAS_SEMANA, Calendario
-from core.engine.mercado import Mercado
+from core.engine.mercado import ErrorMercado, Mercado
 from core.indicators import medias, osciladores, tendencia, volatilidad
 
 Salidas = dict[str, np.ndarray]
@@ -94,7 +94,7 @@ def _mercado(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas
 def _otro_tf(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     tf = p["timeframe"]
     if TF_NS[tf] < TF_NS[m.tf]:
-        raise ValueError(f"datos.otro_timeframe: {tf} es menor que el de la estrategia ({m.tf})")
+        raise ErrorMercado(f"datos.otro_timeframe: {tf} es menor que el de la estrategia ({m.tf})")
     sup = remuestrear(m.agregado.base, m.tf_base, tf, m.calendario)
     t = sup.tabla
     if p["precio"] == "medio":

@@ -10,6 +10,7 @@ se cuentan por activo.
 """
 
 import json
+import math
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -171,6 +172,14 @@ class AperturaHoldout(NamedTuple):
     previas: int  # aperturas anteriores del holdout de ese activo
 
 
+def _sin_no_finitos(metricas: dict[str, Any]) -> dict[str, Any]:
+    """Un profit factor sin operaciones perdedoras es infinito, y JSON no lo admite. Las métricas
+    no entran en la identidad de la prueba: se guardan sin valor."""
+    return {
+        k: None if isinstance(v, float) and not math.isfinite(v) else v for k, v in metricas.items()
+    }
+
+
 def _iso(momento: datetime) -> str:
     if momento.tzinfo is None:
         raise ValueError("las fechas del registro deben llevar zona horaria (UTC)")
@@ -317,7 +326,9 @@ class Registro:
                 prueba.costes_hash,
                 prueba.semilla,
                 prueba.motor_version,
-                None if prueba.metricas is None else json_canonico(prueba.metricas),
+                None
+                if prueba.metricas is None
+                else json_canonico(_sin_no_finitos(prueba.metricas)),
                 prueba.retornos_ruta,
                 prueba.manifiesto_ruta,
             ),

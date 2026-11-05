@@ -38,3 +38,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0029](0029-sar-como-en-el-tester.md) | El SAR del motor es el que ve un EA en el tester |
 | [0030](0030-paridad-como-el-tester.md) | La paridad compara con el motor en modo tester; el backtest no cambia |
 | [0031](0031-neto-sobre-dinero-movido.md) | La diferencia de neto también se mide sobre el dinero movido |
+| [0032](0032-huecos-en-las-series.md) | Un hueco en una serie no apaga el indicador |

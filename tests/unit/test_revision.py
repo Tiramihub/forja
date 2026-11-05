@@ -438,3 +438,38 @@ def test_el_terminal_que_no_acaba_es_un_error_del_terminal(
     monkeypatch.setattr(tester.subprocess, "run", tarda)
     with pytest.raises(tester.ErrorTerminal, match="no ha terminado"):
         tester._lanzar(tmp_path, tmp_path / "x.ini")
+
+
+def test_un_profit_factor_infinito_no_tumba_el_registro(tmp_path: Path) -> None:
+    """Sin operaciones perdedoras el PF es infinito, que no cabe en JSON: reventaba al registrar,
+    también en el examen, con el holdout ya gastado."""
+    prueba = Prueba(
+        hash_logica="a" * 64,
+        hash_familia="f" * 64,
+        dataset_id="d",
+        simbolo="S",
+        timeframe="H1",
+        tramo="is",
+        tipo="sensibilidad",
+        costes_hash="c" * 64,
+        manifiesto_ruta="m",
+        params={"p": 1},
+        metricas={"n": 2, "pf": float("inf"), "dsr": float("nan"), "neto": 5.0},
+    )
+    with Registro(tmp_path / "r.sqlite") as reg:
+        pid = reg.registrar(prueba)
+        assert reg.obtener(pid).metricas == {"n": 2, "pf": None, "dsr": None, "neto": 5.0}
+
+
+def test_multiactivo_salta_un_timeframe_incompatible_con_la_estrategia(tmp_path: Path) -> None:
+    """Un vecino mayor que el timeframe que pide `datos.otro_timeframe` no se puede medir."""
+    grafo = cargar_fichero(ESTRATEGIAS / "16_otro_timeframe.json")
+    superior = next(n for n in grafo.nodos if n.tipo == "datos.otro_timeframe")
+    tf = str(superior.params["timeframe"].valor)
+    grafo = grafo.model_copy(update={"timeframe": tf})
+    tabla = serie_sintetica(dias=300, semilla=1, tf="H1", vol_diaria=0.005)
+    with Registro(tmp_path / "r.sqlite") as reg:
+        ctx = contexto(reg, tmp_path, tabla, grafo)
+        ctx.tf = tf
+        res = multiactivo(ctx, ctx.espacio.actual, [], Umbrales())
+    assert all(TF_NS[t] <= TF_NS[tf] for _, t in res.celdas)

@@ -160,7 +160,7 @@ def calcular(
     _, rd = retornos_diarios(eq, ts, calendario, capital, dia_equity)
     rd = rd[np.isfinite(rd)]
     dd_dinero, dd_pct = _drawdown(eq) if len(eq) else (np.array([0.0]), np.array([0.0]))
-    max_dd_pct = float(-dd_pct.min()) * 100 if len(dd_pct) else 0.0
+    max_dd_pct = abs(float(dd_pct.min())) * 100 if len(dd_pct) else 0.0  # sin «-0,00»
     max_dd = float(-dd_dinero.min()) if len(dd_dinero) else 0.0
     cagr = ((final / capital) ** (1 / anios) - 1) * 100 if anios > 0 and final > 0 else float("nan")
     media_d, sd_d = (float(rd.mean()), float(rd.std(ddof=1))) if len(rd) > 1 else (0.0, 0.0)

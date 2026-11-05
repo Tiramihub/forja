@@ -86,7 +86,7 @@ def multiactivo(
             )
             try:
                 is_, oos, total = sub.tramos(sub.ejecutar(None, sub.desde, sub.fin))
-            except ErrorMercado:  # sin datos con los que convertir en ese periodo: no se mide
+            except ErrorMercado:  # sin conversión en el periodo, o un timeframe imposible
                 continue
             e = embudo(is_, oos, total, None, umbrales)
             res.celdas[(a.simbolo, tf)] = Celda(
