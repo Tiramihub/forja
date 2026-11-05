@@ -171,7 +171,7 @@ Las 4 que sí corrieron:
   carga de datos), unos 19 s en GBPUSD y USDJPY y unos 80 s en XAUUSD. Con 500 estrategias
   saldrían entre 3 y 11 horas, si la prueba llegara al final.
 
-### Qué decide Adrián
+### Qué decide Adrián (resuelto: ver la sección siguiente)
 
 - Cómo se resuelve la conversión de divisa de GDAXI en `validar_en_almacen`. Es cambio de
   código, no de umbrales.
@@ -179,9 +179,66 @@ Las 4 que sí corrieron:
   de las 500 salen de los `informe.json` que deja cada validación en
   `data_store/resultados/`, porque la prueba solo cuenta rechazadas y no los imprime.
 
+## Mercados reales y curva completa (2026-11-05)
+
+Es lo que quedaba pendiente de la calibración del 2026-10-30. El fallo de GDAXI se resolvió con la
+serie de conversión (ADR-0028). **Los tres criterios de §14 se cumplen, y la Fase 2 sigue cerrada.**
+
+Ningún umbral se ha tocado.
+
+### Entradas al azar en mercados reales: 500 de 500 rechazadas
+
+Con la configuración completa, en H1, sobre los datos del almacén y con un registro temporal. Son
+las mismas 500 estrategias de `test_entradas_al_azar_en_mercados_reales`, repartidas por igual
+entre EURUSD, GBPUSD, USDJPY, XAUUSD, GDAXI, ES y NQ y entre largo, corto y ambos.
+
+La tanda se hizo en dos partes. La primera (2026-11-02 y 03) se paró en la 434, sin que quedara
+anotada la causa; la segunda repitió la 434 como control, con el mismo resultado, y siguió hasta la
+499.
+
+| Motivo | Estrategias | Qué dice |
+|---|---|---|
+| `rendimiento_oos` | 497 | Sharpe del tramo de prueba por debajo de 0,5 |
+| `deriva_del_activo` | 330 | No le gana a entrar cada día a la misma hora (control de beta) |
+| `muestra` | 58 | Menos de 100 operaciones |
+| `riesgo` | 3 | Drawdown por encima del máximo |
+
+Una estrategia puede tener varios motivos. **Lo que este resultado no dice:** casi todas caen en el
+primer filtro del embudo, así que aquí no se pone a prueba la capa 8. Esa se mide aparte, sobre
+series sintéticas, en `test_significacion_sobre_entradas_al_azar`.
+
+### Curva de la ventaja plantada: 25 series por tamaño
+
+Con la configuración completa, sobre series sintéticas de 10 años. El coste de ida y vuelta es el
+spread.
+
+| Ventaja (veces el coste) | Rechazada | Frágil | Moderada | Robusta |
+|---|---|---|---|---|
+| 0 | 25 | 0 | 0 | 0 |
+| 0,5 | 25 | 0 | 0 | 0 |
+| 1 | 25 | 0 | 0 | 0 |
+| 2 | 25 | 0 | 0 | 0 |
+| 3 | 5 | 6 | 14 | 0 |
+| 4 | 0 | 1 | 24 | 0 |
+
+- **Hasta 2 veces el coste no pasa ninguna.** Por debajo de 1 no hay nada que ganar; a 2, el embudo
+  aún las rechaza por el Sharpe, los costes o la concentración.
+- **A 3 veces es zona gris:** pasan 20 de 25, y 6 de ellas salen Frágiles.
+- **A 4 veces se detectan las 25,** el criterio que pide la calibración.
+- **Ninguna sale Robusta porque no puede:** una serie sintética sola no tiene activos relacionados,
+  y sin multiactivo el techo es Moderada (ADR-0027).
+
+### Con qué código
+
+Las dos tandas corrieron con el motor 0.0.2, antes de las correcciones de la revisión del mismo día
+(motor 0.0.3). Para comprobar que no cambian el resultado, se repitió una muestra con el código final:
+
+- 10 de las estrategias al azar, con 6 de los 7 mercados: los 10 veredictos y sus motivos son iguales;
+- 6 casos de la curva (1, 2, 3 y 4 veces el coste): los 6 son iguales;
+- la calibración local entera, sin la de mercados reales: 8 pruebas en verde, en 1175 s.
+
+No se han repetido las 500 ni las 150 enteras: las 500 solas son más de 8 horas.
+
 ## Pendiente
 
-- **Versión local con datos reales.** Las 500 estrategias al azar sobre los 7 mercados del
-  almacén (`test_entradas_al_azar_en_mercados_reales`), que sí pondrán a prueba la
-  significación.
-- **Curva de 25 series.** La curva completa de la ventaja plantada, que hoy son 3 series.
+Nada de lo que pide §14. Si cambia un umbral o el embudo, hay que repetir las dos tandas.
