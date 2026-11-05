@@ -1,0 +1,43 @@
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+jobs:
+  web:
+    # Windows, como el trabajo de Python: las capturas de regresión se generan allí.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Dependencias
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tipos
+        run: npm run typecheck
+      - name: Pruebas
+        run: npm test
+      - name: Compilación
+        run: npm run build
+      - name: Navegador de Playwright
+        run: npx playwright install chromium
+      - name: Pruebas de extremo a extremo y capturas
+        run: npm run e2e
+      - name: Informe de fallos
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-fallos
+          path: web/test-results/
