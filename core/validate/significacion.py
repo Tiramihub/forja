@@ -69,6 +69,18 @@ def unidad(entrada: np.ndarray, dist_stop: np.ndarray) -> np.ndarray:
     return u
 
 
+def _numero_de_posicion(clave: np.ndarray, motivo: np.ndarray) -> np.ndarray:
+    """Dos posiciones de una orden pueden entrar en la misma barra base y lado: cada cierre es
+    una. Una parcial no cierra: va con el cierre que venga después."""
+    cerradas: Counter[int] = Counter()
+    numero = np.zeros(len(clave), np.int64)
+    for i, (c, m) in enumerate(zip(clave.tolist(), motivo.tolist(), strict=True)):
+        numero[i] = cerradas[c]
+        if m != "parcial":
+            cerradas[c] += 1
+    return numero
+
+
 def posiciones(m: Mercado, r: Resultado) -> Posiciones:
     """Las posiciones de una ejecución: las salidas parciales se juntan con su posición,
     ponderadas por sus lotes."""
@@ -80,9 +92,11 @@ def posiciones(m: Mercado, r: Resultado) -> Posiciones:
     c = {n: ops.column(n).to_numpy(zero_copy_only=False) for n in ops.column_names}
     orden = np.array([r.plan.ordenes.index(o) for o in c["orden"]], np.int64)
     k = c["k_entrada"].astype(np.int64)
-    clave = k * len(r.plan.ordenes) + orden
-    _, primera, grupo = np.unique(clave, return_index=True, return_inverse=True)
     d = c["direccion"].astype(np.float64)
+    clave = (k * len(r.plan.ordenes) + orden) * 2 + (d > 0)
+    numero = _numero_de_posicion(clave, c["motivo"])
+    clave = clave * (int(numero.max()) + 1) + numero
+    _, primera, grupo = np.unique(clave, return_index=True, return_inverse=True)
     pe = c["precio_entrada"]
     lotes = c["lotes"]
     mov = np.bincount(grupo, lotes * d * (c["precio_salida"] - pe)) / np.bincount(grupo, lotes)
@@ -259,6 +273,18 @@ def espejo(g: Grafo) -> Grafo:
     return Grafo.model_validate(datos)
 
 
+def tiene_espejo(g: Grafo) -> bool:
+    """Una pendiente de un solo lado suele tener conectado solo su nivel (la compra límite en el
+    mínimo de N barras): el del otro lado no se puede deducir, y no hay espejo que medir."""
+    cambio = {"largo": "corto", "corto": "largo"}
+    for n in g.nodos:
+        if n.tipo.startswith("orden.") and n.tipo != "orden.mercado":
+            lado = str(n.params["direccion"].valor) if "direccion" in n.params else "largo"
+            if lado in cambio and f"nivel_{cambio[lado]}" not in n.entradas:
+                return False
+    return True
+
+
 @dataclass(frozen=True)
 class Lado:
     operaciones: int
@@ -298,9 +324,12 @@ def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> Result
                     int(sel.sum()), float(neto[sel].sum()), float(rs.mean()) if len(rs) else None
                 )
 
-    g_espejo = espejo(g)
-    _, _, t_espejo = ctx.tramos(ctx.ejecutar_grafo(g_espejo, ctx.desde, ctx.fin))
-    pruebas = [ctx.prueba(g_espejo, "backtest", t_espejo, seleccion=False)]
+    t_espejo = None
+    pruebas = []
+    if tiene_espejo(g):
+        g_espejo = espejo(g)
+        _, _, t_espejo = ctx.tramos(ctx.ejecutar_grafo(g_espejo, ctx.desde, ctx.fin))
+        pruebas.append(ctx.prueba(g_espejo, "backtest", t_espejo, seleccion=False))
 
     media = float(pos.resultado.mean()) if len(pos) else 0.0
     lg = lados(g)
@@ -490,8 +519,17 @@ def familia(registro: Registro, hash_familia: str, raiz: Path, umbral: float) ->
         por_fichero.setdefault(fichero, []).append(col)
     srs: list[float] = []
     n_grupos = 0
+    rutas_leidas = 0
     for fichero in sorted(por_fichero):
-        x = _matriz(raiz / fichero, ["dia", *dict.fromkeys(por_fichero[fichero])])
+        # Otra versión pudo reescribir el fichero: lo que ya no está sigue contando en la N.
+        camino = raiz / fichero
+        hay = set(pq.read_schema(camino).names) if camino.is_file() else set()
+        columnas = [c for c in dict.fromkeys(por_fichero[fichero]) if c in hay]
+        sin_retornos += sum(c not in hay for c in por_fichero[fichero])
+        rutas_leidas += sum(c in hay for c in por_fichero[fichero])
+        if not columnas:
+            continue
+        x = _matriz(camino, ["dia", *columnas])
         if x.shape[1] == 0:
             continue
         etiquetas = grupos(x, umbral)
@@ -499,7 +537,7 @@ def familia(registro: Registro, hash_familia: str, raiz: Path, umbral: float) ->
             srs.append(float(_sharpe(x[:, etiquetas == g].mean(axis=1, keepdims=True))[0]))
         n_grupos += len(np.unique(etiquetas))
     var_sr = float(np.var(srs, ddof=1)) if len(srs) > 1 else 0.0
-    return Familia(len(rutas) + sin_retornos, max(1, n_grupos + sin_retornos), var_sr)
+    return Familia(rutas_leidas + sin_retornos, max(1, n_grupos + sin_retornos), var_sr)
 
 
 def dsr_de(rd: np.ndarray, fam: Familia, minimo: float, extra: int = 0) -> ResultadoDSR:

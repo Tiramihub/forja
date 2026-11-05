@@ -122,7 +122,8 @@ def ruido(tabla: pa.Table, k: float, rng: np.random.Generator) -> pa.Table:
         cols[c] = pa.array(nuevos[c])
         ask = f"ask_{c}"
         if ask in tabla.column_names:
-            cols[ask] = pa.array(nuevos[c] + (tabla.column(ask).to_numpy() - x[c]))
+            v = nuevos[c] + (tabla.column(ask).to_numpy() - x[c])
+            cols[ask] = pa.array(v, pa.float64(), mask=~np.isfinite(v))  # sin ask sigue sin ask
     for c in tabla.column_names:
         if c not in cols:
             cols[c] = tabla.column(c)

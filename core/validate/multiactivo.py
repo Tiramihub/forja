@@ -89,8 +89,13 @@ def multiactivo(
             )
             pruebas.append(sub.prueba(g, "backtest", total, seleccion=False))
     ctx.registro.registrar_varias(pruebas)
+    # Un relacionado con la base mayor que el timeframe no se puede medir en él: no cuenta.
     res.relacionados = [
-        a.simbolo for a in activos if a.ficha.clase == ctx.ficha.clase and a.simbolo != ctx.simbolo
+        a.simbolo
+        for a in activos
+        if a.ficha.clase == ctx.ficha.clase
+        and a.simbolo != ctx.simbolo
+        and (a.simbolo, ctx.tf) in res.celdas
     ]
     if res.relacionados:
         pasan = sum(res.celdas[(s, ctx.tf)].pasa for s in res.relacionados)

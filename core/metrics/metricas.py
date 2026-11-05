@@ -120,15 +120,17 @@ def retornos_diarios(
 ) -> tuple[np.ndarray, np.ndarray]:
     """(día del bróker, retorno) a partir de la curva de capital por barra. El primer día
     se mide contra el capital inicial (si no se da, contra la primera barra). `dia`, si se
-    da, es el día del bróker de cada `ts` ya calculado (el de la serie del mercado)."""
+    da, es el día del bróker de cada `ts` ya calculado (el de la serie del mercado). NaN en los
+    días que empiezan con el capital agotado."""
     if len(eq) == 0:
         return np.array([], np.int64), np.array([])
     dia = cal.dia(ts) if dia is None else dia
     fin = np.r_[np.flatnonzero(dia[1:] != dia[:-1]), len(dia) - 1]
     cierre = eq[fin]
     previo = np.r_[eq[0] if capital is None else capital, cierre[:-1]]
+    # Sobre un capital negativo o nulo no hay retorno: dividir daría una pérdida como ganancia.
     with np.errstate(divide="ignore", invalid="ignore"):
-        r = cierre / previo - 1.0
+        r = np.where(previo > 0, cierre / previo - 1.0, np.nan)
     return dia[fin], r
 
 

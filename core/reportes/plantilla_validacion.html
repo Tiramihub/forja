@@ -173,7 +173,7 @@
   <table>
     <tr><th class="t">Lado</th><th>Operaciones</th><th>Neto</th><th>R medio</th></tr>
     {% for lado, v in b.reparto.items() %}<tr><td class="t">{{ lado }}</td><td>{{ v.operaciones }}</td><td class="{{ 'pos' if v.neto > 0 else 'neg' }}">{{ v.neto|num }}</td><td>{{ v.r_medio|num(3) }}</td></tr>{% endfor %}
-    {% if b.espejo %}<tr><td class="t">Espejo (la misma regla del otro lado)</td><td>{{ b.espejo.operaciones }}</td><td class="{{ 'pos' if b.espejo.neto > 0 else 'neg' }}">{{ b.espejo.neto|num }}</td><td></td></tr>{% endif %}
+    {% if b.espejo %}<tr><td class="t">Espejo (la misma regla del otro lado)</td><td>{{ b.espejo.operaciones }}</td><td class="{{ 'pos' if b.espejo.neto > 0 else 'neg' }}">{{ b.espejo.neto|num }}</td><td></td></tr>{% else %}<tr><td class="t">Espejo</td><td colspan="3">No se mide: la orden solo tiene el nivel de su lado.</td></tr>{% endif %}
   </table>
   {% if b.aplica %}<p class="nota">Media por posición {{ b.media_real|num(3) }} R frente a {{ b.media_referencia|num(3) }} R de entrar cada día a las {{ b.hora }} h ({{ b.referencia_n }} días): t = {{ b.t|num }}; diferencia en la prueba {{ b.diferencia_oos|num(3) }} R.</p>
   {% else %}<p class="nota">Opera los dos lados: el control de beta no aplica, pero el espejo y el reparto se informan igual.</p>{% endif %}

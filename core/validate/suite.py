@@ -335,7 +335,8 @@ def validar(
 
     def cerrar() -> Informe:
         sens = informe.sensibilidad
-        pct = sens.pct.get("20") if sens is not None and sens.clase != "no_aplica" else None
+        exigido = f"{max(cfg.sensibilidad.niveles_pct):g}"  # el mismo que da la clase
+        pct = sens.pct.get(exigido) if sens is not None and sens.clase != "no_aplica" else None
         informe.capas = [
             estados.get(c) or Capa(c, n, "no_evaluada", "No se evaluó: la estrategia ya cayó.")
             for c, n in ORDEN_CAPAS

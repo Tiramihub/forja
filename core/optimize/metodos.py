@@ -30,13 +30,18 @@ def sobol(e: Espacio, n: int, semilla: int) -> list[Indice]:
     lens = np.array([len(d.valores) for d in e.dims])
     gen = qmc.Sobol(d=len(e.dims), scramble=True, rng=np.random.default_rng(semilla))
     vistos: dict[Indice, None] = {}
-    while len(vistos) < n:
-        u = gen.random_base2(max(6, int(np.ceil(np.log2(2 * n)))))  # potencia de 2 (balance)
+    # Potencias de 2 (el balance de la secuencia). Más de dos seguidas no lo serían, y scipy no
+    # las admite.
+    for _ in range(2):
+        u = gen.random_base2(max(6, int(np.ceil(np.log2(2 * n)))))
         for fila in np.minimum((u * lens).astype(np.int64), lens - 1):
             vistos.setdefault(tuple(int(x) for x in fila), None)
             if len(vistos) == n:
-                break
-    return list(vistos)
+                return list(vistos)
+    # El espacio es apenas mayor que n: lo que falte sale de la propia rejilla.
+    resto = [x for x in rejilla(e) if x not in vistos]
+    orden = np.random.default_rng([semilla, 2]).permutation(len(resto))
+    return [*vistos, *(resto[i] for i in orden[: n - len(vistos)])]
 
 
 def genetica(
