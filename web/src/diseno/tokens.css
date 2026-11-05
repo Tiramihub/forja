@@ -1,0 +1,83 @@
+/* Tokens de diseño de Forja (ADR-0021). Oscuro por defecto; claro opcional. */
+:root,
+[data-theme="oscuro"] {
+  color-scheme: dark;
+  --fondo: #1e1e1e;
+  --panel: #252526;
+  --panel-2: #2d2d30;
+  --borde: #3a3a3d;
+  --texto: #e8e8ea;
+  --texto-suave: #a0a0a8;
+  --acento: #c4ff1b;
+  --acento-texto: #141a00;
+  --morado: #7834ce;
+  --azul: #1578f7;
+
+  --ok: #3fcf6e;
+  --aviso: #f5a524;
+  --error: #f2495c;
+
+  /* Un color por tipo de puerto (core/graph/tipos.py). */
+  --puerto-serie: #1578f7;
+  --puerto-senal: #3fcf6e;
+  --puerto-evento: #f5a524;
+  --puerto-precio: #22d3ee;
+  --puerto-tamano: #ec4899;
+  --puerto-entero: #94a3b8;
+  --puerto-orden: #f2495c;
+
+  --sombra: 0 6px 20px rgb(0 0 0 / 35%);
+}
+
+[data-theme="claro"] {
+  color-scheme: light;
+  --fondo: #f3f3f5;
+  --panel: #ffffff;
+  --panel-2: #ececef;
+  --borde: #d2d2d8;
+  --texto: #1b1b1f;
+  --texto-suave: #61616b;
+  --acento: #7fb800;
+  --acento-texto: #ffffff;
+  --morado: #6726b8;
+  --azul: #0b63d4;
+
+  --ok: #1a9a49;
+  --aviso: #b87400;
+  --error: #d02a3e;
+
+  --puerto-serie: #0b63d4;
+  --puerto-senal: #1a9a49;
+  --puerto-evento: #c47f00;
+  --puerto-precio: #0891b2;
+  --puerto-tamano: #c71f7a;
+  --puerto-entero: #64748b;
+  --puerto-orden: #d02a3e;
+
+  --sombra: 0 6px 20px rgb(0 0 0 / 12%);
+}
+
+:root {
+  --fuente: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radio: 12px;
+  --radio-chico: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Cifras tabulares para todo lo numérico. */
+.cifras {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
