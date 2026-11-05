@@ -319,10 +319,10 @@ Adrián aprobó el plan con **todas las propuestas**:
 10. **Modelos.** El núcleo, en la sesión principal (Opus 5.5). Las plantillas de nodos de
     series, en una sesión de Sonnet 5.5 con esfuerzo medio.
 
-## Estado del cierre (2026-11-04)
+## Estado del cierre (2026-11-05)
 
-Los siete criterios están cumplidos, con MQL4 en lo que aprobó la respuesta 5: generador e
-instantáneas ahora, y compilación y paridad cuando haya un MT4.
+**La fase queda cerrada.** Los siete criterios están cumplidos, con MQL4 en lo que aprobó la
+respuesta 5: generador e instantáneas ahora, y compilación y paridad cuando haya un MT4.
 
 | # | Criterio | Estado |
 |---|---|---|
@@ -342,6 +342,10 @@ instantáneas ahora, y compilación y paridad cuando haya un MT4.
 diferencias con MT5. Sin fallos en determinismo ni lookahead, y con `como_tester` apagado el motor da
 lo mismo que antes, byte a byte, en 120 casos sintéticos. Encontró fallos para operar en vivo, ya
 corregidos: el EA perdía su estado al reiniciar, una orden llenada podía quedar sin gestión, la otra
-pata de un OCO podía seguir viva y el gestor podía dejar una posición sin stop. **Esas correcciones
-solo están probadas para no romper la paridad. Reiniciar el EA con posiciones abiertas no se ha
-probado:** el tester no reinicia. Hay que probarlo en la demo antes de operar con dinero.
+pata de un OCO podía seguir viva y el gestor podía dejar una posición sin stop.
+
+**Reinicio, medido en vivo en la demo.** Tras un cierre forzado y uno normal, el EA recupera su estado,
+no abre de más y sigue gestionando lo anterior. La prueba destapó un fallo más, ya corregido: decidía
+en la barra en que arrancaba y adelantaba la salida por tiempo, porque en `OnInit` el historial aún iba
+atrasado. Lo que queda sin probar tras un reinicio está en `docs/mql.md`. **Hay que probarlo antes de
+operar con dinero una estrategia que lo use.**

@@ -96,8 +96,9 @@ def grafo_de_mq(texto: str) -> Grafo:
 
 
 def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | None = None) -> str:
-    """`auxiliar`, solo para probar un gestor en el tester, donde no hay nadie que abra a mano:
+    """`auxiliar`, solo para las pruebas. En un gestor, el tester no tiene quién abra a mano:
     `magico`, `sentido` y `lotes` de una posición en la barra siguiente a la primera de cada día.
+    En un EA, `{"traza": True}` añade lo que necesita la prueba de reinicio y lo limita a demo.
     """
     if lenguaje not in LENGUAJES:
         raise ErrorExportacion(f"{lenguaje}: el generador no lo escribe")

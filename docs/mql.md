@@ -5,7 +5,7 @@ documento crece con la fase.
 
 Un EA generado **no se da por bueno hasta pasar la paridad** con el Strategy Tester (§11).
 
-**Última medida (2026-11-04, build 6296).** Las 20 estrategias de referencia, dos años (2024-2025),
+**Última medida (2026-11-05, build 6296).** Las 20 estrategias de referencia, dos años (2024-2025),
 MetaQuotes-Demo, «1 minuto OHLC». El neto compara solo las posiciones cerradas.
 
 | Estrategia | Posiciones (motor / MT5) | Coinciden | Neto motor | Neto MT5 | Diferencia | ¿Cumple? |
@@ -20,13 +20,13 @@ MetaQuotes-Demo, «1 minuto OHLC». El neto compara solo las posiciones cerradas
 | 08 SAR, contraria | 1.074 / 1.075 | 98,0 % | −2.762,72 | −2.799,25 | 1,30 % | Sí |
 | 09 CCI, tiempo | 351 / 351 | 100 % | 4,29 | 2,60 | 64,92 %, **0,03 %** de lo movido | Sí |
 | 10 medias | 204 / 204 | 100 % | −608,44 | −619,98 | 1,86 % | Sí |
-| 11 ruptura OCO | 361 / 361 | 100 % | 338,30 | 337,85 | 0,13 % | Sí |
-| 12 límite | 159 / 159 | 99,4 % | 331,32 | 331,25 | 0,02 % | Sí |
+| 11 ruptura OCO | 361 / 360 | 99,7 % | 338,30 | 347,03 | 2,51 % | Sí |
+| 12 límite | 159 / 159 | 98,7 % | 331,32 | 331,25 | 0,02 % | Sí |
 | 13 primera barra | 814 / 814 | 100 % | 611,75 | 605,00 | 1,12 % | Sí |
 | 14 rango de días | 328 / 327 | 99,7 % | −388,50 | −419,30 | 7,35 %, **0,31 %** de lo movido | Sí |
 | 15 filtros | 47 / 47 | 100 % | −117,57 | −117,62 | 0,04 % | Sí |
 | 16 otro timeframe | 340 / 340 | 100 % | −259,96 | −269,58 | 3,57 % | Sí |
-| 17 viernes y día | 509 / 509 | 100 % | 1.262,17 | 1.258,44 | 0,30 % | Sí |
+| 17 viernes y día | 509 / 508 | 99,8 % | 1.262,17 | 1.262,23 | 0,00 % | Sí |
 | 18 stop en %, riesgo en dinero | 233 / 233 | 100 % | 723,72 | 722,80 | 0,13 % | Sí |
 | 19 varias posiciones | 370 / 370 | 100 % | 200,78 | 200,52 | 0,13 % | Sí |
 | 20 dos lados | 239 / 239 | 100 % | −330,86 | −331,00 | 0,04 % | Sí |
@@ -71,8 +71,18 @@ cumplen solo por lo segundo, y la diferencia tiene causas distintas:
 **La cuenta debe ser hedging.** Cada orden del grafo es una posición con su mágico. En una cuenta
 netting, el EA no arranca.
 
-**Reinicios.** Al arrancar, el EA recupera sus posiciones y pendientes por el número mágico, y no
-decide en la barra en curso. Si el stop ya está en beneficio, da por hechos el breakeven y el parcial.
+**Reinicios.** En su primer tick, no al iniciarse, el EA recupera sus posiciones y pendientes por el
+número mágico, y no decide en la barra en curso. Si el stop ya está en beneficio, da por hechos el
+breakeven y el parcial. En `OnInit` no se puede: tras una caída, el historial aún va atrasado.
+
+**Medido en vivo, en la demo** (`tests/paridad/test_reinicio_demo.py`, EURUSD M1, con mercado abierto;
+pide `FORJA_PRUEBA_DEMO=1`), tras un cierre forzado y tras uno normal, con una posición y un OCO:
+- recuerda lo mismo que hay en el servidor, y el OCO sigue siendo un OCO;
+- no abre de más ni decide en la barra en que arranca;
+- la posición anterior sale por tiempo en su barra, ni antes ni después.
+
+**Sin probar tras un reinicio:** breakeven, parcial, trailing y señal contraria, el gestor, y una
+reconexión sin reinicio.
 
 **Diferencias que quedan entre el EA y el motor:**
 - **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA

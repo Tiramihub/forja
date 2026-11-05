@@ -230,7 +230,7 @@ def test_mql4_no_se_compila_con_metaeditor_5(
 def test_al_reiniciar_recupera_su_estado_y_no_repite_la_barra(lenguaje: str) -> None:
     texto = generar(cargar_fichero(ESTRATEGIAS[0]), lenguaje)
     assert "Recuperar();" in texto
-    assert "ultima_barra = iTime(_Symbol, FORJA_TF, 0);" in texto
+    assert "if(!arrancado && !Arrancar(barra))" in texto and "ultima_barra = actual;" in texto
 
 
 def test_tras_un_fallo_de_conexion_no_reenvia_la_orden() -> None:

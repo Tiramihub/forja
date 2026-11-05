@@ -31,6 +31,7 @@ int FORJA_PROFUNDIDAD = {{ ea.profundidad }};  // barras cerradas en cada array
 
 CTrade   comercio;
 datetime ultima_barra = 0;
+bool     arrancado = false;
 int      forja_barra = 0;  // barras de la estrategia desde que arranco el EA
 int      diagnostico = INVALID_HANDLE;
 datetime t_barra[];
@@ -763,8 +764,45 @@ void Recuperar()
            }
   }
 
+{% if auxiliar %}
+//+------------------------------------------------------------------+
+//| Solo para la prueba de reinicio: lo que hay en el servidor y lo  |
+//| que recuerda el EA.                                              |
+//+------------------------------------------------------------------+
+void Trazar(const string evento)
+  {
+   string posiciones = "", pendientes = "", recuerda = "";
+   for(int p = PositionsTotal() - 1; p >= 0; p--)
+     {
+      ulong t = PositionGetTicket(p);
+      long magico = PositionGetInteger(POSITION_MAGIC);
+      if(t != 0 && magico >= ForjaMagico && magico < ForjaMagico + {{ ea.ordenes | length }})
+         posiciones += StringFormat("%I64u=%I64d,", t, magico - ForjaMagico);
+     }
+   for(int o = OrdersTotal() - 1; o >= 0; o--)
+     {
+      ulong t = OrderGetTicket(o);
+      long magico = OrderGetInteger(ORDER_MAGIC);
+      if(t != 0 && magico >= ForjaMagico && magico < ForjaMagico + {{ ea.ordenes | length }})
+         pendientes += StringFormat("%I64u=%I64d,", t, magico - ForjaMagico);
+     }
+   for(int i = 0; i < ArraySize(reg); i++)
+      recuerda += StringFormat("%I64u=%d=%d=%I64u=%d,", reg[i].ticket, reg[i].abierta ? 1 : 0, reg[i].orden, reg[i].par, reg[i].barra);
+   int f = FileOpen("Forja\\traza_{{ ea.id }}.txt", FILE_READ | FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   if(f == INVALID_HANDLE)
+      return;
+   FileSeek(f, 0, SEEK_END);
+   FileWriteString(f, StringFormat("%s|%I64d|%s|%s|%s|%d\n", evento, (long)TimeCurrent(), posiciones, pendientes, recuerda, forja_barra));
+   FileClose(f);
+  }
+
+{% endif %}
 int OnInit()
   {
+{% if auxiliar %}
+   if((ENUM_ACCOUNT_TRADE_MODE)AccountInfoInteger(ACCOUNT_TRADE_MODE) != ACCOUNT_TRADE_MODE_DEMO)
+      return INIT_FAILED;  // esta version de prueba solo corre en una cuenta demo
+{% endif %}
 {% for v in ea.ventanas %}
    FORJA_PROFUNDIDAD += {{ v }};
 {% endfor %}
@@ -791,8 +829,6 @@ int OnInit()
 {% endfor %}
    comercio.SetTypeFillingBySymbol(_Symbol);
    comercio.SetDeviationInPoints((ulong)ForjaDeslizamiento);
-   Recuperar();
-   ultima_barra = iTime(_Symbol, FORJA_TF, 0);  // la barra en curso ya se decidio, o empieza a mitad
    if(ForjaDiagnostico)
      {
       diagnostico = FileOpen("Forja\\diag_{{ ea.id }}.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
@@ -879,6 +915,28 @@ void OnDeinit(const int motivo)
   }
 
 //+------------------------------------------------------------------+
+//| Arranca en el primer tick, no al iniciarse: tras una caida, en   |
+//| OnInit la lista de posiciones y el historial aun pueden estar    |
+//| atrasados. La barra en curso ya se decidio, o empieza a mitad.   |
+//+------------------------------------------------------------------+
+bool Arrancar(const datetime barra)
+  {
+   static int ticks = 0;
+   long periodo = PeriodSeconds(FORJA_TF);
+   datetime actual = (datetime)((long)TimeCurrent() / periodo * periodo);
+   ticks++;
+   if(barra < actual && ticks < 100)
+      return false;  // el historial aun no ha llegado a esta barra
+   Recuperar();
+   ultima_barra = actual;
+   arrancado = true;
+{% if auxiliar %}
+   Trazar("inicio");
+{% endif %}
+   return true;
+  }
+
+//+------------------------------------------------------------------+
 //| Se decide una vez por barra, con barras cerradas: la senal es la |
 //| del cierre de t y la orden sale en la apertura de t+1. El orden  |
 //| es el del motor: caducar, salir en la apertura, trailing, entrar |
@@ -887,7 +945,9 @@ void OnDeinit(const int motivo)
 void OnTick()
   {
    datetime barra = iTime(_Symbol, FORJA_TF, 0);
-   bool barra_nueva = barra != ultima_barra && CalcularSeries();
+   if(!arrancado && !Arrancar(barra))
+      return;
+   bool barra_nueva = barra > ultima_barra && CalcularSeries();
    if(barra_nueva)
      {
       ultima_barra = barra;
@@ -920,5 +980,9 @@ void OnTick()
    ComprobarLlenados();
 {% if ea.ordenes | selectattr("parcial") | list or ea.ordenes | selectattr("breakeven") | list %}
    GestionDentroDeLaBarra();
+{% endif %}
+{% if auxiliar %}
+   if(barra_nueva)
+      Trazar("barra");
 {% endif %}
   }

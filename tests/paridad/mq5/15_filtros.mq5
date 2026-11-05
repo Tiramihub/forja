@@ -84,6 +84,7 @@ int FORJA_PROFUNDIDAD = 2;  // barras cerradas en cada array
 
 CTrade   comercio;
 datetime ultima_barra = 0;
+bool     arrancado = false;
 int      forja_barra = 0;  // barras de la estrategia desde que arranco el EA
 int      diagnostico = INVALID_HANDLE;
 datetime t_barra[];
@@ -733,8 +734,6 @@ int OnInit()
       return INIT_FAILED;
    comercio.SetTypeFillingBySymbol(_Symbol);
    comercio.SetDeviationInPoints((ulong)ForjaDeslizamiento);
-   Recuperar();
-   ultima_barra = iTime(_Symbol, FORJA_TF, 0);  // la barra en curso ya se decidio, o empieza a mitad
    if(ForjaDiagnostico)
      {
       diagnostico = FileOpen("Forja\\diag_ref-15-filtros.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
@@ -828,6 +827,25 @@ void OnDeinit(const int motivo)
   }
 
 //+------------------------------------------------------------------+
+//| Arranca en el primer tick, no al iniciarse: tras una caida, en   |
+//| OnInit la lista de posiciones y el historial aun pueden estar    |
+//| atrasados. La barra en curso ya se decidio, o empieza a mitad.   |
+//+------------------------------------------------------------------+
+bool Arrancar(const datetime barra)
+  {
+   static int ticks = 0;
+   long periodo = PeriodSeconds(FORJA_TF);
+   datetime actual = (datetime)((long)TimeCurrent() / periodo * periodo);
+   ticks++;
+   if(barra < actual && ticks < 100)
+      return false;  // el historial aun no ha llegado a esta barra
+   Recuperar();
+   ultima_barra = actual;
+   arrancado = true;
+   return true;
+  }
+
+//+------------------------------------------------------------------+
 //| Se decide una vez por barra, con barras cerradas: la senal es la |
 //| del cierre de t y la orden sale en la apertura de t+1. El orden  |
 //| es el del motor: caducar, salir en la apertura, trailing, entrar |
@@ -836,7 +854,9 @@ void OnDeinit(const int motivo)
 void OnTick()
   {
    datetime barra = iTime(_Symbol, FORJA_TF, 0);
-   bool barra_nueva = barra != ultima_barra && CalcularSeries();
+   if(!arrancado && !Arrancar(barra))
+      return;
+   bool barra_nueva = barra > ultima_barra && CalcularSeries();
    if(barra_nueva)
      {
       ultima_barra = barra;
