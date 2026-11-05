@@ -6,6 +6,8 @@ grafo y en la simulación en lote de entradas arbitrarias (ADR-0005).
 
 Convenciones (§7):
 - los largos entran al ask y salen al bid; los cortos, al revés;
+- el slippage va en contra en las entradas y en las salidas a mercado o por stop; no en las
+  límite ni en el objetivo, ni en el stop out, que ya liquida al peor precio (ADR-0033);
 - si el stop y el objetivo caen en la misma barra base, cuenta el stop;
 - en la barra en que se llena una orden límite solo cuenta el stop: el máximo (o el mínimo)
   pudo llegar antes del llenado, así que el objetivo, el parcial y el breakeven esperan;
@@ -103,21 +105,23 @@ def revisar_barra(
     ao: np.ndarray,
     ah: np.ndarray,
     al: np.ndarray,
+    slip: float,
     al_nivel: bool = False,
 ) -> tuple[int, float]:
     """¿Sale la posición en la barra base k por stop u objetivo? Devuelve (motivo, precio),
-    con motivo -1 si no sale. `al_nivel`: como el tester, sin precio de gap."""
+    con motivo -1 si no sale. El stop es una orden a mercado y paga `slip`; el objetivo es una
+    límite y no (ADR-0033). `al_nivel`: como el tester, sin precio de gap."""
     nivel = en_entrada or al_nivel
     if d > 0:
         lo_, hi_, op = bl[k], bh[k], bo[k]
         if lo_ <= sl:
-            return STOP, (op if (not nivel and op < sl) else sl)
+            return STOP, (op if (not nivel and op < sl) else sl) - slip
         if hi_ >= tp:
             return OBJETIVO, (op if (not nivel and op > tp) else tp)
     else:
         lo_, hi_, op = al[k], ah[k], ao[k]
         if hi_ >= sl:
-            return STOP, (op if (not nivel and op > sl) else sl)
+            return STOP, (op if (not nivel and op > sl) else sl) + slip
         if lo_ <= tp:
             return OBJETIVO, (op if (not nivel and op < tp) else tp)
     return -1, 0.0
@@ -193,6 +197,7 @@ def simular_lote(
     ah: np.ndarray,
     al: np.ndarray,
     ac: np.ndarray,
+    slip: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Entradas arbitrarias e independientes con la maquinaria de salida del motor
     (ADR-0005). Devuelve (precio de salida, índice base, motivo)."""
@@ -205,13 +210,13 @@ def simular_lote(
         hecho = False
         for k in range(k_ent[t], n):
             if k >= k_tiempo[t] and k > k_ent[t]:
-                xp[t] = bo[k] if d[t] > 0 else ao[k]
+                xp[t] = bo[k] - slip[k] if d[t] > 0 else ao[k] + slip[k]
                 xi[t] = k
                 mot[t] = TIEMPO
                 hecho = True
                 break
             motivo, precio = revisar_barra(
-                d[t], sl[t], tp[t], k, k == k_ent[t], bo, bh, bl, ao, ah, al
+                d[t], sl[t], tp[t], k, k == k_ent[t], bo, bh, bl, ao, ah, al, slip[k]
             )
             if motivo >= 0:
                 xp[t] = precio
@@ -220,7 +225,7 @@ def simular_lote(
                 hecho = True
                 break
         if not hecho:
-            xp[t] = bc[n - 1] if d[t] > 0 else ac[n - 1]
+            xp[t] = bc[n - 1] - slip[n - 1] if d[t] > 0 else ac[n - 1] + slip[n - 1]
             xi[t] = n - 1
             mot[t] = FIN_DATOS
     return xp, xi, mot
@@ -422,11 +427,11 @@ def simular(
             if not abierto[k]:
                 continue
             motivo = -1
-            px = bo[k] if p_d[p] > 0 else ao[k]
+            px = bo[k] - slip[k] if p_d[p] > 0 else ao[k] + slip[k]
             # En el tester, el stop saltado en la apertura sale antes de que el EA decida.
             if al_nivel:
                 motivo, nivel_gap = revisar_barra(
-                    p_d[p], p_sl[p], p_tp[p], k, False, bo, bo, bo, ao, ao, ao, True
+                    p_d[p], p_sl[p], p_tp[p], k, False, bo, bo, bo, ao, ao, ao, slip[k], True
                 )
                 if motivo >= 0:
                     px = nivel_gap
@@ -733,7 +738,7 @@ def simular(
             solo_stop = en_ent and p_lim[p]
             tp_k = INF * dd if solo_stop else p_tp[p]
             motivo, px = revisar_barra(
-                dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al, al_nivel
+                dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al, slip[k], al_nivel
             )
             lotes_cierre = p_lot[p]
             if (
@@ -751,7 +756,7 @@ def simular(
                         op = bo[k] if dd > 0 else ao[k]
                         gap = (op > nivel) if dd > 0 else (op < nivel)
                         motivo = PARCIAL
-                        px = op if (gap and not en_ent and not al_nivel) else nivel
+                        px = (op if (gap and not en_ent and not al_nivel) else nivel) - dd * slip[k]
                         lotes_cierre = parte
             if motivo >= 0:
                 noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
@@ -875,7 +880,7 @@ def simular(
         for p in range(p_hi):
             if not p_act[p]:
                 continue
-            px = bc[k] if p_d[p] > 0 else ac[k]
+            px = bc[k] - slip[k] if p_d[p] > 0 else ac[k] + slip[k]
             noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
             bruto, com, sw = coste_operacion(
                 p_d[p],

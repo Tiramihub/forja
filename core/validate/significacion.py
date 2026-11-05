@@ -14,11 +14,11 @@
    menos 16 variantes distintas (ADR-0007).
 
 **Unidades.** El resultado de una posición es el movimiento del precio entre la distancia del
-stop (en R), o entre el precio de entrada si no lleva stop. Lleva el spread y el slippage de
-entrada, no la comisión ni el swap: lo que se compara es la entrada, con las mismas salidas;
-los costes los mide el embudo. Las salidas que dependen del camino (trailing, breakeven,
-parcial, señal contraria, viernes) no se replican en los gemelos: salen por stop, objetivo,
-la regla de tiempo de la orden o, si no la tiene, al cumplir la duración de la real.
+stop (en R), o entre el precio de entrada si no lleva stop. Lleva el spread y el slippage de la
+entrada y de la salida, no la comisión ni el swap: lo que se compara es la entrada, con las
+mismas salidas; los costes los mide el embudo. Las salidas que dependen del camino (trailing,
+breakeven, parcial, señal contraria, viernes) no se replican en los gemelos: salen por stop,
+objetivo, la regla de tiempo de la orden o, si no la tiene, al cumplir la duración de la real.
 """
 
 from collections import Counter
@@ -131,13 +131,13 @@ def gemelos(
     maquinaria de salida del motor (ADR-0005)."""
     b = m.base
     ao, ah, al, ac = (b.o, b.h, b.lo, b.c) if cfg.sin_costes else (b.ao, b.ah, b.al, b.ac)
-    slip = slippage(m, cfg)[k]
-    pe = np.where(d > 0, ao[k] + slip, b.o[k] - slip)
+    slip = slippage(m, cfg)
+    pe = np.where(d > 0, ao[k] + slip[k], b.o[k] - slip[k])
     with np.errstate(invalid="ignore"):
         sl = np.where(np.isfinite(dist_stop), pe - d * dist_stop, -np.inf * d)
         tp = pe + d * dist_obj
     kt = limite_tiempo(r.plan, m, orden, k, duracion)
-    xp, _, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac)
+    xp, _, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac, slip)
     res: np.ndarray = d * (xp - pe) / unidad(pe, dist_stop)
     return res
 

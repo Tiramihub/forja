@@ -128,7 +128,8 @@ def _abierto(m: Mercado) -> np.ndarray:
 
 
 def slippage(m: Mercado, c: Config) -> np.ndarray:
-    """Slippage de cada barra base, en precio (se suma a las entradas a mercado)."""
+    """Slippage de cada barra base, en precio. Va en contra en las entradas y en las salidas a
+    mercado o por stop (ADR-0033)."""
     n = m.base.n
     if c.sin_costes or c.slippage_valor == 0:
         return np.zeros(n)

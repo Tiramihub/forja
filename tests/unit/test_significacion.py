@@ -12,6 +12,7 @@ import pytest
 from scipy.stats import norm
 
 from core.engine.mercado import construir
+from core.engine.motor import slippage
 from core.validate.config import ConfigRegimen, ConfigSignificacion
 from core.validate.regimen import clasificar, concentracion, regimen
 from core.validate.significacion import (
@@ -21,6 +22,7 @@ from core.validate.significacion import (
     control_beta,
     deflated_sharpe,
     dsr_de,
+    gemelos,
     grupos,
     pbo,
     pbo_de,
@@ -100,6 +102,17 @@ def test_posiciones_del_motor(tmp_path: Path) -> None:
         ops.column("precio_salida").to_numpy() - ops.column("precio_entrada").to_numpy()
     )
     assert np.allclose(p.resultado, mov / 3.0)
+
+
+def test_el_gemelo_en_la_misma_barra_da_el_resultado_real(tmp_path: Path) -> None:
+    """Con el slippage activo: si el gemelo no lo pagara al salir, la estrategia real competiría
+    con un coste que su referencia no tiene (ADR-0033)."""
+    ctx = contexto(tmp_path, tabla_ventaja(), e.ventaja())
+    m, r = ctx.ejecutar_motor(ctx.grafo, ctx.desde, ctx.fin)
+    assert slippage(m, ctx.motor).max() > 0
+    p = posiciones(m, r)
+    res = gemelos(m, r, ctx.motor, p.k, p.d, p.dist_stop, p.dist_obj, p.orden, p.duracion)
+    np.testing.assert_allclose(res, p.resultado)
 
 
 def test_azar_separa_la_ventaja_del_ruido(tmp_path: Path) -> None:

@@ -8,7 +8,7 @@ from core.graph.migrar import cargar
 
 
 def ficha_sintetica() -> FichaSimbolo:
-    """Contrato 1 y sin comisión ni swap: el único coste es el spread de la serie."""
+    """Contrato 1 y sin comisión ni swap: los costes son el spread de la serie y el slippage."""
     base = fichas_ejemplo()["XAUUSD"].model_dump()
     base |= {
         "simbolo": "SINT",

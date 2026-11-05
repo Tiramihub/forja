@@ -239,6 +239,75 @@ Las dos tandas corrieron con el motor 0.0.2, antes de las correcciones de la rev
 
 No se han repetido las 500 ni las 150 enteras: las 500 solas son más de 8 horas.
 
+## Con el slippage también en las salidas (motor 0.0.4, ADR-0033)
+
+### Qué medía de verdad la curva
+
+En la serie sintética, 1 punto de slippage es 0,01, la mitad del spread. La curva de arriba medía
+la ventaja en veces el spread y lo llamaba «el coste», pero ya entonces cada operación pagaba el
+spread y el slippage de la entrada: 0,03 y no 0,02. Con el motor 0.0.4 paga también el de la salida,
+0,04. Desde ahora `test_ventaja_plantada` mide la ventaja contra ese coste de ida y vuelta, el
+real, sacado de la ficha y de la cuenta por defecto.
+
+### Curva completa repetida: 25 series por tamaño
+
+Las mismas 150 series con el motor 0.0.4, más 75 con ventajas mayores. Ningún umbral se ha tocado.
+
+| Ventaja (veces el spread) | Veces el coste real | Rechazada | Frágil | Moderada |
+|---|---|---|---|---|
+| 0; 0,5 y 1 | 0; 0,25 y 0,5 | 25 | 0 | 0 |
+| 2 | 1 | 25 | 0 | 0 |
+| 3 | 1,5 | 18 | 4 | 3 |
+| 4 | 2 | 4 | 1 | 20 |
+| 5 | 2,5 | 0 | 2 | 23 |
+| 6 | 3 | 0 | 1 | 24 |
+| 8 | 4 | 0 | 0 | 25 |
+
+- **En veces el coste real, la suite se comporta como antes.** Con el motor 0.0.3, 4 veces el spread
+  eran 2,7 veces el coste real y salían 24 Moderadas y 1 Frágil. Ahora, a 2,5 y a 3 veces el coste
+  real salen 23 y 24 Moderadas.
+- **Los criterios de §14 se cumplen.** Hasta 1 vez el coste real se rechazan las 100; a 4 veces el
+  coste real se detectan las 25. Entre 1 y 3 veces es zona gris.
+- **En veces el spread, la detección empeora.** No es que la suite se haya vuelto más dura: cada
+  operación cuesta un tercio más.
+
+### Entradas al azar
+
+De la muestra de 10 estrategias al azar en mercados reales, los 10 veredictos y sus motivos son
+iguales. El slippage solo añade coste, así que una estrategia rechazada no puede pasar por él, salvo
+por el ruido. No se han repetido las 500.
+
+La calibración local entera, sin la de mercados reales, pasa con el motor 0.0.4: 8 pruebas en verde,
+en 1048 s.
+
+### Cuánto cambia en los datos reales
+
+Las 20 estrategias de referencia en H1 sobre EURUSD, USDJPY, XAUUSD, GDAXI, ES y NQ, solo con los
+datos anteriores al holdout de cada activo (89 combinaciones con operaciones):
+
+| Activo | Cambio mediano del neto | Spread mediano | 1 punto, frente al spread |
+|---|---|---|---|
+| EURUSD | −5,2 % | 5 puntos | 20 % |
+| USDJPY | −3,6 % | 7 puntos | 14 % |
+| XAUUSD | −0,4 % | 36 puntos | 2,8 % |
+| GDAXI | −0,04 % | 1.644 puntos | 0,06 % |
+| ES | −0,2 % | 482 puntos | 0,2 % |
+| NQ | −0,06 % | 2.200 puntos | 0,05 % |
+
+- **Ningún neto cambia de signo.**
+- **El número de operaciones cambia en 12 de las 89,** todas cuentas que acaban casi a cero, con
+  unos −9.900 USD de 10.000. Con menos saldo se rechazan más órdenes por margen.
+- **Siete netos suben un poco.** Son casos de esas mismas cuentas arruinadas, en las que el orden de
+  los rechazos cambia el camino.
+- **Un punto no pesa lo mismo en cada activo.** En los índices, el slippage por defecto es menos del
+  0,2 % del spread: en la práctica no existe. Elegir un slippage por activo es una decisión de
+  Adrián (ver Pendiente).
+
 ## Pendiente
 
-Nada de lo que pide §14. Si cambia un umbral o el embudo, hay que repetir las dos tandas.
+- **Slippage por activo.** El valor por defecto, 1 punto de la ficha, es el 20 % del spread en
+  EURUSD y el 0,05 % en NQ. Hay que decidir si se fija uno por activo, por ejemplo en la ficha o
+  en fracción del spread, y en ese caso repetir la calibración.
+
+De lo que pide §14, nada. Si cambia un umbral, el embudo o el modelo de costes, hay que repetir
+las dos tandas.

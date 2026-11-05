@@ -18,6 +18,7 @@ from typing import Any
 
 import pytest
 
+from core.engine.motor import Config
 from core.trials.registro import Registro
 from core.validate.sinteticas import Ventaja, serie_sintetica
 from tests.calibration import estrategias as e
@@ -28,8 +29,10 @@ pytestmark = pytest.mark.skipif(
 )
 
 DIAS = 6 * 260  # seis años de H1
-SPREAD = 0.02  # el coste de una operación en una serie a 100: un 0,02 %
-COSTE = SPREAD / 100.0
+SPREAD = 0.02  # en una serie a 100: un 0,02 %
+# El coste de ida y vuelta de una operación: el spread y el slippage por defecto al entrar y al
+# salir (ADR-0033), en fracción del precio. Con la ficha sintética, 0,02 + 2 · 0,01 = 0,04 %.
+COSTE = (SPREAD + 2 * Config().slippage_valor * e.ficha_sintetica().punto) / 100.0
 
 
 def validar(grafo: Any, tabla: Any, registro: Registro, semilla: int, **config: Any) -> Any:

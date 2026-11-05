@@ -213,8 +213,8 @@ Es causal: el régimen de una barra solo usa esa barra y las anteriores, y lo co
 Se mide la **entrada**, con las mismas salidas:
 - El resultado de una posición es el movimiento del precio dividido entre la distancia del
   stop (en R). Si la orden no lleva stop, se divide entre el precio de entrada.
-- Lleva el spread y el slippage de entrada. No lleva la comisión ni el swap: los costes los
-  mide el embudo.
+- Lleva el spread y el slippage de la entrada y de la salida (ADR-0033). No lleva la comisión ni
+  el swap: los costes los mide el embudo.
 - Las salidas parciales se juntan con su posición, ponderadas por sus lotes.
 
 ### Azar estratificado (ADR-0005)

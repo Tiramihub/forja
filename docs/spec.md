@@ -446,7 +446,9 @@ backtest, en un núcleo.
 - **Bid y ask:** los largos entran al ask y salen al bid; los cortos, al revés.
 - **Gaps:** un stop saltado por un gap se ejecuta en la apertura del gap, no en el precio
   del stop.
-- **Slippage:** fijo, aleatorio con semilla o proporcional al ATR.
+- **Slippage:** fijo, aleatorio con semilla o proporcional al ATR. **Cambio (ADR-0033):** va en
+  contra en las entradas y en las salidas a mercado o por stop; no en las órdenes límite ni en el
+  objetivo, ni en el stop out, que ya liquida al peor precio de la barra.
 - **Comisión y swap:** comisión por lote; swap diario con triple swap configurable; todo
   convertido a la divisa de la cuenta.
 - **Reglas del broker:** lote mínimo, máximo y paso; nivel mínimo de stops; margen,

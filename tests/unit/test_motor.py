@@ -14,9 +14,10 @@ import pyarrow as pa
 import pytest
 
 from core.data.ficha import FichaSimbolo, fichas_ejemplo
+from core.engine import nucleo as nu
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado, SerieConversion, construir
-from core.engine.motor import Config, Resultado, ejecutar
+from core.engine.motor import Config, Resultado, ejecutar, slippage
 from core.engine.nucleo import simular_lote
 from core.graph.migrar import cargar
 
@@ -492,7 +493,8 @@ def test_equity_y_suma_de_operaciones() -> None:
     assert len(r.equity) == len(filas)
 
 
-def test_lote_arbitrario_usa_la_misma_maquinaria() -> None:
+@pytest.mark.parametrize("config", [SIN_SLIP, Config(slippage_valor=5.0)])
+def test_lote_arbitrario_usa_la_misma_maquinaria(config: Config) -> None:
     """ADR-0005: las mismas entradas por el lote dan las mismas salidas que el motor."""
     rng = np.random.Generator(np.random.PCG64(5))
     c = 100 + np.cumsum(rng.normal(0, 0.3, 400))
@@ -500,7 +502,7 @@ def test_lote_arbitrario_usa_la_misma_maquinaria() -> None:
     filas = [(o, max(h, cc), min(lo, cc), cc) for o, h, lo, cc in filas]
     g = grafo([stop(1.0), objetivo(1.5)], umbral=float(np.median(c)))
     m = construir(barras(filas), "M15", "M15", ficha())
-    r = ejecutar(g, m, SIN_SLIP)
+    r = ejecutar(g, m, config)
     ops = r.operaciones
     assert ops.num_rows > 3
     k = ops.column("k_entrada").to_numpy()
@@ -508,10 +510,137 @@ def test_lote_arbitrario_usa_la_misma_maquinaria() -> None:
     b = m.base
     xp, xi, _mot = simular_lote(
         k, np.ones(len(k)), pe - 1.0, pe + 1.5, np.full(len(k), b.n + 1),
-        b.o, b.h, b.lo, b.c, b.ao, b.ah, b.al, b.ac,
+        b.o, b.h, b.lo, b.c, b.ao, b.ah, b.al, b.ac, slippage(m, config),
     )  # fmt: skip
     np.testing.assert_array_equal(xi, ops.column("k_salida").to_numpy())
     np.testing.assert_allclose(xp, ops.column("precio_salida").to_numpy())
+
+
+# --- slippage en las salidas (ADR-0033). Punto 0,01: 5 puntos son 0,05 en precio ---------
+
+SLIP = 0.05
+CON_SLIP = Config(slippage_valor=5.0)
+CORTO = {
+    "id": "entrada",
+    "tipo": "orden.mercado",
+    "entradas": {"senal": "cruce"},
+    "params": {"direccion": {"valor": "corto"}},
+}
+
+
+def test_el_stop_paga_slippage() -> None:
+    entrada = 100.8 + SPREAD + SLIP
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 98.0, 100.0), *plano(2)]
+    op = unica(correr(filas, grafo([stop(1.0)]), config=CON_SLIP))
+    assert op["motivo"] == "stop"
+    assert op["precio_salida"] == pytest.approx(entrada - 1.0 - SLIP)
+    assert op["neto"] == pytest.approx(-(1.0 + SLIP))
+
+
+def test_el_stop_saltado_por_un_gap_paga_slippage_sobre_la_apertura() -> None:
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (98.0, 98.5, 97.5, 98.2), *plano(2, 98.2)]
+    op = unica(correr(filas, grafo([stop(1.0)]), config=CON_SLIP))
+    assert op["motivo"] == "stop"
+    assert op["precio_salida"] == pytest.approx(98.0 - SLIP)
+
+
+def test_el_stop_en_la_barra_de_entrada_paga_slippage() -> None:
+    entrada = 100.8 + SPREAD + SLIP
+    filas = [*SENAL, (100.8, 101.0, 99.0, 100.0), *plano(2)]
+    op = unica(correr(filas, grafo([stop(1.0)]), config=CON_SLIP))
+    assert op["k_entrada"] == op["k_salida"] == 6
+    assert op["precio_salida"] == pytest.approx(entrada - 1.0 - SLIP)
+
+
+def test_el_stop_de_un_corto_paga_slippage_hacia_arriba() -> None:
+    entrada = 100.8 - SLIP
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 102.5, 100.8, 102.0), *plano(2, 102)]
+    op = unica(correr(filas, grafo([stop(1.0)], orden=CORTO), config=CON_SLIP))
+    assert op["motivo"] == "stop"
+    assert op["precio_salida"] == pytest.approx(entrada + 1.0 + SLIP)
+
+
+def test_el_objetivo_no_paga_slippage() -> None:
+    entrada = 100.8 + SPREAD + SLIP
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 102.5, 100.8, 102.0), *plano(2, 102)]
+    op = unica(correr(filas, grafo([stop(5.0), objetivo(1.0)]), config=CON_SLIP))
+    assert op["motivo"] == "objetivo"
+    assert op["precio_salida"] == pytest.approx(entrada + 1.0)
+    # Con gap a favor, en la apertura, también sin slippage.
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (103.0, 103.5, 102.8, 103.2), *plano(2, 103)]
+    op = unica(correr(filas, grafo([stop(5.0), objetivo(1.0)]), config=CON_SLIP))
+    assert op["motivo"] == "objetivo"
+    assert op["precio_salida"] == pytest.approx(103.0)
+
+
+def test_la_salida_por_tiempo_paga_slippage() -> None:
+    filas = [*SENAL, *plano(10, 101)]
+    op = unica(correr(filas, grafo([stop(5.0), _tiempo("barras", 3)]), config=CON_SLIP))
+    assert op["motivo"] == "tiempo"
+    assert op["precio_salida"] == pytest.approx(101.0 - SLIP)
+    # Un corto sale al ask, más el slippage.
+    g = grafo([stop(5.0), _tiempo("barras", 3)], orden=CORTO)
+    op = unica(correr(filas, g, config=CON_SLIP))
+    assert op["motivo"] == "tiempo"
+    assert op["precio_salida"] == pytest.approx(101.0 + SPREAD + SLIP)
+
+
+def test_el_cierre_parcial_y_el_fin_de_datos_pagan_slippage() -> None:
+    parcial = {
+        "id": "parcial",
+        "tipo": "salida.parcial",
+        "entradas": {"orden": "entrada"},
+        "params": {"fraccion": {"valor": 0.5}, "objetivo_r": {"valor": 1.0}},
+    }
+    entrada = 100.8 + SPREAD + SLIP
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 102.2, 100.8, 101.5), *plano(3, 101.5)]
+    ops = correr(filas, grafo([stop(1.0), parcial]), config=CON_SLIP).operaciones.to_pylist()
+    assert [o["motivo"] for o in ops] == ["parcial", "fin_datos"]
+    assert ops[0]["precio_salida"] == pytest.approx(entrada + 1.0 - SLIP)
+    assert ops[1]["precio_salida"] == pytest.approx(101.5 - SLIP)
+
+
+def test_el_stop_out_no_paga_slippage() -> None:
+    riesgo = {
+        "id": "riesgo",
+        "tipo": "riesgo.lote_fijo",
+        "entradas": {"orden": "entrada"},
+        "params": {"lotes": {"valor": 900.0}},
+    }
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 90.0, 100.5), *plano(2, 100.5)]
+    op = unica(correr(filas, grafo([stop(50.0)], riesgo=riesgo), config=CON_SLIP))
+    assert (op["motivo"], op["precio_salida"]) == ("stop_out", pytest.approx(90.0))
+
+
+def test_sin_costes_la_salida_tampoco_paga_slippage() -> None:
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 98.0, 100.0), *plano(2)]
+    config = Config(slippage_valor=5.0, sin_costes=True)
+    op = unica(correr(filas, grafo([stop(1.0)]), config=config))
+    assert op["precio_salida"] == pytest.approx(100.8 - 1.0)
+
+
+def test_el_slippage_aleatorio_de_la_salida_es_el_de_su_barra() -> None:
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 98.0, 100.0), *plano(2)]
+    config = Config(slippage="aleatorio", slippage_valor=10.0, semilla=7)
+    m = construir(barras(filas), "M15", "M15", ficha())
+    op = unica(ejecutar(grafo([stop(1.0)]), m, config))
+    slip = slippage(m, config)
+    assert op["precio_entrada"] == pytest.approx(100.8 + SPREAD + slip[6])
+    assert op["precio_salida"] == pytest.approx(op["precio_entrada"] - 1.0 - slip[7])
+
+
+def test_el_lote_cobra_el_slippage_en_el_tiempo_y_en_el_fin_de_datos() -> None:
+    n = 6
+    o = np.full(n, 100.0)
+    slip = np.arange(n) / 100.0
+    xp, xi, mot = simular_lote(
+        np.array([0, 1]), np.array([1.0, -1.0]), np.array([-np.inf, np.inf]),
+        np.array([np.inf, -np.inf]), np.array([3, n + 1]),
+        o, o, o, o, o + 1, o + 1, o + 1, o + 1, slip,
+    )  # fmt: skip
+    assert xi.tolist() == [3, 5]
+    assert mot.tolist() == [nu.TIEMPO, nu.FIN_DATOS]
+    np.testing.assert_allclose(xp, [100.0 - 0.03, 101.0 + 0.05])
 
 
 def test_errores_de_compilacion() -> None:
