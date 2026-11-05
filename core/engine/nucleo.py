@@ -6,8 +6,9 @@ grafo y en la simulación en lote de entradas arbitrarias (ADR-0005).
 
 Convenciones (§7):
 - los largos entran al ask y salen al bid; los cortos, al revés;
-- el slippage va en contra en las entradas y en las salidas a mercado o por stop; no en las
-  límite ni en el objetivo, ni en el stop out, que ya liquida al peor precio (ADR-0033);
+- el slippage (por defecto, un cuarto del spread de la barra; ADR-0034) va en contra en las
+  entradas y en las salidas a mercado o por stop; no en las límite ni en el objetivo, ni en el
+  stop out, que ya liquida al peor precio (ADR-0033);
 - si el stop y el objetivo caen en la misma barra base, cuenta el stop;
 - en la barra en que se llena una orden límite solo cuenta el stop: el máximo (o el mínimo)
   pudo llegar antes del llenado, así que el objetivo, el parcial y el breakeven esperan;

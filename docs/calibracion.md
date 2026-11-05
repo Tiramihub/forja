@@ -303,11 +303,64 @@ datos anteriores al holdout de cada activo (89 combinaciones con operaciones):
   0,2 % del spread: en la práctica no existe. Elegir un slippage por activo es una decisión de
   Adrián (ver Pendiente).
 
+## Slippage en fracción del spread (motor 0.0.5, ADR-0034)
+
+Desde el ADR-0034, el slippage por defecto es un cuarto del spread de cada barra. En la serie
+sintética son 0,005 por ejecución, así que el coste real de ida y vuelta es 0,02 + 2 · 0,005 = 0,03.
+
+### Curva completa: 25 series por tamaño
+
+Con la configuración completa y la ventaja en veces ese coste real. Ningún umbral se ha tocado.
+
+| Ventaja (veces el coste real) | Rechazada | Frágil | Moderada |
+|---|---|---|---|
+| 0; 0,5 y 1 | 25 | 0 | 0 |
+| 2 | 5 | 6 | 14 |
+| 3 | 0 | 1 | 24 |
+| 4 | 0 | 1 | 24 |
+
+- **Los criterios de §14 se cumplen.** Hasta 1 vez el coste real se rechazan las 75. A 4 veces
+  pasan las 25 (24 Moderadas y 1 Frágil, por el drawdown del Monte Carlo), y desde 3 veces ya es
+  así.
+- **La fila de 2 veces es la de 3 veces el spread del motor 0.0.3:** la misma ventaja con el mismo
+  coste total, porque el slippage de la entrada de entonces (0,01) es el de la entrada y la salida de
+  ahora. Los 25 veredictos y sus motivos coinciden serie a serie.
+
+### Entradas al azar
+
+De la muestra de 10 estrategias al azar en mercados reales, los 10 veredictos y sus motivos son
+iguales. No se han repetido las 500.
+
+La calibración local entera, sin la de mercados reales, pasa con el motor 0.0.5: 8 pruebas en verde,
+en 1009 s.
+
+### Cuánto cambia en los datos reales
+
+Con las mismas 89 combinaciones de estrategia y activo, comparadas con el motor 0.0.3 (1 punto, solo
+al entrar):
+
+| Activo | Cambio mediano del neto |
+|---|---|
+| EURUSD | −21 % |
+| USDJPY | −21 % |
+| XAUUSD | −8 % |
+| ES | −29 % |
+| GDAXI | −52 % |
+| NQ | −56 % |
+
+- **Dos estrategias pasan de ganar a perder,** las dos en EURUSD: `09_cci_tiempo` (de 113 a −23 USD)
+  y `18_stop_pct_dinero` (de 1.940 a −666 USD).
+- **El número de operaciones cambia en 52 de las 89, casi siempre en menos del 1 %.**
+  - En 18 la cuenta acaba casi a cero, y con menos saldo se rechazan órdenes por margen.
+  - En el resto, la entrada sale más cara y el stop y el objetivo, que se miden desde ella, se
+    mueven con ella. Algunos stops saltan antes, hay menos objetivos, y la posición que se cierra
+    antes deja entrar otra vez.
+- **Los índices son los que más cambian** porque antes no pagaban casi nada.
+
 ## Pendiente
 
-- **Slippage por activo.** El valor por defecto, 1 punto de la ficha, es el 20 % del spread en
-  EURUSD y el 0,05 % en NQ. Hay que decidir si se fija uno por activo, por ejemplo en la ficha o
-  en fracción del spread, y en ese caso repetir la calibración.
+- **El 0,25 no está medido.** Es una elección del ADR-0034. Si un día hay ejecuciones reales, hay
+  que medirlo y repetir la calibración.
 
 De lo que pide §14, nada. Si cambia un umbral, el embudo o el modelo de costes, hay que repetir
 las dos tandas.

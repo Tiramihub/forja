@@ -8,7 +8,8 @@ Sobre la secuencia de operaciones (tramo anterior al corte):
 3. **Omitir** al azar entre el 5 % y el 10 % de las operaciones.
 
 Reejecutando la estrategia entera:
-4. **Costes peores:** spread ×1,5 y ×2, slippage aleatorio y comisión ×1,5.
+4. **Costes peores:** spread ×1,5 y ×2, slippage aleatorio (el de cada barra por un número
+   entre 0 y 2, ADR-0034) y comisión ×1,5.
 5. **Ruido en los precios:** N(0; 0,1·ATR) en cada precio, con la barra rehecha para que siga
    siendo coherente.
 6. **Retrasos:** una barra más tarde, y la fecha de inicio desplazada.
@@ -198,12 +199,7 @@ def montecarlo(ctx: Contexto, idx: Indice, cfg: ConfigMontecarlo, semilla: int) 
     escenarios = {
         "spread ×1,5": replace(m0, spread_mult=1.5),
         "spread ×2": replace(m0, spread_mult=2.0),
-        "slippage aleatorio": replace(
-            m0,
-            slippage="aleatorio",
-            slippage_valor=max(2 * m0.slippage_valor, 1.0),
-            semilla=semilla,
-        ),
+        "slippage aleatorio": replace(m0, slippage_azar=True, semilla=semilla),
         "comisión ×1,5": replace(m0, comision_mult=1.5),
         "retraso de una barra": replace(m0, retraso_barras=1),
     }

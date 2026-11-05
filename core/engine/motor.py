@@ -1,8 +1,9 @@
 """Interfaz del motor: `ejecutar(grafo, mercado, config) -> Resultado`.
 
 Costes activos por defecto (principio 6): spread real (bid/ask), comisión y swap de la
-ficha, y un slippage de 1 punto por ejecución a mercado o por stop. `Config(sin_costes=True)`
-los quita todos, incluido el spread, y el resultado lo dice.
+ficha, y un slippage de un cuarto del spread de la barra en cada ejecución a mercado o por stop,
+al entrar y al salir (ADR-0033 y ADR-0034). `Config(sin_costes=True)` los quita todos, incluido
+el spread, y el resultado lo dice.
 """
 
 from dataclasses import dataclass, field, replace
@@ -21,14 +22,24 @@ from core.graph.esquema import Grafo
 
 _DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "jueves": 3, "viernes": 4}
 
+ModoSlippage = Literal["spread", "fijo", "aleatorio", "atr"]
+# El valor de cada modo si no se dice otro: el de `spread` es el de por defecto de la cuenta
+# (ADR-0034); los demás, el de siempre.
+SLIPPAGE_VALOR: dict[str, float] = {"spread": 0.25, "fijo": 1.0, "aleatorio": 1.0, "atr": 1.0}
+
 
 @dataclass(frozen=True)
 class Config:
     capital: float = 10_000.0
     apalancamiento: float = 100.0
     stop_out_pct: float = 50.0
-    slippage: Literal["fijo", "aleatorio", "atr"] = "fijo"
-    slippage_valor: float = 1.0  # puntos (fijo y aleatorio: máximo) o fracción del ATR
+    slippage: ModoSlippage = "spread"
+    # Fracción del spread de la barra (spread), puntos (fijo; aleatorio: el máximo) o fracción
+    # del ATR (atr).
+    slippage_valor: float = SLIPPAGE_VALOR["spread"]
+    # Escenario de estrés del Monte Carlo: el slippage de cada barra por un número al azar entre
+    # 0 y 2, con la semilla. Misma media, más variación (ADR-0034).
+    slippage_azar: bool = False
     semilla: int = 0
     sin_costes: bool = False
     # Estrés de la suite (Monte Carlo de §9, familias 4 y 6). En un backtest normal, 1, 1 y 0.
@@ -133,6 +144,19 @@ def slippage(m: Mercado, c: Config) -> np.ndarray:
     n = m.base.n
     if c.sin_costes or c.slippage_valor == 0:
         return np.zeros(n)
+    slip = _slippage_base(m, c)
+    if c.slippage_azar:
+        rng = np.random.Generator(np.random.PCG64([c.semilla, 34]))
+        slip = slip * rng.uniform(0.0, 2.0, n)
+    return slip
+
+
+def _slippage_base(m: Mercado, c: Config) -> np.ndarray:
+    n = m.base.n
+    if c.slippage == "spread":
+        # El spread de los datos, sin el `spread_mult` del estrés; uno negativo cuenta como 0.
+        spread: np.ndarray = np.maximum(np.nan_to_num(m.base.ao - m.base.o), 0.0)
+        return spread * c.slippage_valor
     if c.slippage == "fijo":
         return np.full(n, c.slippage_valor * m.ficha.punto)
     if c.slippage == "aleatorio":

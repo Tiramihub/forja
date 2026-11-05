@@ -448,7 +448,8 @@ backtest, en un núcleo.
   del stop.
 - **Slippage:** fijo, aleatorio con semilla o proporcional al ATR. **Cambio (ADR-0033):** va en
   contra en las entradas y en las salidas a mercado o por stop; no en las órdenes límite ni en el
-  objetivo, ni en el stop out, que ya liquida al peor precio de la barra.
+  objetivo, ni en el stop out, que ya liquida al peor precio de la barra. **Cambio (ADR-0034):**
+  por defecto es un cuarto del spread de la barra, así que cada activo tiene el suyo.
 - **Comisión y swap:** comisión por lote; swap diario con triple swap configurable; todo
   convertido a la divisa de la cuenta.
 - **Reglas del broker:** lote mínimo, máximo y paso; nivel mínimo de stops; margen,

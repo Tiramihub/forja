@@ -40,3 +40,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0031](0031-neto-sobre-dinero-movido.md) | La diferencia de neto también se mide sobre el dinero movido |
 | [0032](0032-huecos-en-las-series.md) | Un hueco en una serie no apaga el indicador |
 | [0033](0033-slippage-en-las-salidas.md) | El slippage también se cobra al salir |
+| [0034](0034-slippage-en-fraccion-del-spread.md) | El slippage por defecto es una fracción del spread de la barra |

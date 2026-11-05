@@ -476,6 +476,53 @@ def test_slippage_aleatorio_con_semilla() -> None:
     assert a["precio_entrada"] > 101.0 + SPREAD
 
 
+# --- slippage en fracción del spread (ADR-0034) ------------------------------------
+
+
+def test_el_slippage_por_defecto_es_un_cuarto_del_spread_de_la_barra() -> None:
+    filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 98.0, 100.0), *plano(2)]
+    m = construir(barras(filas), "M15", "M15", ficha())
+    assert Config().slippage == "spread"
+    np.testing.assert_allclose(slippage(m, Config()), 0.25 * SPREAD)
+    op = unica(ejecutar(grafo([stop(1.0)]), m, Config()))
+    entrada = 100.8 + SPREAD + 0.25 * SPREAD
+    assert op["precio_entrada"] == pytest.approx(entrada)
+    assert op["precio_salida"] == pytest.approx(entrada - 1.0 - 0.25 * SPREAD)
+
+
+def test_cada_activo_y_cada_barra_tienen_su_slippage() -> None:
+    t = barras([*plano(3), *plano(3)])
+    ask = t.column("ask_open").to_numpy().copy()
+    ask[3:] += 0.30  # spread de 0,40 en las tres últimas
+    t = t.set_column(t.schema.get_field_index("ask_open"), "ask_open", pa.array(ask))
+    m = construir(t, "M15", "M15", ficha())
+    np.testing.assert_allclose(slippage(m, Config()), [0.025] * 3 + [0.1] * 3)
+    np.testing.assert_allclose(slippage(m, Config(slippage_valor=0.5)), [0.05] * 3 + [0.2] * 3)
+
+
+def test_un_spread_negativo_no_da_slippage_a_favor() -> None:
+    m = construir(barras(plano(4), spread=-0.10), "M15", "M15", ficha())
+    np.testing.assert_array_equal(slippage(m, Config()), 0.0)
+
+
+def test_el_estres_de_spread_no_toca_el_slippage() -> None:
+    m = construir(barras(plano(4)), "M15", "M15", ficha())
+    np.testing.assert_array_equal(slippage(m, Config(spread_mult=2.0)), slippage(m, Config()))
+
+
+def test_el_slippage_al_azar_tiene_la_media_del_base_y_la_semilla() -> None:
+    m = construir(barras(plano(4000)), "M15", "M15", ficha())
+    base = slippage(m, Config())
+    a = slippage(m, Config(slippage_azar=True, semilla=3))
+    np.testing.assert_array_equal(a, slippage(m, Config(slippage_azar=True, semilla=3)))
+    assert not np.array_equal(a, slippage(m, Config(slippage_azar=True, semilla=4)))
+    assert (a >= 0).all() and (a <= 2 * base).all()
+    assert a.mean() == pytest.approx(base.mean(), rel=0.05)
+    # También sobre un modo en puntos: el azar escala el slippage del modelo, sea cual sea.
+    fijo = Config(slippage="fijo", slippage_valor=2.0, slippage_azar=True, semilla=3)
+    assert slippage(m, fijo).max() <= 2 * 2.0 * 0.01
+
+
 def test_sin_costes() -> None:
     filas = [*SENAL, *plano(4, 101)]
     r = correr(filas, grafo([stop(5.0)]), ficha(comision_modo="por_lote_ida_vuelta", comision=7.0),
@@ -493,7 +540,7 @@ def test_equity_y_suma_de_operaciones() -> None:
     assert len(r.equity) == len(filas)
 
 
-@pytest.mark.parametrize("config", [SIN_SLIP, Config(slippage_valor=5.0)])
+@pytest.mark.parametrize("config", [SIN_SLIP, Config(slippage="fijo", slippage_valor=5.0)])
 def test_lote_arbitrario_usa_la_misma_maquinaria(config: Config) -> None:
     """ADR-0005: las mismas entradas por el lote dan las mismas salidas que el motor."""
     rng = np.random.Generator(np.random.PCG64(5))
@@ -519,7 +566,7 @@ def test_lote_arbitrario_usa_la_misma_maquinaria(config: Config) -> None:
 # --- slippage en las salidas (ADR-0033). Punto 0,01: 5 puntos son 0,05 en precio ---------
 
 SLIP = 0.05
-CON_SLIP = Config(slippage_valor=5.0)
+CON_SLIP = Config(slippage="fijo", slippage_valor=5.0)
 CORTO = {
     "id": "entrada",
     "tipo": "orden.mercado",
@@ -614,7 +661,7 @@ def test_el_stop_out_no_paga_slippage() -> None:
 
 def test_sin_costes_la_salida_tampoco_paga_slippage() -> None:
     filas = [*SENAL, (100.8, 101.0, 100.6, 100.9), (100.9, 101.0, 98.0, 100.0), *plano(2)]
-    config = Config(slippage_valor=5.0, sin_costes=True)
+    config = Config(slippage="fijo", slippage_valor=5.0, sin_costes=True)
     op = unica(correr(filas, grafo([stop(1.0)]), config=config))
     assert op["precio_salida"] == pytest.approx(100.8 - 1.0)
 

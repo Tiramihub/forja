@@ -158,7 +158,7 @@ def costes_de(f: FichaSimbolo, c: Config) -> Costes:
         spread=spread,
         comision=comision,
         swap=f"{f.swap_modo} largo {f.swap_largo} corto {f.swap_corto} triple {f.triple_swap_dia}",
-        slippage=f"{c.slippage} {c.slippage_valor}",
+        slippage=f"{c.slippage} {c.slippage_valor}" + (" al azar" if c.slippage_azar else ""),
     )
 
 

@@ -158,7 +158,7 @@ reejecuciones por familia, por defecto.
 | 1. Reordenar | Permutaciones de las operaciones | Distribución del DD y de la racha perdedora. El beneficio final no cambia |
 | 2. Bootstrap | Con reemplazo, simple y por bloques de 10 operaciones | Beneficio final (p5, p50, p95), probabilidad de pérdida y de ruina (la cuenta por debajo de −50 %) |
 | 3. Omitir | Quitar al azar entre el 5 y el 10 % | Beneficio final |
-| 4. Costes peores | Reejecución con spread ×1,5 y ×2, slippage aleatorio y comisión ×1,5 | Neto, PF y Sharpe de cada escenario |
+| 4. Costes peores | Reejecución con spread ×1,5 y ×2, slippage aleatorio (el de cada barra por un número entre 0 y 2, ADR-0034) y comisión ×1,5 | Neto, PF y Sharpe de cada escenario |
 | 5. Ruido | Reejecución con N(0; 0,1·ATR14) en cada precio del bid. La barra se rehace (máximo y mínimo, los extremos de los cuatro) y el ask conserva su spread | Beneficio final |
 | 6. Retrasos | Reejecución con cada decisión una barra más tarde, y con el inicio desplazado de 1 a 60 días | Neto y su distribución |
 

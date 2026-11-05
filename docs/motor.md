@@ -36,7 +36,7 @@ Código: `core/engine/` (mercado, series, compilar, núcleo y motor), `core/metr
 | Gaps | Un stop o un objetivo saltado se ejecuta en la apertura del gap. En la barra de entrada se usa el nivel |
 | Órdenes stop y límite | La compra stop se toca con el ask y la venta stop con el bid. Con gap, el relleno es en la apertura. OCO: la primera que toque cancela la otra; si las dos se tocan en la misma barra, por defecto se descartan (`oco_ambiguo`). Una orden cuyo nivel ya está cruzado al colocarla se llena en la apertura, como la orden a mercado que enviará el EA |
 | Cancelación | `fin_dia` (al empezar otro día del bróker), `nunca` o `barras` |
-| Slippage | Fijo (por defecto, 1 punto), aleatorio con `PCG64` y la semilla, o una fracción del ATR. Va en contra en las entradas y en las salidas a mercado o por stop (también el parcial y el fin de datos); no en las límite ni en el objetivo, ni en el stop out, que ya liquida al peor precio de la barra (ADR-0033) |
+| Slippage | Por defecto, un cuarto del spread de apertura de la barra base (`spread`, ADR-0034; un spread negativo cuenta como 0). También fijo en puntos, aleatorio con `PCG64` y la semilla, o una fracción del ATR. Va en contra en las entradas y en las salidas a mercado o por stop (también el parcial y el fin de datos); no en las límite ni en el objetivo, ni en el stop out, que ya liquida al peor precio de la barra (ADR-0033) |
 | Comisión | Por lote o % del nominal, ida y vuelta (ficha) |
 | Swap | Por noche del bróker con la posición abierta (días con datos), con el triple en el día de la ficha. **Una salida en la apertura de la primera barra de un día no paga esa noche** (ADR-0011) |
 | Conversión | Con la apertura de cada barra base, que es lo que se conoce cuando el motor la usa (tamaño de la entrada). El propio símbolo convierte si su divisa base es la de la cuenta (USDJPY: 1/apertura). Si no, hace falta la serie de conversión, también a la apertura: la del par del almacén, con el último valor conocido en cada barra. Todos los flujos la buscan, y el manifiesto dice qué par y qué dataset se usaron (ADR-0028) |
@@ -49,7 +49,7 @@ Código: `core/engine/` (mercado, series, compilar, núcleo y motor), `core/metr
 - 10.000 USD;
 - apalancamiento 1:100;
 - stop out al 50 %;
-- slippage fijo de 1 punto;
+- slippage de un cuarto del spread de la barra (ADR-0034);
 - semilla 0.
 
 `--sin-costes` quita el spread, la comisión, el swap y el slippage, y el reporte lo marca
@@ -85,7 +85,8 @@ en rojo.
 
 ```
 forja backtest <estrategia.json> --data XAUUSD [--tf H1] [--desde --hasta --dataset]
-               [--semilla --capital --slippage fijo|aleatorio|atr --slippage-valor --sin-costes]
+               [--semilla --capital --slippage spread|fijo|aleatorio|atr --slippage-valor
+                --sin-costes]
 ```
 
 1. **Dataset.** Usa el más reciente del símbolo, o el que diga `--dataset`.

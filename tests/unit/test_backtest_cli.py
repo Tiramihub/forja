@@ -62,6 +62,7 @@ def test_backtest_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None
         assert m.prueba_id == 1
         assert m.argumentos()[:4] == ["forja", "backtest", "cruce.json", "--data"]
         assert m.verificar(almacen=almacen, base=entorno, registro=reg) == []
+        assert m.costes.slippage == "spread 0.25"  # ADR-0034
         html = (carpeta / "reporte.html").read_text(encoding="utf-8")
         assert "Simulación sobre datos pasados" in html
         assert "BACKTEST SIN COSTES" not in html
@@ -93,6 +94,16 @@ def test_backtest_sin_costes_y_holdout(entorno: Path, capsys: pytest.CaptureFixt
     # Un periodo que empieza dentro del holdout se rechaza.
     assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--desde", "2024-04-25"]) == 1
     assert "holdout" in capsys.readouterr().err
+
+
+def test_backtest_slippage_en_puntos_con_su_valor_de_siempre(
+    entorno: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--slippage", "fijo"]) == 0
+    reporte = Path(capsys.readouterr().out.split("reporte: ")[1].splitlines()[0].strip())
+    m = Manifiesto.leer(reporte.parent / "manifest.json")
+    assert m.costes.slippage == "fijo 1.0"
+    assert m.argumentos()[-2:] == ["--slippage-valor", "1"]
 
 
 def test_backtest_errores(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:
