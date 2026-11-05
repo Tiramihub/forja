@@ -9,16 +9,18 @@ from core.data.almacen import Almacen
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.engine.motor import SLIPPAGE_VALOR, Config
-from core.flujos.backtest import ErrorBacktest, backtest
+from core.flujos.backtest import Backtest, ErrorBacktest, backtest
 from core.graph.migrar import GrafoInvalido
+from core.progreso import Progreso
 from core.trials.registro import Registro
 
 
-def ejecutar(args: argparse.Namespace) -> int:
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> Backtest:
+    """El backtest de `args`, tal como lo pide el CLI. Lo usan el comando y la API (plan de la
+    Fase 4, §2): los dos llegan aquí con los mismos argumentos, así que dan la misma prueba."""
     ruta = Path(args.estrategia)
     if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
-        return 2
+        raise ErrorBacktest(f"{ruta} no existe")
     almacen = Almacen(raiz_almacen())
     valor = SLIPPAGE_VALOR[args.slippage] if args.slippage_valor is None else args.slippage_valor
     config = Config(
@@ -36,23 +38,36 @@ def ejecutar(args: argparse.Namespace) -> int:
     comando += ["--slippage", args.slippage, "--slippage-valor", f"{valor:g}"]
     if args.sin_costes:
         comando.append("--sin-costes")
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return backtest(
+            ruta,
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            desde=args.desde,
+            hasta=args.hasta,
+            dataset_id=args.dataset,
+            config=config,
+            comando=comando,
+            progreso=progreso,
+        )
+
+
+# Los errores que son culpa de la petición, no de Forja: el CLI los imprime y la API los devuelve.
+ERRORES = (ErrorBacktest, ErrorCompilacion, ErrorMercado, GrafoInvalido)
+
+
+def ejecutar(args: argparse.Namespace) -> int:
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
+        return 2
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            r = backtest(
-                ruta,
-                args.data.upper(),
-                args.tf,
-                almacen=almacen,
-                registro=registro,
-                desde=args.desde,
-                hasta=args.hasta,
-                dataset_id=args.dataset,
-                config=config,
-                comando=comando,
-            )
-    except (ErrorBacktest, ErrorCompilacion, ErrorMercado, GrafoInvalido) as e:
+        r = lanzar(args)
+    except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    config = r.resultado.config
     for aviso in r.avisos:
         print(f"aviso: {aviso}")
     m = r.metricas

@@ -21,7 +21,7 @@ jobs:
       - name: Formato
         run: uv run ruff format --check .
       - name: Tipos
-        run: uv run mypy core
+        run: uv run mypy core api workers
       - name: Pruebas (compiladas con Numba)
         run: uv run pytest
       - name: Cobertura (sin compilar, para que coverage vea los cuerpos de Numba)
