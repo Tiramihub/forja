@@ -83,6 +83,8 @@ función se rehace.
      al registrar el activo por primera vez.
    - **Cambio (ADR-0003):** las aperturas se cuentan también **por activo**. El holdout de
      un activo se gasta al abrirse para varias candidatas, y el veredicto lo dice.
+   - **Cambio (ADR-0037):** ninguna pantalla dibuja precios posteriores al corte, salvo el
+     resultado del examen.
 3. **Toda prueba cuenta.** Cada backtest, combinación optimizada o variante genética se
    anota en un registro de pruebas (trial log). Ese número entra en el veredicto final.
    **Cambio (ADR-0015):** al número N solo suman las pruebas de selección distintas. Las
@@ -125,7 +127,7 @@ interfaz no exista todavía.
 | Almacenamiento de datos | Parquet (PyArrow) + DuckDB | Rápido, columnar, consultas SQL sobre archivos |
 | Proyectos y registro de pruebas | SQLite (PostgreSQL opcional después) | Sin servidor en v1 |
 | API | FastAPI + Pydantic v2 | Los mismos esquemas validan el grafo en API y núcleo |
-| Trabajos pesados | Cola Redis + RQ; `ProcessPoolExecutor` en modo local | Optimizaciones y validaciones en paralelo, con progreso |
+| Trabajos pesados | Cola Redis + RQ; `ProcessPoolExecutor` en modo local. **Cambio (ADR-0035):** hasta la fase 7, solo el modo local | Optimizaciones y validaciones en paralelo, con progreso |
 | Interfaz | React + TypeScript + Vite, TanStack Query | Estándar y mantenible |
 | Lienzo | React Flow | Nodos y conexiones tipadas |
 | Gráficos de velas | Lightweight Charts (código abierto) | Velas, señales y operaciones sobre el gráfico |

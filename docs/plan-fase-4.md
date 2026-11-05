@@ -341,3 +341,24 @@ También lleva el estado de guardado, el conmutador MQL4/MQL5, el botón Compila
     - Las pantallas de resultados, el sistema de diseño y Playwright, en sesiones de Sonnet 5.5
       con esfuerzo medio, con instrucciones cerradas: cada pantalla lee un JSON que ya existe y
       pasa su prueba. Si lo prefieres todo en una sesión, también vale.
+
+## Respuestas aprobadas (2026-11-05)
+
+Adrián aprobó el plan con **todas las propuestas**:
+
+1. **Pantallas.** Nativas en React, sobre los mismos JSON y Parquet de `resultados/`. Los reportes
+   HTML siguen para exportar.
+2. **Cola.** Solo el modo local en esta fase, con los trabajos en SQLite (ADR-0035).
+3. **Proyectos y versiones.** En `data_store/proyectos.sqlite`, aparte del registro.
+4. **Vista previa y Flow Heatmap.** No cuentan en la N, porque solo enseñan señales (ADR-0036).
+5. **Holdout.** Ninguna pantalla dibuja precios posteriores al corte, salvo el examen (ADR-0037).
+6. **Régimen.** El hueco en la barra, con «sin clasificador (fase 5)».
+7. **Supertrend.** Nodo nuevo en esta fase, con su golden, su lookahead y su plantilla MQL.
+8. **Plantillas.** Su reporte de validación, sobre series sintéticas y con un registro aparte.
+9. **Macro-nodos.** Solo en el lienzo; el grafo se guarda plano.
+10. **Kelly y Ryan Jones.** Fuera del Blueprint; llegan como nodos en la fase 5 o 6.
+11. **Test del Blueprint.** Las comprobaciones de salud y de la escalera, como lista de control.
+12. **Examen.** Con el recuento de aperturas a la vista y confirmación escribiendo el nombre.
+13. **Gamificación.** Fuera.
+14. **Modelos.** Núcleo, API y lienzo en la sesión principal; pantallas, diseño y Playwright en
+    sesiones de Sonnet 5.5 con instrucciones cerradas.

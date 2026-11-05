@@ -41,3 +41,6 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0032](0032-huecos-en-las-series.md) | Un hueco en una serie no apaga el indicador |
 | [0033](0033-slippage-en-las-salidas.md) | El slippage también se cobra al salir |
 | [0034](0034-slippage-en-fraccion-del-spread.md) | El slippage por defecto es una fracción del spread de la barra |
+| [0035](0035-cola-local-de-trabajos.md) | En la fase 4 la cola de trabajos es local, sin Redis |
+| [0036](0036-vista-previa-sin-resultados.md) | La vista previa y el Flow Heatmap no cuentan en la N porque no dan resultados |
+| [0037](0037-holdout-invisible-en-la-interfaz.md) | Ninguna pantalla dibuja precios del holdout |
