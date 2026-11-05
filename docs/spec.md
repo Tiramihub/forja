@@ -89,6 +89,8 @@ función se rehace.
    anota en un registro de pruebas (trial log). Ese número entra en el veredicto final.
    **Cambio (ADR-0015):** al número N solo suman las pruebas de selección distintas. Las
    repeticiones exactas, las de robustez y la paridad se registran, pero no suman.
+   **Cambio (ADR-0036):** la vista previa y el Flow Heatmap no son pruebas, porque solo
+   enseñan señales, nunca resultados.
 4. **Determinismo.** Misma estrategia, mismos datos, misma versión del motor y misma
    semilla producen el mismo resultado bit a bit en la misma plataforma.
    - **Cambio (ADR-0012):** entre plataformas distintas (x86 frente a ARM) se exige una

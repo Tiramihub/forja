@@ -1,6 +1,6 @@
 # Plan de la Fase 4: interfaz principal
 
-Fecha: 2026-11-05. Estado: **borrador, pendiente de Adrián** (preguntas al final).
+Fecha: 2026-11-05. Estado: **aprobado** (respuestas al final).
 
 Como pide §17: primero este plan, luego las pruebas y luego el código. La regla de la fase, de
 §17: la interfaz reutiliza el núcleo sin duplicar lógica en la API ni en la web. Todo lo que se
