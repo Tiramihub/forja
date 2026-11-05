@@ -115,7 +115,7 @@ def serie_conversion(
         if not any(par in m.simbolos for m in disponibles):
             continue
         ds = elegir_dataset(almacen, par, dataset_id)
-        t = almacen.leer(ds.dataset_id, par, ds.timeframes[0])
+        t = almacen.leer(ds.dataset_id, par, almacen.tf_base(ds, par))
         valor = t.column("open").to_numpy(zero_copy_only=False).astype(np.float64)
         return SerieConversion(
             t.column("ts").to_numpy().astype(np.int64),
@@ -132,6 +132,17 @@ def serie_conversion(
 
 def params_de(grafo: Grafo) -> dict[str, Any]:
     return {f"{n.id}.{k}": p.valor for n in grafo.nodos for k, p in n.params.items()}
+
+
+def params_cuenta(c: Config) -> dict[str, float]:
+    """Lo que cambia el resultado sin ser ni parámetro del grafo ni coste: entra en la identidad
+    de la prueba cuando no es el de por defecto (así no cambia la de las pruebas de siempre)."""
+    base = Config()
+    return {
+        f"motor.{k}": getattr(c, k)
+        for k in ("capital", "apalancamiento", "stop_out_pct")
+        if getattr(c, k) != getattr(base, k)
+    }
 
 
 def costes_de(f: FichaSimbolo, c: Config) -> Costes:
@@ -173,7 +184,7 @@ def backtest(
     if ficha is None:
         raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
     ds = elegir_dataset(almacen, simbolo, dataset_id)
-    tf_base = ds.timeframes[0]
+    tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
     ts = tabla.column("ts").to_numpy()
     avisos: list[str] = []
@@ -211,7 +222,7 @@ def backtest(
     )
     costes = costes_de(ficha, config)
     periodo_desde, periodo_hasta = ts_a_iso(int(m.barra.ts[0])), ts_a_iso(int(m.barra.ts[-1]))
-    params = params_de(grafo)
+    params = params_de(grafo) | params_cuenta(config)
     prueba = Prueba(
         hash_logica=hash_logica(grafo),
         hash_familia=hash_familia(grafo),

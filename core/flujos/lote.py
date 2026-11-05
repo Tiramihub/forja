@@ -97,8 +97,9 @@ def validar_lote(
     with Registro(registro_ruta) as reg:
         for s in simbolos:
             ds = elegir_dataset(almacen, s, None)
-            ts = almacen.leer(ds.dataset_id, s, ds.timeframes[0]).column("ts").to_numpy()
-            asegurar_corte(reg, s, ds.timeframes[0], ts)
+            tf_base = almacen.tf_base(ds, s)
+            ts = almacen.leer(ds.dataset_id, s, tf_base).column("ts").to_numpy()
+            asegurar_corte(reg, s, tf_base, ts)
     trabajos = [
         {
             "almacen": str(almacen.raiz),
@@ -134,7 +135,9 @@ def validar_lote(
     }
     parejas = [por_indice[i] for i in range(len(trabajos))]
 
-    clave = sha256_canonico([{k: t[k] for k in ("estrategia", "simbolo", "tf")} for t in trabajos])
+    clave = sha256_canonico(
+        [{k: t[k] for k in ("estrategia", "simbolo", "tf", "config", "semilla")} for t in trabajos]
+    )
     carpeta = almacen.raiz / "resultados" / f"lote-{clave[:16]}"
     carpeta.mkdir(parents=True, exist_ok=True)
     datos = {

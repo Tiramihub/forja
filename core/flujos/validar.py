@@ -23,6 +23,7 @@ from typing import Any
 
 import numpy as np
 
+import core
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.data.ficha import FichaSimbolo, fichas_ejemplo, hash_ficha
@@ -100,7 +101,7 @@ def _activos(
         if s == simbolo:
             continue
         ds = elegir_dataset(almacen, s, None)
-        tf_base = ds.timeframes[0]
+        tf_base = almacen.tf_base(ds, s)
         t = almacen.leer(ds.dataset_id, s, tf_base)
         ts = t.column("ts").to_numpy()
         corte = a_ns(asegurar_corte(registro, s, tf_base, ts))
@@ -163,7 +164,7 @@ def validar_en_almacen(
     tf = tf or grafo.timeframe
     ficha = _ficha(simbolo, fichas)
     ds = elegir_dataset(almacen, simbolo, dataset_id)
-    tf_base = ds.timeframes[0]
+    tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
     conversion = serie_conversion(almacen, ficha)
     clave = sha256_canonico(
@@ -174,6 +175,8 @@ def validar_en_almacen(
             "tf": tf,
             "config": cfg.model_dump(mode="json"),
             "motor": asdict(motor),
+            "motor_version": core.MOTOR_VERSION,
+            "ficha": hash_ficha(ficha),
             "semilla": semilla,
             "activos": activos,
         }
@@ -228,6 +231,7 @@ def validar_en_almacen(
         "corte_holdout": ts_a_iso(inf.corte_holdout_ns),
         "activos": [a.simbolo for a in otros],
         "conversion": ref_conversion(conversion),
+        "motor": asdict(motor),
     }
     (carpeta / "estrategia.json").write_text(
         elegido.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8"
@@ -293,6 +297,18 @@ def examinar_en_almacen(
     tabla = almacen.leer(ds.dataset_id, simbolo, datos["tf_base"])
     cfg = ConfigValidacion.model_validate(datos["config"])
     ficha = _ficha(simbolo, fichas)
+    # El holdout se gasta una sola vez: tiene que medir lo mismo que se validó.
+    if hash_ficha(ficha) != Manifiesto.leer(carpeta / "manifest.json").ficha.hash:
+        raise ErrorBacktest(
+            f"la ficha de {simbolo} ha cambiado desde la validación: repite `forja validar` con "
+            "los costes nuevos. No se abre el holdout"
+        )
+    validado = Config(**datos["motor"]) if "motor" in datos else None  # informes antiguos, None
+    if motor is not None and validado is not None and motor != validado:
+        raise ErrorBacktest(
+            "la configuración del motor no es la de la validación: no se abre el holdout"
+        )
+    motor = motor or validado
     r = examen(
         elegido,
         tabla,

@@ -5,6 +5,7 @@ El holdout nunca llega aquí: si la tabla trae una barra que termina después de
 contexto no se crea (ADR-0003). El examen final (capa 9) va por otro camino.
 """
 
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -13,14 +14,15 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
+import core
 from core.canonico import sha256_canonico
-from core.data.ficha import FichaSimbolo
+from core.data.ficha import FichaSimbolo, hash_ficha
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.compilar import Cache
 from core.engine.mercado import Mercado, SerieConversion, construir
 from core.engine.motor import Config, Resultado, ejecutar
-from core.flujos.backtest import costes_de, params_de
+from core.flujos.backtest import costes_de, params_cuenta, params_de
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
 from core.metrics.metricas import retornos_diarios
@@ -31,6 +33,10 @@ from core.optimize.optimizador import ConfigOptimizacion, ResultadoOptimizacion,
 from core.trials.registro import Prueba, Registro, TipoPrueba
 from core.validate.particion import Particion, recortar
 from core.validate.tramos import Ejecucion, MetricasTramo, metricas_tramo
+
+# Un mercado sobre M1 ocupa cientos de MB, y el walk-forward y Monte Carlo piden uno por periodo.
+# Rehacer uno expulsado da lo mismo: el límite solo cambia el tiempo.
+MAX_MERCADOS = 4
 
 
 @dataclass
@@ -80,7 +86,7 @@ class Contexto:
         self.costes = costes_de(self.ficha, self.motor)
         self.familia = hash_familia(self.grafo)
         self.particion = Particion.calcular(self.desde, self.corte_ns)
-        self._mercados: dict[tuple[int, int], tuple[Mercado, Cache]] = {}
+        self._mercados: OrderedDict[tuple[int, int], tuple[Mercado, Cache]] = OrderedDict()
 
     def recorte(self, desde: int, hasta: int) -> pa.Table:
         return recortar(self.tabla, desde, hasta, self.paso)
@@ -132,6 +138,9 @@ class Contexto:
                     conversion=self.conversion,
                 )
                 self._mercados[clave] = (m, {})
+                while len(self._mercados) > MAX_MERCADOS:
+                    self._mercados.popitem(last=False)
+            self._mercados.move_to_end(clave)
             m, cache = self._mercados[clave]
         else:
             m = construir(tabla, self.tf_base, self.tf, self.ficha, conversion=self.conversion)
@@ -183,7 +192,7 @@ class Contexto:
             hasta=ts_a_iso(self.corte_ns),
             tipo=tipo,
             cuenta_seleccion=seleccion,
-            params=params_de(grafo) | (extra or {}),
+            params=params_de(grafo) | params_cuenta(cfg) | (extra or {}),
             costes_hash=costes_de(self.ficha, cfg).hash,
             semilla=cfg.semilla if semilla is None else semilla,
             metricas=metricas,
@@ -224,7 +233,7 @@ class Contexto:
                     hasta=hasta_iso,
                     tipo="backtest",
                     cuenta_seleccion=False,
-                    params=params_de(g),
+                    params=params_de(g) | params_cuenta(self.motor),
                     costes_hash=self.costes.hash,
                     semilla=self.motor.semilla,
                     metricas=e.metricas,
@@ -267,6 +276,11 @@ class Contexto:
                 "costes": self.costes.hash,
                 "semilla": self.semilla,
                 "motor_semilla": self.motor.semilla,
+                # Cada prueba es una columna con la versión del motor en su nombre: otra versión
+                # no puede reescribir este fichero y dejar a las pruebas de antes sin columna.
+                "motor_version": core.MOTOR_VERSION,
+                "ficha": hash_ficha(self.ficha),
+                "cuenta": params_cuenta(self.motor),
             }
             | ({"conversion": self.conversion.dataset_id} if self.conversion else {})
         )
@@ -289,7 +303,7 @@ class Contexto:
                 desde=desde_iso,
                 hasta=hasta_iso,
                 tipo="optimizacion",
-                params=params_de(g),
+                params=params_de(g) | params_cuenta(self.motor),
                 costes_hash=self.costes.hash,
                 semilla=self.motor.semilla,
                 metricas=evaluado.metricas | {"puntuacion": evaluado.puntuacion},

@@ -91,7 +91,7 @@ def optimizar_estrategia(
     if not espacio.dims:
         raise ErrorBacktest("la estrategia no tiene parámetros optimizables")
     ds = elegir_dataset(almacen, simbolo, dataset_id)
-    tf_base = ds.timeframes[0]
+    tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
     ts = tabla.column("ts").to_numpy()
     corte = asegurar_corte(registro, simbolo, tf_base, ts)

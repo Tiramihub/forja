@@ -35,7 +35,7 @@ def dataset_vault(almacen: Almacen, simbolo: str) -> tuple[str, str]:
     if not candidatos:
         raise SystemExit(f"el almacén no tiene el dataset importado de {simbolo}")
     m = max(candidatos, key=lambda m: m.creado)
-    return m.dataset_id, m.timeframes[0]
+    return m.dataset_id, almacen.tf_base(m, simbolo)
 
 
 def comparar_mes(simbolo: str, mes: date, almacen: Almacen, cache: Path) -> tuple[Comparacion, str]:

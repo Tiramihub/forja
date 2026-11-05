@@ -82,7 +82,7 @@ def estres_en_almacen(
     if ficha is None:
         raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
     ds = elegir_dataset(almacen, simbolo, dataset_id)
-    tf_base = ds.timeframes[0]
+    tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
     conversion = serie_conversion(almacen, ficha)
     clave = sha256_canonico(
@@ -170,7 +170,8 @@ def estres_en_almacen(
             + "\n",
             encoding="utf-8",
         )
-    ruta = str(estrategia.resolve())
+    # Al diseñar, la estrategia medida es la elegida: la de `estrategia` tiene otros valores.
+    ruta = str((carpeta / "estrategia.json" if diseno is not None else estrategia).resolve())
     Manifiesto(
         plataforma=plataforma_actual(),
         estrategia={

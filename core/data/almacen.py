@@ -184,6 +184,15 @@ class Almacen:
             raise FileNotFoundError(f"el dataset {dataset_id} no tiene {simbolo} {tf}")
         return a_canonico(pa.concat_tables([leer_parquet(f) for f in ficheros]))
 
+    def tf_base(self, m: ManifiestoDataset, simbolo: str) -> str:
+        """El timeframe más fino del símbolo en el dataset, el que se usa como serie base. El
+        manifiesto los ordena alfabéticamente, y no todos los símbolos tienen por qué tenerlos
+        todos."""
+        hay = [tf for tf in TIMEFRAMES if (self.ruta(m.dataset_id) / simbolo / tf).is_dir()]
+        if not hay:
+            raise FileNotFoundError(f"el dataset {m.dataset_id} no tiene {simbolo}")
+        return hay[0]
+
     def verificar(self, dataset_id: str) -> bool:
         """Si el contenido en disco sigue dando el hash que es su id."""
         m = self.manifiesto(dataset_id)

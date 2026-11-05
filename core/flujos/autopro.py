@@ -104,8 +104,9 @@ def dias_con_barras(
     tampoco el espacio de búsqueda puede salir del holdout."""
     ficha = fichas_ejemplo()[simbolo]
     ds = elegir_dataset(almacen, simbolo, dataset_id)
-    ts = almacen.leer(ds.dataset_id, simbolo, ds.timeframes[0]).column("ts").to_numpy()
-    ts = ts[ts < a_ns(asegurar_corte(registro, simbolo, ds.timeframes[0], ts))]
+    tf_base = almacen.tf_base(ds, simbolo)
+    ts = almacen.leer(ds.dataset_id, simbolo, tf_base).column("ts").to_numpy()
+    ts = ts[ts < a_ns(asegurar_corte(registro, simbolo, tf_base, ts))]
     dia = Calendario(ficha.zona_sesion, ficha.cierre_diario).broker(ts) // DIA_NS
     cuenta = np.bincount((dia + 3) % 7, minlength=7)
     return tuple(d for k, d in enumerate(DIAS_SEMANA) if cuenta[k] >= 0.01 * len(ts))

@@ -93,7 +93,7 @@ def examinar(args: argparse.Namespace) -> int:
     almacen = Almacen(raiz_almacen())
     try:
         with Registro(almacen.raiz / "forja.sqlite") as registro:
-            ex = examinar_en_almacen(carpeta, almacen=almacen, registro=registro, motor=Config())
+            ex = examinar_en_almacen(carpeta, almacen=almacen, registro=registro)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
