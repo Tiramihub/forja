@@ -64,6 +64,7 @@ def compilar(texto: str, nombre: str, destino: Path) -> Compilacion:
     ex5 = mq5.with_suffix(".ex5")
     ex5.unlink(missing_ok=True)
     log = mq5.with_suffix(".log")
+    log.unlink(missing_ok=True)
     # MetaEditor no devuelve un código de salida útil: manda el registro.
     subprocess.run(
         [str(MT5 / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"],

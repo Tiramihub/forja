@@ -25,13 +25,20 @@ def evaluador(tipo: str) -> Callable[[Evaluador], Evaluador]:
     return registrar
 
 
+def _tramos_validos(x: np.ndarray) -> list[tuple[int, int]]:
+    """Los tramos seguidos de valores finitos de x."""
+    bien = np.isfinite(x)
+    cambios = np.flatnonzero(np.diff(np.r_[False, bien, False].astype(np.int8)))
+    return [(int(a), int(b)) for a, b in zip(cambios[::2], cambios[1::2], strict=True)]
+
+
 def desde_validos(f: Callable[[np.ndarray], np.ndarray], x: np.ndarray) -> np.ndarray:
-    """Aplica f desde el primer valor finito de x (como el `begin` de MT5): una EMA de un RSI
-    no arrastra los NaN del calentamiento del RSI."""
+    """Aplica f a cada tramo de valores finitos de x. Por delante, como el `begin` de MT5: una
+    EMA de un RSI no arrastra los NaN del calentamiento del RSI. En medio (una división entre 0
+    en una barra plana), el indicador vuelve a calentar: un NaN no lo apaga para siempre."""
     out = np.full(len(x), np.nan)
-    validos = np.flatnonzero(np.isfinite(x))
-    if len(validos):
-        out[validos[0] :] = f(x[validos[0] :])
+    for a, b in _tramos_validos(x):
+        out[a:b] = f(x[a:b])
     return out
 
 
@@ -135,17 +142,11 @@ def desde_validos_varias(
     f: Callable[[np.ndarray], tuple[np.ndarray, ...]], x: np.ndarray
 ) -> tuple[np.ndarray, ...]:
     """Como `desde_validos`, para un indicador con varias salidas."""
-    validos = np.flatnonzero(np.isfinite(x))
-    if not len(validos):
-        vacio = np.full(len(x), np.nan)
-        return tuple(vacio.copy() for _ in f(np.full(1, np.nan)))
-    partes = f(x[validos[0] :])
-    salida = []
-    for parte in partes:
-        v = np.full(len(x), np.nan)
-        v[validos[0] :] = parte
-        salida.append(v)
-    return tuple(salida)
+    salida = tuple(np.full(len(x), np.nan) for _ in f(np.full(1, np.nan)))
+    for a, b in _tramos_validos(x):
+        for v, parte in zip(salida, f(x[a:b]), strict=True):
+            v[a:b] = parte
+    return salida
 
 
 @evaluador("indicador.macd")
@@ -255,10 +256,12 @@ def _extremo_n(f: Callable[..., np.ndarray], fuente: int) -> Evaluador:
         n = int(p["barras"])
         incluir = p["incluir_actual"] == "si"
         out = np.full(len(x), np.nan)
-        for j in range(len(x)):
-            fin = j + 1 if incluir else j
-            if fin - n >= 0:
-                out[j] = f(x[fin - n : fin])
+        if n <= len(x):
+            extremos = f(np.lib.stride_tricks.sliding_window_view(x, n), axis=1)
+            if incluir:
+                out[n - 1 :] = extremos
+            else:
+                out[n:] = extremos[:-1]
         return {"valor": out}
 
     return evaluar

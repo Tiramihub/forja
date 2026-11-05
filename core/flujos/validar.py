@@ -90,7 +90,10 @@ def _activos(
     nombres: list[str] | None,
     fichas: dict[str, FichaSimbolo],
 ) -> list[Activo]:
-    """Los otros activos del multiactivo, cada uno cortado en su propio holdout."""
+    """Los otros activos del multiactivo, cada uno cortado en su propio holdout. Si los elige
+    Forja, se salta el que no se pueda convertir a la divisa de la cuenta: su falta no invalida
+    la estrategia. Si los pide el usuario, es un error."""
+    automaticos = nombres is None
     if nombres is None:
         en_almacen = sorted({s for m in almacen.listar() for s in m.simbolos})
         nombres = [
@@ -100,12 +103,18 @@ def _activos(
     for s in nombres:
         if s == simbolo:
             continue
+        ficha_s = _ficha(s, fichas)
+        try:
+            conversion = serie_conversion(almacen, ficha_s)
+        except ErrorBacktest:
+            if automaticos:
+                continue
+            raise
         ds = elegir_dataset(almacen, s, None)
         tf_base = almacen.tf_base(ds, s)
         t = almacen.leer(ds.dataset_id, s, tf_base)
         ts = t.column("ts").to_numpy()
         corte = a_ns(asegurar_corte(registro, s, tf_base, ts))
-        ficha_s = _ficha(s, fichas)
         out.append(
             Activo(
                 s,
@@ -114,7 +123,7 @@ def _activos(
                 tf_base,
                 corte,
                 ds.dataset_id,
-                serie_conversion(almacen, ficha_s),
+                conversion,
             )
         )
     return out

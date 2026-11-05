@@ -179,9 +179,14 @@ def _lanzar(terminal: Path, ini: Path) -> None:
     """El terminal lee su configuración al arrancar: abierto, no haría caso del `.ini`."""
     if terminal_abierto():
         raise ErrorTerminal("MT5 está abierto: ciérralo, el tester lo arranca por comandos")
-    subprocess.run(
-        [str(MT5 / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=TIEMPO_MAXIMO_S
-    )
+    try:
+        subprocess.run(
+            [str(MT5 / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=TIEMPO_MAXIMO_S
+        )
+    except subprocess.TimeoutExpired as e:
+        raise ErrorTerminal(
+            f"MT5 no ha terminado en {TIEMPO_MAXIMO_S} s: mira el terminal y ciérralo a mano"
+        ) from e
 
 
 def _no_escribio(terminal: Path, que: str) -> ErrorTerminal:
@@ -251,10 +256,11 @@ def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:
     mq5 = destino / fuente.name
     mq5.write_text(texto, encoding="utf-16")
     log = destino / "compilacion_datos.log"
+    log.unlink(missing_ok=True)  # uno viejo diría «0 errores» aunque hoy no se compile
     subprocess.run(
         [str(MT5 / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"], check=False, timeout=300
     )
-    if " 0 error" not in log.read_bytes().decode("utf-16", errors="ignore"):
+    if not log.exists() or " 0 error" not in log.read_bytes().decode("utf-16", errors="ignore"):
         raise ErrorTerminal("no compila el script de exportación")
     ini = terminal / "forja_datos.ini"
     ini.write_text(

@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from core.data.ficha import FichaSimbolo
-from core.engine.mercado import SerieConversion
+from core.engine.mercado import ErrorMercado, SerieConversion
 from core.optimize.espacio import Indice
 from core.validate.config import Umbrales
 from core.validate.contexto import Contexto
@@ -63,6 +63,8 @@ def multiactivo(
     res = ResultadoMultiactivo()
     pruebas = []
     for a in [propio, *activos]:
+        if a.tabla.num_rows == 0:  # todo lo que tiene cae dentro de su holdout
+            continue
         for tf in timeframes_vecinos(ctx.tf, a.tf_base):
             if a is propio and tf == ctx.tf:
                 continue  # es la propia estrategia
@@ -82,7 +84,10 @@ def multiactivo(
                 manifiesto_ruta=ctx.manifiesto_ruta,
                 conversion=a.conversion,
             )
-            is_, oos, total = sub.tramos(sub.ejecutar(None, sub.desde, sub.fin))
+            try:
+                is_, oos, total = sub.tramos(sub.ejecutar(None, sub.desde, sub.fin))
+            except ErrorMercado:  # sin datos con los que convertir en ese periodo: no se mide
+                continue
             e = embudo(is_, oos, total, None, umbrales)
             res.celdas[(a.simbolo, tf)] = Celda(
                 e.superado, e.primer_fallo, oos.sharpe, total.neto, total.operaciones

@@ -26,6 +26,7 @@ from core.data.remuestreo import remuestrear
 from core.data.tiempo import Calendario
 from core.flujos.descarga import PREFIJO_NOTA
 from core.mql.terminal import MT5, carpeta_terminal
+from core.mql.tester import cuenta_del_terminal, seccion_cuenta
 
 RAIZ = Path(__file__).resolve().parents[1]
 DESTINO = RAIZ / "tests" / "golden" / "datos"
@@ -80,8 +81,10 @@ def compilar(terminal: Path) -> None:
 
 def ejecutar(terminal: Path) -> None:
     ini = terminal / "forja_golden.ini"
+    cuenta = cuenta_del_terminal(terminal)
     ini.write_text(
-        "[StartUp]\nScript=Forja\\exportar_indicadores\nSymbol=EURUSD\nPeriod=H1\n"
+        (seccion_cuenta(cuenta) if cuenta else "")
+        + "[StartUp]\nScript=Forja\\exportar_indicadores\nSymbol=EURUSD\nPeriod=H1\n"
         "ShutdownTerminal=1\n",
         encoding="utf-16",
     )

@@ -1,6 +1,7 @@
 """Fallos encontrados al revisar el código: cada prueba reproduce uno."""
 
 import json
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,11 +19,14 @@ from core.data.remuestreo import TF_NS
 from core.data.tiempo import Calendario
 from core.engine.mercado import construir
 from core.engine.motor import Config
+from core.engine.series import EVALUADORES, desde_validos, desde_validos_varias
 from core.flujos.backtest import ErrorBacktest, backtest
 from core.flujos.lote import validar_lote
-from core.flujos.validar import examinar_en_almacen, validar_en_almacen
+from core.flujos.validar import _activos, examinar_en_almacen, validar_en_almacen
 from core.graph.migrar import cargar_fichero
+from core.indicators import medias, osciladores
 from core.metrics.metricas import retornos_diarios
+from core.mql import tester
 from core.optimize.espacio import Dimension, Espacio
 from core.optimize.metodos import sobol
 from core.trials.registro import Prueba, Registro
@@ -359,3 +363,78 @@ def test_estres_al_disenar_el_manifiesto_apunta_a_lo_elegido(tmp_path: Path) -> 
     m = Manifiesto.leer(r.carpeta / "manifest.json")
     problemas = [p for p in m.verificar(almacen=a, base=tmp_path) if "estrategia" in p]
     assert problemas == []
+
+
+def test_un_hueco_en_medio_no_apaga_el_indicador() -> None:
+    """Una división entre 0 da NaN en una barra: el indicador vuelve a calentar (ADR-0032)."""
+    x = np.array([1.0, 2.0, np.nan, 3.0, 4.0, 5.0, 6.0])
+    valor = desde_validos(lambda v: medias.sma(v, 2), x)
+    assert np.array_equal(valor, [np.nan, 1.5, np.nan, np.nan, 3.5, 4.5, 5.5], equal_nan=True)
+    ema = desde_validos(lambda v: medias.ema(v, 2), x)
+    assert np.isfinite(ema[-1])
+    # Sin huecos, lo mismo de siempre; con el calentamiento delante, también.
+    y = np.r_[np.nan, np.nan, np.arange(1.0, 30.0)]
+    assert np.array_equal(
+        desde_validos(lambda v: medias.ema(v, 5), y)[2:], medias.ema(y[2:], 5), equal_nan=True
+    )
+    partes = desde_validos_varias(lambda v: osciladores.macd(v, 3, 6, 2), np.r_[y, np.nan, y])
+    assert len(partes) == 3 and np.isfinite(partes[0][-1])
+    vacio = desde_validos_varias(lambda v: osciladores.macd(v, 3, 6, 2), np.full(4, np.nan))
+    assert all(np.isnan(p).all() for p in vacio)
+
+
+@pytest.mark.parametrize("incluir", ["si", "no"])
+def test_extremo_n_da_lo_mismo_que_la_definicion(incluir: str) -> None:
+    t = serie_sintetica(dias=5, semilla=1)
+    m = construir(t, "H1", "H1", e.ficha_sintetica())
+    n = 7
+    x = m.barra.h
+    valor = EVALUADORES["nivel.maximo_n"](
+        m, {}, {"precio": "bid", "barras": n, "incluir_actual": incluir}
+    )["valor"]
+    for j in range(len(x)):
+        fin = j + 1 if incluir == "si" else j
+        esperado = x[fin - n : fin].max() if fin - n >= 0 else np.nan
+        assert np.array_equal(valor[j], esperado, equal_nan=True)
+    corto = construir(serie_sintetica(dias=1, semilla=1), "H1", "H1", e.ficha_sintetica())
+    largo = EVALUADORES["nivel.minimo_n"](
+        corto, {}, {"precio": "bid", "barras": 500, "incluir_actual": "si"}
+    )["valor"]
+    assert np.isnan(largo).all()
+
+
+def test_un_activo_que_no_se_puede_convertir_no_tumba_la_validacion(tmp_path: Path) -> None:
+    almacen, _ = _sin_almacen_de_otro(tmp_path)
+    ficha = e.ficha_sintetica()
+    otro = ficha.model_copy(update={"simbolo": "OTRO", "divisa_beneficio": "EUR"})
+    t = serie_sintetica(dias=300, semilla=2, vol_diaria=0.005)
+    almacen.escribir({("OTRO", "H1"): t}, fuente="dukascopy")
+    fichas = {"SINT": ficha, "OTRO": otro}
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        # Elegidos por Forja: se salta el que no se puede convertir.
+        assert _activos(almacen, reg, "SINT", ficha, None, fichas) == []
+        # Pedido a mano: es un error, y se dice.
+        with pytest.raises(ErrorBacktest, match="convertir"):
+            _activos(almacen, reg, "SINT", ficha, ["OTRO"], fichas)
+
+
+def test_multiactivo_salta_un_activo_sin_barras(tmp_path: Path) -> None:
+    propio = serie_sintetica(dias=300, semilla=1, vol_diaria=0.005)
+    vacio = propio.slice(0, 0)
+    with Registro(tmp_path / "r.sqlite") as reg:
+        ctx = contexto(reg, tmp_path, propio, e.ventaja())
+        activo = Activo("OTRO", vacio, e.ficha_sintetica(), "H1", 0, "sintetico")
+        res = multiactivo(ctx, ctx.espacio.actual, [activo], Umbrales())
+    assert res.relacionados == [] and res.pct_relacionados is None
+
+
+def test_el_terminal_que_no_acaba_es_un_error_del_terminal(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    def tarda(*_: Any, **__: Any) -> None:
+        raise subprocess.TimeoutExpired("terminal64", 1)
+
+    monkeypatch.setattr(tester, "terminal_abierto", lambda: False)
+    monkeypatch.setattr(tester.subprocess, "run", tarda)
+    with pytest.raises(tester.ErrorTerminal, match="no ha terminado"):
+        tester._lanzar(tmp_path, tmp_path / "x.ini")

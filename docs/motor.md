@@ -14,7 +14,8 @@ Código: `core/engine/` (mercado, series, compilar, núcleo y motor), `core/metr
      un spread fijo). La divisa de beneficio se pasa a la de la cuenta (USD) barra a barra.
 2. **Series** (`series.py`). Cada nodo de series es una función pura de arrays sobre las
    barras de la estrategia, y se evalúa en orden topológico. Los indicadores que reciben
-   una serie con calentamiento empiezan en su primer valor válido, como el `begin` de MT5.
+   una serie con calentamiento empiezan en su primer valor válido, como el `begin` de MT5. Si
+   la serie tiene un hueco en medio, vuelven a calentar después de él (ADR-0032).
 3. **Compilación** (`compilar.py`). Las órdenes, salidas y riesgo del grafo se traducen a
    los arrays del núcleo. No hay lógica duplicada a mano (principio 7).
 4. **Núcleo** (`nucleo.py`). Un bucle Numba, sin `fastmath`, sobre la **serie base**.
