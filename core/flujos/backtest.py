@@ -27,6 +27,7 @@ from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import cargar_fichero
 from core.metrics.metricas import calcular, resumen
+from core.progreso import Progreso, avisar
 from core.reportes.html import generar
 from core.trials.manifiesto import Costes, Manifiesto, plataforma_actual
 from core.trials.registro import Prueba, Registro, calcular_corte
@@ -175,8 +176,10 @@ def backtest(
     config: Config | None = None,
     base: Path | None = None,
     comando: list[str] | None = None,
+    progreso: Progreso | None = None,
 ) -> Backtest:
     config = config or Config()
+    avisar(progreso, "datos", 1, 4)
     base = base or Path.cwd()
     grafo = cargar_fichero(estrategia)
     tf = tf or grafo.timeframe
@@ -210,7 +213,9 @@ def backtest(
     m = construir(tabla, tf_base, tf, ficha, conversion=conversion, dataset_id=ds.dataset_id)
     if tf_base == "M15" and tf in ("M15",):
         avisos.append("Modelo intrabarra a resolución M15 con «stop primero» (ADR-0008).")
+    avisar(progreso, "motor", 2, 4)
     resultado = ejecutar(grafo, m, config)
+    avisar(progreso, "metricas", 3, 4)
     metricas = calcular(
         resultado.operaciones,
         resultado.equity,
@@ -293,6 +298,7 @@ def backtest(
         prueba_id=prueba_id,
     )
     manifiesto.guardar(carpeta / "manifest.json")
+    avisar(progreso, "reporte", 4, 4)
     contexto = {
         "simbolo": simbolo,
         "tf": tf,

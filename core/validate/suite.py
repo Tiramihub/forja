@@ -30,6 +30,7 @@ from core.engine.motor import Config
 from core.flujos.backtest import a_ns, asegurar_corte
 from core.graph.esquema import Grafo
 from core.optimize.espacio import Indice, Valor
+from core.progreso import Progreso, avisar
 from core.trials.registro import Registro
 from core.validate.config import ConfigValidacion
 from core.validate.contexto import Contexto, OptimizacionTramo
@@ -243,6 +244,13 @@ def _capa_regimen(r: ResultadoRegimen) -> Capa:
     return Capa("regimen", "Régimen", "aprobado", "El beneficio no depende de un solo régimen.")
 
 
+# Las etapas que avisa `validar`, en orden (plan de la Fase 4, §1).
+ETAPAS = (
+    "seleccion", "beta", "embudo", "significacion", "sensibilidad", "montecarlo", "multiactivo",
+    "regimen", "veredicto",
+)  # fmt: skip
+
+
 def validar(
     grafo: Grafo,
     tabla: Any,
@@ -261,10 +269,17 @@ def validar(
     procesos: int = 1,
     manifiesto_ruta: str | None = None,
     conversion: SerieConversion | None = None,
+    progreso: Progreso | None = None,
 ) -> Informe:
     """Capas 1-8 y el preveredicto. `tabla` es la serie base del activo: el holdout se corta
     aquí, con el corte del registro (o se fija si aún no hay, ADR-0003)."""
     cfg = config or ConfigValidacion()
+    pasos = len(ETAPAS)
+
+    def paso(etapa: str) -> None:
+        avisar(progreso, etapa, ETAPAS.index(etapa) + 1, pasos)
+
+    paso("seleccion")
     ts = tabla.column("ts").to_numpy()
     corte = a_ns(asegurar_corte(registro, simbolo, tf_base, ts))
     ctx = Contexto(
@@ -348,13 +363,16 @@ def validar(
             d.explicacion,
         )
         informe.pruebas_familia = registro.contar(ctx.familia)
+        paso("veredicto")
         return informe
 
     # 2. Control de beta, antes de cualquier veredicto.
+    paso("beta")
     informe.beta = control_beta(ctx, idx, sig)
     estados["beta"] = _capa_beta(informe.beta, sig.beta_t_min)
 
     # 3. Embudo (con el walk-forward solo si sin él no falla ya).
+    paso("embudo")
     e = embudo(is_, oos, total, None, cfg.umbrales)
     if e.superado:
         informe.walkforward = walkforward(ctx, cfg.walkforward, cfg.optimizacion)
@@ -365,6 +383,7 @@ def validar(
         return cerrar()
 
     # 4. Significación.
+    paso("significacion")
     informe.dsr = deflated_sharpe(ctx, idx, sig)
     estados["dsr"] = _capa_dsr(informe.dsr, sig.dsr_min)
     informe.azar = azar(ctx, idx, sig, informe.dsr.n_efectiva, semilla)
@@ -376,14 +395,18 @@ def validar(
         return cerrar()
 
     # 5. Robustez.
+    paso("sensibilidad")
     informe.sensibilidad = sensibilidad(ctx, idx, cfg.sensibilidad, cfg.umbrales, semilla)
     estados["sensibilidad"] = _capa_sensibilidad(informe.sensibilidad)
+    paso("montecarlo")
     informe.montecarlo = montecarlo(ctx, idx, cfg.montecarlo, semilla)
     estados["montecarlo"] = _capa_montecarlo(informe.montecarlo, cfg)
+    paso("multiactivo")
     informe.multiactivo = multiactivo(ctx, idx, activos or [], cfg.umbrales)
     estados["multiactivo"] = _capa_multiactivo(
         informe.multiactivo, cfg.multiactivo.min_supervivencia_pct
     )
+    paso("regimen")
     informe.regimen = regimen(ctx, idx, cfg.regimen)
     estados["regimen"] = _capa_regimen(informe.regimen)
     return cerrar()

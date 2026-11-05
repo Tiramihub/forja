@@ -45,6 +45,7 @@ from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar, cargar_fichero
 from core.optimize.meseta import en_el_borde
+from core.progreso import Progreso
 from core.reportes.validacion import generar_validacion
 from core.trials.manifiesto import Manifiesto, plataforma_actual
 from core.trials.registro import Registro
@@ -146,6 +147,7 @@ def validar_en_almacen(
     base: Path | None = None,
     comando: list[str] | None = None,
     fichas: dict[str, FichaSimbolo] | None = None,
+    progreso: Progreso | None = None,
 ) -> Validacion:
     """`fichas`: las fichas de los símbolos (por defecto, las del paquete)."""
     if registro is None:
@@ -165,6 +167,7 @@ def validar_en_almacen(
                 base=base,
                 comando=comando,
                 fichas=fichas,
+                progreso=progreso,
             )
     fichas = fichas or fichas_ejemplo()
     cfg = config or ConfigValidacion()
@@ -213,6 +216,7 @@ def validar_en_almacen(
         procesos=procesos,
         manifiesto_ruta=manifiesto_ruta,
         conversion=conversion,
+        progreso=progreso,
     )
     elegido = con_valores(grafo, inf.elegida)
     if isinstance(estrategia, Path):
