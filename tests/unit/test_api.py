@@ -8,6 +8,7 @@ import json
 import sqlite3
 import time
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -163,3 +164,38 @@ def test_copias_de_seguridad_al_arrancar(tmp_path: Path) -> None:
     with TestClient(crear_app(raiz, PRUEBA)):
         pass
     assert list((raiz / "copias").glob("proyectos-*.sqlite"))
+
+
+# --- lienzo (ADR-0036 y ADR-0037) ---------------------------------------------------
+
+
+def test_vista_previa_y_flujo_terminan_en_el_corte_y_no_registran(
+    entorno: Path,  # noqa: F811
+) -> None:
+    raiz = entorno / "almacen"
+    grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
+    pet = {"grafo": grafo, "simbolo": "XAUUSD", "tf": "H1", "ventana": 100}
+    with TestClient(crear_app(raiz)) as c:
+        v = c.post("/api/lienzo/vista-previa", json=pet).json()
+        f = c.post("/api/lienzo/flujo", json=pet).json()
+        mal = c.post("/api/lienzo/vista-previa", json=pet | {"simbolo": "NOEXISTE"})
+    with Registro(raiz / "forja.sqlite") as reg:
+        corte = reg.corte("XAUUSD")
+        assert reg._con.execute("SELECT count(*) FROM prueba").fetchone()[0] == 0
+    assert corte is not None and v["corte_holdout"].startswith(corte[:10])
+    assert len(v["ts"]) == 100
+    corte_ns = int(datetime.fromisoformat(v["corte_holdout"]).timestamp() * 1e9)
+    assert max(v["ts"]) < corte_ns
+    assert set(v) >= {"senales", "entradas"} and not set(v) & {"operaciones", "neto", "metricas"}
+    assert f["ordenes"] and all(0 <= x["pct"] <= 100 for x in f["cables"])
+    assert mal.status_code == 422
+
+
+def test_salud_riesgo_estilo_y_el_hueco_del_regimen(cliente: TestClient) -> None:
+    grafo = json.loads(GRAFO.read_text(encoding="utf-8"))
+    r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
+    assert r["salud"]["pct"] == 100.0 and r["estilo"] == "intradia"
+    assert r["regimen"] is None and "fase 5" in r["regimen_aviso"]
+    grafo["nodos"] = [n for n in grafo["nodos"] if not n["tipo"].startswith("salida.")]
+    r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
+    assert r["salud"]["pct"] < 100.0 and "G09" in {f["codigo"] for f in r["salud"]["fallos"]}

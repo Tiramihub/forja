@@ -18,11 +18,21 @@ from pydantic import BaseModel, Field, ValidationError
 
 import core
 from cli.config import raiz_almacen
+from core.data.almacen import Almacen
+from core.data.formato import ts_a_iso
+from core.engine.compilar import ErrorCompilacion
+from core.engine.flujo import flujo, vista_previa
+from core.engine.mercado import ErrorMercado
+from core.flujos.backtest import ErrorBacktest, elegir_dataset
+from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
-from core.graph.migrar import GrafoInvalido, cargar
-from core.graph.validar import error_de_esquema, validar
+from core.graph.migrar import GrafoInvalido, cargar, migrar
+from core.graph.salud import estilo, riesgo, salud
+from core.graph.validar import error_de_esquema
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
+from core.trials.registro import Registro
+from core.validate.contexto import MAX_MERCADOS
 from workers.cola import ESTADOS_FINALES, Cola, ErrorPeticion, Tarea
 from workers.tareas import TAREAS, analizar
 
@@ -38,19 +48,33 @@ class NuevaVersion(BaseModel):
     comentario: str = ""
 
 
+class PeticionLienzo(BaseModel):
+    grafo: dict[str, Any]
+    simbolo: str
+    tf: str | None = None
+    dataset: str | None = None
+    ventana: int = Field(default=500, ge=10, le=20_000)
+
+
+class PeticionSalud(BaseModel):
+    grafo: dict[str, Any]
+    operaciones: int | None = None
+    duracion_mediana_min: float | None = None
+    capital: float = 10_000.0
+
+
 class NuevoTrabajo(BaseModel):
     tipo: str
     opciones: dict[str, Any] = Field(default_factory=dict)
 
 
 def _errores(datos: dict[str, Any]) -> list[dict[str, Any]]:
+    """Los errores del grafo, con la migración de versión de siempre (`cargar`)."""
     try:
-        g = Grafo.model_validate(datos)
-    except ValidationError as e:
-        errores = [error_de_esquema(e)]
-    else:
-        errores = validar(g)
-    return [{"codigo": e.codigo, "nodo": e.nodo, "mensaje": e.mensaje} for e in errores]
+        cargar(datos)
+    except GrafoInvalido as e:
+        return [{"codigo": x.codigo, "nodo": x.nodo, "mensaje": x.mensaje} for x in e.errores]
+    return []
 
 
 def crear_app(
@@ -166,6 +190,86 @@ def crear_app(
             "cambiados": [c.__dict__ for c in d.cambiados],
             "iguales": d.iguales,
         }
+
+    # --- lienzo: vista previa, flujo y barra superior (ADR-0036 y ADR-0037) -------------
+
+    mercados: dict[tuple[str, str, str], tuple[Any, int]] = {}
+
+    def mercado_de(pet: PeticionLienzo, grafo: Grafo) -> tuple[Any, int]:
+        """El mercado hasta el corte del holdout, en caché por dataset (MAX_MERCADOS)."""
+        almacen = Almacen(raiz)
+        simbolo = pet.simbolo.upper()
+        tf = pet.tf or grafo.timeframe
+        ds = elegir_dataset(almacen, simbolo, pet.dataset)
+        clave = (ds.dataset_id, simbolo, tf)
+        if clave not in mercados:
+            with Registro(raiz / "forja.sqlite") as reg:
+                mercados[clave] = mercado_para_lienzo(almacen, reg, simbolo, tf, ds.dataset_id)
+            while len(mercados) > MAX_MERCADOS:
+                mercados.pop(next(iter(mercados)))
+        return mercados[clave]
+
+    def grafo_valido(datos: dict[str, Any]) -> Grafo:
+        errores = _errores(datos)
+        if errores:
+            raise HTTPException(422, {"errores": errores})
+        return cargar(datos)
+
+    def lienzo(pet: PeticionLienzo) -> tuple[Grafo, Any, int]:
+        g = grafo_valido(pet.grafo)
+        try:
+            m, corte = mercado_de(pet, g)
+        except (ErrorBacktest, ErrorMercado) as e:
+            raise HTTPException(422, str(e)) from e
+        return g, m, corte
+
+    @app.post("/api/lienzo/vista-previa")
+    def vista(pet: PeticionLienzo) -> dict[str, Any]:
+        g, m, corte = lienzo(pet)
+        try:
+            v = vista_previa(g, m, ventana=pet.ventana)
+        except ErrorCompilacion as e:
+            raise HTTPException(422, str(e)) from e
+        return {
+            "ts": v.ts.tolist(), "o": v.o.tolist(), "h": v.h.tolist(), "l": v.lo.tolist(),
+            "c": v.c.tolist(), "senales": v.senales, "entradas": v.entradas,
+            "corte_holdout": ts_a_iso(corte), "aviso": "Solo señales: sin operaciones ni "
+            "resultados (ADR-0036). Termina en el corte del holdout (ADR-0037).",
+        }  # fmt: skip
+
+    @app.post("/api/lienzo/flujo")
+    def ver_flujo(pet: PeticionLienzo) -> dict[str, Any]:
+        g, m, corte = lienzo(pet)
+        try:
+            f = flujo(g, m)
+        except ErrorCompilacion as e:
+            raise HTTPException(422, str(e)) from e
+        return {
+            "cables": [c.__dict__ for c in f.cables],
+            "diagnostico": [d.__dict__ for d in f.diagnostico],
+            "ordenes": [o.__dict__ for o in f.ordenes],
+            "barras": int(m.barra.n),
+            "corte_holdout": ts_a_iso(corte),
+        }
+
+    @app.post("/api/lienzo/salud")
+    def ver_salud(pet: PeticionSalud) -> dict[str, Any]:
+        try:  # aunque tenga errores de reglas: la salud es justo lo que los cuenta
+            g = Grafo.model_validate(migrar(pet.grafo))
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        except ValidationError as e:
+            raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
+        s = salud(g, operaciones=pet.operaciones, capital=pet.capital)
+        r = riesgo(g, capital=pet.capital)
+        return {
+            "salud": {"pct": s.pct, "comprobaciones": s.comprobaciones,
+                      "fallos": [f.__dict__ for f in s.fallos]},
+            "riesgo": {"pct": r.pct, "por_orden": r.por_orden},
+            "estilo": estilo(g, duracion_mediana_min=pet.duracion_mediana_min),
+            "regimen": None,
+            "regimen_aviso": "Sin clasificador: llega en la fase 5.",
+        }  # fmt: skip
 
     # --- trabajos -----------------------------------------------------------------
 
