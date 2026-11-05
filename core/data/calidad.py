@@ -78,7 +78,24 @@ def informe_calidad(
     inf["cobertura_pct"] = round(100.0 * n / esperadas, 3) if esperadas else None
     inf["barras_fin_de_semana"] = int(calendario.fin_de_semana(ts).sum())
 
-    ask_c = tabla.column("ask_close").to_numpy(zero_copy_only=False).astype(float)
+    ask_o, ask_h, ask_l, ask_c = (
+        tabla.column(f"ask_{k}").to_numpy(zero_copy_only=False).astype(float)
+        for k in ("open", "high", "low", "close")
+    )
+    # Un ask bajo el bid es un spread negativo: el motor cobraría menos de lo real. NaN: sin ask.
+    with np.errstate(invalid="ignore"):
+        ask_malo = (
+            (ask_c < c)
+            | (ask_o < o)
+            | (ask_h < h)
+            | (ask_l < lo)
+            | (ask_h < np.maximum(ask_o, ask_c))
+            | (ask_l > np.minimum(ask_o, ask_c))
+        )
+    inf["ask_incoherente"] = {
+        "numero": int(ask_malo.sum()),
+        "ejemplos": _ejemplos(ts, np.flatnonzero(ask_malo)),
+    }
     spread = ask_c - c
     if punto:
         spread = spread / punto

@@ -34,8 +34,10 @@ def ejecutar(args: argparse.Namespace) -> int:
         ConfigOptimizacion(metodo="auto", presupuesto=args.presupuesto) if args.disenar else None
     )
     comando = ["forja", "estres", args.estrategia, "--data", args.data, "--modelo", args.modelo]
+    comando += ["--tf", args.tf] if args.tf else []
     comando += ["--horizonte", str(args.horizonte), "--caminos", str(args.caminos)]
-    comando += ["--semilla", str(args.semilla)]
+    comando += ["--bloque", str(args.bloque), "--semilla", str(args.semilla)]
+    comando += ["--min-operaciones", str(args.min_operaciones)]
     comando += ["--disenar", "--presupuesto", str(args.presupuesto)] if args.disenar else []
     try:
         with Registro(almacen.raiz / "forja.sqlite") as registro:

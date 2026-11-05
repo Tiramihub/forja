@@ -30,6 +30,7 @@ PREFIJO_NOTA = "Descargado"
 MAX_COCIENTE_PRECIO = 1000.0
 MAX_SALTOS_PCT = 2.0
 MAX_SIN_ASK_PCT = 1.0
+MAX_ASK_MALO_PCT = 0.1
 
 
 @dataclass
@@ -72,6 +73,10 @@ def alertas_calidad(calidad: dict[str, Any], fuente: str, tabla: Any) -> list[st
         sin_ask = calidad.get("barras_sin_ask", 0)
         if sin_ask * 100 / filas > MAX_SIN_ASK_PCT:
             alertas.append(f"{sin_ask * 100 / filas:.1f} % de las barras sin ask")
+    # Unas pocas pasan en los índices de Dukascopy (40 de 4 millones en ES): se cuentan y siguen.
+    ask_malo = calidad.get("ask_incoherente", {}).get("numero", 0)
+    if ask_malo * 100 / filas > MAX_ASK_MALO_PCT:
+        alertas.append(f"ask incoherente en el {ask_malo * 100 / filas:.1f} % de las barras")
     cierre = tabla.column("close").to_numpy()
     if cierre.min() <= 0:
         alertas.append("cierres menores o iguales a cero")

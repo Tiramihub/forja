@@ -70,8 +70,6 @@ class ResultadoWF:
     modo: Modo
     reducidas: bool
     ventanas: list[VentanaEvaluada] = field(default_factory=list)
-    dias_oos: np.ndarray = field(default_factory=lambda: np.array([], np.int64))
-    retornos_oos: np.ndarray = field(default_factory=lambda: np.array([]))
 
     @property
     def pct_rentables(self) -> float:
@@ -97,7 +95,6 @@ def walkforward(
     for modo in cfg.modos:
         vs, reducidas = ventanas(ctx.desde, ctx.fin, cfg, modo)
         res = ResultadoWF(modo, reducidas)
-        dias, rds = [], []
         for v in vs:
             if ctx.espacio.dims:
                 elegida = ctx.optimizar(v.is_desde, v.is_hasta, f"wf_{v.k}", opt).elegida()
@@ -107,11 +104,5 @@ def walkforward(
             m_is = metricas_tramo(ej, v.is_desde, v.is_hasta)
             m_oos = metricas_tramo(ej, v.oos_desde, v.oos_hasta)
             res.ventanas.append(VentanaEvaluada(v, ctx.espacio.valores(elegida), m_is, m_oos))
-            d0, d1 = ej.calendario.dia(np.array([v.oos_desde, v.oos_hasta - 1], np.int64))
-            en = (ej.dias >= d0) & (ej.dias <= d1)
-            dias.append(ej.dias[en])
-            rds.append(ej.retornos[en])
-        if vs:
-            res.dias_oos, res.retornos_oos = np.concatenate(dias), np.concatenate(rds)
         out[modo] = res
     return out

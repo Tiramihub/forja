@@ -137,7 +137,6 @@ def test_walkforward_con_ventaja_plantada(tmp_path: Path) -> None:
     assert rod.reducidas and len(rod.ventanas) == 3
     assert rod.pct_rentables >= 60
     assert rod.wfe is not None and rod.wfe > 0.5
-    assert len(rod.dias_oos) == len(rod.retornos_oos) > 200
     # Cada ventana se reoptimizó en su tramo de entrenamiento y quedó en el registro.
     tramos = {f["tramo"] for f in ctx.registro._con.execute("SELECT tramo FROM prueba")}
     assert {"wf_0", "wf_1", "wf_2"} <= tramos

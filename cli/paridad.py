@@ -19,6 +19,17 @@ from core.mql.tester import ErrorTerminal
 from core.trials.registro import Registro
 
 SUITE = Path(__file__).resolve().parents[1] / "tests" / "paridad" / "estrategias"
+ERRORES = (
+    ErrorBacktest,
+    ErrorCompilacion,
+    ErrorCompilacionMql,
+    ErrorExportacion,
+    ErrorMercado,
+    ErrorTerminal,
+    FileNotFoundError,
+    GrafoInvalido,
+    ValueError,
+)
 
 
 def _suite(args: argparse.Namespace) -> int:
@@ -39,13 +50,7 @@ def _suite(args: argparse.Namespace) -> int:
                     modelo=args.modelo,
                     zona=args.zona_servidor,
                 ).resultado
-            except (
-                ErrorBacktest,
-                ErrorCompilacion,
-                ErrorExportacion,
-                ErrorTerminal,
-                ValueError,
-            ) as e:
+            except ERRORES as e:
                 fallos += 1
                 print(f"{ruta.stem:28} error: {e}")
                 continue
@@ -91,17 +96,7 @@ def ejecutar(args: argparse.Namespace) -> int:
                 modelo=args.modelo,
                 zona=args.zona_servidor,
             )
-    except (
-        ErrorBacktest,
-        ErrorCompilacion,
-        ErrorCompilacionMql,
-        ErrorExportacion,
-        ErrorMercado,
-        ErrorTerminal,
-        FileNotFoundError,
-        GrafoInvalido,
-        ValueError,
-    ) as e:
+    except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     for aviso in p.avisos:

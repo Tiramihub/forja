@@ -23,8 +23,10 @@ def ejecutar(args: argparse.Namespace) -> int:
     exclusiones = {x.strip() for x in args.exclusiones.split(",") if x.strip()}
     almacen = Almacen(raiz_almacen())
     comando = ["forja", "autopro", args.estrategia, "--data", args.data]
+    comando += ["--tf", args.tf] if args.tf else []
     comando += ["--exclusiones", args.exclusiones] if args.exclusiones else []
     comando += ["--presupuesto", str(args.presupuesto), "--semilla", str(args.semilla)]
+    comando += ["--objetivo", args.objetivo, "--min-operaciones", str(args.min_operaciones)]
     try:
         with Registro(almacen.raiz / "forja.sqlite") as registro:
             a = autopro_estrategia(

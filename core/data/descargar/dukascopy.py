@@ -435,13 +435,13 @@ class Descargador:
     def _dia_por_ticks(self, dia: date) -> tuple[Velas | None, Velas | None, bytes]:
         """Velas M1 de bid y ask agregadas desde los ticks. Empieza por la hora 12: si no hay
         ticks a mediodía se da el día por cerrado (festivo) con una sola petición."""
-        sondeo, _ = self._ticks_hora(dia, 12)
+        sondeo, crudo_12 = self._ticks_hora(dia, 12)
         if sondeo is None:
             return None, None, b""
         trozos: list[Ticks] = []
         huellas = b""
         for hora in range(24):
-            t, crudo = (sondeo, b"x") if hora == 12 else self._ticks_hora(dia, hora)
+            t, crudo = (sondeo, crudo_12) if hora == 12 else self._ticks_hora(dia, hora)
             if t is not None:
                 trozos.append(t)
                 huellas += crudo
