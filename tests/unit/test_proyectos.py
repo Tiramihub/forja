@@ -37,6 +37,7 @@ def test_jerarquia_proyecto_estrategia_version(pr: Proyectos) -> None:
     e = pr.crear_estrategia(p.id, "Cruce EMA")
     assert [x.nombre for x in pr.proyectos()] == ["Oro"]
     assert [x.nombre for x in pr.estrategias(p.id)] == ["Cruce EMA"]
+    assert pr.estrategia(e.id) == e and pr.estrategia(e.id + 1) is None
     v = pr.guardar(e.id, grafo(), "primera")
     assert (v.numero, v.comentario, v.hash) == (1, "primera", hash_completo(grafo()))
     assert hash_completo(pr.grafo(e.id, 1)) == hash_completo(grafo())

@@ -89,6 +89,53 @@ def test_proyectos_versiones_y_diferencia(cliente: TestClient) -> None:
     assert r.status_code == 422 and "G09" in json.dumps(r.json())
 
 
+def test_lo_que_necesita_el_lienzo(cliente: TestClient) -> None:
+    """Compatibilidad de puertos sacada del núcleo, abrir migrando y leer una estrategia."""
+    from core.graph.tipos import TipoPuerto, compatible
+
+    t = cliente.get("/api/puertos").json()
+    assert t["tipos"] == [x.value for x in TipoPuerto]
+    for s in TipoPuerto:
+        for e in TipoPuerto:
+            assert (e.value in t["compatibles"][s.value]) == compatible(salida=s, entrada=e)
+    viejo = json.loads(Path("tests/fixtures/grafos/valido_cruce_ema.json").read_text("utf-8"))
+    assert viejo["schema_version"] == "1.0"
+    r = cliente.post("/api/grafos/abrir", json=viejo).json()
+    assert r["grafo"]["schema_version"] == "1.1" and r["errores"] == []
+    r = cliente.post("/api/grafos/abrir", json={"schema_version": "0.1"}).json()
+    assert r["grafo"] is None and r["errores"][0]["codigo"] == "G00"
+    sin_stop = {**viejo, "nodos": [n for n in viejo["nodos"] if n["id"] != "stop"]}
+    r = cliente.post("/api/grafos/abrir", json=sin_stop).json()
+    assert r["grafo"]["schema_version"] == "1.1" and r["errores"][0]["codigo"] == "G09"
+    p = cliente.post("/api/proyectos", json={"nombre": "Oro"}).json()
+    e = cliente.post(f"/api/proyectos/{p['id']}/estrategias", json={"nombre": "Cruce"}).json()
+    assert cliente.get(f"/api/estrategias/{e['id']}").json() == e
+    assert cliente.get("/api/estrategias/999").status_code == 404
+
+
+def test_la_copia_del_catalogo_de_la_web_esta_al_dia(cliente: TestClient) -> None:
+    from scripts.catalogo_para_web import DESTINO, datos, texto
+
+    assert (DESTINO / "catalogo.json").read_text(encoding="utf-8") == texto(datos(cliente)), (
+        "regenera la copia: uv run python scripts/catalogo_para_web.py"
+    )
+
+
+def test_sirve_la_interfaz_compilada_sin_tapar_la_api(tmp_path: Path) -> None:
+    web = tmp_path / "dist"
+    (web / "assets").mkdir(parents=True)
+    (web / "index.html").write_text("<p>forja</p>", encoding="utf-8")
+    (web / "assets" / "a.js").write_text("1", encoding="utf-8")
+    (tmp_path / "secreto.txt").write_text("no", encoding="utf-8")
+    with TestClient(crear_app(tmp_path / "almacen", PRUEBA, web=web)) as c:
+        assert c.get("/").text == "<p>forja</p>"
+        assert c.get("/lienzo/3").text == "<p>forja</p>"  # ruta de React Router
+        assert c.get("/assets/a.js").text == "1"
+        assert c.get("/%2E%2E/secreto.txt").text == "<p>forja</p>"
+        assert c.get("/api/no-existe").status_code == 404
+        assert c.get("/api/estado").json()["forja"]
+
+
 def test_opciones_que_no_valen_no_llegan_a_la_cola(cliente: TestClient) -> None:
     r = cliente.post("/api/trabajos", json={"tipo": "backtest", "opciones": {"estrategia": "a"}})
     assert r.status_code == 422 and "--data" in r.json()["detail"]

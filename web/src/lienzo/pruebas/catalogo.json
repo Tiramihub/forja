@@ -1,0 +1,2158 @@
+{
+ "catalogo": [
+  {
+   "categoria": "datos",
+   "descripcion": "Última barra cerrada de un timeframe superior, alineada a su cierre.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "timeframe": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "M30",
+      "H1",
+      "H4",
+      "D1"
+     ],
+     "por_defecto": "H4",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "close": "precio",
+    "high": "precio",
+    "low": "precio",
+    "open": "precio"
+   },
+   "tipo": "datos.otro_timeframe",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "filtro",
+   "descripcion": "Señal al azar, determinista por semilla y por fecha de la barra: entradas sin ventaja para calibrar la suite (§14) y comparar contra el azar.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": false,
+   "params": {
+    "probabilidad": {
+     "descripcion": "Probabilidad de señal en cada barra",
+     "max": 1.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.02,
+     "tipo": "float"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "filtro.azar",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "filtro",
+   "descripcion": "Cierto si el día del bróker de la barra no está excluido. Sus días son las exclusiones del Auto-Pro (ADR-0019).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "domingo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "jueves": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "lunes": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "martes": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "miercoles": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "sabado": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "viernes": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "filtro.dia_semana",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "filtro",
+   "descripcion": "Cierto si la barra empieza dentro de [desde, hasta) en ese reloj.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "desde_hora": {
+     "descripcion": "",
+     "max": 23,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "desde_minuto": {
+     "descripcion": "",
+     "max": 59,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "hasta_hora": {
+     "descripcion": "",
+     "max": 24,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 24,
+     "tipo": "int"
+    },
+    "hasta_minuto": {
+     "descripcion": "",
+     "max": 59,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "reloj": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "broker",
+      "utc",
+      "nueva_york",
+      "londres",
+      "madrid"
+     ],
+     "por_defecto": "broker",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "filtro.horario",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "fuente",
+   "descripcion": "Spread de la barra en puntos y volumen de ticks.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": false,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "spread": "serie",
+    "volumen_ticks": "serie"
+   },
+   "tipo": "fuente.mercado",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "fuente",
+   "descripcion": "Precio bid de la barra; tipico = (H+L+C)/3, mediano = (H+L)/2.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": false,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "close": "precio",
+    "high": "precio",
+    "low": "precio",
+    "mediano": "precio",
+    "open": "precio",
+    "tipico": "precio"
+   },
+   "tipo": "fuente.precio",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "fuente",
+   "descripcion": "Precio medio (bid+ask)/2; sin ask, bid + spread/2.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": false,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "close": "precio",
+    "high": "precio",
+    "low": "precio",
+    "mediano": "precio",
+    "open": "precio",
+    "tipico": "precio"
+   },
+   "tipo": "fuente.precio_medio",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "fuente",
+   "descripcion": "Hora (0-23) y día de la semana (0 = lunes) de apertura, en UTC.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": false,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "dia_semana": "entero",
+    "hora": "entero"
+   },
+   "tipo": "fuente.tiempo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "gestion",
+   "descripcion": "Lleva el stop a la entrada (+ margen) al llegar a N R.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "activar_r": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "magico": {
+     "descripcion": "Mágico de las posiciones que lleva; 0 = las abiertas a mano",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "margen_r": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "gestion.breakeven",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "gestion",
+   "descripcion": "Pone un objetivo a esa distancia a la posición que no lleva ninguno.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "distancia": {
+     "descripcion": "",
+     "max": 1000000000.0,
+     "min": 1e-09,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "magico": {
+     "descripcion": "Mágico de las posiciones que lleva; 0 = las abiertas a mano",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "unidad": {
+     "descripcion": "Unidad de la distancia",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "precio",
+      "puntos"
+     ],
+     "por_defecto": "precio",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "gestion.objetivo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "gestion",
+   "descripcion": "Cierra una fracción de la posición al llegar a N R.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "fraccion": {
+     "descripcion": "",
+     "max": 0.99,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "magico": {
+     "descripcion": "Mágico de las posiciones que lleva; 0 = las abiertas a mano",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "objetivo_r": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "gestion.parcial",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "gestion",
+   "descripcion": "Pone un stop a esa distancia a la posición que no lleva ninguno.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "distancia": {
+     "descripcion": "",
+     "max": 1000000000.0,
+     "min": 1e-09,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "magico": {
+     "descripcion": "Mágico de las posiciones que lleva; 0 = las abiertas a mano",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "unidad": {
+     "descripcion": "Unidad de la distancia",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "precio",
+      "puntos"
+     ],
+     "por_defecto": "precio",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "gestion.stop",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "gestion",
+   "descripcion": "El stop sigue al cierre de cada barra a un múltiplo del ATR.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "magico": {
+     "descripcion": "Mágico de las posiciones que lleva; 0 = las abiertas a mano",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "multiplo": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "gestion.trailing",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "ADX de MT5 (iADX).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "adx": "serie",
+    "mas_di": "serie",
+    "menos_di": "serie"
+   },
+   "tipo": "indicador.adx",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "ATR de MT5: media simple del rango verdadero.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.atr",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Bandas de Bollinger de MT5 (desviación poblacional).",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "desviaciones": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "inferior": "serie",
+    "media": "serie",
+    "superior": "serie"
+   },
+   "tipo": "indicador.bollinger",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "CCI sobre el precio típico.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.cci",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Doble EMA de MT5.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.dema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Desviación estándar de MT5 (iStdDev con MODE_SMA).",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.desviacion",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media móvil exponencial con la inicialización de MetaTrader.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.ema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Estocástico de MT5 (%K con ralentización y %D = SMA de %K).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "d": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "k": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 5,
+     "tipo": "int"
+    },
+    "lento": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "d": "serie",
+    "k": "serie"
+   },
+   "tipo": "indicador.estocastico",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media ponderada lineal.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.lwma",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "MACD de MT5: EMA rápida − EMA lenta; señal = SMA de la línea.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "lenta": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 26,
+     "tipo": "int"
+    },
+    "rapida": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 12,
+     "tipo": "int"
+    },
+    "senal": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 9,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "histograma": "serie",
+    "linea": "serie",
+    "senal": "serie"
+   },
+   "tipo": "indicador.macd",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "RSI con el suavizado de Wilder de MT5.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.rsi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Parabolic SAR del iSAR nativo de MT5.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "maximo": {
+     "descripcion": "",
+     "max": 1.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.2,
+     "tipo": "float"
+    },
+    "paso": {
+     "descripcion": "",
+     "max": 1.0,
+     "min": 0.001,
+     "opciones": null,
+     "por_defecto": 0.02,
+     "tipo": "float"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "precio"
+   },
+   "tipo": "indicador.sar",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media simple.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.sma",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media suavizada de MT5 (arranque con la SMA).",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.smma",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Triple EMA de MT5.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "Barras",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.tema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Comparación de a con b en cada barra (falso si alguno falta).",
+   "entradas": {
+    "a": "serie",
+    "b": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "operador": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      ">",
+      "<",
+      ">=",
+      "<=",
+      "==",
+      "!="
+     ],
+     "por_defecto": ">",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.comparar",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Evento en la barra en que a pasa de estar por encima de b a debajo.",
+   "entradas": {
+    "a": "serie",
+    "b": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "evento": "evento"
+   },
+   "tipo": "logica.cruza_abajo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Evento en la barra en que a pasa de estar por debajo de b a encima.",
+   "entradas": {
+    "a": "serie",
+    "b": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "evento": "evento"
+   },
+   "tipo": "logica.cruza_arriba",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Valor de la serie hace N barras.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 1,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "logica.hace_n",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "NO lógico",
+   "entradas": {
+    "a": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.no",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "O lógico",
+   "entradas": {
+    "a": "senal",
+    "b": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.o",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Evento en la primera barra de cada día del bróker.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "evento": "evento"
+   },
+   "tipo": "logica.primera_barra_dia",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Evento en la primera barra del día del bróker en que la señal es cierta.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "evento": "evento"
+   },
+   "tipo": "logica.primera_vez_dia",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Evento en la barra que cierra el día del bróker (por calendario).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "evento": "evento"
+   },
+   "tipo": "logica.ultima_barra_dia",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Y lógico",
+   "entradas": {
+    "a": "senal",
+    "b": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.y",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "matematica",
+   "descripcion": "Una serie constante, para comparar con umbrales.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "valor": {
+     "descripcion": "",
+     "max": 1000000000000.0,
+     "min": -1000000000000.0,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "matematica.constante",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "matematica",
+   "descripcion": "a ⊕ b barra a barra (división por 0 = NaN).",
+   "entradas": {
+    "a": "serie",
+    "b": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "operacion": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "suma",
+      "resta",
+      "producto",
+      "division"
+     ],
+     "por_defecto": "suma",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "matematica.operacion",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Máximo, mínimo y rango de un día del bróker, sobre la serie base.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "cual": {
+     "descripcion": "anterior = día del bróker anterior; en_curso = el día hasta esta barra",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "anterior",
+      "en_curso"
+     ],
+     "por_defecto": "anterior",
+     "tipo": "opcion"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "maximo": "precio",
+    "minimo": "precio",
+    "rango": "serie"
+   },
+   "tipo": "nivel.dia",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Un nivel de precio fijo.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "valor": {
+     "descripcion": "",
+     "max": 1000000000000.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "precio"
+   },
+   "tipo": "nivel.fijo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Máximo de las últimas N barras.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "incluir_actual": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "no",
+      "si"
+     ],
+     "por_defecto": "no",
+     "tipo": "opcion"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "precio"
+   },
+   "tipo": "nivel.maximo_n",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Mínimo de las últimas N barras.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "incluir_actual": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "no",
+      "si"
+     ],
+     "por_defecto": "no",
+     "tipo": "opcion"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "precio"
+   },
+   "tipo": "nivel.minimo_n",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Rango del día en curso y media del rango de los N días anteriores.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "dias": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "media": "serie",
+    "rango_hoy": "serie"
+   },
+   "tipo": "nivel.rango_dias",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "orden",
+   "descripcion": "Órdenes límite en los niveles; con 'ambos', OCO.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {
+    "nivel_corto": "precio",
+    "nivel_largo": "precio"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "cancelar": {
+     "descripcion": "Cuándo se cancela la orden",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "fin_dia",
+      "nunca",
+      "barras"
+     ],
+     "por_defecto": "fin_dia",
+     "tipo": "opcion"
+    },
+    "colocacion": {
+     "descripcion": "senal: al cierre de la barra con señal; inicio_dia: en la apertura de cada día, con la señal y los niveles de la última barra cerrada",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "senal",
+      "inicio_dia"
+     ],
+     "por_defecto": "senal",
+     "tipo": "opcion"
+    },
+    "direccion": {
+     "descripcion": "ambos = OCO",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "largo",
+      "corto",
+      "ambos"
+     ],
+     "por_defecto": "largo",
+     "tipo": "opcion"
+    },
+    "expiracion_barras": {
+     "descripcion": "Si cancelar = barras",
+     "max": 100000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 1,
+     "tipo": "int"
+    },
+    "max_posiciones": {
+     "descripcion": "",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 1,
+     "tipo": "int"
+    },
+    "oco_ambiguo": {
+     "descripcion": "Si las dos órdenes del OCO se tocan en la misma barra base",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "descartar",
+      "largo",
+      "corto"
+     ],
+     "por_defecto": "descartar",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "orden": "orden"
+   },
+   "tipo": "orden.limite",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "orden",
+   "descripcion": "Orden a mercado en la apertura de la barra siguiente a la señal.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "direccion": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "largo",
+      "corto"
+     ],
+     "por_defecto": "largo",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "orden": "orden"
+   },
+   "tipo": "orden.mercado",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "orden",
+   "descripcion": "Órdenes stop en los niveles; con 'ambos', OCO.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {
+    "nivel_corto": "precio",
+    "nivel_largo": "precio"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "cancelar": {
+     "descripcion": "Cuándo se cancela la orden",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "fin_dia",
+      "nunca",
+      "barras"
+     ],
+     "por_defecto": "fin_dia",
+     "tipo": "opcion"
+    },
+    "colocacion": {
+     "descripcion": "senal: al cierre de la barra con señal; inicio_dia: en la apertura de cada día, con la señal y los niveles de la última barra cerrada",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "senal",
+      "inicio_dia"
+     ],
+     "por_defecto": "senal",
+     "tipo": "opcion"
+    },
+    "direccion": {
+     "descripcion": "ambos = OCO",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "largo",
+      "corto",
+      "ambos"
+     ],
+     "por_defecto": "largo",
+     "tipo": "opcion"
+    },
+    "expiracion_barras": {
+     "descripcion": "Si cancelar = barras",
+     "max": 100000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 1,
+     "tipo": "int"
+    },
+    "max_posiciones": {
+     "descripcion": "",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 1,
+     "tipo": "int"
+    },
+    "oco_ambiguo": {
+     "descripcion": "Si las dos órdenes del OCO se tocan en la misma barra base",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "descartar",
+      "largo",
+      "corto"
+     ],
+     "por_defecto": "descartar",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "orden": "orden"
+   },
+   "tipo": "orden.stop",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
+   "descripcion": "Tamaño tal que el stop cueste ese importe en la divisa de la cuenta.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "importe": {
+     "descripcion": "",
+     "max": 1000000000.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": true,
+   "salidas": {},
+   "tipo": "riesgo.dinero",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
+   "descripcion": "Siempre el mismo tamaño.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "lotes": {
+     "descripcion": "",
+     "max": 10000.0,
+     "min": 0.0001,
+     "opciones": null,
+     "por_defecto": 0.1,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "riesgo.lote_fijo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
+   "descripcion": "Tamaño tal que el stop cueste ese % del capital.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "riesgo_pct": {
+     "descripcion": "% del capital por operación",
+     "max": 100,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": true,
+   "salidas": {},
+   "tipo": "riesgo.porcentaje",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Lleva el stop a la entrada (+ margen) cuando el beneficio llega a N R.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "activar_r": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "margen_r": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.breakeven",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Cierra en la apertura de la primera barra del viernes desde esa hora del bróker.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "hora_broker": {
+     "descripcion": "",
+     "max": 23,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 23,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.cierre_viernes",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Objetivo a un múltiplo del ATR.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "multiplo": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.objetivo_atr",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Objetivo a una distancia fija.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "distancia": {
+     "descripcion": "",
+     "max": 1000000000.0,
+     "min": 1e-09,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "unidad": {
+     "descripcion": "Unidad de la distancia",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "precio",
+      "puntos"
+     ],
+     "por_defecto": "precio",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.objetivo_fijo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Objetivo a un múltiplo de la distancia al stop (R).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "multiplo": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.objetivo_r",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Cierra una fracción de la posición al llegar a N R.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "fraccion": {
+     "descripcion": "",
+     "max": 0.99,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "objetivo_r": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.parcial",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Cierra en la apertura siguiente a la barra en que la señal es cierta.",
+   "entradas": {
+    "orden": "orden",
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.senal_contraria",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Stop de pérdida a un múltiplo del ATR desde el precio de entrada.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": true,
+   "exportable": true,
+   "params": {
+    "multiplo": {
+     "descripcion": "× ATR",
+     "max": 50,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.stop_atr",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Stop a una distancia fija del precio de entrada.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": true,
+   "exportable": true,
+   "params": {
+    "distancia": {
+     "descripcion": "",
+     "max": 1000000000.0,
+     "min": 1e-09,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "unidad": {
+     "descripcion": "Unidad de la distancia",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "precio",
+      "puntos"
+     ],
+     "por_defecto": "precio",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.stop_fijo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Stop a un % del precio de entrada.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": true,
+   "exportable": true,
+   "params": {
+    "pct": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.001,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.stop_pct",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Cierra tras N barras o al final del día del bróker.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 100000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "modo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "barras",
+      "fin_dia"
+     ],
+     "por_defecto": "barras",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.tiempo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Stop que sigue al precio a un múltiplo del ATR; solo se acerca.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": true,
+   "exportable": true,
+   "params": {
+    "multiplo": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": null,
+     "tipo": "float"
+    },
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.trailing_atr",
+   "variante_confirmada": null
+  }
+ ],
+ "puertos": {
+  "compatibles": {
+   "entero": [
+    "entero"
+   ],
+   "evento": [
+    "senal",
+    "evento"
+   ],
+   "orden": [
+    "orden"
+   ],
+   "precio": [
+    "serie",
+    "precio"
+   ],
+   "senal": [
+    "senal",
+    "evento"
+   ],
+   "serie": [
+    "serie"
+   ],
+   "tamano": [
+    "tamano"
+   ]
+  },
+  "tipos": [
+   "serie",
+   "senal",
+   "evento",
+   "precio",
+   "tamano",
+   "entero",
+   "orden"
+  ]
+ }
+}

@@ -1,4 +1,6 @@
-export type OrigenValor = "cable" | "nodo";
+/** cable: llega por un cable; nodo: parámetro del nodo; auto: lo fija Forja (p. ej. el
+ * exportador); vacio: el grafo no lo tiene. */
+export type OrigenValor = "cable" | "nodo" | "auto" | "vacio";
 
 export interface CampoOrden {
   etiqueta: string;
@@ -9,7 +11,7 @@ export interface CampoOrden {
 
 export interface ChipOrden {
   texto: string;
-  origen?: OrigenValor;
+  origen?: "cable" | "nodo";
 }
 
 interface Props {
@@ -23,6 +25,8 @@ interface Props {
 export const MARCA_ORIGEN: Record<OrigenValor, string> = {
   cable: "Cable",
   nodo: "Nodo",
+  auto: "Auto",
+  vacio: "Vacío",
 };
 
 /** Tarjeta de orden: cada valor indica si llega por cable o es parámetro del nodo. */

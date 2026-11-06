@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 import core
@@ -29,6 +29,7 @@ from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
 from core.graph.migrar import GrafoInvalido, cargar, migrar
 from core.graph.salud import estilo, riesgo, salud
+from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import error_de_esquema
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
 from core.trials.registro import Registro
@@ -36,6 +37,7 @@ from core.validate.contexto import MAX_MERCADOS
 from workers.cola import ESTADOS_FINALES, Cola, ErrorPeticion, Tarea
 from workers.tareas import TAREAS, analizar
 
+WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 AVISO = "Simulación sobre datos pasados: Forja no promete rentabilidad."
 
 
@@ -78,9 +80,13 @@ def _errores(datos: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def crear_app(
-    raiz: Path | None = None, tareas: dict[str, Tarea] | None = None, ligeros: int = 2
+    raiz: Path | None = None,
+    tareas: dict[str, Tarea] | None = None,
+    ligeros: int = 2,
+    web: Path | None = WEB,
 ) -> FastAPI:
-    """`raiz`: el almacén (por defecto, el del CLI). `tareas`: los tipos de trabajo."""
+    """`raiz`: el almacén (por defecto, el del CLI). `tareas`: los tipos de trabajo. `web`: la
+    interfaz compilada (`npm run build`), que se sirve en el mismo puerto si existe."""
     raiz = raiz or raiz_almacen()
     tareas = TAREAS if tareas is None else tareas
     entorno = {"FORJA_DATA_STORE": str(raiz)}
@@ -118,10 +124,33 @@ def crear_app(
     def catalogo() -> list[dict[str, Any]]:
         return [CATALOGO.obtener(t).model_dump(mode="json") for t in CATALOGO.tipos()]
 
+    @app.get("/api/puertos")
+    def puertos() -> dict[str, Any]:
+        """Qué entrada admite cada salida: el lienzo no deja soltar un cable que G05 rechace."""
+        return {
+            "tipos": [t.value for t in TipoPuerto],
+            "compatibles": {
+                s.value: [e.value for e in TipoPuerto if compatible(salida=s, entrada=e)]
+                for s in TipoPuerto
+            },
+        }
+
     @app.post("/api/grafos/validar")
     def validar_grafo(datos: dict[str, Any]) -> dict[str, Any]:
         errores = _errores(datos)
         return {"valido": not errores, "errores": errores}
+
+    @app.post("/api/grafos/abrir")
+    def abrir_grafo(datos: dict[str, Any]) -> dict[str, Any]:
+        """El grafo migrado a la versión actual, para editarlo, con los errores de sus reglas.
+        Sin grafo si ni siquiera tiene la estructura de uno."""
+        try:
+            g = Grafo.model_validate(migrar(datos))
+        except GrafoInvalido as e:
+            return {"grafo": None, "errores": [x.__dict__ for x in e.errores]}
+        except ValidationError as e:
+            return {"grafo": None, "errores": [error_de_esquema(e).__dict__]}
+        return {"grafo": g.model_dump(mode="json", exclude_none=True), "errores": _errores(datos)}
 
     # --- proyectos y versiones ----------------------------------------------------
 
@@ -150,6 +179,14 @@ def crear_app(
                 return pr.crear_estrategia(proyecto_id, cuerpo.nombre).__dict__
         except ErrorProyectos as e:
             raise HTTPException(409, str(e)) from e
+
+    @app.get("/api/estrategias/{estrategia_id}")
+    def leer_estrategia(estrategia_id: int) -> dict[str, Any]:
+        with proyectos() as pr:
+            e = pr.estrategia(estrategia_id)
+        if e is None:
+            raise HTTPException(404, "no existe esa estrategia")
+        return e.__dict__
 
     @app.get("/api/estrategias/{estrategia_id}/versiones")
     def lista_versiones(estrategia_id: int) -> list[dict[str, Any]]:
@@ -325,5 +362,20 @@ def crear_app(
                 await asyncio.sleep(float(os.environ.get("FORJA_SSE_INTERVALO", "0.25")))
 
         return StreamingResponse(flujo(), media_type="text/event-stream")
+
+    # --- la interfaz compilada ------------------------------------------------------
+
+    if web is not None and (web / "index.html").is_file():
+        base = web.resolve()
+
+        @app.get("/{ruta:path}", include_in_schema=False)
+        def interfaz(ruta: str) -> FileResponse:
+            """Los ficheros de `web/dist`; cualquier otra ruta es de la interfaz (React Router)."""
+            if ruta == "api" or ruta.startswith("api/"):
+                raise HTTPException(404, "no existe esa ruta de la API")
+            fichero = (base / ruta).resolve()
+            if ruta and fichero.is_file() and fichero.is_relative_to(base):
+                return FileResponse(fichero)
+            return FileResponse(base / "index.html")
 
     return app

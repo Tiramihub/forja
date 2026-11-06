@@ -161,6 +161,12 @@ class Proyectos:
         )
         return [Estrategia(*f) for f in filas]
 
+    def estrategia(self, estrategia_id: int) -> Estrategia | None:
+        f = self._con.execute(
+            "SELECT id, proyecto_id, nombre, creada FROM estrategia WHERE id = ?", (estrategia_id,)
+        ).fetchone()
+        return None if f is None else Estrategia(*f)
+
     # --- versiones -----------------------------------------------------------------
 
     def guardar(self, estrategia_id: int, grafo: Grafo, comentario: str) -> Version:
