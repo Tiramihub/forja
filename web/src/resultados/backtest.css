@@ -1,0 +1,142 @@
+/* Pantalla del backtest. Solo tokens de diseno/tokens.css. */
+
+.backtest-bloque {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.backtest-rejilla-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 14px;
+}
+.backtest-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.backtest-tarjeta {
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+}
+.backtest-tarjeta-k {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.backtest-tarjeta-v {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.backtest-tarjeta-nota {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.backtest-pos {
+  color: var(--ok);
+}
+.backtest-neg {
+  color: var(--error);
+}
+.backtest-kv {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+.backtest-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--panel-2);
+  font-size: 13px;
+}
+.backtest-kv dt {
+  color: var(--texto-suave);
+  text-transform: capitalize;
+}
+.backtest-kv dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.backtest-vacio {
+  margin: 0;
+  padding: 18px;
+  text-align: center;
+  color: var(--texto-suave);
+  background: var(--panel);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+}
+.backtest-nota {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.backtest-grafico {
+  width: 100%;
+}
+.backtest-tabla {
+  max-height: 560px;
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+}
+.backtest-tabla .tabla th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.backtest-tabla .tabla td,
+.backtest-tabla .tabla th {
+  white-space: nowrap;
+}
+.backtest-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.backtest-velas {
+  display: grid;
+  gap: 10px;
+}
+.backtest-velas-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.backtest-velas-rango {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.backtest-ir {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.backtest-ir select {
+  background: var(--panel-2);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  padding: 4px 6px;
+  font: inherit;
+}
+.backtest-velas-grafico {
+  height: 460px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  overflow: hidden;
+}
