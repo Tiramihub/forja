@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field, ValidationError
 import core
 from cli.config import raiz_almacen
 from core.data.almacen import Almacen
+from core.data.ficha import fichas_ejemplo
 from core.data.formato import ts_a_iso
 from core.engine.compilar import ErrorCompilacion
 from core.engine.flujo import flujo, vista_previa
@@ -227,6 +228,13 @@ def crear_app(
             "cambiados": [c.__dict__ for c in d.cambiados],
             "iguales": d.iguales,
         }
+
+    @app.get("/api/datos/simbolos")
+    def simbolos() -> list[dict[str, Any]]:
+        """Los símbolos con datos en el almacén. Sin ficha no hay costes, así que no se simulan."""
+        fichas = fichas_ejemplo()
+        nombres = sorted({s for m in Almacen(raiz).listar() for s in m.simbolos})
+        return [{"simbolo": s, "ficha": s in fichas} for s in nombres]
 
     # --- lienzo: vista previa, flujo y barra superior (ADR-0036 y ADR-0037) -------------
 

@@ -117,3 +117,12 @@ export function canonico(valor: unknown): string {
   };
   return JSON.stringify(limpiar(valor));
 }
+
+/** El texto canónico de la lógica: sin posiciones ni notas, que no cambian lo que calcula el
+ * grafo. Sirve de clave para no volver a pedir la vista previa al mover un nodo. */
+export function canonicoLogica(g: Grafo): string {
+  return canonico({
+    ...g,
+    nodos: g.nodos.map((n) => ({ ...n, posicion: null, nota: null })),
+  });
+}

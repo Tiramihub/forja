@@ -30,6 +30,7 @@ import {
   type TipoNodo,
 } from "./modelo";
 import { datosOrden } from "./orden";
+import { direcciones, mapaCalor, marcas, nivelCalor, textoPct, velas } from "./senales";
 import copia from "./pruebas/catalogo.json";
 
 const cat = new Catalogo(
@@ -283,5 +284,53 @@ describe("parámetros", () => {
   it("distingue los numéricos de los de opción", () => {
     expect(esNumerico({ valor: 3 })).toBe(true);
     expect(esNumerico({ valor: "largo" })).toBe(false);
+  });
+});
+
+describe("señales para las velas y el Flow Heatmap", () => {
+  const vista = {
+    ts: [1e18, 1e18 + 9e11, 1e18 + 18e11, 1e18 + 27e11],
+    o: [1, 2, 3, 4],
+    h: [2, 3, 4, 5],
+    l: [0, 1, 2, 3],
+    c: [2, 3, 4, 5],
+    senales: { compra: [0, 3], venta: [1] },
+    entradas: { compra: [1, -1], venta: [2] },
+    corte_holdout: "2020-01-01T00:00:00Z",
+    aviso: "",
+  };
+
+  it("la señal va en el cierre de su barra y la entrada en la apertura de la siguiente", () => {
+    const m = marcas(vista, { compra: "largo", venta: "corto" }, { compra: "verde" });
+    const s = (ns: number) => Math.floor(ns / 1e9);
+    expect(m.map((x) => [x.time, x.shape])).toEqual([
+      [s(1e18), "circle"],
+      [s(1e18 + 9e11), "arrowUp"],
+      [s(1e18 + 9e11), "circle"],
+      [s(1e18 + 18e11), "arrowDown"],
+      [s(1e18 + 27e11), "circle"],
+    ]);
+    // La última señal aún no tiene entrada: no se dibuja flecha (-1).
+    expect(m.filter((x) => x.text === "compra")).toHaveLength(1);
+    expect(velas(vista)[2]).toEqual({ time: s(1e18 + 18e11), open: 3, high: 4, low: 2, close: 4 });
+  });
+
+  it("la dirección de cada orden sale de su parámetro", () => {
+    expect(direcciones(estrategia("20_dos_lados_atr"))).toSatisfy(
+      (d: Record<string, string>) => Object.values(d).includes("corto"),
+    );
+  });
+
+  it("el calor va de bloqueado (0) a fluye (1) en escala logarítmica", () => {
+    expect(nivelCalor(0)).toBe(0);
+    expect(nivelCalor(20)).toBe(1);
+    expect(nivelCalor(80)).toBe(1);
+    expect(nivelCalor(1)).toBeGreaterThan(0.2);
+    expect(nivelCalor(0.01)).toBeLessThan(0.01);
+    expect(nivelCalor(2, "evento")).toBe(1); // un cruce en el 2 % de las barras ya fluye
+    expect(nivelCalor(1.2, "evento")).toBeGreaterThan(nivelCalor(1.2, "senal"));
+    expect(textoPct(0.05)).toBe("< 0,1 %");
+    expect(textoPct(2.345)).toBe("2,3 %");
+    expect(mapaCalor({ cables: [{ origen: "a.x", destino: "y.a", pct: 3, barras: 9 }], diagnostico: [], ordenes: [], barras: 9, corte_holdout: "" })).toEqual({ "y.a": 3 });
   });
 });

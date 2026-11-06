@@ -1,4 +1,5 @@
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Aviso, Icono, useTema, type NombreIcono } from "../diseno";
 import { api, ErrorApi } from "./api";
@@ -9,7 +10,10 @@ import { esFuente, type Marca } from "./flujo";
 import { aplicar, deshacer, iniciar, rehacer, sustituir, type Historial } from "./historial";
 import { LienzoFlujo, type EstadoFuentes } from "./LienzoFlujo";
 import { canonico, type ErrorGrafo, type Grafo, type NodoGrafo, type TipoNodo } from "./modelo";
+import { Indicadores } from "./Indicadores";
 import { Paleta, type FlujoProyecto } from "./Paleta";
+import { PanelSenales, useSenales, type Pestana } from "./PanelSenales";
+import { mapaCalor } from "./senales";
 import { Propiedades } from "./Propiedades";
 
 type EstadoValidacion = "validando" | "valido" | "invalido" | "sin-api";
@@ -131,6 +135,29 @@ function EditorInterno(props: Props) {
   const portapapeles = useRef<NodoGrafo[]>([]);
   const fichero = useRef<HTMLInputElement>(null);
   const { errores, estado } = useValidacion(grafo);
+  // Válido, o validando sin errores pendientes: no se apaga el panel de señales en cada tecla.
+  const valido = estado === "valido" || (estado === "validando" && errores.length === 0);
+  const [panel, setPanel] = useState<Pestana | null>(null);
+  const [simboloElegido, setSimbolo] = useState<string | null>(null);
+  const [ventana, setVentana] = useState(500);
+  const simbolos = useQuery({
+    queryKey: ["simbolos"],
+    queryFn: api.simbolos,
+    enabled: panel !== null,
+    staleTime: 60_000,
+  });
+  const simbolo = useMemo(() => {
+    const conFicha = (simbolos.data ?? []).filter((s) => s.ficha).map((s) => s.simbolo);
+    if (simboloElegido && conFicha.includes(simboloElegido)) return simboloElegido;
+    const porDefecto = grafo.simbolo_por_defecto?.toUpperCase();
+    if (porDefecto && conFicha.includes(porDefecto)) return porDefecto;
+    return conFicha[0] ?? null;
+  }, [simbolos.data, simboloElegido, grafo.simbolo_por_defecto]);
+  const senales = useSenales({ grafo, valido, simbolo, ventana, pestana: panel });
+  const calor = useMemo(
+    () => (panel === "calor" && valido && senales.flujo ? mapaCalor(senales.flujo) : null),
+    [panel, valido, senales.flujo],
+  );
 
   const editar = useCallback(
     (f: (g: Grafo) => Grafo) => {
@@ -342,6 +369,14 @@ function EditorInterno(props: Props) {
           />
           <Boton icono="descargar" texto="Descargar el grafo JSON" onClick={descargar} />
           <Boton
+            icono="tendencia"
+            texto="Señales y Flow Heatmap"
+            onClick={() => {
+              setPanel((p) => (p === null ? "vista" : null));
+              setEncuadre((n) => n + 1);
+            }}
+          />
+          <Boton
             icono="historial"
             texto="Historial de versiones"
             onClick={props.onAlternarLateral}
@@ -363,6 +398,10 @@ function EditorInterno(props: Props) {
             }}
           />
         </div>
+        <Indicadores
+          grafo={grafo}
+          onElegir={(id) => setSeleccion(new Set([id]))}
+        />
         <div className="editor-guardar">
           <span
             className={`editor-estado${sinGuardar ? " editor-estado-pendiente" : ""}`}
@@ -419,6 +458,7 @@ function EditorInterno(props: Props) {
               onEditar={editar}
               onAviso={avisar}
               encuadre={encuadre}
+              calor={calor}
             />
           {!grafo.nodos.length && (
             <p className="editor-vacio">
@@ -429,6 +469,26 @@ function EditorInterno(props: Props) {
             <div className="editor-aviso">
               <Aviso nivel={aviso.nivel}>{aviso.texto}</Aviso>
             </div>
+          )}
+          {panel !== null && (
+            <PanelSenales
+              grafo={grafo}
+              valido={valido}
+              pestana={panel}
+              simbolos={simbolos.data}
+              simbolo={simbolo}
+              ventana={ventana}
+              senales={senales}
+              tema={tema}
+              onPestana={setPanel}
+              onSimbolo={setSimbolo}
+              onVentana={setVentana}
+              onCerrar={() => {
+                setPanel(null);
+                setEncuadre((n) => n + 1);
+              }}
+              onElegir={(id) => setSeleccion(new Set([id]))}
+            />
           )}
         </main>
         <aside className="editor-propiedades" aria-label="Propiedades">

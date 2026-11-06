@@ -223,6 +223,7 @@ def test_vista_previa_y_flujo_terminan_en_el_corte_y_no_registran(
     grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
     pet = {"grafo": grafo, "simbolo": "XAUUSD", "tf": "H1", "ventana": 100}
     with TestClient(crear_app(raiz)) as c:
+        assert c.get("/api/datos/simbolos").json() == [{"simbolo": "XAUUSD", "ficha": True}]
         v = c.post("/api/lienzo/vista-previa", json=pet).json()
         f = c.post("/api/lienzo/flujo", json=pet).json()
         mal = c.post("/api/lienzo/vista-previa", json=pet | {"simbolo": "NOEXISTE"})

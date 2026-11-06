@@ -24,6 +24,7 @@ import {
 } from "./flujo";
 import type { ErrorGrafo, Grafo } from "./modelo";
 import { AccionesContexto, NodoLienzo } from "./NodoLienzo";
+import { colorCalor, nivelCalor, textoPct } from "./senales";
 import { ARRASTRE_TIPO } from "./Paleta";
 
 const TIPOS: NodeTypes = { forja: NodoLienzo };
@@ -49,6 +50,8 @@ interface Props {
   onAviso: (texto: string) => void;
   /** Cada vez que cambia, el lienzo encuadra todo el grafo (tras abrirlo o autodisponerlo). */
   encuadre: number;
+  /** Flow Heatmap: % de barras con la señal encendida por `nodo.entrada`; null, apagado. */
+  calor?: Record<string, number> | null;
 }
 
 type Medidas = Record<string, { width: number; height: number }>;
@@ -57,10 +60,13 @@ type Medidas = Record<string, { width: number; height: number }>;
  * aparte lo que React Flow necesita y no es del grafo: medidas, arrastre en curso y selección. */
 export function LienzoFlujo(props: Props) {
   const { grafo, catalogo, errores, marcas, soloLectura, oscuro, seleccion, fuentes } = props;
-  const { onFuentes, onSeleccion, onEditar, onAviso, encuadre } = props;
+  const { onFuentes, onSeleccion, onEditar, onAviso, encuadre, calor } = props;
   const rf = useReactFlow();
   useEffect(() => {
-    if (encuadre > 0) void rf.fitView({ padding: 0.15, duration: 200 });
+    if (encuadre === 0) return;
+    // Tras un cambio de tamaño del lienzo, React Flow lo mide en el siguiente cuadro.
+    const t = setTimeout(() => void rf.fitView({ padding: 0.15, duration: 200 }), 60);
+    return () => clearTimeout(t);
   }, [encuadre, rf]);
   const [medidas, setMedidas] = useState<Medidas>({});
   const [arrastre, setArrastre] = useState<Map<string, [number, number]>>(new Map());
@@ -92,14 +98,29 @@ export function LienzoFlujo(props: Props) {
   );
   const cables: CableVista[] = useMemo(
     () =>
-      vista.cables.map((c) => ({
-        ...c,
-        selected: cablesElegidos.has(c.id),
-        className: errores.some((e) => e.nodo === c.target && e.codigo === "G05")
-          ? "cable-error"
-          : undefined,
-      })),
-    [vista, cablesElegidos, errores],
+      vista.cables.map((c) => {
+        const base = {
+          ...c,
+          selected: cablesElegidos.has(c.id),
+          className: errores.some((e) => e.nodo === c.target && e.codigo === "G05")
+            ? "cable-error"
+            : undefined,
+        };
+        if (!calor) return base;
+        const pct = calor[`${c.target}.${c.targetHandle ?? ""}`];
+        if (pct === undefined) return { ...base, style: { ...c.style, opacity: 0.2 } };
+        const tipo = c.data?.tipo === "evento" ? "evento" : "senal";
+        return {
+          ...base,
+          className: "cable-calor",
+          style: { stroke: colorCalor(pct, tipo), strokeWidth: 2 + 3 * nivelCalor(pct, tipo) },
+          label: textoPct(pct),
+          labelShowBg: true,
+          labelBgPadding: [4, 2] as [number, number],
+          labelBgBorderRadius: 4,
+        };
+      }),
+    [vista, cablesElegidos, errores, calor],
   );
 
   const alCambiarNodos = useCallback(
@@ -267,6 +288,7 @@ export function LienzoFlujo(props: Props) {
           <Background gap={24} />
           <Controls showInteractive={false} />
           <MiniMap
+            style={{ width: 150, height: 100 }}
             pannable
             zoomable
             nodeColor="var(--panel-2)"

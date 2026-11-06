@@ -377,5 +377,10 @@ Adrián aprobó el plan con **todas las propuestas**:
   - Queda: los **macro-nodos**; las **notas sueltas** sobre el lienzo (hoy, la nota de cada nodo);
     los botones de **un clic** (backtest, optimizar, validar, exportar), que llegan con sus tipos de
     trabajo en el paso 6; y las pruebas de Playwright del lienzo contra la API, en el paso 9.
-- **Paso 5:** hecho el núcleo (vista previa, Flow Heatmap, salud, riesgo y estilo); falta su
-  interfaz.
+- **Paso 5:** hecho. Barra superior con salud (y la lista de lo que falla), riesgo, régimen
+  («sin clasificador» hasta la fase 5) y estilo, sacados de `core/graph/salud.py`. Panel de señales
+  con la vista previa sobre velas (Lightweight Charts) y el Flow Heatmap: cables coloreados de
+  bloqueado a fluye, con su %, y el diagnóstico de cada «y» y de cada orden. Los dos terminan en el
+  corte del holdout, no dan resultados y no se registran; mover un nodo no los vuelve a pedir.
+  - Queda: el conmutador MQL4/MQL5 y el botón Compilar de la barra, que llegan con la exportación
+    en el paso 6.

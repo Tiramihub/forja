@@ -133,10 +133,13 @@
   position: relative;
   min-width: 0;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .lienzo-flujo {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 .editor-vacio {
   position: absolute;
@@ -623,4 +626,127 @@
   .editor-barra {
     flex-wrap: wrap;
   }
+}
+
+/* --- barra superior: salud, riesgo, régimen y estilo ------------------------------ */
+
+.indicadores {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.indicador {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.indicadores-fallos {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  z-index: 20;
+  width: 360px;
+  white-space: normal;
+  letter-spacing: normal;
+  font-size: 12px;
+  color: var(--texto);
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  box-shadow: var(--sombra);
+}
+
+/* --- panel de señales: vista previa y Flow Heatmap --------------------------------- */
+
+.senales {
+  height: 320px;
+  flex: none;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--panel);
+  border-top: 1px solid var(--borde);
+}
+.senales-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--borde);
+}
+.senales-pestanas {
+  display: flex;
+  gap: 2px;
+}
+.senales-pestana {
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--radio-chico);
+  cursor: pointer;
+}
+.senales-pestana-activa {
+  color: var(--texto);
+  background: var(--panel-2);
+  box-shadow: inset 0 -2px 0 var(--acento);
+}
+.senales-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.senales-corte {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.senales-cuerpo {
+  min-height: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+}
+.grafico-senales {
+  flex: 1;
+  min-height: 180px;
+}
+.senales-aviso {
+  margin: 0;
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.senales-diagnostico {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.senales-y {
+  font-size: 12px;
+}
+.react-flow .cable-calor .react-flow__edge-path {
+  stroke-linecap: round;
+}
+.react-flow .react-flow__edge-textbg {
+  fill: var(--panel);
+}
+.react-flow .react-flow__edge-text {
+  fill: var(--texto);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }

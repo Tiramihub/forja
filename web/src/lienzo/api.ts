@@ -76,6 +76,62 @@ export interface Validacion {
   errores: ErrorGrafo[];
 }
 
+export interface Simbolo {
+  simbolo: string;
+  ficha: boolean;
+}
+
+/** Lo que piden la vista previa y el Flow Heatmap: el mercado llega cortado en el holdout. */
+export interface PeticionLienzo {
+  grafo: Grafo;
+  simbolo: string;
+  tf?: string;
+  ventana?: number;
+}
+
+/** Solo señales, nunca resultados (ADR-0036). `ts` en ns UTC de apertura de cada barra. */
+export interface VistaPrevia {
+  ts: number[];
+  o: number[];
+  h: number[];
+  l: number[];
+  c: number[];
+  senales: Record<string, number[]>;
+  entradas: Record<string, number[]>;
+  corte_holdout: string;
+  aviso: string;
+}
+
+export interface CableFlujo {
+  origen: string;
+  destino: string;
+  pct: number;
+  barras: number;
+}
+
+export interface DiagnosticoY {
+  nodo: string;
+  entradas: Record<string, string>;
+  apaga_sola: Record<string, number>;
+  bloquea: string;
+}
+
+export interface FlujoSenales {
+  cables: CableFlujo[];
+  diagnostico: DiagnosticoY[];
+  ordenes: { orden: string; senales: number; pct: number }[];
+  barras: number;
+  corte_holdout: string;
+}
+
+export interface SaludGrafo {
+  salud: { pct: number; comprobaciones: number; fallos: ErrorGrafo[] };
+  riesgo: { pct: number | null; por_orden: Record<string, number | null> };
+  estilo: "scalping" | "intradia" | "swing";
+  regimen: string | null;
+  regimen_aviso: string;
+}
+
 export const api = {
   estado: () => pedir<{ forja: string; motor: string; aviso: string }>("/api/estado"),
   catalogo: () => pedir<TipoNodo[]>("/api/catalogo"),
@@ -97,4 +153,11 @@ export const api = {
     pedir<Grafo>(`/api/estrategias/${estrategia}/versiones/${numero}`),
   diferencia: (estrategia: number, a: number, b: number) =>
     pedir<Diferencia>(`/api/estrategias/${estrategia}/diferencia?a=${a}&b=${b}`),
+  simbolos: () => pedir<Simbolo[]>("/api/datos/simbolos"),
+  vistaPrevia: (p: PeticionLienzo, signal?: AbortSignal) =>
+    pedir<VistaPrevia>("/api/lienzo/vista-previa", { cuerpo: p, signal }),
+  flujo: (p: PeticionLienzo, signal?: AbortSignal) =>
+    pedir<FlujoSenales>("/api/lienzo/flujo", { cuerpo: p, signal }),
+  salud: (grafo: Grafo, signal?: AbortSignal) =>
+    pedir<SaludGrafo>("/api/lienzo/salud", { cuerpo: { grafo }, signal }),
 };
