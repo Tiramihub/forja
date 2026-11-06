@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
@@ -25,7 +26,7 @@ from core.data.formato import ts_a_iso
 from core.engine.compilar import ErrorCompilacion
 from core.engine.flujo import flujo, vista_previa
 from core.engine.mercado import ErrorMercado
-from core.flujos.backtest import ErrorBacktest, elegir_dataset
+from core.flujos.backtest import ErrorBacktest, a_ns, elegir_dataset
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
@@ -269,11 +270,13 @@ def crear_app(
     mercados: dict[tuple[str, str, str], tuple[Any, int]] = {}
 
     def mercado_de(pet: PeticionLienzo, grafo: Grafo) -> tuple[Any, int]:
+        return mercado_hasta_corte(pet.simbolo, pet.tf or grafo.timeframe, pet.dataset)
+
+    def mercado_hasta_corte(simbolo: str, tf: str, dataset: str | None) -> tuple[Any, int]:
         """El mercado hasta el corte del holdout, en caché por dataset (MAX_MERCADOS)."""
         almacen = Almacen(raiz)
-        simbolo = pet.simbolo.upper()
-        tf = pet.tf or grafo.timeframe
-        ds = elegir_dataset(almacen, simbolo, pet.dataset)
+        simbolo = simbolo.upper()
+        ds = elegir_dataset(almacen, simbolo, dataset)
         clave = (ds.dataset_id, simbolo, tf)
         if clave not in mercados:
             with Registro(raiz / "forja.sqlite") as reg:
@@ -495,6 +498,52 @@ def crear_app(
                 "recortado": tabla.num_rows > MAX_FILAS,
             }
         return FileResponse(f)
+
+    @app.get("/api/resultados/velas")
+    def velas_resultado(
+        ruta: str,
+        tf: str | None = None,
+        desde: int | None = None,
+        hasta: int | None = None,
+        maximo: int = 5000,
+    ) -> dict[str, Any]:
+        """Las velas del dataset y del tramo de un resultado, para dibujar encima sus
+        operaciones. Como el lienzo, nunca pasan del corte del holdout (ADR-0037). `desde` y
+        `hasta` (ns UTC) acotan la ventana; salen como mucho `maximo` barras desde `desde`."""
+        carpeta = ruta_resultado(ruta)
+        if not (carpeta / "manifest.json").is_file():
+            raise HTTPException(422, "ese resultado no tiene manifiesto")
+        m = Manifiesto.leer(carpeta / "manifest.json")
+        if tf is None:
+            try:
+                tf = opciones_de(m.argumentos())[1].get("tf")
+            except ErrorPeticion:
+                tf = None
+        if tf is None:
+            try:
+                tf = cargar_fichero(Path(m.estrategia.ruta)).timeframe
+            except (OSError, GrafoInvalido) as e:
+                raise HTTPException(422, "di el timeframe con tf") from e
+        try:
+            mercado, corte = mercado_hasta_corte(m.dataset.simbolo, tf, m.dataset.dataset_id)
+        except (ErrorBacktest, ErrorMercado) as e:
+            raise HTTPException(422, str(e)) from e
+        b = mercado.barra
+        ini = max(a_ns(m.dataset.desde), desde or 0)
+        fin = min(a_ns(m.dataset.hasta), hasta if hasta is not None else corte, corte - 1)
+        idx = np.flatnonzero((b.ts >= ini) & (b.ts <= fin))
+        tope = max(1, min(maximo, 50_000))
+        sel = idx[:tope]
+        return {
+            "tf": tf,
+            "ts": b.ts[sel].tolist(),
+            "o": b.o[sel].tolist(),
+            "h": b.h[sel].tolist(),
+            "l": b.lo[sel].tolist(),
+            "c": b.c[sel].tolist(),
+            "recortado": len(idx) > tope,
+            "corte_holdout": ts_a_iso(corte),
+        }
 
     @app.post("/api/resultados/repetir", status_code=202)
     def repetir(cuerpo: Repetir) -> dict[str, Any]:

@@ -214,6 +214,13 @@ def test_trabajo_sobre_una_version_resultados_y_repetir(
         assert c.get("/api/resultados/fichero", params={"ruta": "forja.sqlite"}).status_code == 404
         fuera = {"ruta": "resultados/../forja.sqlite"}
         assert c.get("/api/resultados/fichero", params=fuera).status_code == 404
+        velas = c.get("/api/resultados/velas", params={"ruta": carpeta}).json()
+        corte_ns = int(datetime.fromisoformat(velas["corte_holdout"]).timestamp() * 1e9)
+        assert velas["tf"] == "H1" and 0 < len(velas["ts"]) <= 5000
+        assert max(velas["ts"]) < corte_ns  # nunca el holdout
+        t0 = velas["ts"][10]
+        ventana = c.get("/api/resultados/velas", params={"ruta": carpeta, "desde": t0, "maximo": 5})
+        assert ventana.json()["ts"] == velas["ts"][10:15] and ventana.json()["recortado"]
         r = c.post("/api/resultados/repetir", json={"carpeta": carpeta}).json()
         r = esperar(c, r["id"], ("hecho", "fallido"))
         assert r["estado"] == "hecho", r["error"]
