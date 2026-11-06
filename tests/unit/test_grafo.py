@@ -262,6 +262,8 @@ G10_CASOS: list[tuple[str, str, Any]] = [
     ("ema_rapida", "periodo", {"valor": "veinte"}),  # opción donde va un número
     ("ema_rapida", "suavizado", {"valor": 2}),  # parámetro desconocido
     ("entrada", "direccion", {"valor": "arriba"}),  # opción no permitida
+    # «ambos» (OCO) es de las pendientes; a mercado el motor lo ejecutaría como corto
+    ("entrada", "direccion", {"valor": "ambos"}),
     ("entrada", "direccion", {"valor": 1}),  # número donde va una opción
     ("stop", "multiplo", {"valor": 2.1, "min": 0.5, "max": 5, "paso": 0.25, "optimizable": True}),
     ("riesgo", "riesgo_pct", {"valor": 150.0}),
