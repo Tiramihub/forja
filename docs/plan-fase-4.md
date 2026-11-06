@@ -397,3 +397,11 @@ Adrián aprobó el plan con **todas las propuestas**:
     fichero de `web/src/resultados/`, hoy provisional.
   - Queda: las pantallas propias (Runner del backtest, optimización y Auto-Pro, validación y
     examen, lote, estrés, exportación y paridad).
+  - Hecho: pantallas de **estrés** (bandas de equity y de precio con el histórico, distribución del
+    neto y del drawdown, percentiles, marcada siempre como estrés y con el aviso del ADR-0016; si se
+    diseñó sobre los caminos, lo dice en rojo), **exportación** (código, compilado, descargas, y que
+    no se da por bueno hasta la paridad) y **paridad** (criterios de §11 y ADR-0031, motor frente a
+    MT5, posiciones sin pareja). La lógica va en `estres.ts`, `exportacion.ts` y `paridad.ts`, con
+    sus pruebas.
+  - Pendiente, visto al probarlo: `forja estres` falla con «columna ts no está ordenada» si la base
+    del almacén es M15 y la estrategia es H1 (con base H1 funciona). Es del núcleo, no de la pantalla.
