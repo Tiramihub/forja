@@ -99,3 +99,21 @@ export function idDeNombre(nombre: string): string {
     .slice(0, 64);
   return id || "estrategia";
 }
+
+/** Texto canónico del grafo: claves ordenadas y sin nulos. Dos grafos con el mismo texto se
+ * guardan igual, así que sirve para saber si hay cambios sin guardar. */
+export function canonico(valor: unknown): string {
+  const limpiar = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(limpiar);
+    if (v && typeof v === "object") {
+      return Object.fromEntries(
+        Object.entries(v as Record<string, unknown>)
+          .filter(([, x]) => x !== null && x !== undefined)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+          .map(([k, x]) => [k, limpiar(x)]),
+      );
+    }
+    return v;
+  };
+  return JSON.stringify(limpiar(valor));
+}

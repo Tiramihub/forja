@@ -21,7 +21,14 @@ import {
 } from "./edicion";
 import { aVista, idVista } from "./flujo";
 import { aplicar, deshacer, iniciar, rehacer, sustituir } from "./historial";
-import { esNumerico, idDeNombre, type Compatibles, type Grafo, type TipoNodo } from "./modelo";
+import {
+  canonico,
+  esNumerico,
+  idDeNombre,
+  type Compatibles,
+  type Grafo,
+  type TipoNodo,
+} from "./modelo";
 import { datosOrden } from "./orden";
 import copia from "./pruebas/catalogo.json";
 
@@ -258,6 +265,17 @@ describe("tarjeta de orden", () => {
       { origen: "vacio" },
     );
     expect(datosOrden(g, cat, "rapida")).toBeNull();
+  });
+});
+
+describe("cambios sin guardar", () => {
+  it("el texto canónico no depende del orden de las claves ni de los nulos", () => {
+    const g = cruce();
+    const conNulos = { ...g, propietario: null, nodos: g.nodos.map((n) => ({ ...n, nota: null })) };
+    const desordenado = Object.fromEntries(Object.entries(g).reverse());
+    expect(canonico(conNulos)).toBe(canonico(g));
+    expect(canonico(desordenado)).toBe(canonico(g));
+    expect(canonico(mover(g, new Map([["rapida", [1, 1]]])))).not.toBe(canonico(g));
   });
 });
 

@@ -1,6 +1,5 @@
 /** Autodisposición con elkjs (capas de izquierda a derecha, como corre la señal). */
-import ELK from "elkjs/lib/elk.bundled.js";
-import type { ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
+import type { ELK as Motor, ElkExtendedEdge, ElkNode } from "elkjs/lib/elk-api";
 import type { Catalogo } from "./catalogo";
 import { fuentesUsadas, resolver } from "./edicion";
 import { ALTO_NODO, ANCHO_NODO, esFuente, idVista, nodoDeVista } from "./flujo";
@@ -11,7 +10,13 @@ export interface Disposicion {
   fuentes: Record<string, [number, number]>;
 }
 
-const elk = new ELK();
+let elk: Promise<Motor> | null = null;
+
+/** elkjs pesa más de 1 MB: se carga la primera vez que hace falta, no al abrir la página. */
+function motor(): Promise<Motor> {
+  elk ??= import("elkjs/lib/elk.bundled.js").then(({ default: ELK }) => new ELK());
+  return elk;
+}
 
 const OPCIONES = {
   "elk.algorithm": "layered",
@@ -44,7 +49,7 @@ export async function disponer(
       cables.push({ id: `${origen}>${n.id}.${entrada}`, sources: [origen], targets: [n.id] });
     }
   }
-  const r = await elk.layout({ id: "raiz", layoutOptions: OPCIONES, children: hijos, edges: cables });
+  const r = await (await motor()).layout({ id: "raiz", layoutOptions: OPCIONES, children: hijos, edges: cables });
   const nodos = new Map<string, [number, number]>();
   const posFuentes: Record<string, [number, number]> = {};
   for (const h of r.children ?? []) {

@@ -1,0 +1,626 @@
+/* Lienzo. Solo usa los tokens del sistema de diseño (tokens.css). */
+
+/* --- página de elegir ------------------------------------------------------------ */
+
+.elegir {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  display: grid;
+  gap: 16px;
+}
+.elegir-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.elegir-cabecera h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.elegir-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.elegir-lista {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.elegir-form {
+  display: flex;
+  gap: 8px;
+}
+
+/* --- editor ---------------------------------------------------------------------- */
+
+.editor {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  background: var(--fondo);
+}
+.editor-barra {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--borde);
+  min-width: 0;
+}
+.editor-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.editor-titulo a {
+  color: inherit;
+  text-decoration: none;
+}
+.editor-nombre {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+.editor-herramientas {
+  display: flex;
+  gap: 4px;
+}
+.editor-guardar {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.editor-estado {
+  font-size: 12px;
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.editor-estado-pendiente {
+  color: var(--aviso);
+}
+.editor-comentario {
+  width: 220px;
+}
+
+.herramienta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  justify-content: center;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde);
+  background: var(--panel-2);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.herramienta:hover:not(:disabled) {
+  border-color: var(--acento);
+}
+.herramienta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.herramienta-principal {
+  background: var(--acento);
+  color: var(--acento-texto);
+  border-color: var(--acento);
+  font-weight: 600;
+  padding: 0 12px;
+}
+
+.editor-cuerpo {
+  display: grid;
+  grid-template-columns: 240px 1fr 330px;
+  min-height: 0;
+}
+.editor-lienzo {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.lienzo-flujo {
+  position: absolute;
+  inset: 0;
+}
+.editor-vacio {
+  position: absolute;
+  top: 40%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: var(--texto-suave);
+  pointer-events: none;
+}
+.editor-aviso {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  max-width: 520px;
+}
+.editor-propiedades {
+  background: var(--panel);
+  border-left: 1px solid var(--borde);
+  padding: 14px;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.editor-pie {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--texto-suave);
+  background: var(--panel);
+  border-top: 1px solid var(--borde);
+}
+.editor-pie-aviso {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.editor-validacion-valido {
+  color: var(--ok);
+}
+.editor-validacion-invalido {
+  color: var(--error);
+}
+.editor-validacion-sin-api {
+  color: var(--aviso);
+}
+
+/* --- paleta ---------------------------------------------------------------------- */
+
+.paleta {
+  background: var(--panel);
+  border-right: 1px solid var(--borde);
+  overflow-y: auto;
+  padding: 12px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.paleta-titulo {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.paleta-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.paleta-nota {
+  font-size: 12px;
+  color: var(--texto-suave);
+  margin: 6px 0 0;
+}
+.paleta-buscar {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+.paleta-buscar,
+.prop-campo {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde);
+  background: var(--fondo);
+  color: var(--texto);
+}
+.paleta-buscar:focus,
+.prop-campo:focus {
+  outline: none;
+  border-color: var(--acento);
+}
+.paleta-cabecera,
+.paleta-elemento,
+.paleta-flujo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radio-chico);
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+.paleta-cabecera {
+  font-weight: 600;
+}
+.paleta-cabecera:hover,
+.paleta-elemento:hover:not(:disabled),
+.paleta-flujo:hover {
+  background: var(--panel-2);
+}
+.paleta-elemento {
+  padding-left: 14px;
+}
+.paleta-elemento[draggable="true"] {
+  cursor: grab;
+}
+.paleta-icono {
+  color: var(--acento);
+  display: grid;
+}
+.paleta-cuenta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.paleta-marca {
+  margin-left: auto;
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 5px;
+  border: 1px solid var(--borde);
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.paleta-flujo-actual {
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--acento);
+}
+
+/* --- nodos y cables -------------------------------------------------------------- */
+
+.react-flow {
+  --xy-background-color: var(--fondo);
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-selected: none;
+  --xy-minimap-background-color: var(--panel);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--panel-2);
+  --xy-controls-button-color: var(--texto);
+  --xy-controls-button-border-color: var(--borde);
+  --xy-edge-stroke-width: 2.5;
+  --xy-connectionline-stroke: var(--acento);
+  --xy-connectionline-stroke-width: 2.5;
+}
+.react-flow .react-flow__edge-path {
+  stroke-linecap: round;
+}
+.react-flow .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 4;
+  filter: drop-shadow(0 0 4px var(--acento));
+}
+.react-flow .cable-error .react-flow__edge-path {
+  stroke: var(--error) !important;
+  stroke-dasharray: 6 4;
+}
+.lienzo-nodo {
+  font-size: 13px;
+}
+.lienzo-nodo .nodo {
+  transition: border-color 0.1s;
+}
+.lienzo-nodo-elegido .nodo {
+  border-color: var(--acento);
+  box-shadow:
+    0 0 0 2px var(--acento),
+    var(--sombra);
+}
+.lienzo-nodo-error .nodo {
+  border-color: var(--error);
+  box-shadow:
+    0 0 0 2px var(--error),
+    var(--sombra);
+}
+.lienzo-nodo-anadido .nodo {
+  box-shadow:
+    0 0 0 3px var(--ok),
+    var(--sombra);
+}
+.lienzo-nodo-cambiado .nodo {
+  box-shadow:
+    0 0 0 3px var(--aviso),
+    var(--sombra);
+}
+.lienzo-nodo-fuente .nodo {
+  border-style: dashed;
+}
+.lienzo-nodo-fuente .nodo-icono {
+  color: var(--puerto-precio);
+}
+.lienzo-nodo-aviso {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--error);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.lienzo-nota {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--texto-suave);
+  font-style: italic;
+  max-width: 112px;
+  overflow-wrap: anywhere;
+}
+/* Los puertos de React Flow, con el aspecto del sistema de diseño y dentro de su columna. */
+.react-flow .lienzo-puerto {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 12px;
+  height: 12px;
+  min-width: 0;
+  min-height: 0;
+  border: 2px solid var(--color-puerto);
+  background: var(--panel);
+  border-radius: 50%;
+}
+.react-flow .lienzo-puerto.puerto-conectado {
+  background: var(--color-puerto);
+}
+.react-flow .lienzo-puerto-opcional {
+  border-style: dashed;
+}
+.react-flow .lienzo-puerto.connectingto:not(.valid) {
+  outline: 2px solid var(--error);
+}
+.react-flow .lienzo-puerto.valid {
+  outline: 2px solid var(--acento);
+}
+.editor[data-solo-lectura] .lienzo-nodo .nodo {
+  cursor: default;
+}
+
+/* --- propiedades ----------------------------------------------------------------- */
+
+.prop-titulo {
+  margin: 0;
+  font-size: 16px;
+}
+.prop-subtitulo {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--texto-suave);
+}
+.prop-tipo {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.prop-fila {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.prop-fila .prop-campo {
+  color: var(--texto);
+}
+.prop-ayuda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.prop-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--error);
+}
+.prop-errores {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+.prop-param {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  background: var(--panel-2);
+}
+.prop-param-cabecera {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.prop-param-nombre {
+  font-weight: 600;
+}
+.prop-param-tipo,
+.prop-param-defecto {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.prop-param-defecto {
+  margin-left: auto;
+}
+.prop-sub {
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.prop-sub .prop-campo {
+  width: 100%;
+  box-sizing: border-box;
+}
+.prop-rango {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.prop-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+.prop-candidatos {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.prop-entradas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.prop-entrada {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.prop-entrada .puerto {
+  flex: none;
+}
+.prop-entrada-tipo {
+  color: var(--texto-suave);
+}
+.prop-sin-cable {
+  margin-left: auto;
+  color: var(--aviso);
+}
+.prop-enlace {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.prop-enlace-error {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.react-flow .react-flow__minimap {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  overflow: hidden;
+}
+.prop-quitar {
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* --- versiones ------------------------------------------------------------------- */
+
+.versiones {
+  display: grid;
+  gap: 10px;
+}
+.versiones-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.versiones-lista li {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde);
+}
+.versiones-lista a {
+  color: var(--texto);
+  text-decoration: none;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.versiones-actual {
+  border-color: var(--acento) !important;
+}
+.versiones-comentario {
+  font-size: 12px;
+}
+.versiones-meta {
+  font-size: 11px;
+  color: var(--texto-suave);
+}
+.versiones-diferencia {
+  padding: 8px;
+  border-radius: var(--radio-chico);
+  background: var(--panel-2);
+}
+.marca-anadido {
+  color: var(--ok);
+  font-weight: 600;
+}
+.marca-cambiado {
+  color: var(--aviso);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .editor-cuerpo {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+  }
+  .paleta,
+  .editor-propiedades {
+    max-height: 30vh;
+  }
+  .editor-barra {
+    flex-wrap: wrap;
+  }
+}

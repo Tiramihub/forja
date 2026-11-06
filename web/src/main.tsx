@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./diseno";
 import { Diseno } from "./paginas/Diseno";
+import { ElegirEstrategia, PaginaLienzo } from "./paginas/Lienzo";
 
 const consultas = new QueryClient();
 
@@ -16,7 +17,9 @@ createRoot(raiz).render(
       <BrowserRouter>
         <Routes>
           <Route path="/diseno" element={<Diseno />} />
-          <Route path="*" element={<Navigate to="/diseno" replace />} />
+          <Route path="/lienzo" element={<ElegirEstrategia />} />
+          <Route path="/lienzo/:estrategia" element={<PaginaLienzo />} />
+          <Route path="*" element={<Navigate to="/lienzo" replace />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

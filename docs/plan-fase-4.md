@@ -362,3 +362,20 @@ Adrián aprobó el plan con **todas las propuestas**:
 13. **Gamificación.** Fuera.
 14. **Modelos.** Núcleo, API y lienzo en la sesión principal; pantallas, diseño y Playwright en
     sesiones de Sonnet 5.5 con instrucciones cerradas.
+
+## Avance
+
+- **Paso 1** (progreso, proyectos y versiones), **paso 2** (API y cola) y **paso 3** (sistema de
+  diseño): hechos.
+- **Paso 4, lienzo:** hecho lo central. Edición con React Flow sobre el grafo JSON (única fuente de
+  verdad), paleta con buscador y categorías, panel de propiedades sacado del catálogo, tarjeta de
+  orden con el origen de cada valor, validación G01-G12 en vivo con los errores en rojo sobre su
+  nodo, deshacer y rehacer sin límite, copiar y pegar, atajos, autodisposición con elkjs, abrir y
+  descargar el JSON, guardado de versiones con comentario, historial y versiones viejas en solo
+  lectura con la diferencia en colores. La compatibilidad de puertos llega del núcleo
+  (`/api/puertos`), y `forja web` sirve la interfaz compilada en el mismo puerto.
+  - Queda: los **macro-nodos**; las **notas sueltas** sobre el lienzo (hoy, la nota de cada nodo);
+    los botones de **un clic** (backtest, optimizar, validar, exportar), que llegan con sus tipos de
+    trabajo en el paso 6; y las pruebas de Playwright del lienzo contra la API, en el paso 9.
+- **Paso 5:** hecho el núcleo (vista previa, Flow Heatmap, salud, riesgo y estilo); falta su
+  interfaz.

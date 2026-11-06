@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 // En desarrollo, /api va a la API de Forja (`uv run forja web`).
 export default defineConfig({
   plugins: [react()],
+  // elkjs (la autodisposición) es un solo bloque de 1,4 MB que se carga bajo demanda.
+  build: { chunkSizeWarningLimit: 1500 },
   server: {
     port: 5173,
     proxy: {

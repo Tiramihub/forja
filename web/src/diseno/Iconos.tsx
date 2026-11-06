@@ -22,7 +22,9 @@ export type NombreIcono =
   | "disponer"
   | "historial"
   | "abrir"
-  | "descargar";
+  | "descargar"
+  | "sol"
+  | "luna";
 
 const TRAZOS: Record<NombreIcono, ReactNode> = {
   tendencia: <path d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
@@ -49,6 +51,8 @@ const TRAZOS: Record<NombreIcono, ReactNode> = {
   historial: <path d="M3 12a9 9 0 103-6.7M3 4v4h4M12 7v5l3 2" />,
   abrir: <path d="M3 7h6l2 2h10v10H3zM12 17v-5M9.5 14.5L12 12l2.5 2.5" />,
   descargar: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  sol: <path d="M12 8a4 4 0 110 8 4 4 0 010-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />,
+  luna: <path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" />,
 };
 
 interface Props {
