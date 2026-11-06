@@ -210,7 +210,10 @@ def camino(h: Historia, cfg: ConfigVision, rng: np.random.Generator) -> pa.Table
     local = h.local[idx] + desplaza
     tanteo = local - (h.local[idx] - h.ts[idx])
     ts = local - (h.calendario.broker(tanteo) - tanteo)
-    crece = np.r_[True, np.diff(ts) > 0]  # un cambio de hora a mitad de semana (24/7)
+    # Un cambio de hora a mitad de semana (24/7) vuelve atrás una hora: fuera las barras que no
+    # pasan de lo ya puesto. Contra el máximo anterior, no contra la barra previa: con base M15
+    # la hora repetida son cuatro barras, no una.
+    crece = ts > np.r_[np.iinfo(np.int64).min, np.maximum.accumulate(ts)[:-1]]
     idx, desplaza, ts = idx[crece], desplaza[crece], ts[crece]
     logs = {k: np.log(h.rel[k][idx]) for k in PRECIOS}
 
