@@ -88,7 +88,7 @@
   color: var(--aviso);
 }
 .editor-comentario {
-  width: 220px;
+  width: 150px;
 }
 
 .herramienta {
@@ -749,4 +749,54 @@
   fill: var(--texto);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+}
+
+/* --- trabajos ---------------------------------------------------------------------- */
+
+.trabajos {
+  display: grid;
+  gap: 10px;
+}
+.trabajos-botones,
+.trabajos-exportar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.trabajos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.trabajo {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  font-size: 12px;
+}
+.trabajo-cabecera,
+.trabajo-enlaces {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.trabajo-enlaces a {
+  color: var(--azul);
+}
+.trabajo-estado {
+  margin-left: auto;
+  color: var(--texto-suave);
+}
+.trabajo-hecho .trabajo-estado {
+  color: var(--ok);
+}
+.trabajo-fallido .trabajo-estado,
+.trabajo-interrumpido .trabajo-estado {
+  color: var(--error);
 }

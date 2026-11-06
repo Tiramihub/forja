@@ -13,9 +13,10 @@ from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.engine.motor import Config
 from core.flujos.backtest import ErrorBacktest
-from core.flujos.lote import validar_lote
-from core.flujos.validar import examinar_en_almacen, validar_en_almacen
+from core.flujos.lote import Lote, validar_lote
+from core.flujos.validar import Examen, Validacion, examinar_en_almacen, validar_en_almacen
 from core.graph.migrar import GrafoInvalido
+from core.progreso import Progreso
 from core.trials.registro import FamiliaVetada, HoldoutNoAbierto, HoldoutYaAbierto, Registro
 from core.validate.config import ConfigValidacion
 from core.validate.examen import ExamenNoPermitido
@@ -40,35 +41,41 @@ def _config(ruta: str | None, rapida: bool) -> ConfigValidacion:
     return ConfigValidacion.rapida() if rapida else ConfigValidacion()
 
 
-def validar(args: argparse.Namespace) -> int:
+def lanzar_validar(args: argparse.Namespace, progreso: Progreso | None = None) -> Validacion:
+    """La suite de `forja validar`. La usan el comando y la API."""
     ruta = Path(args.estrategia)
     if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
-        return 2
+        raise ErrorBacktest(f"{ruta} no existe")
     almacen = Almacen(raiz_almacen())
     comando = ["forja", "validar", args.estrategia, "--data", args.data]
     for opcion in ("tf", "dataset", "config", "activos"):
         if getattr(args, opcion) is not None:
             comando += [f"--{opcion}", str(getattr(args, opcion))]
     comando += ["--semilla", str(args.semilla)] + (["--rapida"] if args.rapida else [])
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return validar_en_almacen(
+            ruta,
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            config=_config(args.config, args.rapida),
+            motor=Config(),
+            semilla=args.semilla,
+            procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
+            dataset_id=args.dataset,
+            activos=[a.strip().upper() for a in args.activos.split(",")] if args.activos else None,
+            comando=comando,
+            progreso=progreso,
+        )
+
+
+def validar(args: argparse.Namespace) -> int:
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
+        return 2
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            v = validar_en_almacen(
-                ruta,
-                args.data.upper(),
-                args.tf,
-                almacen=almacen,
-                registro=registro,
-                config=_config(args.config, args.rapida),
-                motor=Config(),
-                semilla=args.semilla,
-                procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
-                dataset_id=args.dataset,
-                activos=[a.strip().upper() for a in args.activos.split(",")]
-                if args.activos
-                else None,
-                comando=comando,
-            )
+        v = lanzar_validar(args)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -85,15 +92,23 @@ def validar(args: argparse.Namespace) -> int:
     return 0
 
 
+def lanzar_examen(args: argparse.Namespace, progreso: Progreso | None = None) -> Examen:
+    """El examen: abre el holdout una sola vez. Lo usan el comando y la API."""
+    carpeta = Path(args.validacion)
+    if not (carpeta / "informe.json").is_file():
+        raise ExamenNoPermitido(f"{carpeta} no es una carpeta de validación")
+    almacen = Almacen(raiz_almacen())
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return examinar_en_almacen(carpeta, almacen=almacen, registro=registro)
+
+
 def examinar(args: argparse.Namespace) -> int:
     carpeta = Path(args.validacion)
     if not (carpeta / "informe.json").is_file():
         print(f"error: {carpeta} no es una carpeta de validación", file=sys.stderr)
         return 2
-    almacen = Almacen(raiz_almacen())
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            ex = examinar_en_almacen(carpeta, almacen=almacen, registro=registro)
+        ex = lanzar_examen(args)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -115,6 +130,23 @@ def _estrategias(fuente: str) -> list[Path]:
     return [Path(x.strip()) for x in fuente.split(",") if x.strip()]
 
 
+def lanzar_lote(args: argparse.Namespace, progreso: Progreso | None = None) -> Lote:
+    """La validación en lote. La usan el comando y la API."""
+    estrategias = _estrategias(args.estrategias)
+    faltan = [e for e in estrategias if not e.is_file()]
+    if not estrategias or faltan:
+        raise ErrorBacktest(f"no hay estrategias o no existen: {faltan}")
+    return validar_lote(
+        estrategias,
+        [s.strip().upper() for s in args.data.split(",") if s.strip()],
+        args.tf,
+        almacen=Almacen(raiz_almacen()),
+        config=_config(args.config, args.rapida),
+        semilla=args.semilla,
+        procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
+    )
+
+
 def validar_lote_cli(args: argparse.Namespace) -> int:
     estrategias = _estrategias(args.estrategias)
     faltan = [e for e in estrategias if not e.is_file()]
@@ -122,17 +154,8 @@ def validar_lote_cli(args: argparse.Namespace) -> int:
         print(f"error: no hay estrategias o no existen: {faltan}", file=sys.stderr)
         return 2
     simbolos = [s.strip().upper() for s in args.data.split(",") if s.strip()]
-    almacen = Almacen(raiz_almacen())
     try:
-        lote = validar_lote(
-            estrategias,
-            simbolos,
-            args.tf,
-            almacen=almacen,
-            config=_config(args.config, args.rapida),
-            semilla=args.semilla,
-            procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
-        )
+        lote = lanzar_lote(args)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

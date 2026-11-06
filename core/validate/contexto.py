@@ -30,6 +30,7 @@ from core.optimize.espacio import Espacio, Indice
 from core.optimize.evaluador import EvaluadorBacktest, Tarea
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion, ResultadoOptimizacion, optimizar
+from core.progreso import Progreso, avisar
 from core.trials.registro import Prueba, Registro, TipoPrueba
 from core.validate.particion import Particion, recortar
 from core.validate.tramos import Ejecucion, MetricasTramo, metricas_tramo
@@ -70,6 +71,8 @@ class Contexto:
     manifiesto_ruta: str | None = None
     # La conversión a la divisa de la cuenta, si la ficha no gana en ella (GDAXI: EUR).
     conversion: SerieConversion | None = None
+    # Avance de las optimizaciones (combinaciones evaluadas); no cambia ningún resultado.
+    progreso: Progreso | None = None
 
     def __post_init__(self) -> None:
         self.paso = TF_NS[self.tf_base]
@@ -258,7 +261,16 @@ class Contexto:
             self.objetivo,
             self.conversion,
         )
-        with EvaluadorBacktest(tarea, self.procesos) as ev:
+        hechas = 0
+
+        def al_evaluar(n: int) -> None:
+            nonlocal hechas
+            hechas += n
+            # El total es el presupuesto; la vecindad de los finalistas viene después y lo pasa.
+            avisar(self.progreso, f"optimizacion {tramo}", hechas, max(hechas, config.presupuesto))
+
+        aviso = al_evaluar if self.progreso is not None else None
+        with EvaluadorBacktest(tarea, self.procesos, al_evaluar=aviso) as ev:
             r = optimizar(self.espacio, ev, config, self.semilla)
             dias = ev.dias()
         desde_iso, hasta_iso = ts_a_iso(int(tabla.column("ts")[0].as_py())), ts_a_iso(hasta)

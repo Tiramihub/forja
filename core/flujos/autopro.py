@@ -30,6 +30,7 @@ from core.optimize.espacio import Indice
 from core.optimize.evaluador import EvaluadorBacktest, Tarea
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion
+from core.progreso import Progreso
 from core.trials.manifiesto import Manifiesto
 from core.trials.registro import Registro
 from core.validate.particion import recortar
@@ -127,6 +128,7 @@ def autopro_estrategia(
     procesos: int = 1,
     dataset_id: str | None = None,
     comando: list[str] | None = None,
+    progreso: Progreso | None = None,
 ) -> AutoPro:
     config = config or ConfigOptimizacion(metodo="autopro")
     if config.metodo != "autopro":
@@ -151,6 +153,7 @@ def autopro_estrategia(
         procesos=procesos,
         dataset_id=dataset_id,
         comando=comando,
+        progreso=progreso,
     )
     v = verificar_reproducibilidad(
         o, almacen=almacen, registro=registro, motor=motor, objetivo=objetivo

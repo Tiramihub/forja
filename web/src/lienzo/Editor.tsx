@@ -15,6 +15,7 @@ import { Paleta, type FlujoProyecto } from "./Paleta";
 import { PanelSenales, useSenales, type Pestana } from "./PanelSenales";
 import { mapaCalor } from "./senales";
 import { Propiedades } from "./Propiedades";
+import { Trabajos } from "./Trabajos";
 
 type EstadoValidacion = "validando" | "valido" | "invalido" | "sin-api";
 
@@ -92,6 +93,8 @@ interface Props {
   guardado: Grafo | null;
   version: Guardado | null;
   flujos: FlujoProyecto[];
+  /** La estrategia guardada: sus trabajos corren sobre sus versiones. */
+  estrategiaId: number;
   cabecera: ReactNode;
   lateral?: ReactNode;
   verLateral: boolean;
@@ -131,6 +134,7 @@ function EditorInterno(props: Props) {
   const [comentario, setComentario] = useState("");
   const [guardando, setGuardando] = useState(false);
   const [encuadre, setEncuadre] = useState(0);
+  const [verTrabajos, setVerTrabajos] = useState(false);
   const [erroresGuardar, setErroresGuardar] = useState<ErrorGrafo[]>([]);
   const portapapeles = useRef<NodoGrafo[]>([]);
   const fichero = useRef<HTMLInputElement>(null);
@@ -377,9 +381,17 @@ function EditorInterno(props: Props) {
             }}
           />
           <Boton
+            icono="martillo"
+            texto="Trabajos: backtest, optimizar, validar, exportar"
+            onClick={() => setVerTrabajos((v) => !v)}
+          />
+          <Boton
             icono="historial"
             texto="Historial de versiones"
-            onClick={props.onAlternarLateral}
+            onClick={() => {
+              setVerTrabajos(false);
+              props.onAlternarLateral();
+            }}
           />
           <Boton
             icono={tema === "oscuro" ? "sol" : "luna"}
@@ -492,7 +504,15 @@ function EditorInterno(props: Props) {
           )}
         </main>
         <aside className="editor-propiedades" aria-label="Propiedades">
-          {props.verLateral && props.lateral ? (
+          {verTrabajos ? (
+            <Trabajos
+              estrategia={props.estrategiaId}
+              version={version?.numero ?? null}
+              sinGuardar={sinGuardar}
+              simboloPorDefecto={grafo.simbolo_por_defecto ?? null}
+              timeframe={grafo.timeframe}
+            />
+          ) : props.verLateral && props.lateral ? (
             props.lateral
           ) : (
             <Propiedades

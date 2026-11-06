@@ -11,11 +11,12 @@ from cli.config import raiz_almacen
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.flujos.backtest import ErrorBacktest
-from core.flujos.paridad import paridad_estrategia
+from core.flujos.paridad import Paridad, paridad_estrategia
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 from core.mql.generador import ErrorExportacion
 from core.mql.terminal import ErrorCompilacionMql
 from core.mql.tester import ErrorTerminal
+from core.progreso import Progreso
 from core.trials.registro import Registro
 
 SUITE = Path(__file__).resolve().parents[1] / "tests" / "paridad" / "estrategias"
@@ -68,6 +69,31 @@ def _suite(args: argparse.Namespace) -> int:
     return 1 if fallos else 0
 
 
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> Paridad:
+    """La paridad de una estrategia (no la suite). La usan el comando y la API."""
+    if not args.estrategia:
+        raise ValueError("di la estrategia, o --suite")
+    ruta = Path(args.estrategia)
+    if not ruta.is_file():
+        raise FileNotFoundError(f"{ruta} no existe")
+    raiz = Path(raiz_almacen())
+    grafo = cargar_fichero(ruta)
+    simbolo = (args.data or grafo.simbolo_por_defecto or "").upper()
+    if not simbolo:
+        raise ValueError("di el símbolo con --data")
+    with Registro(raiz / "forja.sqlite") as registro:
+        return paridad_estrategia(
+            grafo,
+            simbolo,
+            date.fromisoformat(args.desde),
+            date.fromisoformat(args.hasta),
+            raiz=raiz,
+            registro=registro,
+            modelo=args.modelo,
+            zona=args.zona_servidor,
+        )
+
+
 def ejecutar(args: argparse.Namespace) -> int:
     if args.suite:
         return _suite(args)
@@ -78,24 +104,16 @@ def ejecutar(args: argparse.Namespace) -> int:
     if not ruta.is_file():
         print(f"error: {ruta} no existe", file=sys.stderr)
         return 2
-    raiz = Path(raiz_almacen())
     try:
         grafo = cargar_fichero(ruta)
-        simbolo = (args.data or grafo.simbolo_por_defecto or "").upper()
-        if not simbolo:
-            print("error: di el símbolo con --data", file=sys.stderr)
-            return 2
-        with Registro(raiz / "forja.sqlite") as registro:
-            p = paridad_estrategia(
-                grafo,
-                simbolo,
-                date.fromisoformat(args.desde),
-                date.fromisoformat(args.hasta),
-                raiz=raiz,
-                registro=registro,
-                modelo=args.modelo,
-                zona=args.zona_servidor,
-            )
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if not (args.data or grafo.simbolo_por_defecto):
+        print("error: di el símbolo con --data", file=sys.stderr)
+        return 2
+    try:
+        p = lanzar(args)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

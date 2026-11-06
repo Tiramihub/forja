@@ -7,6 +7,7 @@ mismo con 1 que con 12 procesos (spawn en Windows: el estado del proceso se crea
 """
 
 import os
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from types import TracebackType
@@ -91,6 +92,10 @@ def _trozo(idxs: list[Indice]) -> list[Evaluado]:
     return [_ESTADO.evaluar(x) for x in idxs]
 
 
+# En serie, cada cuántas combinaciones se avisa del avance.
+AVISO_CADA = 25
+
+
 class EvaluadorBacktest:
     """Se usa como función `evaluar` del optimizador (úsese con `with`).
 
@@ -101,8 +106,17 @@ class EvaluadorBacktest:
     la meseta, las generaciones de la genética) van en serie.
     """
 
-    def __init__(self, tarea: Tarea, procesos: int = 1, umbral_paralelo: int = 2000) -> None:
+    def __init__(
+        self,
+        tarea: Tarea,
+        procesos: int = 1,
+        umbral_paralelo: int = 2000,
+        al_evaluar: Callable[[int], None] | None = None,
+    ) -> None:
+        """`al_evaluar(n)`: se llama con cada tanda de n combinaciones ya evaluadas (el avance
+        de la API). No cambia nada de lo que se evalúa ni de su orden."""
         self.tarea = tarea
+        self.al_evaluar = al_evaluar
         self.procesos = max(1, procesos)
         self.umbral_paralelo = umbral_paralelo
         self._local: _Estado | None = None
@@ -132,11 +146,23 @@ class EvaluadorBacktest:
         repartir = len(idxs) >= 4 * self.procesos and (grande or self._grupo is not None)
         if self.procesos == 1 or not repartir:
             local = self._estado_local()
-            return [local.evaluar(x) for x in idxs]
+            hechos: list[Evaluado] = []
+            for x in idxs:
+                hechos.append(local.evaluar(x))
+                if self.al_evaluar and len(hechos) % AVISO_CADA == 0:
+                    self.al_evaluar(AVISO_CADA)
+            if self.al_evaluar and len(hechos) % AVISO_CADA:
+                self.al_evaluar(len(hechos) % AVISO_CADA)
+            return hechos
         grupo = self._abrir_grupo()
         tam = max(1, -(-len(idxs) // (self.procesos * 4)))
         trozos = [idxs[i : i + tam] for i in range(0, len(idxs), tam)]
-        return [ev for parte in grupo.map(_trozo, trozos) for ev in parte]
+        salida: list[Evaluado] = []
+        for parte in grupo.map(_trozo, trozos):  # en el orden de los trozos: el mismo resultado
+            salida += parte
+            if self.al_evaluar:
+                self.al_evaluar(len(parte))
+        return salida
 
     def dias(self) -> np.ndarray:
         """Los días del bróker de los retornos diarios (iguales en todas las combinaciones)."""

@@ -42,6 +42,7 @@ from core.optimize.optimizador import (
     ConfigOptimizacion,
     ResultadoOptimizacion,
 )
+from core.progreso import Progreso
 from core.reportes.validacion import generar_optimizacion
 from core.trials.manifiesto import Manifiesto, plataforma_actual
 from core.trials.registro import Registro
@@ -79,6 +80,7 @@ def optimizar_estrategia(
     dataset_id: str | None = None,
     base: Path | None = None,
     comando: list[str] | None = None,
+    progreso: Progreso | None = None,
 ) -> Optimizacion:
     motor = motor or Config()
     base = base or Path.cwd()
@@ -120,6 +122,7 @@ def optimizar_estrategia(
         semilla=semilla,
         procesos=procesos,
         conversion=conversion,
+        progreso=progreso,
     )
     o = ctx.optimizar(*part.is_, "is", config)
     r, por_idx, carpeta = o.resultado, o.pruebas, o.carpeta

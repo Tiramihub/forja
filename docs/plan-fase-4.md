@@ -382,5 +382,18 @@ Adrián aprobó el plan con **todas las propuestas**:
   con la vista previa sobre velas (Lightweight Charts) y el Flow Heatmap: cables coloreados de
   bloqueado a fluye, con su %, y el diagnóstico de cada «y» y de cada orden. Los dos terminan en el
   corte del holdout, no dan resultados y no se registran; mover un nodo no los vuelve a pedir.
-  - Queda: el conmutador MQL4/MQL5 y el botón Compilar de la barra, que llegan con la exportación
-    en el paso 6.
+  - El conmutador MQL4/MQL5 y Compilar están en el panel de trabajos (paso 6).
+- **Paso 6, en marcha.**
+  - Hecho: todos los comandos del CLI son trabajos de la cola (backtest, optimizar, Auto-Pro,
+    validar, validar en lote, examen, estrés, exportar y paridad). Cada comando se partió en
+    `lanzar` (devuelve el resultado) y `ejecutar` (lo imprime): la API llama a lo mismo que el CLI.
+    El optimizador avisa de las combinaciones evaluadas sin cambiar ningún resultado.
+  - Hecho: lanzar con un clic desde el lienzo sobre la versión guardada (su grafo se escribe en
+    `estrategias/e<id>/v<n>.json` del almacén y el manifiesto lleva su hash), con el progreso de
+    cada trabajo. Lectura de resultados por la API (JSON tal cual, Parquet en filas, nada fuera de
+    `resultados/`), repetir desde el manifiesto y las pruebas de la familia de cada resultado.
+  - Hecho: el marco común de las pantallas (`/resultados`): versión y dataset, pruebas de la
+    familia, rojo sin costes, volver a ejecutar, reporte HTML y el aviso. Cada pantalla es un
+    fichero de `web/src/resultados/`, hoy provisional.
+  - Queda: las pantallas propias (Runner del backtest, optimización y Auto-Pro, validación y
+    examen, lote, estrés, exportación y paridad).

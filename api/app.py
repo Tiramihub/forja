@@ -6,6 +6,7 @@ son los comandos del CLI: no repite ninguna regla. No guarda ni sirve credencial
 
 import asyncio
 import json
+import math
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -28,17 +29,21 @@ from core.flujos.backtest import ErrorBacktest, elegir_dataset
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
-from core.graph.migrar import GrafoInvalido, cargar, migrar
+from core.graph.hash import hash_familia
+from core.graph.migrar import GrafoInvalido, cargar, cargar_fichero, migrar
 from core.graph.salud import estilo, riesgo, salud
 from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import error_de_esquema
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
+from core.trials.manifiesto import Manifiesto
 from core.trials.registro import Registro
 from core.validate.contexto import MAX_MERCADOS
 from workers.cola import ESTADOS_FINALES, Cola, ErrorPeticion, Tarea
-from workers.tareas import TAREAS, analizar
+from workers.tareas import TAREAS, analizar, opciones_de
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
+# Filas de un Parquet que se sirven de una vez (las operaciones de un backtest caben de sobra).
+MAX_FILAS = 200_000
 AVISO = "Simulación sobre datos pasados: Forja no promete rentabilidad."
 
 
@@ -66,9 +71,32 @@ class PeticionSalud(BaseModel):
     capital: float = 10_000.0
 
 
+class VersionGuardada(BaseModel):
+    estrategia: int
+    numero: int
+
+
 class NuevoTrabajo(BaseModel):
     tipo: str
     opciones: dict[str, Any] = Field(default_factory=dict)
+    # Lanzar sobre una versión guardada: su grafo se escribe en el almacén y es la estrategia.
+    version: VersionGuardada | None = None
+
+
+class Repetir(BaseModel):
+    carpeta: str  # relativa al almacén
+
+
+def _finitos(x: Any) -> Any:
+    """JSON no tiene infinito ni NaN: salen como null (p. ej. la distancia a un objetivo que no
+    hay)."""
+    if isinstance(x, float):
+        return x if math.isfinite(x) else None
+    if isinstance(x, dict):
+        return {k: _finitos(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_finitos(v) for v in x]
+    return x
 
 
 def _errores(datos: dict[str, Any]) -> list[dict[str, Any]]:
@@ -318,23 +346,48 @@ def crear_app(
 
     # --- trabajos -----------------------------------------------------------------
 
-    @app.post("/api/trabajos", status_code=202)
-    def nuevo_trabajo(cuerpo: NuevoTrabajo) -> dict[str, Any]:
-        if cuerpo.tipo not in tareas:
-            raise HTTPException(422, f"tipo de trabajo desconocido: {cuerpo.tipo}")
+    def fichero_de_version(v: VersionGuardada) -> Path:
+        """El grafo de una versión, escrito una vez en el almacén. Las versiones no cambian, así
+        que el fichero tampoco: el manifiesto del resultado lleva su hash."""
+        ruta = raiz / "estrategias" / f"e{v.estrategia}" / f"v{v.numero}.json"
+        if not ruta.is_file():
+            try:
+                with proyectos() as pr:
+                    g = pr.grafo(v.estrategia, v.numero)
+            except ErrorProyectos as e:
+                raise HTTPException(404, str(e)) from e
+            ruta.parent.mkdir(parents=True, exist_ok=True)
+            ruta.write_text(g.model_dump_json(indent=2, exclude_none=True) + "\n", "utf-8")
+        return ruta
+
+    def encolar(tipo: str, opciones: dict[str, Any]) -> dict[str, Any]:
+        if tipo not in tareas:
+            raise HTTPException(422, f"tipo de trabajo desconocido: {tipo}")
         try:
-            if cuerpo.tipo in TAREAS:  # los comandos del CLI se comprueban antes de encolarlos
-                analizar(cuerpo.tipo, cuerpo.opciones)
-            id_ = cola().enviar(cuerpo.tipo, cuerpo.opciones)
+            if tipo in TAREAS:  # los comandos del CLI se comprueban antes de encolarlos
+                analizar(tipo, opciones)
+            id_ = cola().enviar(tipo, opciones)
         except ErrorPeticion as e:
             raise HTTPException(422, str(e)) from e
         t = cola().trabajo(id_)
         assert t is not None
         return t
 
+    @app.post("/api/trabajos", status_code=202)
+    def nuevo_trabajo(cuerpo: NuevoTrabajo) -> dict[str, Any]:
+        opciones = dict(cuerpo.opciones)
+        if cuerpo.version is not None:
+            opciones["estrategia"] = str(fichero_de_version(cuerpo.version))
+        return encolar(cuerpo.tipo, opciones)
+
     @app.get("/api/trabajos")
-    def lista_trabajos(limite: int = 50) -> list[dict[str, Any]]:
-        return cola().trabajos(limite)
+    def lista_trabajos(limite: int = 50, estrategia: int | None = None) -> list[dict[str, Any]]:
+        """Los últimos trabajos; con `estrategia`, solo los lanzados sobre sus versiones."""
+        lista = cola().trabajos(limite if estrategia is None else max(limite, 500))
+        if estrategia is not None:
+            marca = f"estrategias{os.sep}e{estrategia}{os.sep}"
+            lista = [t for t in lista if marca in str(t["opciones"].get("estrategia", ""))]
+        return lista[:limite]
 
     @app.get("/api/trabajos/{id_}")
     def leer_trabajo(id_: str) -> dict[str, Any]:
@@ -370,6 +423,91 @@ def crear_app(
                 await asyncio.sleep(float(os.environ.get("FORJA_SSE_INTERVALO", "0.25")))
 
         return StreamingResponse(flujo(), media_type="text/event-stream")
+
+    # --- resultados: los ficheros que deja cada comando ---------------------------------
+
+    def ruta_resultado(ruta: str) -> Path:
+        """Una ruta dentro de `resultados/` del almacén, y nada fuera de ahí."""
+        base = (raiz / "resultados").resolve()
+        destino = (raiz / ruta).resolve()
+        if not destino.is_relative_to(base):
+            raise HTTPException(404, "solo se leen ficheros de resultados/")
+        if not destino.exists():
+            raise HTTPException(404, f"no existe {ruta}")
+        return destino
+
+    @app.get("/api/resultados/carpeta")
+    def carpeta_resultado(ruta: str) -> dict[str, Any]:
+        """Los ficheros de un resultado y su manifiesto, si lo tiene."""
+        carpeta = ruta_resultado(ruta)
+        if not carpeta.is_dir():
+            raise HTTPException(422, f"{ruta} no es una carpeta")
+        ficheros = [
+            {"nombre": f.name, "bytes": f.stat().st_size}
+            for f in sorted(carpeta.iterdir())
+            if f.is_file()
+        ]
+        manifiesto = None
+        if (carpeta / "manifest.json").is_file():
+            m = Manifiesto.leer(carpeta / "manifest.json")
+            manifiesto = {**m.model_dump(mode="json"), "argumentos": m.argumentos()}
+        return {
+            "carpeta": ruta,
+            "ficheros": ficheros,
+            "manifiesto": manifiesto,
+            "pruebas_familia": pruebas_familia(carpeta, manifiesto),
+        }
+
+    def pruebas_familia(carpeta: Path, manifiesto: dict[str, Any] | None) -> int | None:
+        """Las pruebas de selección que lleva la familia del resultado (principio 9): la N."""
+        with Registro(raiz / "forja.sqlite") as reg:
+            familia = None
+            prueba = (manifiesto or {}).get("prueba_id")
+            if isinstance(prueba, int):
+                try:
+                    familia = reg.obtener(prueba).hash_familia
+                except KeyError:  # el registro no es el de este resultado
+                    return None
+            elif (carpeta / "estrategia.json").is_file():
+                try:
+                    familia = hash_familia(cargar_fichero(carpeta / "estrategia.json"))
+                except GrafoInvalido:
+                    return None
+            return None if familia is None else reg.contar(familia)
+
+    @app.get("/api/resultados/fichero", response_model=None)
+    def fichero_resultado(ruta: str) -> Any:
+        """JSON tal cual; Parquet como columnas y filas; el resto (HTML, MQL), el fichero."""
+        f = ruta_resultado(ruta)
+        if not f.is_file():
+            raise HTTPException(422, f"{ruta} no es un fichero")
+        if f.suffix == ".json":
+            return _finitos(json.loads(f.read_text(encoding="utf-8")))
+        if f.suffix == ".parquet":
+            import pyarrow.parquet as pq
+
+            tabla = pq.read_table(f)
+            filas = tabla.slice(0, MAX_FILAS).to_pylist()
+            return {
+                "columnas": tabla.column_names,
+                "filas": _finitos(filas),
+                "total": tabla.num_rows,
+                "recortado": tabla.num_rows > MAX_FILAS,
+            }
+        return FileResponse(f)
+
+    @app.post("/api/resultados/repetir", status_code=202)
+    def repetir(cuerpo: Repetir) -> dict[str, Any]:
+        """Vuelve a lanzar el comando exacto del manifiesto. La repetición exacta de una prueba no
+        suma a la N (ADR-0015): eso lo decide el registro, igual que desde el CLI."""
+        carpeta = ruta_resultado(cuerpo.carpeta)
+        if not (carpeta / "manifest.json").is_file():
+            raise HTTPException(422, "ese resultado no tiene manifiesto")
+        try:
+            tipo, opciones = opciones_de(Manifiesto.leer(carpeta / "manifest.json").argumentos())
+        except ErrorPeticion as e:
+            raise HTTPException(422, str(e)) from e
+        return encolar(tipo, opciones)
 
     # --- la interfaz compilada ------------------------------------------------------
 

@@ -9,41 +9,56 @@ from cli.config import raiz_almacen
 from cli.validar import ERRORES
 from core.data.almacen import Almacen
 from core.engine.motor import Config
-from core.flujos.autopro import autopro_estrategia
+from core.flujos.autopro import AutoPro, autopro_estrategia
+from core.flujos.backtest import ErrorBacktest
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion
+from core.progreso import Progreso
 from core.trials.registro import Registro
 
 
-def ejecutar(args: argparse.Namespace) -> int:
+def exclusiones_de(args: argparse.Namespace) -> set[str]:
+    return {x.strip() for x in args.exclusiones.split(",") if x.strip()}
+
+
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> tuple[AutoPro, int]:
+    """El Auto-Pro y las pruebas que suma ya su familia. La usan el comando y la API."""
     ruta = Path(args.estrategia)
     if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
-        return 2
-    exclusiones = {x.strip() for x in args.exclusiones.split(",") if x.strip()}
+        raise ErrorBacktest(f"{ruta} no existe")
+    exclusiones = exclusiones_de(args)
     almacen = Almacen(raiz_almacen())
     comando = ["forja", "autopro", args.estrategia, "--data", args.data]
     comando += ["--tf", args.tf] if args.tf else []
     comando += ["--exclusiones", args.exclusiones] if args.exclusiones else []
     comando += ["--presupuesto", str(args.presupuesto), "--semilla", str(args.semilla)]
     comando += ["--objetivo", args.objetivo, "--min-operaciones", str(args.min_operaciones)]
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        a = autopro_estrategia(
+            ruta,
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            exclusiones=exclusiones,
+            config=ConfigOptimizacion(metodo="autopro", presupuesto=args.presupuesto),
+            objetivo=Objetivo(metrica=args.objetivo, min_operaciones=args.min_operaciones),
+            motor=Config(),
+            semilla=args.semilla,
+            procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
+            comando=comando,
+            progreso=progreso,
+        )
+        return a, registro.contar(a.optimizacion.hash_familia)
+
+
+def ejecutar(args: argparse.Namespace) -> int:
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
+        return 2
+    exclusiones = exclusiones_de(args)
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            a = autopro_estrategia(
-                ruta,
-                args.data.upper(),
-                args.tf,
-                almacen=almacen,
-                registro=registro,
-                exclusiones=exclusiones,
-                config=ConfigOptimizacion(metodo="autopro", presupuesto=args.presupuesto),
-                objetivo=Objetivo(metrica=args.objetivo, min_operaciones=args.min_operaciones),
-                motor=Config(),
-                semilla=args.semilla,
-                procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
-                comando=comando,
-            )
-            n = registro.contar(a.optimizacion.hash_familia)
+        a, n = lanzar(args)
     except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1

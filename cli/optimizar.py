@@ -11,18 +11,21 @@ from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.engine.motor import Config
 from core.flujos.backtest import ErrorBacktest
-from core.flujos.optimizar import optimizar_estrategia
+from core.flujos.optimizar import Optimizacion, optimizar_estrategia
 from core.graph.migrar import GrafoInvalido
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion
+from core.progreso import Progreso
 from core.trials.registro import Registro
 
+ERRORES = (ErrorBacktest, ErrorCompilacion, ErrorMercado, GrafoInvalido, ValueError)
 
-def ejecutar(args: argparse.Namespace) -> int:
+
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> tuple[Optimizacion, int]:
+    """La optimización y las pruebas que suma ya su familia. La usan el comando y la API."""
     ruta = Path(args.estrategia)
     if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
-        return 2
+        raise ErrorBacktest(f"{ruta} no existe")
     almacen = Almacen(raiz_almacen())
     config = ConfigOptimizacion(metodo=args.metodo, presupuesto=args.presupuesto)
     objetivo = Objetivo(
@@ -38,24 +41,32 @@ def ejecutar(args: argparse.Namespace) -> int:
     comando += ["--metodo", args.metodo, "--presupuesto", str(args.presupuesto)]
     comando += ["--objetivo", args.objetivo, "--min-operaciones", str(args.min_operaciones)]
     comando += ["--semilla", str(args.semilla)]
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        o = optimizar_estrategia(
+            ruta,
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            config=config,
+            objetivo=objetivo,
+            motor=Config(),
+            semilla=args.semilla,
+            procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
+            dataset_id=args.dataset,
+            comando=comando,
+            progreso=progreso,
+        )
+        return o, registro.contar(o.hash_familia)
+
+
+def ejecutar(args: argparse.Namespace) -> int:
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
+        return 2
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            o = optimizar_estrategia(
-                ruta,
-                args.data.upper(),
-                args.tf,
-                almacen=almacen,
-                registro=registro,
-                config=config,
-                objetivo=objetivo,
-                motor=Config(),
-                semilla=args.semilla,
-                procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
-                dataset_id=args.dataset,
-                comando=comando,
-            )
-            n_familia = registro.contar(o.hash_familia)
-    except (ErrorBacktest, ErrorCompilacion, ErrorMercado, GrafoInvalido, ValueError) as e:
+        o, n_familia = lanzar(args)
+    except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     for aviso in o.avisos:

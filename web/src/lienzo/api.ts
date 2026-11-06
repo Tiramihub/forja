@@ -132,6 +132,41 @@ export interface SaludGrafo {
   regimen_aviso: string;
 }
 
+export type EstadoTrabajo =
+  | "en_cola"
+  | "corriendo"
+  | "cancelando"
+  | "hecho"
+  | "fallido"
+  | "cancelado"
+  | "interrumpido";
+
+export const ESTADOS_FINALES: EstadoTrabajo[] = ["hecho", "fallido", "cancelado", "interrumpido"];
+
+export interface Trabajo {
+  id: string;
+  tipo: string;
+  opciones: Record<string, unknown>;
+  estado: EstadoTrabajo;
+  creado: string;
+  empezado: string | null;
+  terminado: string | null;
+  avance: { etapa: string; paso: number; pasos: number; detalle: string; fraccion: number } | null;
+  resultado: Record<string, unknown> | null;
+  error: string | null;
+}
+
+export interface PedidoTrabajo {
+  tipo: string;
+  opciones: Record<string, unknown>;
+  version?: { estrategia: number; numero: number };
+}
+
+/** La ruta de un fichero de resultados para abrirlo en el navegador (reporte HTML, código). */
+export function urlResultado(ruta: string): string {
+  return `/api/resultados/fichero?ruta=${encodeURIComponent(ruta)}`;
+}
+
 export const api = {
   estado: () => pedir<{ forja: string; motor: string; aviso: string }>("/api/estado"),
   catalogo: () => pedir<TipoNodo[]>("/api/catalogo"),
@@ -160,4 +195,11 @@ export const api = {
     pedir<FlujoSenales>("/api/lienzo/flujo", { cuerpo: p, signal }),
   salud: (grafo: Grafo, signal?: AbortSignal) =>
     pedir<SaludGrafo>("/api/lienzo/salud", { cuerpo: { grafo }, signal }),
+  trabajos: (estrategia?: number) =>
+    pedir<Trabajo[]>(`/api/trabajos${estrategia === undefined ? "" : `?estrategia=${estrategia}`}`),
+  lanzar: (p: PedidoTrabajo) => pedir<Trabajo>("/api/trabajos", { cuerpo: p }),
+  cancelar: (id: string) =>
+    pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
+  repetir: (carpeta: string) =>
+    pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
 };

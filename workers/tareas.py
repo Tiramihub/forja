@@ -17,9 +17,31 @@ from core.progreso import Progreso
 from workers.cola import ErrorPeticion, Tarea
 
 # Los argumentos posicionales de cada comando, en orden.
-POSICIONALES: dict[str, tuple[str, ...]] = {"backtest": ("estrategia",)}
+POSICIONALES: dict[str, tuple[str, ...]] = {
+    "backtest": ("estrategia",),
+    "optimizar": ("estrategia",),
+    "autopro": ("estrategia",),
+    "validar": ("estrategia",),
+    "validar-lote": ("estrategias",),
+    "examen": ("validacion",),
+    "estres": ("estrategia",),
+    "exportar": ("estrategia",),
+    "paridad": ("estrategia",),
+}
 
-TAREAS: dict[str, Tarea] = {"backtest": Tarea("workers.tareas:backtest", pesada=False)}
+# Pesados: de uno en uno (usan todos los núcleos, o el único terminal de MT5). Ligeros: dos a la
+# vez (ADR-0035).
+TAREAS: dict[str, Tarea] = {
+    "backtest": Tarea("workers.tareas:backtest", pesada=False),
+    "optimizar": Tarea("workers.tareas:optimizar", pesada=True),
+    "autopro": Tarea("workers.tareas:autopro", pesada=True),
+    "validar": Tarea("workers.tareas:validar", pesada=True),
+    "validar-lote": Tarea("workers.tareas:validar_lote", pesada=True),
+    "examen": Tarea("workers.tareas:examen", pesada=False),
+    "estres": Tarea("workers.tareas:estres", pesada=True),
+    "exportar": Tarea("workers.tareas:exportar", pesada=False),
+    "paridad": Tarea("workers.tareas:paridad", pesada=True),
+}
 
 
 def argumentos(comando: str, opciones: dict[str, Any]) -> list[str]:
@@ -39,6 +61,31 @@ def argumentos(comando: str, opciones: dict[str, Any]) -> list[str]:
         opcion = "--" + nombre.replace("_", "-")
         argv += [opcion] if valor is True else [opcion, str(valor)]
     return argv
+
+
+def opciones_de(argv: list[str]) -> tuple[str, dict[str, Any]]:
+    """Lo contrario de `argumentos`: `["backtest", "a.json", "--data", "X"]` → `("backtest",
+    {"estrategia": "a.json", "data": "X", ...})`, con los valores ya analizados. Sirve para
+    repetir un resultado desde su manifiesto (`Manifiesto.argumentos()`)."""
+    from cli.main import construir_parser
+
+    if argv[:1] == ["forja"]:
+        argv = argv[1:]
+    if not argv or argv[0] not in POSICIONALES:
+        raise ErrorPeticion(f"no se puede repetir desde la web: {' '.join(argv[:2])}")
+    comando = argv[0]
+    errores = StringIO()
+    try:
+        with redirect_stderr(errores):
+            ns = construir_parser().parse_args(argv)
+    except SystemExit as e:
+        raise ErrorPeticion(errores.getvalue().strip() or "argumentos no válidos") from e
+    opciones = {
+        k: v
+        for k, v in vars(ns).items()
+        if k not in ("func", "comando") and v is not None and v is not False
+    }
+    return comando, opciones
 
 
 def analizar(comando: str, opciones: dict[str, Any]) -> argparse.Namespace:
@@ -61,6 +108,14 @@ def _relativa(ruta: Path) -> str:
         return str(ruta)
 
 
+def _carpeta(carpeta: Path) -> dict[str, str]:
+    """Dónde leer el resultado: las pantallas leen los JSON que deja el comando."""
+    d = {"carpeta": _relativa(carpeta)}
+    if (carpeta / "reporte.html").is_file():
+        d["reporte"] = _relativa(carpeta / "reporte.html")
+    return d
+
+
 def backtest(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
     from cli.backtest import lanzar
 
@@ -71,4 +126,143 @@ def backtest(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "reporte": _relativa(r.reporte),
         "avisos": r.avisos,
         "sin_costes": r.resultado.config.sin_costes,
+    }
+
+
+def _top(o: Any) -> list[dict[str, Any]]:
+    return [
+        {
+            "valores": c.valores,
+            "puntuacion": c.puntuacion,
+            "clase": c.meseta.clase,
+            "p10": c.meseta.p10,
+            "pct_rentables": c.meseta.pct_rentables,
+        }
+        for c in o.resultado.top
+    ]
+
+
+def optimizar(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.optimizar import lanzar
+
+    o, n = lanzar(analizar("optimizar", opciones), progreso)
+    return {
+        **_carpeta(o.carpeta),
+        "evaluadas": o.resultado.evaluadas,
+        "pruebas_familia": n,
+        "top": _top(o),
+        "avisos": o.avisos,
+    }
+
+
+def autopro(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.autopro import lanzar
+
+    a, n = lanzar(analizar("autopro", opciones), progreso)
+    o = a.optimizacion
+    return {
+        **_carpeta(o.carpeta),
+        "evaluadas": o.resultado.evaluadas,
+        "pruebas_familia": n,
+        "exclusiones": sorted(a.exclusiones),
+        "top": _top(o),
+        "reproducible": a.reproducible,
+        "verificaciones": [
+            {"prueba_id": v.prueba_id, "detalle": v.detalle} for v in a.verificaciones
+        ],
+        "avisos": o.avisos,
+    }
+
+
+def validar(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.validar import lanzar_validar
+
+    v = lanzar_validar(analizar("validar", opciones), progreso)
+    inf = v.informe
+    return {
+        **_carpeta(v.carpeta),
+        "veredicto": inf.veredicto,
+        "explicacion": inf.explicacion,
+        "capas": [
+            {"nombre": c.nombre, "estado": c.estado, "explicacion": c.explicacion}
+            for c in inf.capas
+        ],
+        "avisos": v.avisos,
+    }
+
+
+def validar_lote(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.validar import lanzar_lote
+
+    lote = lanzar_lote(analizar("validar-lote", opciones), progreso)
+    return {
+        **_carpeta(lote.carpeta),
+        "parejas": [
+            {
+                "estrategia": p.estrategia,
+                "simbolo": p.simbolo,
+                "veredicto": p.veredicto,
+                "carpeta": p.carpeta,
+                "error": p.error,
+            }
+            for p in lote.parejas
+        ],
+    }
+
+
+def examen(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.validar import lanzar_examen
+
+    ex = lanzar_examen(analizar("examen", opciones), progreso)
+    r = ex.resultado
+    return {
+        **_carpeta(ex.carpeta),
+        "aperturas": r.aperturas,
+        "veredicto": r.veredicto,
+        "explicacion": r.explicacion,
+        "criterios": [
+            {"nombre": c.nombre, "estado": c.estado, "explicacion": c.explicacion}
+            for c in r.criterios
+        ],
+    }
+
+
+def estres(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.estres import lanzar
+
+    e = lanzar(analizar("estres", opciones), progreso)
+    r = e.resultado
+    return {
+        **_carpeta(e.carpeta),
+        "caminos": r.caminos,
+        "horizonte_dias": r.horizonte_dias,
+        "modelo": r.modelo,
+        "avisos": e.avisos,
+    }
+
+
+def exportar(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.exportar import lanzar
+
+    x = lanzar(analizar("exportar", opciones), progreso)
+    return {
+        "fichero": _relativa(x.fichero),
+        "carpeta": _relativa(x.fichero.parent),
+        "lenguaje": x.lenguaje,
+        "compilado": None if x.compilado is None else _relativa(x.compilado),
+    }
+
+
+def paridad(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.paridad import lanzar
+
+    p = lanzar(analizar("paridad", opciones), progreso)
+    r = p.resultado
+    return {
+        **_carpeta(p.carpeta),
+        "pasa": r.pasa,
+        "pct_coincidencia": r.pct_coincidencia,
+        "dif_neto_pct": r.dif_neto_pct,
+        "primera_divergencia": r.primera_divergencia,
+        "avisos": p.avisos,
     }

@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from cli.config import raiz_almacen
@@ -9,40 +10,57 @@ from core.graph.hash import hash_completo
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 from core.mql.generador import ErrorExportacion, generar
 from core.mql.terminal import ErrorCompilacionMql, compilar
+from core.progreso import Progreso
+
+ERRORES = (ErrorExportacion, ErrorCompilacionMql, GrafoInvalido)
+
+
+@dataclass(frozen=True)
+class Exportacion:
+    fichero: Path  # el código (.mq5 o .mq4)
+    lenguaje: str
+    compilado: Path | None  # el .ex5, si se compiló
+
+
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> Exportacion:
+    """El EA de `forja exportar`. Lo usan el comando y la API."""
+    ruta = Path(args.estrategia)
+    if not ruta.is_file():
+        raise ErrorExportacion(f"{ruta} no existe")
+    lenguaje = "mql4" if args.mql4 else "mql5"
+    if args.compilar and args.mql4:
+        raise ErrorExportacion(
+            "el código MQL4 se genera, pero compilarlo pide el MetaEditor de MT4, que no está "
+            "en este PC. Exporta sin --compilar y ábrelo en MT4."
+        )
+    grafo = cargar_fichero(ruta)
+    texto = generar(grafo, lenguaje)
+    destino = (
+        Path(args.salida)
+        if args.salida
+        else Path(raiz_almacen()) / "resultados" / f"ea-{hash_completo(grafo)[:16]}"
+    )
+    if args.compilar:
+        c = compilar(texto, grafo.id, destino)
+        return Exportacion(c.mq5, lenguaje, c.ex5)
+    destino.mkdir(parents=True, exist_ok=True)
+    fichero = destino / f"{grafo.id}.{'mq4' if args.mql4 else 'mq5'}"
+    fichero.write_text(texto, encoding="ascii", newline="\n")
+    return Exportacion(fichero, lenguaje, None)
 
 
 def ejecutar(args: argparse.Namespace) -> int:
-    ruta = Path(args.estrategia)
-    if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
         return 2
-    lenguaje = "mql4" if args.mql4 else "mql5"
     try:
-        grafo = cargar_fichero(ruta)
-        texto = generar(grafo, lenguaje)
-        destino = (
-            Path(args.salida)
-            if args.salida
-            else Path(raiz_almacen()) / "resultados" / f"ea-{hash_completo(grafo)[:16]}"
-        )
-        if args.compilar and args.mql4:
-            print(
-                "error: el código MQL4 se genera, pero compilarlo pide el MetaEditor de MT4, que "
-                "no está en este PC. Exporta sin --compilar y ábrelo en MT4.",
-                file=sys.stderr,
-            )
-            return 1
-        if args.compilar:
-            c = compilar(texto, grafo.id, destino)
-            print(f"Compilado sin errores ni advertencias: {c.ex5}")
-            fichero = c.mq5
-        else:
-            destino.mkdir(parents=True, exist_ok=True)
-            fichero = destino / f"{grafo.id}.{'mq4' if args.mql4 else 'mq5'}"
-            fichero.write_text(texto, encoding="ascii", newline="\n")
-    except (ErrorExportacion, ErrorCompilacionMql, GrafoInvalido) as e:
+        x = lanzar(args)
+    except ERRORES as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
+    if x.compilado is not None:
+        print(f"Compilado sin errores ni advertencias: {x.compilado}")
+    fichero = x.fichero
     print(f"Código: {fichero}")
     print("Un EA generado no se da por bueno hasta pasar la paridad con el Strategy Tester (§11).")
     print("No promete rentabilidad.")

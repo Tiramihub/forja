@@ -177,6 +177,80 @@ def test_un_backtest_por_la_api_es_el_mismo_que_por_el_cli(
     assert manifiesto_api.verificar(almacen=Almacen(raiz), base=entorno, registro=None) == []
 
 
+def test_trabajo_sobre_una_version_resultados_y_repetir(
+    entorno: Path,  # noqa: F811
+) -> None:
+    """Un backtest de una versión guardada: su manifiesto lleva el hash de esa versión, sus
+    ficheros se leen por la API y repetirlo da la misma prueba sin sumar a la N."""
+    raiz = entorno / "almacen"
+    grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
+    with TestClient(crear_app(raiz)) as c:
+        p = c.post("/api/proyectos", json={"nombre": "Oro"}).json()
+        e = c.post(f"/api/proyectos/{p['id']}/estrategias", json={"nombre": "Cruce"}).json()
+        v = c.post(f"/api/estrategias/{e['id']}/versiones", json={"grafo": grafo}).json()
+        pedido = {
+            "tipo": "backtest",
+            "opciones": {"data": "XAUUSD", "tf": "H1"},
+            "version": {"estrategia": e["id"], "numero": v["numero"]},
+        }
+        t = esperar(c, c.post("/api/trabajos", json=pedido).json()["id"], ("hecho", "fallido"))
+        assert t["estado"] == "hecho", t["error"]
+        carpeta = t["resultado"]["carpeta"]
+        m = Manifiesto.leer(raiz / carpeta / "manifest.json")
+        assert m.estrategia.hash_completo == v["hash"]
+        assert [x["id"] for x in c.get("/api/trabajos", params={"estrategia": e["id"]}).json()] == [
+            t["id"]
+        ]
+        assert c.get("/api/trabajos", params={"estrategia": e["id"] + 1}).json() == []
+        info = c.get("/api/resultados/carpeta", params={"ruta": carpeta}).json()
+        nombres = {f["nombre"] for f in info["ficheros"]}
+        assert {"manifest.json", "metricas.json", "operaciones.parquet"} <= nombres
+        assert info["manifiesto"]["argumentos"][:2] == ["forja", "backtest"]
+        assert info["pruebas_familia"] == 1
+        metricas = c.get("/api/resultados/fichero", params={"ruta": f"{carpeta}/metricas.json"})
+        assert "operaciones" in metricas.json()
+        ops = c.get("/api/resultados/fichero", params={"ruta": f"{carpeta}/operaciones.parquet"})
+        assert ops.json()["total"] == len(ops.json()["filas"]) > 0
+        assert c.get("/api/resultados/fichero", params={"ruta": "forja.sqlite"}).status_code == 404
+        fuera = {"ruta": "resultados/../forja.sqlite"}
+        assert c.get("/api/resultados/fichero", params=fuera).status_code == 404
+        r = c.post("/api/resultados/repetir", json={"carpeta": carpeta}).json()
+        r = esperar(c, r["id"], ("hecho", "fallido"))
+        assert r["estado"] == "hecho", r["error"]
+        assert r["resultado"]["prueba_id"] == t["resultado"]["prueba_id"]
+    with Registro(raiz / "forja.sqlite") as reg:
+        assert reg._con.execute("SELECT count(*) FROM prueba").fetchone()[0] == 1
+
+
+def test_optimizar_y_exportar_por_la_api_son_los_del_cli(
+    entorno: Path,  # noqa: F811
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    raiz = entorno / "almacen"
+    base = ["cruce.json", "--data", "XAUUSD", "--tf", "H1"]
+    opt = ["--metodo", "sobol", "--presupuesto", "24", "--procesos", "1", "--min-operaciones", "1"]
+    assert main(["optimizar", *base, *opt]) == 0
+    salida_cli = capsys.readouterr().out
+    with TestClient(crear_app(raiz)) as c:
+        opciones = {
+            "estrategia": "cruce.json", "data": "XAUUSD", "tf": "H1", "metodo": "sobol",
+            "presupuesto": 24, "procesos": 1, "min_operaciones": 1,
+        }  # fmt: skip
+        t = c.post("/api/trabajos", json={"tipo": "optimizar", "opciones": opciones}).json()
+        t = esperar(c, t["id"], ("hecho", "fallido"))
+        assert t["estado"] == "hecho", t["error"]
+        assert t["avance"]["etapa"].startswith("optimizacion")
+        x = c.post(
+            "/api/trabajos", json={"tipo": "exportar", "opciones": {"estrategia": "cruce.json"}}
+        )
+        x = esperar(c, x.json()["id"], ("hecho", "fallido"))
+        assert x["estado"] == "hecho", x["error"]
+    top = t["resultado"]["top"]
+    primero = ", ".join(f"{k}={v}" for k, v in top[0]["valores"].items())
+    assert primero in salida_cli  # el mismo Top que el comando
+    assert (raiz / x["resultado"]["fichero"]).read_text("ascii").startswith("//")
+
+
 def test_cancelar_un_trabajo_que_corre(cliente: TestClient) -> None:
     t = cliente.post("/api/trabajos", json={"tipo": "lenta", "opciones": {"pasos": 2000}}).json()
     esperar(cliente, t["id"], ("corriendo",), tope=60)

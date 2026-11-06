@@ -299,6 +299,7 @@ export function PaginaLienzo() {
       marcas={marcas}
       guardado={soloLectura ? null : (ultimoGrafo.data ?? null)}
       version={version && { numero: version.numero, hash: version.hash }}
+      estrategiaId={id}
       flujos={(hermanas.data ?? [e]).map((s) => ({ id: s.id, nombre: s.nombre, actual: s.id === id }))}
       verLateral={verVersiones || soloLectura}
       onAlternarLateral={() => setVerVersiones((v) => !v)}

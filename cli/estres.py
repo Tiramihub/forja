@@ -11,18 +11,20 @@ from cli.config import raiz_almacen
 from cli.validar import ERRORES
 from core.data.almacen import Almacen
 from core.engine.motor import Config
-from core.flujos.estres import estres_en_almacen
+from core.flujos.backtest import ErrorBacktest
+from core.flujos.estres import Estres, estres_en_almacen
 from core.optimize.objetivo import Objetivo
 from core.optimize.optimizador import ConfigOptimizacion
+from core.progreso import Progreso
 from core.trials.registro import Registro
 from core.validate.vision import ConfigVision
 
 
-def ejecutar(args: argparse.Namespace) -> int:
+def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> Estres:
+    """El Vision Lab de `forja estres`. Lo usan el comando y la API."""
     ruta = Path(args.estrategia)
     if not ruta.is_file():
-        print(f"error: {ruta} no existe", file=sys.stderr)
-        return 2
+        raise ErrorBacktest(f"{ruta} no existe")
     almacen = Almacen(raiz_almacen())
     cfg = ConfigVision(
         modelo=args.modelo,
@@ -39,21 +41,28 @@ def ejecutar(args: argparse.Namespace) -> int:
     comando += ["--bloque", str(args.bloque), "--semilla", str(args.semilla)]
     comando += ["--min-operaciones", str(args.min_operaciones)]
     comando += ["--disenar", "--presupuesto", str(args.presupuesto)] if args.disenar else []
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return estres_en_almacen(
+            ruta,
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            config=cfg,
+            semilla=args.semilla,
+            motor=Config(),
+            diseno=diseno,
+            objetivo=Objetivo(min_operaciones=args.min_operaciones),
+            comando=comando,
+        )
+
+
+def ejecutar(args: argparse.Namespace) -> int:
+    if not Path(args.estrategia).is_file():
+        print(f"error: {args.estrategia} no existe", file=sys.stderr)
+        return 2
     try:
-        with Registro(almacen.raiz / "forja.sqlite") as registro:
-            e = estres_en_almacen(
-                ruta,
-                args.data.upper(),
-                args.tf,
-                almacen=almacen,
-                registro=registro,
-                config=cfg,
-                semilla=args.semilla,
-                motor=Config(),
-                diseno=diseno,
-                objetivo=Objetivo(min_operaciones=args.min_operaciones),
-                comando=comando,
-            )
+        e = lanzar(args)
     except ERRORES as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
