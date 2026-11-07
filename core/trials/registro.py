@@ -488,6 +488,16 @@ class Registro:
             raise KeyError(f"no existe la apertura {apertura_id}")
         return dict(fila)
 
+    def aperturas_de(self, simbolo: str) -> list[dict[str, object]]:
+        """Las aperturas del holdout del activo, de la más antigua a la última: qué estrategia
+        (su hash de lógica), en qué timeframe, cuándo y con qué veredicto."""
+        filas = self._con.execute(
+            "SELECT creada, timeframe, hash_logica, veredicto FROM apertura_holdout "
+            "WHERE simbolo = ? ORDER BY id",
+            (simbolo,),
+        ).fetchall()
+        return [dict(f) for f in filas]
+
     def aperturas(self, simbolo: str, timeframe: str | None = None) -> int:
         """Aperturas del holdout del activo, en todos sus timeframes."""
         fila = self._con.execute(

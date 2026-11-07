@@ -13,7 +13,11 @@ export function PantallaLote({ carpeta }: { carpeta: Carpeta }) {
   const r = resumenLote(parejas);
   return (
     <>
-      <Panel titulo={`${estrategias.length} estrategias × ${simbolos.length} activos en ${tf}`}>
+      <Panel
+        titulo={`${estrategias.length} estrategias × ${simbolos.length} activos ${
+          tf ? `en ${tf}` : "con el timeframe de cada estrategia"
+        }`}
+      >
         <dl className="resultado-ficha">
           {(["robusto", "moderado", "fragil", "rechazado"] as const).map((v) => (
             <div key={v}>

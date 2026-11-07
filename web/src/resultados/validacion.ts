@@ -134,9 +134,17 @@ export interface Lote {
   parejas: Pareja[];
 }
 
+export interface AperturaHoldout {
+  creada: string;
+  timeframe: string;
+  hash_logica: string;
+  veredicto: string | null;
+}
+
 export interface EstadoExamen {
   simbolo: string;
   aperturas: number;
+  lista: AperturaHoldout[];
   gastado: boolean;
   minimo_gastado: number;
   examinado: boolean;
@@ -153,9 +161,11 @@ export function useEstadoExamen(ruta: string) {
   });
 }
 
-/** Lo que hay que escribir para confirmar el examen: el nombre del fichero de la estrategia, sin
- * extensión. Abrir el holdout gasta una parte del activo, así que no basta con un clic. */
-export function nombreParaConfirmar(rutaEstrategia: string): string {
+/** Lo que hay que escribir para confirmar el examen: el id del grafo validado (el de su
+ * `estrategia.json`); sin él, el nombre del fichero de la estrategia. Abrir el holdout gasta una
+ * parte del activo, así que no basta con un clic. */
+export function nombreParaConfirmar(idGrafo: string | undefined, rutaEstrategia: string): string {
+  if (idGrafo) return idGrafo;
   const base = rutaEstrategia.split(/[\\/]/).filter(Boolean).at(-1) ?? "";
   return base.replace(/\.json$/i, "");
 }

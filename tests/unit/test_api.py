@@ -339,7 +339,7 @@ def test_estado_del_examen_cuenta_las_aperturas_del_activo(tmp_path: Path) -> No
     (almacen / "resultados" / "otra").mkdir()
     with TestClient(crear_app(almacen, PRUEBA)) as c:
         r = c.get("/api/resultados/examen", params={"ruta": "resultados/validacion-abc"}).json()
-        assert r["simbolo"] == "XAUUSD" and r["aperturas"] == 0
+        assert r["simbolo"] == "XAUUSD" and r["aperturas"] == 0 and r["lista"] == []
         assert r["gastado"] is False and r["examinado"] is False
         (carpeta / "examen.json").write_text("{}", encoding="utf-8")
         r = c.get("/api/resultados/examen", params={"ruta": "resultados/validacion-abc"}).json()

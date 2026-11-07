@@ -24,7 +24,10 @@ import { confirmaExamen, nombreParaConfirmar, resumenLote, type Pareja } from ".
 
 describe("validación, examen y lote", () => {
   it("el examen pide escribir el nombre de la estrategia, exacto", () => {
-    const nombre = nombreParaConfirmar("estrategias/e3/cruce_ema.json");
+    expect(nombreParaConfirmar("ref-01-cruce-ema", "estrategias/e3/v1.json")).toBe(
+      "ref-01-cruce-ema",
+    );
+    const nombre = nombreParaConfirmar(undefined, "estrategias/e3/cruce_ema.json");
     expect(nombre).toBe("cruce_ema");
     expect(confirmaExamen("cruce_ema", nombre)).toBe(true);
     expect(confirmaExamen(" cruce_ema ", nombre)).toBe(true);

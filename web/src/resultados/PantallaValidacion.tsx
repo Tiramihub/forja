@@ -245,7 +245,8 @@ function PanelExamen({ carpeta, informe }: { carpeta: Carpeta; informe: Informe 
   const [escrito, setEscrito] = useState("");
   const [trabajoId, setTrabajoId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const esperado = nombreParaConfirmar(carpeta.manifiesto?.estrategia.ruta ?? "");
+  const grafo = useFichero<{ id: string }>(carpeta.carpeta, "estrategia.json");
+  const esperado = nombreParaConfirmar(grafo.data?.id, carpeta.manifiesto?.estrategia.ruta ?? "");
 
   const trabajo = useQuery({
     queryKey: ["examen-trabajo", trabajoId],
@@ -326,6 +327,17 @@ function PanelExamen({ carpeta, informe }: { carpeta: Carpeta; informe: Informe 
     );
   }
 
+  if (informe.veredicto === "rechazado") {
+    return (
+      <Panel titulo="Examen">
+        <p>
+          El preveredicto es <InsigniaVeredicto veredicto="rechazado" />: el holdout no se abre.
+          Gastarlo en una estrategia ya rechazada solo lo quemaría para las demás (ADR-0003).
+        </p>
+      </Panel>
+    );
+  }
+
   const t = trabajo.data;
   const enMarcha =
     !!trabajoId && !(t && ESTADOS_FINALES.includes(t.estado) && t.estado !== "hecho");
@@ -343,6 +355,16 @@ function PanelExamen({ carpeta, informe }: { carpeta: Carpeta; informe: Informe 
               : "")
           : "Consultando las aperturas del activo…"}
       </p>
+      {estado.data && estado.data.lista.length > 0 && (
+        <ul className="examen-aperturas">
+          {estado.data.lista.map((a, i) => (
+            <li key={i} className="cifras">
+              {a.creada.slice(0, 10)} · estrategia {a.hash_logica.slice(0, 10)} · {a.timeframe}
+              {a.veredicto ? ` · ${a.veredicto}` : " · sin veredicto"}
+            </li>
+          ))}
+        </ul>
+      )}
       <label className="examen-confirmar">
         Para confirmar, escribe el nombre de la estrategia: <b className="cifras">{esperado}</b>
         <input

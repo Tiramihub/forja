@@ -558,9 +558,11 @@ def crear_app(
         simbolo = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))["simbolo"]
         with Registro(raiz / "forja.sqlite") as reg:
             aperturas = reg.aperturas(simbolo)
+            lista = reg.aperturas_de(simbolo)
         return {
             "simbolo": simbolo,
             "aperturas": aperturas,
+            "lista": lista,
             "gastado": aperturas >= AVISO_HOLDOUT_GASTADO,
             "minimo_gastado": AVISO_HOLDOUT_GASTADO,
             "examinado": (carpeta / "examen.json").is_file(),
