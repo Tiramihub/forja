@@ -103,3 +103,10 @@ export function tiene(c: Carpeta | undefined, nombre: string): boolean {
 export function sinCostes(m: Manifiesto | null | undefined): boolean {
   return m?.costes.spread === "sin costes";
 }
+
+/** La versión guardada de la que sale un resultado, por la ruta de su estrategia
+ * (`estrategias/e<id>/v<n>.json` del almacén, que escribe la API al lanzar el trabajo). */
+export function versionDeRuta(ruta: string): { estrategia: number; numero: number } | null {
+  const m = /estrategias[\\/]e(\d+)[\\/]v(\d+)\.json$/.exec(ruta);
+  return m ? { estrategia: Number(m[1]), numero: Number(m[2]) } : null;
+}
