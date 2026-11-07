@@ -1,0 +1,159 @@
+# Plan de la Fase 5: regímenes e indicadores
+
+Fecha: 2026-11-07. Estado: **borrador para que lo revise Adrián**. No se escribe código de esta
+fase hasta que lo apruebe (CLAUDE.md: primero el plan, luego las pruebas, luego el código).
+
+## Qué queda hecho al cerrar la fase
+
+Son los criterios de §15 (spec v1.2), con los ADR 0017, 0018 y 0019:
+
+1. **Clasificador de 7 estados por reglas**, causal y con prueba de causalidad, y el
+   **analizador de regímenes** (reparto del tiempo, Hurst y entropía por estado, duración y
+   fatiga, matriz de transición y probabilidad de cambio).
+2. **Guardian** en el motor y en el generador: pausas por pérdidas seguidas, drawdown, régimen
+   desfavorable y spread anómalo, que el backtest incluye y la suite valida.
+3. **Estudio de indicadores** con el **Quant Lab** (las pestañas Contexto, Señales, Radar,
+   Proyección y Edge Score; veredictos Real, Fina, Frágil y Sobreajustada), el **Fusionador**,
+   la **ingeniería inversa de señales** y **«Recrear como EA»**.
+4. **El resto del catálogo de §5** y los indicadores **reconstruidos de StratOS**.
+5. **Nodos de IA y Smart Router** (ADR-0017), **Self-Healer** y **guardián de anomalías**
+   (ADR-0018).
+6. **Análisis cuantitativo de mercado** (14 secciones) y **escáner** de 8 familias (ADR-0019).
+
+Y en la interfaz: el hueco del régimen de la barra superior se llena, la biblioteca se filtra
+por régimen, el Runner gana la pestaña de regímenes con datos reales.
+
+**Lo que no entra:** el clasificador HMM y el diseñador multi-régimen (fase 7), el Copilot y la
+auditoría con IA (fase 6).
+
+## Lo que ya hay y se reutiliza
+
+- El grafo, el motor, el generador MQL y la paridad: un nodo nuevo sigue el camino del
+  Supertrend (indicador en `core/indicators`, nodo, evaluador, plantillas MQL5 y MQL4, golden y
+  lookahead).
+- El golden por script (indicadores nativos de MT5) y el golden en el tester (los que el EA
+  calcula a mano), con `scripts/sin_paquete.ps1` desde Claude Desktop.
+- El Hurst corregido (`core/metrics/hurst.py`) y la huella del bot.
+- El registro de pruebas: cada medición del Quant Lab, cada patrón del análisis de mercado y cada
+  escaneo cuentan en él (ADR-0019).
+- La suite de validación: el Guardian y el Self-Healer pasan por ella como cualquier regla.
+
+## 1. Clasificador de regímenes (`core/regime/`)
+
+- Por reglas, con umbrales en la configuración y **solo el pasado** en cada barra.
+- **Persistencia mínima** configurable: un estado nuevo solo se acepta tras N barras.
+- **Prueba de causalidad:** con los datos cortados en t, las etiquetas hasta t son idénticas,
+  como la de lookahead de los nodos.
+- **Nodo `filtro.regimen`** para el grafo, con su plantilla MQL (el EA clasifica igual).
+- **Analizador:** reparto, Hurst y entropía por estado, duración media y fatiga, matriz de
+  transición y probabilidad de cambio a k barras.
+- Ver la pregunta 1: cuáles son exactamente los 7 estados.
+
+## 2. Guardian en el motor y en el generador
+
+- Nodos `guardian.pausa_perdidas`, `guardian.pausa_drawdown`, `guardian.pausa_regimen` y
+  `guardian.pausa_spread`. Cada pausa deja de abrir posiciones nuevas; las abiertas siguen sus
+  salidas.
+- El motor y el EA los aplican igual; la paridad los cubre (pregunta 6).
+
+## 3. Catálogo de indicadores
+
+- **Nativos de MT5** (golden por script): KAMA (`iAMA`), Williams %R, MFI, Momentum, ROC,
+  OBV, Ichimoku, fractales (confirmados), Aroon si existe en el build.
+- **Calculados** (golden en el tester): HMA, StochRSI, Keltner, Donchian, percentil de ATR,
+  VWAP de sesión, pivotes (clásico, Fibonacci y Camarilla), Heikin Ashi, ZigZag y swings
+  confirmados, BOS/CHoCH, order blocks, FVG y zonas de liquidez, con su definición exacta en el
+  catálogo.
+- **Lógica nueva:** valor absoluto, mín y máx, dentro de rango, pendiente, barras desde un
+  evento, retener señal N barras.
+- **Reconstruidos de StratOS:** ver la pregunta 3.
+- Cada uno con su golden, su lookahead y sus dos plantillas MQL.
+
+## 4. Quant Lab y estudio de indicadores (`core/quantlab/`)
+
+- Retorno futuro a 1, 5, 10 y 20 barras con su distribución, **siempre junto a la tasa base**
+  del activo a ese horizonte y a esa hora (ADR-0005).
+- Prueba de permutación con señales al azar de la misma frecuencia y dirección; valor p
+  corregido por el número de variantes probadas (que da el registro).
+- MAE y MFE tras la señal y la propuesta de stop y objetivo.
+- Por régimen y por año, y dentro y fuera de muestra.
+- Veredictos Real, Fina, Frágil y Sobreajustada con las reglas de §10.
+- **Fusionador** con la nota de diversidad (número efectivo de señales independientes).
+- **Ingeniería inversa:** el usuario marca dónde quiere señales y Forja busca los parámetros
+  más cercanos; cada búsqueda cuenta en el registro.
+- **Recrear como EA:** la flecha pasa a orden y el usuario completa el riesgo y las salidas.
+- Pantallas: el estudio de indicadores con sus 5 pestañas.
+
+## 5. IA, Self-Healer y anomalías
+
+- `ia.random_forest`, `ia.puerta_confianza`, `ia.perceptron`, `ia.enjambre`, `ia.qlearning`,
+  `ia.smart_router` y `ia.lstm` (solo MT5, por ONNX), entrenados **solo en walk-forward** con la
+  semilla registrada y congelados al exportar (ya hay plantillas para árboles, pesos, tabla Q y
+  ONNX desde la fase 3).
+- `guardian.self_healer` sin reoptimización en vivo y `guardian.anomalias`.
+- Ver la pregunta 4: si esto va en esta fase o se parte.
+
+## 6. Análisis cuantitativo de mercado y escáner
+
+- Las 14 secciones, con Benjamini-Hochberg y estabilidad en tercios; cada patrón mirado cuenta.
+- Escáner de 8 familias sobre las últimas N barras con 14 métricas, «best» y «avoid» y aviso de
+  cambio de régimen. Cada escaneo cuenta en el registro.
+- **Nunca enseña el holdout** (ADR-0037): todo termina en el corte del activo.
+
+## 7. Pruebas
+
+- Golden y lookahead de cada indicador y nodo; causalidad del clasificador.
+- Calibración del Quant Lab: una señal al azar sale «sin ventaja» en al menos el 95 % de los
+  casos; una ventaja plantada se detecta.
+- El Guardian, el Self-Healer y los nodos de IA con paridad real en MT5.
+- API y web con Vitest y Playwright, como en la fase 4.
+
+## Orden de trabajo
+
+1. Clasificador, su prueba de causalidad, `filtro.regimen` y el analizador. La barra superior y
+   la biblioteca ya enseñan el régimen.
+2. Guardian en el motor y en el generador, con su paridad.
+3. El catálogo: primero los nativos (golden por script), luego los calculados y la estructura.
+4. Quant Lab, Fusionador, ingeniería inversa y «Recrear como EA», con sus pantallas.
+5. IA, Self-Healer y anomalías (o la fase 5b, según la pregunta 4).
+6. Análisis de mercado y escáner.
+7. Cierre: criterios uno por uno y revisión por un subagente.
+
+## Preguntas antes de escribir código
+
+1. **Los 7 estados.** La spec tiene 5 (tendencia alcista y bajista, rango tranquilo y
+   volátil, choque) y el ADR-0019 añade «más tendencial o reversivo según Hurst» y «paseo
+   aleatorio».
+   - **Propuesta.** Por orden de prioridad: choque; tendencia alcista o bajista (pendiente de la
+     EMA sobre ATR y ADX alto); y, sin tendencia, por el Hurst móvil de 256 barras: **reversivo**
+     (H < 0,45), **paseo aleatorio** (H entre 0,45 y 0,55) o, con H > 0,55, rango tranquilo o
+     volátil por el percentil de ATR. Son 7: alcista, bajista, tranquilo, volátil, choque,
+     reversivo y paseo aleatorio.
+   - **Alternativa.** Que «tendencial» sea un estado aparte y «rango tranquilo/volátil» uno solo.
+2. **El régimen en el EA.** El Hurst móvil cuesta en MQL (R/S en cada barra).
+   - **Propuesta.** El EA lo calcula igual, con la ventana fija; si el golden en el tester no
+     cuadra, el régimen del EA se limita a los 5 estados por reglas y lo dice un ADR.
+3. **Los indicadores reconstruidos de StratOS.** No hay su código.
+   - **Propuesta.** Solo los que tienen definición pública y estable: WaveTrend (LazyBear), TDI,
+     TTM Squeeze, Supertrend con triple filtro (tres Supertrend), Order Blocks con mitigación
+     de 3 estados (con la definición escrita en el catálogo) y el dashboard multitemporal (varios
+     `datos.otro_timeframe`). **Market Cipher** es propietario: una aproximación con WaveTrend y
+     flujo de dinero, con ese nombre honesto. **Pattern Scalp** (bayesiano y de Markov, con
+     «velas futuras») se deja para la fase 7 y, si llega, como proyección del Quant Lab.
+4. **El tamaño de la fase.** Con la IA y el análisis de mercado, es la fase más grande.
+   - **Propuesta.** Partirla: **5a** (régimen, Guardian, catálogo, Quant Lab y Fusionador) y
+     **5b** (IA, Self-Healer, anomalías, análisis de mercado y escáner), cada una con su cierre.
+5. **El LSTM sin GPU.** Se entrena en CPU con PyTorch o con un modelo pequeño en NumPy.
+   - **Propuesta.** PyTorch en CPU, con la semilla y el modo determinista, y exportación a ONNX.
+     Sube las dependencias: lleva un ADR.
+6. **La paridad del Guardian.** Las 20 referencias están fijadas en 20.
+   - **Propuesta.** Una referencia nueva por cada familia nueva (Guardian, régimen, IA) y la
+     prueba pasa a «al menos 20», con su ADR.
+7. **El Quant Lab y la N.** ¿Cuenta cada indicador medido como prueba de selección?
+   - **Propuesta.** Sí, como manda el ADR-0019, en una familia propia del indicador; el valor p
+     se corrige por esa N.
+8. **Modelos.** Como en la fase 4: núcleo y API en la sesión principal; pantallas en sesiones
+   aparte con instrucciones cerradas, si lo prefieres.
+
+Forja sigue sin prometer rentabilidad: el Quant Lab, el escáner y el análisis de mercado
+enseñan lo que pasó, con su tasa base y su N, no lo que va a pasar.
