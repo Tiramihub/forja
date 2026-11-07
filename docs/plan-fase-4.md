@@ -395,5 +395,14 @@ Adrián aprobó el plan con **todas las propuestas**:
   - Hecho: el marco común de las pantallas (`/resultados`): versión y dataset, pruebas de la
     familia, rojo sin costes, volver a ejecutar, reporte HTML y el aviso. Cada pantalla es un
     fichero de `web/src/resultados/`, hoy provisional.
-  - Queda: las pantallas propias (Runner del backtest, optimización y Auto-Pro, validación y
-    examen, lote, estrés, exportación y paridad).
+  - Las pantallas propias, revisadas juntas sobre un almacén sintético, en sus PR:
+    - **Runner del backtest** (#5): las pestañas del Runner con ECharts y las velas con las
+      operaciones (`GET /api/resultados/velas`, cortadas en el holdout).
+    - **Optimización y Auto-Pro** (#4): mapa de calor, superficie, meseta, Top 5, exclusiones y
+      reproducibilidad.
+    - **Validación y examen** y **lote** (#6). El examen enseña antes quién abrió ya el holdout
+      del activo (`GET /api/resultados/examen`), pide escribir el id de la estrategia y no se
+      ofrece si el preveredicto es «rechazado».
+    - **Estrés** (marcado siempre como estrés, ADR-0016), **exportación** y **paridad** (#7).
+  - Corregido al probarlas: `forja estres` con base M15 (`core/validate/vision.py`) y la carrera
+    al fijar el corte del holdout desde dos trabajos a la vez (`core/trials/registro.py`).
