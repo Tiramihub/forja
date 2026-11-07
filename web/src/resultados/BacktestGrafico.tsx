@@ -1,9 +1,4 @@
-import {
-  BarChart,
-  HeatmapChart,
-  LineChart,
-  ScatterChart,
-} from "echarts/charts";
+import { BarChart, HeatmapChart, LineChart, ScatterChart } from "echarts/charts";
 import {
   DataZoomComponent,
   GridComponent,
@@ -11,12 +6,7 @@ import {
   TooltipComponent,
   VisualMapComponent,
 } from "echarts/components";
-import {
-  init,
-  use as registrar,
-  type ECharts,
-  type EChartsCoreOption,
-} from "echarts/core";
+import { init, use as registrar, type ECharts, type EChartsCoreOption } from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { useEffect, useRef, useState } from "react";
 

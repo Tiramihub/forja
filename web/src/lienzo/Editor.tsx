@@ -5,8 +5,16 @@ import { Aviso, Icono, useTema, type NombreIcono } from "../diseno";
 import { api, ErrorApi } from "./api";
 import type { Catalogo } from "./catalogo";
 import { disponer } from "./disposicion";
-import { anadirNodo, copiar, mover, pegar } from "./edicion";
-import { esFuente, type Marca } from "./flujo";
+import { agrupar, anadirNodo, anadirNota, copiar, ErrorEdicion, mover, pegar } from "./edicion";
+import {
+  esDelLienzo,
+  esFuente,
+  esGrupo,
+  grupoDeVista,
+  PREFIJO_GRUPO,
+  PREFIJO_NOTA,
+  type Marca,
+} from "./flujo";
 import { aplicar, deshacer, iniciar, rehacer, sustituir, type Historial } from "./historial";
 import { LienzoFlujo, type EstadoFuentes } from "./LienzoFlujo";
 import { canonico, type ErrorGrafo, type Grafo, type NodoGrafo, type TipoNodo } from "./modelo";
@@ -217,7 +225,11 @@ function EditorInterno(props: Props) {
         ? rf.screenToFlowPosition({ x: caja.left + caja.width / 2, y: caja.top + caja.height / 2 })
         : { x: 0, y: 0 };
       let pos: [number, number] = [centro.x - 56, centro.y - 60];
-      while (grafo.nodos.some((n) => n.posicion?.[0] === Math.round(pos[0]) && n.posicion?.[1] === Math.round(pos[1]))) {
+      while (
+        grafo.nodos.some(
+          (n) => n.posicion?.[0] === Math.round(pos[0]) && n.posicion?.[1] === Math.round(pos[1]),
+        )
+      ) {
         pos = [pos[0] + 30, pos[1] + 30];
       }
       const r = anadirNodo(grafo, tn, catalogo, pos);
@@ -227,8 +239,34 @@ function EditorInterno(props: Props) {
     [grafo, catalogo, editar, rf],
   );
 
+  // Grupos (macro-nodos) y notas sueltas del lienzo (ADR-0039): solo vista.
+  const agruparSeleccion = useCallback(() => {
+    if (soloLectura) return false;
+    const ids = [...seleccion].filter((id) => !esFuente(id) && !esDelLienzo(id));
+    try {
+      const r = agrupar(grafo, ids);
+      editar(() => r.grafo);
+      setSeleccion(new Set([`${PREFIJO_GRUPO}${r.id}`]));
+      return true;
+    } catch (e) {
+      if (e instanceof ErrorEdicion) avisar(e.message);
+      return false;
+    }
+  }, [grafo, seleccion, soloLectura, editar, avisar]);
+
+  const nuevaNota = useCallback(() => {
+    if (soloLectura) return;
+    const caja = zonaLienzo.current?.getBoundingClientRect();
+    const centro = caja
+      ? rf.screenToFlowPosition({ x: caja.left + caja.width / 2, y: caja.top + caja.height / 2 })
+      : { x: 0, y: 0 };
+    const r = anadirNota(grafo, [centro.x - 80, centro.y - 40]);
+    editar(() => r.grafo);
+    setSeleccion(new Set([`${PREFIJO_NOTA}${r.id}`]));
+  }, [grafo, soloLectura, editar, rf]);
+
   const copiarSeleccion = useCallback(() => {
-    const ids = [...seleccion].filter((id) => !esFuente(id));
+    const ids = [...seleccion].filter((id) => !esFuente(id) && !esDelLienzo(id));
     if (!ids.length) return false;
     portapapeles.current = copiar(grafo, ids);
     setAviso({ nivel: "info", texto: `${ids.length} nodos copiados` });
@@ -306,6 +344,8 @@ function EditorInterno(props: Props) {
       } else if (ctrl && k === "v") pegarPortapapeles();
       else if (ctrl && k === "d") {
         if (copiarSeleccion()) pegarPortapapeles();
+      } else if (ctrl && k === "g") {
+        if (!agruparSeleccion()) return;
       } else if (ctrl && k === "a") {
         setSeleccion(new Set(grafo.nodos.map((n) => n.id)));
       } else if (e.shiftKey && k === "l" && !soloLectura) void autodisponer(true);
@@ -315,7 +355,15 @@ function EditorInterno(props: Props) {
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [guardar, copiarSeleccion, pegarPortapapeles, autodisponer, grafo, soloLectura]);
+  }, [
+    guardar,
+    copiarSeleccion,
+    pegarPortapapeles,
+    agruparSeleccion,
+    autodisponer,
+    grafo,
+    soloLectura,
+  ]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -364,6 +412,22 @@ function EditorInterno(props: Props) {
             atajo="Mayús+L"
             onClick={() => void autodisponer(true)}
             desactivado={soloLectura || !grafo.nodos.length}
+          />
+          <Boton
+            icono="grupo"
+            texto="Agrupar los nodos elegidos en un macro-nodo"
+            atajo="Ctrl+G"
+            onClick={agruparSeleccion}
+            desactivado={
+              soloLectura ||
+              [...seleccion].filter((id) => !esFuente(id) && !esDelLienzo(id)).length < 2
+            }
+          />
+          <Boton
+            icono="nota"
+            texto="Nota suelta en el lienzo"
+            onClick={nuevaNota}
+            desactivado={soloLectura}
           />
           <Boton
             icono="abrir"
@@ -458,21 +522,21 @@ function EditorInterno(props: Props) {
         />
         <main className="editor-lienzo" aria-label="Lienzo" ref={zonaLienzo}>
           <LienzoFlujo
-              grafo={grafo}
-              catalogo={catalogo}
-              errores={errores}
-              marcas={marcas}
-              soloLectura={soloLectura}
-              oscuro={tema === "oscuro"}
-              seleccion={seleccion}
-              fuentes={fuentes}
-              onFuentes={setFuentes}
-              onSeleccion={setSeleccion}
-              onEditar={editar}
-              onAviso={avisar}
-              encuadre={encuadre}
-              calor={calor}
-            />
+            grafo={grafo}
+            catalogo={catalogo}
+            errores={errores}
+            marcas={marcas}
+            soloLectura={soloLectura}
+            oscuro={tema === "oscuro"}
+            seleccion={seleccion}
+            fuentes={fuentes}
+            onFuentes={setFuentes}
+            onSeleccion={setSeleccion}
+            onEditar={editar}
+            onAviso={avisar}
+            encuadre={encuadre}
+            calor={calor}
+          />
           {!grafo.nodos.length && (
             <p className="editor-vacio">
               Arrastra nodos desde la paleta o pulsa sobre ellos para empezar.
@@ -521,7 +585,11 @@ function EditorInterno(props: Props) {
               grafo={grafo}
               catalogo={catalogo}
               elegido={
-                elegido && (esFuente(elegido) || grafo.nodos.some((n) => n.id === elegido))
+                elegido &&
+                (esFuente(elegido) ||
+                  grafo.nodos.some((n) => n.id === elegido) ||
+                  (esGrupo(elegido) &&
+                    (grafo.lienzo?.grupos ?? []).some((g) => g.id === grupoDeVista(elegido))))
                   ? elegido
                   : null
               }

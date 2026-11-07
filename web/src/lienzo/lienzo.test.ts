@@ -31,7 +31,7 @@ import {
 } from "./modelo";
 import { datosOrden } from "./orden";
 import { direcciones, mapaCalor, marcas, nivelCalor, textoPct, velas } from "./senales";
-import { pedido, versionDe } from "./Trabajos";
+import { pedido, periodoParidad, versionDe } from "./Trabajos";
 import copia from "./pruebas/catalogo.json";
 
 const cat = new Catalogo(
@@ -213,12 +213,20 @@ describe("vista de React Flow", () => {
     for (const f of ficheros) {
       const g = estrategia(f.replace(/\.json$/, ""));
       const { nodos, cables } = aVista(g, cat);
-      const porId = new Map(nodos.map((n) => [n.id, n.data]));
+      const porId = new Map(
+        nodos.flatMap((n) => (n.type === "forja" ? [[n.id, n.data] as const] : [])),
+      );
       const total = g.nodos.reduce((s, n) => s + Object.keys(n.entradas ?? {}).length, 0);
       expect(cables, f).toHaveLength(total);
       for (const c of cables) {
-        expect(porId.get(c.source)?.salidas.map((x) => x.nombre), f).toContain(c.sourceHandle);
-        expect(porId.get(c.target)?.entradas.map((x) => x.nombre), f).toContain(c.targetHandle);
+        expect(
+          porId.get(c.source)?.salidas.map((x) => x.nombre),
+          f,
+        ).toContain(c.sourceHandle);
+        expect(
+          porId.get(c.target)?.entradas.map((x) => x.nombre),
+          f,
+        ).toContain(c.targetHandle);
       }
     }
   });
@@ -263,9 +271,9 @@ describe("tarjeta de orden", () => {
       g,
       g.nodos.filter((n) => n.tipo.startsWith("salida.stop")).map((n) => n.id),
     );
-    expect(datosOrden(sinStop, cat, orden)?.campos.find((c) => c.etiqueta === "Stop")).toMatchObject(
-      { origen: "vacio" },
-    );
+    expect(
+      datosOrden(sinStop, cat, orden)?.campos.find((c) => c.etiqueta === "Stop"),
+    ).toMatchObject({ origen: "vacio" });
     expect(datosOrden(g, cat, "rapida")).toBeNull();
   });
 });
@@ -317,8 +325,8 @@ describe("señales para las velas y el Flow Heatmap", () => {
   });
 
   it("la dirección de cada orden sale de su parámetro", () => {
-    expect(direcciones(estrategia("20_dos_lados_atr"))).toSatisfy(
-      (d: Record<string, string>) => Object.values(d).includes("corto"),
+    expect(direcciones(estrategia("20_dos_lados_atr"))).toSatisfy((d: Record<string, string>) =>
+      Object.values(d).includes("corto"),
     );
   });
 
@@ -332,19 +340,37 @@ describe("señales para las velas y el Flow Heatmap", () => {
     expect(nivelCalor(1.2, "evento")).toBeGreaterThan(nivelCalor(1.2, "senal"));
     expect(textoPct(0.05)).toBe("< 0,1 %");
     expect(textoPct(2.345)).toBe("2,3 %");
-    expect(mapaCalor({ cables: [{ origen: "a.x", destino: "y.a", pct: 3, barras: 9 }], diagnostico: [], ordenes: [], barras: 9, corte_holdout: "" })).toEqual({ "y.a": 3 });
+    expect(
+      mapaCalor({
+        cables: [{ origen: "a.x", destino: "y.a", pct: 3, barras: 9 }],
+        diagnostico: [],
+        ordenes: [],
+        barras: 9,
+        corte_holdout: "",
+      }),
+    ).toEqual({ "y.a": 3 });
   });
 });
 
 describe("trabajos de un clic", () => {
-  const op = { simbolo: "XAUUSD", tf: "H1", rapida: true, lenguaje: "mql5" as const, compilar: true };
+  const op = {
+    simbolo: "XAUUSD",
+    tf: "H1",
+    rapida: true,
+    lenguaje: "mql5" as const,
+    compilar: true,
+  };
   it("van sobre la versión guardada con las opciones del CLI", () => {
     expect(pedido("backtest", 3, 2, op)).toEqual({
       tipo: "backtest",
       version: { estrategia: 3, numero: 2 },
       opciones: { data: "XAUUSD", tf: "H1" },
     });
-    expect(pedido("validar", 3, 2, op).opciones).toEqual({ data: "XAUUSD", tf: "H1", rapida: true });
+    expect(pedido("validar", 3, 2, op).opciones).toEqual({
+      data: "XAUUSD",
+      tf: "H1",
+      rapida: true,
+    });
     expect(pedido("exportar", 3, 2, op).opciones).toEqual({ mql5: true, compilar: true });
     // MQL4 no se compila: el MetaEditor de MT4 no está en el PC.
     expect(pedido("exportar", 3, 2, { ...op, lenguaje: "mql4" }).opciones).toEqual({
@@ -357,5 +383,31 @@ describe("trabajos de un clic", () => {
     const t = { opciones: { estrategia: String.raw`C:\almacen\estrategias\e3\v12.json` } } as never;
     expect(versionDe(t)).toBe(12);
     expect(versionDe({ opciones: { estrategia: "cruce.json" } } as never)).toBeNull();
+  });
+});
+
+describe("paridad desde el lienzo", () => {
+  it("pide la paridad con el símbolo y el periodo, y propone los seis meses cerrados", () => {
+    const op = {
+      simbolo: "XAUUSD",
+      tf: "H1",
+      rapida: true,
+      lenguaje: "mql5" as const,
+      compilar: false,
+    };
+    expect(pedido("paridad", 3, 2, { ...op, desde: "2025-01-01", hasta: "2025-06-30" })).toEqual({
+      tipo: "paridad",
+      version: { estrategia: 3, numero: 2 },
+      opciones: { data: "XAUUSD", desde: "2025-01-01", hasta: "2025-06-30" },
+    });
+    expect(periodoParidad(new Date(Date.UTC(2026, 10, 7)))).toEqual({
+      desde: "2026-05-01",
+      hasta: "2026-10-31",
+    });
+    // Con corte del holdout, termina el día antes y no entra en él.
+    expect(periodoParidad(new Date(Date.UTC(2026, 10, 7)), "2024-11-15T23:48:00Z")).toEqual({
+      desde: "2024-05-15",
+      hasta: "2024-11-14",
+    });
   });
 });

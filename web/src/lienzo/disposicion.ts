@@ -49,7 +49,9 @@ export async function disponer(
       cables.push({ id: `${origen}>${n.id}.${entrada}`, sources: [origen], targets: [n.id] });
     }
   }
-  const r = await (await motor()).layout({ id: "raiz", layoutOptions: OPCIONES, children: hijos, edges: cables });
+  const r = await (
+    await motor()
+  ).layout({ id: "raiz", layoutOptions: OPCIONES, children: hijos, edges: cables });
   const nodos = new Map<string, [number, number]>();
   const posFuentes: Record<string, [number, number]> = {};
   for (const h of r.children ?? []) {

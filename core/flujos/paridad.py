@@ -146,6 +146,16 @@ def golden_nodos(
     return GoldenNodos(ts, mt5, divergencias, tabla, ficha)
 
 
+def solapa_holdout(registro: Registro, simbolo: str, hasta: date) -> str | None:
+    """El corte del holdout del activo si el periodo de paridad entra en él; si no, None. Mirar
+    el beneficio de ese tramo es usar el holdout (ADR-0037): el CLI avisa, y la interfaz no lo
+    lanza (lo propone siempre antes del corte)."""
+    corte = registro.corte(simbolo)
+    if corte is None or a_ns(corte) >= _inicio_utc(hasta + timedelta(days=1)):
+        return None
+    return corte
+
+
 def paridad_estrategia(
     grafo: Grafo,
     simbolo: str,
@@ -187,8 +197,8 @@ def paridad_estrategia(
     ini_ns = _inicio_utc(desde)
     fin_ns = _inicio_utc(hasta + timedelta(days=1))
     avisos = []
-    corte = registro.corte(simbolo)
-    if corte is not None and a_ns(corte) < fin_ns:
+    corte = solapa_holdout(registro, simbolo, hasta)
+    if corte is not None:
         avisos.append(
             f"Este periodo cae dentro del holdout de {simbolo} (desde {corte}). El resultado se "
             "ve igual que un examen: si la estrategia aún se puede cambiar, mirar aquí su "

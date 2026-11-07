@@ -382,3 +382,17 @@ def test_el_dinero_movido_no_salva_una_mala_coincidencia() -> None:
 def test_sin_dinero_movido_no_hay_ese_porcentaje() -> None:
     r = comparar([], [], H1)
     assert r.dif_movido_pct is None and r.pasa
+
+
+def test_solapa_holdout(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from datetime import date
+
+    from core.flujos.paridad import solapa_holdout
+    from core.trials.registro import Registro
+
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        assert solapa_holdout(reg, "XAUUSD", date(2025, 6, 30)) is None  # sin corte aún
+        reg.fijar_corte("XAUUSD", "M15", "2025-03-01T00:00:00+00:00")
+        assert solapa_holdout(reg, "XAUUSD", date(2025, 2, 27)) is None
+        assert solapa_holdout(reg, "XAUUSD", date(2025, 2, 28)) is None  # acaba justo en el corte
+        assert solapa_holdout(reg, "XAUUSD", date(2025, 3, 1)) == "2025-03-01T00:00:00Z"

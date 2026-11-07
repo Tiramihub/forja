@@ -13,11 +13,29 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import type { Catalogo } from "./catalogo";
-import { anadirNodo, borrarNodos, conectar, desconectar, mover, puedeConectar } from "./edicion";
+import {
+  anadirNodo,
+  borrarNodos,
+  borrarNota,
+  cambiarGrupo,
+  cambiarNota,
+  conectar,
+  desagrupar,
+  desconectar,
+  mover,
+  plegar,
+  puedeConectar,
+} from "./edicion";
+import { MacroNodo, MarcoGrupo, NotaSuelta } from "./ElementosLienzo";
 import {
   aVista,
+  esDelLienzo,
   esFuente,
+  esGrupo,
+  esNota,
   nodoDeVista,
+  grupoDeVista,
+  PREFIJO_NOTA,
   type CableVista,
   type Marca,
   type NodoVista,
@@ -27,7 +45,12 @@ import { AccionesContexto, NodoLienzo } from "./NodoLienzo";
 import { colorCalor, nivelCalor, textoPct } from "./senales";
 import { ARRASTRE_TIPO } from "./Paleta";
 
-const TIPOS: NodeTypes = { forja: NodoLienzo };
+const TIPOS: NodeTypes = {
+  forja: NodoLienzo,
+  grupo: MarcoGrupo,
+  macro: MacroNodo,
+  nota: NotaSuelta,
+};
 
 export interface EstadoFuentes {
   posiciones: Record<string, [number, number]>;
@@ -107,7 +130,8 @@ export function LienzoFlujo(props: Props) {
             : undefined,
         };
         if (!calor) return base;
-        const pct = calor[`${c.target}.${c.targetHandle ?? ""}`];
+        const pct =
+          calor[`${c.data?.destino ?? c.target}.${c.data?.entrada ?? c.targetHandle ?? ""}`];
         if (pct === undefined) return { ...base, style: { ...c.style, opacity: 0.2 } };
         const tipo = c.data?.tipo === "evento" ? "evento" : "senal";
         return {
@@ -150,14 +174,26 @@ export function LienzoFlujo(props: Props) {
       if (soltados.size) {
         const delGrafo = new Map<string, [number, number]>();
         const deFuentes: Record<string, [number, number]> = {};
+        const delLienzo: [string, [number, number]][] = [];
         for (const [id, p] of soltados) {
           if (esFuente(id)) deFuentes[nodoDeVista(id)] = p;
+          else if (esDelLienzo(id)) delLienzo.push([id, p]);
           else delGrafo.set(id, p);
         }
         if (Object.keys(deFuentes).length) {
           onFuentes((f) => ({ ...f, posiciones: { ...f.posiciones, ...deFuentes } }));
         }
-        if (delGrafo.size) onEditar((g) => mover(g, delGrafo));
+        if (delGrafo.size || delLienzo.length) {
+          onEditar((g) => {
+            let r = mover(g, delGrafo);
+            for (const [id, p] of delLienzo) {
+              const pos: [number, number] = [Math.round(p[0]), Math.round(p[1])];
+              if (esGrupo(id)) r = cambiarGrupo(r, grupoDeVista(id), { posicion: pos });
+              else r = cambiarNota(r, id.slice(PREFIJO_NOTA.length), { posicion: pos });
+            }
+            return r;
+          });
+        }
         setArrastre((a) => {
           const resto = new Map(a);
           for (const id of soltados.keys()) resto.delete(id);
@@ -183,14 +219,21 @@ export function LienzoFlujo(props: Props) {
 
   const alBorrar = useCallback(
     ({ nodes, edges }: { nodes: NodoVista[]; edges: CableVista[] }) => {
-      const ids = nodes.filter((n) => !esFuente(n.id)).map((n) => n.id);
+      const ids = nodes.filter((n) => !esFuente(n.id) && !esDelLienzo(n.id)).map((n) => n.id);
       const sueltas = nodes.filter((n) => esFuente(n.id)).map((n) => nodoDeVista(n.id));
+      // Borrar un grupo lo deshace (sus nodos se quedan); borrar una nota la quita.
+      const deshechos = nodes.filter((n) => esGrupo(n.id)).map((n) => grupoDeVista(n.id));
+      const notasFuera = nodes
+        .filter((n) => esNota(n.id))
+        .map((n) => n.id.slice(PREFIJO_NOTA.length));
       if (sueltas.length) {
         onFuentes((f) => ({ ...f, sueltas: f.sueltas.filter((s) => !sueltas.includes(s)) }));
       }
       onEditar((g) => {
         let r = g;
         for (const c of edges) if (c.data) r = desconectar(r, c.data.destino, c.data.entrada);
+        for (const gid of deshechos) r = desagrupar(r, gid);
+        for (const nid of notasFuera) r = borrarNota(r, nid);
         return ids.length ? borrarNodos(r, ids) : r;
       });
       onSeleccion(new Set());
@@ -252,6 +295,9 @@ export function LienzoFlujo(props: Props) {
         onEditar((g) => borrarNodos(g, [id]));
         onSeleccion(new Set());
       },
+      plegar: (grupo: string, plegado: boolean) => onEditar((g) => plegar(g, grupo, plegado)),
+      escribirNota: (nota: string, texto: string) =>
+        onEditar((g) => cambiarNota(g, nota, { texto })),
     }),
     [onEditar, onSeleccion],
   );

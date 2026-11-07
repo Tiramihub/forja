@@ -28,7 +28,10 @@ export function PantallaParidad({ carpeta }: { carpeta: Carpeta }) {
   ].sort((a, b) => a.ns - b.ns);
   return (
     <>
-      <Aviso nivel={r.pasa ? "info" : "error"} titulo={r.pasa ? "Paridad conseguida" : "No hay paridad"}>
+      <Aviso
+        nivel={r.pasa ? "info" : "error"}
+        titulo={r.pasa ? "Paridad conseguida" : "No hay paridad"}
+      >
         {r.pasa
           ? "El motor y el Strategy Tester coinciden dentro de los criterios. Es lo que permite fiarse de lo que mide el motor sobre este EA, no una promesa de rentabilidad."
           : `El EA y el motor no hacen lo mismo: no se da por bueno. ${r.primera_divergencia ?? ""}`}
@@ -42,7 +45,9 @@ export function PantallaParidad({ carpeta }: { carpeta: Carpeta }) {
         <ul className="estres-criterios">
           {criterios.map((c) => (
             <li key={c.clave}>
-              <span className={`estado ${c.pasa ? "ok" : "falla"}`}>{c.pasa ? "Pasa" : "Falla"}</span>
+              <span className={`estado ${c.pasa ? "ok" : "falla"}`}>
+                {c.pasa ? "Pasa" : "Falla"}
+              </span>
               <span>
                 {c.nombre}
                 <small>{c.detalle}</small>

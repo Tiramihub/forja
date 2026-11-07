@@ -116,12 +116,7 @@ export function Paleta({ catalogo, flujos, soloLectura, onAnadir, onAbrirFlujo }
               {abierta === c && (
                 <ul className="paleta-lista">
                   {catalogo.porCategoria(c).map((t) => (
-                    <Elemento
-                      key={t.tipo}
-                      tipo={t}
-                      soloLectura={soloLectura}
-                      onAnadir={onAnadir}
-                    />
+                    <Elemento key={t.tipo} tipo={t} soloLectura={soloLectura} onAnadir={onAnadir} />
                   ))}
                 </ul>
               )}

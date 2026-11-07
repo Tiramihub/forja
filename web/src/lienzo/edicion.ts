@@ -6,7 +6,7 @@
 import type { TipoPuerto } from "../diseno";
 import type { Catalogo } from "./catalogo";
 import { nombreCorto } from "./catalogo";
-import type { Grafo, NodoGrafo, Param, TipoNodo } from "./modelo";
+import type { Grafo, Grupo, Lienzo, NodoGrafo, NotaLienzo, Param, TipoNodo } from "./modelo";
 
 /** El patrón de id de nodo de `core/graph/validar.py` (G01). */
 export const PATRON_ID = /^[a-z][a-z0-9_]{0,40}$/;
@@ -125,9 +125,16 @@ function sinReferenciasA(n: NodoGrafo, ids: Set<string>): NodoGrafo {
  * marcará G04 en rojo, que es lo que debe pasar. */
 export function borrarNodos(grafo: Grafo, ids: Iterable<string>): Grafo {
   const fuera = new Set(ids);
-  return conNodos(
+  const g = conNodos(
     grafo,
     grafo.nodos.filter((n) => !fuera.has(n.id)).map((n) => sinReferenciasA(n, fuera)),
+  );
+  // Un grupo pierde los nodos borrados; si se queda vacío, desaparece (ADR-0039).
+  return conGrupos(
+    g,
+    grupos(g)
+      .map((x) => ({ ...x, nodos: x.nodos.filter((n) => !fuera.has(n)) }))
+      .filter((x) => x.nodos.length > 0),
   );
 }
 
@@ -204,7 +211,7 @@ export function renombrar(grafo: Grafo, viejo: string, nuevo: string, cat: Catal
     if (!p || p[0] !== viejo) return ref;
     return p[1] === null ? nuevo : `${nuevo}.${p[1]}`;
   };
-  return conNodos(
+  const g = conNodos(
     grafo,
     grafo.nodos.map((n) => ({
       ...n,
@@ -213,6 +220,10 @@ export function renombrar(grafo: Grafo, viejo: string, nuevo: string, cat: Catal
         Object.entries(n.entradas ?? {}).map(([k, ref]) => [k, rehacer(ref)]),
       ),
     })),
+  );
+  return conGrupos(
+    g,
+    grupos(g).map((x) => ({ ...x, nodos: x.nodos.map((n) => (n === viejo ? nuevo : n)) })),
   );
 }
 
@@ -314,4 +325,136 @@ export function fuentesUsadas(grafo: Grafo, cat: Catalogo): string[] {
     }
   }
   return [...fuentes].sort();
+}
+
+// --- lienzo: grupos (macro-nodos) y notas sueltas (ADR-0039) -------------------------------
+//
+// Solo vista: el grafo sigue plano. Ni el motor ni el generador los leen, y no cambian el hash de
+// lógica. Sin grupos ni notas, el grafo no lleva `lienzo` (y su hash completo es el de siempre).
+
+export function grupos(grafo: Grafo): Grupo[] {
+  return grafo.lienzo?.grupos ?? [];
+}
+
+export function notas(grafo: Grafo): NotaLienzo[] {
+  return grafo.lienzo?.notas ?? [];
+}
+
+function conLienzo(grafo: Grafo, lienzo: Lienzo): Grafo {
+  const g = { ...grafo };
+  const limpio: Lienzo = {};
+  if (lienzo.grupos?.length) limpio.grupos = lienzo.grupos;
+  if (lienzo.notas?.length) limpio.notas = lienzo.notas;
+  if (limpio.grupos || limpio.notas) g.lienzo = limpio;
+  else delete g.lienzo;
+  return g;
+}
+
+function conGrupos(grafo: Grafo, lista: Grupo[]): Grafo {
+  return conLienzo(grafo, { grupos: lista, notas: notas(grafo) });
+}
+
+function conNotas(grafo: Grafo, lista: NotaLienzo[]): Grafo {
+  return conLienzo(grafo, { grupos: grupos(grafo), notas: lista });
+}
+
+function idLibre(base: string, usados: Set<string>): string {
+  let id = base;
+  for (let k = 2; usados.has(id); k++) id = `${base}_${k}`;
+  return id;
+}
+
+export function grupoDe(grafo: Grafo, nodo: string): Grupo | undefined {
+  return grupos(grafo).find((x) => x.nodos.includes(nodo));
+}
+
+/** Agrupa los nodos en un macro-nodo. Los que ya estaban en otro grupo salen de él. */
+export function agrupar(
+  grafo: Grafo,
+  ids: string[],
+  nombre = "Grupo",
+): { grafo: Grafo; id: string } {
+  const existen = new Set(grafo.nodos.map((n) => n.id));
+  const dentro = ids.filter((i) => existen.has(i));
+  if (dentro.length < 2) throw new ErrorEdicion("elige al menos dos nodos para agruparlos");
+  const resto = grupos(grafo)
+    .map((x) => ({ ...x, nodos: x.nodos.filter((n) => !dentro.includes(n)) }))
+    .filter((x) => x.nodos.length > 0);
+  const id = idLibre("grupo", new Set(grupos(grafo).map((x) => x.id)));
+  return { grafo: conGrupos(grafo, [...resto, { id, nombre, nodos: dentro }]), id };
+}
+
+export function desagrupar(grafo: Grafo, id: string): Grafo {
+  return conGrupos(
+    grafo,
+    grupos(grafo).filter((x) => x.id !== id),
+  );
+}
+
+export function cambiarGrupo(
+  grafo: Grafo,
+  id: string,
+  cambios: Partial<Omit<Grupo, "id" | "nodos">>,
+): Grafo {
+  return conGrupos(
+    grafo,
+    grupos(grafo).map((x) => (x.id === id ? { ...x, ...cambios } : x)),
+  );
+}
+
+/** Pliega o despliega. Al plegar, el macro-nodo se pone donde estaban sus nodos (arriba a la
+ * izquierda), si no tenía sitio propio. */
+export function plegar(grafo: Grafo, id: string, plegado: boolean): Grafo {
+  const g = grupos(grafo).find((x) => x.id === id);
+  if (!g) return grafo;
+  let posicion = g.posicion ?? null;
+  if (plegado && !posicion) {
+    const pos = grafo.nodos
+      .filter((n) => g.nodos.includes(n.id) && n.posicion)
+      .map((n) => n.posicion as [number, number]);
+    if (pos.length)
+      posicion = [Math.min(...pos.map((p) => p[0])), Math.min(...pos.map((p) => p[1]))];
+  }
+  return cambiarGrupo(grafo, id, { plegado, posicion });
+}
+
+export function anadirNota(
+  grafo: Grafo,
+  posicion: [number, number],
+  texto = "",
+): { grafo: Grafo; id: string } {
+  const id = idLibre("nota", new Set(notas(grafo).map((x) => x.id)));
+  return {
+    grafo: conNotas(grafo, [
+      ...notas(grafo),
+      { id, texto, posicion: redondearPosicion(...posicion) },
+    ]),
+    id,
+  };
+}
+
+export function cambiarNota(
+  grafo: Grafo,
+  id: string,
+  cambios: Partial<Omit<NotaLienzo, "id">>,
+): Grafo {
+  return conNotas(
+    grafo,
+    notas(grafo).map((x) =>
+      x.id === id
+        ? {
+            ...x,
+            ...cambios,
+            ...(cambios.posicion ? { posicion: redondearPosicion(...cambios.posicion) } : {}),
+          }
+        : x,
+    ),
+  );
+}
+
+export function borrarNota(grafo: Grafo, id: string): Grafo {
+  return conNotas(
+    grafo,
+    notas(grafo).filter((x) => x.id !== id),
+  );
 }

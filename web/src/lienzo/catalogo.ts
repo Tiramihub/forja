@@ -30,10 +30,7 @@ export interface EntradaDeTipo {
 }
 
 function sinAcentos(t: string): string {
-  return t
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+  return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 /** El catálogo de la API, con las búsquedas que necesita el lienzo. No repite ninguna regla:

@@ -32,7 +32,15 @@ describe("geometría", () => {
 
 describe("tipos de puerto", () => {
   it("hay un color distinto por cada tipo de core/graph/tipos.py", () => {
-    expect(TIPOS_PUERTO).toEqual(["serie", "senal", "evento", "precio", "tamano", "entero", "orden"]);
+    expect(TIPOS_PUERTO).toEqual([
+      "serie",
+      "senal",
+      "evento",
+      "precio",
+      "tamano",
+      "entero",
+      "orden",
+    ]);
     expect(new Set(TIPOS_PUERTO.map(colorTipo)).size).toBe(7);
   });
 });
@@ -53,7 +61,10 @@ describe("AnilloMetrica", () => {
 describe("BarraProgreso", () => {
   it("expone el valor acotado a 0–100", () => {
     render(<BarraProgreso valor={1.5} etiqueta="Carga" />);
-    expect(screen.getByRole("progressbar", { name: "Carga" })).toHaveAttribute("aria-valuenow", "100");
+    expect(screen.getByRole("progressbar", { name: "Carga" })).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
   });
 });
 
@@ -118,7 +129,13 @@ describe("TarjetaNodo", () => {
     const info = vi.fn();
     const borrar = vi.fn();
     render(
-      <TarjetaNodo titulo="EMA(50)" subtitulo="Media móvil" icono="tendencia" onInfo={info} onBorrar={borrar} />,
+      <TarjetaNodo
+        titulo="EMA(50)"
+        subtitulo="Media móvil"
+        icono="tendencia"
+        onInfo={info}
+        onBorrar={borrar}
+      />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Información de EMA(50)" }));
     fireEvent.click(screen.getByRole("button", { name: "Borrar EMA(50)" }));

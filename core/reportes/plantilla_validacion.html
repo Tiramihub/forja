@@ -261,5 +261,13 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
 }));
 window.addEventListener('resize', () => Object.values(graficos).forEach(g => g.resize()));
 </script>
+<script>
+// «PDF» desde Forja abre el reporte con #imprimir: se dibujan todas las pestañas y se imprime.
+if (location.hash === '#imprimir') window.addEventListener('load', () => {
+  document.querySelectorAll('nav button').forEach(b => b.click());
+  document.querySelectorAll('section').forEach(s => s.classList.add('activa'));
+  setTimeout(() => window.print(), 800);
+});
+</script>
 </body>
 </html>

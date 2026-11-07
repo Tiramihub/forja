@@ -82,6 +82,17 @@ export function Marco({
               Reporte HTML
             </a>
           )}
+          {tiene(carpeta, "reporte.html") && (
+            <a
+              className="herramienta"
+              href={`${urlFichero(`${carpeta.carpeta}/reporte.html`)}#imprimir`}
+              target="_blank"
+              rel="noreferrer"
+              title="Abre el reporte y el diálogo de imprimir: elige «Guardar como PDF»"
+            >
+              PDF
+            </a>
+          )}
           {m && tipo !== "exportacion" && (
             <button type="button" className="herramienta" onClick={() => void repetir()}>
               Volver a ejecutar
@@ -133,6 +144,12 @@ ${m.estrategia.hash_completo}`}
       {sinCostes(m) && (
         <Aviso nivel="sinCostes">
           Este backtest no lleva comisión, spread ni slippage: no sirve para decidir nada.
+        </Aviso>
+      )}
+      {carpeta.importado && (
+        <Aviso nivel="advertencia" titulo="Resultado importado">
+          Viene de otro almacén, con un proyecto en ZIP: su corte del holdout y su registro de
+          pruebas pueden ser otros que los de aquí.
         </Aviso>
       )}
       {repetido && (

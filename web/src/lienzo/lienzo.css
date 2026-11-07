@@ -45,8 +45,9 @@
 }
 .editor-barra {
   display: flex;
+  flex-wrap: wrap; /* en pantallas estrechas, en dos líneas en vez de salirse */
   align-items: center;
-  gap: 16px;
+  gap: 6px 16px;
   padding: 8px 14px;
   background: var(--panel);
   border-bottom: 1px solid var(--borde);
@@ -633,7 +634,8 @@
 .indicadores {
   position: relative;
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
   align-items: center;
   font-size: 11px;
   letter-spacing: 0.06em;
@@ -799,4 +801,100 @@
 .trabajo-fallido .trabajo-estado,
 .trabajo-interrumpido .trabajo-estado {
   color: var(--error);
+}
+
+/* --- grupos (macro-nodos) y notas del lienzo (ADR-0039) --------------------------------- */
+
+.lienzo-grupo {
+  width: 100%;
+  height: 100%;
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+}
+.lienzo-grupo-elegido {
+  border-color: var(--acento);
+  border-style: solid;
+}
+.lienzo-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.lienzo-grupo-titulo span {
+  font-weight: 600;
+  color: var(--texto);
+}
+.lienzo-grupo-titulo .prop-enlace {
+  margin-left: auto;
+}
+.lienzo-macro {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.lienzo-macro-cuadro {
+  position: relative;
+  width: 112px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio);
+  background: var(--panel);
+  border: 2px solid var(--morado);
+  box-shadow: var(--sombra);
+}
+.lienzo-macro-elegido .lienzo-macro-cuadro {
+  border-color: var(--acento);
+}
+.lienzo-macro-nombre {
+  display: grid;
+  justify-items: center;
+  line-height: 1.3;
+}
+.lienzo-macro-nombre span {
+  color: var(--texto-suave);
+}
+.lienzo-nota {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  width: 180px;
+  padding: 6px 8px;
+  border-radius: var(--radio-chico);
+  background: color-mix(in srgb, var(--aviso) 18%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--aviso) 45%, var(--borde));
+  color: var(--texto);
+}
+.lienzo-nota-elegida {
+  border-color: var(--acento);
+}
+.lienzo-nota textarea {
+  flex: 1;
+  min-height: 56px;
+  resize: vertical;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+.lienzo-nota textarea:focus {
+  outline: none;
+}
+.prop-campo-etiqueta {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--texto-suave);
+  margin-bottom: 8px;
+}
+.prop-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
 }

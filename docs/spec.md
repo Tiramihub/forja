@@ -1096,14 +1096,16 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 4: interfaz principal
 
-- [ ] API FastAPI con trabajos en cola y progreso en vivo
-- [ ] Lienzo con validación en vivo y vista previa de señales
-- [ ] Pantallas de datos, backtest, optimización, validación y exportación
-- [ ] Biblioteca de plantillas y asistente de inicio
-- [ ] Versiones de estrategia con diferencias visuales
-- [ ] Sistema de diseño en la línea de StratOS (ADR-0021)
-- [ ] Barra de salud, riesgo, régimen y estilo; Flow Heatmap y diagnóstico de estrategia
-- [ ] Blueprint guiado y avanzado; biblioteca con huella del bot
+- [x] API FastAPI con trabajos en cola y progreso en vivo
+- [x] Lienzo con validación en vivo y vista previa de señales
+- [x] Pantallas de datos, backtest, optimización, validación y exportación
+- [x] Biblioteca de plantillas y asistente de inicio
+- [x] Versiones de estrategia con diferencias visuales
+- [x] Sistema de diseño en la línea de StratOS (ADR-0021)
+- [x] Barra de salud, riesgo, régimen y estilo; Flow Heatmap y diagnóstico de estrategia. **El
+  régimen dice «sin clasificador» hasta la fase 5** (respuesta 6 del plan de la fase 4)
+- [x] Blueprint guiado y avanzado; biblioteca con huella del bot. **El filtro por régimen llega
+  con la fase 5**
 
 ### Fase 5: regímenes e indicadores
 

@@ -21,19 +21,9 @@ import {
   type Operacion,
   type PuntoCurva,
 } from "./BacktestDatos";
-import {
-  BacktestGrafico,
-  ejeBase,
-  tooltipBase,
-  type PaletaGrafico,
-} from "./BacktestGrafico";
+import { BacktestGrafico, ejeBase, tooltipBase, type PaletaGrafico } from "./BacktestGrafico";
 import { BacktestVelas } from "./BacktestVelas";
-import {
-  tiene,
-  useFichero,
-  type Carpeta,
-  type Tabla as TablaParquet,
-} from "./datos";
+import { tiene, useFichero, type Carpeta, type Tabla as TablaParquet } from "./datos";
 import "./backtest.css";
 
 const AVISO_SIN_DATOS = "Este resultado no trae el fichero";
@@ -52,23 +42,13 @@ function Tarjeta({
   return (
     <div className="backtest-tarjeta">
       <div className="backtest-tarjeta-k">{titulo}</div>
-      <div
-        className={`backtest-tarjeta-v cifras${tono ? ` backtest-${tono}` : ""}`}
-      >
-        {valor}
-      </div>
+      <div className={`backtest-tarjeta-v cifras${tono ? ` backtest-${tono}` : ""}`}>{valor}</div>
       {nota && <div className="backtest-tarjeta-nota">{nota}</div>}
     </div>
   );
 }
 
-function TablaClaveValor({
-  titulo,
-  grupo,
-}: {
-  titulo: string;
-  grupo: Record<string, unknown>;
-}) {
+function TablaClaveValor({ titulo, grupo }: { titulo: string; grupo: Record<string, unknown> }) {
   const filas = escalares(grupo);
   return (
     <Panel titulo={titulo}>
@@ -76,9 +56,7 @@ function TablaClaveValor({
         {filas.map(([k, v]) => (
           <div key={k}>
             <dt>{etiqueta(k)}</dt>
-            <dd className="cifras">
-              {typeof v === "number" ? numero(v, 4) : (v ?? "—")}
-            </dd>
+            <dd className="cifras">{typeof v === "number" ? numero(v, 4) : (v ?? "—")}</dd>
           </div>
         ))}
       </dl>
@@ -112,24 +90,13 @@ function Resumen({ m, carpeta }: { m: Metricas; carpeta: Carpeta }) {
           valor={numero(r.beneficio_neto)}
           tono={tono(r.beneficio_neto)}
         />
-        <Tarjeta
-          titulo="Retorno total"
-          valor={`${numero(r.retorno_total_pct)} %`}
-        />
+        <Tarjeta titulo="Retorno total" valor={`${numero(r.retorno_total_pct)} %`} />
         <Tarjeta titulo="CAGR" valor={`${numero(r.cagr_pct)} %`} />
-        <Tarjeta
-          titulo="Drawdown máximo"
-          valor={`${numero(g.max_dd_pct)} %`}
-          tono="neg"
-        />
+        <Tarjeta titulo="Drawdown máximo" valor={`${numero(g.max_dd_pct)} %`} tono="neg" />
         <Tarjeta
           titulo="Sharpe"
           valor={numero(q.sharpe)}
-          nota={
-            typeof q.sharpe_convencion === "string"
-              ? q.sharpe_convencion
-              : undefined
-          }
+          nota={typeof q.sharpe_convencion === "string" ? q.sharpe_convencion : undefined}
         />
         <Tarjeta titulo="Sortino" valor={numero(q.sortino)} />
         <Tarjeta titulo="Profit factor" valor={numero(q.profit_factor)} />
@@ -140,10 +107,7 @@ function Resumen({ m, carpeta }: { m: Metricas; carpeta: Carpeta }) {
           titulo="t de la expectativa (p)"
           valor={`${numero(d.t_expectativa)} (${numero(d.p_valor, 4)})`}
         />
-        <Tarjeta
-          titulo="Exposición"
-          valor={`${numero(o.exposicion_pct, 1)} %`}
-        />
+        <Tarjeta titulo="Exposición" valor={`${numero(o.exposicion_pct, 1)} %`} />
       </div>
       <div className="backtest-rejilla-2">
         <TablaClaveValor titulo="Rentabilidad" grupo={r} />
@@ -221,18 +185,10 @@ function CurvaEquity({ puntos }: { puntos: PuntoCurva[] }) {
   return (
     <div className="backtest-bloque">
       <Panel titulo="Capital">
-        <BacktestGrafico
-          opcion={opEquity}
-          etiqueta="Curva de capital"
-          alto={340}
-        />
+        <BacktestGrafico opcion={opEquity} etiqueta="Curva de capital" alto={340} />
       </Panel>
       <Panel titulo="Drawdown (%)">
-        <BacktestGrafico
-          opcion={opDd}
-          etiqueta="Drawdown en porcentaje"
-          alto={220}
-        />
+        <BacktestGrafico opcion={opDd} etiqueta="Drawdown en porcentaje" alto={220} />
       </Panel>
     </div>
   );
@@ -245,15 +201,14 @@ function Regimenes({ ops }: { ops: Operacion[] }) {
   if (!con) {
     return (
       <Vacio>
-        Llega en la fase 5: el clasificador de regímenes aún no existe, así que
-        el campo «régimen al entrar» de cada operación queda vacío.
+        Llega en la fase 5: el clasificador de regímenes aún no existe, así que el campo «régimen al
+        entrar» de cada operación queda vacío.
       </Vacio>
     );
   }
   return (
     <Vacio>
-      {con} operaciones traen régimen al entrar. El desglose por régimen llega
-      en la fase 5.
+      {con} operaciones traen régimen al entrar. El desglose por régimen llega en la fase 5.
     </Vacio>
   );
 }
@@ -351,8 +306,7 @@ function Operaciones({ tabla }: { tabla: TablaParquet<Operacion> }) {
             ← Anteriores
           </button>
           <span className="cifras">
-            {n * FILAS_POR_PAGINA + 1}–
-            {Math.min(tabla.filas.length, (n + 1) * FILAS_POR_PAGINA)} de{" "}
+            {n * FILAS_POR_PAGINA + 1}–{Math.min(tabla.filas.length, (n + 1) * FILAS_POR_PAGINA)} de{" "}
             {tabla.filas.length}
           </span>
           <button
@@ -374,26 +328,16 @@ function Operaciones({ tabla }: { tabla: TablaParquet<Operacion> }) {
 function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
   const anios = useMemo(() => porPeriodo(m.rentabilidad.por_anio), [m]);
   const celdas = useMemo(() => celdasMapa(m.desgloses.mapa_dia_hora), [m]);
-  const maxMapa = useMemo(
-    () => Math.max(1, ...celdas.map((c) => Math.abs(c[2]))),
-    [celdas],
-  );
+  const maxMapa = useMemo(() => Math.max(1, ...celdas.map((c) => Math.abs(c[2]))), [celdas]);
   const puntos = useMemo(() => puntosMaeMfe(ops), [ops]);
   const dias = useMemo(
     () =>
       Object.entries(m.desgloses.por_dia_semana ?? {}).map(
-        ([d, v]) =>
-          [NOMBRE_DIA[d as keyof typeof NOMBRE_DIA] ?? d, v] as [
-            string,
-            number,
-          ],
+        ([d, v]) => [NOMBRE_DIA[d as keyof typeof NOMBRE_DIA] ?? d, v] as [string, number],
       ),
     [m],
   );
-  const horas = useMemo(
-    () => Object.entries(m.desgloses.por_hora_broker ?? {}),
-    [m],
-  );
+  const horas = useMemo(() => Object.entries(m.desgloses.por_hora_broker ?? {}), [m]);
 
   const barras = useCallback(
     (datos: [string, number][], nombre: string) => (p: PaletaGrafico) => ({
@@ -416,14 +360,8 @@ function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
     [],
   );
   const opAnio = useMemo(() => barras(anios, "Neto por año"), [barras, anios]);
-  const opDia = useMemo(
-    () => barras(dias, "Neto por día de la semana"),
-    [barras, dias],
-  );
-  const opHora = useMemo(
-    () => barras(horas, "Neto por hora del bróker"),
-    [barras, horas],
-  );
+  const opDia = useMemo(() => barras(dias, "Neto por día de la semana"), [barras, dias]);
+  const opHora = useMemo(() => barras(horas, "Neto por hora del bróker"), [barras, horas]);
   const opMapa = useCallback(
     (p: PaletaGrafico) => ({
       animation: false,
@@ -492,8 +430,7 @@ function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
     }),
     [puntos],
   );
-  if (!ops.length)
-    return <Vacio>Sin operaciones no hay nada que analizar.</Vacio>;
+  if (!ops.length) return <Vacio>Sin operaciones no hay nada que analizar.</Vacio>;
   const dir = Object.entries(m.desgloses.por_direccion ?? {});
   const mm = m.mae_mfe;
   return (
@@ -507,18 +444,10 @@ function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
       </Panel>
       <div className="backtest-rejilla-2">
         <Panel titulo="Neto por día de la semana (entrada)">
-          <BacktestGrafico
-            opcion={opDia}
-            etiqueta="Neto por día de la semana"
-            alto={220}
-          />
+          <BacktestGrafico opcion={opDia} etiqueta="Neto por día de la semana" alto={220} />
         </Panel>
         <Panel titulo="Neto por hora del bróker (entrada)">
-          <BacktestGrafico
-            opcion={opHora}
-            etiqueta="Neto por hora del bróker"
-            alto={220}
-          />
+          <BacktestGrafico opcion={opHora} etiqueta="Neto por hora del bróker" alto={220} />
         </Panel>
       </div>
       <Panel titulo="Mapa de calor: día de la semana × hora del bróker (neto)">
@@ -529,11 +458,7 @@ function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
         />
       </Panel>
       <Panel titulo="MAE frente a MFE (verde: ganadoras)">
-        <BacktestGrafico
-          opcion={opMae}
-          etiqueta="Dispersión de MAE frente a MFE"
-          alto={320}
-        />
+        <BacktestGrafico opcion={opMae} etiqueta="Dispersión de MAE frente a MFE" alto={320} />
       </Panel>
       <div className="backtest-rejilla-2">
         <Panel titulo="Por dirección">
@@ -564,9 +489,7 @@ function Analisis({ m, ops }: { m: Metricas; ops: Operacion[] }) {
             ))}
             <div>
               <dt>suma MFE / suma MAE</dt>
-              <dd className="cifras">
-                {numero(mm.suma_mfe_entre_suma_mae, 4)}
-              </dd>
+              <dd className="cifras">{numero(mm.suma_mfe_entre_suma_mae, 4)}</dd>
             </div>
             <div>
               <dt>eficiencia MFE</dt>
@@ -594,9 +517,7 @@ function Riesgo({ m, ops }: { m: Metricas; ops: Operacion[] }) {
         ...tooltipBase(p),
         formatter: (x: { dataIndex: number }[]) => {
           const c = columnas[x[0]?.dataIndex ?? 0];
-          return c
-            ? `${numero(c.desde)} a ${numero(c.hasta)}: ${c.n} operaciones`
-            : "";
+          return c ? `${numero(c.desde)} a ${numero(c.hasta)}: ${c.n} operaciones` : "";
         },
       },
       xAxis: {
@@ -621,52 +542,21 @@ function Riesgo({ m, ops }: { m: Metricas; ops: Operacion[] }) {
   return (
     <div className="backtest-bloque">
       <div className="backtest-tarjetas">
-        <Tarjeta
-          titulo="VaR 95 % diario"
-          valor={`${numero(g.var_95_diario_pct, 3)} %`}
-        />
-        <Tarjeta
-          titulo="CVaR 95 % diario"
-          valor={`${numero(g.cvar_95_diario_pct, 3)} %`}
-        />
-        <Tarjeta
-          titulo="Peor día"
-          valor={`${numero(g.peor_dia_pct, 3)} %`}
-          tono="neg"
-        />
-        <Tarjeta
-          titulo="Peor mes"
-          valor={numero(g.peor_mes_dinero)}
-          tono="neg"
-        />
-        <Tarjeta
-          titulo="Drawdown máximo"
-          valor={`${numero(g.max_dd_pct)} %`}
-          tono="neg"
-        />
+        <Tarjeta titulo="VaR 95 % diario" valor={`${numero(g.var_95_diario_pct, 3)} %`} />
+        <Tarjeta titulo="CVaR 95 % diario" valor={`${numero(g.cvar_95_diario_pct, 3)} %`} />
+        <Tarjeta titulo="Peor día" valor={`${numero(g.peor_dia_pct, 3)} %`} tono="neg" />
+        <Tarjeta titulo="Peor mes" valor={numero(g.peor_mes_dinero)} tono="neg" />
+        <Tarjeta titulo="Drawdown máximo" valor={`${numero(g.max_dd_pct)} %`} tono="neg" />
         <Tarjeta
           titulo="Duración del peor drawdown"
           valor={`${numero(g.duracion_peor_dd_dias, 0)} días`}
         />
-        <Tarjeta
-          titulo="Volatilidad anual"
-          valor={`${numero(g.volatilidad_anual_pct)} %`}
-        />
+        <Tarjeta titulo="Volatilidad anual" valor={`${numero(g.volatilidad_anual_pct)} %`} />
         <Tarjeta titulo="Ulcer index" valor={numero(g.ulcer_index)} />
-        <Tarjeta
-          titulo="Exceso de curtosis"
-          valor={numero(d.curtosis_exceso)}
-        />
-        <Tarjeta
-          titulo="Curtosis robusta (Moors)"
-          valor={numero(d.curtosis_robusta_moors)}
-        />
+        <Tarjeta titulo="Exceso de curtosis" valor={numero(d.curtosis_exceso)} />
+        <Tarjeta titulo="Curtosis robusta (Moors)" valor={numero(d.curtosis_robusta_moors)} />
         <Tarjeta titulo="Asimetría" valor={numero(d.asimetria)} />
-        <Tarjeta
-          titulo="P1 de las operaciones"
-          valor={numero(d.p1_operaciones)}
-          tono="neg"
-        />
+        <Tarjeta titulo="P1 de las operaciones" valor={numero(d.p1_operaciones)} tono="neg" />
       </div>
       <Panel titulo="Distribución del neto por operación">
         {columnas.length ? (
@@ -688,9 +578,8 @@ function Riesgo({ m, ops }: { m: Metricas; ops: Operacion[] }) {
 function Montecarlo() {
   return (
     <Vacio>
-      El backtest no calcula Monte Carlo: sus familias salen de la suite de
-      validación. Lanza una validación de esta estrategia y las verás en su
-      pantalla.
+      El backtest no calcula Monte Carlo: sus familias salen de la suite de validación. Lanza una
+      validación de esta estrategia y las verás en su pantalla.
     </Vacio>
   );
 }
@@ -707,16 +596,8 @@ export function PantallaBacktest({ carpeta }: { carpeta: Carpeta }) {
   const hayO = tiene(carpeta, "operaciones.parquet");
   const hayR = tiene(carpeta, "retornos.parquet");
   const metricas = useFichero<Metricas>(c, "metricas.json", hayM);
-  const operaciones = useFichero<TablaParquet<Operacion>>(
-    c,
-    "operaciones.parquet",
-    hayO,
-  );
-  const retornos = useFichero<TablaParquet<PuntoCurva>>(
-    c,
-    "retornos.parquet",
-    hayR,
-  );
+  const operaciones = useFichero<TablaParquet<Operacion>>(c, "operaciones.parquet", hayO);
+  const retornos = useFichero<TablaParquet<PuntoCurva>>(c, "retornos.parquet", hayR);
 
   const m = metricas.data;
   const ops = useMemo(() => operaciones.data?.filas ?? [], [operaciones.data]);
@@ -819,9 +700,7 @@ export function PantallaBacktest({ carpeta }: { carpeta: Carpeta }) {
     <>
       {error && (
         <Aviso nivel="error">
-          {error.error instanceof Error
-            ? error.error.message
-            : String(error.error)}
+          {error.error instanceof Error ? error.error.message : String(error.error)}
         </Aviso>
       )}
       {m && !hayOperaciones(m) && (

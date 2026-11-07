@@ -75,6 +75,10 @@ class ResultadoParidad:
     primera_divergencia: str | None = None
     solo_motor: list[int] = field(default_factory=list)  # entrada, ns
     solo_mt5: list[int] = field(default_factory=list)
+    # Cada criterio y los umbrales con que se midió: la pantalla los lee, no los repite.
+    coincidencia_ok: bool = False
+    neto_ok: bool = False
+    umbrales: dict[str, float] = field(default_factory=dict)
 
 
 def leer_volcado(texto: str, zona_servidor: str) -> list[OperacionMT5]:
@@ -218,6 +222,13 @@ def comparar(
         primera_divergencia=divergencia,
         solo_motor=[motor[i].entrada_ns for i in solo_motor],
         solo_mt5=[mt5[j].entrada_ns for j in libres],
+        coincidencia_ok=pct >= coincidencia_min_pct,
+        neto_ok=neto_ok,
+        umbrales={
+            "coincidencia": coincidencia_min_pct,
+            "neto": neto_max_pct,
+            "movido": movido_max_pct,
+        },
     )
 
 

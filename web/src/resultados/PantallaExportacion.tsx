@@ -83,7 +83,11 @@ export function PantallaExportacion({ carpeta }: { carpeta: Carpeta }) {
           </p>
         )}
         <div className="estres-enlaces">
-          <a className="herramienta" href={urlFichero(`${carpeta.carpeta}/${f.codigo.nombre}`)} download>
+          <a
+            className="herramienta"
+            href={urlFichero(`${carpeta.carpeta}/${f.codigo.nombre}`)}
+            download
+          >
             Descargar {f.codigo.nombre}
           </a>
           {f.compilado && (
@@ -124,9 +128,8 @@ export function PantallaExportacion({ carpeta }: { carpeta: Carpeta }) {
       <Panel titulo="Siguiente paso">
         <p>
           La paridad compara las operaciones de este EA en el Strategy Tester de MT5 con las del
-          motor sobre los mismos datos del bróker. Necesita el terminal de MT5 de este PC, así que
-          se lanza con <code>forja paridad</code> (o como trabajo «paridad» de la API), no desde el
-          panel de trabajos del lienzo.
+          motor sobre los mismos datos del bróker. Necesita el terminal de MT5 de este PC: se lanza
+          con el botón Paridad del panel de trabajos del lienzo o con <code>forja paridad</code>.
         </p>
       </Panel>
     </>

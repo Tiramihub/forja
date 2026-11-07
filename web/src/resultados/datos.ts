@@ -48,6 +48,8 @@ export interface Carpeta {
   pruebas_familia: number | null;
   /** Las versiones guardadas con la lógica de la estrategia lanzada (la API las liga). */
   versiones?: { estrategia: number; numero: number; nombre: string; proyecto_id: number }[];
+  /** Copiado de otro almacén al importar un proyecto: su corte del holdout puede ser otro. */
+  importado?: boolean;
 }
 
 /** Un Parquet servido por la API: columnas y filas (con infinito y NaN como null). */

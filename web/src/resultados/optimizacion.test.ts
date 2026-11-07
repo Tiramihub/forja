@@ -89,7 +89,10 @@ describe("optimización", () => {
 
   it("los mapas de la estrategia van antes que los de las exclusiones", () => {
     const m = (x: string, y: string): Mapa => ({ ...mapa, x, y });
-    const orden = ordenarMapas([m("excl_horas.desde_hora", "excl_horas.hasta_hora"), m("a.p", "b.q")]);
+    const orden = ordenarMapas([
+      m("excl_horas.desde_hora", "excl_horas.hasta_hora"),
+      m("a.p", "b.q"),
+    ]);
     expect(orden.map((o) => o.x)).toEqual(["a.p", "excl_horas.desde_hora"]);
   });
 

@@ -35,7 +35,12 @@ const FILAS: FilaMetrica[] = [
 
 const COLUMNAS: Columna<FilaMetrica>[] = [
   { clave: "metrica", titulo: "Métrica", celda: (f) => f.metrica },
-  { clave: "entrenamiento", titulo: "Entrenamiento", numerica: true, celda: (f) => f.entrenamiento },
+  {
+    clave: "entrenamiento",
+    titulo: "Entrenamiento",
+    numerica: true,
+    celda: (f) => f.entrenamiento,
+  },
   { clave: "validacion", titulo: "Validación", numerica: true, celda: (f) => f.validacion },
 ];
 

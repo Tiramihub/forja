@@ -30,6 +30,8 @@ from core.graph.migrar import GrafoInvalido, cargar
 from core.proyectos import ErrorProyectos, Proyecto, Proyectos
 
 FORMATO = 1
+# La marca que deja la importación en cada carpeta de resultados que copia.
+IMPORTADO = "importado.json"
 # Lo que puede ocupar un ZIP una vez descomprimido: más es un error o un ZIP malicioso.
 MAX_DESCOMPRIMIDO = 4 * 1024**3
 _NOMBRE_SEGURO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,199}$")
@@ -330,6 +332,12 @@ def importar(
                     f = tmp.joinpath(*rel.parts)
                     f.parent.mkdir(parents=True, exist_ok=True)
                     f.write_bytes(z.read(n))
+                # Viene de otro almacén: su corte del holdout y su registro pueden ser otros.
+                (tmp / IMPORTADO).write_text(
+                    json.dumps({"proyecto": str(meta["nombre"]), "formato": FORMATO},
+                               ensure_ascii=False),
+                    encoding="utf-8",
+                )  # fmt: skip
                 tmp.rename(destino)
             except BaseException:
                 shutil.rmtree(tmp, ignore_errors=True)
