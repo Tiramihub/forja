@@ -124,8 +124,9 @@ export function PantallaExportacion({ carpeta }: { carpeta: Carpeta }) {
       <Panel titulo="Siguiente paso">
         <p>
           La paridad compara las operaciones de este EA en el Strategy Tester de MT5 con las del
-          motor sobre los mismos datos del bróker. Se lanza como trabajo, con la estrategia
-          guardada, desde el lienzo.
+          motor sobre los mismos datos del bróker. Necesita el terminal de MT5 de este PC, así que
+          se lanza con <code>forja paridad</code> (o como trabajo «paridad» de la API), no desde el
+          panel de trabajos del lienzo.
         </p>
       </Panel>
     </>
