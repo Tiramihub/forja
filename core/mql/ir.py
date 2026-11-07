@@ -33,7 +33,13 @@ EXTRA = {"logica.cruza_arriba": 1, "logica.cruza_abajo": 1}
 # Los que miran atrás dentro del día del bróker: necesitan un día entero de barras.
 MIRAN_EL_DIA = frozenset({"logica.primera_vez_dia", "nivel.dia", "nivel.rango_dias"})
 # Los que miran atrás un número de barras que es un input: la profundidad se calcula al iniciar.
-VENTANA = {"logica.hace_n": "barras", "nivel.maximo_n": "barras", "nivel.minimo_n": "barras"}
+VENTANA = {
+    "logica.hace_n": "{id}_barras",
+    "nivel.maximo_n": "{id}_barras",
+    "nivel.minimo_n": "{id}_barras",
+    # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
+    "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
+}
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
 NATIVOS = frozenset(
     {
@@ -55,6 +61,7 @@ PRECIOS_PROPIOS = {
     "nivel.rango_dias": ("high", "low"),
     "nivel.maximo_n": ("high",),
     "nivel.minimo_n": ("low",),
+    "indicador.supertrend": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
 }
@@ -261,7 +268,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
         auxiliares=[nodos[n.id] for n in por_id if n.tipo in AUXILIARES],
         ordenes=ordenes,
         profundidad=profundidad,
-        ventanas=[f"{n.id}_{VENTANA[n.tipo]}" for n in por_id if n.tipo in VENTANA],
+        ventanas=[VENTANA[n.tipo].format(id=n.id) for n in por_id if n.tipo in VENTANA],
         magico=0,
         gestion=[nodos[n.id] for n in por_id if catalogo.obtener(n.tipo).categoria == "gestion"],
     )

@@ -195,6 +195,13 @@ def _sar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     return {"valor": tendencia.sar(h, lo, float(p["paso"]), float(p["maximo"]))}
 
 
+@evaluador("indicador.supertrend")
+def _supertrend(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    linea, alcista = tendencia.supertrend(h, lo, c, int(p["periodo"]), float(p["multiplicador"]))
+    return {"linea": linea, "alcista": alcista}
+
+
 # --- niveles ----------------------------------------------------------------------------
 
 

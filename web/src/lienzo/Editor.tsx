@@ -412,6 +412,7 @@ function EditorInterno(props: Props) {
         </div>
         <Indicadores
           grafo={grafo}
+          simbolo={simbolo ?? grafo.simbolo_por_defecto ?? null}
           onElegir={(id) => setSeleccion(new Set([id]))}
         />
         <div className="editor-guardar">

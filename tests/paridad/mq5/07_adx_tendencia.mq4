@@ -3,8 +3,8 @@
 //| cambia la estrategia y vuelve a generarlo.                       |
 //+------------------------------------------------------------------+
 // forja-id: ref-07-adx-tendencia
-// hash_logica: fafcfe511ba2d23ff85189387ec4e86cee3841b7103dd124be37ec160b22c6d3
-// hash_completo: 1079b8aeaf731bf1c3349d000742dd848e3c7ea154d73802a5ec8e89d2078b19
+// hash_logica: c4583a5c44cf93b2f64b87693033226be6d04884b3a5c115c1e7f236c990dab4
+// hash_completo: 90cedefea593e8b70c9a8f0e3e7a402cb27100c109584e19a3809e07072d4183
 // forja-grafo-inicio
 // eyJleGNlcGNpb25fc2luX3N0b3AiOm51bGwsImlkIjoicmVmLTA3LWFkeC10ZW5kZW5jaWEiLCJub2RvcyI6W3siZW
 // 50cmFkYXMiOnt9LCJpZCI6ImFkeCIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJwZXJpb2RvIjp7Im1heCI6bnVsbCwi
@@ -14,49 +14,59 @@
 // 1zIjp7Im9wZXJhZG9yIjp7InZhbG9yIjoiPiJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EuY29tcGFy
 // YXIifSx7ImVudHJhZGFzIjp7ImEiOiJhbGNpc3RhLnNlbmFsIn0sImlkIjoiYmFqaXN0YSIsIm5vdGEiOm51bGwsIn
 // BhcmFtcyI6e30sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLm5vIn0seyJlbnRyYWRhcyI6eyJzZW5hbCI6
-// ImxhcmdhLnNlbmFsIn0sImlkIjoiY29tcHJhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImRpcmVjY2lvbiI6eyJ2YW
-// xvciI6ImxhcmdvIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6Im9yZGVuLm1lcmNhZG8ifSx7ImVudHJhZGFzIjp7
-// ImEiOiJ0ZW5kZW5jaWEuc2VuYWwiLCJiIjoiYmFqaXN0YS5zZW5hbCJ9LCJpZCI6ImNvcnRhIiwibm90YSI6bnVsbC
-// wicGFyYW1zIjp7fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EueSJ9LHsiZW50cmFkYXMiOnsiYSI6ImFk
-// eC5hZHgiLCJiIjoidmVpbnRpY2luY28udmFsb3IifSwiaWQiOiJmdWVydGUiLCJub3RhIjpudWxsLCJwYXJhbXMiOn
-// sib3BlcmFkb3IiOnsidmFsb3IiOiI+In19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImxvZ2ljYS5jb21wYXJhciJ9
-// LHsiZW50cmFkYXMiOnsiYSI6InRlbmRlbmNpYS5zZW5hbCIsImIiOiJhbGNpc3RhLnNlbmFsIn0sImlkIjoibGFyZ2
-// EiLCJub3RhIjpudWxsLCJwYXJhbXMiOnt9LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImxvZ2ljYS55In0seyJlbnRy
-// YWRhcyI6eyJhIjoiYWR4LmFkeCIsImIiOiJ0cmVpbnRhLnZhbG9yIn0sImlkIjoibXV5X2Z1ZXJ0ZSIsIm5vdGEiOm
-// 51bGwsInBhcmFtcyI6eyJvcGVyYWRvciI6eyJ2YWxvciI6Ij4ifX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9n
-// aWNhLmNvbXBhcmFyIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6ImNvbXByYS5vcmRlbiJ9LCJpZCI6InJpZXNnb19jb2
-// 1wcmEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibG90ZXMiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXph
-// YmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjAuMDF9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJyaWVzZ2
-// 8ubG90ZV9maWpvIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZlbnRhLm9yZGVuIn0sImlkIjoicmllc2dvX3ZlbnRh
-// Iiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImxvdGVzIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZS
-// I6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjowLjAxfX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoicmllc2dvLmxv
-// dGVfZmlqbyJ9LHsiZW50cmFkYXMiOnsib3JkZW4iOiJjb21wcmEub3JkZW4ifSwiaWQiOiJzdG9wX2NvbXByYSIsIm
-// 5vdGEiOm51bGwsInBhcmFtcyI6eyJtdWx0aXBsbyI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUi
-// OmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6Mn0sInBlcmlvZG9fYXRyIjp7Im1heCI6bnVsbCwibWluIjpudWxsLC
-// JvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxNH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6
-// InNhbGlkYS5zdG9wX2F0ciJ9LHsiZW50cmFkYXMiOnsib3JkZW4iOiJ2ZW50YS5vcmRlbiJ9LCJpZCI6InN0b3Bfdm
-// VudGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibXVsdGlwbG8iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGlt
-// aXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjJ9LCJwZXJpb2RvX2F0ciI6eyJtYXgiOm51bGwsIm1pbi
-// I6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MTR9fSwicG9zaWNpb24iOm51bGws
-// InRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFzIjp7ImEiOiJmdWVydGUuc2VuYWwiLCJiIjoibXV5X2
-// Z1ZXJ0ZS5zZW5hbCJ9LCJpZCI6InRlbmRlbmNpYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6e30sInBvc2ljaW9uIjpu
-// dWxsLCJ0aXBvIjoibG9naWNhLm8ifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoiY29tcHJhLm9yZGVuIn0sImlkIjoidG
-// llbXBvX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJiYXJyYXMiOnsibWF4IjpudWxsLCJtaW4iOm51bGws
-// Im9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjI0fSwibW9kbyI6eyJ2YWxvciI6ImJhcnJhcy
-// J9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEudGllbXBvIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZl
-// bnRhLm9yZGVuIn0sImlkIjoidGllbXBvX3ZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImJhcnJhcyI6eyJtYX
-// giOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MjR9LCJtb2Rv
-// Ijp7InZhbG9yIjoiYmFycmFzIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6InNhbGlkYS50aWVtcG8ifSx7ImVudH
-// JhZGFzIjp7fSwiaWQiOiJ0cmVpbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7InZhbG9yIjp7Im1heCI6bnVsbCwi
-// bWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjozMH19LCJwb3NpY2lvbiI6bn
-// VsbCwidGlwbyI6Im1hdGVtYXRpY2EuY29uc3RhbnRlIn0seyJlbnRyYWRhcyI6e30sImlkIjoidmVpbnRpY2luY28i
-// LCJub3RhIjpudWxsLCJwYXJhbXMiOnsidmFsb3IiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIj
-// pmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjI1fX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibWF0ZW1hdGljYS5j
-// b25zdGFudGUifSx7ImVudHJhZGFzIjp7InNlbmFsIjoiY29ydGEuc2VuYWwifSwiaWQiOiJ2ZW50YSIsIm5vdGEiOm
-// 51bGwsInBhcmFtcyI6eyJkaXJlY2Npb24iOnsidmFsb3IiOiJjb3J0byJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8i
-// OiJvcmRlbi5tZXJjYWRvIn1dLCJub21icmUiOiJSZWZlcmVuY2lhIDc6IEFEWCBjb24gZmlsdHJvIGRlIHRlbmRlbm
-// NpYTogeSwgbyB5IG5vIiwicHJvcGlldGFyaW8iOm51bGwsInNjaGVtYV92ZXJzaW9uIjoiMS4xIiwic2ltYm9sb19w
-// b3JfZGVmZWN0byI6IlhBVVVTRCIsInRpbWVmcmFtZSI6IkgxIn0=
+// ImxhcmdhX3N0LnNlbmFsIn0sImlkIjoiY29tcHJhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImRpcmVjY2lvbiI6ey
+// J2YWxvciI6ImxhcmdvIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6Im9yZGVuLm1lcmNhZG8ifSx7ImVudHJhZGFz
+// Ijp7ImEiOiJ0ZW5kZW5jaWEuc2VuYWwiLCJiIjoiYmFqaXN0YS5zZW5hbCJ9LCJpZCI6ImNvcnRhIiwibm90YSI6bn
+// VsbCwicGFyYW1zIjp7fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EueSJ9LHsiZW50cmFkYXMiOnsiYSI6
+// ImNvcnRhLnNlbmFsIiwiYiI6InN0X2JhamEuc2VuYWwifSwiaWQiOiJjb3J0YV9zdCIsIm5vdGEiOm51bGwsInBhcm
+// FtcyI6e30sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLnkifSx7ImVudHJhZGFzIjp7ImEiOiJhZHguYWR4
+// IiwiYiI6InZlaW50aWNpbmNvLnZhbG9yIn0sImlkIjoiZnVlcnRlIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im9wZX
+// JhZG9yIjp7InZhbG9yIjoiPiJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EuY29tcGFyYXIifSx7ImVu
+// dHJhZGFzIjp7ImEiOiJ0ZW5kZW5jaWEuc2VuYWwiLCJiIjoiYWxjaXN0YS5zZW5hbCJ9LCJpZCI6ImxhcmdhIiwibm
+// 90YSI6bnVsbCwicGFyYW1zIjp7fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EueSJ9LHsiZW50cmFkYXMi
+// OnsiYSI6ImxhcmdhLnNlbmFsIiwiYiI6InN0LmFsY2lzdGEifSwiaWQiOiJsYXJnYV9zdCIsIm5vdGEiOm51bGwsIn
+// BhcmFtcyI6e30sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLnkifSx7ImVudHJhZGFzIjp7ImEiOiJhZHgu
+// YWR4IiwiYiI6InRyZWludGEudmFsb3IifSwiaWQiOiJtdXlfZnVlcnRlIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im
+// 9wZXJhZG9yIjp7InZhbG9yIjoiPiJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EuY29tcGFyYXIifSx7
+// ImVudHJhZGFzIjp7Im9yZGVuIjoiY29tcHJhLm9yZGVuIn0sImlkIjoicmllc2dvX2NvbXByYSIsIm5vdGEiOm51bG
+// wsInBhcmFtcyI6eyJsb3RlcyI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNv
+// IjpudWxsLCJ2YWxvciI6MC4wMX19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6InJpZXNnby5sb3RlX2Zpam8ifSx7Im
+// VudHJhZGFzIjp7Im9yZGVuIjoidmVudGEub3JkZW4ifSwiaWQiOiJyaWVzZ29fdmVudGEiLCJub3RhIjpudWxsLCJw
+// YXJhbXMiOnsibG90ZXMiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bn
+// VsbCwidmFsb3IiOjAuMDF9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJyaWVzZ28ubG90ZV9maWpvIn0seyJlbnRy
+// YWRhcyI6e30sImlkIjoic3QiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibXVsdGlwbGljYWRvciI6eyJtYXgiOm51bG
+// wsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6M30sInBlcmlvZG8iOnsi
+// bWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjEwfSwicH
+// JlY2lvIjp7InZhbG9yIjoiYmlkIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImluZGljYWRvci5zdXBlcnRyZW5k
+// In0seyJlbnRyYWRhcyI6eyJhIjoic3QuYWxjaXN0YSJ9LCJpZCI6InN0X2JhamEiLCJub3RhIjpudWxsLCJwYXJhbX
+// MiOnt9LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImxvZ2ljYS5ubyJ9LHsiZW50cmFkYXMiOnsib3JkZW4iOiJjb21w
+// cmEub3JkZW4ifSwiaWQiOiJzdG9wX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJtdWx0aXBsbyI6eyJtYX
+// giOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6Mn0sInBlcmlv
+// ZG9fYXRyIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG
+// 9yIjoxNH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6InNhbGlkYS5zdG9wX2F0ciJ9LHsiZW50cmFkYXMiOnsib3Jk
+// ZW4iOiJ2ZW50YS5vcmRlbiJ9LCJpZCI6InN0b3BfdmVudGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibXVsdGlwbG
+// 8iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjJ9
+// LCJwZXJpb2RvX2F0ciI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudW
+// xsLCJ2YWxvciI6MTR9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFz
+// Ijp7ImEiOiJmdWVydGUuc2VuYWwiLCJiIjoibXV5X2Z1ZXJ0ZS5zZW5hbCJ9LCJpZCI6InRlbmRlbmNpYSIsIm5vdG
+// EiOm51bGwsInBhcmFtcyI6e30sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLm8ifSx7ImVudHJhZGFzIjp7
+// Im9yZGVuIjoiY29tcHJhLm9yZGVuIn0sImlkIjoidGllbXBvX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6ey
+// JiYXJyYXMiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFs
+// b3IiOjI0fSwibW9kbyI6eyJ2YWxvciI6ImJhcnJhcyJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEudG
+// llbXBvIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZlbnRhLm9yZGVuIn0sImlkIjoidGllbXBvX3ZlbnRhIiwibm90
+// YSI6bnVsbCwicGFyYW1zIjp7ImJhcnJhcyI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbH
+// NlLCJwYXNvIjpudWxsLCJ2YWxvciI6MjR9LCJtb2RvIjp7InZhbG9yIjoiYmFycmFzIn19LCJwb3NpY2lvbiI6bnVs
+// bCwidGlwbyI6InNhbGlkYS50aWVtcG8ifSx7ImVudHJhZGFzIjp7fSwiaWQiOiJ0cmVpbnRhIiwibm90YSI6bnVsbC
+// wicGFyYW1zIjp7InZhbG9yIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28i
+// Om51bGwsInZhbG9yIjozMH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6Im1hdGVtYXRpY2EuY29uc3RhbnRlIn0sey
+// JlbnRyYWRhcyI6e30sImlkIjoidmVpbnRpY2luY28iLCJub3RhIjpudWxsLCJwYXJhbXMiOnsidmFsb3IiOnsibWF4
+// IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjI1fX0sInBvc2
+// ljaW9uIjpudWxsLCJ0aXBvIjoibWF0ZW1hdGljYS5jb25zdGFudGUifSx7ImVudHJhZGFzIjp7InNlbmFsIjoiY29y
+// dGFfc3Quc2VuYWwifSwiaWQiOiJ2ZW50YSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJkaXJlY2Npb24iOnsidmFsb3
+// IiOiJjb3J0byJ9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJvcmRlbi5tZXJjYWRvIn1dLCJub21icmUiOiJSZWZl
+// cmVuY2lhIDc6IEFEWCBjb24gZmlsdHJvIGRlIHRlbmRlbmNpYSB5IFN1cGVydHJlbmQ6IHksIG8geSBubyIsInByb3
+// BpZXRhcmlvIjpudWxsLCJzY2hlbWFfdmVyc2lvbiI6IjEuMSIsInNpbWJvbG9fcG9yX2RlZmVjdG8iOiJYQVVVU0Qi
+// LCJ0aW1lZnJhbWUiOiJIMSJ9
 // forja-grafo-fin
 #property copyright "Generado por Forja"
 #property version   "1.00"
@@ -71,6 +81,9 @@ input string fuerte_operador = ">"; // fuerte.operador: >|<|>=|<=|==|!=
 input string muy_fuerte_operador = ">"; // muy_fuerte.operador: >|<|>=|<=|==|!=
 input double riesgo_compra_lotes = 0.01; // riesgo_compra.lotes: fijo
 input double riesgo_venta_lotes = 0.01; // riesgo_venta.lotes: fijo
+input double st_multiplicador = 3.0; // st.multiplicador: fijo
+input int st_periodo = 10; // st.periodo: fijo
+input string st_precio = "bid"; // st.precio: bid|medio
 input double stop_compra_multiplo = 2.0; // stop_compra.multiplo: fijo
 input int stop_compra_periodo_atr = 14; // stop_compra.periodo_atr: fijo
 input double stop_venta_multiplo = 2.0; // stop_venta.multiplo: fijo
@@ -83,7 +96,7 @@ input double treinta_valor = 30.0; // treinta.valor: fijo
 input double veinticinco_valor = 25.0; // veinticinco.valor: fijo
 input string venta_direccion = "corto"; // venta.direccion: largo|corto
 //--- operativa
-input int    ForjaMagico = 263180261;  // numero magico base (cada orden suma su indice)
+input int    ForjaMagico = 205882277;  // numero magico base (cada orden suma su indice)
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
@@ -106,9 +119,17 @@ double s_adx_menos_di[];
 double s_alcista_senal[];
 double s_bajista_senal[];
 double s_corta_senal[];
+double s_corta_st_senal[];
 double s_fuerte_senal[];
 double s_larga_senal[];
+double s_larga_st_senal[];
 double s_muy_fuerte_senal[];
+double s_precio_close[];
+double s_precio_high[];
+double s_precio_low[];
+double s_st_alcista[];
+double s_st_baja_senal[];
+double s_st_linea[];
 double s_stop_compra_atr[];
 double s_stop_venta_atr[];
 double s_tendencia_senal[];
@@ -524,12 +545,64 @@ bool CalcularSeries()
   {
    if(CopyTime(_Symbol, FORJA_TF, 1, FORJA_PROFUNDIDAD, t_barra) < FORJA_PROFUNDIDAD)
       return false;
+   if(!CopiarPrecio("close", s_precio_close))
+      return false;
+   if(!CopiarPrecio("high", s_precio_high))
+      return false;
+   if(!CopiarPrecio("low", s_precio_low))
+      return false;
    // adx
    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
      {
       s_adx_adx[i] = iADX(_Symbol, FORJA_TF, adx_periodo, PRICE_CLOSE, MODE_MAIN, i + 1);
       s_adx_mas_di[i] = iADX(_Symbol, FORJA_TF, adx_periodo, PRICE_CLOSE, MODE_PLUSDI, i + 1);
       s_adx_menos_di[i] = iADX(_Symbol, FORJA_TF, adx_periodo, PRICE_CLOSE, MODE_MINUSDI, i + 1);
+     }
+   // st: Supertrend de Forja, con la recursion sobre una ventana finita (ADR-0038)
+   // MQL4 no tiene handles: el ATR de cada barra con iATR (0 si aun no hay barras).
+   ArrayResize(atr_st, FORJA_PROFUNDIDAD);
+   for(int k = 0; k < FORJA_PROFUNDIDAD; k++)
+     {
+      atr_st[k] = iATR(_Symbol, FORJA_TF, st_periodo, k + 1);
+      if(atr_st[k] == 0.0)
+         atr_st[k] = EMPTY_VALUE;
+     }
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      s_st_linea[i] = EMPTY_VALUE;
+      s_st_alcista[i] = 0.0;
+      int s = i + (int)MathMax(50, 10 * st_periodo) - 1;
+      if(i >= 1 || s >= FORJA_PROFUNDIDAD || atr_st[s] == EMPTY_VALUE)
+         continue;
+      double medio = (s_precio_high[s] + s_precio_low[s]) / 2.0;
+      double arriba = medio + st_multiplicador * atr_st[s];
+      double abajo = medio - st_multiplicador * atr_st[s];
+      bool sube = true;
+      bool ok = true;
+      for(int j = s - 1; j >= i; j--)
+        {
+         if(atr_st[j] == EMPTY_VALUE)
+           {
+            ok = false;
+            break;
+           }
+         medio = (s_precio_high[j] + s_precio_low[j]) / 2.0;
+         double arriba_b = medio + st_multiplicador * atr_st[j];
+         double abajo_b = medio - st_multiplicador * atr_st[j];
+         if(arriba_b < arriba || s_precio_close[j + 1] > arriba)
+            arriba = arriba_b;
+         if(abajo_b > abajo || s_precio_close[j + 1] < abajo)
+            abajo = abajo_b;
+         if(sube)
+            sube = !(s_precio_close[j] < abajo);
+         else
+            sube = s_precio_close[j] > arriba;
+        }
+      if(ok)
+        {
+         s_st_linea[i] = sube ? abajo : arriba;
+         s_st_alcista[i] = sube ? 1.0 : 0.0;
+        }
      }
    ArrayInitialize(s_treinta_valor, treinta_valor);
    ArrayInitialize(s_veinticinco_valor, veinticinco_valor);
@@ -542,6 +615,9 @@ bool CalcularSeries()
    // muy_fuerte: a <operador> b; falso si alguno falta
    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
       s_muy_fuerte_senal[i] = Comparar(s_adx_adx[i], muy_fuerte_operador, s_treinta_valor[i]) ? 1.0 : 0.0;
+   // st_baja: no a
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      s_st_baja_senal[i] = s_st_alcista[i] == 0.0 ? 1.0 : 0.0;
    // bajista: no a
    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
       s_bajista_senal[i] = s_alcista_senal[i] == 0.0 ? 1.0 : 0.0;
@@ -554,6 +630,12 @@ bool CalcularSeries()
    // larga: a y b
    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
       s_larga_senal[i] = (s_tendencia_senal[i] != 0.0 && s_alcista_senal[i] != 0.0) ? 1.0 : 0.0;
+   // corta_st: a y b
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      s_corta_st_senal[i] = (s_corta_senal[i] != 0.0 && s_st_baja_senal[i] != 0.0) ? 1.0 : 0.0;
+   // larga_st: a y b
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      s_larga_st_senal[i] = (s_larga_senal[i] != 0.0 && s_st_alcista[i] != 0.0) ? 1.0 : 0.0;
    s_stop_compra_atr[0] = iATR(_Symbol, FORJA_TF, stop_compra_periodo_atr, 1);
    s_stop_venta_atr[0] = iATR(_Symbol, FORJA_TF, stop_venta_periodo_atr, 1);
    return true;
@@ -563,7 +645,7 @@ void Entradas()
   {
    double dist_stop, pct_stop, dist_objetivo, r_objetivo, dist, entrada;
    // compra
-   if(s_larga_senal[0] != 0.0 && Ocupacion(0) < 1)
+   if(s_larga_st_senal[0] != 0.0 && Ocupacion(0) < 1)
      {
       entrada = compra_direccion == "largo" ? Ask : Bid;
       dist_stop = (Valido(s_stop_compra_atr[0]) && s_stop_compra_atr[0] > 0.0 ? stop_compra_multiplo * s_stop_compra_atr[0] : -1.0);
@@ -578,7 +660,7 @@ void Entradas()
         }
      }
    // venta
-   if(s_corta_senal[0] != 0.0 && Ocupacion(1) < 1)
+   if(s_corta_st_senal[0] != 0.0 && Ocupacion(1) < 1)
      {
       entrada = venta_direccion == "largo" ? Ask : Bid;
       dist_stop = (Valido(s_stop_venta_atr[0]) && s_stop_venta_atr[0] > 0.0 ? stop_venta_multiplo * s_stop_venta_atr[0] : -1.0);
@@ -633,6 +715,7 @@ void Recuperar()
 
 int OnInit()
   {
+   FORJA_PROFUNDIDAD += (int)MathMax(50, 10 * st_periodo);
    if(FORJA_PROFUNDIDAD < 1 || MarketInfo(_Symbol, MODE_LOTSTEP) <= 0.0)
       return INIT_FAILED;
    ArraySetAsSeries(t_barra, true);
@@ -643,9 +726,17 @@ int OnInit()
    ArraySetAsSeries(s_alcista_senal, true);
    ArraySetAsSeries(s_bajista_senal, true);
    ArraySetAsSeries(s_corta_senal, true);
+   ArraySetAsSeries(s_corta_st_senal, true);
    ArraySetAsSeries(s_fuerte_senal, true);
    ArraySetAsSeries(s_larga_senal, true);
+   ArraySetAsSeries(s_larga_st_senal, true);
    ArraySetAsSeries(s_muy_fuerte_senal, true);
+   ArraySetAsSeries(s_precio_close, true);
+   ArraySetAsSeries(s_precio_high, true);
+   ArraySetAsSeries(s_precio_low, true);
+   ArraySetAsSeries(s_st_alcista, true);
+   ArraySetAsSeries(s_st_baja_senal, true);
+   ArraySetAsSeries(s_st_linea, true);
    ArraySetAsSeries(s_stop_compra_atr, true);
    ArraySetAsSeries(s_stop_venta_atr, true);
    ArraySetAsSeries(s_tendencia_senal, true);
@@ -657,9 +748,14 @@ int OnInit()
    ArrayResize(s_alcista_senal, FORJA_PROFUNDIDAD);
    ArrayResize(s_bajista_senal, FORJA_PROFUNDIDAD);
    ArrayResize(s_corta_senal, FORJA_PROFUNDIDAD);
+   ArrayResize(s_corta_st_senal, FORJA_PROFUNDIDAD);
    ArrayResize(s_fuerte_senal, FORJA_PROFUNDIDAD);
    ArrayResize(s_larga_senal, FORJA_PROFUNDIDAD);
+   ArrayResize(s_larga_st_senal, FORJA_PROFUNDIDAD);
    ArrayResize(s_muy_fuerte_senal, FORJA_PROFUNDIDAD);
+   ArrayResize(s_st_alcista, FORJA_PROFUNDIDAD);
+   ArrayResize(s_st_baja_senal, FORJA_PROFUNDIDAD);
+   ArrayResize(s_st_linea, FORJA_PROFUNDIDAD);
    ArrayResize(s_stop_compra_atr, FORJA_PROFUNDIDAD);
    ArrayResize(s_stop_venta_atr, FORJA_PROFUNDIDAD);
    ArrayResize(s_tendencia_senal, FORJA_PROFUNDIDAD);
@@ -670,7 +766,7 @@ int OnInit()
       diagnostico = FileOpen("Forja\\diag_ref-07-adx-tendencia.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
       if(diagnostico == INVALID_HANDLE)
          return INIT_FAILED;
-      FileWriteString(diagnostico, "tiempo_servidor,adx.adx,adx.mas_di,adx.menos_di,alcista.senal,bajista.senal,corta.senal,fuerte.senal,larga.senal,muy_fuerte.senal,tendencia.senal,treinta.valor,veinticinco.valor\n");
+      FileWriteString(diagnostico, "tiempo_servidor,adx.adx,adx.mas_di,adx.menos_di,alcista.senal,bajista.senal,corta.senal,corta_st.senal,fuerte.senal,larga.senal,larga_st.senal,muy_fuerte.senal,st.alcista,st.linea,st_baja.senal,tendencia.senal,treinta.valor,veinticinco.valor\n");
      }
    return INIT_SUCCEEDED;
   }
@@ -689,9 +785,14 @@ void VolcarDiagnostico()
    linea += "," + ValorDiagnostico(s_alcista_senal[0]);
    linea += "," + ValorDiagnostico(s_bajista_senal[0]);
    linea += "," + ValorDiagnostico(s_corta_senal[0]);
+   linea += "," + ValorDiagnostico(s_corta_st_senal[0]);
    linea += "," + ValorDiagnostico(s_fuerte_senal[0]);
    linea += "," + ValorDiagnostico(s_larga_senal[0]);
+   linea += "," + ValorDiagnostico(s_larga_st_senal[0]);
    linea += "," + ValorDiagnostico(s_muy_fuerte_senal[0]);
+   linea += "," + ValorDiagnostico(s_st_alcista[0]);
+   linea += "," + ValorDiagnostico(s_st_linea[0]);
+   linea += "," + ValorDiagnostico(s_st_baja_senal[0]);
    linea += "," + ValorDiagnostico(s_tendencia_senal[0]);
    linea += "," + ValorDiagnostico(s_treinta_valor[0]);
    linea += "," + ValorDiagnostico(s_veinticinco_valor[0]);

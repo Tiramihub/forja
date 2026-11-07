@@ -132,14 +132,23 @@ export interface SaludGrafo {
   regimen_aviso: string;
 }
 
+/** La huella del bot (`core/graph/huella.py`): no es un backtest. */
+export interface HuellaBot {
+  perfil: "tendencia" | "reversion" | "mixto" | "sin_perfil";
+  votos: Record<string, string[]>;
+  estilo: string;
+  timeframe: string;
+  hurst: number | null;
+  perfil_activo: string | null;
+  compatibilidad: "a_favor" | "en_contra" | "neutra" | "sin_lectura";
+  explicacion: string;
+  aviso: string;
+  notas: string[];
+  simbolo: string | null;
+}
+
 export type EstadoTrabajo =
-  | "en_cola"
-  | "corriendo"
-  | "cancelando"
-  | "hecho"
-  | "fallido"
-  | "cancelado"
-  | "interrumpido";
+  "en_cola" | "corriendo" | "cancelando" | "hecho" | "fallido" | "cancelado" | "interrumpido";
 
 export const ESTADOS_FINALES: EstadoTrabajo[] = ["hecho", "fallido", "cancelado", "interrumpido"];
 
@@ -195,11 +204,12 @@ export const api = {
     pedir<FlujoSenales>("/api/lienzo/flujo", { cuerpo: p, signal }),
   salud: (grafo: Grafo, signal?: AbortSignal) =>
     pedir<SaludGrafo>("/api/lienzo/salud", { cuerpo: { grafo }, signal }),
+  huella: (grafo: Grafo, simbolo: string | null, signal?: AbortSignal) =>
+    pedir<HuellaBot>("/api/lienzo/huella", { cuerpo: { grafo, simbolo }, signal }),
   trabajos: (estrategia?: number) =>
     pedir<Trabajo[]>(`/api/trabajos${estrategia === undefined ? "" : `?estrategia=${estrategia}`}`),
   lanzar: (p: PedidoTrabajo) => pedir<Trabajo>("/api/trabajos", { cuerpo: p }),
   cancelar: (id: string) =>
     pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
-  repetir: (carpeta: string) =>
-    pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
+  repetir: (carpeta: string) => pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
 };

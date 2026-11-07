@@ -435,3 +435,26 @@ Adrián aprobó el plan con **todas las propuestas**:
     6) y las alertas (fase 7).
   - Los reportes HTML se sirven aislados (`Content-Security-Policy: sandbox`): un resultado puede
     llegar de un ZIP importado y sus scripts no deben poder usar la API.
+- **Paso 8:** hecho.
+  - **Nodo `indicador.supertrend`** (ADR-0038): bandas en el precio mediano ± multiplicador × ATR
+    de MT5, con la recursión de siempre y memoria finita (cada barra recorre las últimas
+    max(50, 10 × periodo)), para que el EA lo calcule igual con sus barras. Plantillas MQL5 y
+    MQL4, prueba contra la definición escrita a mano y lookahead. Su golden en el Strategy Tester
+    (familia `supertrend`, XAUUSD H1, enero a junio de 2025) da 0 divergencias. La referencia 7
+    lo usa y su paridad real pasa.
+  - **Hurst** (`core/metrics/hurst.py`): R/S de los retornos con la corrección de Anis-Lloyd-
+    Peters (0,5 en ruido blanco), probado contra un bloque a mano, una simulación y series con H
+    conocido. En la interfaz se calcula siempre con las barras anteriores al corte (ADR-0037).
+  - **Huella del bot** (`core/graph/huella.py`): perfil por los nodos (tendencia, reversión,
+    mixto), Hurst del activo y compatibilidad. Está en la barra superior del lienzo y filtra la
+    biblioteca. No es un backtest y lo dice.
+  - **Blueprint** (`core/blueprint`, `/blueprint`): guiado de 6 pasos y avanzado de 9, con solo
+    nodos existentes, que termina en un grafo válido y exportable; el último paso es la lista de
+    control de la salud y la escalera del principio 10.
+  - **Biblioteca** (`/biblioteca`): las 5 plantillas base (Blueprints) y las 20 de referencia.
+    Cada una trae su reporte de validación sobre series sintéticas (paseo aleatorio y con
+    deriva), con un registro aparte (`scripts/reportes_plantillas.py`): las 25 salen rechazadas
+    en las dos. El asistente de inicio elige plantilla por estilo, mercado, riesgo y el Hurst del
+    activo. El filtro por régimen llega con la fase 5.
+  - Las pruebas de MT5 desde Claude Desktop se lanzan con `scripts/sin_paquete.ps1`: dentro del
+    paquete, el terminal no ve la cuenta guardada (docs/mql.md).

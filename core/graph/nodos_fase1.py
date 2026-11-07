@@ -91,6 +91,7 @@ EXPORTABLES = frozenset(
         "filtro.horario",
         "indicador.adx",
         "indicador.sar",
+        "indicador.supertrend",
         "indicador.atr",
         "indicador.bollinger",
         "indicador.cci",
@@ -226,6 +227,13 @@ def _nodos() -> list[TipoNodo]:
             {"valor": P.PRECIO},
             {"paso": _float(0.001, 1.0, 0.02), "maximo": _float(0.01, 1.0, 0.2)},
             "Parabolic SAR del iSAR nativo de MT5.",
+        ),
+        (
+            "supertrend",
+            {"linea": P.PRECIO, "alcista": P.SENAL},
+            {"periodo": _int(1, 200, 10), "multiplicador": _float(0.1, 20.0, 3.0)},
+            "Supertrend sobre el ATR de MT5: precio mediano ± multiplicador × ATR. Recorre las "
+            "últimas max(50, 10 × periodo) barras en cada barra (ADR-0038).",
         ),
     ):
         n.append(

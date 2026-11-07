@@ -6,6 +6,8 @@ import "./gestion.css";
 const SECCIONES: [string, string][] = [
   ["/proyectos", "Proyectos"],
   ["/lienzo", "Lienzo"],
+  ["/biblioteca", "Biblioteca"],
+  ["/blueprint", "Blueprint"],
   ["/datos", "Datos"],
   ["/ajustes", "Ajustes"],
 ];

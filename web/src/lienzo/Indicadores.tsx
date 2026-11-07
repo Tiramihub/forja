@@ -12,11 +12,27 @@ function cifra(pct: number): string {
 
 /** La barra superior del lienzo (§6): salud, riesgo por operación, régimen y estilo. Salen del
  * núcleo (`core/graph/salud.py`), no de la web. */
+export const PERFILES: Record<string, string> = {
+  tendencia: "tendencia",
+  reversion: "reversión",
+  mixto: "mixto",
+  sin_perfil: "sin perfil",
+};
+
+export const COMPATIBILIDAD: Record<string, string> = {
+  a_favor: "a favor",
+  en_contra: "a contrapelo",
+  neutra: "neutro",
+  sin_lectura: "",
+};
+
 export function Indicadores({
   grafo,
+  simbolo = null,
   onElegir,
 }: {
   grafo: Grafo;
+  simbolo?: string | null;
   onElegir: (id: string) => void;
 }) {
   const logica = useDiferido(canonicoLogica(grafo), 300);
@@ -28,7 +44,16 @@ export function Indicadores({
     placeholderData: keepPreviousData,
     retry: false,
   });
+  // La huella (perfil, Hurst del activo sin el holdout y compatibilidad): no es un backtest.
+  const huella = useQuery({
+    queryKey: ["huella", logica, simbolo],
+    queryFn: ({ signal }) => api.huella(grafo, simbolo, signal),
+    enabled: grafo.nodos.length > 0,
+    placeholderData: keepPreviousData,
+    retry: false,
+  });
   const d = q.data;
+  const h = huella.data;
   if (!d || !grafo.nodos.length) return <div className="barra-salud indicadores" />;
   const riesgo = d.riesgo.pct;
   return (
@@ -54,7 +79,9 @@ export function Indicadores({
         }
       >
         RIESGO{" "}
-        <b className={`cifras ${riesgo === null ? "" : `nivel-${nivelIndicador("riesgo", riesgo * 20)}`}`}>
+        <b
+          className={`cifras ${riesgo === null ? "" : `nivel-${nivelIndicador("riesgo", riesgo * 20)}`}`}
+        >
           {riesgo === null ? "—" : cifra(riesgo)}
         </b>
       </span>
@@ -64,6 +91,19 @@ export function Indicadores({
       <span className="barra-dato" title="Por el timeframe y la salida por tiempo">
         ESTILO <b>{ESTILOS[d.estilo] ?? d.estilo}</b>
       </span>
+      {h && (
+        <span
+          className="barra-dato"
+          title={[h.explicacion, ...h.notas, h.aviso].filter(Boolean).join(" ")}
+        >
+          HUELLA{" "}
+          <b className={h.compatibilidad === "en_contra" ? "nivel-mal" : undefined}>
+            {PERFILES[h.perfil] ?? h.perfil}
+            {h.hurst !== null && ` · H ${h.hurst.toFixed(2).replace(".", ",")}`}
+            {COMPATIBILIDAD[h.compatibilidad] ? ` · ${COMPATIBILIDAD[h.compatibilidad]}` : ""}
+          </b>
+        </span>
+      )}
       {abierto && (
         <div className="indicadores-fallos" role="dialog" aria-label="Comprobaciones que fallan">
           {d.salud.fallos.length === 0 ? (

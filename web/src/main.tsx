@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { PaginaBiblioteca } from "./biblioteca/PaginaBiblioteca";
+import { PaginaBlueprint } from "./biblioteca/PaginaBlueprint";
 import "./diseno";
 import { PaginaAjustes } from "./gestion/PaginaAjustes";
 import { PaginaDatos } from "./gestion/PaginaDatos";
@@ -22,6 +24,8 @@ createRoot(raiz).render(
         <Routes>
           <Route path="/diseno" element={<Diseno />} />
           <Route path="/proyectos" element={<PaginaProyectos />} />
+          <Route path="/biblioteca" element={<PaginaBiblioteca />} />
+          <Route path="/blueprint" element={<PaginaBlueprint />} />
           <Route path="/datos" element={<PaginaDatos />} />
           <Route path="/ajustes" element={<PaginaAjustes />} />
           <Route path="/lienzo" element={<ElegirEstrategia />} />

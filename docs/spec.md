@@ -324,7 +324,7 @@ representación intermedia escrita a mano.
 | Fuentes de datos | Precio (open, high, low, close, típico, mediano), otro timeframe (alineado sin lookahead), otro símbolo, hora, día de la semana, sesión, spread actual, volumen de ticks |
 | Medias | SMA, EMA, WMA, SMMA, DEMA, TEMA, HMA, KAMA |
 | Osciladores | RSI, Estocástico, StochRSI, CCI, Williams %R, MFI, ROC, Momentum, MACD |
-| Tendencia | ADX y DMI, Aroon, Parabolic SAR, Ichimoku, Supertrend |
+| Tendencia | ADX y DMI, Aroon, Parabolic SAR, Ichimoku, Supertrend (**cambio, ADR-0038**: con memoria finita, para que el EA lo calcule igual) |
 | Volatilidad | ATR, Bandas de Bollinger, Keltner, Donchian, desviación estándar, percentil de ATR |
 | Volumen | OBV, VWAP de sesión, volumen de ticks |
 | Niveles | Pivotes (clásico, Fibonacci, Camarilla), máximos y mínimos de N barras, fractales confirmados |
