@@ -1,4 +1,5 @@
-"""ADX (`iADX`) y Parabolic SAR con las fórmulas de `MQL5/Indicators/Examples`.
+"""ADX (`iADX`) y Parabolic SAR con las fórmulas de `MQL5/Indicators/Examples`, y el
+Supertrend de Forja (ADR-0038), que MT5 no trae.
 
 El ADX de MT5 (`ADX.mq5`) suaviza +DM, −DM y DX con una EMA (k = 2/(n+1)) que arranca
 en 0 en la primera barra, no con el suavizado de Wilder (`iADXWilder` es otro indicador).
@@ -6,6 +7,8 @@ en 0 en la primera barra, no con el suavizado de Wilder (`iADXWilder` es otro in
 
 import numpy as np
 from numba import njit
+
+from core.indicators import volatilidad
 
 
 @njit(cache=True)
@@ -119,3 +122,67 @@ def sar(h: np.ndarray, lo: np.ndarray, paso: float, maximo: float) -> np.ndarray
     """
     out: np.ndarray = _sar(np.asarray(h, np.float64), np.asarray(lo, np.float64), paso, maximo)
     return out
+
+
+# --- Supertrend (ADR-0038) ---------------------------------------------------------------
+
+
+def ventana_supertrend(periodo: int) -> int:
+    """Barras con que arranca la recursión en cada barra (ADR-0038)."""
+    return max(50, 10 * periodo)
+
+
+@njit(cache=True)
+def _supertrend(
+    h: np.ndarray, lo: np.ndarray, c: np.ndarray, a: np.ndarray, mult: float, ventana: int
+) -> tuple[np.ndarray, np.ndarray]:
+    n = c.shape[0]
+    linea = np.full(n, np.nan)
+    alcista = np.zeros(n, np.bool_)
+    for t in range(n):
+        s = t - ventana + 1
+        if s < 0 or not np.isfinite(a[s]):
+            continue
+        medio = (h[s] + lo[s]) / 2.0
+        arriba = medio + mult * a[s]
+        abajo = medio - mult * a[s]
+        sube = True
+        ok = True
+        for i in range(s + 1, t + 1):
+            if not np.isfinite(a[i]):
+                ok = False
+                break
+            medio = (h[i] + lo[i]) / 2.0
+            arriba_b = medio + mult * a[i]
+            abajo_b = medio - mult * a[i]
+            # Las bandas solo se estrechan, salvo que el cierre anterior las haya cruzado.
+            if arriba_b < arriba or c[i - 1] > arriba:
+                arriba = arriba_b
+            if abajo_b > abajo or c[i - 1] < abajo:
+                abajo = abajo_b
+            # Gira cuando el cierre atraviesa la banda contraria.
+            sube = (not c[i] < abajo) if sube else (c[i] > arriba)
+        if ok:
+            alcista[t] = sube
+            linea[t] = abajo if sube else arriba
+    return linea, alcista
+
+
+def supertrend(
+    h: np.ndarray, lo: np.ndarray, c: np.ndarray, periodo: int, mult: float
+) -> tuple[np.ndarray, np.ndarray]:
+    """Línea y tendencia (alcista o no) del Supertrend de Forja (ADR-0038).
+
+    - Bandas en el precio mediano ± `mult` × ATR de MT5 (media simple del rango verdadero, el
+      de `iATR`), sobre las barras de la estrategia.
+    - La recursión de siempre: cada banda solo se estrecha hasta que el cierre la cruza, y la
+      tendencia gira cuando el cierre atraviesa la banda contraria. Arranca alcista.
+    - **Con memoria finita:** el valor de la barra t sale de recorrer las últimas
+      `ventana_supertrend(periodo)` barras hasta t. Así el EA lo calcula igual con las barras
+      que tiene, y el valor no depende de dónde empiece el histórico.
+    - Sin barras o ATR suficientes, línea NaN y tendencia no alcista.
+    """
+    h, lo, c = (np.asarray(v, np.float64) for v in (h, lo, c))
+    a = volatilidad.atr(h, lo, c, periodo)
+    linea, alcista = _supertrend(h, lo, c, a, float(mult), ventana_supertrend(periodo))
+    return linea, alcista

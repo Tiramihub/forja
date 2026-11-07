@@ -991,6 +991,51 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Supertrend sobre el ATR de MT5: precio mediano ± multiplicador × ATR. Recorre las últimas max(50, 10 × periodo) barras en cada barra (ADR-0038).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "multiplicador": {
+     "descripcion": "",
+     "max": 20.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 3.0,
+     "tipo": "float"
+    },
+    "periodo": {
+     "descripcion": "",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "alcista": "senal",
+    "linea": "precio"
+   },
+   "tipo": "indicador.supertrend",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Triple EMA de MT5.",
    "entradas": {
     "serie": "serie"

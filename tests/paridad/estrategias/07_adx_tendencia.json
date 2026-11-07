@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
   "id": "ref-07-adx-tendencia",
-  "nombre": "Referencia 7: ADX con filtro de tendencia: y, o y no",
+  "nombre": "Referencia 7: ADX con filtro de tendencia y Supertrend: y, o y no",
   "simbolo_por_defecto": "XAUUSD",
   "timeframe": "H1",
   "nodos": [
@@ -103,10 +103,45 @@
       }
     },
     {
+      "id": "st",
+      "tipo": "indicador.supertrend",
+      "params": {
+        "periodo": {
+          "valor": 10
+        },
+        "multiplicador": {
+          "valor": 3.0
+        }
+      }
+    },
+    {
+      "id": "st_baja",
+      "tipo": "logica.no",
+      "entradas": {
+        "a": "st.alcista"
+      }
+    },
+    {
+      "id": "larga_st",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "larga",
+        "b": "st.alcista"
+      }
+    },
+    {
+      "id": "corta_st",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "corta",
+        "b": "st_baja"
+      }
+    },
+    {
       "id": "compra",
       "tipo": "orden.mercado",
       "entradas": {
-        "senal": "larga"
+        "senal": "larga_st"
       },
       "params": {
         "direccion": {
@@ -160,7 +195,7 @@
       "id": "venta",
       "tipo": "orden.mercado",
       "entradas": {
-        "senal": "corta"
+        "senal": "corta_st"
       },
       "params": {
         "direccion": {

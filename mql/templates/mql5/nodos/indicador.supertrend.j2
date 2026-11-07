@@ -1,0 +1,55 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+double atr_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iATR(_Symbol, FORJA_TF, {{ n.p["periodo"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+   ArraySetAsSeries(atr_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: Supertrend de Forja, con la recursion sobre una ventana finita (ADR-0038)
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, atr_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["linea"] }}[i] = EMPTY_VALUE;
+      {{ n.salidas["alcista"] }}[i] = 0.0;
+      int s = i + (int)MathMax(50, 10 * {{ n.p["periodo"] }}) - 1;
+      if(i >= {{ n.extra["pide"] }} || s >= FORJA_PROFUNDIDAD || atr_{{ n.id }}[s] == EMPTY_VALUE)
+         continue;
+      double medio = (s_precio_high[s] + s_precio_low[s]) / 2.0;
+      double arriba = medio + {{ n.p["multiplicador"] }} * atr_{{ n.id }}[s];
+      double abajo = medio - {{ n.p["multiplicador"] }} * atr_{{ n.id }}[s];
+      bool sube = true;
+      bool ok = true;
+      for(int j = s - 1; j >= i; j--)
+        {
+         if(atr_{{ n.id }}[j] == EMPTY_VALUE)
+           {
+            ok = false;
+            break;
+           }
+         medio = (s_precio_high[j] + s_precio_low[j]) / 2.0;
+         double arriba_b = medio + {{ n.p["multiplicador"] }} * atr_{{ n.id }}[j];
+         double abajo_b = medio - {{ n.p["multiplicador"] }} * atr_{{ n.id }}[j];
+         if(arriba_b < arriba || s_precio_close[j + 1] > arriba)
+            arriba = arriba_b;
+         if(abajo_b > abajo || s_precio_close[j + 1] < abajo)
+            abajo = abajo_b;
+         if(sube)
+            sube = !(s_precio_close[j] < abajo);
+         else
+            sube = s_precio_close[j] > arriba;
+        }
+      if(ok)
+        {
+         {{ n.salidas["linea"] }}[i] = sube ? abajo : arriba;
+         {{ n.salidas["alcista"] }}[i] = sube ? 1.0 : 0.0;
+        }
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}
