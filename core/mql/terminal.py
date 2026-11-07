@@ -10,7 +10,14 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-MT5 = Path(os.environ.get("FORJA_MT5") or r"C:\Program Files\MetaTrader 5")
+from core.ajustes import MT5_POR_DEFECTO, VARIABLE_MT5
+
+
+def mt5() -> Path:
+    """La carpeta del terminal: `FORJA_MT5` o la de siempre. Se lee en cada llamada, porque la API
+    la pone en el entorno de cada trabajo desde los ajustes (`core/ajustes.py`)."""
+    return Path(os.environ.get(VARIABLE_MT5) or MT5_POR_DEFECTO)
+
 _RESULTADO = re.compile(r"Result:\s*(\d+) errors?,\s*(\d+) warnings?", re.IGNORECASE)
 _LINEA = re.compile(r".*\b(error|warning)\b.*:.*", re.IGNORECASE)
 
@@ -27,7 +34,7 @@ class Compilacion:
 
 
 def hay_terminal() -> bool:
-    return (MT5 / "MetaEditor64.exe").is_file()
+    return (mt5() / "MetaEditor64.exe").is_file()
 
 
 def carpeta_terminal() -> Path:
@@ -37,7 +44,7 @@ def carpeta_terminal() -> Path:
         origen = d / "origin.txt"
         if origen.is_file():
             texto = origen.read_bytes().decode("utf-16", errors="ignore").strip("﻿\x00 \r\n")
-            if Path(texto) == MT5:
+            if Path(texto) == mt5():
                 return d
     raise FileNotFoundError("no se encuentra la carpeta de datos del terminal de MT5")
 
@@ -56,7 +63,7 @@ def compilar(texto: str, nombre: str, destino: Path) -> Compilacion:
     """Compila en `MQL5/Experts/Forja/` del terminal y deja el `.mq5` y el `.ex5` en `destino`.
     Falla con las líneas del registro si hay cualquier error o advertencia."""
     if not hay_terminal():
-        raise ErrorCompilacionMql(f"no hay MetaEditor en {MT5}")
+        raise ErrorCompilacionMql(f"no hay MetaEditor en {mt5()}")
     carpeta = carpeta_terminal() / "MQL5" / "Experts" / "Forja"
     carpeta.mkdir(parents=True, exist_ok=True)
     mq5 = carpeta / f"{nombre}.mq5"
@@ -67,7 +74,7 @@ def compilar(texto: str, nombre: str, destino: Path) -> Compilacion:
     log.unlink(missing_ok=True)
     # MetaEditor no devuelve un código de salida útil: manda el registro.
     subprocess.run(
-        [str(MT5 / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"],
+        [str(mt5() / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"],
         check=False,
         timeout=300,
     )

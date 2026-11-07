@@ -169,28 +169,76 @@ class Proyectos:
 
     # --- versiones -----------------------------------------------------------------
 
-    def guardar(self, estrategia_id: int, grafo: Grafo, comentario: str) -> Version:
-        """Una versión nueva, o la última si el grafo no ha cambiado."""
+    def guardar(
+        self, estrategia_id: int, grafo: Grafo, comentario: str, *, creada: str | None = None
+    ) -> Version:
+        """Una versión nueva, o la última si el grafo no ha cambiado. `creada` solo la pone la
+        importación de un proyecto, que conserva las fechas de origen."""
+        try:
+            with self._con:
+                return self._guardar(estrategia_id, grafo, comentario, creada or _ahora())
+        except sqlite3.IntegrityError as e:
+            raise ErrorProyectos(f"no existe la estrategia {estrategia_id}") from e
+
+    def _guardar(self, estrategia_id: int, grafo: Grafo, comentario: str, creada: str) -> Version:
+        """`guardar` sin transacción propia: la abre quien llama."""
         errores = validar(grafo)
         if errores:
             raise ErrorProyectos("grafo inválido: " + "; ".join(str(e) for e in errores))
         h = hash_completo(grafo)
-        ultima = self._ultima(estrategia_id)
+        ultima = self.ultima(estrategia_id)
         if ultima is not None and ultima.hash == h:
             return ultima
         numero = 1 if ultima is None else ultima.numero + 1
-        creada = _ahora()
+        self._con.execute(
+            "INSERT INTO version (estrategia_id, numero, hash, grafo, comentario, creada) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (estrategia_id, numero, h, json_canonico(forma(grafo, "completo")), comentario, creada),
+        )
+        return Version(estrategia_id, numero, h, comentario, creada)
+
+    def importar(
+        self, nombre: str, estrategias: list[tuple[str, list[tuple[Grafo, str, str]]]]
+    ) -> Proyecto:
+        """Un proyecto entero de una vez: `[(estrategia, [(grafo, comentario, creada), ...])]`.
+        Todo o nada: si algo falla, no queda nada a medias."""
+        creado = _ahora()
         try:
             with self._con:
-                self._con.execute(
-                    "INSERT INTO version (estrategia_id, numero, hash, grafo, comentario, creada) "
-                    "VALUES (?, ?, ?, ?, ?, ?)",
-                    (estrategia_id, numero, h, json_canonico(forma(grafo, "completo")), comentario,
-                     creada),
-                )  # fmt: skip
+                cur = self._con.execute(
+                    "INSERT INTO proyecto (nombre, creado) VALUES (?, ?)", (nombre, creado)
+                )
+                pid = int(cur.lastrowid or 0)
+                for nombre_e, versiones in estrategias:
+                    cur = self._con.execute(
+                        "INSERT INTO estrategia (proyecto_id, nombre, creada) VALUES (?, ?, ?)",
+                        (pid, nombre_e, versiones[0][2] if versiones else creado),
+                    )
+                    eid = int(cur.lastrowid or 0)
+                    for grafo, comentario, creada in versiones:
+                        self._guardar(eid, grafo, comentario, creada)
         except sqlite3.IntegrityError as e:
-            raise ErrorProyectos(f"no existe la estrategia {estrategia_id}") from e
-        return Version(estrategia_id, numero, h, comentario, creada)
+            if "proyecto.nombre" in str(e):
+                raise ErrorProyectos(f"el proyecto {nombre!r} ya existe") from e
+            raise ErrorProyectos(f"el proyecto trae estrategias repetidas: {e}") from e
+        return Proyecto(pid, nombre, creado)
+
+    def versiones_con_hash(self, hash_: str) -> list[tuple[Estrategia, Version]]:
+        """Las versiones guardadas con ese `hash_completo` (el de un manifiesto): así se liga un
+        resultado a su versión sin guardar el enlace dos veces."""
+        filas = self._con.execute(
+            "SELECT e.id, e.proyecto_id, e.nombre, e.creada, v.estrategia_id, v.numero, v.hash, "
+            "v.comentario, v.creada FROM version v JOIN estrategia e ON e.id = v.estrategia_id "
+            "WHERE v.hash = ? ORDER BY v.estrategia_id, v.numero",
+            (hash_,),
+        )
+        return [(Estrategia(*f[:4]), Version(*f[4:])) for f in filas]
+
+    def proyecto(self, proyecto_id: int) -> Proyecto | None:
+        f = self._con.execute(
+            "SELECT id, nombre, creado FROM proyecto WHERE id = ?", (proyecto_id,)
+        ).fetchone()
+        return None if f is None else Proyecto(*f)
 
     def versiones(self, estrategia_id: int) -> list[Version]:
         filas = self._con.execute(
@@ -215,9 +263,13 @@ class Proyectos:
             raise ErrorProyectos(f"la versión {numero} no cuadra con su hash: está corrupta")
         return g
 
-    def _ultima(self, estrategia_id: int) -> Version | None:
-        v = self.versiones(estrategia_id)
-        return v[-1] if v else None
+    def ultima(self, estrategia_id: int) -> Version | None:
+        f = self._con.execute(
+            "SELECT estrategia_id, numero, hash, comentario, creada FROM version "
+            "WHERE estrategia_id = ? ORDER BY numero DESC LIMIT 1",
+            (estrategia_id,),
+        ).fetchone()
+        return None if f is None else Version(*f)
 
 
 # --- diferencias -------------------------------------------------------------------

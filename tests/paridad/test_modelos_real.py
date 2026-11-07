@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from core.mql.modelos import Onnx, codigo_modelo, evaluar
-from core.mql.terminal import MT5, carpeta_terminal, compilar, hay_terminal
+from core.mql.terminal import carpeta_terminal, compilar, hay_terminal, mt5
 from core.mql.tester import cuenta_del_terminal, seccion_cuenta, terminal_abierto
 from tests.paridad import modelos_referencia as r
 
@@ -73,7 +73,7 @@ def _lanzar_script(destino: Path) -> Path:
     fuente.write_text(_script(), encoding="utf-16")
     log = destino / "compilacion.log"
     subprocess.run(
-        [str(MT5 / "MetaEditor64.exe"), f"/compile:{fuente}", f"/log:{log}"], check=False
+        [str(mt5() / "MetaEditor64.exe"), f"/compile:{fuente}", f"/log:{log}"], check=False
     )
     registro = log.read_bytes().decode("utf-16", errors="ignore")
     assert " 0 error" in registro, registro[-2000:]
@@ -87,7 +87,7 @@ def _lanzar_script(destino: Path) -> Path:
         + "[StartUp]\nScript=Forja\\golden_modelos\nSymbol=EURUSD\nPeriod=H1\nShutdownTerminal=1\n",
         encoding="utf-16",
     )
-    subprocess.run([str(MT5 / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=300)
+    subprocess.run([str(mt5() / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=300)
     assert salida.exists(), "el script no escribió los valores"
     return salida
 
