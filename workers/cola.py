@@ -48,6 +48,9 @@ CREATE INDEX IF NOT EXISTS trabajo_creado ON trabajo(creado);
 class Tarea:
     funcion: str  # "modulo:nombre": (opciones, progreso) -> dict con el resultado
     pesada: bool
+    # Las descargas van por su carril, de una en una: tardan horas esperando a la red y no deben
+    # tapar ni a los pesados ni a los ligeros.
+    descarga: bool = False
 
 
 class Cancelado(Exception):
@@ -152,6 +155,7 @@ class Cola:
         self._ligeros_n = ligeros
         self._pesados: ProcessPoolExecutor | None = None
         self._ligeros: ProcessPoolExecutor | None = None
+        self._descargas: ProcessPoolExecutor | None = None
         self._futuros: dict[str, Future[None]] = {}
         con = _conectar(ruta_db)
         con.executescript(_ESQUEMA)
@@ -172,12 +176,16 @@ class Cola:
             con.close()
 
     def parar(self) -> None:
-        for ex in (self._pesados, self._ligeros):
+        for ex in (self._pesados, self._ligeros, self._descargas):
             if ex is not None:
                 ex.shutdown(wait=True, cancel_futures=True)
-        self._pesados = self._ligeros = None
+        self._pesados = self._ligeros = self._descargas = None
 
-    def _ejecutor(self, pesada: bool) -> ProcessPoolExecutor:
+    def _ejecutor(self, pesada: bool, descarga: bool = False) -> ProcessPoolExecutor:
+        if descarga:
+            if self._descargas is None:
+                self._descargas = ProcessPoolExecutor(max_workers=1)
+            return self._descargas
         if pesada:
             if self._pesados is None:
                 self._pesados = ProcessPoolExecutor(max_workers=1)
@@ -201,7 +209,7 @@ class Cola:
                 )
         finally:
             con.close()
-        futuro = self._ejecutor(tarea.pesada).submit(
+        futuro = self._ejecutor(tarea.pesada, tarea.descarga).submit(
             _ejecutar, tarea.funcion, id_, self.ruta_db, self.entorno, os.getcwd()
         )
         self._futuros[id_] = futuro

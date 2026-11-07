@@ -10,7 +10,7 @@ from pathlib import Path
 from cli.config import raiz_almacen, raiz_dukascopy
 from core.data.almacen import Almacen
 from core.data.descargar import DiscoInsuficiente, ErrorDescarga, SinDatos
-from core.data.descargar.catalogo import buscar, seleccionar
+from core.data.descargar.catalogo import Mercado, buscar, seleccionar
 from core.data.descargar.catalogo import cargar as cargar_catalogo
 from core.data.descargar.dukascopy import EscalaInconsistente
 from core.data.descargar.fichas import TablaSinAprobar, cargar_costes, generar_fichas
@@ -20,7 +20,8 @@ from core.data.importar.dukascopy import importar as importar_dukascopy
 from core.data.importar.dukascopy import localizar
 from core.data.remuestreo import TF_NS
 from core.flujos.datos import guardar_importado
-from core.flujos.descarga import Opciones, descargado, descargar_mercado
+from core.flujos.descarga import Opciones, ResultadoDescarga, descargado, descargar_mercado
+from core.progreso import Progreso, avisar
 
 
 def _fecha(texto: str | None) -> datetime | None:
@@ -79,17 +80,57 @@ def _hace(texto: str | None) -> date | None:
     return None if texto is None else date.fromisoformat(texto)
 
 
+def mercados_de(args: argparse.Namespace) -> list[Mercado]:
+    """Los mercados del catálogo que pide `forja datos descargar`. KeyError o ValueError si los
+    argumentos no bastan."""
+    catalogo = cargar_catalogo()
+    if args.todos:
+        return seleccionar(catalogo, prioridad_max=args.prioridad, fuente=args.fuente)
+    if args.fuente and args.simbolo:
+        return [buscar(catalogo, args.simbolo, args.fuente)]
+    raise ValueError("indica --fuente y --simbolo, o bien --todos")
+
+
+def opciones_descarga(args: argparse.Namespace) -> Opciones:
+    return Opciones(
+        backend=args.backend,
+        hilos=args.hilos,
+        intervalo_s=args.intervalo,
+        ticks_si_faltan=not args.sin_ticks,
+        minimo_disco_gb=args.minimo_disco_gb,
+        borrar_cache=args.borrar_cache,
+    )
+
+
+def lanzar_descarga(
+    args: argparse.Namespace, progreso: Progreso | None = None
+) -> ResultadoDescarga:
+    """Un solo mercado de `forja datos descargar --fuente F --simbolo S`, como trabajo de la API:
+    el mismo catálogo, las mismas opciones y el mismo camino que el comando (ADR-0023)."""
+    if args.todos:
+        raise ValueError("desde la interfaz se descarga un mercado cada vez")
+    [m] = mercados_de(args)
+
+    def avance(hecho: int, total: int) -> None:
+        if total > 0:
+            avisar(progreso, "descarga", min(max(hecho, 1), total), total, m.simbolo)
+
+    return descargar_mercado(
+        m,
+        raiz_almacen(),
+        desde=_hace(args.desde),
+        hasta=_hace(args.hasta),
+        opciones=opciones_descarga(args),
+        progreso=avance,
+        rango_parcial=args.rango_parcial,
+    )
+
+
 def descargar(args: argparse.Namespace) -> int:
     """0 = todo bien; 2 = argumentos; 3 = alerta de calidad (se para); 4 = fallo de descarga o
     de disco (se para). Con `--todos`, volver a lanzarlo salta lo ya descargado."""
     try:
-        catalogo = cargar_catalogo()
-        if args.todos:
-            mercados = seleccionar(catalogo, prioridad_max=args.prioridad, fuente=args.fuente)
-        elif args.fuente and args.simbolo:
-            mercados = [buscar(catalogo, args.simbolo, args.fuente)]
-        else:
-            raise ValueError("indica --fuente y --simbolo, o bien --todos")
+        mercados = mercados_de(args)
         desde, hasta = _hace(args.desde), _hace(args.hasta)
     except (KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
@@ -102,14 +143,7 @@ def descargar(args: argparse.Namespace) -> int:
         for m in pendientes:
             print(f"  P{m.prioridad} {m.fuente:9s} {m.simbolo:14s} {m.clase:13s} desde {m.desde}")
         return 0
-    opciones = Opciones(
-        backend=args.backend,
-        hilos=args.hilos,
-        intervalo_s=args.intervalo,
-        ticks_si_faltan=not args.sin_ticks,
-        minimo_disco_gb=args.minimo_disco_gb,
-        borrar_cache=args.borrar_cache,
-    )
+    opciones = opciones_descarga(args)
     sin_datos: list[str] = []
     for i, m in enumerate(pendientes, start=1):
         print(f"[{i}/{len(pendientes)}] {m.simbolo} ({m.fuente} {m.codigo}, P{m.prioridad})",
