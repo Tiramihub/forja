@@ -3,6 +3,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./diseno";
+import { PaginaAjustes } from "./gestion/PaginaAjustes";
+import { PaginaDatos } from "./gestion/PaginaDatos";
+import { PaginaProyectos } from "./gestion/PaginaProyectos";
 import { Diseno } from "./paginas/Diseno";
 import { ElegirEstrategia, PaginaLienzo } from "./paginas/Lienzo";
 import { PaginaResultado } from "./resultados/PaginaResultado";
@@ -18,10 +21,13 @@ createRoot(raiz).render(
       <BrowserRouter>
         <Routes>
           <Route path="/diseno" element={<Diseno />} />
+          <Route path="/proyectos" element={<PaginaProyectos />} />
+          <Route path="/datos" element={<PaginaDatos />} />
+          <Route path="/ajustes" element={<PaginaAjustes />} />
           <Route path="/lienzo" element={<ElegirEstrategia />} />
           <Route path="/lienzo/:estrategia" element={<PaginaLienzo />} />
           <Route path="/resultados" element={<PaginaResultado />} />
-          <Route path="*" element={<Navigate to="/lienzo" replace />} />
+          <Route path="*" element={<Navigate to="/proyectos" replace />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>

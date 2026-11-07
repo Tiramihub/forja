@@ -7,6 +7,7 @@ from pathlib import Path
 
 import core
 from cli import autopro, backtest, datos, estres, exportar, optimizar, paridad, validar, web
+from cli.config import aplicar_ajustes
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
 
@@ -64,6 +65,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if hasattr(flujo, "reconfigure"):
             flujo.reconfigure(errors="replace")
     args = construir_parser().parse_args(argv)
+    error = aplicar_ajustes()
+    if error:
+        print(f"aviso: se ignoran los ajustes: {error}", file=sys.stderr)
     codigo: int = args.func(args)
     return codigo
 

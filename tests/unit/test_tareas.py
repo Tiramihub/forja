@@ -45,3 +45,38 @@ def test_lo_que_no_es_un_trabajo_no_se_repite() -> None:
         opciones_de(["forja", "datos", "importar"])
     with pytest.raises(ErrorPeticion):
         opciones_de(["forja", "backtest"])  # falta la estrategia
+
+
+def test_descargar_es_forja_datos_descargar(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Un mercado del catálogo, por el mismo analizador y el mismo camino que el comando, en su
+    propio carril de la cola."""
+    from core.flujos import descarga
+    from workers import tareas
+
+    assert argumentos("descargar", {"fuente": "dukascopy", "simbolo": "EURUSD"}) == [
+        "datos", "descargar", "--fuente", "dukascopy", "--simbolo", "EURUSD",
+    ]  # fmt: skip
+    assert TAREAS["descargar"].descarga and not TAREAS["descargar"].pesada
+    with pytest.raises(ErrorPeticion):
+        tareas.analizar("descargar", {"fuente": "otra", "simbolo": "EURUSD"})
+    with pytest.raises(ErrorPeticion):
+        opciones_de(["forja", "descargar"])
+
+    llamadas = []
+
+    def falso(m, raiz, **kw):  # type: ignore[no-untyped-def]
+        llamadas.append((m.simbolo, m.fuente, kw["rango_parcial"]))
+        kw["progreso"](3, 10)
+        return descarga.ResultadoDescarga(
+            m.simbolo, m.fuente, "abc", False, 10, "d", "h", "c", 1.0, ["ojo"], {}
+        )
+
+    monkeypatch.setattr("cli.datos.descargar_mercado", falso)
+    monkeypatch.setenv("FORJA_DATA_STORE", str(tmp_path))
+    avances = []
+    r = tareas.descargar({"fuente": "dukascopy", "simbolo": "eurusd"}, avances.append)
+    assert llamadas == [("EURUSD", "dukascopy", False)]
+    assert r["alertas"] == ["ojo"] and r["dataset_id"] == "abc"
+    assert [(a.etapa, a.paso, a.pasos) for a in avances] == [("descarga", 3, 10)]
+    with pytest.raises(ValueError, match="un mercado"):
+        tareas.descargar({"todos": True}, avances.append)

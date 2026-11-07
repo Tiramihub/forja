@@ -383,7 +383,8 @@ Adrián aprobó el plan con **todas las propuestas**:
   bloqueado a fluye, con su %, y el diagnóstico de cada «y» y de cada orden. Los dos terminan en el
   corte del holdout, no dan resultados y no se registran; mover un nodo no los vuelve a pedir.
   - El conmutador MQL4/MQL5 y Compilar están en el panel de trabajos (paso 6).
-- **Paso 6, en marcha.**
+- **Paso 6:** hecho. Queda probar la pantalla de paridad con una paridad real en MT5 (hasta ahora,
+  solo sobre el almacén sintético).
   - Hecho: todos los comandos del CLI son trabajos de la cola (backtest, optimizar, Auto-Pro,
     validar, validar en lote, examen, estrés, exportar y paridad). Cada comando se partió en
     `lanzar` (devuelve el resultado) y `ejecutar` (lo imprime): la API llama a lo mismo que el CLI.
@@ -406,3 +407,31 @@ Adrián aprobó el plan con **todas las propuestas**:
     - **Estrés** (marcado siempre como estrés, ADR-0016), **exportación** y **paridad** (#7).
   - Corregido al probarlas: `forja estres` con base M15 (`core/validate/vision.py`) y la carrera
     al fijar el corte del holdout desde dos trabajos a la vez (`core/trials/registro.py`).
+- **Paso 7:** hecho. Una barra común (Proyectos, Lienzo, Datos y Ajustes); `/` lleva a proyectos.
+  - **Proyectos** (`/proyectos`): cada estrategia con su última versión, sus pruebas (la N de la
+    familia de esa versión), su última validación con el veredicto, su último resultado y su
+    última actividad. Exportar el proyecto en ZIP (grafos de cada versión, manifiestos de sus
+    resultados y, si se pide, los resultados enteros) e importarlo (`core/proyectos/paquete.py`):
+    todo o nada, hashes comprobados, ninguna ruta fuera de su carpeta y los resultados que ya
+    existen no se tocan. **El registro de pruebas no viaja:** la N es la del almacén donde se
+    importa, y el ZIP solo lleva como dato las pruebas que tenía en origen.
+  - **Enlace de un resultado con su versión:** por el `hash_logica` de la estrategia lanzada. En
+    un backtest es el del manifiesto; una validación guarda en el manifiesto la combinación
+    elegida por la optimización, y el de la estrategia lanzada va en su `informe.json`. Repetir un
+    resultado comprueba que el fichero del manifiesto sigue siendo esa estrategia; si falta, la
+    saca de la versión guardada con esa lógica, y nunca corre otra.
+  - **Datos** (`/datos`): el catálogo del almacén por símbolo, la ficha con sus costes, el reporte
+    de calidad de cada partición con el spread medio por hora, y las barras antes y después del
+    corte con la regla del motor. Del holdout se cuentan las barras, no se dibujan (ADR-0037).
+    **Descargar:** el catálogo de mercados con lo ya bajado, y la descarga de un mercado como
+    trabajo de la cola (`forja datos descargar` por el mismo analizador), en un carril propio para
+    que sus horas de red no tapen a los demás trabajos.
+  - **Ajustes** (`/ajustes`, `core/ajustes.py`, en `ajustes.json` del almacén): la carpeta de MT5
+    (la variable `FORJA_MT5` manda sobre ella; cada trabajo y el CLI la llevan en su entorno), los
+    costes por defecto con que la interfaz lanza un backtest (slippage y capital, mandados como
+    opciones explícitas: el CLI no cambia y el manifiesto los guarda) y el tema. «Sin costes» no es
+    un ajuste. La tabla de costes por clase se ve, pero se cambia en el repositorio.
+  - Fuera de esta fase, como dice §13: la máquina de compilación remota, el proveedor de IA (fase
+    6) y las alertas (fase 7).
+  - Los reportes HTML se sirven aislados (`Content-Security-Policy: sandbox`): un resultado puede
+    llegar de un ZIP importado y sus scripts no deben poder usar la API.

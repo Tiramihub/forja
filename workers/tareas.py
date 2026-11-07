@@ -27,7 +27,10 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "estres": ("estrategia",),
     "exportar": ("estrategia",),
     "paridad": ("estrategia",),
+    "descargar": (),
 }
+# Los comandos que son una acción de otro (`forja datos descargar`).
+PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
 
 # Pesados: de uno en uno (usan todos los núcleos, o el único terminal de MT5). Ligeros: dos a la
 # vez (ADR-0035).
@@ -41,6 +44,7 @@ TAREAS: dict[str, Tarea] = {
     "estres": Tarea("workers.tareas:estres", pesada=True),
     "exportar": Tarea("workers.tareas:exportar", pesada=False),
     "paridad": Tarea("workers.tareas:paridad", pesada=True),
+    "descargar": Tarea("workers.tareas:descargar", pesada=False, descarga=True),
 }
 
 
@@ -50,7 +54,7 @@ def argumentos(comando: str, opciones: dict[str, Any]) -> list[str]:
     posicionales = POSICIONALES.get(comando)
     if posicionales is None:
         raise ErrorPeticion(f"comando desconocido: {comando}")
-    argv = [comando]
+    argv = list(PREFIJOS.get(comando, [comando]))
     for nombre in posicionales:
         if opciones.get(nombre) in (None, ""):
             raise ErrorPeticion(f"falta {nombre}")
@@ -71,7 +75,7 @@ def opciones_de(argv: list[str]) -> tuple[str, dict[str, Any]]:
 
     if argv[:1] == ["forja"]:
         argv = argv[1:]
-    if not argv or argv[0] not in POSICIONALES:
+    if not argv or argv[0] not in POSICIONALES or argv[0] in PREFIJOS:
         raise ErrorPeticion(f"no se puede repetir desde la web: {' '.join(argv[:2])}")
     comando = argv[0]
     errores = StringIO()
@@ -265,4 +269,23 @@ def paridad(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "dif_neto_pct": r.dif_neto_pct,
         "primera_divergencia": r.primera_divergencia,
         "avisos": p.avisos,
+    }
+
+
+def descargar(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.datos import lanzar_descarga
+
+    r = lanzar_descarga(analizar("descargar", opciones), progreso)
+    return {
+        "simbolo": r.simbolo,
+        "fuente": r.fuente,
+        "dataset_id": r.dataset_id,
+        "ya_existia": r.ya_existia,
+        "filas": r.filas,
+        "desde": r.desde,
+        "hasta": r.hasta,
+        "corte": r.corte,
+        "segundos": r.segundos,
+        "alertas": r.alertas,
+        "resumen": r.resumen,
     }

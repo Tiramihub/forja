@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Literal
 
 from core.mql.terminal import (
-    MT5,
     ErrorCompilacionMql,
     carpeta_terminal,
     compilar,
+    mt5,
 )
 
 MODELOS = {"1m_ohlc": 1, "ticks_reales": 4}
@@ -181,7 +181,7 @@ def _lanzar(terminal: Path, ini: Path) -> None:
         raise ErrorTerminal("MT5 está abierto: ciérralo, el tester lo arranca por comandos")
     try:
         subprocess.run(
-            [str(MT5 / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=TIEMPO_MAXIMO_S
+            [str(mt5() / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=TIEMPO_MAXIMO_S
         )
     except subprocess.TimeoutExpired as e:
         raise ErrorTerminal(
@@ -257,9 +257,8 @@ def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:
     mq5.write_text(texto, encoding="utf-16")
     log = destino / "compilacion_datos.log"
     log.unlink(missing_ok=True)  # uno viejo diría «0 errores» aunque hoy no se compile
-    subprocess.run(
-        [str(MT5 / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"], check=False, timeout=300
-    )
+    editor = str(mt5() / "MetaEditor64.exe")
+    subprocess.run([editor, f"/compile:{mq5}", f"/log:{log}"], check=False, timeout=300)
     if not log.exists() or " 0 error" not in log.read_bytes().decode("utf-16", errors="ignore"):
         raise ErrorTerminal("no compila el script de exportación")
     ini = terminal / "forja_datos.ini"

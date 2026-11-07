@@ -8,34 +8,51 @@ import asyncio
 import json
 import math
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 import core
 from cli.config import raiz_almacen
+from core import ajustes as aj
 from core.data.almacen import Almacen
+from core.data.descargar.fichas import cargar_costes
 from core.data.ficha import fichas_ejemplo
 from core.data.formato import ts_a_iso
 from core.engine.compilar import ErrorCompilacion
 from core.engine.flujo import flujo, vista_previa
 from core.engine.mercado import ErrorMercado
+from core.engine.motor import SLIPPAGE_VALOR
 from core.flujos.backtest import ErrorBacktest, a_ns, elegir_dataset
+from core.flujos.datos import (
+    catalogo_almacen,
+    detalle_simbolo,
+    mercados_descarga,
+    ultimas_descargas,
+)
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
-from core.graph.hash import hash_familia
+from core.graph.hash import hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar, cargar_fichero, migrar
 from core.graph.salud import estilo, riesgo, salud
 from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import error_de_esquema
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
+from core.proyectos.paquete import (
+    Enlace,
+    exportar,
+    hash_origen,
+    importar,
+    indice_resultados,
+    resumen,
+)
 from core.trials.manifiesto import Manifiesto
 from core.trials.registro import AVISO_HOLDOUT_GASTADO, Registro
 from core.validate.contexto import MAX_MERCADOS
@@ -119,13 +136,23 @@ def crear_app(
     interfaz compilada (`npm run build`), que se sirve en el mismo puerto si existe."""
     raiz = raiz or raiz_almacen()
     tareas = TAREAS if tareas is None else tareas
-    entorno = {"FORJA_DATA_STORE": str(raiz)}
+    # El entorno del proceso de la API, tal como arrancó: si trae FORJA_MT5, manda sobre ajustes.
+    entorno_inicial = dict(os.environ)
+
+    def entorno() -> dict[str, str]:
+        """El de cada trabajo: el almacén y la ruta de MT5 de los ajustes. Va siempre entera,
+        para que un proceso de la cola que se reutiliza no se quede con la de antes."""
+        try:
+            mt5, _ = aj.ruta_mt5(raiz, entorno_inicial)
+        except aj.ErrorAjustes:
+            mt5, _ = aj.ruta_mt5(None, entorno_inicial)
+        return {"FORJA_DATA_STORE": str(raiz), aj.VARIABLE_MT5: str(mt5)}
 
     @asynccontextmanager
     async def vida(app: FastAPI) -> AsyncIterator[None]:
         for base in ("proyectos.sqlite", "forja.sqlite"):
             copia_de_seguridad(raiz / base, raiz / "copias", guardar=10)
-        cola = Cola(raiz / "trabajos.sqlite", tareas, entorno=entorno, ligeros=ligeros)
+        cola = Cola(raiz / "trabajos.sqlite", tareas, entorno=entorno(), ligeros=ligeros)
         cola.arrancar()
         app.state.cola = cola
         Proyectos(raiz / "proyectos.sqlite").cerrar()  # crea la base si no existe
@@ -381,6 +408,19 @@ def crear_app(
         opciones = dict(cuerpo.opciones)
         if cuerpo.version is not None:
             opciones["estrategia"] = str(fichero_de_version(cuerpo.version))
+        if cuerpo.tipo == "descargar" and "descargar" in tareas:
+            # El mercado tiene que estar en el catálogo antes de ocupar el carril de descargas.
+            from cli.datos import mercados_de
+
+            try:
+                args = analizar("descargar", opciones)
+                if args.todos:
+                    raise ValueError("desde la interfaz se descarga un mercado cada vez")
+                mercados_de(args)
+            except ErrorPeticion as e:
+                raise HTTPException(422, str(e)) from e
+            except (KeyError, ValueError) as e:
+                raise HTTPException(422, str(e.args[0]) if e.args else str(e)) from e
         if cuerpo.tipo == "examen" and isinstance(opciones.get("validacion"), str):
             # La web da la ruta relativa al almacén; el comando la lee desde donde se ejecute.
             opciones["validacion"] = str(ruta_resultado(opciones["validacion"]))
@@ -457,11 +497,22 @@ def crear_app(
         if (carpeta / "manifest.json").is_file():
             m = Manifiesto.leer(carpeta / "manifest.json")
             manifiesto = {**m.model_dump(mode="json"), "argumentos": m.argumentos()}
+        versiones = []
+        if manifiesto is not None:
+            with proyectos() as pr:
+                pares = pr.versiones_con_logica(hash_origen(carpeta, manifiesto))
+            versiones = [
+                {"estrategia": e.id, "numero": v.numero, "nombre": e.nombre,
+                 "proyecto_id": e.proyecto_id}
+                for e, v in pares
+            ]  # fmt: skip
         return {
             "carpeta": ruta,
             "ficheros": ficheros,
             "manifiesto": manifiesto,
             "pruebas_familia": pruebas_familia(carpeta, manifiesto),
+            # Las versiones con la lógica de la estrategia lanzada: el enlace sale de ahí.
+            "versiones": versiones,
         }
 
     def pruebas_familia(carpeta: Path, manifiesto: dict[str, Any] | None) -> int | None:
@@ -500,6 +551,12 @@ def crear_app(
                 "total": tabla.num_rows,
                 "recortado": tabla.num_rows > MAX_FILAS,
             }
+        if f.suffix in (".html", ".htm"):
+            # Un reporte se abre aislado: sus scripts no pueden usar la API (un resultado puede
+            # llegar de un ZIP importado).
+            return FileResponse(
+                f, headers={"Content-Security-Policy": "sandbox allow-scripts allow-popups"}
+            )
         return FileResponse(f)
 
     @app.get("/api/resultados/velas")
@@ -575,11 +632,161 @@ def crear_app(
         carpeta = ruta_resultado(cuerpo.carpeta)
         if not (carpeta / "manifest.json").is_file():
             raise HTTPException(422, "ese resultado no tiene manifiesto")
+        m = Manifiesto.leer(carpeta / "manifest.json")
         try:
-            tipo, opciones = opciones_de(Manifiesto.leer(carpeta / "manifest.json").argumentos())
+            tipo, opciones = opciones_de(m.argumentos())
         except ErrorPeticion as e:
             raise HTTPException(422, str(e)) from e
+        if "estrategia" in opciones:
+            h = hash_origen(carpeta, m.model_dump(mode="json"))
+            opciones["estrategia"] = str(estrategia_de(Path(str(opciones["estrategia"])), h))
         return encolar(tipo, opciones)
+
+    def estrategia_de(ruta: Path, h: str) -> Path:
+        """La estrategia que se lanzó (su `hash_logica`): el fichero del manifiesto si sigue
+        igual; si falta, una versión guardada con esa lógica. Repetir nunca corre otra
+        estrategia con el mismo nombre (p. ej. un `e3/v1.json` de otro almacén tras importar)."""
+        try:
+            if ruta.is_file():
+                if hash_logica(cargar_fichero(ruta)) == h:
+                    return ruta
+                raise HTTPException(422, f"{ruta} ya no es la estrategia de ese resultado")
+        except OSError, GrafoInvalido:
+            pass
+        with proyectos() as pr:
+            pares = pr.versiones_con_logica(h)
+        if pares:
+            e, v = pares[0]
+            return fichero_de_version(VersionGuardada(estrategia=e.id, numero=v.numero))
+        raise HTTPException(422, "no se encuentra la estrategia de ese resultado")
+
+    # --- pantalla de datos (solo lee; el holdout se cuenta, no se enseña) ---------------
+
+    @app.get("/api/datos/catalogo")
+    def datos_catalogo() -> list[dict[str, Any]]:
+        with Registro(raiz / "forja.sqlite") as reg:
+            return catalogo_almacen(Almacen(raiz), reg)
+
+    @app.get("/api/datos/simbolos/{simbolo}")
+    def datos_simbolo(simbolo: str) -> dict[str, Any]:
+        try:
+            with Registro(raiz / "forja.sqlite") as reg:
+                d = detalle_simbolo(Almacen(raiz), reg, simbolo)
+        except KeyError as e:
+            raise HTTPException(404, str(e.args[0])) from e
+        limpio: dict[str, Any] = _finitos(d)
+        return limpio
+
+    @app.get("/api/datos/mercados")
+    def datos_mercados() -> list[dict[str, Any]]:
+        return mercados_descarga(Almacen(raiz))
+
+    @app.get("/api/datos/descargas")
+    def datos_descargas(limite: int = 50) -> list[dict[str, Any]]:
+        return ultimas_descargas(raiz, max(1, min(limite, 500)))
+
+    # --- pantalla de proyectos ------------------------------------------------------
+
+    indice: dict[str, Any] = {"clave": None, "enlaces": []}
+
+    def enlaces() -> list[Enlace]:
+        """El índice de resultados, rehecho solo cuando cambia la carpeta (los resultados no
+        cambian una vez escritos; uno nuevo cambia la fecha de la carpeta)."""
+        res = raiz / "resultados"
+        clave = (res.stat().st_mtime_ns, sum(1 for _ in res.iterdir())) if res.is_dir() else None
+        if clave != indice["clave"]:
+            indice["clave"], indice["enlaces"] = clave, indice_resultados(res)
+        lista: list[Enlace] = indice["enlaces"]
+        return lista
+
+    def contar_pruebas(reg: Registro) -> Callable[[Grafo], int]:
+        return lambda g: reg.contar(hash_familia(g))
+
+    @app.get("/api/proyectos/resumen")
+    def resumen_proyectos() -> list[dict[str, Any]]:
+        """Cada estrategia con su estado de validación, sus pruebas (la N de la familia de su
+        última versión) y su última actividad."""
+        with proyectos() as pr, Registro(raiz / "forja.sqlite") as reg:
+            return resumen(pr, enlaces(), raiz / "resultados", contar_pruebas(reg))
+
+    @app.get("/api/proyectos/{proyecto_id}/zip")
+    def exportar_proyecto(proyecto_id: int, resultados: bool = False) -> Response:
+        try:
+            with proyectos() as pr, Registro(raiz / "forja.sqlite") as reg:
+                p = pr.proyecto(proyecto_id)
+                datos = exportar(
+                    pr,
+                    proyecto_id,
+                    raiz / "resultados",
+                    con_resultados=resultados,
+                    pruebas=contar_pruebas(reg),
+                )
+        except ErrorProyectos as e:
+            raise HTTPException(404, str(e)) from e
+        nombre = "".join(c if c.isalnum() or c in "-_" else "_" for c in (p.nombre if p else ""))
+        fichero = f"forja-{nombre or 'proyecto'}.zip"
+        return Response(
+            datos,
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{fichero}"'},
+        )
+
+    @app.post("/api/proyectos/importar", status_code=201)
+    async def importar_proyecto(peticion: Request, nombre: str | None = None) -> dict[str, Any]:
+        """El cuerpo es el ZIP tal cual (`application/zip`)."""
+        datos = await peticion.body()
+        if not datos:
+            raise HTTPException(422, "falta el ZIP en el cuerpo de la petición")
+
+        def hacer() -> Any:
+            with proyectos() as pr:
+                return importar(pr, datos, raiz / "resultados", nombre=nombre or None)
+
+        try:
+            imp = await asyncio.to_thread(hacer)
+        except ErrorProyectos as e:
+            raise HTTPException(409 if "ya existe" in str(e) else 422, str(e)) from e
+        return {
+            "proyecto": imp.proyecto.__dict__,
+            "estrategias": imp.estrategias,
+            "versiones": imp.versiones,
+            "resultados_copiados": imp.resultados_copiados,
+            "resultados_existentes": imp.resultados_existentes,
+            "pruebas_en_origen": imp.pruebas_en_origen,
+            "aviso": "Las pruebas registradas no viajan: la N de estas estrategias es la de "
+            "este almacén.",
+        }
+
+    # --- ajustes --------------------------------------------------------------------
+
+    def estado_ajustes() -> dict[str, Any]:
+        error = None
+        try:
+            a = aj.leer(raiz)
+        except aj.ErrorAjustes as e:
+            a, error = aj.Ajustes(), str(e)
+        ruta, origen = aj.ruta_mt5(None if error else raiz, entorno_inicial)
+        tabla = cargar_costes()
+        return {
+            "ajustes": a.model_dump(mode="json"),
+            "error": error,
+            "mt5": {"ruta": str(ruta), "origen": origen, **aj.estado_mt5(ruta)},
+            "slippage_por_defecto": SLIPPAGE_VALOR,
+            "costes_por_clase": {
+                "estado": tabla.estado,
+                "clases": {k: v.model_dump(mode="json") for k, v in tabla.clases.items()},
+            },
+        }
+
+    @app.get("/api/ajustes")
+    def leer_ajustes() -> dict[str, Any]:
+        return estado_ajustes()
+
+    @app.put("/api/ajustes")
+    def guardar_ajustes(cuerpo: aj.Ajustes) -> dict[str, Any]:
+        aj.guardar(raiz, cuerpo)
+        cola().entorno = entorno()  # para los trabajos que se lancen desde ahora
+        return estado_ajustes()
 
     # --- la interfaz compilada ------------------------------------------------------
 

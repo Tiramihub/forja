@@ -421,3 +421,21 @@ def test_primer_dia_usa_los_ticks_cuando_el_minuto_es_el_2000() -> None:
     assert primer_dia_m1(meta) == date(2017, 5, 7)
     real = {"histories": [{"period": "MINUTE", "from": 1052074800000}]}  # 2003-05-04
     assert primer_dia_m1(real) == date(2003, 5, 4)
+
+
+def test_cancelar_no_espera_a_los_dias_que_faltan(tmp_path: Path) -> None:
+    """La API cancela un trabajo lanzando una excepción desde el aviso de progreso: los días
+    aún sin bajar no se piden."""
+    srv = Servidor()
+
+    class Cancelado(Exception):
+        pass
+
+    def progreso(i: int, n: int) -> None:
+        raise Cancelado
+
+    d = descargador(tmp_path, srv)
+    with pytest.raises(Cancelado):
+        d.descargar(date(2024, 1, 2), date(2024, 5, 31), progreso=progreso)
+    pedidas = len(srv.peticiones)
+    assert pedidas < 40, pedidas  # de ~100 días laborables × 2, solo los que estaban en marcha

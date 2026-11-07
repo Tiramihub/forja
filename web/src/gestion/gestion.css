@@ -1,0 +1,239 @@
+/* Proyectos, datos y ajustes. Solo usan los tokens del sistema de diseño (tokens.css); los
+ * controles (herramienta, prop-campo, paleta-flujo, trabajo) son los del lienzo. */
+
+.gestion {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+/* --- navegación ------------------------------------------------------------------- */
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.nav a {
+  color: inherit;
+}
+.nav-titulo {
+  margin: 0;
+  font-size: 20px;
+}
+.nav-secciones {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.nav-enlace {
+  padding: 6px 10px;
+  border-radius: var(--radio-chico);
+  text-decoration: none;
+  color: var(--texto-suave) !important;
+}
+.nav-enlace:hover {
+  background: var(--panel-2);
+  color: var(--texto) !important;
+}
+.nav-enlace-activo {
+  color: var(--texto) !important;
+  box-shadow: inset 0 -2px 0 var(--acento);
+}
+.gestion-pie {
+  font-size: 12px;
+  color: var(--texto-suave);
+  text-align: right;
+}
+
+/* --- piezas comunes --------------------------------------------------------------- */
+
+.gestion-suave {
+  color: var(--texto-suave);
+  font-size: 12px;
+}
+.gestion-ok {
+  color: var(--ok);
+}
+.gestion-error {
+  color: var(--error);
+}
+.gestion-form,
+.gestion-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gestion-fila {
+  align-items: end;
+  margin-bottom: 10px;
+}
+.gestion-campo {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--texto-suave);
+  margin-bottom: 8px;
+}
+.gestion-campo .prop-campo {
+  min-width: 220px;
+}
+.gestion-check {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+.gestion a {
+  color: var(--azul);
+}
+
+/* --- proyectos -------------------------------------------------------------------- */
+
+.gestion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gestion-proyecto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.gestion-proyecto .panel-titulo {
+  margin: 0;
+}
+.gestion-zip {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+.gestion-zip a {
+  color: var(--texto);
+  text-decoration: none;
+}
+.gestion-validacion {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* --- datos ------------------------------------------------------------------------ */
+
+.gestion-datos {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+@media (width < 760px) {
+  .gestion-datos {
+    grid-template-columns: 1fr;
+  }
+}
+.gestion-lista {
+  display: grid;
+  gap: 8px;
+  max-height: 75vh;
+  overflow: auto;
+}
+.gestion-lista ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.gestion-lista .paleta-flujo {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.gestion-detalle {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.gestion-ficha {
+  margin: 0 0 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px 16px;
+}
+.gestion-ficha dt {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.gestion-ficha dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.gestion-sesion {
+  display: block;
+}
+.gestion-calidad {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.gestion-calidad li {
+  display: grid;
+  grid-template-columns: 200px auto 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 8px;
+  border-left: 3px solid var(--ok);
+  background: var(--panel-2);
+  border-radius: var(--radio-chico);
+  font-size: 13px;
+}
+.gestion-calidad-aviso {
+  border-left-color: var(--aviso) !important;
+}
+.gestion-calidad-error {
+  border-left-color: var(--error) !important;
+}
+.gestion-descargas {
+  display: grid;
+  gap: 12px;
+}
+.gestion-tabla-alta {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+/* --- ajustes ---------------------------------------------------------------------- */
+
+.gestion-ajustes {
+  display: grid;
+  gap: 14px;
+}
+
+/* Un control nativo que se maneja con su etiqueta (el selector de fichero). */
+.gestion-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.gestion label.herramienta {
+  cursor: pointer;
+  position: relative;
+}
+.gestion .tabla .cifras {
+  white-space: nowrap;
+}
