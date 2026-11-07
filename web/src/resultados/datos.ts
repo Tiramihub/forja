@@ -46,6 +46,8 @@ export interface Carpeta {
   ficheros: { nombre: string; bytes: number }[];
   manifiesto: Manifiesto | null;
   pruebas_familia: number | null;
+  /** Las versiones guardadas con la lógica de la estrategia lanzada (la API las liga). */
+  versiones?: { estrategia: number; numero: number; nombre: string; proyecto_id: number }[];
 }
 
 /** Un Parquet servido por la API: columnas y filas (con infinito y NaN como null). */

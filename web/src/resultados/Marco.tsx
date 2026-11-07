@@ -14,9 +14,18 @@ import {
 } from "./datos";
 import "./resultados.css";
 
-/** La estrategia del manifiesto: si es una versión guardada, «Estrategia N · vM» con su enlace
- * al lienzo; si no, el nombre del fichero. */
-function RefEstrategia({ ruta }: { ruta: string }) {
+/** La estrategia del resultado: la versión guardada con la lógica que se lanzó (la liga la API),
+ * «Nombre · vM» con su enlace al lienzo; si no hay ninguna, la de la ruta del manifiesto o el
+ * nombre del fichero. */
+function RefEstrategia({ ruta, versiones }: { ruta: string; versiones: Carpeta["versiones"] }) {
+  const g = versiones?.[0];
+  if (g) {
+    return (
+      <Link to={`/lienzo/${g.estrategia}?v=${g.numero}`}>
+        {g.nombre} · v{g.numero}
+      </Link>
+    );
+  }
   const v = versionDeRuta(ruta);
   if (v) {
     return (
@@ -58,7 +67,7 @@ export function Marco({
   return (
     <div className="resultado">
       <header className="resultado-cabecera">
-        <Link to="/lienzo" aria-label="Volver a Forja">
+        <Link to="/proyectos" aria-label="Volver a Forja">
           <Logo />
         </Link>
         <h1>{NOMBRE_TIPO[tipo]}</h1>
@@ -92,7 +101,8 @@ export function Marco({
               title={`${m.estrategia.ruta}
 ${m.estrategia.hash_completo}`}
             >
-              <RefEstrategia ruta={m.estrategia.ruta} /> · {m.estrategia.hash_completo.slice(0, 10)}
+              <RefEstrategia ruta={m.estrategia.ruta} versiones={carpeta.versiones} /> ·{" "}
+              {m.estrategia.hash_completo.slice(0, 10)}
             </dd>
           </div>
           <div>

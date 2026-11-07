@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Aviso, BarraProgreso } from "../diseno";
+import { gestion } from "../gestion/api";
+import { costesBacktest } from "../gestion/logica";
 import { api, ESTADOS_FINALES, urlResultado, type PedidoTrabajo, type Trabajo } from "./api";
 
 /** Nombre de cada tipo de trabajo, en el orden de los botones. */
@@ -31,12 +33,14 @@ export function versionDe(t: Trabajo): number | null {
 export type Lenguaje = "mql5" | "mql4";
 
 /** Las opciones de cada trabajo de un clic. Son las del CLI con sus valores por defecto: la API las
- * pasa por el mismo analizador que `forja <comando>`. */
+ * pasa por el mismo analizador que `forja <comando>`. El backtest lleva además los costes por
+ * defecto de los ajustes (`costes`), explícitos, para que el manifiesto los guarde. */
 export function pedido(
   tipo: string,
   estrategia: number,
   version: number,
   op: { simbolo: string; tf: string; rapida: boolean; lenguaje: Lenguaje; compilar: boolean },
+  costes: Record<string, unknown> = {},
 ): PedidoTrabajo {
   const v = { estrategia, numero: version };
   if (tipo === "exportar") {
@@ -50,6 +54,7 @@ export function pedido(
     };
   }
   const opciones: Record<string, unknown> = { data: op.simbolo, tf: op.tf };
+  if (tipo === "backtest") Object.assign(opciones, costes);
   if (tipo === "validar" && op.rapida) opciones.rapida = true;
   return { tipo, version: v, opciones };
 }
@@ -133,6 +138,7 @@ interface Props {
 export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, timeframe }: Props) {
   const cliente = useQueryClient();
   const simbolos = useQuery({ queryKey: ["simbolos"], queryFn: api.simbolos, staleTime: 60_000 });
+  const ajustes = useQuery({ queryKey: ["ajustes"], queryFn: gestion.ajustes, staleTime: 60_000 });
   const lista = useQuery({
     queryKey: ["trabajos", estrategia],
     queryFn: () => api.trabajos(estrategia),
@@ -156,13 +162,19 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
     setError(null);
     try {
       await api.lanzar(
-        pedido(tipo, estrategia, version, {
-          simbolo: simbolo ?? "",
-          tf: timeframe,
-          rapida,
-          lenguaje,
-          compilar,
-        }),
+        pedido(
+          tipo,
+          estrategia,
+          version,
+          {
+            simbolo: simbolo ?? "",
+            tf: timeframe,
+            rapida,
+            lenguaje,
+            compilar,
+          },
+          costesBacktest(ajustes.data?.ajustes),
+        ),
       );
       await cliente.invalidateQueries({ queryKey: ["trabajos", estrategia] });
     } catch (e) {

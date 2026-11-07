@@ -3,6 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Aviso, Logo, useTema } from "../diseno";
 import { api, type Diferencia, type Version } from "../lienzo/api";
+import { Navegacion } from "../gestion/Navegacion";
 import { Catalogo } from "../lienzo/catalogo";
 import { Editor } from "../lienzo/Editor";
 import type { Marca } from "../lienzo/flujo";
@@ -65,10 +66,7 @@ export function ElegirEstrategia() {
 
   return (
     <div className="elegir">
-      <header className="elegir-cabecera">
-        <Logo />
-        <h1>Lienzo</h1>
-      </header>
+      <Navegacion titulo="Lienzo" />
       {proyectos.isError && (
         <Aviso nivel="error" titulo="Sin conexión con la API">
           Arranca Forja con <code>uv run forja web</code>.
@@ -99,7 +97,11 @@ export function ElegirEstrategia() {
               value={nuevoProyecto}
               onChange={(e) => setNuevoProyecto(e.target.value)}
             />
-            <button type="submit" className="herramienta herramienta-principal" disabled={!nuevoProyecto.trim()}>
+            <button
+              type="submit"
+              className="herramienta herramienta-principal"
+              disabled={!nuevoProyecto.trim()}
+            >
               Crear
             </button>
           </form>
@@ -176,8 +178,9 @@ function Versiones({
       {actual !== null && actual !== ultima && diferencia && (
         <div className="versiones-diferencia">
           <p className="prop-ayuda">
-            Cambios de la v{actual} sobre la anterior: <span className="marca-anadido">añadidos</span>{" "}
-            y <span className="marca-cambiado">cambiados</span> en el lienzo.
+            Cambios de la v{actual} sobre la anterior:{" "}
+            <span className="marca-anadido">añadidos</span> y{" "}
+            <span className="marca-cambiado">cambiados</span> en el lienzo.
           </p>
           {diferencia.quitados.length > 0 && (
             <p className="prop-ayuda">Quitados: {diferencia.quitados.join(", ")}</p>
@@ -196,7 +199,11 @@ function Versiones({
         {[...versiones].reverse().map((v) => (
           <li key={v.numero} className={v.numero === actual ? "versiones-actual" : undefined}>
             <Link
-              to={v.numero === ultima ? `/lienzo/${estrategia}` : `/lienzo/${estrategia}?v=${v.numero}`}
+              to={
+                v.numero === ultima
+                  ? `/lienzo/${estrategia}`
+                  : `/lienzo/${estrategia}?v=${v.numero}`
+              }
             >
               <b>v{v.numero}</b>
               {v.numero === ultima && <span className="paleta-marca">última</span>}
@@ -300,7 +307,11 @@ export function PaginaLienzo() {
       guardado={soloLectura ? null : (ultimoGrafo.data ?? null)}
       version={version && { numero: version.numero, hash: version.hash }}
       estrategiaId={id}
-      flujos={(hermanas.data ?? [e]).map((s) => ({ id: s.id, nombre: s.nombre, actual: s.id === id }))}
+      flujos={(hermanas.data ?? [e]).map((s) => ({
+        id: s.id,
+        nombre: s.nombre,
+        actual: s.id === id,
+      }))}
       verLateral={verVersiones || soloLectura}
       onAlternarLateral={() => setVerVersiones((v) => !v)}
       onAbrirFlujo={(otra) => navegar(`/lienzo/${otra}`)}

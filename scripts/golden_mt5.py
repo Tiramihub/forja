@@ -25,7 +25,7 @@ from core.data.almacen import Almacen
 from core.data.remuestreo import remuestrear
 from core.data.tiempo import Calendario
 from core.flujos.descarga import PREFIJO_NOTA
-from core.mql.terminal import MT5, carpeta_terminal
+from core.mql.terminal import carpeta_terminal, mt5
 from core.mql.tester import cuenta_del_terminal, seccion_cuenta
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -72,7 +72,7 @@ def compilar(terminal: Path) -> None:
     # MetaEditor trabaja en UTF-16 con BOM.
     mq5.write_text(fuente.read_text(encoding="utf-8"), encoding="utf-16")
     log = destino / "compilacion.log"
-    subprocess.run([str(MT5 / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"], check=False)
+    subprocess.run([str(mt5() / "MetaEditor64.exe"), f"/compile:{mq5}", f"/log:{log}"], check=False)
     texto = log.read_bytes().decode("utf-16", errors="ignore")
     print(texto.strip().splitlines()[-1] if texto.strip() else "(sin log)")
     if "0 errors" not in texto and " 0 error" not in texto:
@@ -88,7 +88,7 @@ def ejecutar(terminal: Path) -> None:
         "ShutdownTerminal=1\n",
         encoding="utf-16",
     )
-    subprocess.run([str(MT5 / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=900)
+    subprocess.run([str(mt5() / "terminal64.exe"), f"/config:{ini}"], check=False, timeout=900)
 
 
 def main() -> None:

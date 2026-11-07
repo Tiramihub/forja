@@ -25,7 +25,7 @@ import pytest
 from core.graph.hash import hash_logica
 from core.graph.migrar import cargar
 from core.mql.generador import generar
-from core.mql.terminal import MT5, carpeta_terminal, compilar, hay_terminal
+from core.mql.terminal import carpeta_terminal, compilar, hay_terminal, mt5
 from core.mql.tester import cuenta_del_terminal, seccion_cuenta, terminal_abierto
 
 pytestmark = [
@@ -259,7 +259,7 @@ class Terminal:
 
     def lanzar(self, ini: Path | None = None) -> None:
         assert not terminal_abierto()
-        subprocess.Popen([str(MT5 / "terminal64.exe"), f"/config:{ini or self.ini}"])
+        subprocess.Popen([str(mt5() / "terminal64.exe"), f"/config:{ini or self.ini}"])
 
     def forzar_cierre(self) -> None:
         subprocess.run(
@@ -280,7 +280,7 @@ class Terminal:
         fuente = carpeta / "limpiar_demo.mq5"
         fuente.write_text(_script_de_limpieza(magico), encoding="utf-16")
         subprocess.run(
-            [str(MT5 / "MetaEditor64.exe"), f"/compile:{fuente}", f"/log:{destino / 'l.log'}"],
+            [str(mt5() / "MetaEditor64.exe"), f"/compile:{fuente}", f"/log:{destino / 'l.log'}"],
             check=False,
         )
         hecho = self.comun / "limpieza_demo.txt"
