@@ -38,7 +38,7 @@ def test_el_lienzo_no_cambia_la_logica_ni_la_familia() -> None:
                 "plegado": True,
                 "posicion": [10.0, 20.0],
             }
-        ],  # fmt: skip
+        ],
         notas=[{"id": "n1", "texto": "Probar con 30", "posicion": [0.0, 0.0]}],
     )
     assert hash_logica(h) == hash_logica(g) and hash_familia(h) == hash_familia(g)
@@ -60,7 +60,7 @@ def test_el_lienzo_no_cambia_la_logica_ni_la_familia() -> None:
                     {"id": "a", "nombre": "A", "nodos": ["rapida"]},
                     {"id": "b", "nombre": "B", "nodos": ["rapida"]},
                 ]
-            },  # fmt: skip
+            },
             "dos grupos",
         ),
         (
@@ -71,7 +71,7 @@ def test_el_lienzo_no_cambia_la_logica_ni_la_familia() -> None:
                 ]
             },
             "mismo id",
-        ),  # fmt: skip
+        ),
         ({"grupos": [{"id": "g", "nombre": "G", "nodos": []}]}, "at least 1"),
     ],
 )

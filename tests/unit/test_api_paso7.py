@@ -198,8 +198,8 @@ def test_la_paridad_desde_la_interfaz_no_entra_en_el_holdout(entorno: Path) -> N
         ids, _ = backtest_de_version(c, grafo)  # fija el corte del activo
         corte = c.get("/api/datos/catalogo").json()[0]["corte"]
         version = {"estrategia": ids["estrategia"]["id"], "numero": 1}
-        dentro = {"tipo": "paridad", "version": version,
-                  "opciones": {"data": "XAUUSD", "desde": corte[:10], "hasta": "2099-01-31"}}  # fmt: skip
+        opciones = {"data": "XAUUSD", "desde": corte[:10], "hasta": "2099-01-31"}
+        dentro = {"tipo": "paridad", "version": version, "opciones": opciones}
         r = c.post("/api/trabajos", json=dentro)
         assert r.status_code == 422 and "holdout" in r.text
         assert all(t["tipo"] != "paridad" for t in c.get("/api/trabajos").json())
