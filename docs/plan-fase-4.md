@@ -395,10 +395,5 @@ Adrián aprobó el plan con **todas las propuestas**:
   - Hecho: el marco común de las pantallas (`/resultados`): versión y dataset, pruebas de la
     familia, rojo sin costes, volver a ejecutar, reporte HTML y el aviso. Cada pantalla es un
     fichero de `web/src/resultados/`, hoy provisional.
-  - Hecho: las pantallas de **validación y examen** y de **lote** (`PantallaValidacion`,
-    `PantallaLote`). La validación enseña veredicto, motivos, capas, embudo, tramos, walk-forward,
-    significación y robustez; el examen pide ver el recuento de aperturas del activo
-    (`GET /api/resultados/examen`) y escribir el nombre de la estrategia, y solo tras abrirlo
-    dibuja lo que midió el holdout. Sin verificar en el navegador con un almacén real.
-  - Queda: las pantallas del Runner del backtest, optimización y Auto-Pro, estrés, exportación y
-    paridad (en otras sesiones).
+  - Queda: las pantallas propias (Runner del backtest, optimización y Auto-Pro, validación y
+    examen, lote, estrés, exportación y paridad).
