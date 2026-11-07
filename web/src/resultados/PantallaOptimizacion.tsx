@@ -24,10 +24,17 @@ const COLUMNAS: Columna<{ c: Candidato; n: number }>[] = [
     clave: "clase",
     titulo: "Zona",
     celda: ({ c }) => (
-      <span className={`opt-clase opt-clase-${c.meseta.clase}`}>{NOMBRE_CLASE[c.meseta.clase]}</span>
+      <span className={`opt-clase opt-clase-${c.meseta.clase}`}>
+        {NOMBRE_CLASE[c.meseta.clase]}
+      </span>
     ),
   },
-  { clave: "p10", titulo: "p10 de la vecindad", numerica: true, celda: ({ c }) => cifra(c.meseta.p10) },
+  {
+    clave: "p10",
+    titulo: "p10 de la vecindad",
+    numerica: true,
+    celda: ({ c }) => cifra(c.meseta.p10),
+  },
   {
     clave: "med",
     titulo: "Mediana",
@@ -113,8 +120,8 @@ function Mapas({ r }: { r: ResultadosOptimizacion }) {
       }
     >
       <p className="opt-nota">
-        Cada celda es la mejor puntuación con ese par de valores, sobre el resto de parámetros.
-        Las celdas vacías no se evaluaron.
+        Cada celda es la mejor puntuación con ese par de valores, sobre el resto de parámetros. Las
+        celdas vacías no se evaluaron.
       </p>
       <div className="opt-mapas">
         <div>
@@ -160,8 +167,8 @@ function Cuerpo({ r }: { r: ResultadosOptimizacion }) {
   return (
     <>
       <Aviso nivel="info" titulo="Solo se ha visto el entrenamiento">
-        La optimización solo vio el tramo de entrenamiento: la prueba y el holdout no se usaron.
-        Lo que sale aquí todavía hay que validarlo antes de fiarse de ello. {r.aviso}
+        La optimización solo vio el tramo de entrenamiento: la prueba y el holdout no se usaron. Lo
+        que sale aquí todavía hay que validarlo antes de fiarse de ello. {r.aviso}
       </Aviso>
       {(r.avisos ?? []).map((a) => (
         <Aviso key={a} nivel="advertencia">

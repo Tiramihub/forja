@@ -94,5 +94,8 @@ export function histograma(valores: number[], n: number): { cajas: Caja[]; total
 export function numero(x: number | null | undefined, decimales = 2): string {
   return x === null || x === undefined || !Number.isFinite(x)
     ? "—"
-    : x.toLocaleString("es-ES", { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+    : x.toLocaleString("es-ES", {
+        minimumFractionDigits: decimales,
+        maximumFractionDigits: decimales,
+      });
 }

@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  AVISO_ESTRES,
-  bandasEnFechas,
-  histograma,
-  type DatosEstres,
-} from "./estres";
+import { AVISO_ESTRES, bandasEnFechas, histograma, type DatosEstres } from "./estres";
 import { ficherosEa, lenguajeDe } from "./exportacion";
 import { criteriosParidad, fechaNs, UMBRALES, type ResultadoParidad } from "./paridad";
 

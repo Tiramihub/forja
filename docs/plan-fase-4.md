@@ -374,17 +374,18 @@ Adrián aprobó el plan con **todas las propuestas**:
   descargar el JSON, guardado de versiones con comentario, historial y versiones viejas en solo
   lectura con la diferencia en colores. La compatibilidad de puertos llega del núcleo
   (`/api/puertos`), y `forja web` sirve la interfaz compilada en el mismo puerto.
-  - Queda: los **macro-nodos**; las **notas sueltas** sobre el lienzo (hoy, la nota de cada nodo);
-    los botones de **un clic** (backtest, optimizar, validar, exportar), que llegan con sus tipos de
-    trabajo en el paso 6; y las pruebas de Playwright del lienzo contra la API, en el paso 9.
+  - Después (cierre): los **macro-nodos** y las **notas sueltas** (ADR-0039: el campo opcional
+    `lienzo` del grafo, solo vista y fuera de los hashes de lógica y familia), y la **N de la
+    familia** en la barra superior. Los botones de un clic llegaron en el paso 6, con la paridad
+    en el cierre; el Playwright, en el paso 9.
 - **Paso 5:** hecho. Barra superior con salud (y la lista de lo que falla), riesgo, régimen
   («sin clasificador» hasta la fase 5) y estilo, sacados de `core/graph/salud.py`. Panel de señales
   con la vista previa sobre velas (Lightweight Charts) y el Flow Heatmap: cables coloreados de
   bloqueado a fluye, con su %, y el diagnóstico de cada «y» y de cada orden. Los dos terminan en el
   corte del holdout, no dan resultados y no se registran; mover un nodo no los vuelve a pedir.
   - El conmutador MQL4/MQL5 y Compilar están en el panel de trabajos (paso 6).
-- **Paso 6:** hecho. Queda probar la pantalla de paridad con una paridad real en MT5 (hasta ahora,
-  solo sobre el almacén sintético).
+- **Paso 6:** hecho. La pantalla de paridad, probada con una paridad real en MT5 (referencia 7,
+  XAUUSD H1, 2025-01 a 2025-06: 145 de 145 posiciones, 0,41 % de diferencia de neto).
   - Hecho: todos los comandos del CLI son trabajos de la cola (backtest, optimizar, Auto-Pro,
     validar, validar en lote, examen, estrés, exportar y paridad). Cada comando se partió en
     `lanzar` (devuelve el resultado) y `ejecutar` (lo imprime): la API llama a lo mismo que el CLI.
@@ -458,3 +459,20 @@ Adrián aprobó el plan con **todas las propuestas**:
     activo. El filtro por régimen llega con la fase 5.
   - Las pruebas de MT5 desde Claude Desktop se lanzan con `scripts/sin_paquete.ps1`: dentro del
     paquete, el terminal no ve la cuenta guardada (docs/mql.md).
+- **Paso 9:** hecho. `web/e2e/flujo.spec.ts` recorre la aplicación contra la API de verdad sobre
+  un almacén sintético (`scripts/e2e_api.py`): proyecto, plantilla, lienzo, backtest, validación,
+  exportación y paridad (simulada con la copia de una real), cada resultado en su pantalla y el
+  resto de pantallas, sin errores en la consola. Corre en la CI, en el trabajo web.
+- **Cierre:** el PDF de cada reporte (hoja de impresión y botón «PDF», que abre el diálogo de
+  imprimir) y la revisión por un subagente (abajo).
+- **Revisión de cierre** (subagente, centrada en las tres preguntas del paso 10):
+  - **La API no duplica lógica:** bien. Se corrigieron dos duplicados: la pantalla de paridad
+    repetía los umbrales y la regla «pasa» (ahora el núcleo escribe cada criterio y sus umbrales
+    en `paridad.json`) y la API repetía `holdout_gastado`.
+  - **Ninguna pantalla enseña el holdout:** había un hueco, la paridad lanzada desde el lienzo
+    proponía los seis meses más recientes, dentro del holdout. Ahora propone los seis meses que
+    terminan antes del corte y la API rechaza desde la interfaz una paridad que entre en él
+    (`solapa_holdout`); el CLI sigue avisando. Los resultados copiados al importar un proyecto se
+    marcan (`importado.json`) y su pantalla lo dice.
+  - **Todo lo que suma a la N pasa por el registro:** bien. Se corrigió que un resultado importado
+    pudiera enseñar la N de otra familia por un `prueba_id` de otro registro.

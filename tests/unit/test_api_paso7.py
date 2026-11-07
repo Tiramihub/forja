@@ -188,3 +188,35 @@ def test_descargar_por_la_api_llega_a_la_cola(
         todos = {"tipo": "descargar", "opciones": {"todos": True}}
         assert c.post("/api/trabajos", json=todos).status_code == 422
         assert c.get("/api/trabajos").json() == []  # nada llegó a la cola
+
+
+def test_la_paridad_desde_la_interfaz_no_entra_en_el_holdout(entorno: Path) -> None:  # noqa: F811
+    """Su pantalla enseña beneficio: desde la interfaz termina antes del corte (ADR-0037)."""
+    raiz = entorno / "almacen"
+    grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
+    with TestClient(crear_app(raiz)) as c:
+        ids, _ = backtest_de_version(c, grafo)  # fija el corte del activo
+        corte = c.get("/api/datos/catalogo").json()[0]["corte"]
+        version = {"estrategia": ids["estrategia"]["id"], "numero": 1}
+        dentro = {"tipo": "paridad", "version": version,
+                  "opciones": {"data": "XAUUSD", "desde": corte[:10], "hasta": "2099-01-31"}}  # fmt: skip
+        r = c.post("/api/trabajos", json=dentro)
+        assert r.status_code == 422 and "holdout" in r.text
+        assert all(t["tipo"] != "paridad" for t in c.get("/api/trabajos").json())
+
+
+def test_resultado_importado_se_marca_y_no_toma_la_n_de_otro(entorno: Path) -> None:  # noqa: F811
+    raiz = entorno / "almacen"
+    grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
+    with TestClient(crear_app(raiz)) as c:
+        _, carpeta = backtest_de_version(c, grafo)
+        info = c.get("/api/resultados/carpeta", params={"ruta": carpeta}).json()
+        assert info["importado"] is False and info["pruebas_familia"] == 1
+        # Un manifiesto cuyo prueba_id apunta a una prueba de otra estrategia: sin N.
+        m = raiz / carpeta / "manifest.json"
+        d = json.loads(m.read_text(encoding="utf-8"))
+        d["estrategia"]["hash_logica"] = "0" * 64
+        m.write_text(json.dumps(d), encoding="utf-8")
+        (raiz / carpeta / "importado.json").write_text("{}", encoding="utf-8")
+        info = c.get("/api/resultados/carpeta", params={"ruta": carpeta}).json()
+        assert info["importado"] is True and info["pruebas_familia"] is None

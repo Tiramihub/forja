@@ -1,5 +1,10 @@
 import { HeatmapChart, LineChart } from "echarts/charts";
-import { GridComponent, LegendComponent, TooltipComponent, VisualMapComponent } from "echarts/components";
+import {
+  GridComponent,
+  LegendComponent,
+  TooltipComponent,
+  VisualMapComponent,
+} from "echarts/components";
 import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { useEffect, useRef, useState } from "react";
@@ -42,7 +47,14 @@ function leerColores(): Colores {
     panel: v("--panel"),
     error: v("--error"),
     ok: v("--ok"),
-    serie: [v("--azul"), v("--morado"), v("--acento"), v("--aviso"), v("--puerto-precio"), v("--puerto-tamano")],
+    serie: [
+      v("--azul"),
+      v("--morado"),
+      v("--acento"),
+      v("--aviso"),
+      v("--puerto-precio"),
+      v("--puerto-tamano"),
+    ],
   };
 }
 

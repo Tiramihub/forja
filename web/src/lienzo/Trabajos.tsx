@@ -33,11 +33,21 @@ export function versionDe(t: Trabajo): number | null {
 
 export type Lenguaje = "mql5" | "mql4";
 
-/** Los seis meses cerrados antes del mes en curso: el periodo de paridad por defecto. */
-export function periodoParidad(hoy: Date = new Date()): { desde: string; hasta: string } {
-  const fin = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 0));
-  const ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 5, 1));
+/** El periodo de paridad por defecto: los seis meses que terminan el día antes del corte del
+ * holdout del activo (ADR-0037: su pantalla enseña beneficio). Sin corte aún, los seis meses
+ * cerrados antes del mes en curso; la API comprueba igualmente que no entre en el holdout. */
+export function periodoParidad(
+  hoy: Date = new Date(),
+  corte: string | null = null,
+): { desde: string; hasta: string } {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
+  if (!corte) {
+    const fin = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 0));
+    const ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 5, 1));
+    return { desde: iso(ini), hasta: iso(fin) };
+  }
+  const fin = new Date(Date.parse(`${corte.slice(0, 10)}T00:00:00Z`) - 86_400_000);
+  const ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 6, fin.getUTCDate() + 1));
   return { desde: iso(ini), hasta: iso(fin) };
 }
 
@@ -176,7 +186,17 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
   const [rapida, setRapida] = useState(true);
   const [lenguaje, setLenguaje] = useState<Lenguaje>("mql5");
   const [compilar, setCompilar] = useState(false);
-  const [periodo, setPeriodo] = useState(periodoParidad);
+  // El corte del holdout del símbolo: lo fija el primer trabajo, así que se vuelve a mirar
+  // mientras no lo haya.
+  const catalogo = useQuery({
+    queryKey: ["datos", "catalogo"],
+    queryFn: gestion.catalogo,
+    refetchInterval: (q) =>
+      q.state.data?.find((s) => s.simbolo === simbolo)?.corte ? false : 5000,
+  });
+  const corte = catalogo.data?.find((s) => s.simbolo === simbolo)?.corte ?? null;
+  const [periodoElegido, setPeriodo] = useState<{ desde: string; hasta: string } | null>(null);
+  const periodo = periodoElegido ?? periodoParidad(new Date(), corte);
   const [error, setError] = useState<string | null>(null);
 
   const lanzar = async (tipo: string) => {
@@ -306,6 +326,12 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
           Paridad
         </button>
       </div>
+      {corte && (
+        <p className="prop-ayuda">
+          La paridad termina antes del holdout de {simbolo} (desde {corte.slice(0, 10)}): su
+          pantalla enseña beneficio.
+        </p>
+      )}
       {error && <Aviso nivel="error">{error}</Aviso>}
       <ol className="trabajos-lista">
         {(lista.data ?? []).map((t) => (

@@ -25,6 +25,13 @@
   .fragil { background:rgba(243,211,122,.22); } .rechazado { background:rgba(255,92,92,.18); }
   .error { background:#2c2f35; color:var(--suave); }
   .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  /* PDF desde el navegador (plan de la fase 4, §3): todo en blanco y negro, todas las secciones. */
+  @media print {
+    body { background:#fff !important; color:#000 !important; }
+    nav { display:none !important; }
+    section { display:block !important; border:none; page-break-inside:avoid; }
+    th { background:#fff !important; }
+  }
 </style>
 </head>
 <body>
@@ -52,5 +59,13 @@
     {% endfor %}
   </table>
 </main>
+<script>
+// «PDF» desde Forja abre el reporte con #imprimir: se dibujan todas las pestañas y se imprime.
+if (location.hash === '#imprimir') window.addEventListener('load', () => {
+  document.querySelectorAll('nav button').forEach(b => b.click());
+  document.querySelectorAll('section').forEach(s => s.classList.add('activa'));
+  setTimeout(() => window.print(), 800);
+});
+</script>
 </body>
 </html>

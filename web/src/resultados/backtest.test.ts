@@ -110,11 +110,7 @@ describe("series", () => {
     expect(histograma([3, 3])).toEqual([{ desde: 3, hasta: 3, n: 2 }]);
   });
   it("puntos MAE/MFE sin nulos y con el color por resultado", () => {
-    const p = puntosMaeMfe([
-      op({}),
-      op({ mae: null }),
-      op({ neto: -2, mae: 1, mfe: 0 }),
-    ]);
+    const p = puntosMaeMfe([op({}), op({ mae: null }), op({ neto: -2, mae: 1, mfe: 0 })]);
     expect(p).toEqual([
       { mae: 0.1, mfe: 0.5, gana: true },
       { mae: 1, mfe: 0, gana: false },
@@ -130,10 +126,7 @@ describe("marcas de operaciones", () => {
     pierde: "error",
   };
   it("entrada con flecha según la dirección y salida con círculo según el neto", () => {
-    const m = marcasOperaciones(
-      [op({}), op({ direccion: -1, neto: -1 })],
-      colores,
-    );
+    const m = marcasOperaciones([op({}), op({ direccion: -1, neto: -1 })], colores);
     expect(m).toHaveLength(4);
     const largo = m.filter((x) => x.color === "azul");
     expect(largo[0]).toMatchObject({ shape: "arrowUp", position: "belowBar" });
@@ -141,15 +134,11 @@ describe("marcas de operaciones", () => {
     expect(corto).toMatchObject({ shape: "arrowDown", position: "aboveBar" });
     expect(m.find((x) => x.color === "ok")?.shape).toBe("circle");
     expect(m.find((x) => x.color === "error")?.shape).toBe("circle");
-    expect(m.map((x) => x.time)).toEqual(
-      [...m.map((x) => x.time)].sort((a, b) => a - b),
-    );
+    expect(m.map((x) => x.time)).toEqual([...m.map((x) => x.time)].sort((a, b) => a - b));
   });
   it("solo las que caen en la ventana", () => {
     const o = op({});
-    expect(
-      marcasOperaciones([o], colores, aSegundos(o.entrada_ts) + 1, Infinity),
-    ).toHaveLength(1);
+    expect(marcasOperaciones([o], colores, aSegundos(o.entrada_ts) + 1, Infinity)).toHaveLength(1);
     expect(marcasOperaciones([o], colores, 0, 10)).toHaveLength(0);
   });
 });

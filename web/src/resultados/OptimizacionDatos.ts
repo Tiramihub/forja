@@ -86,7 +86,9 @@ export const NOMBRE_CLASE: Record<ClaseMeseta, string> = {
  * nodos `excl_dias` y `excl_horas`, y la `direccion` de cada orden. */
 export function esExclusion(clave: string): boolean {
   return (
-    clave.startsWith("excl_dias.") || clave.startsWith("excl_horas.") || clave.endsWith(".direccion")
+    clave.startsWith("excl_dias.") ||
+    clave.startsWith("excl_horas.") ||
+    clave.endsWith(".direccion")
   );
 }
 

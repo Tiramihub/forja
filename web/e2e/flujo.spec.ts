@@ -57,8 +57,8 @@ test("crear, probar, validar, exportar y la paridad, sin errores", async ({ page
   await esperarHecho(page, "Validar");
   await panel.getByRole("button", { name: "Exportar", exact: true }).click();
   await esperarHecho(page, "Exportar");
-  await panel.getByLabel("Paridad desde").fill("2025-01-01");
-  await panel.getByLabel("Paridad hasta").fill("2025-06-30");
+  // El periodo por defecto termina antes del holdout (ADR-0037).
+  await expect(panel.getByText(/termina antes del holdout/)).toBeVisible();
   await panel.getByRole("button", { name: "Paridad", exact: true }).click();
   await esperarHecho(page, "Paridad");
 

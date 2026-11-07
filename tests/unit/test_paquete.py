@@ -167,6 +167,7 @@ def test_importar_con_resultados_no_pisa_los_que_ya_hay(pr: Proyectos, tmp_path:
     with Proyectos(tmp_path / "otro" / "proyectos.sqlite") as pr2:
         imp = importar(pr2, datos, otro)
         assert imp.resultados_copiados == ["validacion-aa"]
+        assert (otro / "validacion-aa" / "importado.json").is_file()  # marcado como importado
         assert json.loads((otro / "validacion-aa" / "informe.json").read_text())["veredicto"]
         imp2 = importar(pr2, datos, otro, nombre="Otra vez")
         assert imp2.resultados_existentes == ["validacion-aa"]

@@ -63,15 +63,7 @@ export interface PuntoCurva {
 
 export type Serie = [number, number][];
 
-const DIAS = [
-  "lunes",
-  "martes",
-  "miercoles",
-  "jueves",
-  "viernes",
-  "sabado",
-  "domingo",
-] as const;
+const DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"] as const;
 export const NOMBRE_DIA: Record<(typeof DIAS)[number], string> = {
   lunes: "lunes",
   martes: "martes",
@@ -87,8 +79,7 @@ const FORMATO = new Map<number, Intl.NumberFormat>();
 
 /** Número a la española («1 234,50»); null, NaN e infinito, en raya o ∞. Como `_numero` del reporte. */
 export function numero(v: unknown, dec = 2): string {
-  if (typeof v !== "number")
-    return v === null || v === undefined ? "—" : String(v);
+  if (typeof v !== "number") return v === null || v === undefined ? "—" : String(v);
   if (Number.isNaN(v)) return "—";
   if (!Number.isFinite(v)) return v > 0 ? "∞" : "—";
   let f = FORMATO.get(dec);
@@ -112,13 +103,10 @@ export function etiqueta(clave: string): string {
 }
 
 /** Los campos escalares de un grupo de métricas (los anidados se enseñan aparte). */
-export function escalares(
-  grupo: Record<string, unknown>,
-): [string, number | string | null][] {
+export function escalares(grupo: Record<string, unknown>): [string, number | string | null][] {
   const salida: [string, number | string | null][] = [];
   for (const [k, v] of Object.entries(grupo)) {
-    if (v === null || typeof v === "number" || typeof v === "string")
-      salida.push([k, v]);
+    if (v === null || typeof v === "number" || typeof v === "string") salida.push([k, v]);
   }
   return salida;
 }
@@ -163,20 +151,14 @@ export function curvaDrawdown(filas: PuntoCurva[]): Serie {
 }
 
 /** Beneficio por año ordenado, para las barras. */
-export function porPeriodo(
-  d: Record<string, number> | undefined,
-): [string, number][] {
+export function porPeriodo(d: Record<string, number> | undefined): [string, number][] {
   return Object.entries(d ?? {}).sort(([a], [b]) => a.localeCompare(b));
 }
 
 /** Celdas [hora, día, neto] del mapa día × hora (una matriz de 7 filas por 24 columnas). */
-export function celdasMapa(
-  mapa: number[][] | undefined,
-): [number, number, number][] {
+export function celdasMapa(mapa: number[][] | undefined): [number, number, number][] {
   const celdas: [number, number, number][] = [];
-  (mapa ?? []).forEach((fila, dia) =>
-    fila.forEach((v, hora) => celdas.push([hora, dia, v])),
-  );
+  (mapa ?? []).forEach((fila, dia) => fila.forEach((v, hora) => celdas.push([hora, dia, v])));
   return celdas;
 }
 

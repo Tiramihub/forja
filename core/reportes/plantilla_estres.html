@@ -30,6 +30,13 @@
   th { color:var(--suave); font-weight:500; } td.t, th.t { text-align:left; }
   .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
   footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+  /* PDF desde el navegador (plan de la fase 4, §3): todo en blanco y negro, todas las secciones. */
+  @media print {
+    body { background:#fff !important; color:#000 !important; }
+    nav { display:none !important; }
+    section { display:block !important; border:none; page-break-inside:avoid; }
+    th { background:#fff !important; }
+  }
 </style>
 </head>
 <body>
@@ -101,6 +108,14 @@ function histograma(id, v, color) {
 }
 histograma('g_neto', D.netos, x => x >= 0 ? '#c4ff1b' : '#ff5c5c');
 histograma('g_dd', D.dd_pct, () => '#ff5c5c');
+</script>
+<script>
+// «PDF» desde Forja abre el reporte con #imprimir: se dibujan todas las pestañas y se imprime.
+if (location.hash === '#imprimir') window.addEventListener('load', () => {
+  document.querySelectorAll('nav button').forEach(b => b.click());
+  document.querySelectorAll('section').forEach(s => s.classList.add('activa'));
+  setTimeout(() => window.print(), 800);
+});
 </script>
 </body>
 </html>

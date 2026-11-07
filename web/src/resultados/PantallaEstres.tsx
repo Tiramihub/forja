@@ -20,7 +20,12 @@ function opcionEquity(d: DatosEstres, c: Colores) {
   return {
     ...ejesComunes(c),
     xAxis: { type: "time", axisLine: { lineStyle: { color: c.borde } } },
-    yAxis: { type: "value", scale: true, name: "equity", splitLine: { lineStyle: { color: c.borde, opacity: 0.4 } } },
+    yAxis: {
+      type: "value",
+      scale: true,
+      name: "equity",
+      splitLine: { lineStyle: { color: c.borde, opacity: 0.4 } },
+    },
     series: [
       ...banda("p5-p95", b.p5, b.p95, c.azul, 0.18),
       ...banda("p25-p75", b.p25, b.p75, c.azul, 0.3),
@@ -78,7 +83,11 @@ function opcionHistograma(valores: number[], c: Colores, color: string, nombre: 
       axisLine: { lineStyle: { color: c.borde } },
       name: nombre,
     },
-    yAxis: { type: "value", name: "caminos", splitLine: { lineStyle: { color: c.borde, opacity: 0.4 } } },
+    yAxis: {
+      type: "value",
+      name: "caminos",
+      splitLine: { lineStyle: { color: c.borde, opacity: 0.4 } },
+    },
     series: [
       {
         type: "bar",
@@ -208,7 +217,12 @@ export function PantallaEstres({ carpeta }: { carpeta: Carpeta }) {
           <Tabla
             columnas={[
               { clave: "v", titulo: "Parámetros", celda: (f) => JSON.stringify(f.valores) },
-              { clave: "p", titulo: "Puntuación", numerica: true, celda: (f) => numero(f.puntuacion, 3) },
+              {
+                clave: "p",
+                titulo: "Puntuación",
+                numerica: true,
+                celda: (f) => numero(f.puntuacion, 3),
+              },
               { clave: "m", titulo: "Meseta", celda: (f) => f.meseta },
             ]}
             filas={diseno.data.top}

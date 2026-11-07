@@ -10,6 +10,7 @@ import math
 import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -38,6 +39,7 @@ from core.flujos.datos import (
     mercados_descarga,
     ultimas_descargas,
 )
+from core.flujos.paridad import solapa_holdout
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
@@ -50,6 +52,7 @@ from core.graph.validar import error_de_esquema
 from core.metrics.hurst import hurst_de_cierres, perfil_hurst
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
 from core.proyectos.paquete import (
+    IMPORTADO,
     Enlace,
     exportar,
     hash_origen,
@@ -597,6 +600,24 @@ def crear_app(
                 raise HTTPException(422, str(e)) from e
             except (KeyError, ValueError) as e:
                 raise HTTPException(422, str(e.args[0]) if e.args else str(e)) from e
+        if cuerpo.tipo == "paridad" and "paridad" in tareas:
+            # Desde la interfaz, la paridad termina antes del corte: su pantalla enseña beneficio
+            # (ADR-0037). El CLI la deja lanzar dentro, con su aviso.
+            try:
+                args = analizar("paridad", opciones)
+                hasta = date.fromisoformat(args.hasta)
+            except (ErrorPeticion, ValueError) as e:
+                raise HTTPException(422, str(e)) from e
+            simbolo = (args.data or "").upper()
+            with Registro(raiz / "forja.sqlite") as reg:
+                corte = solapa_holdout(reg, simbolo, hasta) if simbolo else None
+            if corte is not None:
+                raise HTTPException(
+                    422,
+                    f"La paridad entra en el holdout de {simbolo} (desde {corte}): desde la "
+                    "interfaz debe terminar antes. Mirar el beneficio de ese tramo gasta el "
+                    "holdout.",
+                )
         if cuerpo.tipo == "examen" and isinstance(opciones.get("validacion"), str):
             # La web da la ruta relativa al almacén; el comando la lee desde donde se ejecute.
             opciones["validacion"] = str(ruta_resultado(opciones["validacion"]))
@@ -689,6 +710,8 @@ def crear_app(
             "pruebas_familia": pruebas_familia(carpeta, manifiesto),
             # Las versiones con la lógica de la estrategia lanzada: el enlace sale de ahí.
             "versiones": versiones,
+            # Copiado de otro almacén al importar un proyecto: su corte puede ser otro.
+            "importado": (carpeta / IMPORTADO).is_file(),
         }
 
     def pruebas_familia(carpeta: Path, manifiesto: dict[str, Any] | None) -> int | None:
@@ -698,9 +721,15 @@ def crear_app(
             prueba = (manifiesto or {}).get("prueba_id")
             if isinstance(prueba, int):
                 try:
-                    familia = reg.obtener(prueba).hash_familia
+                    p = reg.obtener(prueba)
                 except KeyError:  # el registro no es el de este resultado
                     return None
+                # Un resultado importado trae el id de otro registro: solo vale si es la misma
+                # estrategia; si no, la N sería la de otra familia.
+                propia = (manifiesto or {}).get("estrategia", {}).get("hash_logica")
+                if propia is not None and p.hash_logica != propia:
+                    return None
+                familia = p.hash_familia
             elif (carpeta / "estrategia.json").is_file():
                 try:
                     familia = hash_familia(cargar_fichero(carpeta / "estrategia.json"))
@@ -731,7 +760,12 @@ def crear_app(
             # Un reporte se abre aislado: sus scripts no pueden usar la API (un resultado puede
             # llegar de un ZIP importado).
             return FileResponse(
-                f, headers={"Content-Security-Policy": "sandbox allow-scripts allow-popups"}
+                f,
+                headers={
+                    # Sin allow-same-origin: sus scripts no pueden usar la API. allow-modals deja
+                    # imprimirlo en PDF.
+                    "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-modals"
+                },
             )
         return FileResponse(f)
 
@@ -792,11 +826,12 @@ def crear_app(
         with Registro(raiz / "forja.sqlite") as reg:
             aperturas = reg.aperturas(simbolo)
             lista = reg.aperturas_de(simbolo)
+            gastado = reg.holdout_gastado(simbolo)
         return {
             "simbolo": simbolo,
             "aperturas": aperturas,
             "lista": lista,
-            "gastado": aperturas >= AVISO_HOLDOUT_GASTADO,
+            "gastado": gastado,
             "minimo_gastado": AVISO_HOLDOUT_GASTADO,
             "examinado": (carpeta / "examen.json").is_file(),
         }

@@ -404,5 +404,10 @@ describe("paridad desde el lienzo", () => {
       desde: "2026-05-01",
       hasta: "2026-10-31",
     });
+    // Con corte del holdout, termina el día antes y no entra en él.
+    expect(periodoParidad(new Date(Date.UTC(2026, 10, 7)), "2024-11-15T23:48:00Z")).toEqual({
+      desde: "2024-05-15",
+      hasta: "2024-11-14",
+    });
   });
 });

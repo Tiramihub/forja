@@ -43,6 +43,13 @@
   .vacio { color:var(--suave); padding:40px; text-align:center; border:1px dashed var(--borde);
            border-radius:10px; }
   footer { color:var(--suave); padding:16px 24px 32px; font-size:12px; }
+  /* PDF desde el navegador (plan de la fase 4, §3): todo en blanco y negro, todas las secciones. */
+  @media print {
+    body { background:#fff !important; color:#000 !important; }
+    nav { display:none !important; }
+    section { display:block !important; border:none; page-break-inside:avoid; }
+    th { background:#fff !important; }
+  }
 </style>
 </head>
 <body>
@@ -198,6 +205,14 @@ document.querySelectorAll('nav button').forEach(b => b.addEventListener('click',
   Object.values(graficos).forEach(g => g.resize());
 }));
 window.addEventListener('resize', () => Object.values(graficos).forEach(g => g.resize()));
+</script>
+<script>
+// «PDF» desde Forja abre el reporte con #imprimir: se dibujan todas las pestañas y se imprime.
+if (location.hash === '#imprimir') window.addEventListener('load', () => {
+  document.querySelectorAll('nav button').forEach(b => b.click());
+  document.querySelectorAll('section').forEach(s => s.classList.add('activa'));
+  setTimeout(() => window.print(), 800);
+});
 </script>
 </body>
 </html>
