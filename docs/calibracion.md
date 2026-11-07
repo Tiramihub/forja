@@ -357,6 +357,50 @@ al entrar):
     antes deja entrar otra vez.
 - **Los índices son los que más cambian** porque antes no pagaban casi nada.
 
+## Las 500 al azar repetidas con el motor 0.0.5 (2026-11-06)
+
+Las 500 estrategias de `test_entradas_al_azar_en_mercados_reales`, ahora con el código final: motor
+0.0.5, slippage de un cuarto del spread (ADR-0034) y serie de conversión en todos los flujos
+(ADR-0028). Misma configuración completa, en H1, sobre los datos del almacén y con un registro
+temporal. Ningún umbral se ha tocado.
+
+**Resultado: 500 de 500 rechazadas (100 %, el criterio pide al menos el 95 %).**
+
+| Motivo | Estrategias | Qué dice |
+|---|---|---|
+| `rendimiento_oos` | 500 | Sharpe del tramo de prueba por debajo de 0,5 |
+| `deriva_del_activo` | 332 | No le gana a entrar cada día a la misma hora (control de beta) |
+| `muestra` | 75 | Menos de 100 operaciones |
+| `riesgo` | 0 | Drawdown por encima del máximo |
+
+- **Todas caen en el primer filtro del embudo,** `rendimiento_oos`. Las 500 salen con
+  preveredicto de rechazo.
+- **Ninguna llega a las capas de significación.** Azar, Deflated Sharpe, PBO, Monte Carlo,
+  multiactivo, régimen y sensibilidad quedan en «no evaluada» en las 500. Esta prueba comprueba
+  el embudo con datos reales; la capa 8 se mide aparte, en `test_significacion_sobre_entradas_al_azar`.
+- **El control de beta falla en 332** y aprueba en 1. En las otras 167 no aplica: son las que
+  operan los dos lados.
+- **El reparto es el previsto:** 71 o 72 por mercado (EURUSD, GBPUSD, USDJPY, XAUUSD, GDAXI, ES
+  y NQ) y 166 o 167 por lado (largo, corto y ambos).
+- **Frente a la tanda del 2026-11-05** (motor 0.0.2): `rendimiento_oos` pasa de 497 a 500,
+  `deriva_del_activo` de 330 a 332, `muestra` de 58 a 75 y `riesgo` de 3 a 0. No se ha comparado
+  estrategia a estrategia, así que no se sabe cuánto de la diferencia es el código y cuánto el
+  orden de los rechazos.
+
+### Cómo se hizo
+
+- **Tiempo:** unas 6 h. Las 387 primeras en 4 h 47 min con la propia prueba de pytest
+  (2026-11-06, de las 08:36 a las 13:23) y las 113 últimas en 1 h 12 min.
+- **El proceso de pytest murió a las 13:23,** con la 387 sin terminar y sin dejar mensaje en el
+  log. La tanda del 2026-11-02 también se paró sin causa anotada (en la 434) y esta coincide con el
+  fin de la sesión que la lanzó. No se ha investigado más.
+- **Las 113 últimas** (de la 387 a la 499) se hicieron con el mismo bucle, los mismos argumentos
+  y el mismo registro temporal nuevo, pero fuera de pytest. Cada estrategia se valida
+  sola, sin depender de las demás, y el resultado no cambia por correr aparte.
+- **Cómo se contó:** la prueba de pytest no imprime recuentos ni motivos. Se leyeron de los
+  `informe.json` que cada validación deja en el almacén (`resultados/validacion-<clave>/`), uno
+  por estrategia, sin huecos ni repetidos (índices del 0 al 499).
+
 ## Pendiente
 
 - **El 0,25 no está medido.** Es una elección del ADR-0034. Si un día hay ejecuciones reales, hay
