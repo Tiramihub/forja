@@ -1,11 +1,16 @@
 name: Web
 
+# Las pruebas de punta a punta corren contra la API: también se lanzan si cambia el lado Python.
 on:
   push:
     branches: [main]
-    paths: ["web/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "api/**", "core/**", "workers/**", "cli/**", "scripts/**",
+            "tests/fixtures/paridad_e2e/**", "pyproject.toml", "uv.lock",
+            ".github/workflows/web.yml"]
   pull_request:
-    paths: ["web/**", ".github/workflows/web.yml"]
+    paths: ["web/**", "api/**", "core/**", "workers/**", "cli/**", "scripts/**",
+            "tests/fixtures/paridad_e2e/**", "pyproject.toml", "uv.lock",
+            ".github/workflows/web.yml"]
 
 jobs:
   web:
@@ -31,6 +36,14 @@ jobs:
         run: npm test
       - name: Compilación
         run: npm run build
+      - name: Python para la API de punta a punta
+        uses: astral-sh/setup-uv@v10.3.2
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - name: Entorno de Python
+        working-directory: .
+        run: uv sync --frozen
       - name: Navegador de Playwright
         run: npx playwright install chromium
       - name: Pruebas de extremo a extremo y capturas

@@ -13,6 +13,7 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   validar: "Validar",
   estres: "Estrés",
   exportar: "Exportar",
+  paridad: "Paridad",
 };
 
 const ESTADOS: Record<string, string> = {
@@ -32,6 +33,14 @@ export function versionDe(t: Trabajo): number | null {
 
 export type Lenguaje = "mql5" | "mql4";
 
+/** Los seis meses cerrados antes del mes en curso: el periodo de paridad por defecto. */
+export function periodoParidad(hoy: Date = new Date()): { desde: string; hasta: string } {
+  const fin = new Date(Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), 0));
+  const ini = new Date(Date.UTC(fin.getUTCFullYear(), fin.getUTCMonth() - 5, 1));
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  return { desde: iso(ini), hasta: iso(fin) };
+}
+
 /** Las opciones de cada trabajo de un clic. Son las del CLI con sus valores por defecto: la API las
  * pasa por el mismo analizador que `forja <comando>`. El backtest lleva además los costes por
  * defecto de los ajustes (`costes`), explícitos, para que el manifiesto los guarde. */
@@ -39,7 +48,15 @@ export function pedido(
   tipo: string,
   estrategia: number,
   version: number,
-  op: { simbolo: string; tf: string; rapida: boolean; lenguaje: Lenguaje; compilar: boolean },
+  op: {
+    simbolo: string;
+    tf: string;
+    rapida: boolean;
+    lenguaje: Lenguaje;
+    compilar: boolean;
+    desde?: string;
+    hasta?: string;
+  },
   costes: Record<string, unknown> = {},
 ): PedidoTrabajo {
   const v = { estrategia, numero: version };
@@ -52,6 +69,10 @@ export function pedido(
         compilar: op.compilar && op.lenguaje === "mql5",
       },
     };
+  }
+  if (tipo === "paridad") {
+    // Con los datos del bróker que exporta el terminal, no con los del almacén (§11).
+    return { tipo, version: v, opciones: { data: op.simbolo, desde: op.desde, hasta: op.hasta } };
   }
   const opciones: Record<string, unknown> = { data: op.simbolo, tf: op.tf };
   if (tipo === "backtest") Object.assign(opciones, costes);
@@ -155,6 +176,7 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
   const [rapida, setRapida] = useState(true);
   const [lenguaje, setLenguaje] = useState<Lenguaje>("mql5");
   const [compilar, setCompilar] = useState(false);
+  const [periodo, setPeriodo] = useState(periodoParidad);
   const [error, setError] = useState<string | null>(null);
 
   const lanzar = async (tipo: string) => {
@@ -172,6 +194,8 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
             rapida,
             lenguaje,
             compilar,
+            desde: periodo.desde,
+            hasta: periodo.hasta,
           },
           costesBacktest(ajustes.data?.ajustes),
         ),
@@ -212,7 +236,7 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
       </label>
       <div className="trabajos-botones">
         {Object.entries(TIPOS_TRABAJO)
-          .filter(([t]) => t !== "exportar")
+          .filter(([t]) => t !== "exportar" && t !== "paridad")
           .map(([t, nombre]) => (
             <button
               key={t}
@@ -255,6 +279,31 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
           onClick={() => void lanzar("exportar")}
         >
           Exportar
+        </button>
+      </div>
+      <div className="trabajos-exportar">
+        <input
+          className="prop-campo"
+          type="date"
+          aria-label="Paridad desde"
+          value={periodo.desde}
+          onChange={(e) => setPeriodo({ ...periodo, desde: e.target.value })}
+        />
+        <input
+          className="prop-campo"
+          type="date"
+          aria-label="Paridad hasta"
+          value={periodo.hasta}
+          onChange={(e) => setPeriodo({ ...periodo, hasta: e.target.value })}
+        />
+        <button
+          type="button"
+          className="herramienta"
+          disabled={version === null || simbolo === null || !periodo.desde || !periodo.hasta}
+          title="Pasa el EA por el Strategy Tester de MT5 y lo compara con el motor (necesita el terminal de este PC)"
+          onClick={() => void lanzar("paridad")}
+        >
+          Paridad
         </button>
       </div>
       {error && <Aviso nivel="error">{error}</Aviso>}

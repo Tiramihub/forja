@@ -31,7 +31,7 @@ import {
 } from "./modelo";
 import { datosOrden } from "./orden";
 import { direcciones, mapaCalor, marcas, nivelCalor, textoPct, velas } from "./senales";
-import { pedido, versionDe } from "./Trabajos";
+import { pedido, periodoParidad, versionDe } from "./Trabajos";
 import copia from "./pruebas/catalogo.json";
 
 const cat = new Catalogo(
@@ -383,5 +383,26 @@ describe("trabajos de un clic", () => {
     const t = { opciones: { estrategia: String.raw`C:\almacen\estrategias\e3\v12.json` } } as never;
     expect(versionDe(t)).toBe(12);
     expect(versionDe({ opciones: { estrategia: "cruce.json" } } as never)).toBeNull();
+  });
+});
+
+describe("paridad desde el lienzo", () => {
+  it("pide la paridad con el símbolo y el periodo, y propone los seis meses cerrados", () => {
+    const op = {
+      simbolo: "XAUUSD",
+      tf: "H1",
+      rapida: true,
+      lenguaje: "mql5" as const,
+      compilar: false,
+    };
+    expect(pedido("paridad", 3, 2, { ...op, desde: "2025-01-01", hasta: "2025-06-30" })).toEqual({
+      tipo: "paridad",
+      version: { estrategia: 3, numero: 2 },
+      opciones: { data: "XAUUSD", desde: "2025-01-01", hasta: "2025-06-30" },
+    });
+    expect(periodoParidad(new Date(Date.UTC(2026, 10, 7)))).toEqual({
+      desde: "2026-05-01",
+      hasta: "2026-10-31",
+    });
   });
 });
