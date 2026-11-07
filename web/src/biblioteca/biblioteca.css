@@ -1,0 +1,130 @@
+/* Biblioteca y Blueprint. Solo los tokens del sistema de diseño; los controles son los de
+ * gestion.css y del lienzo. */
+
+.biblioteca-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.biblioteca-tarjeta {
+  display: grid;
+  gap: 6px;
+}
+.biblioteca-tarjeta-abierta {
+  grid-column: 1 / -1;
+}
+.biblioteca-cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.biblioteca-cabecera h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.biblioteca-perfil {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  white-space: nowrap;
+}
+.biblioteca-perfil-tendencia {
+  color: var(--azul);
+}
+.biblioteca-perfil-reversion {
+  color: var(--morado);
+}
+.biblioteca-datos,
+.biblioteca-reporte {
+  margin: 0;
+  font-size: 12px;
+}
+.biblioteca-compat {
+  margin-left: 8px;
+  font-size: 11px;
+}
+.biblioteca-compat-a_favor {
+  color: var(--ok);
+}
+.biblioteca-compat-en_contra {
+  color: var(--error);
+}
+.biblioteca-detalle,
+.biblioteca-propuesta {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  border-top: 1px solid var(--borde);
+  padding-top: 8px;
+}
+
+.blueprint-pasos {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.blueprint-paso {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: var(--radio-chico);
+  border: 1px solid var(--borde);
+  background: transparent;
+  color: var(--texto-suave);
+  cursor: pointer;
+}
+.blueprint-paso-actual {
+  color: var(--texto);
+  border-color: var(--acento);
+}
+.blueprint-dias {
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+}
+.blueprint-dias legend {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.blueprint-nav {
+  margin-top: 12px;
+}
+.blueprint-lista {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+.blueprint-lista li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 4px 8px;
+  border-left: 3px solid var(--borde);
+  background: var(--panel-2);
+  border-radius: var(--radio-chico);
+}
+.blueprint-lista li > span {
+  min-width: 70px;
+  font-weight: 600;
+}
+.blueprint-si {
+  border-left-color: var(--ok) !important;
+}
+.blueprint-no {
+  border-left-color: var(--error) !important;
+}
+.blueprint-pendiente {
+  border-left-color: var(--aviso) !important;
+}

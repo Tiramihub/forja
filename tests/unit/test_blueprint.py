@@ -112,3 +112,17 @@ def test_asistente() -> None:
     assert b.blueprint.riesgo_valor == 2.0 and b.blueprint.tiempo == "fin_dia"
     assert asistente("intradia", "XAUUSD", "medio").plantilla == "base-cruce_medias"
     assert "sin datos" in asistente("intradia", "XAUUSD", "medio").motivo
+
+
+def test_cada_plantilla_trae_su_reporte_al_dia() -> None:
+    """El reporte sintético es del grafo de hoy: si la plantilla cambia, hay que rehacerlo con
+    `uv run python scripts/reportes_plantillas.py`."""
+    from core.blueprint.plantillas import reporte
+
+    for p in plantillas():
+        r = reporte(p.id)
+        assert r is not None, f"falta el reporte de {p.id}"
+        assert r["hash_completo"] == hash_completo(p.grafo), f"el reporte de {p.id} es viejo"
+        assert set(r["series"]) == {"paseo", "deriva"}
+        assert "no promete rentabilidad" in r["aviso"]
+        assert "aparte" in r["registro"]

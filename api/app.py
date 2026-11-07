@@ -11,7 +11,7 @@ import os
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request
@@ -21,6 +21,8 @@ from pydantic import BaseModel, Field, ValidationError
 import core
 from cli.config import raiz_almacen
 from core import ajustes as aj
+from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
+from core.blueprint.plantillas import TIMEFRAME_DE, asistente, plantilla, plantillas, reporte
 from core.data.almacen import Almacen
 from core.data.descargar.fichas import cargar_costes
 from core.data.ficha import fichas_ejemplo
@@ -40,10 +42,12 @@ from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
+from core.graph.huella import huella
 from core.graph.migrar import GrafoInvalido, cargar, cargar_fichero, migrar
 from core.graph.salud import estilo, riesgo, salud
 from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import error_de_esquema
+from core.metrics.hurst import hurst_de_cierres, perfil_hurst
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
 from core.proyectos.paquete import (
     Enlace,
@@ -87,6 +91,28 @@ class PeticionSalud(BaseModel):
     operaciones: int | None = None
     duracion_mediana_min: float | None = None
     capital: float = 10_000.0
+
+
+class PeticionHuella(BaseModel):
+    grafo: dict[str, Any]
+    simbolo: str | None = None
+    tf: str | None = None
+
+
+class UsarPlantilla(BaseModel):
+    proyecto: int
+    nombre: str | None = Field(default=None, max_length=200)
+
+
+class PeticionAsistente(BaseModel):
+    estilo: Literal["scalping", "intradia", "swing"]
+    simbolo: str = Field(min_length=1, max_length=32)
+    riesgo: Literal["bajo", "medio", "alto"]
+
+
+class GuardarBlueprint(BaseModel):
+    proyecto: int
+    blueprint: dict[str, Any]
 
 
 class VersionGuardada(BaseModel):
@@ -373,6 +399,145 @@ def crear_app(
             "regimen": None,
             "regimen_aviso": "Sin clasificador: llega en la fase 5.",
         }  # fmt: skip
+
+    # --- huella, biblioteca, asistente y Blueprint (paso 8) ---------------------------
+
+    hursts: dict[tuple[str, str], Any] = {}
+
+    def hurst_de(simbolo: str, tf: str) -> Any:
+        """El Hurst del activo con las barras anteriores al corte (ADR-0037), en caché; None si
+        no hay datos del símbolo o no bastan."""
+        clave = (simbolo.upper(), tf)
+        if clave not in hursts:
+            try:
+                m, _ = mercado_hasta_corte(simbolo, tf, None)
+                hursts[clave] = hurst_de_cierres(m.barra.c)
+            except ErrorBacktest, ErrorMercado, ValueError, FileNotFoundError:
+                hursts[clave] = None
+        return hursts[clave]
+
+    def huella_json(g: Grafo, simbolo: str | None, tf: str | None = None) -> dict[str, Any]:
+        hu = huella(g, hurst_de(simbolo, tf or g.timeframe) if simbolo else None)
+        return {**hu.__dict__, "simbolo": simbolo.upper() if simbolo else None}
+
+    @app.post("/api/lienzo/huella")
+    def ver_huella(pet: PeticionHuella) -> dict[str, Any]:
+        """Perfil de la estrategia, Hurst del activo y compatibilidad. No es un backtest."""
+        return huella_json(grafo_valido(pet.grafo), pet.simbolo, pet.tf)
+
+    def resumen_reporte(id_: str) -> dict[str, Any] | None:
+        r = reporte(id_)
+        if r is None:
+            return None
+        series = r.get("series", {})
+        return {s: (v or {}).get("veredicto") for s, v in series.items()}
+
+    @app.get("/api/biblioteca")
+    def biblioteca(simbolo: str | None = None) -> list[dict[str, Any]]:
+        """Las plantillas, con su reporte sintético y, si se da un símbolo, su compatibilidad
+        con el Hurst de ese activo en el timeframe de cada plantilla."""
+        salida = []
+        for p in plantillas():
+            fila: dict[str, Any] = {
+                "id": p.id,
+                "nombre": p.nombre,
+                "descripcion": p.descripcion,
+                "origen": p.origen,
+                "perfil": p.perfil,
+                "timeframe": p.grafo.timeframe,
+                "simbolo": p.grafo.simbolo_por_defecto,
+                "estilo": estilo(p.grafo),
+                "nodos": len(p.grafo.nodos),
+                "reporte": resumen_reporte(p.id),
+            }
+            if simbolo:
+                h = huella_json(p.grafo, simbolo)
+                fila |= {"hurst": h["hurst"], "compatibilidad": h["compatibilidad"]}
+            salida.append(fila)
+        return salida
+
+    @app.get("/api/biblioteca/{id_}")
+    def ver_plantilla(id_: str, simbolo: str | None = None) -> dict[str, Any]:
+        try:
+            p = plantilla(id_)
+        except KeyError as e:
+            raise HTTPException(404, str(e.args[0])) from e
+        return {
+            "id": p.id,
+            "nombre": p.nombre,
+            "descripcion": p.descripcion,
+            "origen": p.origen,
+            "grafo": p.grafo.model_dump(mode="json", exclude_none=True),
+            "blueprint": None if p.blueprint is None else p.blueprint.model_dump(mode="json"),
+            "reporte": reporte(p.id),
+            "huella": huella_json(p.grafo, simbolo or p.grafo.simbolo_por_defecto),
+        }
+
+    def guardar_grafo_nuevo(
+        proyecto_id: int, nombre: str, g: Grafo, comentario: str
+    ) -> dict[str, Any]:
+        try:
+            with proyectos() as pr:
+                e = pr.crear_estrategia(proyecto_id, nombre)
+                v = pr.guardar(e.id, g, comentario)
+        except ErrorProyectos as x:
+            raise HTTPException(409, str(x)) from x
+        return {"estrategia": e.__dict__, "version": v.__dict__}
+
+    @app.post("/api/biblioteca/{id_}/usar", status_code=201)
+    def usar_plantilla(id_: str, cuerpo: UsarPlantilla) -> dict[str, Any]:
+        """Una estrategia nueva del proyecto con la plantilla como v1."""
+        try:
+            p = plantilla(id_)
+        except KeyError as e:
+            raise HTTPException(404, str(e.args[0])) from e
+        return guardar_grafo_nuevo(cuerpo.proyecto, cuerpo.nombre or p.nombre, p.grafo,
+                                   f"Desde la plantilla {p.nombre}")  # fmt: skip
+
+    @app.post("/api/asistente")
+    def asistente_inicio(pet: PeticionAsistente) -> dict[str, Any]:
+        """Estilo, mercado y riesgo → una plantilla configurada. Con datos del activo, elige
+        por su Hurst (sin el holdout)."""
+        tf = TIMEFRAME_DE[pet.estilo]
+        h = hurst_de(pet.simbolo, tf)
+        prop = asistente(pet.estilo, pet.simbolo, pet.riesgo,
+                         perfil_activo=None if h is None else perfil_hurst(h.h))  # fmt: skip
+        return {
+            "plantilla": prop.plantilla,
+            "motivo": prop.motivo,
+            "hurst": None if h is None else h.h,
+            "blueprint": prop.blueprint.model_dump(mode="json"),
+            "grafo": prop.grafo.model_dump(mode="json", exclude_none=True),
+            "lista_de_control": [x.__dict__ for x in lista_de_control(prop.grafo)],
+        }
+
+    def grafo_de_blueprint(datos: dict[str, Any]) -> tuple[Blueprint, Grafo]:
+        try:
+            bp = Blueprint.model_validate(datos)
+            return bp, a_grafo(bp)
+        except ValidationError as e:
+            campos = [
+                {"campo": ".".join(str(x) for x in d["loc"]), "mensaje": d["msg"]}
+                for d in e.errors()
+            ]
+            raise HTTPException(422, campos) from e
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+
+    @app.post("/api/blueprint/grafo")
+    def blueprint_grafo(datos: dict[str, Any]) -> dict[str, Any]:
+        """El grafo del formulario y la lista de control del último paso. No guarda nada."""
+        _, g = grafo_de_blueprint(datos)
+        return {
+            "grafo": g.model_dump(mode="json", exclude_none=True),
+            "lista_de_control": [x.__dict__ for x in lista_de_control(g)],
+            "pasos": {"guiado": list(PASOS_GUIADO), "avanzado": list(PASOS_AVANZADO)},
+        }
+
+    @app.post("/api/blueprint/guardar", status_code=201)
+    def blueprint_guardar(cuerpo: GuardarBlueprint) -> dict[str, Any]:
+        bp, g = grafo_de_blueprint(cuerpo.blueprint)
+        return guardar_grafo_nuevo(cuerpo.proyecto, bp.nombre, g, f"Desde el Blueprint ({bp.modo})")
 
     # --- trabajos -----------------------------------------------------------------
 
