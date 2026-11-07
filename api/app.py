@@ -37,7 +37,7 @@ from core.graph.tipos import TipoPuerto, compatible
 from core.graph.validar import error_de_esquema
 from core.proyectos import ErrorProyectos, Proyectos, copia_de_seguridad, diferencia
 from core.trials.manifiesto import Manifiesto
-from core.trials.registro import Registro
+from core.trials.registro import AVISO_HOLDOUT_GASTADO, Registro
 from core.validate.contexto import MAX_MERCADOS
 from workers.cola import ESTADOS_FINALES, Cola, ErrorPeticion, Tarea
 from workers.tareas import TAREAS, analizar, opciones_de
@@ -381,6 +381,9 @@ def crear_app(
         opciones = dict(cuerpo.opciones)
         if cuerpo.version is not None:
             opciones["estrategia"] = str(fichero_de_version(cuerpo.version))
+        if cuerpo.tipo == "examen" and isinstance(opciones.get("validacion"), str):
+            # La web da la ruta relativa al almacén; el comando la lee desde donde se ejecute.
+            opciones["validacion"] = str(ruta_resultado(opciones["validacion"]))
         return encolar(cuerpo.tipo, opciones)
 
     @app.get("/api/trabajos")
@@ -543,6 +546,26 @@ def crear_app(
             "c": b.c[sel].tolist(),
             "recortado": len(idx) > tope,
             "corte_holdout": ts_a_iso(corte),
+        }
+
+    @app.get("/api/resultados/examen")
+    def estado_examen(ruta: str) -> dict[str, Any]:
+        """Lo que hay que ver antes de abrir el holdout: cuántas veces se ha abierto ya el del
+        activo de esta validación (en todas las estrategias) y si esta ya se examinó. Solo lee."""
+        carpeta = ruta_resultado(ruta)
+        if not (carpeta / "informe.json").is_file():
+            raise HTTPException(422, f"{ruta} no es una carpeta de validación")
+        simbolo = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))["simbolo"]
+        with Registro(raiz / "forja.sqlite") as reg:
+            aperturas = reg.aperturas(simbolo)
+            lista = reg.aperturas_de(simbolo)
+        return {
+            "simbolo": simbolo,
+            "aperturas": aperturas,
+            "lista": lista,
+            "gastado": aperturas >= AVISO_HOLDOUT_GASTADO,
+            "minimo_gastado": AVISO_HOLDOUT_GASTADO,
+            "examinado": (carpeta / "examen.json").is_file(),
         }
 
     @app.post("/api/resultados/repetir", status_code=202)

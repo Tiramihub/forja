@@ -19,3 +19,37 @@ describe("resultados", () => {
     expect(sinCostes(null)).toBe(false);
   });
 });
+
+import { confirmaExamen, nombreParaConfirmar, resumenLote, type Pareja } from "./validacion";
+
+describe("validación, examen y lote", () => {
+  it("el examen pide escribir el nombre de la estrategia, exacto", () => {
+    expect(nombreParaConfirmar("ref-01-cruce-ema", "estrategias/e3/v1.json")).toBe(
+      "ref-01-cruce-ema",
+    );
+    const nombre = nombreParaConfirmar(undefined, "estrategias/e3/cruce_ema.json");
+    expect(nombre).toBe("cruce_ema");
+    expect(confirmaExamen("cruce_ema", nombre)).toBe(true);
+    expect(confirmaExamen(" cruce_ema ", nombre)).toBe(true);
+    expect(confirmaExamen("cruce", nombre)).toBe(false);
+    expect(confirmaExamen("", "")).toBe(false);
+  });
+
+  it("el resumen del lote separa las que fallaron", () => {
+    const p = (veredicto: Pareja["veredicto"]) =>
+      ({
+        estrategia: "a",
+        simbolo: "X",
+        veredicto,
+        motivos: [],
+        carpeta: null,
+      }) as Pareja;
+    expect(resumenLote([p("robusto"), p("rechazado"), p("rechazado"), p(null)])).toEqual({
+      robusto: 1,
+      moderado: 0,
+      fragil: 0,
+      rechazado: 2,
+      error: 1,
+    });
+  });
+});

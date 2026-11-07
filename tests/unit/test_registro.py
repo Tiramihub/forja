@@ -304,6 +304,19 @@ def test_repetir_como_seleccion_la_hace_contar(registro: Registro) -> None:
     assert registro.contar(HF) == 1
 
 
+def test_quien_abrio_el_holdout_de_un_activo(tmp_path: Path) -> None:
+    """Antes del examen se enseña qué estrategias abrieron ya el holdout (pregunta 12)."""
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        reg.fijar_corte("XAUUSD", "H1", "2024-01-01T00:00:00+00:00")
+        assert reg.aperturas_de("XAUUSD") == []
+        reg.abrir_holdout("XAUUSD", "H1", "a" * 64)
+        reg.abrir_holdout("XAUUSD", "M15", "b" * 64)
+        lista = reg.aperturas_de("XAUUSD")
+    pares = [(x["hash_logica"], x["timeframe"]) for x in lista]
+    assert pares == [("a" * 64, "H1"), ("b" * 64, "M15")]
+    assert len(lista) == 2 and all(x["veredicto"] is None for x in lista)
+
+
 def _fijar_cortes(ruta: str) -> list[str]:
     """En un proceso aparte: fija el corte de 300 activos, como un trabajo de la cola."""
     with Registro(Path(ruta)) as reg:

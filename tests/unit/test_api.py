@@ -328,3 +328,23 @@ def test_salud_riesgo_estilo_y_el_hueco_del_regimen(cliente: TestClient) -> None
     grafo["nodos"] = [n for n in grafo["nodos"] if not n["tipo"].startswith("salida.")]
     r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
     assert r["salud"]["pct"] < 100.0 and "G09" in {f["codigo"] for f in r["salud"]["fallos"]}
+
+
+def test_estado_del_examen_cuenta_las_aperturas_del_activo(tmp_path: Path) -> None:
+    """Antes de abrir el holdout la web enseña cuántas veces se ha abierto ya el del activo."""
+    almacen = tmp_path / "almacen"
+    carpeta = almacen / "resultados" / "validacion-abc"
+    carpeta.mkdir(parents=True)
+    (carpeta / "informe.json").write_text(json.dumps({"simbolo": "XAUUSD"}), encoding="utf-8")
+    (almacen / "resultados" / "otra").mkdir()
+    with TestClient(crear_app(almacen, PRUEBA)) as c:
+        r = c.get("/api/resultados/examen", params={"ruta": "resultados/validacion-abc"}).json()
+        assert r["simbolo"] == "XAUUSD" and r["aperturas"] == 0 and r["lista"] == []
+        assert r["gastado"] is False and r["examinado"] is False
+        (carpeta / "examen.json").write_text("{}", encoding="utf-8")
+        r = c.get("/api/resultados/examen", params={"ruta": "resultados/validacion-abc"}).json()
+        assert r["examinado"] is True
+        sin_informe = c.get("/api/resultados/examen", params={"ruta": "resultados/otra"})
+        assert sin_informe.status_code == 422
+        fuera = c.get("/api/resultados/examen", params={"ruta": "resultados/../forja.sqlite"})
+        assert fuera.status_code == 404
