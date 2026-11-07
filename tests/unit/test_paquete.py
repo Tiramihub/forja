@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from core.graph.hash import hash_completo
+from core.graph.hash import hash_completo, hash_logica
 from core.graph.migrar import cargar, cargar_fichero
 from core.proyectos import ErrorProyectos, Proyectos
 from core.proyectos.paquete import (
@@ -36,23 +36,34 @@ def con_param(g: object, nodo: str, param: str, valor: float) -> object:
 def resultado(
     raiz: Path, carpeta: str, g: object, creado: str, veredicto: str | None = None
 ) -> None:
+    """Un backtest de `g`, o con `veredicto` una validación de `g`. Como la de verdad, la
+    validación guarda en el manifiesto la combinación elegida (otros parámetros) y el hash de
+    la estrategia lanzada en `informe.json`."""
     d = raiz / carpeta
     d.mkdir(parents=True)
+    en_manifiesto = con_param(g, "rapida", "periodo", 77) if veredicto else g
     (d / "manifest.json").write_text(
         json.dumps(
             {
                 "creado": creado,
                 "comando": "forja validar x.json",
-                "estrategia": {"hash_completo": hash_completo(g), "ruta": "x.json"},  # type: ignore[arg-type]
+                "estrategia": {
+                    "hash_completo": hash_completo(en_manifiesto),  # type: ignore[arg-type]
+                    "hash_logica": hash_logica(en_manifiesto),  # type: ignore[arg-type]
+                    "ruta": "x.json",
+                },
                 "dataset": {"simbolo": "XAUUSD", "timeframe": "H1"},
             }
         ),
         encoding="utf-8",
     )
     if veredicto:
-        (d / "informe.json").write_text(
-            json.dumps({"veredicto": veredicto, "simbolo": "XAUUSD"}), encoding="utf-8"
-        )
+        informe = {
+            "veredicto": veredicto,
+            "simbolo": "XAUUSD",
+            "estrategia": {"hash_logica": hash_logica(g)},  # type: ignore[arg-type]
+        }
+        (d / "informe.json").write_text(json.dumps(informe), encoding="utf-8")
     (d / "metricas.json").write_text("{}", encoding="utf-8")
 
 
@@ -204,12 +215,31 @@ def test_importar_rechaza_rutas_que_salen(pr: Proyectos, tmp_path: Path, ruta: s
     assert not (tmp_path / "fuera.json").exists()
 
 
-def test_versiones_con_hash(pr: Proyectos) -> None:
+def test_versiones_con_logica(pr: Proyectos) -> None:
     p = pr.crear_proyecto("Oro")
     a, b = pr.crear_estrategia(p.id, "A"), pr.crear_estrategia(p.id, "B")
     g = grafo()
     pr.guardar(a.id, g, "uno")
     pr.guardar(b.id, g, "el mismo grafo")
-    pares = pr.versiones_con_hash(hash_completo(g))  # type: ignore[arg-type]
-    assert [(e.nombre, v.numero) for e, v in pares] == [("A", 1), ("B", 1)]
-    assert pr.versiones_con_hash("0" * 64) == []
+    # Solo cambia una posición: otra versión, la misma lógica.
+    d = g.model_dump(mode="json")  # type: ignore[attr-defined]
+    d["nodos"][0]["posicion"] = [5.0, 5.0]
+    pr.guardar(a.id, cargar(d), "movido")
+    pr.guardar(a.id, con_param(g, "rapida", "periodo", 30), "otra lógica")
+    pares = pr.versiones_con_logica(hash_logica(g))  # type: ignore[arg-type]
+    assert [(e.nombre, v.numero) for e, v in pares] == [("A", 1), ("A", 2), ("B", 1)]
+    assert pr.versiones_con_logica("0" * 64) == []
+
+
+def test_una_validacion_se_liga_por_la_estrategia_lanzada(tmp_path: Path) -> None:
+    """Su manifiesto lleva la combinación elegida, que no es ninguna versión guardada."""
+    from core.proyectos.paquete import hash_origen
+
+    res = tmp_path / "resultados"
+    g = grafo()
+    resultado(res, "validacion-aa", g, "2026-11-04T00:00:00Z", veredicto="rechazado")
+    m = json.loads((res / "validacion-aa" / "manifest.json").read_text())
+    assert m["estrategia"]["hash_logica"] != hash_logica(g)  # type: ignore[arg-type]
+    assert hash_origen(res / "validacion-aa", m) == hash_logica(g)  # type: ignore[arg-type]
+    [e] = indice_resultados(res)
+    assert e.hash_logica == hash_logica(g)  # type: ignore[arg-type]

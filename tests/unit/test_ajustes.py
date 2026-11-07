@@ -1,5 +1,6 @@
 """Ajustes de la instalación (core/ajustes.py)."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -71,3 +72,22 @@ def test_el_terminal_lee_la_ruta_en_cada_llamada(monkeypatch: pytest.MonkeyPatch
     assert terminal.mt5() == Path(r"X:\dos")
     monkeypatch.delenv("FORJA_MT5")
     assert terminal.mt5() == Path(MT5_POR_DEFECTO)
+
+
+def test_el_cli_aplica_la_ruta_de_los_ajustes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from cli.config import aplicar_ajustes
+
+    monkeypatch.setenv("FORJA_DATA_STORE", str(tmp_path))
+    monkeypatch.delenv("FORJA_MT5", raising=False)
+    assert aplicar_ajustes() is None and "FORJA_MT5" not in os.environ
+    guardar(tmp_path, Ajustes(ruta_mt5=r"E:\MT5"))
+    assert aplicar_ajustes() is None
+    assert os.environ["FORJA_MT5"] == r"E:\MT5"
+    monkeypatch.setenv("FORJA_MT5", r"F:\manda")
+    assert aplicar_ajustes() is None
+    assert os.environ["FORJA_MT5"] == r"F:\manda"
+    monkeypatch.delenv("FORJA_MT5")
+    (tmp_path / "ajustes.json").write_text("{", encoding="utf-8")
+    assert aplicar_ajustes()

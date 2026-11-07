@@ -18,6 +18,7 @@ def mt5() -> Path:
     la pone en el entorno de cada trabajo desde los ajustes (`core/ajustes.py`)."""
     return Path(os.environ.get(VARIABLE_MT5) or MT5_POR_DEFECTO)
 
+
 _RESULTADO = re.compile(r"Result:\s*(\d+) errors?,\s*(\d+) warnings?", re.IGNORECASE)
 _LINEA = re.compile(r".*\b(error|warning)\b.*:.*", re.IGNORECASE)
 

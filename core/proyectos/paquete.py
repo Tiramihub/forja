@@ -25,7 +25,7 @@ from typing import Any
 import core
 from core.canonico import json_canonico
 from core.graph.esquema import Grafo
-from core.graph.hash import forma, hash_completo
+from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar
 from core.proyectos import ErrorProyectos, Proyecto, Proyectos
 
@@ -37,14 +37,25 @@ _NOMBRE_SEGURO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,199}$")
 
 @dataclass(frozen=True)
 class Enlace:
-    """Un resultado del almacén y la estrategia de su manifiesto."""
+    """Un resultado del almacén y la estrategia de la que sale."""
 
     carpeta: str  # nombre de la carpeta en resultados/
-    hash_completo: str
+    hash_logica: str  # el de la estrategia de origen (ver `hash_origen`)
     comando: str
     creado: str
     simbolo: str
     timeframe: str
+
+
+def hash_origen(carpeta: Path, manifiesto: dict[str, Any]) -> str:
+    """El `hash_logica` de la estrategia que se lanzó. En un backtest es el del manifiesto; una
+    validación guarda en el manifiesto la combinación elegida por la optimización, y el de la
+    estrategia lanzada va en `informe.json`. Es el que se compara con el de cada versión."""
+    try:
+        informe = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))
+        return str(informe["estrategia"]["hash_logica"])
+    except OSError, ValueError, KeyError, TypeError:
+        return str(manifiesto["estrategia"]["hash_logica"])
 
 
 def indice_resultados(resultados: Path) -> list[Enlace]:
@@ -58,7 +69,7 @@ def indice_resultados(resultados: Path) -> list[Enlace]:
             enlaces.append(
                 Enlace(
                     carpeta=f.parent.name,
-                    hash_completo=str(m["estrategia"]["hash_completo"]),
+                    hash_logica=hash_origen(f.parent, m),
                     comando=str(m.get("comando", "")),
                     creado=str(m.get("creado", "")),
                     simbolo=str(m["dataset"]["simbolo"]),
@@ -113,14 +124,15 @@ def resumen(
     versión o el último resultado, lo que sea más reciente)."""
     por_hash: dict[str, list[Enlace]] = {}
     for enlace in enlaces:
-        por_hash.setdefault(enlace.hash_completo, []).append(enlace)
+        por_hash.setdefault(enlace.hash_logica, []).append(enlace)
     salida = []
     for p in pr.proyectos():
         estrategias = []
         for e in pr.estrategias(p.id):
             versiones = pr.versiones(e.id)
+            logicas = {hash_logica(pr.grafo(e.id, v.numero)) for v in versiones}
             ligados = sorted(
-                (x for v in versiones for x in por_hash.get(v.hash, [])), key=lambda x: x.creado
+                (x for h in logicas for x in por_hash.get(h, [])), key=lambda x: x.creado
             )
             ultima = versiones[-1] if versiones else None
             validaciones = [x for x in ligados if tipo_resultado(x.carpeta) == "validacion"]
@@ -193,14 +205,14 @@ def exportar(
                 z.writestr(fichero, json_canonico(forma(g, "completo")))
                 versiones.append({"numero": v.numero, "hash": v.hash, "comentario": v.comentario,
                                   "creada": v.creada, "fichero": fichero})  # fmt: skip
-                hashes.add(v.hash)
+                hashes.add(hash_logica(g))
             ultima = pr.ultima(e.id)
             n = None
             if pruebas is not None and ultima is not None:
                 n = pruebas(pr.grafo(e.id, ultima.numero))
             estrategias.append({"nombre": e.nombre, "creada": e.creada, "versiones": versiones,
                                 "pruebas_en_origen": n})  # fmt: skip
-        ligados = [x for x in indice_resultados(resultados) if x.hash_completo in hashes]
+        ligados = [x for x in indice_resultados(resultados) if x.hash_logica in hashes]
         for x in ligados:
             z.write(resultados / x.carpeta / "manifest.json", f"manifiestos/{x.carpeta}.json")
             if con_resultados:

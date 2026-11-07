@@ -21,7 +21,7 @@ from typing import Any, Self
 
 from core.canonico import json_canonico
 from core.graph.esquema import Grafo
-from core.graph.hash import forma, hash_completo
+from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar
 from core.graph.validar import validar
 
@@ -223,16 +223,23 @@ class Proyectos:
             raise ErrorProyectos(f"el proyecto trae estrategias repetidas: {e}") from e
         return Proyecto(pid, nombre, creado)
 
-    def versiones_con_hash(self, hash_: str) -> list[tuple[Estrategia, Version]]:
-        """Las versiones guardadas con ese `hash_completo` (el de un manifiesto): así se liga un
-        resultado a su versión sin guardar el enlace dos veces."""
+    def versiones_con_logica(self, hash_: str) -> list[tuple[Estrategia, Version]]:
+        """Las versiones cuyo grafo tiene ese `hash_logica` (el de la estrategia de la que sale
+        un resultado): así se liga un resultado a su versión sin guardar el enlace dos veces.
+        Las versiones que solo cambian en lo cosmético (posiciones, notas) salen todas."""
         filas = self._con.execute(
             "SELECT e.id, e.proyecto_id, e.nombre, e.creada, v.estrategia_id, v.numero, v.hash, "
-            "v.comentario, v.creada FROM version v JOIN estrategia e ON e.id = v.estrategia_id "
-            "WHERE v.hash = ? ORDER BY v.estrategia_id, v.numero",
-            (hash_,),
+            "v.comentario, v.creada, v.grafo FROM version v "
+            "JOIN estrategia e ON e.id = v.estrategia_id ORDER BY v.estrategia_id, v.numero"
         )
-        return [(Estrategia(*f[:4]), Version(*f[4:])) for f in filas]
+        salida = []
+        for f in filas:
+            try:
+                if hash_logica(cargar(f[9])) == hash_:
+                    salida.append((Estrategia(*f[:4]), Version(*f[4:9])))
+            except GrafoInvalido:
+                continue  # una versión dañada no se liga a nada
+        return salida
 
     def proyecto(self, proyecto_id: int) -> Proyecto | None:
         f = self._con.execute(
