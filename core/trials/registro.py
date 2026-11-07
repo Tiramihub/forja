@@ -252,8 +252,19 @@ class Registro:
 
     @contextmanager
     def _transaccion(self) -> Iterator[sqlite3.Connection]:
-        with self._con:
+        """Una escritura atómica también entre procesos. `BEGIN IMMEDIATE` toma el bloqueo de
+        escritura al empezar: dos trabajos de la cola no pueden ver a la vez «aún no existe» y
+        crearlo los dos (el corte de un activo nuevo, una misma prueba repetida)."""
+        if self._con.in_transaction:  # ya la abrió quien llama
             yield self._con
+            return
+        self._con.execute("BEGIN IMMEDIATE")
+        try:
+            yield self._con
+        except BaseException:
+            self._con.rollback()
+            raise
+        self._con.commit()
 
     # --- pruebas ------------------------------------------------------------------
 
