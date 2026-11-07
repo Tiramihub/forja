@@ -207,6 +207,8 @@ def test_trabajo_sobre_una_version_resultados_y_repetir(
         assert {"manifest.json", "metricas.json", "operaciones.parquet"} <= nombres
         assert info["manifiesto"]["argumentos"][:2] == ["forja", "backtest"]
         assert info["pruebas_familia"] == 1
+        # El lienzo enseña la misma N para ese grafo.
+        assert c.post("/api/lienzo/salud", json={"grafo": grafo}).json()["pruebas"] == 1
         metricas = c.get("/api/resultados/fichero", params={"ruta": f"{carpeta}/metricas.json"})
         assert "operaciones" in metricas.json()
         ops = c.get("/api/resultados/fichero", params={"ruta": f"{carpeta}/operaciones.parquet"})
@@ -325,6 +327,7 @@ def test_salud_riesgo_estilo_y_el_hueco_del_regimen(cliente: TestClient) -> None
     r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
     assert r["salud"]["pct"] == 100.0 and r["estilo"] == "intradia"
     assert r["regimen"] is None and "fase 5" in r["regimen_aviso"]
+    assert r["pruebas"] == 0  # la N de su familia en este almacén (principio 9)
     grafo["nodos"] = [n for n in grafo["nodos"] if not n["tipo"].startswith("salida.")]
     r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
     assert r["salud"]["pct"] < 100.0 and "G09" in {f["codigo"] for f in r["salud"]["fallos"]}

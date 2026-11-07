@@ -2,12 +2,15 @@ import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { createContext, memo, useContext, type CSSProperties } from "react";
 import { colorTipo, ETIQUETA_TIPO, Icono, type TipoPuerto } from "../diseno";
 import { iconoDe, nombreCorto } from "./catalogo";
-import { idVista, type NodoVista, type PuertoVista } from "./flujo";
+import { idVista, type NodoForja, type PuertoVista } from "./flujo";
 
 export interface AccionesNodo {
   /** Recibe el id de la vista (las fuentes llevan el prefijo `fuente:`). */
   info: (idVista: string) => void;
   borrar: (id: string) => void;
+  /** Grupos y notas del lienzo (ADR-0039). */
+  plegar?: (grupo: string, plegado: boolean) => void;
+  escribirNota?: (nota: string, texto: string) => void;
 }
 
 /** Los botones de información y borrar de cada nodo llaman al editor por aquí. */
@@ -28,7 +31,7 @@ function titulo(p: PuertoVista, lado: "entrada" | "salida"): string {
 }
 
 /** Un nodo del lienzo: la tarjeta del sistema de diseño con los puertos de React Flow. */
-export const NodoLienzo = memo(function NodoLienzo({ data, selected }: NodeProps<NodoVista>) {
+export const NodoLienzo = memo(function NodoLienzo({ data, selected }: NodeProps<NodoForja>) {
   const { tipo, nodo, entradas, salidas, errores, marca } = data;
   const acciones = useContext(AccionesContexto);
   const fuente = nodo === null;

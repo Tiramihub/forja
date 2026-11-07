@@ -85,6 +85,12 @@ export function Indicadores({
           {riesgo === null ? "—" : cifra(riesgo)}
         </b>
       </span>
+      <span
+        className="barra-dato"
+        title="Pruebas registradas de la familia de este grafo (principio 9): cada backtest u optimización con la misma estructura suma a la N"
+      >
+        PRUEBAS <b className="cifras">{d.pruebas ?? "—"}</b>
+      </span>
       <span className="barra-dato" title={d.regimen_aviso}>
         RÉGIMEN <b>{d.regimen ?? "sin clasificador"}</b>
       </span>

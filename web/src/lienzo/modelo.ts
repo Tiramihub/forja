@@ -33,6 +33,26 @@ export interface NodoGrafo {
   posicion?: [number, number] | null;
 }
 
+/** Un macro-nodo del lienzo (ADR-0039): solo vista, el grafo sigue plano. */
+export interface Grupo {
+  id: string;
+  nombre: string;
+  nodos: string[];
+  plegado?: boolean;
+  posicion?: [number, number] | null;
+}
+
+export interface NotaLienzo {
+  id: string;
+  texto: string;
+  posicion: [number, number];
+}
+
+export interface Lienzo {
+  grupos?: Grupo[];
+  notas?: NotaLienzo[];
+}
+
 export interface Grafo {
   schema_version: string;
   id: string;
@@ -42,6 +62,7 @@ export interface Grafo {
   nodos: NodoGrafo[];
   excepcion_sin_stop?: string | null;
   propietario?: string | null;
+  lienzo?: Lienzo | null;
 }
 
 export interface EspecParam {
@@ -124,5 +145,6 @@ export function canonicoLogica(g: Grafo): string {
   return canonico({
     ...g,
     nodos: g.nodos.map((n) => ({ ...n, posicion: null, nota: null })),
+    lienzo: null,
   });
 }

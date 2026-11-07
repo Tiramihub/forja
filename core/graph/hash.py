@@ -37,6 +37,9 @@ def forma(grafo: Grafo, modo: Modo) -> dict[str, Any]:
                 del p["candidatos"]
                 if not p["optimizable"]:
                     del p["optimizable"]
+    # El lienzo (ADR-0039): sin él, el hash completo de siempre; nunca en la lógica ni la familia.
+    if d.get("lienzo") is None or modo != "completo":
+        d.pop("lienzo", None)
     if modo == "completo":
         return d
     d.pop("schema_version")

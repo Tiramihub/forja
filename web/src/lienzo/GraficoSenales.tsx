@@ -78,9 +78,7 @@ export function GraficoSenales({ vista, direcciones, colores, tema }: Props) {
 
   useEffect(() => {
     if (!serie.current || !plugin.current) return;
-    serie.current.setData(
-      velas(vista).map((v) => ({ ...v, time: v.time as UTCTimestamp })),
-    );
+    serie.current.setData(velas(vista).map((v) => ({ ...v, time: v.time as UTCTimestamp })));
     const resueltos = Object.fromEntries(
       Object.entries(colores).map(([orden, t]) => [orden, token(t)]),
     );

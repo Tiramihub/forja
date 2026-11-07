@@ -195,9 +195,18 @@ export function PanelSenales(p: Props) {
           </label>
         )}
         <span className="senales-corte">
-          {senales.cargando ? "Calculando…" : corte ? `Hasta el corte del holdout: ${fechaCorte(corte)} UTC` : ""}
+          {senales.cargando
+            ? "Calculando…"
+            : corte
+              ? `Hasta el corte del holdout: ${fechaCorte(corte)} UTC`
+              : ""}
         </span>
-        <button type="button" className="herramienta" onClick={p.onCerrar} aria-label="Cerrar el panel">
+        <button
+          type="button"
+          className="herramienta"
+          onClick={p.onCerrar}
+          aria-label="Cerrar el panel"
+        >
           ×
         </button>
       </header>
@@ -218,8 +227,8 @@ export function PanelSenales(p: Props) {
                 tema={p.tema}
               />
               <p className="senales-aviso">
-                Solo señales: el punto es la señal al cierre de la barra; la flecha, la entrada en la
-                apertura de la siguiente. Sin operaciones ni resultados, así que no cuenta como
+                Solo señales: el punto es la señal al cierre de la barra; la flecha, la entrada en
+                la apertura de la siguiente. Sin operaciones ni resultados, así que no cuenta como
                 prueba.
               </p>
             </>

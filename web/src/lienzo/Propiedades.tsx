@@ -2,14 +2,18 @@ import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Aviso, ETIQUETA_TIPO, TarjetaOrden } from "../diseno";
 import { nombreCorto, type Catalogo } from "./catalogo";
 import {
+  cambiarGrupo,
+  desagrupar,
   desconectar,
   ErrorEdicion,
   fijarNota,
   fijarParam,
+  grupos,
+  plegar,
   renombrar,
   resolver,
 } from "./edicion";
-import { esFuente, idVista, nodoDeVista } from "./flujo";
+import { esFuente, esGrupo, grupoDeVista, idVista, nodoDeVista } from "./flujo";
 import {
   esNumerico,
   TIMEFRAMES,
@@ -245,7 +249,10 @@ function Parametro({
   const propio = nodo.params?.[nombre];
   const porDefecto = espec.por_defecto;
   const param: Param =
-    propio ?? (espec.tipo === "opcion" ? { valor: String(porDefecto ?? "") } : { valor: Number(porDefecto ?? 0) });
+    propio ??
+    (espec.tipo === "opcion"
+      ? { valor: String(porDefecto ?? "") }
+      : { valor: Number(porDefecto ?? 0) });
   const rango =
     espec.tipo !== "opcion" && (espec.min != null || espec.max != null)
       ? `Rango del catálogo: ${espec.min ?? "−∞"} a ${espec.max ?? "∞"}`
@@ -296,7 +303,11 @@ function Errores({
           <li key={i}>
             <b>{e.codigo}</b>{" "}
             {onElegir && e.nodo ? (
-              <button type="button" className="prop-enlace-error" onClick={() => onElegir(e.nodo ?? "")}>
+              <button
+                type="button"
+                className="prop-enlace-error"
+                onClick={() => onElegir(e.nodo ?? "")}
+              >
                 {e.nodo}
               </button>
             ) : null}{" "}
@@ -404,7 +415,10 @@ function Entradas({
           const o = ref ? resolver(ref, grafo, catalogo) : null;
           return (
             <li key={e.nombre} className="prop-entrada">
-              <span className="puerto puerto-conectado" style={{ "--color-puerto": `var(--puerto-${e.tipo})` } as CSSProperties} />
+              <span
+                className="puerto puerto-conectado"
+                style={{ "--color-puerto": `var(--puerto-${e.tipo})` } as CSSProperties}
+              />
               <span className="prop-entrada-nombre">
                 {e.nombre}
                 {e.opcional && <small> (opcional)</small>}
@@ -432,7 +446,9 @@ function Entradas({
                   )}
                 </>
               ) : (
-                <span className="prop-sin-cable">{e.opcional ? "sin cable" : "falta el cable"}</span>
+                <span className="prop-sin-cable">
+                  {e.opcional ? "sin cable" : "falta el cable"}
+                </span>
               )}
             </li>
           );
@@ -450,6 +466,61 @@ export function Propiedades(props: Props) {
   if (elegido === null) {
     // Todos los errores del grafo: los de cada nodo llevan a su nodo.
     return <PropiedadesGrafo {...props} />;
+  }
+  if (esGrupo(elegido)) {
+    const g = grupos(grafo).find((x) => x.id === grupoDeVista(elegido));
+    if (!g) return null;
+    return (
+      <>
+        <h3 className="prop-titulo">{g.nombre}</h3>
+        <p className="prop-tipo">macro-nodo del lienzo</p>
+        <label className="prop-campo-etiqueta">
+          Nombre
+          <input
+            className="prop-campo"
+            defaultValue={g.nombre}
+            readOnly={soloLectura}
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              if (v && v !== g.nombre) onCambiar(cambiarGrupo(grafo, g.id, { nombre: v }));
+            }}
+          />
+        </label>
+        <p className="prop-ayuda">
+          Solo es vista: el grafo sigue plano y el motor y el EA calculan lo mismo (ADR-0039).
+        </p>
+        <ul className="prop-entradas">
+          {g.nodos.map((n) => (
+            <li key={n} className="prop-entrada">
+              <button type="button" className="prop-enlace" onClick={() => onElegir(n)}>
+                {n}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {!soloLectura && (
+          <div className="prop-acciones">
+            <button
+              type="button"
+              className="herramienta"
+              onClick={() => onCambiar(plegar(grafo, g.id, !g.plegado))}
+            >
+              {g.plegado ? "Desplegar" : "Plegar"}
+            </button>
+            <button
+              type="button"
+              className="herramienta"
+              onClick={() => {
+                onCambiar(desagrupar(grafo, g.id));
+                onElegir(null);
+              }}
+            >
+              Deshacer el grupo
+            </button>
+          </div>
+        )}
+      </>
+    );
   }
   if (esFuente(elegido)) {
     const nombre = nodoDeVista(elegido);

@@ -391,7 +391,18 @@ def crear_app(
             raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
         s = salud(g, operaciones=pet.operaciones, capital=pet.capital)
         r = riesgo(g, capital=pet.capital)
+        # La N de la familia del grafo (principio 9): lo que ya se ha probado con esta estructura.
+        # El hash sale del grafo normalizado (`cargar`); con errores de reglas no hay N.
+        pruebas = None
+        try:
+            normal = cargar(pet.grafo)
+        except GrafoInvalido:
+            normal = None
+        if normal is not None:
+            with Registro(raiz / "forja.sqlite") as reg:
+                pruebas = reg.contar(hash_familia(normal))
         return {
+            "pruebas": pruebas,
             "salud": {"pct": s.pct, "comprobaciones": s.comprobaciones,
                       "fallos": [f.__dict__ for f in s.fallos]},
             "riesgo": {"pct": r.pct, "por_orden": r.por_orden},

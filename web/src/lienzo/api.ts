@@ -125,6 +125,8 @@ export interface FlujoSenales {
 }
 
 export interface SaludGrafo {
+  /** La N: pruebas registradas de la familia de este grafo (principio 9); null si no es válido. */
+  pruebas: number | null;
   salud: { pct: number; comprobaciones: number; fallos: ErrorGrafo[] };
   riesgo: { pct: number | null; por_orden: Record<string, number | null> };
   estilo: "scalping" | "intradia" | "swing";

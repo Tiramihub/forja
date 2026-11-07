@@ -35,7 +35,11 @@ el motor y lo traduce el generador MQL.
 
 **Grafo:** `schema_version` ("1.0"), `id` (`^[a-z0-9][a-z0-9_-]{0,63}$`), `nombre`,
 `simbolo_por_defecto`, `timeframe` (M1, M5, M15, M30, H1, H4, D1), `nodos` (al menos uno),
-`excepcion_sin_stop` (justificación si no hay stop) y `propietario` (ADR-0010).
+`excepcion_sin_stop` (justificación si no hay stop), `propietario` (ADR-0010) y `lienzo`.
+
+**Lienzo (ADR-0039), opcional:** `grupos` (macro-nodos: `id`, `nombre`, `nodos`, `plegado` y
+`posicion`) y `notas` (`id`, `texto` y `posicion`). Es solo vista: los nodos siguen todos en
+`nodos`, y el motor y el generador no lo leen.
 
 **Nodo:** `id` (`^[a-z][a-z0-9_]{0,40}$`), `tipo` (`categoria.nombre` del catálogo),
 `entradas` (puerto → referencia), `params`, `nota` y `posicion` (del lienzo).
@@ -133,8 +137,8 @@ Un float entero se escribe como entero (`2.0` → `2`). Los nodos se ordenan por
 
 | Hash | Qué excluye | Uso |
 |---|---|---|
-| `hash_logica` | `schema_version`, `nombre`, `propietario`, `nota`, `posicion` | Registro de pruebas |
-| `hash_completo` | nada | Versionar |
+| `hash_logica` | `schema_version`, `nombre`, `propietario`, `nota`, `posicion`, `lienzo` | Registro de pruebas |
+| `hash_completo` | nada (`lienzo` solo si existe: sin él, el hash de siempre) | Versionar |
 | `hash_familia` | lo mismo que `hash_logica`, más el `id`, el `simbolo_por_defecto`, la justificación sin stop y el `valor` de todos los parámetros, fijos u optimizables (los rangos y los candidatos se quedan; ADR-0027) | PBO (ADR-0007) y N del Deflated Sharpe |
 
 El `hash_logica` del ejemplo está fijado en `tests/unit/test_grafo.py`. Si cambia, cambió

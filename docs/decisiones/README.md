@@ -45,3 +45,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0036](0036-vista-previa-sin-resultados.md) | La vista previa y el Flow Heatmap no cuentan en la N porque no dan resultados |
 | [0037](0037-holdout-invisible-en-la-interfaz.md) | Ninguna pantalla dibuja precios del holdout |
 | [0038](0038-supertrend-con-memoria-finita.md) | El Supertrend de Forja tiene memoria finita |
+| [0039](0039-lienzo-en-el-grafo.md) | Los grupos y las notas del lienzo van en el grafo, como vista |
