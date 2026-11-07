@@ -19,14 +19,15 @@ T0 = 1_704_067_200 * 10**9  # 2024-01-01 00:00 UTC
 M15 = 15 * 60 * 10**9
 
 
-def crear(carpeta: Path, dias: int = 400, semilla: int = 9) -> None:
+def tabla(dias: int = 400, semilla: int = 9) -> pa.Table:
+    """El paseo aleatorio, sin pausas de fin de semana, con bid y ask."""
     n = 96 * dias
     rng = np.random.Generator(np.random.PCG64(semilla))
     c = 2000 + np.cumsum(rng.normal(0, 2.0, n))
     o = np.r_[c[0], c[:-1]]
     r = np.abs(rng.normal(0, 1.0, n))
     h, lo = np.maximum(o, c) + r, np.minimum(o, c) - r
-    t = pa.table(
+    return pa.table(
         {
             "ts": T0 + np.arange(n) * M15,
             "open": o, "high": h, "low": lo, "close": c,
@@ -34,7 +35,10 @@ def crear(carpeta: Path, dias: int = 400, semilla: int = 9) -> None:
             "tick_volume": np.ones(n),
         }
     )  # fmt: skip
-    Almacen(carpeta).escribir({("XAUUSD", "M15"): t}, fuente="dukascopy")
+
+
+def crear(carpeta: Path, dias: int = 400, semilla: int = 9) -> None:
+    Almacen(carpeta).escribir({("XAUUSD", "M15"): tabla(dias, semilla)}, fuente="dukascopy")
 
 
 if __name__ == "__main__":

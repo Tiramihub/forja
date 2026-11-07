@@ -315,3 +315,23 @@ def test_quien_abrio_el_holdout_de_un_activo(tmp_path: Path) -> None:
     pares = [(x["hash_logica"], x["timeframe"]) for x in lista]
     assert pares == [("a" * 64, "H1"), ("b" * 64, "M15")]
     assert len(lista) == 2 and all(x["veredicto"] is None for x in lista)
+
+
+def _fijar_cortes(ruta: str) -> list[str]:
+    """En un proceso aparte: fija el corte de 300 activos, como un trabajo de la cola."""
+    with Registro(Path(ruta)) as reg:
+        return [reg.fijar_corte(f"S{i}", "H1", "2024-01-01T00:00:00+00:00") for i in range(300)]
+
+
+def test_fijar_el_corte_a_la_vez_desde_varios_procesos(tmp_path: Path) -> None:
+    """La cola corre trabajos en paralelo: dos que fijan el corte de un activo nuevo a la vez no
+    pueden fallar con «UNIQUE constraint failed» (pasaba con el Auto-Pro y un backtest)."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    ruta = tmp_path / "forja.sqlite"
+    Registro(ruta).cerrar()
+    with ProcessPoolExecutor(8) as grupo:
+        cortes = list(grupo.map(_fijar_cortes, [str(ruta)] * 8))
+    assert all(c == cortes[0] for c in cortes)
+    with Registro(ruta) as reg:
+        assert reg.corte("S299") == cortes[0][299]

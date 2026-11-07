@@ -58,6 +58,23 @@ def test_camino_coherente_y_determinista(modelo: str) -> None:
     assert not c.equals(camino(h, cfg, np.random.default_rng([1, 3])))
 
 
+@pytest.mark.parametrize("modelo", ["bloques", "garch"])
+def test_caminos_ordenados_con_base_m15(modelo: str) -> None:
+    """Con base M15, retrasar la hora una hora solapa cuatro barras, no una: el camino tiene que
+    seguir en orden estricto (antes `forja estres` fallaba con «columna ts no está ordenada»)."""
+    from core.data.ficha import fichas_ejemplo
+    from core.data.formato import a_canonico
+    from scripts.almacen_sintetico import tabla
+
+    # La ficha real de XAUUSD: su bróker cambia de hora (EET), que es lo que solapa barras.
+    h = Historia.desde_tabla(a_canonico(tabla(dias=400)), fichas_ejemplo()["XAUUSD"], "M15")
+    cfg = ConfigVision(modelo=modelo, horizonte_dias=365)
+    for k in range(20):
+        ts = camino(h, cfg, np.random.default_rng([0, 10, k])).column("ts").to_numpy()
+        assert np.all(np.diff(ts) > 0), f"camino {k} desordenado"
+        assert ts[-1] - ts[0] > 350 * DIA_NS  # no se pierde el horizonte por el arreglo
+
+
 def test_garch_recupera_sus_parametros() -> None:
     rng = np.random.default_rng(0)
     w, a, b = 2e-6, 0.10, 0.85

@@ -8,10 +8,25 @@ import {
   sinCostes,
   tiene,
   urlFichero,
+  versionDeRuta,
   type Carpeta,
   type TipoResultado,
 } from "./datos";
 import "./resultados.css";
+
+/** La estrategia del manifiesto: si es una versión guardada, «Estrategia N · vM» con su enlace
+ * al lienzo; si no, el nombre del fichero. */
+function RefEstrategia({ ruta }: { ruta: string }) {
+  const v = versionDeRuta(ruta);
+  if (v) {
+    return (
+      <Link to={`/lienzo/${v.estrategia}?v=${v.numero}`}>
+        Estrategia {v.estrategia} · v{v.numero}
+      </Link>
+    );
+  }
+  return <>{ruta.split(/[\\/]/).filter(Boolean).at(-1) ?? ruta}</>;
+}
 
 /** Lo que lleva toda pantalla de resultados (§13 y plan de la Fase 4, §3): versión exacta de la
  * estrategia y dataset, pruebas de la familia, rojo si no hay costes, volver a ejecutar desde el
@@ -72,8 +87,12 @@ export function Marco({
         <dl className="resultado-ficha">
           <div>
             <dt>Estrategia</dt>
-            <dd className="cifras" title={m.estrategia.hash_completo}>
-              {m.estrategia.ruta} · {m.estrategia.hash_completo.slice(0, 10)}
+            <dd
+              className="cifras"
+              title={`${m.estrategia.ruta}
+${m.estrategia.hash_completo}`}
+            >
+              <RefEstrategia ruta={m.estrategia.ruta} /> · {m.estrategia.hash_completo.slice(0, 10)}
             </dd>
           </div>
           <div>
