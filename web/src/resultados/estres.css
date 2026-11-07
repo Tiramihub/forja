@@ -1,0 +1,90 @@
+/* Pantallas de estrés, exportación y paridad. Solo tokens del sistema de diseño. */
+
+.estres-resumen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: center;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.estres-ficha {
+  margin: 0;
+  flex: 1;
+  min-width: 260px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 16px;
+}
+.estres-ficha dt {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+.estres-ficha dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+}
+.estres-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 14px;
+}
+.estres-nota {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.estres-codigo {
+  max-height: 60vh;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  white-space: pre;
+}
+.estres-criterios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.estres-criterios li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+}
+.estres-criterios .estado {
+  font-weight: 600;
+  min-width: 70px;
+}
+.estres-criterios .ok {
+  color: var(--ok);
+}
+.estres-criterios .falla {
+  color: var(--error);
+}
+.estres-criterios small {
+  display: block;
+  color: var(--texto-suave);
+}
+.estres-enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.estres-enlaces a.herramienta {
+  text-decoration: none;
+}
