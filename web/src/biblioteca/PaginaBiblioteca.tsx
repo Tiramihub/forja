@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Aviso } from "../diseno";
 import { Navegacion, Pie } from "../gestion/Navegacion";
 import { api } from "../lienzo/api";
-import { COMPATIBILIDAD, PERFILES } from "../lienzo/Indicadores";
+import { COMPATIBILIDAD, NOMBRE_REGIMEN, PERFILES } from "../lienzo/Indicadores";
 import { biblioteca, type PlantillaResumen, type Propuesta } from "./api";
 import { filtrarPlantillas, resumenReporte, type FiltroBiblioteca } from "./logica";
 import { Usar } from "./Usar";
@@ -113,6 +113,17 @@ function Tarjeta({
             {COMPATIBILIDAD[p.compatibilidad]}
           </span>
         )}
+        {p.regimen && (
+          <span
+            className={`biblioteca-compat biblioteca-compat-${p.compat_regimen ?? "sin_lectura"}`}
+            title="Régimen del activo al corte del holdout"
+          >
+            {NOMBRE_REGIMEN[p.regimen] ?? p.regimen}
+            {p.compat_regimen && COMPATIBILIDAD[p.compat_regimen]
+              ? ` (${COMPATIBILIDAD[p.compat_regimen]})`
+              : ""}
+          </span>
+        )}
       </p>
       <p className="biblioteca-reporte">
         Validación sintética:{" "}
@@ -209,11 +220,21 @@ export function PaginaBiblioteca() {
             />
             Solo las que no van a contrapelo
           </label>
+          <label className="gestion-check">
+            <input
+              type="checkbox"
+              checked={!!filtro.regimen}
+              disabled={!simbolo}
+              onChange={(e) => setFiltro({ ...filtro, regimen: e.target.checked })}
+            />
+            Solo las que encajan con el régimen
+          </label>
           <span className="gestion-suave cifras">{ps.length} plantillas</span>
         </div>
         <p className="gestion-suave">
-          El filtro por régimen llega con el clasificador de la fase 5. La huella no es un backtest:
-          una plantilla «a favor» del activo puede perder igual.
+          El régimen es el del activo en la última barra antes del corte del holdout, en el
+          timeframe de cada plantilla. Ni la huella ni el régimen son un backtest: una plantilla «a
+          favor» puede perder igual.
         </p>
       </section>
       {lista.isError && <Aviso nivel="error">{(lista.error as Error).message}</Aviso>}

@@ -130,7 +130,7 @@
 
 .gestion-datos {
   display: grid;
-  grid-template-columns: minmax(200px, 260px) 1fr;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -159,6 +159,7 @@
 }
 .gestion-detalle {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* una tabla ancha se desplaza dentro, no la página */
   gap: 12px;
   min-width: 0;
 }
@@ -235,5 +236,15 @@
   position: relative;
 }
 .gestion .tabla .cifras {
+  white-space: nowrap;
+}
+
+.gestion-subtitulo {
+  margin: 12px 0 6px;
+  font-size: 13px;
+}
+.gestion-matriz th,
+.gestion-matriz td {
+  font-size: 11px;
   white-space: nowrap;
 }

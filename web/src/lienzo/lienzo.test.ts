@@ -206,10 +206,10 @@ describe("vista de React Flow", () => {
     expect(deFuente.every((c) => c.data?.tipo === "precio")).toBe(true);
   });
 
-  it("las 20 estrategias de referencia se dibujan enteras, sin cables a puertos que no existen", () => {
+  it("las estrategias de referencia se dibujan enteras, sin cables a puertos que no existen", () => {
     const dir = resolve(__dirname, "../../../tests/paridad/estrategias");
     const ficheros = readdirSync(dir).filter((f) => f.endsWith(".json"));
-    expect(ficheros).toHaveLength(20);
+    expect(ficheros.length).toBeGreaterThanOrEqual(20);
     for (const f of ficheros) {
       const g = estrategia(f.replace(/\.json$/, ""));
       const { nodos, cables } = aVista(g, cat);

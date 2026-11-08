@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-21-regimen",
+  "nombre": "Referencia 21: cruce de medias filtrado por el régimen de 7 estados",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "reg", "tipo": "filtro.regimen", "params": {"choque": {"valor": "excluir"}, "rango_volatil": {"valor": "excluir"}, "reversivo": {"valor": "excluir"}}},
+    {"id": "rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 12}}},
+    {"id": "lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 36}}},
+    {"id": "sube", "tipo": "logica.cruza_arriba", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "baja", "tipo": "logica.cruza_abajo", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "larga", "tipo": "logica.y", "entradas": {"a": "sube", "b": "reg.senal"}},
+    {"id": "corta", "tipo": "logica.y", "entradas": {"a": "baja", "b": "reg.senal"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "larga"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "riesgo_compra", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "compra"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop_compra", "tipo": "salida.stop_atr", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 2.0}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_compra", "tipo": "salida.objetivo_r", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 2.0}}},
+    {"id": "venta", "tipo": "orden.mercado", "entradas": {"senal": "corta"}, "params": {"direccion": {"valor": "corto"}}},
+    {"id": "riesgo_venta", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "venta"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop_venta", "tipo": "salida.stop_atr", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 2.0}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_venta", "tipo": "salida.objetivo_r", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 2.0}}}
+  ]
+}

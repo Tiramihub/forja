@@ -14,6 +14,7 @@ import {
   type Calidad,
   type Descarga,
   type DetalleSimbolo,
+  type EstadoRegimen,
   type MercadoDescarga,
   type Particion,
 } from "./api";
@@ -26,6 +27,7 @@ import {
   spreadPorHora,
   type FiltroMercados,
 } from "./logica";
+import { NOMBRE_REGIMEN } from "../lienzo/Indicadores";
 import { Navegacion, Pie } from "./Navegacion";
 import "./gestion.css";
 
@@ -165,6 +167,133 @@ function PanelParticion({ p }: { p: Particion }) {
   );
 }
 
+function PanelRegimen({ simbolo }: { simbolo: string }) {
+  const [tf, setTf] = useState("H1");
+  const q = useQuery({
+    queryKey: ["datos", "regimen", simbolo, tf],
+    queryFn: () => gestion.regimen(simbolo, tf),
+    retry: false,
+  });
+  const a = q.data;
+  const pct = (x: number | null | undefined) =>
+    x === null || x === undefined
+      ? "—"
+      : `${(100 * x).toLocaleString("es-ES", { maximumFractionDigits: 0 })} %`;
+  return (
+    <section className="panel">
+      <div className="gestion-proyecto">
+        <h3 className="panel-titulo">Regímenes</h3>
+        <select
+          className="prop-campo"
+          aria-label="Timeframe del régimen"
+          value={tf}
+          onChange={(e) => setTf(e.target.value)}
+        >
+          {["M15", "H1", "H4", "D1"].map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+      </div>
+      {q.isPending && <p className="gestion-suave">Clasificando…</p>}
+      {q.isError && <p className="gestion-suave">{(q.error as Error).message}</p>}
+      {a && (
+        <>
+          <p>
+            Al corte del holdout:{" "}
+            <b>
+              {a.estado_al_corte ? (NOMBRE_REGIMEN[a.estado_al_corte] ?? a.estado_al_corte) : "—"}
+            </b>
+            {a.actual && (
+              <span className="gestion-suave">
+                {" "}
+                · lleva {a.actual.barras} barras
+                {a.actual.fatiga !== null &&
+                  `, más que el ${pct(a.actual.fatiga)} de sus rachas anteriores`}
+              </span>
+            )}
+          </p>
+          <Tabla
+            columnas={[
+              {
+                clave: "e",
+                titulo: "Estado",
+                celda: (x: EstadoRegimen) => NOMBRE_REGIMEN[x.estado] ?? x.estado,
+              },
+              {
+                clave: "p",
+                titulo: "Tiempo",
+                numerica: true,
+                celda: (x) => `${x.pct.toLocaleString("es-ES")} %`,
+              },
+              {
+                clave: "d",
+                titulo: "Duración media",
+                numerica: true,
+                celda: (x) => x.duracion_media ?? "—",
+              },
+              {
+                clave: "h",
+                titulo: "Hurst",
+                numerica: true,
+                celda: (x) => x.hurst_medio?.toFixed(2) ?? "—",
+              },
+              {
+                clave: "n",
+                titulo: "Entropía",
+                numerica: true,
+                celda: (x) => x.entropia?.toFixed(2) ?? "—",
+              },
+              {
+                clave: "c",
+                titulo: "Cambia en 5 barras",
+                numerica: true,
+                celda: (x) => pct(a.prob_cambio["5"]?.[a.estados.indexOf(x.estado)]),
+              },
+            ]}
+            filas={a.por_estado}
+          />
+          <h4 className="gestion-subtitulo">Matriz de cambios (de una racha a la siguiente)</h4>
+          <div className="gestion-tabla-alta">
+            <table className="tabla gestion-matriz">
+              <thead>
+                <tr>
+                  <th>Desde / hacia</th>
+                  {a.estados.map((e) => (
+                    <th key={e} className="num">
+                      {NOMBRE_REGIMEN[e] ?? e}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {a.transicion_cambios.map((fila, i) => (
+                  <tr key={a.estados[i]}>
+                    <th>{NOMBRE_REGIMEN[a.estados[i] ?? ""] ?? a.estados[i]}</th>
+                    {fila.map((x, j) => (
+                      <td
+                        key={j}
+                        className="num cifras"
+                        style={{
+                          background: x
+                            ? `color-mix(in srgb, var(--azul) ${Math.round(70 * x)}%, transparent)`
+                            : undefined,
+                        }}
+                      >
+                        {x === null ? "—" : pct(x)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="gestion-suave">{a.aviso}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
 function DetalleDeSimbolo({ simbolo }: { simbolo: string }) {
   const d = useQuery({
     queryKey: ["datos", "simbolo", simbolo],
@@ -193,6 +322,7 @@ function DetalleDeSimbolo({ simbolo }: { simbolo: string }) {
           Sin ficha no hay costes, así que este símbolo no se simula.
         </Aviso>
       )}
+      <PanelRegimen simbolo={x.simbolo} />
       {x.particiones.map((p) => (
         <PanelParticion key={`${p.dataset_id}-${p.timeframe}`} p={p} />
       ))}

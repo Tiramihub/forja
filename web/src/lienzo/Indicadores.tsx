@@ -12,6 +12,17 @@ function cifra(pct: number): string {
 
 /** La barra superior del lienzo (§6): salud, riesgo por operación, régimen y estilo. Salen del
  * núcleo (`core/graph/salud.py`), no de la web. */
+/** Los 7 estados del clasificador (core/regime/clasificador.py). */
+export const NOMBRE_REGIMEN: Record<string, string> = {
+  tendencia_alcista: "tendencia alcista",
+  tendencia_bajista: "tendencia bajista",
+  rango_tranquilo: "rango tranquilo",
+  rango_volatil: "rango volátil",
+  choque: "choque",
+  reversivo: "reversivo",
+  paseo_aleatorio: "paseo aleatorio",
+};
+
 export const PERFILES: Record<string, string> = {
   tendencia: "tendencia",
   reversion: "reversión",
@@ -38,8 +49,8 @@ export function Indicadores({
   const logica = useDiferido(canonicoLogica(grafo), 300);
   const [abierto, setAbierto] = useState(false);
   const q = useQuery({
-    queryKey: ["salud", logica],
-    queryFn: ({ signal }) => api.salud(grafo, signal),
+    queryKey: ["salud", logica, simbolo],
+    queryFn: ({ signal }) => api.salud(grafo, signal, simbolo),
     enabled: grafo.nodos.length > 0,
     placeholderData: keepPreviousData,
     retry: false,
@@ -92,7 +103,7 @@ export function Indicadores({
         PRUEBAS <b className="cifras">{d.pruebas ?? "—"}</b>
       </span>
       <span className="barra-dato" title={d.regimen_aviso}>
-        RÉGIMEN <b>{d.regimen ?? "sin clasificador"}</b>
+        RÉGIMEN <b>{d.regimen ? (NOMBRE_REGIMEN[d.regimen] ?? d.regimen) : "—"}</b>
       </span>
       <span className="barra-dato" title="Por el timeframe y la salida por tiempo">
         ESTILO <b>{ESTILOS[d.estilo] ?? d.estilo}</b>

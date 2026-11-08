@@ -37,6 +37,7 @@ CUBIERTAS = [
     "18_stop_pct_dinero",
     "19_varias_posiciones",
     "20_dos_lados_atr",
+    "21_regimen",
 ]
 
 

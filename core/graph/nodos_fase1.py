@@ -89,6 +89,7 @@ EXPORTABLES = frozenset(
         "datos.otro_timeframe",
         "filtro.dia_semana",
         "filtro.horario",
+        "filtro.regimen",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -399,6 +400,23 @@ def _nodos() -> list[TipoNodo]:
                 "reloj": _opcion(("broker", "utc", "nueva_york", "londres", "madrid"), "broker"),
             },
             descripcion="Cierto si la barra empieza dentro de [desde, hasta) en ese reloj.",
+        )
+    )
+    from core.regime.clasificador import ESTADOS
+
+    n.append(
+        TipoNodo(
+            tipo="filtro.regimen",
+            categoria="filtro",
+            salidas={"senal": P.SENAL, "estado": P.SERIE},
+            params={e: _opcion(("operar", "excluir"), "operar") for e in ESTADOS},
+            descripcion=(
+                "Régimen de la barra con el clasificador de 7 estados (core/regime, plan de la "
+                "fase 5): choque, tendencia alcista o bajista por ADX y pendiente de la EMA, y sin "
+                "tendencia, por el Hurst móvil (reversivo, paseo aleatorio o rango tranquilo o "
+                "volátil). Solo el pasado. La señal es cierta si el estado no está excluido; el "
+                "estado sale como número (0 a 6, en el orden de los parámetros)."
+            ),
         )
     )
     n.append(

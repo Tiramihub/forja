@@ -53,6 +53,7 @@ CUBIERTAS = {
     "18_stop_pct_dinero",
     "19_varias_posiciones",
     "20_dos_lados_atr",
+    "21_regimen",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
