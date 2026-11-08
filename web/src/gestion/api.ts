@@ -143,6 +143,34 @@ export interface Descarga {
   alertas: string[];
 }
 
+export interface EstadoRegimen {
+  estado: string;
+  barras: number;
+  pct: number;
+  rachas: number;
+  duracion_media: number | null;
+  duracion_mediana: number | null;
+  hurst_medio: number | null;
+  entropia: number | null;
+  retorno_medio: number | null;
+  volatilidad: number | null;
+}
+
+/** El analizador de regímenes (`core/regime/analizador.py`), con las barras antes del corte. */
+export interface AnalisisRegimen {
+  simbolo: string;
+  tf: string;
+  estados: string[];
+  estado_al_corte: string | null;
+  barras_con_datos: number;
+  por_estado: EstadoRegimen[];
+  transicion: (number | null)[][];
+  transicion_cambios: (number | null)[][];
+  prob_cambio: Record<string, (number | null)[]>;
+  actual: { estado: string; barras: number; fatiga: number | null } | null;
+  aviso: string;
+}
+
 // --- ajustes --------------------------------------------------------------------------
 
 export type ModoSlippage = "spread" | "fijo" | "aleatorio" | "atr";
@@ -182,6 +210,8 @@ export const gestion = {
     ),
   catalogo: () => leer<SimboloCatalogo[]>("/api/datos/catalogo"),
   simbolo: (s: string) => leer<DetalleSimbolo>(`/api/datos/simbolos/${encodeURIComponent(s)}`),
+  regimen: (s: string, tf: string) =>
+    leer<AnalisisRegimen>(`/api/datos/simbolos/${encodeURIComponent(s)}/regimen?tf=${tf}`),
   mercados: () => leer<MercadoDescarga[]>("/api/datos/mercados"),
   descargas: () => leer<Descarga[]>("/api/datos/descargas"),
   ajustes: () => leer<EstadoAjustes>("/api/ajustes"),

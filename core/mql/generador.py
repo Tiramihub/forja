@@ -9,9 +9,11 @@ Las plantillas están en `mql/templates/`: el esqueleto del EA y una por tipo de
 
 import base64
 import textwrap
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 import core
@@ -86,6 +88,27 @@ def _adaptar_a_mql4(n: NodoIR, ventanas: list[str]) -> None:
     ventanas.append(n.p["periodo"])
 
 
+def constantes_regimen() -> dict[str, Any]:
+    """Lo que la plantilla del régimen escribe tal cual: la configuración del clasificador y las
+    constantes del Hurst móvil con todas sus cifras, para que el EA haga las mismas cuentas."""
+    import math
+
+    from core.metrics.hurst import rs_esperado
+    from core.regime.clasificador import ESTADOS, ConfigRegimen, tamanos_hurst
+
+    cfg = ConfigRegimen()
+    tam = [int(b) for b in tamanos_hurst(cfg.ventana_hurst)]
+    lx = np.log(np.asarray(tam, np.float64))
+    return {
+        **{k: repr(v) for k, v in asdict(cfg).items()},
+        "estados": list(ESTADOS),
+        "minimo_choque": str(math.ceil(cfg.choque_cuantil * cfg.ventana_choque)),
+        "tamanos": ", ".join(str(b) for b in tam),
+        "lx": ", ".join(repr(float(x)) for x in lx),
+        "log_e": ", ".join(repr(float(np.log(rs_esperado(b)))) for b in tam),
+    }
+
+
 def grafo_de_mq(texto: str) -> Grafo:
     """La vuelta completa: el grafo que lleva dentro un EA generado por Forja."""
     lineas = texto.splitlines()
@@ -110,6 +133,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     env = _entorno()
     nodos = {n.id: n for n in ea.series}
     for n in ea.series:
+        if n.tipo == "filtro.regimen":
+            n.extra["regimen"] = constantes_regimen()
         if "serie" in n.refs and n.tipo.startswith("indicador."):
             n.extra["aplicado"] = _aplicado(n, nodos)
             if lenguaje == "mql4":

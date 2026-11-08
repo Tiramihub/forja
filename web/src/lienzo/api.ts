@@ -204,8 +204,8 @@ export const api = {
     pedir<VistaPrevia>("/api/lienzo/vista-previa", { cuerpo: p, signal }),
   flujo: (p: PeticionLienzo, signal?: AbortSignal) =>
     pedir<FlujoSenales>("/api/lienzo/flujo", { cuerpo: p, signal }),
-  salud: (grafo: Grafo, signal?: AbortSignal) =>
-    pedir<SaludGrafo>("/api/lienzo/salud", { cuerpo: { grafo }, signal }),
+  salud: (grafo: Grafo, signal?: AbortSignal, simbolo: string | null = null) =>
+    pedir<SaludGrafo>("/api/lienzo/salud", { cuerpo: { grafo, simbolo }, signal }),
   huella: (grafo: Grafo, simbolo: string | null, signal?: AbortSignal) =>
     pedir<HuellaBot>("/api/lienzo/huella", { cuerpo: { grafo, simbolo }, signal }),
   trabajos: (estrategia?: number) =>

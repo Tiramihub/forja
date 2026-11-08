@@ -44,7 +44,7 @@ from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
-from core.graph.huella import huella
+from core.graph.huella import compatibilidad_regimen, huella
 from core.graph.migrar import GrafoInvalido, cargar, cargar_fichero, migrar
 from core.graph.salud import estilo, riesgo, salud
 from core.graph.tipos import TipoPuerto, compatible
@@ -60,6 +60,9 @@ from core.proyectos.paquete import (
     indice_resultados,
     resumen,
 )
+from core.regime.analizador import analizar as analizar_regimen
+from core.regime.clasificador import ESTADOS as ESTADOS_REGIMEN
+from core.regime.clasificador import clasificar as clasificar_regimen
 from core.trials.manifiesto import Manifiesto
 from core.trials.registro import AVISO_HOLDOUT_GASTADO, Registro
 from core.validate.contexto import MAX_MERCADOS
@@ -91,6 +94,7 @@ class PeticionLienzo(BaseModel):
 
 class PeticionSalud(BaseModel):
     grafo: dict[str, Any]
+    simbolo: str | None = None  # para el régimen del activo
     operaciones: int | None = None
     duracion_mediana_min: float | None = None
     capital: float = 10_000.0
@@ -392,6 +396,7 @@ def crear_app(
             raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
         except ValidationError as e:
             raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
+        rg = regimen_de(pet.simbolo, g.timeframe) if pet.simbolo else None
         s = salud(g, operaciones=pet.operaciones, capital=pet.capital)
         r = riesgo(g, capital=pet.capital)
         # La N de la familia del grafo (principio 9): lo que ya se ha probado con esta estructura.
@@ -410,11 +415,51 @@ def crear_app(
                       "fallos": [f.__dict__ for f in s.fallos]},
             "riesgo": {"pct": r.pct, "por_orden": r.por_orden},
             "estilo": estilo(g, duracion_mediana_min=pet.duracion_mediana_min),
-            "regimen": None,
-            "regimen_aviso": "Sin clasificador: llega en la fase 5.",
+            "regimen": None if rg is None else rg["estado"],
+            "regimen_aviso": (
+                "Sin datos del activo para clasificar."
+                if rg is None
+                else f"Régimen de {rg['simbolo']} en {rg['tf']} en la última barra antes del "
+                "corte del holdout (core/regime): lo posterior no se mira (ADR-0037)."
+            ),
         }  # fmt: skip
 
     # --- huella, biblioteca, asistente y Blueprint (paso 8) ---------------------------
+
+    regimenes: dict[tuple[str, str], Any] = {}
+
+    def regimen_de(simbolo: str, tf: str) -> dict[str, Any] | None:
+        """El clasificador sobre las barras anteriores al corte (ADR-0037), en caché: el estado de
+        la última barra, los componentes y los cierres. None sin datos."""
+        clave = (simbolo.upper(), tf)
+        if clave not in regimenes:
+            try:
+                m, _ = mercado_hasta_corte(simbolo, tf, None)
+            except ErrorBacktest, ErrorMercado, ValueError, FileNotFoundError:
+                regimenes[clave] = None
+            else:
+                b = m.barra
+                comp = clasificar_regimen(b.h, b.lo, b.c)
+                ultimo = int(comp.estado[-1]) if len(comp.estado) else -1
+                regimenes[clave] = {
+                    "simbolo": clave[0],
+                    "tf": tf,
+                    "estado": ESTADOS_REGIMEN[ultimo] if ultimo >= 0 else None,
+                    "comp": comp,
+                    "c": b.c,
+                }
+        r: dict[str, Any] | None = regimenes[clave]
+        return r
+
+    @app.get("/api/datos/simbolos/{simbolo}/regimen")
+    def regimen_simbolo(simbolo: str, tf: str = "H1") -> dict[str, Any]:
+        """El analizador de regímenes del activo, con las barras anteriores al corte. Solo
+        describe: no suma a la N."""
+        reg = regimen_de(simbolo, tf)
+        if reg is None:
+            raise HTTPException(404, f"no hay datos de {simbolo.upper()} en {tf}")
+        datos: dict[str, Any] = _finitos(analizar_regimen(reg["c"], reg["comp"]))
+        return {**datos, "simbolo": reg["simbolo"], "tf": tf, "estado_al_corte": reg["estado"]}
 
     hursts: dict[tuple[str, str], Any] = {}
 
@@ -466,7 +511,14 @@ def crear_app(
             }
             if simbolo:
                 h = huella_json(p.grafo, simbolo)
-                fila |= {"hurst": h["hurst"], "compatibilidad": h["compatibilidad"]}
+                reg = regimen_de(simbolo, p.grafo.timeframe)
+                estado_reg = None if reg is None else reg["estado"]
+                fila |= {
+                    "hurst": h["hurst"],
+                    "compatibilidad": h["compatibilidad"],
+                    "regimen": estado_reg,
+                    "compat_regimen": compatibilidad_regimen(p.perfil, estado_reg),
+                }
             salida.append(fila)
         return salida
 

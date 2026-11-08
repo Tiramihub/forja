@@ -1109,7 +1109,7 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 5: regímenes e indicadores
 
-- [ ] Clasificador de 7 estados por reglas, con prueba de causalidad, y analizador de
+- [x] Clasificador de 7 estados por reglas, con prueba de causalidad, y analizador de
   regímenes con matriz de transición (ADR-0019)
 - [ ] Guardian incluido en el motor y en el generador
 - [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como

@@ -6,6 +6,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from api.app import crear_app
+from core.blueprint.plantillas import REFERENCIA
+from core.regime.clasificador import ESTADOS
 from core.trials.registro import Registro
 from tests.unit.test_backtest_cli import entorno  # noqa: F401  (fixture)
 
@@ -13,7 +15,7 @@ from tests.unit.test_backtest_cli import entorno  # noqa: F401  (fixture)
 def test_biblioteca_y_usar_una_plantilla(tmp_path: Path) -> None:
     with TestClient(crear_app(tmp_path / "almacen")) as c:
         lista = c.get("/api/biblioteca").json()
-        assert len(lista) == 25
+        assert len(lista) == 5 + len(list(REFERENCIA.glob("*.json")))
         base = {x["id"]: x for x in lista if x["origen"] == "base"}
         assert set(base) == {"base-cruce_medias", "base-ruptura_donchian",
                              "base-reversion_rsi_bollinger", "base-supertrend",
@@ -73,5 +75,27 @@ def test_asistente_y_huella_con_datos(entorno: Path) -> None:  # noqa: F811
         assert h["compatibilidad"] in ("a_favor", "en_contra", "neutra")
         corte = c.get("/api/datos/catalogo").json()[0]["corte"]
         assert corte is not None  # el Hurst se calcula solo antes del corte
+    with Registro(raiz / "forja.sqlite") as reg:
+        assert reg._con.execute("SELECT count(*) FROM prueba").fetchone()[0] == 0
+
+
+def test_regimen_del_activo_sin_el_holdout(entorno: Path) -> None:  # noqa: F811
+    """El régimen de la barra superior, el analizador y la biblioteca: con las barras anteriores
+    al corte (ADR-0037), y sin sumar a la N."""
+    raiz = entorno / "almacen"
+    grafo = json.loads((entorno / "cruce.json").read_text(encoding="utf-8"))
+    with TestClient(crear_app(raiz)) as c:
+        s = c.post("/api/lienzo/salud", json={"grafo": grafo, "simbolo": "XAUUSD"}).json()
+        assert s["regimen"] in ESTADOS and "corte del holdout" in s["regimen_aviso"]
+        a = c.get("/api/datos/simbolos/xauusd/regimen", params={"tf": "H1"}).json()
+        assert a["estado_al_corte"] == s["regimen"] and a["tf"] == "H1"
+        assert len(a["transicion"]) == 7 and "no es una predicción" in a["aviso"]
+        corte = c.get("/api/datos/catalogo").json()[0]["corte"]
+        assert corte is not None
+        assert c.get("/api/datos/simbolos/NADA/regimen").status_code == 404
+        lista = c.get("/api/biblioteca", params={"simbolo": "XAUUSD"}).json()
+        base = next(x for x in lista if x["id"] == "base-cruce_medias")
+        assert base["regimen"] in ESTADOS
+        assert base["compat_regimen"] in ("a_favor", "en_contra", "neutra")
     with Registro(raiz / "forja.sqlite") as reg:
         assert reg._con.execute("SELECT count(*) FROM prueba").fetchone()[0] == 0

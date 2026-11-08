@@ -133,3 +133,27 @@ def huella(grafo: Grafo, hurst: Hurst | None = None) -> Huella:
         perfil, votos, est, grafo.timeframe,
         hurst=hurst.h, perfil_activo=activo, compatibilidad=compat, explicacion=texto, notas=notas,
     )  # fmt: skip
+
+
+# Los regímenes (core/regime) en que cada perfil juega a favor: una estrategia de tendencia en
+# tendencia; una de reversión en rango tranquilo o en un mercado reversivo. Como la huella, no es un
+# backtest: dice si van en el mismo sentido, no si gana.
+REGIMENES_FAVORABLES: dict[str, frozenset[str]] = {
+    "tendencia": frozenset({"tendencia_alcista", "tendencia_bajista"}),
+    "reversion": frozenset({"rango_tranquilo", "reversivo"}),
+}
+REGIMENES_CONTRARIOS: dict[str, frozenset[str]] = {
+    "tendencia": frozenset({"rango_tranquilo", "reversivo"}),
+    "reversion": frozenset({"tendencia_alcista", "tendencia_bajista", "choque"}),
+}
+
+
+def compatibilidad_regimen(perfil: str, estado: str | None) -> Compatibilidad:
+    """Si el perfil de la estrategia y el régimen del activo van en el mismo sentido."""
+    if estado is None or perfil not in REGIMENES_FAVORABLES:
+        return "sin_lectura"
+    if estado in REGIMENES_FAVORABLES[perfil]:
+        return "a_favor"
+    if estado in REGIMENES_CONTRARIOS[perfil]:
+        return "en_contra"
+    return "neutra"

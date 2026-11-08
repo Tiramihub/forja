@@ -86,6 +86,9 @@ export interface PlantillaResumen {
   reporte: Record<string, string | null> | null;
   hurst?: number | null;
   compatibilidad?: HuellaBot["compatibilidad"];
+  /** El régimen del activo al corte del holdout y si la plantilla va con él. */
+  regimen?: string | null;
+  compat_regimen?: HuellaBot["compatibilidad"];
 }
 
 export interface CapaReporte {

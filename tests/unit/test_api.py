@@ -326,7 +326,7 @@ def test_salud_riesgo_estilo_y_el_hueco_del_regimen(cliente: TestClient) -> None
     grafo = json.loads(GRAFO.read_text(encoding="utf-8"))
     r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()
     assert r["salud"]["pct"] == 100.0 and r["estilo"] == "intradia"
-    assert r["regimen"] is None and "fase 5" in r["regimen_aviso"]
+    assert r["regimen"] is None and "Sin datos" in r["regimen_aviso"]  # sin símbolo
     assert r["pruebas"] == 0  # la N de su familia en este almacén (principio 9)
     grafo["nodos"] = [n for n in grafo["nodos"] if not n["tipo"].startswith("salida.")]
     r = cliente.post("/api/lienzo/salud", json={"grafo": grafo}).json()

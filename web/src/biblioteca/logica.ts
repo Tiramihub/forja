@@ -77,6 +77,8 @@ export interface FiltroBiblioteca {
   origen: "" | "base" | "referencia";
   perfil: "" | "tendencia" | "reversion";
   compatibles: boolean;
+  /** Solo las que no van contra el régimen del activo. */
+  regimen?: boolean;
 }
 
 export function filtrarPlantillas(ps: PlantillaResumen[], f: FiltroBiblioteca): PlantillaResumen[] {
@@ -84,7 +86,8 @@ export function filtrarPlantillas(ps: PlantillaResumen[], f: FiltroBiblioteca): 
     (p) =>
       (!f.origen || p.origen === f.origen) &&
       (!f.perfil || p.perfil === f.perfil) &&
-      (!f.compatibles || p.compatibilidad === "a_favor" || p.compatibilidad === "neutra"),
+      (!f.compatibles || p.compatibilidad === "a_favor" || p.compatibilidad === "neutra") &&
+      (!f.regimen || p.compat_regimen === "a_favor" || p.compat_regimen === "neutra"),
   );
 }
 

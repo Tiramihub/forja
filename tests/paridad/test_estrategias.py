@@ -12,8 +12,9 @@ ESTRATEGIAS = sorted((Path(__file__).parent / "estrategias").glob("*.json"))
 NO_EXPORTABLES = {"filtro.azar"}  # solo sirve para calibrar la suite
 
 
-def test_son_20_y_validas() -> None:
-    assert len(ESTRATEGIAS) == 20
+def test_son_al_menos_20_y_validas() -> None:
+    # 20 de la fase 3 y una más por cada familia nueva de nodos (plan de la fase 5, respuesta 6).
+    assert len(ESTRATEGIAS) >= 20
     for f in ESTRATEGIAS:
         g = cargar_fichero(f)
         assert g.timeframe == "H1" and g.simbolo_por_defecto in ("XAUUSD", "EURUSD"), f.name

@@ -18,6 +18,7 @@ from core.engine.compilar import orden_topologico
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo, Nodo, ParamNumerico, ParamOpcion
 from core.graph.validar import partir_referencia
+from core.regime.clasificador import ConfigRegimen
 
 TIMEFRAMES = {
     "M1": "PERIOD_M1",
@@ -33,12 +34,15 @@ EXTRA = {"logica.cruza_arriba": 1, "logica.cruza_abajo": 1}
 # Los que miran atrás dentro del día del bróker: necesitan un día entero de barras.
 MIRAN_EL_DIA = frozenset({"logica.primera_vez_dia", "nivel.dia", "nivel.rango_dias"})
 # Los que miran atrás un número de barras que es un input: la profundidad se calcula al iniciar.
+_CALENTAMIENTO_REGIMEN = ConfigRegimen().calentamiento()
 VENTANA = {
     "logica.hace_n": "{id}_barras",
     "nivel.maximo_n": "{id}_barras",
     "nivel.minimo_n": "{id}_barras",
     # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
+    # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
+    "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
 }
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
 NATIVOS = frozenset(
@@ -62,6 +66,7 @@ PRECIOS_PROPIOS = {
     "nivel.maximo_n": ("high",),
     "nivel.minimo_n": ("low",),
     "indicador.supertrend": ("high", "low", "close"),
+    "filtro.regimen": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
 }

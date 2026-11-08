@@ -1,0 +1,196 @@
+{% macro globales(n) %}
+{% set c = n.extra["regimen"] %}
+int h_ema_{{ n.id }} = INVALID_HANDLE;
+int h_atr_{{ n.id }} = INVALID_HANDLE;
+int h_adx_{{ n.id }} = INVALID_HANDLE;
+double ema_{{ n.id }}[];
+double atr_{{ n.id }}[];
+double adx_{{ n.id }}[];
+int bruto_{{ n.id }}[];
+// Hurst movil de core/regime/clasificador.py: tamanos de bloque, sus logaritmos y log E[R/S]
+int tam_{{ n.id }}[] = { {{ c.tamanos }} };
+double lx_{{ n.id }}[] = { {{ c.lx }} };
+double le_{{ n.id }}[] = { {{ c.log_e }} };
+
+double Hurst_{{ n.id }}(int i)
+  {
+   int ventana = {{ c.ventana_hurst }};
+   if(i + ventana >= FORJA_PROFUNDIDAD)
+      return EMPTY_VALUE;
+   int m = ArraySize(tam_{{ n.id }});
+   double ly[];
+   ArrayResize(ly, m);
+   for(int j = 0; j < m; j++)
+     {
+      int b = tam_{{ n.id }}[j];
+      int k = ventana / b;
+      double suma = 0.0;
+      int cuenta = 0;
+      for(int q = 0; q < k; q++)
+        {
+         // El bloque q (el 0, el mas antiguo) en orden cronologico: del indice mas alto al mas bajo.
+         int arriba = i + k * b - 1 - q * b;
+         double media = 0.0;
+         for(int s = 0; s < b; s++)
+            media += MathLog(s_precio_close[arriba - s]) - MathLog(s_precio_close[arriba - s + 1]);
+         media /= b;
+         double acum = 0.0, mx = 0.0, mn = 0.0, var = 0.0;
+         for(int s = 0; s < b; s++)
+           {
+            double d = (MathLog(s_precio_close[arriba - s]) - MathLog(s_precio_close[arriba - s + 1])) - media;
+            acum += d;
+            if(acum > mx)
+               mx = acum;
+            if(acum < mn)
+               mn = acum;
+            var += d * d;
+           }
+         double sd = MathSqrt(var / b);
+         if(sd > 0.0)
+           {
+            suma += (mx - mn) / sd;
+            cuenta++;
+           }
+        }
+      if(cuenta == 0)
+         return EMPTY_VALUE;
+      ly[j] = MathLog(suma / cuenta) - le_{{ n.id }}[j];
+     }
+   double mxv = 0.0, myv = 0.0;
+   for(int j = 0; j < m; j++)
+     {
+      mxv += lx_{{ n.id }}[j];
+      myv += ly[j];
+     }
+   mxv /= m;
+   myv /= m;
+   double num = 0.0, den = 0.0;
+   for(int j = 0; j < m; j++)
+     {
+      num += (lx_{{ n.id }}[j] - mxv) * (ly[j] - myv);
+      den += (lx_{{ n.id }}[j] - mxv) * (lx_{{ n.id }}[j] - mxv);
+     }
+   return 0.5 + num / den;
+  }
+
+double Tr_{{ n.id }}(int i)
+  {
+   return MathMax(s_precio_high[i], s_precio_close[i + 1]) - MathMin(s_precio_low[i], s_precio_close[i + 1]);
+  }
+
+// El estado bruto de la barra i (-1 sin datos), con las reglas del clasificador de 7 estados.
+int Bruto_{{ n.id }}(int i)
+  {
+   int k = {{ c.pendiente_barras }};
+   if(i + {{ c.ventana_choque }} + 1 >= FORJA_PROFUNDIDAD || i + {{ c.ventana_atr }} > FORJA_PROFUNDIDAD || i + k >= FORJA_PROFUNDIDAD)
+      return -1;
+   if(atr_{{ n.id }}[i] == EMPTY_VALUE || ema_{{ n.id }}[i + k] == EMPTY_VALUE || adx_{{ n.id }}[i] == EMPTY_VALUE)
+      return -1;
+   double pendiente = (ema_{{ n.id }}[i] - ema_{{ n.id }}[i + k]) / (k * atr_{{ n.id }}[i]);
+   double hu = Hurst_{{ n.id }}(i);
+   if(hu == EMPTY_VALUE)
+      return -1;
+   int atr_debajo = 0;
+   for(int j = i; j < i + {{ c.ventana_atr }}; j++)
+     {
+      if(atr_{{ n.id }}[j] == EMPTY_VALUE)
+         return -1;
+      if(atr_{{ n.id }}[j] < atr_{{ n.id }}[i])
+         atr_debajo++;
+     }
+   double tr = Tr_{{ n.id }}(i);
+   int tr_debajo = 0;
+   for(int j = i + 1; j <= i + {{ c.ventana_choque }}; j++)
+      if(Tr_{{ n.id }}(j) < tr)
+         tr_debajo++;
+   if(tr_debajo >= {{ c.minimo_choque }})
+      return 4;
+   if(adx_{{ n.id }}[i] >= {{ c.adx_umbral }} && MathAbs(pendiente) >= {{ c.pendiente_umbral }})
+      return pendiente > 0 ? 0 : 1;
+   if(hu < {{ c.h_reversivo }})
+      return 5;
+   if(hu <= {{ c.h_tendencial }})
+      return 6;
+   return 2 * atr_debajo < {{ c.ventana_atr }} ? 2 : 3;
+  }
+{% endmacro %}
+{% macro iniciar(n) %}
+{% set c = n.extra["regimen"] %}
+   h_ema_{{ n.id }} = iMA(_Symbol, FORJA_TF, {{ c.ema }}, 0, MODE_EMA, PRICE_CLOSE);
+   h_atr_{{ n.id }} = iATR(_Symbol, FORJA_TF, {{ c.atr }});
+   h_adx_{{ n.id }} = iADX(_Symbol, FORJA_TF, {{ c.adx }});
+   if(h_ema_{{ n.id }} == INVALID_HANDLE || h_atr_{{ n.id }} == INVALID_HANDLE || h_adx_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+   ArraySetAsSeries(ema_{{ n.id }}, true);
+   ArraySetAsSeries(atr_{{ n.id }}, true);
+   ArraySetAsSeries(adx_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+{% set c = n.extra["regimen"] %}
+   // {{ n.id }}: regimen de 7 estados (core/regime/clasificador.py), solo con el pasado
+   if(CopyBuffer(h_ema_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, ema_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_atr_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, atr_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_adx_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, adx_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   {
+    int pide = {{ n.extra["pide"] }};
+    int ventana = {{ c.ventana_persistencia }};
+    ArrayResize(bruto_{{ n.id }}, pide + ventana);
+    for(int i = 0; i < pide + ventana; i++)
+       bruto_{{ n.id }}[i] = Bruto_{{ n.id }}(i);
+    string permitido[7];
+{% for e in c.estados %}
+    permitido[{{ loop.index0 }}] = {{ n.p[e] }};
+{% endfor %}
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["senal"] }}[i] = 0.0;
+       {{ n.salidas["estado"] }}[i] = EMPTY_VALUE;
+       if(i >= pide)
+          continue;
+       int b = bruto_{{ n.id }}[i];
+       int estado = b;
+       if(b >= 0 && b != 4)
+         {
+          // La racha mas reciente de al menos la persistencia, sin choques, en la ventana.
+          int racha = 0, previo = -2;
+          for(int j = i; j < i + ventana; j++)
+            {
+             int s = bruto_{{ n.id }}[j];
+             if(s < 0)
+                break;
+             if(s == 4)
+               {
+                racha = 0;
+                previo = -2;
+                continue;
+               }
+             if(s == previo)
+                racha++;
+             else
+               {
+                previo = s;
+                racha = 1;
+               }
+             if(racha >= {{ c.persistencia }})
+               {
+                estado = s;
+                break;
+               }
+            }
+         }
+       if(estado >= 0)
+         {
+          {{ n.salidas["estado"] }}[i] = estado;
+          {{ n.salidas["senal"] }}[i] = permitido[estado] == "excluir" ? 0.0 : 1.0;
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_ema_{{ n.id }});
+   IndicatorRelease(h_atr_{{ n.id }});
+   IndicatorRelease(h_adx_{{ n.id }});
+{% endmacro %}

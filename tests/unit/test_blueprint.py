@@ -12,7 +12,7 @@ from core.blueprint import (
     a_grafo,
     lista_de_control,
 )
-from core.blueprint.plantillas import BASE, asistente, plantilla, plantillas
+from core.blueprint.plantillas import BASE, REFERENCIA, asistente, plantilla, plantillas
 from core.graph.hash import hash_completo
 from core.graph.validar import validar
 from core.mql.generador import generar
@@ -93,7 +93,10 @@ def test_lista_de_control() -> None:
 
 def test_biblioteca() -> None:
     ps = plantillas()
-    assert len(ps) == 25 and [p.origen for p in ps].count("base") == 5
+    assert (
+        len(ps) == 5 + len(list(REFERENCIA.glob("*.json")))
+        and [p.origen for p in ps].count("base") == 5
+    )
     assert {p.id for p in ps if p.origen == "base"} == {f"base-{k}" for k in BASE}
     assert plantilla("base-supertrend").perfil == "tendencia"
     assert plantilla("base-reversion_rsi_bollinger").perfil == "reversion"

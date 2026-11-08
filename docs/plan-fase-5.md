@@ -1,7 +1,6 @@
 # Plan de la Fase 5: regímenes e indicadores
 
-Fecha: 2026-11-07. Estado: **borrador para que lo revise Adrián**. No se escribe código de esta
-fase hasta que lo apruebe (CLAUDE.md: primero el plan, luego las pruebas, luego el código).
+Fecha: 2026-11-07. Estado: **aprobado** (2026-11-08, respuestas al final).
 
 ## Qué queda hecho al cerrar la fase
 
@@ -157,3 +156,40 @@ auditoría con IA (fase 6).
 
 Forja sigue sin prometer rentabilidad: el Quant Lab, el escáner y el análisis de mercado
 enseñan lo que pasó, con su tasa base y su N, no lo que va a pasar.
+
+## Respuestas aprobadas (2026-11-08)
+
+Adrián aprobó el plan con **todas las propuestas**:
+
+1. **Los 7 estados.** Por prioridad: choque; tendencia alcista o bajista; y sin tendencia, por el
+   Hurst móvil de 256 barras: reversivo (H < 0,45), paseo aleatorio (0,45 a 0,55) o, con
+   H > 0,55, rango tranquilo o volátil por el percentil de ATR.
+2. **El régimen en el EA.** Lo calcula igual, con la ventana fija; si el golden en el tester no
+   cuadra, el EA se limita a los 5 estados por reglas y lo dice un ADR.
+3. **Indicadores de StratOS.** Solo los de definición pública; Market Cipher como aproximación con
+   nombre honesto; Pattern Scalp a la fase 7.
+4. **Tamaño.** La fase se parte: **5a** (régimen, Guardian, catálogo, Quant Lab y Fusionador) y
+   **5b** (IA, Self-Healer, anomalías, análisis de mercado y escáner).
+5. **LSTM.** PyTorch en CPU, determinista, exportado a ONNX, con su ADR.
+6. **Paridad de lo nuevo.** Una referencia nueva por familia; la prueba pasa a «al menos 20».
+7. **Quant Lab y N.** Cada medición cuenta, en una familia propia del indicador.
+8. **Modelos.** Como en la fase 4.
+
+## Avance
+
+- **5a, paso 1 (régimen):** hecho.
+  - **Clasificador de 7 estados** (`core/regime/clasificador.py`) con las reglas de la respuesta 1,
+    causal (la prueba de causalidad corta en t y compara) y con persistencia de memoria finita,
+    para que el EA lo calcule igual. Hurst móvil de 256 retornos con la corrección de
+    Anis-Lloyd-Peters, comprobado contra la definición escrita a mano.
+  - **Nodo `filtro.regimen`** (señal si el estado no está excluido, y el estado como número), con
+    sus plantillas MQL5 y MQL4. **Golden en el tester** (familia `regimen`, XAUUSD H1, 2025-01 a
+    2025-06): 2.910 barras con los 7 estados, 0 divergencias, también en el Hurst. No hace falta
+    limitar el EA a 5 estados (respuesta 2).
+  - **Referencia 21** (ADR-0040): compila y pasa la paridad real (2024-2025).
+  - **Analizador** (`core/regime/analizador.py`): reparto, Hurst y entropía por estado, duración y
+    fatiga, matrices de transición barra a barra y de racha a racha, y probabilidad de cambio a 1,
+    5 y 10 barras.
+  - **Interfaz:** el régimen del activo en la barra superior del lienzo, en la última barra antes del
+    corte (ADR-0037: lo posterior no se mira); el analizador en la pantalla de datos, por
+    timeframe; y la biblioteca dice si cada plantilla encaja con el régimen y filtra por ello.

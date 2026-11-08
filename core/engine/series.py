@@ -385,6 +385,20 @@ def _dia_semana(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sali
     return {"senal": ~np.isin(m.barra.dia_semana, excluidos)}
 
 
+@evaluador("filtro.regimen")
+def _regimen(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El clasificador de 7 estados sobre las barras de la estrategia (bid): solo el pasado."""
+    from core.regime.clasificador import ESTADOS, clasificar
+
+    b = m.barra
+    estado = clasificar(b.h, b.lo, b.c).estado
+    permitidos = [k for k, nombre in enumerate(ESTADOS) if p[nombre] == "operar"]
+    return {
+        "senal": np.isin(estado, permitidos),
+        "estado": np.where(estado >= 0, estado, np.nan).astype(np.float64),
+    }
+
+
 @evaluador("filtro.azar")
 def _azar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El azar de cada barra sale de su fecha y de la semilla (splitmix64), no de su posición:

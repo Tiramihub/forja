@@ -37,3 +37,15 @@ def test_reversion_en_activo_que_revierte() -> None:
     g = cargar_fichero(REF / "03_rsi_media.json")
     assert huella(g, h(0.4)).compatibilidad == "a_favor"
     assert huella(g, h(0.6)).compatibilidad == "en_contra"
+
+
+def test_compatibilidad_con_el_regimen() -> None:
+    from core.graph.huella import compatibilidad_regimen
+
+    assert compatibilidad_regimen("tendencia", "tendencia_bajista") == "a_favor"
+    assert compatibilidad_regimen("tendencia", "reversivo") == "en_contra"
+    assert compatibilidad_regimen("tendencia", "paseo_aleatorio") == "neutra"
+    assert compatibilidad_regimen("reversion", "rango_tranquilo") == "a_favor"
+    assert compatibilidad_regimen("reversion", "choque") == "en_contra"
+    assert compatibilidad_regimen("mixto", "choque") == "sin_lectura"
+    assert compatibilidad_regimen("tendencia", None) == "sin_lectura"
