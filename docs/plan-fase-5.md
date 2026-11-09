@@ -220,3 +220,22 @@ Adrián aprobó el plan con **todas las propuestas**:
     del 100 %, 389 de 389 operaciones, con una diferencia de neto del 0,57 %.
   - El MQL4 no se ha compilado (no hay MT4 en el PC). La «hora de noticias» de la spec queda fuera:
     el plan no la incluye y necesita un calendario de noticias que Forja aún no tiene.
+- **5a, paso 3 (catálogo), primera parte:** lógica, nativos, calculados y estructura. Cada nodo
+  tiene su evaluador, su lookahead y sus dos plantillas MQL, y entra en una familia de golden
+  medida en el tester (0 divergencias en las cuatro) y en una referencia con paridad real.
+  - **Lógica nueva** (referencia 24): valor absoluto, mínimo y máximo, pendiente, dentro de rango,
+    barras desde un evento (con tope) y retener una señal.
+  - **Nativos de MT5** (referencia 25): KAMA, Williams %R, MFI, Momentum e Ichimoku, con las
+    fórmulas de `MQL5/Indicators/Examples`. MT5 ya da desplazadas las nubes del Ichimoku al copiar
+    el buffer; sin la Chikou, que mira el futuro. En MQL4, sin AMA nativa, el EA la calcula desde
+    el inicio del historial. Calculados: ROC, Aroon, OBV de N barras (el acumulado depende de dónde
+    empieza el histórico) y fractales confirmados.
+  - **Calculados clásicos** (referencia 26): HMA, StochRSI, Keltner, Donchian, percentil de ATR,
+    VWAP del día, pivotes (clásicos, Fibonacci y Camarilla) y Heikin Ashi con memoria finita. Los
+    empates no dependen del redondeo.
+  - **Estructura** (referencia 27): swings confirmados (el ZigZag sin repintar), BOS y CHoCH, FVG,
+    order blocks con mitigación de 3 estados y zonas de liquidez con barridas. Sus definiciones
+    exactas están en `core/indicators/estructura.py`; cada valor depende de una ventana fija de
+    barras pasadas.
+  - **Falta:** los reconstruidos de StratOS (WaveTrend, TDI, TTM Squeeze, triple Supertrend,
+    dashboard multitemporal y la aproximación a Market Cipher).

@@ -54,6 +54,11 @@ VENTANA = {
     "indicador.donchian": "{id}_periodo",
     "indicador.percentil_atr": "{id}_ventana",
     "indicador.heikin_ashi": str(HA_MEMORIA + 1),
+    "estructura.swings": "({id}_ventana + {id}_izquierda + {id}_derecha + 1)",
+    "estructura.rupturas": "(2 * {id}_ventana + {id}_izquierda + {id}_derecha + 2)",
+    "estructura.fvg": "({id}_ventana + 3)",
+    "estructura.order_blocks": "(2 * {id}_ventana + {id}_izquierda + {id}_derecha + 3)",
+    "estructura.liquidez": "({id}_ventana + {id}_izquierda + {id}_derecha + 2)",
     # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
@@ -94,6 +99,11 @@ PRECIOS_PROPIOS = {
     "indicador.donchian": ("high", "low"),
     "indicador.vwap_sesion": ("high", "low", "close"),
     "indicador.heikin_ashi": ("open", "high", "low", "close"),
+    "estructura.swings": ("high", "low"),
+    "estructura.rupturas": ("high", "low", "close"),
+    "estructura.fvg": ("high", "low"),
+    "estructura.order_blocks": ("open", "high", "low", "close"),
+    "estructura.liquidez": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),

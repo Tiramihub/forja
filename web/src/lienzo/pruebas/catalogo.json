@@ -84,6 +84,278 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "estructura",
+   "descripcion": "Definición exacta en core/indicators/estructura.py. Fair value gaps de 3 velas: alcista si el mínimo de la barra supera el máximo de dos antes. Sale el más reciente sin rellenar de la ventana: uno se rellena cuando el precio llega a su borde lejano.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "",
+     "max": 2000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "alcista": "evento",
+    "alcista_inferior": "precio",
+    "alcista_superior": "precio",
+    "bajista": "evento",
+    "bajista_inferior": "precio",
+    "bajista_superior": "precio"
+   },
+   "tipo": "estructura.fvg",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "estructura",
+   "descripcion": "Definición exacta en core/indicators/estructura.py. Zonas de liquidez: dos swings altos (o bajos) de la ventana casi iguales. Barrida: el máximo pasa el nivel y el cierre vuelve por debajo.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "derecha": {
+     "descripcion": "Barras siguientes que lo confirman",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "izquierda": {
+     "descripcion": "Barras anteriores que el swing supera",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "tolerancia_pct": {
+     "descripcion": "Diferencia máxima entre dos swings «iguales», en %",
+     "max": 5.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.05,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Barras hacia atrás que se miran",
+     "max": 2000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 200,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "barrida_alta": "evento",
+    "barrida_baja": "evento",
+    "nivel_alto": "precio",
+    "nivel_bajo": "precio"
+   },
+   "tipo": "estructura.liquidez",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "estructura",
+   "descripcion": "Definición exacta en core/indicators/estructura.py. Order blocks con mitigación de 3 estados: la última vela contraria antes de una ruptura. Estado 1 activo, 2 mitigado (el precio entró en la zona); los invalidados (un cierre la atraviesa) dejan de salir, y entonces el estado es 0.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "derecha": {
+     "descripcion": "Barras siguientes que lo confirman",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "izquierda": {
+     "descripcion": "Barras anteriores que el swing supera",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "Barras hacia atrás que se miran",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "alcista_estado": "serie",
+    "alcista_inferior": "precio",
+    "alcista_superior": "precio",
+    "bajista_estado": "serie",
+    "bajista_inferior": "precio",
+    "bajista_superior": "precio"
+   },
+   "tipo": "estructura.order_blocks",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "estructura",
+   "descripcion": "Definición exacta en core/indicators/estructura.py. BOS y CHoCH: el cierre cruza el nivel del último swing alto o bajo. Es CHoCH si la ruptura anterior de la ventana fue en sentido contrario; si no, BOS.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "derecha": {
+     "descripcion": "Barras siguientes que lo confirman",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "izquierda": {
+     "descripcion": "Barras anteriores que el swing supera",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "Barras hacia atrás que se miran",
+     "max": 2000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 200,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "bos_alcista": "evento",
+    "bos_bajista": "evento",
+    "choch_alcista": "evento",
+    "choch_bajista": "evento"
+   },
+   "tipo": "estructura.rupturas",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "estructura",
+   "descripcion": "Definición exacta en core/indicators/estructura.py. Swings confirmados (el ZigZag sin repintar): un swing alto supera los máximos de las «izquierda» barras anteriores y no lo superan las «derecha» siguientes; el evento va al confirmarse. Nivel: el del último de la ventana. Tendencia: +1 si suben los dos últimos altos y bajos, −1 si bajan, 0 si no.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "derecha": {
+     "descripcion": "Barras siguientes que lo confirman",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "izquierda": {
+     "descripcion": "Barras anteriores que el swing supera",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "Barras hacia atrás que se miran",
+     "max": 2000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 200,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "alto": "evento",
+    "bajo": "evento",
+    "nivel_alto": "precio",
+    "nivel_bajo": "precio",
+    "tendencia": "serie"
+   },
+   "tipo": "estructura.swings",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "filtro",
    "descripcion": "Señal al azar, determinista por semilla y por fecha de la barra: entradas sin ventaja para calibrar la suite (§14) y comparar contra el azar.",
    "entradas": {},

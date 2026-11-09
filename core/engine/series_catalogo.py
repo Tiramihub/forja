@@ -15,6 +15,7 @@ from core.engine.series import (
     ohlc,
 )
 from core.indicators import catalogo as ind
+from core.indicators import estructura as es
 from core.indicators import medias, osciladores, volatilidad
 
 
@@ -194,3 +195,44 @@ def _heikin_ashi(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sal
     o, h, lo, c = ohlc(m, p["precio"])
     ha_o, ha_h, ha_l, ha_c = ind.heikin_ashi(o, h, lo, c, ind.HA_MEMORIA)
     return {"apertura": ha_o, "maximo": ha_h, "minimo": ha_l, "cierre": ha_c}
+
+
+def _sw(p: dict[str, Any]) -> tuple[int, int, int]:
+    return int(p["izquierda"]), int(p["derecha"]), int(p["ventana"])
+
+
+@evaluador("estructura.swings")
+def _swings(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    ea, eb, na, nb, tend = es.swings(h, lo, *_sw(p))
+    return {"alto": ea, "bajo": eb, "nivel_alto": na, "nivel_bajo": nb, "tendencia": tend}
+
+
+@evaluador("estructura.rupturas")
+def _rupturas(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    ba, bb, ca, cb = es.rupturas(h, lo, c, *_sw(p))
+    return {"bos_alcista": ba, "bos_bajista": bb, "choch_alcista": ca, "choch_bajista": cb}
+
+
+@evaluador("estructura.fvg")
+def _fvg(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    ea, eb, a_s, a_i, b_s, b_i = es.fvg(h, lo, int(p["ventana"]))
+    return {"alcista": ea, "bajista": eb, "alcista_superior": a_s, "alcista_inferior": a_i,
+            "bajista_superior": b_s, "bajista_inferior": b_i}  # fmt: skip
+
+
+@evaluador("estructura.order_blocks")
+def _order_blocks(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    o, h, lo, c = ohlc(m, p["precio"])
+    a_s, a_i, a_e, b_s, b_i, b_e = es.order_blocks(o, h, lo, c, *_sw(p))
+    return {"alcista_superior": a_s, "alcista_inferior": a_i, "alcista_estado": a_e,
+            "bajista_superior": b_s, "bajista_inferior": b_i, "bajista_estado": b_e}  # fmt: skip
+
+
+@evaluador("estructura.liquidez")
+def _liquidez(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    za, zb, ba, bb = es.liquidez(h, lo, c, *_sw(p), float(p["tolerancia_pct"]))
+    return {"nivel_alto": za, "nivel_bajo": zb, "barrida_alta": ba, "barrida_baja": bb}

@@ -1,0 +1,135 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: order blocks con mitigacion de 3 estados (core/indicators/estructura.py)
+   {
+    int izq = {{ n.p["izquierda"] }}, der = {{ n.p["derecha"] }}, ven = {{ n.p["ventana"] }};
+    double ca[], cb[];
+    ArrayResize(ca, FORJA_PROFUNDIDAD);
+    ArrayResize(cb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ca[i] = 0.0;
+       cb[i] = 0.0;
+       int c = i + der;
+       if(c + izq >= FORJA_PROFUNDIDAD)
+          continue;
+       bool oa = true, ob = true;
+       for(int k = 1; k <= izq; k++)
+         {
+          if(!(s_precio_high[c] > s_precio_high[c + k]))
+             oa = false;
+          if(!(s_precio_low[c] < s_precio_low[c + k]))
+             ob = false;
+         }
+       for(int k = 1; k <= der; k++)
+         {
+          if(s_precio_high[c - k] > s_precio_high[c])
+             oa = false;
+          if(s_precio_low[c - k] < s_precio_low[c])
+             ob = false;
+         }
+       ca[i] = oa ? 1.0 : 0.0;
+       cb[i] = ob ? 1.0 : 0.0;
+      }
+    double na[], nb[];
+    ArrayResize(na, FORJA_PROFUNDIDAD);
+    ArrayResize(nb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       na[i] = EMPTY_VALUE;
+       nb[i] = EMPTY_VALUE;
+       bool va = false, vb = false;
+       for(int k = 0; k < ven && i + k < FORJA_PROFUNDIDAD && !(va && vb); k++)
+         {
+          int j = i + k;
+          if(!va && ca[j] != 0.0)
+            {
+             na[i] = s_precio_high[j + der];
+             va = true;
+            }
+          if(!vb && cb[j] != 0.0)
+            {
+             nb[i] = s_precio_low[j + der];
+             vb = true;
+            }
+         }
+      }
+    double ua[], ub[];
+    ArrayResize(ua, FORJA_PROFUNDIDAD);
+    ArrayResize(ub, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ua[i] = 0.0;
+       ub[i] = 0.0;
+       if(i + 1 >= FORJA_PROFUNDIDAD)
+          continue;
+       if(Valido(na[i]) && s_precio_close[i] > na[i] && s_precio_close[i + 1] <= na[i])
+          ua[i] = 1.0;
+       if(Valido(nb[i]) && s_precio_close[i] < nb[i] && s_precio_close[i + 1] >= nb[i])
+          ub[i] = 1.0;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["alcista_superior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["alcista_inferior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["alcista_estado"] }}[i] = 0.0;
+       {{ n.salidas["bajista_superior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["bajista_inferior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["bajista_estado"] }}[i] = 0.0;
+       double min_lo = DBL_MAX, max_h = -DBL_MAX, min_c = DBL_MAX, max_c = -DBL_MAX;
+       bool ha = false, hb = false;
+       for(int k = 0; k < ven && !(ha && hb); k++)
+         {
+          int j = i + k;
+          if(j + 1 >= FORJA_PROFUNDIDAD)
+             break;
+          if(k > 0)
+            {
+             min_lo = MathMin(min_lo, s_precio_low[j - 1]);
+             max_h = MathMax(max_h, s_precio_high[j - 1]);
+             min_c = MathMin(min_c, s_precio_close[j - 1]);
+             max_c = MathMax(max_c, s_precio_close[j - 1]);
+            }
+          if(!ha && ua[j] != 0.0)
+            {
+             for(int m = j + 1; m <= j + ven && m < FORJA_PROFUNDIDAD; m++)
+               {
+                if(s_precio_close[m] < s_precio_open[m])
+                  {
+                   if(min_c >= s_precio_low[m])
+                     {
+                      {{ n.salidas["alcista_superior"] }}[i] = s_precio_high[m];
+                      {{ n.salidas["alcista_inferior"] }}[i] = s_precio_low[m];
+                      {{ n.salidas["alcista_estado"] }}[i] = min_lo <= s_precio_high[m] ? 2.0 : 1.0;
+                      ha = true;
+                     }
+                   break;
+                  }
+               }
+            }
+          if(!hb && ub[j] != 0.0)
+            {
+             for(int m = j + 1; m <= j + ven && m < FORJA_PROFUNDIDAD; m++)
+               {
+                if(s_precio_close[m] > s_precio_open[m])
+                  {
+                   if(max_c <= s_precio_high[m])
+                     {
+                      {{ n.salidas["bajista_superior"] }}[i] = s_precio_high[m];
+                      {{ n.salidas["bajista_inferior"] }}[i] = s_precio_low[m];
+                      {{ n.salidas["bajista_estado"] }}[i] = max_h >= s_precio_low[m] ? 2.0 : 1.0;
+                      hb = true;
+                     }
+                   break;
+                  }
+               }
+            }
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

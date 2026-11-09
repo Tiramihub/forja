@@ -10,6 +10,11 @@ from core.graph.tipos import TipoPuerto as P
 EXPORTABLES = frozenset(
     {
         "estructura.fractales",
+        "estructura.fvg",
+        "estructura.liquidez",
+        "estructura.order_blocks",
+        "estructura.rupturas",
+        "estructura.swings",
         "indicador.donchian",
         "indicador.heikin_ashi",
         "indicador.hma",
@@ -46,6 +51,18 @@ def _opcion(opciones: tuple[str, ...], defecto: str, desc: str = "") -> EspecPar
 
 def _precio() -> EspecParam:
     return _opcion(("bid", "medio"), "bid", "Precio de las barras: bid (como ve MT5) o medio")
+
+
+def _swing() -> dict[str, EspecParam]:
+    return {
+        "izquierda": _int(1, 50, 3, "Barras anteriores que el swing supera"),
+        "derecha": _int(1, 50, 3, "Barras siguientes que lo confirman"),
+        "ventana": _int(2, 2000, 200, "Barras hacia atrás que se miran"),
+        "precio": _precio(),
+    }
+
+
+DEF = "Definición exacta en core/indicators/estructura.py. "
 
 
 def registrar(c: Catalogo) -> None:
@@ -115,6 +132,99 @@ def _nodos() -> list[TipoNodo]:
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------
+        TipoNodo(
+            tipo="estructura.swings",
+            categoria="estructura",
+            salidas={
+                "alto": P.EVENTO,
+                "bajo": P.EVENTO,
+                "nivel_alto": P.PRECIO,
+                "nivel_bajo": P.PRECIO,
+                "tendencia": P.SERIE,
+            },
+            params=_swing(),
+            descripcion=(
+                DEF + "Swings confirmados (el ZigZag sin repintar): un swing alto supera los "
+                "máximos de las «izquierda» barras anteriores y no lo superan las «derecha» "
+                "siguientes; el evento va al confirmarse. Nivel: el del último de la ventana. "
+                "Tendencia: +1 si suben los dos últimos altos y bajos, −1 si bajan, 0 si no."
+            ),
+        ),
+        TipoNodo(
+            tipo="estructura.rupturas",
+            categoria="estructura",
+            salidas={
+                "bos_alcista": P.EVENTO,
+                "bos_bajista": P.EVENTO,
+                "choch_alcista": P.EVENTO,
+                "choch_bajista": P.EVENTO,
+            },
+            params=_swing(),
+            descripcion=(
+                DEF + "BOS y CHoCH: el cierre cruza el nivel del último swing alto o bajo. Es "
+                "CHoCH si la ruptura anterior de la ventana fue en sentido contrario; si no, BOS."
+            ),
+        ),
+        TipoNodo(
+            tipo="estructura.fvg",
+            categoria="estructura",
+            salidas={
+                "alcista": P.EVENTO,
+                "bajista": P.EVENTO,
+                "alcista_superior": P.PRECIO,
+                "alcista_inferior": P.PRECIO,
+                "bajista_superior": P.PRECIO,
+                "bajista_inferior": P.PRECIO,
+            },
+            params={"ventana": _int(1, 2000, 100), "precio": _precio()},
+            descripcion=(
+                DEF + "Fair value gaps de 3 velas: alcista si el mínimo de la barra supera el "
+                "máximo de dos antes. Sale el más reciente sin rellenar de la ventana: uno se "
+                "rellena cuando el precio llega a su borde lejano."
+            ),
+        ),
+        TipoNodo(
+            tipo="estructura.order_blocks",
+            categoria="estructura",
+            salidas={
+                "alcista_superior": P.PRECIO,
+                "alcista_inferior": P.PRECIO,
+                "alcista_estado": P.SERIE,
+                "bajista_superior": P.PRECIO,
+                "bajista_inferior": P.PRECIO,
+                "bajista_estado": P.SERIE,
+            },
+            params={**_swing(), "ventana": _int(2, 1000, 100, "Barras hacia atrás que se miran")},
+            descripcion=(
+                DEF + "Order blocks con mitigación de 3 estados: la última vela contraria antes "
+                "de una ruptura. Estado 1 activo, 2 mitigado (el precio entró en la zona); los "
+                "invalidados (un cierre la atraviesa) dejan de salir, y entonces el estado es 0."
+            ),
+        ),
+        TipoNodo(
+            tipo="estructura.liquidez",
+            categoria="estructura",
+            salidas={
+                "nivel_alto": P.PRECIO,
+                "nivel_bajo": P.PRECIO,
+                "barrida_alta": P.EVENTO,
+                "barrida_baja": P.EVENTO,
+            },
+            params={
+                **_swing(),
+                "tolerancia_pct": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=5.0,
+                    por_defecto=0.05,
+                    descripcion="Diferencia máxima entre dos swings «iguales», en %",
+                ),
+            },
+            descripcion=(
+                DEF + "Zonas de liquidez: dos swings altos (o bajos) de la ventana casi iguales. "
+                "Barrida: el máximo pasa el nivel y el cierre vuelve por debajo."
+            ),
+        ),
         TipoNodo(
             tipo="indicador.hma",
             categoria="indicador",

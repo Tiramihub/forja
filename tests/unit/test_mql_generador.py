@@ -59,6 +59,7 @@ CUBIERTAS = {
     "24_logica_catalogo",
     "25_catalogo_nativos",
     "26_catalogo_calculados",
+    "27_estructura",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 

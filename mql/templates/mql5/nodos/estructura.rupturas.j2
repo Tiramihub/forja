@@ -1,0 +1,114 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: BOS y CHoCH (core/indicators/estructura.py)
+   {
+    int izq = {{ n.p["izquierda"] }}, der = {{ n.p["derecha"] }}, ven = {{ n.p["ventana"] }};
+    double ca[], cb[];
+    ArrayResize(ca, FORJA_PROFUNDIDAD);
+    ArrayResize(cb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ca[i] = 0.0;
+       cb[i] = 0.0;
+       int c = i + der;
+       if(c + izq >= FORJA_PROFUNDIDAD)
+          continue;
+       bool oa = true, ob = true;
+       for(int k = 1; k <= izq; k++)
+         {
+          if(!(s_precio_high[c] > s_precio_high[c + k]))
+             oa = false;
+          if(!(s_precio_low[c] < s_precio_low[c + k]))
+             ob = false;
+         }
+       for(int k = 1; k <= der; k++)
+         {
+          if(s_precio_high[c - k] > s_precio_high[c])
+             oa = false;
+          if(s_precio_low[c - k] < s_precio_low[c])
+             ob = false;
+         }
+       ca[i] = oa ? 1.0 : 0.0;
+       cb[i] = ob ? 1.0 : 0.0;
+      }
+    double na[], nb[];
+    ArrayResize(na, FORJA_PROFUNDIDAD);
+    ArrayResize(nb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       na[i] = EMPTY_VALUE;
+       nb[i] = EMPTY_VALUE;
+       bool va = false, vb = false;
+       for(int k = 0; k < ven && i + k < FORJA_PROFUNDIDAD && !(va && vb); k++)
+         {
+          int j = i + k;
+          if(!va && ca[j] != 0.0)
+            {
+             na[i] = s_precio_high[j + der];
+             va = true;
+            }
+          if(!vb && cb[j] != 0.0)
+            {
+             nb[i] = s_precio_low[j + der];
+             vb = true;
+            }
+         }
+      }
+    double ua[], ub[];
+    ArrayResize(ua, FORJA_PROFUNDIDAD);
+    ArrayResize(ub, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ua[i] = 0.0;
+       ub[i] = 0.0;
+       if(i + 1 >= FORJA_PROFUNDIDAD)
+          continue;
+       if(Valido(na[i]) && s_precio_close[i] > na[i] && s_precio_close[i + 1] <= na[i])
+          ua[i] = 1.0;
+       if(Valido(nb[i]) && s_precio_close[i] < nb[i] && s_precio_close[i + 1] >= nb[i])
+          ub[i] = 1.0;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["bos_alcista"] }}[i] = 0.0;
+       {{ n.salidas["bos_bajista"] }}[i] = 0.0;
+       {{ n.salidas["choch_alcista"] }}[i] = 0.0;
+       {{ n.salidas["choch_bajista"] }}[i] = 0.0;
+       if(ua[i] == 0.0 && ub[i] == 0.0)
+          continue;
+       int previa = 0;
+       for(int k = 1; k < ven && i + k < FORJA_PROFUNDIDAD; k++)
+         {
+          if(ua[i + k] != 0.0)
+            {
+             previa = 1;
+             break;
+            }
+          if(ub[i + k] != 0.0)
+            {
+             previa = -1;
+             break;
+            }
+         }
+       if(ua[i] != 0.0)
+         {
+          if(previa == -1)
+             {{ n.salidas["choch_alcista"] }}[i] = 1.0;
+          else
+             {{ n.salidas["bos_alcista"] }}[i] = 1.0;
+         }
+       if(ub[i] != 0.0)
+         {
+          if(previa == 1)
+             {{ n.salidas["choch_bajista"] }}[i] = 1.0;
+          else
+             {{ n.salidas["bos_bajista"] }}[i] = 1.0;
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

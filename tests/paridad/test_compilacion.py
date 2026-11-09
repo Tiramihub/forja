@@ -43,6 +43,7 @@ CUBIERTAS = [
     "24_logica_catalogo",
     "25_catalogo_nativos",
     "26_catalogo_calculados",
+    "27_estructura",
 ]
 
 

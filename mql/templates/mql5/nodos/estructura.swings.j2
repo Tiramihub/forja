@@ -1,0 +1,78 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: swings confirmados, su ultimo nivel y su tendencia (core/indicators/estructura.py)
+   {
+    int izq = {{ n.p["izquierda"] }}, der = {{ n.p["derecha"] }}, ven = {{ n.p["ventana"] }};
+    double ca[], cb[];
+    ArrayResize(ca, FORJA_PROFUNDIDAD);
+    ArrayResize(cb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ca[i] = 0.0;
+       cb[i] = 0.0;
+       int c = i + der;
+       if(c + izq >= FORJA_PROFUNDIDAD)
+          continue;
+       bool oa = true, ob = true;
+       for(int k = 1; k <= izq; k++)
+         {
+          if(!(s_precio_high[c] > s_precio_high[c + k]))
+             oa = false;
+          if(!(s_precio_low[c] < s_precio_low[c + k]))
+             ob = false;
+         }
+       for(int k = 1; k <= der; k++)
+         {
+          if(s_precio_high[c - k] > s_precio_high[c])
+             oa = false;
+          if(s_precio_low[c - k] < s_precio_low[c])
+             ob = false;
+         }
+       ca[i] = oa ? 1.0 : 0.0;
+       cb[i] = ob ? 1.0 : 0.0;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double a1 = EMPTY_VALUE, a2 = EMPTY_VALUE, b1 = EMPTY_VALUE, b2 = EMPTY_VALUE;
+       int ma = 0, mb = 0;
+       for(int k = 0; k < ven && i + k < FORJA_PROFUNDIDAD; k++)
+         {
+          int j = i + k;
+          if(ca[j] != 0.0)
+            {
+             if(ma == 0)
+                a1 = s_precio_high[j + der];
+             else if(ma == 1)
+                a2 = s_precio_high[j + der];
+             ma++;
+            }
+          if(cb[j] != 0.0)
+            {
+             if(mb == 0)
+                b1 = s_precio_low[j + der];
+             else if(mb == 1)
+                b2 = s_precio_low[j + der];
+             mb++;
+            }
+         }
+       {{ n.salidas["alto"] }}[i] = ca[i];
+       {{ n.salidas["bajo"] }}[i] = cb[i];
+       {{ n.salidas["nivel_alto"] }}[i] = a1;
+       {{ n.salidas["nivel_bajo"] }}[i] = b1;
+       double tend = 0.0;
+       if(ma >= 2 && mb >= 2)
+         {
+          if(a1 > a2 && b1 > b2)
+             tend = 1.0;
+          else if(a1 < a2 && b1 < b2)
+             tend = -1.0;
+         }
+       {{ n.salidas["tendencia"] }}[i] = tend;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
