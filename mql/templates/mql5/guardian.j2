@@ -20,6 +20,9 @@ double   g_dia_ini = 0.0;            // el balance al empezar el dia del broker
 long     g_dia = -1;
 datetime g_desde = 0;                // la hora del ultimo movimiento contado
 long     g_vistos[];                 // los tickets ya contados de esa hora
+{% if ea.ordenes | selectattr("spread") | list %}
+long     g_sp[];                     // el spread, en puntos, al abrir cada barra de la estrategia
+{% endif %}
 {% if not mql4 %}
 long     g_pos[];                    // posiciones abiertas: su volumen sin cerrar y la comision de entrada
 double   g_pos_vol[];
@@ -120,11 +123,11 @@ void GuardianPausar(const int orden, const datetime barra, const int barras)
 //+------------------------------------------------------------------+
 //| Si la orden puede abrir con la senal de la ultima barra cerrada. |
 //| La pausa de N barras tapa las senales de la barra del cierre y   |
-//| de las N - 1 siguientes.                                         |
+//| de las N - 1 siguientes. `bloqueo`: el regimen o el spread.      |
 //+------------------------------------------------------------------+
-bool GuardianPausada(const int orden)
+bool GuardianPausada(const int orden, const bool bloqueo)
   {
-   bool pausada = g_pausa_dia[orden] == DiaDe(TimeCurrent())
+   bool pausada = bloqueo || g_pausa_dia[orden] == DiaDe(TimeCurrent())
                   || (g_pausa_t[orden] != 0 && iBarShift(_Symbol, FORJA_TF, g_pausa_t[orden], false) - 1 < g_pausa_n[orden]);
    if(pausada)
       PrintFormat("Forja: el Guardian pausa la orden %d", orden);
@@ -347,3 +350,50 @@ void GuardianCierres()
    GuardianGuardar();
   }
 
+{% if ea.ordenes | selectattr("spread") | list %}
+//+------------------------------------------------------------------+
+//| El spread al abrir cada barra, que es cuando se decide. Se       |
+//| guardan las ultimas; la de ahora va al final.                    |
+//+------------------------------------------------------------------+
+void GuardianAnotarSpread()
+  {
+   int n = ArraySize(g_sp);
+   if(n > 2 * 1001)
+     {
+      ArrayCopy(g_sp, g_sp, 0, n - 1001, 1001);
+      n = 1001;
+     }
+   ArrayResize(g_sp, n + 1, 64);
+   g_sp[n] = {{ "(long)MarketInfo(_Symbol, MODE_SPREAD)" if mql4 else "SymbolInfoInteger(_Symbol, SYMBOL_SPREAD)" }};
+  }
+
+//+------------------------------------------------------------------+
+//| Si el spread de ahora pasa del maximo o de un multiplo de su     |
+//| media en las barras anteriores. Las cuentas, en enteros y sin    |
+//| dividir, como el motor.                                          |
+//+------------------------------------------------------------------+
+bool GuardianSpreadAnomalo(const int orden)
+  {
+   int k = ArraySize(g_sp) - 1;
+   if(k < 0)
+      return false;
+   double ahora = (double)g_sp[k];
+{% for o in ea.ordenes if o.spread %}
+   if(orden == {{ o.indice }})
+     {
+      if({{ o.spread.p["max_puntos"] }} > 0.0 && ahora > {{ o.spread.p["max_puntos"] }})
+         return true;
+      int barras = {{ o.spread.p["barras"] }};
+      if({{ o.spread.p["multiplo"] }} > 0.0 && k >= barras)
+        {
+         double suma = 0.0;
+         for(int i = k - barras; i < k; i++)
+            suma += (double)g_sp[i];
+         return ahora * barras > {{ o.spread.p["multiplo"] }} * suma;
+        }
+     }
+{% endfor %}
+   return false;
+  }
+
+{% endif %}

@@ -1,0 +1,7 @@
+{# El EA calcula el regimen como el filtro.regimen, con los mismos parametros; el esqueleto
+   (guardian.j2) pausa la orden cuando la ultima barra cerrada cae en un estado excluido. #}
+{% import "mql5/nodos/filtro.regimen.j2" as r %}
+{% macro globales(n) %}{{ r.globales(n) }}{% endmacro %}
+{% macro iniciar(n) %}{{ r.iniciar(n) }}{% endmacro %}
+{% macro calcular(n) %}{{ r.calcular(n) }}{% endmacro %}
+{% macro liberar(n) %}{{ r.liberar(n) }}{% endmacro %}

@@ -681,6 +681,141 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "guardian",
+   "descripcion": "Guardian por régimen desfavorable: con la última barra cerrada en un estado excluido, su orden no abre nada nuevo. El mismo clasificador de 7 estados que filtro.regimen; la diferencia es que la pausa queda anotada como del Guardian.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "choque": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "excluir",
+     "tipo": "opcion"
+    },
+    "paseo_aleatorio": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "rango_tranquilo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "rango_volatil": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "reversivo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "tendencia_alcista": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "tendencia_bajista": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.pausa_regimen",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
+   "descripcion": "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, o de «max_puntos».",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "Barras de la media del spread",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 24,
+     "tipo": "int"
+    },
+    "max_puntos": {
+     "descripcion": "0: sin máximo fijo",
+     "max": 100000.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "multiplo": {
+     "descripcion": "0: sin la regla del múltiplo",
+     "max": 50.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 3.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.pausa_spread",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "indicador",
    "descripcion": "ADX de MT5 (iADX).",
    "entradas": {},

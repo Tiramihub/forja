@@ -92,6 +92,8 @@ EXPORTABLES = frozenset(
         "filtro.regimen",
         "guardian.pausa_drawdown",
         "guardian.pausa_perdidas",
+        "guardian.pausa_regimen",
+        "guardian.pausa_spread",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -595,6 +597,41 @@ def _nodos() -> list[TipoNodo]:
                 "del día del bróker, su orden no abre nada más ese día; si cae «dd_total_pct» "
                 "desde su máximo, no abre nada durante «barras» barras. Se mide al cerrar cada "
                 "operación."
+            ),
+        )
+    )
+    from core.regime.clasificador import ESTADOS as _ESTADOS
+
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_regimen",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                e: _opcion(("operar", "excluir"), "excluir" if e == "choque" else "operar")
+                for e in _ESTADOS
+            },
+            descripcion=(
+                "Guardian por régimen desfavorable: con la última barra cerrada en un estado "
+                "excluido, su orden no abre nada nuevo. El mismo clasificador de 7 estados que "
+                "filtro.regimen; la diferencia es que la pausa queda anotada como del Guardian."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_spread",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "multiplo": _float(0.0, 50.0, 3.0, "0: sin la regla del múltiplo"),
+                "barras": _int(2, 1000, 24, "Barras de la media del spread"),
+                "max_puntos": _float(0.0, 100_000.0, 0.0, "0: sin máximo fijo"),
+            },
+            descripcion=(
+                "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, "
+                "pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, "
+                "o de «max_puntos»."
             ),
         )
     )

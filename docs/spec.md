@@ -1111,7 +1111,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 - [x] Clasificador de 7 estados por reglas, con prueba de causalidad, y analizador de
   regímenes con matriz de transición (ADR-0019)
-- [ ] Guardian incluido en el motor y en el generador
+- [x] Guardian incluido en el motor y en el generador: pérdidas seguidas, drawdown diario y
+  total, régimen desfavorable y spread anómalo, con paridad real (referencias 22 y 23). **La
+  hora de noticias queda pendiente** (necesita un calendario de noticias)
 - [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
   EA"
 - [ ] Resto del catálogo de indicadores y nodos de estructura, incluidos los

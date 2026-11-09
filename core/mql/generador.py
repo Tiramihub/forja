@@ -133,7 +133,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     env = _entorno()
     nodos = {n.id: n for n in ea.series}
     for n in ea.series:
-        if n.tipo == "filtro.regimen":
+        if n.tipo in ("filtro.regimen", "guardian.pausa_regimen"):
             n.extra["regimen"] = constantes_regimen()
         if "serie" in n.refs and n.tipo.startswith("indicador."):
             n.extra["aplicado"] = _aplicado(n, nodos)
@@ -150,7 +150,14 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
 
     def guardia(o: OrdenIR) -> str:
         """Lo que añade el Guardian a la condición de entrada de una orden."""
-        return f" && !GuardianPausada({o.indice})" if o.perdidas or o.drawdown else ""
+        if not o.guardian:
+            return ""
+        bloqueo = []
+        if o.regimen:
+            bloqueo.append(f"{o.regimen.salidas['senal']}[0] == 0.0")
+        if o.spread:
+            bloqueo.append(f"GuardianSpreadAnomalo({o.indice})")
+        return f" && !GuardianPausada({o.indice}, {' || '.join(bloqueo) or 'false'})"
 
     env.globals["macro"] = macro
     env.globals["guardia"] = guardia
@@ -161,7 +168,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         ea=ea,
         auxiliar=auxiliar,
         lenguaje=lenguaje,
-        guardian=any(o.perdidas or o.drawdown for o in ea.ordenes),
+        guardian=any(o.guardian for o in ea.ordenes),
         arrays=sorted(
             {
                 *ea.fuentes,

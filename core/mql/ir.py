@@ -43,7 +43,10 @@ VENTANA = {
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
     "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
+    "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
 }
+# Los del Guardian que el EA calcula como una serie más: el régimen, con la plantilla del filtro.
+GUARDIAN_SERIE = {"guardian.pausa_regimen": {"senal": "senal", "estado": "estado"}}
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
 NATIVOS = frozenset(
     {
@@ -67,6 +70,7 @@ PRECIOS_PROPIOS = {
     "nivel.minimo_n": ("low",),
     "indicador.supertrend": ("high", "low", "close"),
     "filtro.regimen": ("high", "low", "close"),
+    "guardian.pausa_regimen": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
 }
@@ -115,6 +119,12 @@ class OrdenIR:
     contraria: NodoIR | None = None
     perdidas: NodoIR | None = None  # Guardian: pausa tras pérdidas seguidas
     drawdown: NodoIR | None = None  # Guardian: pausa por drawdown del balance
+    regimen: NodoIR | None = None  # Guardian: pausa por régimen desfavorable
+    spread: NodoIR | None = None  # Guardian: pausa por spread anómalo
+
+    @property
+    def guardian(self) -> bool:
+        return any((self.perdidas, self.drawdown, self.regimen, self.spread))
 
     @property
     def clase(self) -> str:
@@ -202,6 +212,8 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
         salidas = {p: _array(n.id, p) for p in tipo.salidas if tipo.categoria != "orden"}
         if n.tipo in AUXILIARES:
             salidas = {"atr": _array(n.id, "atr")}
+        if n.tipo in GUARDIAN_SERIE:
+            salidas = {p: _array(n.id, p) for p in GUARDIAN_SERIE[n.tipo]}
         nodos[n.id] = NodoIR(
             id=n.id,
             tipo=n.tipo,
@@ -259,6 +271,8 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 contraria=uno("salida.senal_contraria"),
                 perdidas=uno("guardian.pausa_perdidas"),
                 drawdown=uno("guardian.pausa_drawdown"),
+                regimen=uno("guardian.pausa_regimen"),
+                spread=uno("guardian.pausa_spread"),
             )
         )
 
@@ -267,6 +281,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
         for n in orden_topologico(grafo)
         if catalogo.obtener(n.tipo).categoria
         not in ("orden", "salida", "riesgo", "gestion", "guardian")
+        or n.tipo in GUARDIAN_SERIE
     ]
     parametros = [_parametro(n, k, catalogo) for n in por_id for k in sorted(n.params)]
     return EaIR(

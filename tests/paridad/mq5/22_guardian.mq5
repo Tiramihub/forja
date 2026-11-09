@@ -666,11 +666,11 @@ void GuardianPausar(const int orden, const datetime barra, const int barras)
 //+------------------------------------------------------------------+
 //| Si la orden puede abrir con la senal de la ultima barra cerrada. |
 //| La pausa de N barras tapa las senales de la barra del cierre y   |
-//| de las N - 1 siguientes.                                         |
+//| de las N - 1 siguientes. `bloqueo`: el regimen o el spread.      |
 //+------------------------------------------------------------------+
-bool GuardianPausada(const int orden)
+bool GuardianPausada(const int orden, const bool bloqueo)
   {
-   bool pausada = g_pausa_dia[orden] == DiaDe(TimeCurrent())
+   bool pausada = bloqueo || g_pausa_dia[orden] == DiaDe(TimeCurrent())
                   || (g_pausa_t[orden] != 0 && iBarShift(_Symbol, FORJA_TF, g_pausa_t[orden], false) - 1 < g_pausa_n[orden]);
    if(pausada)
       PrintFormat("Forja: el Guardian pausa la orden %d", orden);
@@ -876,7 +876,7 @@ void Entradas()
   {
    double dist_stop, pct_stop, dist_objetivo, r_objetivo, dist, entrada;
    // compra
-   if(s_sube_evento[0] != 0.0 && !GuardianPausada(0) && Ocupacion(0) < 1)
+   if(s_sube_evento[0] != 0.0 && !GuardianPausada(0, false) && Ocupacion(0) < 1)
      {
       entrada = SymbolInfoDouble(_Symbol, compra_direccion == "largo" ? SYMBOL_ASK : SYMBOL_BID);
       dist_stop = (Valido(s_stop_compra_atr[0]) && s_stop_compra_atr[0] > 0.0 ? stop_compra_multiplo * s_stop_compra_atr[0] : -1.0);
@@ -891,7 +891,7 @@ void Entradas()
         }
      }
    // venta
-   if(s_baja_evento[0] != 0.0 && !GuardianPausada(1) && Ocupacion(1) < 1)
+   if(s_baja_evento[0] != 0.0 && !GuardianPausada(1, false) && Ocupacion(1) < 1)
      {
       entrada = SymbolInfoDouble(_Symbol, venta_direccion == "largo" ? SYMBOL_ASK : SYMBOL_BID);
       dist_stop = (Valido(s_stop_venta_atr[0]) && s_stop_venta_atr[0] > 0.0 ? stop_venta_multiplo * s_stop_venta_atr[0] : -1.0);

@@ -207,5 +207,16 @@ Adrián aprobó el plan con **todas las propuestas**:
     también la hace sin Guardian (2024-01-03). Las otras 3 son pausas por drawdown al borde del
     umbral (5,02 % frente al 5 %): unos dólares de diferencia en el neto acumulado bastan para
     que MT5 no pause.
-  - **Falta:** `guardian.pausa_regimen` y `guardian.pausa_spread`, en una segunda parte. El MQL4
-    no se ha compilado (no hay MT4 en el PC).
+- **5a, paso 2 (Guardian), segunda parte:** régimen y spread. Con esto el paso 2 está hecho.
+  - **`guardian.pausa_regimen`**: el mismo clasificador y los mismos parámetros que
+    `filtro.regimen`, pero enganchado a la orden, y lo que no abre queda como pausa del Guardian.
+    La prueba comprueba que deja las mismas operaciones que el filtro en la señal. En el EA usa la
+    plantilla del filtro.
+  - **`guardian.pausa_spread`**: no abre si el spread al abrir la barra, en puntos, pasa de un
+    múltiplo de su media en la apertura de las N barras anteriores, o de un máximo fijo. El motor
+    lo mide en la primera barra base tras el cierre de la señal; el EA, en el primer tick de la
+    barra. Las cuentas se hacen en enteros y sin dividir, en los dos.
+  - **Referencia 23** (XAUUSD H1, 2024-2025): 54 pausas por régimen y 2 por spread. Paridad real
+    del 100 %, 389 de 389 operaciones, con una diferencia de neto del 0,57 %.
+  - El MQL4 no se ha compilado (no hay MT4 en el PC). La «hora de noticias» de la spec queda fuera:
+    el plan no la incluye y necesita un calendario de noticias que Forja aún no tiene.

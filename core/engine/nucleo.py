@@ -361,6 +361,7 @@ def simular(
     t_val: np.ndarray,
     tr_dist: np.ndarray,
     co_senal: np.ndarray,
+    g_bloqueo: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -588,7 +589,7 @@ def simular(
                 continue
             if not senal[o, jj]:
                 continue
-            if jj < g_pausa_j[o] or dia_num[k] == g_pausa_dia[o]:
+            if jj < g_pausa_j[o] or dia_num[k] == g_pausa_dia[o] or g_bloqueo[o, jj]:
                 n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 0.0)
                 continue
             ocup = 0

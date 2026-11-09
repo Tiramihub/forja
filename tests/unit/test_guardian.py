@@ -4,7 +4,12 @@ balance. Escenarios calculados a mano sobre barras M15."""
 from datetime import datetime
 from typing import Any
 
-from tests.unit.test_motor import M15, T0, correr, grafo, stop
+import numpy as np
+import pyarrow as pa
+
+from core.engine.mercado import construir
+from core.engine.motor import ejecutar
+from tests.unit.test_motor import M15, SIN_SLIP, SPREAD, T0, barras, correr, ficha, grafo, stop
 
 # Un ciclo de 4 barras: plana, cruce de 100,5 (señal al cierre), entrada en la apertura siguiente
 # a 101 + 0,10 de spread y caída que salta el stop de 0,5 (pérdida), y otra plana.
@@ -105,3 +110,69 @@ def test_una_ganancia_corta_la_racha() -> None:
     r = correr(CICLO * 2 + gana + CICLO * 2, g)
     assert pausas(r) == []  # 2 pérdidas, 1 ganancia, 2 pérdidas: nunca 3 seguidas
     assert len(r.operaciones.to_pylist()) == 5
+
+
+def correr_con_spreads(filas: list[tuple[float, float, float, float]], g: Any,
+                       anchos: dict[int, float]) -> Any:  # fmt: skip
+    """Como `correr`, con otro spread (en precio) en algunas barras."""
+    t = barras(filas)
+    for col, bid in (("ask_open", "open"), ("ask_high", "high"), ("ask_low", "low"),
+                     ("ask_close", "close")):  # fmt: skip
+        v = t.column(bid).to_pylist()
+        nuevo = [x + anchos.get(i, SPREAD) for i, x in enumerate(v)]
+        t = t.set_column(t.schema.get_field_index(col), col, pa.array(nuevo))
+    return ejecutar(g, construir(t, "M15", "M15", ficha()), SIN_SLIP)
+
+
+def pausa_spread(multiplo: float, barras_media: int, max_puntos: float) -> dict[str, Any]:
+    return {
+        "id": "guardian",
+        "tipo": "guardian.pausa_spread",
+        "entradas": {"orden": "entrada"},
+        "params": {
+            "multiplo": {"valor": multiplo},
+            "barras": {"valor": barras_media},
+            "max_puntos": {"valor": max_puntos},
+        },
+    }
+
+
+def test_pausa_por_spread_anomalo() -> None:
+    """Spread de 10 puntos (0,10 con punto de 0,01). En la barra 10, la entrada del tercer ciclo,
+    sube a 50: más de 3 veces la media de las 4 barras anteriores. Esa entrada no se hace."""
+    r = correr_con_spreads(CICLO * 6, grafo([stop(0.5), pausa_spread(3.0, 4, 0.0)]), {10: 0.50})
+    assert pausas(r) == [10]
+    assert len(r.operaciones.to_pylist()) == 5
+
+
+def test_pausa_por_spread_maximo() -> None:
+    r = correr_con_spreads(CICLO * 6, grafo([stop(0.5), pausa_spread(0.0, 4, 30.0)]), {10: 0.31})
+    assert pausas(r) == [10]
+    r = correr_con_spreads(CICLO * 6, grafo([stop(0.5), pausa_spread(0.0, 4, 30.0)]), {10: 0.30})
+    assert pausas(r) == []
+
+
+def test_pausa_por_regimen_es_el_filtro_anotado() -> None:
+    """La pausa por régimen deja las mismas operaciones que el filtro.regimen en la señal, pero
+    lo que no abre queda como pausa del Guardian. Sin régimen aún (calentamiento), no abre."""
+    rng = np.random.default_rng(7)
+    t = np.arange(1600)
+    precio = 100.5 + 2.0 * np.sin(t / 25.0) * (1 + (t // 300) % 2) + rng.normal(0.0, 0.2, 1600)
+    ruido = rng.normal(0, 0.1, 1600)
+    filas = [(p, p + 0.3, p - 0.3, p + d) for p, d in zip(precio, ruido, strict=True)]
+    regimen = {"choque": {"valor": "excluir"}, "rango_volatil": {"valor": "excluir"}}
+    pausa = {"id": "guardian", "tipo": "guardian.pausa_regimen",
+             "entradas": {"orden": "entrada"}, "params": regimen}  # fmt: skip
+    con_guardian = grafo([stop(0.5), pausa])
+    filtro = [
+        {"id": "reg", "tipo": "filtro.regimen", "params": regimen},
+        {"id": "y", "tipo": "logica.y", "entradas": {"a": "cruce", "b": "reg.senal"}},
+    ]
+    orden = {"id": "entrada", "tipo": "orden.mercado", "entradas": {"senal": "y"},
+             "params": {"direccion": {"valor": "largo"}}}  # fmt: skip
+    con_filtro = grafo([stop(0.5)], orden=orden, extra=filtro)
+    a, b = correr(filas, con_guardian), correr(filas, con_filtro)
+    assert a.operaciones.to_pylist() == b.operaciones.to_pylist()
+    assert len(a.operaciones.to_pylist()) > 3
+    assert len(pausas(a)) >= 3 and pausas(b) == []
+    assert min(pausas(a)) < 701  # en el calentamiento, pausa
