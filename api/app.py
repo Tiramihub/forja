@@ -40,6 +40,7 @@ from core.flujos.datos import (
     ultimas_descargas,
 )
 from core.flujos.paridad import solapa_holdout
+from core.flujos.quantlab import recrear as recrear_quantlab
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
@@ -60,6 +61,7 @@ from core.proyectos.paquete import (
     indice_resultados,
     resumen,
 )
+from core.quantlab.herramientas import puertos_de_senal
 from core.regime.analizador import analizar as analizar_regimen
 from core.regime.clasificador import ESTADOS as ESTADOS_REGIMEN
 from core.regime.clasificador import clasificar as clasificar_regimen
@@ -125,6 +127,17 @@ class GuardarBlueprint(BaseModel):
 class VersionGuardada(BaseModel):
     estrategia: int
     numero: int
+
+
+class PeticionPuertos(BaseModel):
+    grafo: dict[str, Any]
+
+
+class PeticionRecrear(BaseModel):
+    grafo: dict[str, Any]
+    puerto: str
+    direccion: Literal["largo", "corto"] = "largo"
+    salidas: dict[str, float] | None = None
 
 
 class NuevoTrabajo(BaseModel):
@@ -604,6 +617,29 @@ def crear_app(
     def blueprint_guardar(cuerpo: GuardarBlueprint) -> dict[str, Any]:
         bp, g = grafo_de_blueprint(cuerpo.blueprint)
         return guardar_grafo_nuevo(cuerpo.proyecto, bp.nombre, g, f"Desde el Blueprint ({bp.modo})")
+
+    # --- Quant Lab (plan de la fase 5, §4) -------------------------------------------
+    # El estudio y la ingeniería inversa son trabajos (`quantlab`, `inversa`): pasan por el CLI
+    # y por el registro. Aquí, lo que no mide nada: los puertos de señal y «Recrear como EA».
+
+    @app.post("/api/quantlab/puertos")
+    def quantlab_puertos(pet: PeticionPuertos) -> dict[str, Any]:
+        try:
+            g = cargar(pet.grafo)
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        return {"puertos": puertos_de_senal(g)}
+
+    @app.post("/api/quantlab/recrear")
+    def quantlab_recrear(pet: PeticionRecrear) -> dict[str, Any]:
+        """La estrategia con la señal como entrada, para abrirla en el lienzo. No guarda nada."""
+        try:
+            g = recrear_quantlab(cargar(pet.grafo), pet.puerto, pet.direccion, pet.salidas)
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        except (TypeError, ValueError) as e:
+            raise HTTPException(422, str(e)) from e
+        return {"grafo": g.model_dump(mode="json", exclude_none=True)}
 
     # --- trabajos -----------------------------------------------------------------
 

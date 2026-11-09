@@ -244,3 +244,14 @@ Adrián aprobó el plan con **todas las propuestas**:
     (30: WaveTrend y flujo de dinero; no es el original, que es propietario) se arman con nodos que
     ya existen y están en la biblioteca, con paridad real. Pattern Scalp queda para la fase 7.
 - **5a, paso 3: hecho.**
+- **5a, paso 4 (Quant Lab), primera parte:** el núcleo, las herramientas, el CLI y la API.
+  - **Estudio** (`core/quantlab/`): retorno futuro a 1, 5, 10 y 20 barras junto a la tasa base de
+    la misma hora; permutación con señales al azar de la misma frecuencia, dirección y horas; valor
+    p corregido (Šidák) por las variantes de la familia del indicador y por los horizontes; MAE/MFE
+    con la propuesta de stop y objetivo; por año, por régimen y dentro y fuera de muestra;
+    veredictos de §10 y Edge Score. Las reglas están en `docs/quantlab.md`.
+  - **Fusionador** con la nota de diversidad, **ingeniería inversa** (cada combinación cuenta en la
+    N) y **Recrear como EA**.
+  - `forja quantlab` y `forja inversa`, trabajos de la API con los mismos nombres, y
+    `POST /api/quantlab/puertos` y `/api/quantlab/recrear`. Solo con datos anteriores al corte.
+  - **Falta:** la pantalla del estudio con sus 5 pestañas.

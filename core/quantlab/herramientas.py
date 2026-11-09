@@ -175,6 +175,20 @@ def recrear_como_ea(
     propuso stop y objetivo (en ATR), van esos; si no, 2 y 3 ATR. El usuario las completa."""
     puerto = normalizar(grafo, puerto)
     datos = grafo.model_dump(mode="json", exclude_none=True)
+    # Solo lo que la señal necesita: lo demás (la otra orden y su lógica) quedaría suelto.
+    por_id = {n["id"]: n for n in datos["nodos"]}
+    necesarios: set[str] = set()
+    pendientes = [puerto.split(".")[0]]
+    while pendientes:
+        nid = pendientes.pop()
+        if nid in necesarios or nid not in por_id:
+            continue
+        necesarios.add(nid)
+        for ref in por_id[nid].get("entradas", {}).values():
+            partes = partir_referencia(ref)
+            if partes is not None:
+                pendientes.append(partes[0])
+    datos["nodos"] = [n for n in datos["nodos"] if n["id"] in necesarios]
     datos["nodos"] = [
         n
         for n in datos["nodos"]

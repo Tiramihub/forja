@@ -6,7 +6,18 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
-from cli import autopro, backtest, datos, estres, exportar, optimizar, paridad, validar, web
+from cli import (
+    autopro,
+    backtest,
+    datos,
+    estres,
+    exportar,
+    optimizar,
+    paridad,
+    quantlab,
+    validar,
+    web,
+)
 from cli.config import aplicar_ajustes
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
@@ -55,6 +66,7 @@ def construir_parser() -> argparse.ArgumentParser:
     estres.registrar(sub)
     exportar.registrar(sub)
     paridad.registrar(sub)
+    quantlab.registrar(sub)
     web.registrar(sub)
     return parser
 

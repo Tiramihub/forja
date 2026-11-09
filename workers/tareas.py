@@ -28,6 +28,8 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "exportar": ("estrategia",),
     "paridad": ("estrategia",),
     "descargar": (),
+    "quantlab": ("estrategia",),
+    "inversa": ("estrategia",),
 }
 # Los comandos que son una acción de otro (`forja datos descargar`).
 PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
@@ -45,6 +47,8 @@ TAREAS: dict[str, Tarea] = {
     "exportar": Tarea("workers.tareas:exportar", pesada=False),
     "paridad": Tarea("workers.tareas:paridad", pesada=True),
     "descargar": Tarea("workers.tareas:descargar", pesada=False, descarga=True),
+    "quantlab": Tarea("workers.tareas:quantlab", pesada=False),
+    "inversa": Tarea("workers.tareas:inversa", pesada=True),
 }
 
 
@@ -63,7 +67,11 @@ def argumentos(comando: str, opciones: dict[str, Any]) -> list[str]:
         if nombre in posicionales or valor is None or valor is False:
             continue
         opcion = "--" + nombre.replace("_", "-")
-        argv += [opcion] if valor is True else [opcion, str(valor)]
+        if isinstance(valor, list | tuple):  # una opción que se repite (--puerto a --puerto b)
+            for v in valor:
+                argv += [opcion, str(v)]
+        else:
+            argv += [opcion] if valor is True else [opcion, str(valor)]
     return argv
 
 
@@ -288,4 +296,30 @@ def descargar(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "segundos": r.segundos,
         "alertas": r.alertas,
         "resumen": r.resumen,
+    }
+
+
+def quantlab(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.quantlab import lanzar_estudio
+
+    r = lanzar_estudio(analizar("quantlab", opciones), progreso)
+    e = r.datos["estudio"]
+    return {
+        "prueba_id": r.prueba_ids[0],
+        "carpeta": _relativa(r.carpeta),
+        "veredicto": e["veredicto"],
+        "edge_score": e["edge_score"],
+        "avisos": r.avisos,
+    }
+
+
+def inversa(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.quantlab import lanzar_inversa
+
+    r = lanzar_inversa(analizar("inversa", opciones), progreso)
+    return {
+        "pruebas": len(r.prueba_ids),
+        "carpeta": _relativa(r.carpeta),
+        "mejores": r.datos["mejores"],
+        "avisos": r.avisos,
     }
