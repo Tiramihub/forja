@@ -20,7 +20,7 @@ from core.data.ficha import FichaSimbolo, fichas_ejemplo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.mercado import Mercado, construir
-from core.engine.motor import Config
+from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import (
     ErrorBacktest,
     a_ns,
@@ -47,6 +47,7 @@ from core.quantlab.herramientas import (
     senal_de,
 )
 from core.regime.clasificador import clasificar
+from core.regime.clasificador import clasificar as clasificar_regimen
 from core.trials.registro import Prueba, Registro
 from core.validate.particion import recortar
 
@@ -66,14 +67,24 @@ def familia_quantlab(grafo: Grafo, puertos: list[str]) -> str:
 
 
 def _mercado(
-    grafo: Grafo, simbolo: str, tf: str | None, almacen: Almacen, registro: Registro,
+    grafo: Grafo,
+    simbolo: str,
+    tf: str | None,
+    almacen: Almacen,
+    registro: Registro,
     dataset_id: str | None,
-) -> tuple[Mercado, FichaSimbolo, str, str, list[str]]:  # fmt: skip
+) -> tuple[Mercado, FichaSimbolo, str, str, list[str]]:
     """El mercado hasta el corte del holdout (el Quant Lab nunca lo mira)."""
+    return mercado_hasta_corte(simbolo, tf or grafo.timeframe, almacen, registro, dataset_id)
+
+
+def mercado_hasta_corte(
+    simbolo: str, tf: str, almacen: Almacen, registro: Registro, dataset_id: str | None = None
+) -> tuple[Mercado, FichaSimbolo, str, str, list[str]]:
+    """El mercado de un símbolo hasta el corte de su holdout, con su ficha y su dataset."""
     ficha = fichas_ejemplo().get(simbolo)
     if ficha is None:
         raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
-    tf = tf or grafo.timeframe
     ds = elegir_dataset(almacen, simbolo, dataset_id)
     tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
@@ -82,8 +93,14 @@ def _mercado(
     tabla = recortar(tabla, int(ts[0]), a_ns(corte), TF_NS[tf_base])
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras antes del corte del holdout")
-    m = construir(tabla, tf_base, tf, ficha, conversion=serie_conversion(almacen, ficha),
-                  dataset_id=ds.dataset_id)  # fmt: skip
+    m = construir(
+        tabla,
+        tf_base,
+        tf,
+        ficha,
+        conversion=serie_conversion(almacen, ficha),
+        dataset_id=ds.dataset_id,
+    )
     avisos = [f"Datos hasta el corte del holdout de {simbolo} ({corte}): lo de después no se mira."]
     return m, ficha, ds.dataset_id, corte, avisos
 
@@ -106,9 +123,17 @@ def coste_ida_vuelta(m: Mercado, ficha: FichaSimbolo, senal: np.ndarray) -> floa
 
 
 def _prueba(
-    grafo: Grafo, familia: str, simbolo: str, m: Mercado, dataset_id: str, ficha: FichaSimbolo,
-    params: dict[str, Any], semilla: int, metricas: dict[str, Any], manifiesto: Path,
-) -> Prueba:  # fmt: skip
+    grafo: Grafo,
+    familia: str,
+    simbolo: str,
+    m: Mercado,
+    dataset_id: str,
+    ficha: FichaSimbolo,
+    params: dict[str, Any],
+    semilla: int,
+    metricas: dict[str, Any],
+    manifiesto: Path,
+) -> Prueba:
     return Prueba(
         hash_logica=hash_logica(grafo),
         hash_familia=familia,
@@ -193,22 +218,34 @@ def estudio(
     # Solo lo que cambia la medición es otra variante: las permutaciones afinan el valor p, y el
     # modo y el mínimo solo cuentan cuando se fusionan varias señales.
     params = params_de(grafo) | {
-        "quantlab.puertos": ",".join(puertos), "quantlab.direccion": direccion,
+        "quantlab.puertos": ",".join(puertos),
+        "quantlab.direccion": direccion,
         "quantlab.horizontes": ",".join(str(h) for h in horizontes),
-    }  # fmt: skip
+    }
     if len(puertos) > 1:
         params |= {"quantlab.modo": modo, "quantlab.minimo": minimo if modo == "votos" else 0}
-    clave = {"hash_logica": hash_logica(grafo), "params": params, "dataset": dataset_id,
-             "simbolo": simbolo, "tf": m.tf, "corte": corte, "semilla": semilla}  # fmt: skip
+    clave = {
+        "hash_logica": hash_logica(grafo),
+        "params": params,
+        "dataset": dataset_id,
+        "simbolo": simbolo,
+        "tf": m.tf,
+        "corte": corte,
+        "semilla": semilla,
+    }
     carpeta, rel = _carpeta(almacen, "quantlab", clave)
     # La prueba se anota antes de medir, para que su propio valor p cuente con ella.
-    pid = registro.registrar(_prueba(grafo, familia, simbolo, m, dataset_id, ficha, params,
-                                     semilla, {}, rel / "estudio.json"))  # fmt: skip
+    pid = registro.registrar(
+        _prueba(
+            grafo, familia, simbolo, m, dataset_id, ficha, params, semilla, {}, rel / "estudio.json"
+        )
+    )
     n_variantes = registro.contar(familia)
     avisar(progreso, "estudio", 2, 3)
     b = m.barra
     e = estudiar(
-        m, senal,
+        m,
+        senal,
         direccion=1 if direccion == "largo" else -1,
         horizontes=horizontes,
         atr=atr(b.h, b.lo, b.c, 14),
@@ -217,21 +254,32 @@ def estudio(
         n_variantes=n_variantes,
         n_perm=permutaciones,
         semilla=semilla,
-    )  # fmt: skip
+    )
     if div is not None and div.n_efectivo < len(puertos) - 0.5:
         avisos.append(
             f"Las {len(puertos)} señales equivalen a {div.n_efectivo:.1f} independientes."
         )
-    datos = _limpio({
-        "estrategia": grafo.id, "nombre": grafo.nombre, "estrategia_ruta": str(estrategia),
-        "grafo": grafo.model_dump(mode="json", exclude_none=True),
-        "puertos": puertos, "simbolo": simbolo,
-        "timeframe": m.tf, "dataset_id": dataset_id, "corte": corte, "direccion": direccion,
-        "modo": modo if len(puertos) > 1 else None,
-        "diversidad": None if div is None else div.__dict__,
-        "estudio": e.a_dict(), "prueba_id": pid, "familia": familia, "avisos": avisos,
-        "aviso": "Lo que pasó tras la señal, frente a su tasa base y con su N.",
-    })  # fmt: skip
+    datos = _limpio(
+        {
+            "estrategia": grafo.id,
+            "nombre": grafo.nombre,
+            "estrategia_ruta": str(estrategia),
+            "grafo": grafo.model_dump(mode="json", exclude_none=True),
+            "puertos": puertos,
+            "simbolo": simbolo,
+            "timeframe": m.tf,
+            "dataset_id": dataset_id,
+            "corte": corte,
+            "direccion": direccion,
+            "modo": modo if len(puertos) > 1 else None,
+            "diversidad": None if div is None else div.__dict__,
+            "estudio": e.a_dict(),
+            "prueba_id": pid,
+            "familia": familia,
+            "avisos": avisos,
+            "aviso": "Lo que pasó tras la señal, frente a su tasa base y con su N.",
+        }
+    )
     _escribir(carpeta, "estudio.json", datos)
     avisar(progreso, "listo", 3, 3)
     return ResultadoQuantLab(carpeta, datos, [pid], avisos)
@@ -272,25 +320,52 @@ def inversa(
         grafo, puerto, m, idx, tolerancia=tolerancia, presupuesto=presupuesto, semilla=semilla
     )
     familia = familia_quantlab(grafo, [puerto])
-    clave = {"hash_logica": hash_logica(grafo), "puerto": puerto, "marcas": sorted(marcas),
-             "dataset": dataset_id, "tf": m.tf, "tolerancia": tolerancia,
-             "presupuesto": presupuesto, "semilla": semilla}  # fmt: skip
+    clave = {
+        "hash_logica": hash_logica(grafo),
+        "puerto": puerto,
+        "marcas": sorted(marcas),
+        "dataset": dataset_id,
+        "tf": m.tf,
+        "tolerancia": tolerancia,
+        "presupuesto": presupuesto,
+        "semilla": semilla,
+    }
     carpeta, rel = _carpeta(almacen, "inversa", clave)
     pruebas = [
-        _prueba(espacio.aplicar(grafo, c), familia, simbolo, m, dataset_id, ficha,
-                params_de(espacio.aplicar(grafo, c)) | {"quantlab.inversa": puerto},
-                semilla, {}, rel / "inversa.json")
+        _prueba(
+            espacio.aplicar(grafo, c),
+            familia,
+            simbolo,
+            m,
+            dataset_id,
+            ficha,
+            params_de(espacio.aplicar(grafo, c)) | {"quantlab.inversa": puerto},
+            semilla,
+            {},
+            rel / "inversa.json",
+        )
         for c in probadas
-    ]  # fmt: skip
+    ]
     ids = registro.registrar_varias(pruebas)
-    datos = _limpio({
-        "estrategia": grafo.id, "nombre": grafo.nombre, "estrategia_ruta": str(estrategia),
-        "puerto": puerto, "simbolo": simbolo, "timeframe": m.tf,
-        "corte": corte, "marcas": marcas, "tolerancia": tolerancia, "probadas": len(probadas),
-        "mejores": [c.__dict__ for c in mejores], "familia": familia,
-        "pruebas_en_familia": registro.contar(familia), "avisos": avisos,
-        "aviso": "Buscar los parámetros que dibujan unas señales es selección: cuenta en la N.",
-    })  # fmt: skip
+    datos = _limpio(
+        {
+            "estrategia": grafo.id,
+            "nombre": grafo.nombre,
+            "estrategia_ruta": str(estrategia),
+            "puerto": puerto,
+            "simbolo": simbolo,
+            "timeframe": m.tf,
+            "corte": corte,
+            "marcas": marcas,
+            "tolerancia": tolerancia,
+            "probadas": len(probadas),
+            "mejores": [c.__dict__ for c in mejores],
+            "familia": familia,
+            "pruebas_en_familia": registro.contar(familia),
+            "avisos": avisos,
+            "aviso": "Buscar los parámetros que dibujan unas señales es selección: cuenta en la N.",
+        }
+    )
     _escribir(carpeta, "inversa.json", datos)
     avisar(progreso, "listo", 3, 3)
     return ResultadoQuantLab(carpeta, datos, ids, avisos)
@@ -302,3 +377,155 @@ def recrear(
     """«Recrear como EA» con las salidas que propuso un estudio, si las hay."""
     s = None if not salidas else Salidas(**salidas)
     return recrear_como_ea(grafo, puerto, direccion, s)
+
+
+def analisis_mercado(
+    simbolo: str,
+    tf: str,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    dataset_id: str | None = None,
+    progreso: Progreso | None = None,
+) -> ResultadoQuantLab:
+    """La radiografía de un activo (`core/quantlab/mercado.py`). Cada patrón mirado es una prueba
+    de selección en la familia del mercado: buscar ineficiencias también cuenta en la N."""
+    from core.quantlab.mercado import analizar
+
+    avisar(progreso, "datos", 1, 3)
+    m, ficha, dataset_id, corte, avisos = mercado_hasta_corte(
+        simbolo, tf, almacen, registro, dataset_id
+    )
+    avisar(progreso, "analisis", 2, 3)
+    b = m.barra
+    a = analizar(m, clasificar(b.h, b.lo, b.c).estado)
+    familia = sha256_canonico({"mercado": simbolo, "timeframe": m.tf})
+    carpeta, rel = _carpeta(
+        almacen, "mercado", {"simbolo": simbolo, "tf": m.tf, "dataset": dataset_id, "corte": corte}
+    )
+    pruebas = [
+        Prueba(
+            hash_logica=sha256_canonico({"patron": x["seccion"], "nombre": x["patron"]}),
+            hash_familia=familia,
+            dataset_id=dataset_id,
+            simbolo=simbolo,
+            timeframe=m.tf,
+            tramo="is",
+            desde=ts_a_iso(int(b.ts[0])),
+            hasta=ts_a_iso(int(b.ts[-1])),
+            tipo="quantlab",
+            params={"mercado.patron": f"{x['seccion']}:{x['patron']}"},
+            costes_hash=costes_de(ficha, Config()).hash,
+            semilla=0,
+            manifiesto_ruta=(rel / "mercado.json").as_posix(),
+        )
+        for x in a["patrones"]
+    ]
+    ids = registro.registrar_varias(pruebas)
+    datos = _limpio(
+        {
+            "simbolo": simbolo,
+            "timeframe": m.tf,
+            "dataset_id": dataset_id,
+            "corte": corte,
+            "desde": ts_a_iso(int(b.ts[0])),
+            "hasta": ts_a_iso(int(b.ts[-1])),
+            **a,
+            "familia": familia,
+            "pruebas_en_familia": registro.contar(familia),
+            "avisos": avisos,
+        }
+    )
+    _escribir(carpeta, "mercado.json", datos)
+    avisar(progreso, "listo", 3, 3)
+    return ResultadoQuantLab(carpeta, datos, ids, avisos)
+
+
+def escaneo(
+    simbolo: str,
+    tf: str,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    barras: int = 2000,
+    dataset_id: str | None = None,
+    progreso: Progreso | None = None,
+) -> ResultadoQuantLab:
+    """El escáner (`core/quantlab/escaner.py`): las 8 familias sobre las últimas `barras` barras
+    anteriores al corte, con costes. Cada familia escaneada cuenta en el registro."""
+    from core.metrics.metricas import calcular
+    from core.quantlab.escaner import FAMILIAS, NOMBRE, clasificar, grafo_familia, metricas_14
+    from core.regime.clasificador import ESTADOS
+
+    avisar(progreso, "datos", 1, len(FAMILIAS) + 2)
+    m, ficha, dataset_id, corte, avisos = mercado_hasta_corte(
+        simbolo, tf, almacen, registro, dataset_id
+    )
+    b = m.barra
+    desde = max(0, b.n - barras)
+    cfg = Config(operar_desde_ns=int(b.ts[desde]))
+    carpeta, rel = _carpeta(
+        almacen,
+        "escaner",
+        {"simbolo": simbolo, "tf": m.tf, "dataset": dataset_id, "corte": corte, "barras": barras},
+    )
+    filas: list[dict[str, Any]] = []
+    pruebas: list[Prueba] = []
+    for k, familia in enumerate(FAMILIAS):
+        avisar(progreso, familia, k + 2, len(FAMILIAS) + 2)
+        g = grafo_familia(familia, m.tf)
+        r = ejecutar(g, m, cfg)
+        met = calcular(
+            r.operaciones,
+            r.equity,
+            r.equity_ts,
+            capital=cfg.capital,
+            clase=ficha.clase,
+            calendario=m.calendario,
+            ts_base=m.base.ts,
+        )
+        filas.append({"familia": familia, "nombre": NOMBRE[familia], "metricas": metricas_14(met)})
+        pruebas.append(
+            _prueba(
+                g,
+                hash_familia(g),
+                simbolo,
+                m,
+                dataset_id,
+                ficha,
+                params_de(g) | {"escaner.barras": barras},
+                cfg.semilla,
+                {},
+                rel / "escaner.json",
+            )
+        )
+    ids = registro.registrar_varias(pruebas)
+    estado = clasificar_regimen(b.h, b.lo, b.c).estado
+    ventana = estado[desde:]
+    validos = ventana[ventana >= 0]
+    dominante = int(np.bincount(validos).argmax()) if len(validos) else -1
+    ultimo = int(estado[-1])
+    if dominante >= 0 and ultimo >= 0 and ultimo != dominante:
+        avisos.append(
+            f"Cambio de régimen: la ventana fue sobre todo «{ESTADOS[dominante]}» y la última "
+            f"barra está en «{ESTADOS[ultimo]}». Lo que fue bien puede dejar de ir."
+        )
+    datos = _limpio(
+        {
+            "simbolo": simbolo,
+            "timeframe": m.tf,
+            "corte": corte,
+            "barras": barras,
+            "desde": ts_a_iso(int(b.ts[desde])),
+            "hasta": ts_a_iso(int(b.ts[-1])),
+            "familias": clasificar(filas),
+            "regimen": {
+                "dominante": ESTADOS[dominante] if dominante >= 0 else None,
+                "ultimo": ESTADOS[ultimo] if ultimo >= 0 else None,
+            },
+            "avisos": avisos,
+        }
+    )
+    _escribir(carpeta, "escaner.json", datos)
+    avisar(progreso, "listo", len(FAMILIAS) + 2, len(FAMILIAS) + 2)
+    return ResultadoQuantLab(carpeta, datos, ids, avisos)

@@ -108,3 +108,24 @@ def test_api_recrear_como_ea(almacen: Path) -> None:
     stop = next(n for n in nodos if n["tipo"] == "salida.stop_atr")
     assert stop["params"]["multiplo"]["valor"] == 1.2
     assert sum(n["tipo"] == "orden.mercado" for n in nodos) == 1
+
+
+def test_el_analisis_de_mercado_cuenta_cada_patron(almacen: Path) -> None:
+    assert main(["mercado", "--data", "XAUUSD", "--tf", "H1"]) == 0
+    carpeta = next((almacen / "resultados").glob("mercado-*"))
+    d = json.loads((carpeta / "mercado.json").read_text("utf-8"))
+    assert len(d["secciones"]) >= 14
+    assert d["pruebas_en_familia"] == d["patrones_mirados"] > 40
+    # La ventaja plantada (a las 10 del bróker, en la dirección de la barra anterior) no es de
+    # una sola dirección: el análisis de hora sola no tiene por qué verla, pero nada del holdout.
+    assert d["hasta"] < d["corte"]
+
+
+def test_el_escaner_corre_las_8_familias_y_las_anota(almacen: Path) -> None:
+    assert main(["escaner", "--data", "XAUUSD", "--tf", "H1", "--barras", "1500"]) == 0
+    carpeta = next((almacen / "resultados").glob("escaner-*"))
+    d = json.loads((carpeta / "escaner.json").read_text("utf-8"))
+    assert [f["familia"] for f in d["familias"]][0] == "tendencia" and len(d["familias"]) == 8
+    assert all(len(f["metricas"]) == 14 for f in d["familias"])
+    assert sum(f["marca"] == "best" for f in d["familias"]) <= 1
+    assert d["hasta"] < d["corte"]

@@ -6,6 +6,7 @@ from typing import Any
 
 import numpy as np
 import pyarrow as pa
+import pytest
 
 from core.engine.mercado import construir
 from core.engine.motor import ejecutar
@@ -190,3 +191,57 @@ def test_g13_un_nodo_de_cada_tipo_del_guardian_por_orden() -> None:
         grafo([stop(0.5), pausa_perdidas(3, 8), otra])
     assert any(x.codigo == "G13" for x in e.value.errores)
     grafo([stop(0.5), pausa_perdidas(3, 8), {**pausa_dd(3.0, 10.0), "id": "dd"}])  # otro tipo: vale
+
+
+# --- guardián de anomalías (ADR-0018) ------------------------------------------------------------
+
+
+def _q(**cambios: Any) -> dict[str, Any]:
+    base = {"z_volatilidad": 0.0, "spread_multiplo": 0.0, "gap_atr": 0.0,
+            "congelados": "ignorar", "barras": 10}  # fmt: skip
+    return base | cambios
+
+
+def _plano_con(n: int, cambios: dict[int, tuple[float, float, float, float]]) -> Any:
+    from core.engine.compilar import anomalias  # noqa: F401  (comprueba que existe)
+
+    # Rangos de 0,6 y 0,4 alternos: la desviación del rango no es 0.
+    filas = [
+        (100.0, 100.3, 99.7, 100.0) if k % 2 else (100.0, 100.2, 99.8, 100.0) for k in range(n)
+    ]
+    for k, v in cambios.items():
+        filas[k] = v
+    return construir(barras(filas), "M15", "M15", ficha())
+
+
+def test_anomalias_volatilidad_gap_y_congelados() -> None:
+    from core.engine.compilar import anomalias
+
+    m = _plano_con(40, {20: (100.0, 103.0, 97.0, 100.0)})  # rango de 6 frente a 0,6
+    assert np.flatnonzero(anomalias(m, _q(z_volatilidad=3.0))).tolist() == [20]
+    m = _plano_con(40, {21: (102.0, 102.3, 101.7, 102.0), 22: (102.0, 102.3, 101.7, 102.0)})
+    # Abre 2 por encima del cierre anterior con un ATR de ~0,6: la señal de la barra 20 no entra.
+    assert 20 in np.flatnonzero(anomalias(m, _q(gap_atr=1.0))).tolist()
+    m = _plano_con(40, {30: (100.0, 100.0, 100.0, 100.0)})
+    assert np.flatnonzero(anomalias(m, _q(congelados="bloquear"))).tolist() == [30]
+    assert not anomalias(m, _q()).any()
+
+
+def test_anomalias_spread_y_pausa_en_el_motor() -> None:
+    params = {k: {"valor": v} for k, v in _q(spread_multiplo=3.0, barras=5).items()}
+    nodo = {"id": "anom", "tipo": "guardian.anomalias", "entradas": {"orden": "entrada"},
+            "params": params}  # fmt: skip
+    g = grafo([stop(0.5), nodo])
+    r = correr_con_spreads(CICLO * 6, g, {10: 0.50})
+    assert pausas(r) == [10]
+
+
+def test_modo_recuperacion_reduce_el_riesgo_en_drawdown() -> None:
+    """Riesgo del 2 % con stop de 0,5 (lotes = 200 / 0,5 · 1 = 400). Tras perder un 2 % y un 2 %,
+    el balance está un 4 % por debajo del máximo, pasa del 3 %: el riesgo baja a la mitad."""
+    riesgo = {"id": "riesgo", "tipo": "riesgo.modo_recuperacion", "entradas": {"orden": "entrada"},
+              "params": {"riesgo_pct": {"valor": 2.0}, "dd_pct": {"valor": 3.0},
+                         "factor": {"valor": 0.5}}}  # fmt: skip
+    ops = correr(CICLO * 4, grafo([stop(0.5)], riesgo=riesgo)).operaciones.to_pylist()
+    lotes = [round(o["lotes"]) for o in ops]
+    assert lotes[0] > lotes[2] and lotes[2] == pytest.approx(lotes[1] / 2, rel=0.1)

@@ -21,7 +21,7 @@ from core.engine.series import EVALUADORES, ohlc
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo, Nodo
 from core.graph.validar import partir_referencia
-from core.indicators.volatilidad import atr
+from core.indicators.volatilidad import atr, rango_verdadero
 
 
 class ErrorCompilacion(ValueError):
@@ -175,6 +175,34 @@ def spread_anomalo(sp: np.ndarray, multiplo: float, barras: int, max_puntos: flo
     return fuera
 
 
+def anomalias(m: Mercado, q: dict[str, Any]) -> np.ndarray:
+    """Guardián de anomalías (ADR-0018) para la señal de cada barra jj, que entraría al abrir
+    jj + 1: volatilidad (z del rango verdadero de jj frente a las `barras` anteriores, desviación
+    poblacional), spread al abrir, gap de la apertura de jj + 1 frente al cierre de jj en ATR de
+    MT5 (14) y barra jj congelada (máximo igual al mínimo)."""
+    b = m.barra
+    n = b.n
+    nb = int(q["barras"])
+    tr = rango_verdadero(b.h, b.lo, b.c)
+    fuera = np.zeros(n, np.bool_)
+    z = float(q["z_volatilidad"])
+    if z > 0 and n > nb:
+        for jj in range(nb, n):
+            v = tr[jj - nb : jj]
+            sd = v.std()
+            if sd > 0 and (tr[jj] - v.mean()) / sd > z:
+                fuera[jj] = True
+    fuera |= spread_anomalo(spread_de_entrada(m), float(q["spread_multiplo"]), nb, 0.0)
+    g = float(q["gap_atr"])
+    if g > 0 and n > 1:
+        a = _atr(m, 14)
+        salto = np.abs(b.o[1:] - b.c[:-1])
+        fuera[:-1] |= np.isfinite(a[:-1]) & (salto > g * a[:-1])
+    if q["congelados"] == "bloquear":
+        fuera |= b.h == b.lo
+    return fuera
+
+
 def compilar(
     grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
 ) -> Plan:
@@ -298,6 +326,8 @@ def compilar(
                     spread_de_entrada(m), float(q["multiplo"]), int(q["barras"]),
                     float(q["max_puntos"]),
                 )  # fmt: skip
+            elif nombre == "guardian.anomalias":
+                g_bloqueo[i] |= anomalias(m, q)
             elif nombre == "riesgo.lote_fijo":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 0
@@ -306,6 +336,12 @@ def compilar(
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 1
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
+            elif nombre == "riesgo.modo_recuperacion":
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 3
+                o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
+                o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
+                o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
             elif nombre == "riesgo.dinero":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 2

@@ -20,7 +20,7 @@ double   g_dia_ini = 0.0;            // el balance al empezar el dia del broker
 long     g_dia = -1;
 datetime g_desde = 0;                // la hora del ultimo movimiento contado
 long     g_vistos[];                 // los tickets ya contados de esa hora
-{% if ea.ordenes | selectattr("spread") | list %}
+{% if ea.ordenes | selectattr("spread") | list or ea.ordenes | selectattr("anomalias") | list %}
 long     g_sp[];                     // el spread, en puntos, al abrir cada barra de la estrategia
 {% endif %}
 {% if not mql4 %}
@@ -358,7 +358,7 @@ void GuardianCierres()
    GuardianGuardar();
   }
 
-{% if ea.ordenes | selectattr("spread") | list %}
+{% if ea.ordenes | selectattr("spread") | list or ea.ordenes | selectattr("anomalias") | list %}
 //+------------------------------------------------------------------+
 //| El spread al abrir cada barra, que es cuando se decide. Se       |
 //| guardan las ultimas; la de ahora va al final.                    |
@@ -402,6 +402,77 @@ bool GuardianSpreadAnomalo(const int orden)
      }
 {% endfor %}
    return false;
+  }
+
+{% endif %}
+{% if ea.ordenes | selectattr("anomalias") | list %}
+//+------------------------------------------------------------------+
+//| Guardian de anomalias (ADR-0018), como `anomalias` del motor:    |
+//| volatilidad (z del rango verdadero de la ultima barra frente a   |
+//| las anteriores), spread al abrir, gap frente al ultimo cierre en |
+//| ATR (14) y ultima barra congelada.                               |
+//+------------------------------------------------------------------+
+double GuardianRangoVerdadero(const int i)
+  {
+   return MathMax(s_precio_high[i], s_precio_close[i + 1]) - MathMin(s_precio_low[i], s_precio_close[i + 1]);
+  }
+
+bool GuardianAnomalia(const int orden)
+  {
+{% for o in ea.ordenes if o.anomalias %}
+   if(orden == {{ o.indice }})
+     {
+      int nb = {{ o.anomalias.p["barras"] }};
+      if({{ o.anomalias.p["z_volatilidad"] }} > 0.0 && nb + 1 < FORJA_PROFUNDIDAD)
+        {
+         double suma = 0.0, q = 0.0;
+         for(int k = 1; k <= nb; k++)
+            suma += GuardianRangoVerdadero(k);
+         double media = suma / nb;
+         for(int k = 1; k <= nb; k++)
+            q += (GuardianRangoVerdadero(k) - media) * (GuardianRangoVerdadero(k) - media);
+         double sd = MathSqrt(q / nb);
+         if(sd > 0.0 && (GuardianRangoVerdadero(0) - media) / sd > {{ o.anomalias.p["z_volatilidad"] }})
+            return true;
+        }
+      if({{ o.anomalias.p["spread_multiplo"] }} > 0.0)
+        {
+         int k = ArraySize(g_sp) - 1;
+         if(k >= nb)
+           {
+            double suma = 0.0;
+            for(int i = k - nb; i < k; i++)
+               suma += (double)g_sp[i];
+            if((double)g_sp[k] * nb > {{ o.anomalias.p["spread_multiplo"] }} * suma)
+               return true;
+           }
+        }
+      if({{ o.anomalias.p["gap_atr"] }} > 0.0 && 15 < FORJA_PROFUNDIDAD)
+        {
+         double atr = 0.0;
+         for(int k = 0; k < 14; k++)
+            atr += GuardianRangoVerdadero(k);
+         atr /= 14.0;
+         if(MathAbs(iOpen(_Symbol, FORJA_TF, 0) - s_precio_close[0]) > {{ o.anomalias.p["gap_atr"] }} * atr)
+            return true;
+        }
+      if({{ o.anomalias.p["congelados"] }} == "bloquear" && s_precio_high[0] == s_precio_low[0])
+         return true;
+     }
+{% endfor %}
+   return false;
+  }
+
+{% endif %}
+{% if ea.ordenes | selectattr("riesgo.tipo", "equalto", "riesgo.modo_recuperacion") | list %}
+//+------------------------------------------------------------------+
+//| Modo recuperacion (ADR-0018): el balance esta dd % por debajo de |
+//| su maximo, el de los cierres que cuenta el Guardian.             |
+//+------------------------------------------------------------------+
+bool GuardianEnRecuperacion(const double dd_pct)
+  {
+   double balance = {{ balance }};
+   return g_pico > 0.0 && g_pico - balance >= g_pico * dd_pct / 100.0;
   }
 
 {% endif %}

@@ -11,7 +11,9 @@ export type TipoResultado =
   | "exportacion"
   | "paridad"
   | "quantlab"
-  | "inversa";
+  | "inversa"
+  | "mercado"
+  | "escaner";
 
 /** El tipo por el nombre de la carpeta, que pone el núcleo (`opt-…`, `validacion-…`…). */
 export function tipoDeCarpeta(ruta: string): TipoResultado {
@@ -24,6 +26,8 @@ export function tipoDeCarpeta(ruta: string): TipoResultado {
   if (nombre.startsWith("paridad-")) return "paridad";
   if (nombre.startsWith("quantlab-")) return "quantlab";
   if (nombre.startsWith("inversa-")) return "inversa";
+  if (nombre.startsWith("mercado-")) return "mercado";
+  if (nombre.startsWith("escaner-")) return "escaner";
   return "backtest";
 }
 
@@ -37,6 +41,8 @@ export const NOMBRE_TIPO: Record<TipoResultado, string> = {
   paridad: "Paridad",
   quantlab: "Quant Lab",
   inversa: "Ingeniería inversa",
+  mercado: "Análisis de mercado",
+  escaner: "Escáner",
 };
 
 export interface Manifiesto {

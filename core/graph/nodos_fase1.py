@@ -90,10 +90,12 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
+        "guardian.anomalias",
         "guardian.pausa_drawdown",
         "guardian.pausa_perdidas",
         "guardian.pausa_regimen",
         "guardian.pausa_spread",
+        "riesgo.modo_recuperacion",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -632,6 +634,47 @@ def _nodos() -> list[TipoNodo]:
                 "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, "
                 "pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, "
                 "o de «max_puntos»."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.anomalias",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "z_volatilidad": _float(0.0, 20.0, 3.0, "0: sin la regla de volatilidad"),
+                "spread_multiplo": _float(0.0, 50.0, 3.0, "0: sin la regla del spread"),
+                "gap_atr": _float(0.0, 20.0, 1.0, "0: sin la regla del gap"),
+                "congelados": _opcion(("bloquear", "ignorar"), "bloquear"),
+                "barras": _int(5, 1000, 50, "Barras de la media y la desviación"),
+            },
+            descripcion=(
+                "Guardián de anomalías (ADR-0018): no abre si el rango verdadero de la última "
+                "barra pasa de «z_volatilidad» desviaciones de su media en las «barras» "
+                "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
+                "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
+                "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="riesgo.modo_recuperacion",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={
+                "riesgo_pct": _float(0.01, 100.0, 1.0, "% del capital por operación"),
+                "dd_pct": _float(
+                    0.1, 100.0, 5.0, "Drawdown del balance que activa la recuperación"
+                ),
+                "factor": _float(0.0, 1.0, 0.5, "El riesgo se multiplica por esto mientras dura"),
+            },
+            requiere_stop=True,
+            descripcion=(
+                "Modo recuperación (ADR-0018): arriesga «riesgo_pct» del capital, y mientras el "
+                "balance esté «dd_pct» por debajo de su máximo, «factor» veces eso (a la mitad, "
+                "por defecto)."
             ),
         )
     )

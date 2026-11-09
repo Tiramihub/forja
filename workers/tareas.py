@@ -30,6 +30,8 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "descargar": (),
     "quantlab": ("estrategia",),
     "inversa": ("estrategia",),
+    "mercado": (),
+    "escaner": (),
 }
 # Los comandos que son una acción de otro (`forja datos descargar`).
 PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
@@ -49,6 +51,8 @@ TAREAS: dict[str, Tarea] = {
     "descargar": Tarea("workers.tareas:descargar", pesada=False, descarga=True),
     "quantlab": Tarea("workers.tareas:quantlab", pesada=False),
     "inversa": Tarea("workers.tareas:inversa", pesada=True),
+    "mercado": Tarea("workers.tareas:mercado", pesada=False),
+    "escaner": Tarea("workers.tareas:escaner", pesada=True),
 }
 
 
@@ -323,3 +327,23 @@ def inversa(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "mejores": r.datos["mejores"],
         "avisos": r.avisos,
     }
+
+
+def mercado(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.quantlab import lanzar_mercado
+
+    r = lanzar_mercado(analizar("mercado", opciones), progreso)
+    return {
+        "carpeta": _relativa(r.carpeta),
+        "patrones": r.datos["patrones_mirados"],
+        "estables_y_significativos": r.datos["estables_y_significativos"],
+        "avisos": r.avisos,
+    }
+
+
+def escaner(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.quantlab import lanzar_escaner
+
+    r = lanzar_escaner(analizar("escaner", opciones), progreso)
+    best = [f["familia"] for f in r.datos["familias"] if f["marca"] == "best"]
+    return {"carpeta": _relativa(r.carpeta), "best": best[0] if best else None, "avisos": r.avisos}
