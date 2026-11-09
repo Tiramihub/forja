@@ -303,17 +303,19 @@ function PanelRadiografia({ simbolo }: { simbolo: string }) {
     queryKey: ["trabajos", "mercado", simbolo],
     queryFn: () => api.trabajos(),
     refetchInterval: (q) =>
-      (q.state.data ?? []).some((t) => t.tipo === "mercado" && !ESTADOS_FINALES.includes(t.estado))
+      (q.state.data ?? []).some(
+        (t) => (t.tipo === "mercado" || t.tipo === "escaner") && !ESTADOS_FINALES.includes(t.estado),
+      )
         ? 1500
         : false,
   });
   const suyos = (lista.data ?? []).filter(
-    (t) => t.tipo === "mercado" && t.opciones.data === simbolo,
+    (t) => (t.tipo === "mercado" || t.tipo === "escaner") && t.opciones.data === simbolo,
   );
-  const lanzar = async () => {
+  const lanzar = async (tipo: "mercado" | "escaner") => {
     setError(null);
     try {
-      await api.lanzar({ tipo: "mercado", opciones: { data: simbolo, tf } });
+      await api.lanzar({ tipo, opciones: { data: simbolo, tf } });
       await cliente.invalidateQueries({ queryKey: ["trabajos", "mercado", simbolo] });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -321,7 +323,7 @@ function PanelRadiografia({ simbolo }: { simbolo: string }) {
   };
   return (
     <section className="panel">
-      <h3 className="panel-titulo">Radiografía del mercado</h3>
+      <h3 className="panel-titulo">Investigar el mercado</h3>
       <p className="gestion-suave">
         Busca ineficiencias en {simbolo}: día, hora, sesiones, gaps, rachas, velas, señales y
         regímenes, con Benjamini-Hochberg y estabilidad en tercios.
@@ -336,14 +338,18 @@ function PanelRadiografia({ simbolo }: { simbolo: string }) {
           <option key={x}>{x}</option>
         ))}
       </select>
-      <button type="button" className="herramienta" onClick={() => void lanzar()}>
-        Analizar
+      <button type="button" className="herramienta" onClick={() => void lanzar("mercado")}>
+        Radiografía
+      </button>
+      <button type="button" className="herramienta" onClick={() => void lanzar("escaner")}>
+        Escanear las 8 familias
       </button>
       {error && <Aviso nivel="error">{error}</Aviso>}
       <ul>
         {suyos.slice(0, 5).map((t) => (
           <li key={t.id}>
-            {String(t.opciones.tf ?? "")} · {t.estado}
+            {t.tipo === "escaner" ? "Escáner" : "Radiografía"} {String(t.opciones.tf ?? "")} ·{" "}
+            {t.estado}
             {t.estado === "hecho" && typeof t.resultado?.carpeta === "string" && (
               <>
                 {" · "}

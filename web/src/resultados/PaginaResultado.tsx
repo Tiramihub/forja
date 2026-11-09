@@ -12,7 +12,7 @@ import { PantallaExportacion } from "./PantallaExportacion";
 import { PantallaLote } from "./PantallaLote";
 import { PantallaOptimizacion } from "./PantallaOptimizacion";
 import { PantallaParidad } from "./PantallaParidad";
-import { PantallaMercado } from "./PantallaMercado";
+import { PantallaEscaner, PantallaMercado } from "./PantallaMercado";
 import { PantallaInversa, PantallaQuantLab } from "./PantallaQuantLab";
 import { PantallaValidacion } from "./PantallaValidacion";
 import "./resultados.css";
@@ -29,6 +29,7 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   quantlab: PantallaQuantLab,
   inversa: PantallaInversa,
   mercado: PantallaMercado,
+  escaner: PantallaEscaner,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */

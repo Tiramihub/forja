@@ -20,7 +20,7 @@ from core.data.ficha import FichaSimbolo, fichas_ejemplo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.mercado import Mercado, construir
-from core.engine.motor import Config
+from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import (
     ErrorBacktest,
     a_ns,
@@ -47,6 +47,7 @@ from core.quantlab.herramientas import (
     senal_de,
 )
 from core.regime.clasificador import clasificar
+from core.regime.clasificador import clasificar as clasificar_regimen
 from core.trials.registro import Prueba, Registro
 from core.validate.particion import recortar
 
@@ -437,4 +438,94 @@ def analisis_mercado(
     )
     _escribir(carpeta, "mercado.json", datos)
     avisar(progreso, "listo", 3, 3)
+    return ResultadoQuantLab(carpeta, datos, ids, avisos)
+
+
+def escaneo(
+    simbolo: str,
+    tf: str,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    barras: int = 2000,
+    dataset_id: str | None = None,
+    progreso: Progreso | None = None,
+) -> ResultadoQuantLab:
+    """El escáner (`core/quantlab/escaner.py`): las 8 familias sobre las últimas `barras` barras
+    anteriores al corte, con costes. Cada familia escaneada cuenta en el registro."""
+    from core.metrics.metricas import calcular
+    from core.quantlab.escaner import FAMILIAS, NOMBRE, clasificar, grafo_familia, metricas_14
+    from core.regime.clasificador import ESTADOS
+
+    avisar(progreso, "datos", 1, len(FAMILIAS) + 2)
+    m, ficha, dataset_id, corte, avisos = mercado_hasta_corte(
+        simbolo, tf, almacen, registro, dataset_id
+    )
+    b = m.barra
+    desde = max(0, b.n - barras)
+    cfg = Config(operar_desde_ns=int(b.ts[desde]))
+    carpeta, rel = _carpeta(
+        almacen,
+        "escaner",
+        {"simbolo": simbolo, "tf": m.tf, "dataset": dataset_id, "corte": corte, "barras": barras},
+    )
+    filas: list[dict[str, Any]] = []
+    pruebas: list[Prueba] = []
+    for k, familia in enumerate(FAMILIAS):
+        avisar(progreso, familia, k + 2, len(FAMILIAS) + 2)
+        g = grafo_familia(familia, m.tf)
+        r = ejecutar(g, m, cfg)
+        met = calcular(
+            r.operaciones,
+            r.equity,
+            r.equity_ts,
+            capital=cfg.capital,
+            clase=ficha.clase,
+            calendario=m.calendario,
+            ts_base=m.base.ts,
+        )
+        filas.append({"familia": familia, "nombre": NOMBRE[familia], "metricas": metricas_14(met)})
+        pruebas.append(
+            _prueba(
+                g,
+                hash_familia(g),
+                simbolo,
+                m,
+                dataset_id,
+                ficha,
+                params_de(g) | {"escaner.barras": barras},
+                cfg.semilla,
+                {},
+                rel / "escaner.json",
+            )
+        )
+    ids = registro.registrar_varias(pruebas)
+    estado = clasificar_regimen(b.h, b.lo, b.c).estado
+    ventana = estado[desde:]
+    validos = ventana[ventana >= 0]
+    dominante = int(np.bincount(validos).argmax()) if len(validos) else -1
+    ultimo = int(estado[-1])
+    if dominante >= 0 and ultimo >= 0 and ultimo != dominante:
+        avisos.append(
+            f"Cambio de régimen: la ventana fue sobre todo «{ESTADOS[dominante]}» y la última "
+            f"barra está en «{ESTADOS[ultimo]}». Lo que fue bien puede dejar de ir."
+        )
+    datos = _limpio(
+        {
+            "simbolo": simbolo,
+            "timeframe": m.tf,
+            "corte": corte,
+            "barras": barras,
+            "desde": ts_a_iso(int(b.ts[desde])),
+            "hasta": ts_a_iso(int(b.ts[-1])),
+            "familias": clasificar(filas),
+            "regimen": {
+                "dominante": ESTADOS[dominante] if dominante >= 0 else None,
+                "ultimo": ESTADOS[ultimo] if ultimo >= 0 else None,
+            },
+            "avisos": avisos,
+        }
+    )
+    _escribir(carpeta, "escaner.json", datos)
+    avisar(progreso, "listo", len(FAMILIAS) + 2, len(FAMILIAS) + 2)
     return ResultadoQuantLab(carpeta, datos, ids, avisos)

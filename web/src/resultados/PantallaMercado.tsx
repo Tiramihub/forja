@@ -102,3 +102,74 @@ export function PantallaMercado({ carpeta }: { carpeta: Carpeta }) {
     </>
   );
 }
+
+interface DatosEscaner {
+  simbolo: string;
+  timeframe: string;
+  barras: number;
+  desde: string;
+  hasta: string;
+  familias: { familia: string; nombre: string; marca: string; metricas: Record<string, number | null> }[];
+  regimen: { dominante: string | null; ultimo: string | null };
+  avisos: string[];
+}
+
+const COLUMNAS_ESCANER: [string, string][] = [
+  ["numero", "Operaciones"],
+  ["profit_factor", "PF"],
+  ["sharpe", "Sharpe"],
+  ["sortino", "Sortino"],
+  ["calmar", "Calmar"],
+  ["retorno_total_pct", "Retorno %"],
+  ["max_dd_pct", "DD máx. %"],
+  ["acierto_pct", "Acierto %"],
+  ["expectativa_r", "Esperanza R"],
+];
+
+function cifra(x: number | null | undefined): string {
+  return x === null || x === undefined ? "—" : Number.isInteger(x) ? String(x) : x.toFixed(2);
+}
+
+/** Pantalla del escáner: las 8 familias sobre las últimas barras, con «best» y «avoid». */
+export function PantallaEscaner({ carpeta }: { carpeta: Carpeta }) {
+  const hay = tiene(carpeta, "escaner.json");
+  const datos = useFichero<DatosEscaner>(carpeta.carpeta, "escaner.json", hay);
+  const d = datos.data;
+  if (!hay) return <Aviso nivel="error">Este resultado no tiene escaner.json.</Aviso>;
+  if (!d) return <p>Cargando…</p>;
+  const best = d.familias.find((f) => f.marca === "best");
+  return (
+    <>
+      <Aviso nivel={best ? "info" : "advertencia"} titulo={`${d.simbolo} ${d.timeframe}`}>
+        {best
+          ? `La que mejor va en las últimas ${d.barras} barras: ${best.nombre}.`
+          : `Ninguna familia tiene ventaja clara en las últimas ${d.barras} barras.`}{" "}
+        Régimen dominante: {d.regimen.dominante ?? "—"}; ahora: {d.regimen.ultimo ?? "—"}.
+      </Aviso>
+      {d.avisos.map((a) => (
+        <Aviso key={a} nivel="advertencia">
+          {a}
+        </Aviso>
+      ))}
+      <Panel titulo="Las 8 familias">
+        <Tabla
+          columnas={[
+            { clave: "f", titulo: "Familia", celda: (f) => f.nombre },
+            { clave: "m", titulo: "", celda: (f) => f.marca },
+            ...COLUMNAS_ESCANER.map(([k, titulo]) => ({
+              clave: k,
+              titulo,
+              numerica: true,
+              celda: (f: DatosEscaner["familias"][number]) => cifra(f.metricas[k]),
+            })),
+          ]}
+          filas={d.familias}
+        />
+        <p className="estres-nota">
+          Cada familia es una estrategia fija y sencilla, con costes, del {d.desde.slice(0, 10)} al{" "}
+          {d.hasta.slice(0, 10)}. La mejor es un punto de partida: ábrela, ajústala y valídala.
+        </p>
+      </Panel>
+    </>
+  );
+}

@@ -14,7 +14,13 @@ from core.data.almacen import Almacen
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.flujos.backtest import ErrorBacktest
-from core.flujos.quantlab import ResultadoQuantLab, analisis_mercado, estudio, inversa
+from core.flujos.quantlab import (
+    ResultadoQuantLab,
+    analisis_mercado,
+    escaneo,
+    estudio,
+    inversa,
+)
 from core.graph.migrar import GrafoInvalido
 from core.progreso import Progreso
 from core.quantlab import HORIZONTES
@@ -90,6 +96,39 @@ def lanzar_mercado(args: argparse.Namespace, progreso: Progreso | None = None) -
             dataset_id=args.dataset,
             progreso=progreso,
         )
+
+
+def lanzar_escaner(args: argparse.Namespace, progreso: Progreso | None = None) -> ResultadoQuantLab:
+    almacen = Almacen(raiz_almacen())
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return escaneo(
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            barras=args.barras,
+            dataset_id=args.dataset,
+            progreso=progreso,
+        )
+
+
+def _escaner(args: argparse.Namespace) -> int:
+    try:
+        r = lanzar_escaner(args)
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    for aviso in r.avisos:
+        print(f"aviso: {aviso}")
+    for f in r.datos["familias"]:
+        m = f["metricas"]
+        marca = f" [{f['marca']}]" if f["marca"] else ""
+        print(
+            f"  {f['nombre']}{marca}: {m['numero']} operaciones, PF {m['profit_factor']}, "
+            f"Sharpe {m['sharpe']}, DD {m['max_dd_pct']}"
+        )
+    print(f"  resultado: {r.carpeta / 'escaner.json'}")
+    return 0
 
 
 def _mercado(args: argparse.Namespace) -> int:
@@ -180,6 +219,13 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--horizontes", help="barras, separadas por comas (por defecto 1,5,10,20)")
     p.add_argument("--permutaciones", type=int, default=1000)
     p.set_defaults(func=_estudio)
+
+    p = sub.add_parser("escaner", help="las 8 familias de estrategia sobre las últimas barras")
+    p.add_argument("--data", required=True, help="símbolo, p. ej. XAUUSD")
+    p.add_argument("--tf", default="H1", help="timeframe (H1 por defecto)")
+    p.add_argument("--barras", type=int, default=2000, help="últimas barras antes del corte")
+    p.add_argument("--dataset", help="dataset_id (por defecto, el más reciente del símbolo)")
+    p.set_defaults(func=_escaner)
 
     p = sub.add_parser("mercado", help="radiografía de un activo: dónde hay ineficiencias")
     p.add_argument("--data", required=True, help="símbolo, p. ej. XAUUSD")
