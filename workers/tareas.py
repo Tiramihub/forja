@@ -30,6 +30,7 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "descargar": (),
     "quantlab": ("estrategia",),
     "inversa": ("estrategia",),
+    "mercado": (),
 }
 # Los comandos que son una acción de otro (`forja datos descargar`).
 PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
@@ -49,6 +50,7 @@ TAREAS: dict[str, Tarea] = {
     "descargar": Tarea("workers.tareas:descargar", pesada=False, descarga=True),
     "quantlab": Tarea("workers.tareas:quantlab", pesada=False),
     "inversa": Tarea("workers.tareas:inversa", pesada=True),
+    "mercado": Tarea("workers.tareas:mercado", pesada=False),
 }
 
 
@@ -321,5 +323,17 @@ def inversa(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "pruebas": len(r.prueba_ids),
         "carpeta": _relativa(r.carpeta),
         "mejores": r.datos["mejores"],
+        "avisos": r.avisos,
+    }
+
+
+def mercado(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.quantlab import lanzar_mercado
+
+    r = lanzar_mercado(analizar("mercado", opciones), progreso)
+    return {
+        "carpeta": _relativa(r.carpeta),
+        "patrones": r.datos["patrones_mirados"],
+        "estables_y_significativos": r.datos["estables_y_significativos"],
         "avisos": r.avisos,
     }

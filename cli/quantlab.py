@@ -14,7 +14,7 @@ from core.data.almacen import Almacen
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
 from core.flujos.backtest import ErrorBacktest
-from core.flujos.quantlab import ResultadoQuantLab, estudio, inversa
+from core.flujos.quantlab import ResultadoQuantLab, analisis_mercado, estudio, inversa
 from core.graph.migrar import GrafoInvalido
 from core.progreso import Progreso
 from core.quantlab import HORIZONTES
@@ -79,6 +79,36 @@ def lanzar_inversa(args: argparse.Namespace, progreso: Progreso | None = None) -
         )
 
 
+def lanzar_mercado(args: argparse.Namespace, progreso: Progreso | None = None) -> ResultadoQuantLab:
+    almacen = Almacen(raiz_almacen())
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        return analisis_mercado(
+            args.data.upper(),
+            args.tf,
+            almacen=almacen,
+            registro=registro,
+            dataset_id=args.dataset,
+            progreso=progreso,
+        )
+
+
+def _mercado(args: argparse.Namespace) -> int:
+    try:
+        r = lanzar_mercado(args)
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    d = r.datos
+    print(
+        f"{d['patrones_mirados']} patrones mirados en {d['simbolo']} {d['timeframe']}: "
+        f"{d['estables_y_significativos']} significativos y estables"
+    )
+    for s in d["secciones"]:
+        print(f"  {s['titulo']}: {s['resumen']}")
+    print(f"  resultado: {r.carpeta / 'mercado.json'}")
+    return 0
+
+
 def _estudio(args: argparse.Namespace) -> int:
     try:
         r = lanzar_estudio(args)
@@ -100,8 +130,10 @@ def _estudio(args: argparse.Namespace) -> int:
             f"{100 * h['base_acierto']:.1f} %), ventaja {100 * h['ventaja']:+.3f} %, "
             f"p {h['p']:.3f}"
         )
-    print(f"  p corregido {e['p_corregido']:.3f} con {e['n_variantes']} variantes; "
-          f"Edge Score {e['edge_score']}")  # fmt: skip
+    print(
+        f"  p corregido {e['p_corregido']:.3f} con {e['n_variantes']} variantes; "
+        f"Edge Score {e['edge_score']}"
+    )
     for linea in e["explicacion"]:
         print(f"  {linea}")
     print(f"  resultado: {r.carpeta / 'estudio.json'}")
@@ -117,8 +149,10 @@ def _inversa(args: argparse.Namespace) -> int:
     d = r.datos
     print(f"{d['probadas']} combinaciones probadas ({d['pruebas_en_familia']} en la familia)")
     for c in d["mejores"]:
-        print(f"  F1 {c['f1']:.2f} (precisión {c['precision']:.2f}, exhaustividad "
-              f"{c['exhaustividad']:.2f}, {c['senales']} señales): {c['params']}")  # fmt: skip
+        print(
+            f"  F1 {c['f1']:.2f} (precisión {c['precision']:.2f}, exhaustividad "
+            f"{c['exhaustividad']:.2f}, {c['senales']} señales): {c['params']}"
+        )
     print(f"  resultado: {r.carpeta / 'inversa.json'}")
     return 0
 
@@ -134,14 +168,24 @@ def _comunes(p: argparse.ArgumentParser) -> None:
 def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p = sub.add_parser("quantlab", help="estudia qué pasa tras una señal, frente a la tasa base")
     _comunes(p)
-    p.add_argument("--puerto", action="append", required=True,
-                   help="nodo.puerto de la señal; varios para fusionarlas")  # fmt: skip
+    p.add_argument(
+        "--puerto",
+        action="append",
+        required=True,
+        help="nodo.puerto de la señal; varios para fusionarlas",
+    )
     p.add_argument("--direccion", choices=["largo", "corto"], default="largo")
     p.add_argument("--modo", choices=["todas", "alguna", "votos"], default="todas")
     p.add_argument("--minimo", type=int, default=2, help="votos necesarios en el modo votos")
     p.add_argument("--horizontes", help="barras, separadas por comas (por defecto 1,5,10,20)")
     p.add_argument("--permutaciones", type=int, default=1000)
     p.set_defaults(func=_estudio)
+
+    p = sub.add_parser("mercado", help="radiografía de un activo: dónde hay ineficiencias")
+    p.add_argument("--data", required=True, help="símbolo, p. ej. XAUUSD")
+    p.add_argument("--tf", default="H1", help="timeframe (H1 por defecto)")
+    p.add_argument("--dataset", help="dataset_id (por defecto, el más reciente del símbolo)")
+    p.set_defaults(func=_mercado)
 
     p = sub.add_parser(
         "inversa", help="busca los parámetros que dan señales en las barras marcadas"
