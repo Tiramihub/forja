@@ -84,6 +84,14 @@ pide `FORJA_PRUEBA_DEMO=1`), tras un cierre forzado y tras uno normal, con una p
 **Sin probar tras un reinicio:** breakeven, parcial, trailing y señal contraria, el gestor, y una
 reconexión sin reinicio.
 
+**El Guardian en el EA** guarda su estado en variables globales del terminal (rachas, pausas, pico
+del balance, la hora y los tickets del último cierre contado), así que un reinicio no lo borra.
+Diferencias que quedan con el motor:
+- La pausa por **spread anómalo** necesita la media de las barras anteriores que el EA ha visto:
+  tras arrancar, durante esas barras solo aplica el máximo fijo.
+- El **drawdown** se mide con el balance de la cuenta: en real, una retirada o los cierres de
+  otros EA de la misma cuenta lo mueven. En el motor no existen.
+
 **Diferencias que quedan entre el EA y el motor:**
 - **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA
   llena la primera que toca: en vivo no hay ambigüedad.

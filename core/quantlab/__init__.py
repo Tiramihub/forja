@@ -202,12 +202,15 @@ def _excursiones(m: Mercado, sel: np.ndarray, h: int, direccion: int, atr: np.nd
     return Salidas(mae_g75, mfe_g50, mae_p50, stop, round(max(mfe_g50, 0.1), 2))
 
 
-def _tramo(nombre: str, r: np.ndarray, hora: np.ndarray, sel: np.ndarray,
+def _tramo(nombre: str, r: np.ndarray, hora: np.ndarray, sel: np.ndarray, mascara: np.ndarray,
            perm: tuple[int, int] | None = None) -> Tramo:  # fmt: skip
-    ok = sel & np.isfinite(r)
-    media = float(r[ok].mean()) if ok.any() else float("nan")
-    base, _ = _base_por_hora(r, hora, ok) if ok.any() else (float("nan"), 0.0)
-    p = permutacion(r, hora, ok, perm[0], perm[1])[0] if perm and ok.any() else None
+    """La señal dentro de `mascara` (un tramo de tiempo, un año o un régimen), frente a la tasa
+    base y al azar **del mismo tramo**: si no, la tendencia del tramo pasaría por ventaja."""
+    rm = np.where(mascara, r, np.nan)
+    ok = sel & np.isfinite(rm)
+    media = float(rm[ok].mean()) if ok.any() else float("nan")
+    base, _ = _base_por_hora(rm, hora, ok) if ok.any() else (float("nan"), 0.0)
+    p = permutacion(rm, hora, ok, perm[0], perm[1])[0] if perm and ok.any() else None
     return Tramo(nombre, int(ok.sum()), media, base, media - base, p)
 
 
@@ -233,7 +236,10 @@ def estudiar(
     MT5 de cada barra; `coste`, de ida y vuelta como fracción del precio; `n_variantes`, las
     pruebas del Quant Lab de la familia del indicador, esta incluida."""
     b = m.barra
-    sel = np.asarray(senal, bool).copy()
+    s = np.asarray(senal, bool)
+    # Cuenta cada vez que la señal se enciende, no cada barra en que sigue encendida: las barras
+    # de una racha no son señales independientes, y contarlas daría ventajas donde hay ruido.
+    sel = s & ~np.r_[False, s[:-1]]
     sel[-1] = False  # sin barra siguiente no se entra
     hora = _hora(m)
     explicacion: list[str] = []
@@ -248,22 +254,26 @@ def estudiar(
         p, pct = permutacion(r, hora, ok, n_perm, semilla + k)
         hs.append(Horizonte(h, d, base_m, base_a, d.media - base_m, d.acierto - base_a, p, pct))
 
-    validos = [x for x in hs if x.senal.n > 0]
-    mejor = min(validos, key=lambda x: x.p) if validos else hs[0]
-    p_corr = sidak(mejor.p, n_variantes * len(horizontes))
-    h0 = mejor.barras
-    r0 = r_por_h[h0]
-
-    # Dentro y fuera de muestra, por tiempo.
+    # §10: el horizonte y la significación se deciden dentro de muestra; fuera solo confirma.
     corte = b.ts[0] + (b.ts[-1] - b.ts[0]) * fraccion_is
     dentro = b.ts < corte
+    dentro_por_h = {
+        h: _tramo("is", r_por_h[h], hora, sel, dentro, (n_perm, semilla + 100 + k))
+        for k, h in enumerate(horizontes)
+    }
+    con_senales = [h for h in horizontes if dentro_por_h[h].n > 0]
+    h0 = min(con_senales, key=lambda h: dentro_por_h[h].p or 1.0) if con_senales else horizontes[0]
+    mejor = next(x for x in hs if x.barras == h0)
+    p_dentro = dentro_por_h[h0].p
+    p_corr = sidak(1.0 if p_dentro is None else p_dentro, n_variantes * len(horizontes))
+    r0 = r_por_h[h0]
     tramos = [
-        _tramo("is", r0, hora, sel & dentro, (n_perm, semilla + 100)),
-        _tramo("oos", r0, hora, sel & ~dentro, (n_perm, semilla + 101)),
+        dentro_por_h[h0],
+        _tramo("oos", r0, hora, sel, ~dentro, (n_perm, semilla + 200)),
     ]
-    # Por año y por régimen.
+    # Por año y por régimen, cada uno frente a su propia tasa base.
     anio = (b.ts.astype("datetime64[ns]").astype("datetime64[Y]").astype(int) + 1970).astype(int)
-    por_anio = [_tramo(str(a), r0, hora, sel & (anio == a)) for a in np.unique(anio[sel])]
+    por_anio = [_tramo(str(a), r0, hora, sel, anio == a) for a in np.unique(anio[sel])]
     contables = [t for t in por_anio if t.n >= MIN_POR_ANIO]
     estabilidad = (sum(t.ventaja > 0 for t in contables) / len(contables)) if contables else 0.0
     por_regimen: list[Tramo] = []
@@ -271,7 +281,7 @@ def estudiar(
         from core.regime.clasificador import ESTADOS
 
         for k, nombre in enumerate(ESTADOS):
-            t = _tramo(nombre, r0, hora, sel & (regimen == k))
+            t = _tramo(nombre, r0, hora, sel, regimen == k)
             if t.n:
                 por_regimen.append(t)
 
@@ -293,10 +303,11 @@ def estudiar(
 
     # Veredicto (§10).
     oos = tramos[1]
-    if not mejor.senal.n or p_corr >= ALFA:
+    if not tramos[0].n or p_corr >= ALFA:
         veredicto: Veredicto = "sin_ventaja"
-        explicacion.append(f"Valor p corregido {p_corr:.3f} con {n_variantes} variantes y "
-                           f"{len(horizontes)} horizontes: aún no se distingue del azar. Más "
+        explicacion.append(f"Dentro de muestra, valor p corregido {p_corr:.3f} con {n_variantes} "
+                           f"variantes y {len(horizontes)} horizontes: aún no se distingue del "
+                           "azar. Más "
                            "historia, otro timeframe o una señal más selectiva pueden "
                            "hacerla pasar.")  # fmt: skip
     elif oos.p is None or oos.p >= ALFA or oos.ventaja <= 0:

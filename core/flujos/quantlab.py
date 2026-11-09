@@ -188,12 +188,16 @@ def estudio(
     senal = senales[0] if len(senales) == 1 else fusionar(senales, modo, minimo)
     div: Diversidad | None = diversidad(senales) if len(senales) > 1 else None
     familia = familia_quantlab(grafo, puertos)
+    if not horizontes or min(horizontes) < 1:
+        raise ErrorBacktest("los horizontes son barras: enteros de 1 en adelante")
+    # Solo lo que cambia la medición es otra variante: las permutaciones afinan el valor p, y el
+    # modo y el mínimo solo cuentan cuando se fusionan varias señales.
     params = params_de(grafo) | {
         "quantlab.puertos": ",".join(puertos), "quantlab.direccion": direccion,
-        "quantlab.modo": modo if len(puertos) > 1 else "una", "quantlab.minimo": minimo,
         "quantlab.horizontes": ",".join(str(h) for h in horizontes),
-        "quantlab.permutaciones": permutaciones,
     }  # fmt: skip
+    if len(puertos) > 1:
+        params |= {"quantlab.modo": modo, "quantlab.minimo": minimo if modo == "votos" else 0}
     clave = {"hash_logica": hash_logica(grafo), "params": params, "dataset": dataset_id,
              "simbolo": simbolo, "tf": m.tf, "corte": corte, "semilla": semilla}  # fmt: skip
     carpeta, rel = _carpeta(almacen, "quantlab", clave)

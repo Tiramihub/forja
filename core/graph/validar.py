@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G12).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G13).
 
 | Código | Regla |
 |---|---|
@@ -15,6 +15,7 @@
 | G10 | parámetros dentro del rango del catálogo y del propio parámetro |
 | G11 | ningún nodo que repinta; se usa su variante confirmada |
 | G12 | un gestor (nodos `gestion.*`) no lleva órdenes: gestiona, no abre |
+| G13 | una orden lleva como mucho un nodo de cada tipo del Guardian |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -158,7 +159,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G12 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G13 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -169,6 +170,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g10_params(ctx)
     _g11_repintado(ctx)
     _g12_gestor(ctx)
+    _g13_guardian(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -323,6 +325,26 @@ def _g12_gestor(ctx: _Contexto) -> None:
     if CATEGORIA_GESTION in categorias and CATEGORIA_ORDEN in categorias:
         for id_ in sorted(categorias[CATEGORIA_GESTION]):
             ctx.error("G12", id_, "un gestor no lleva órdenes: separa los dos grafos")
+
+
+def _g13_guardian(ctx: _Contexto) -> None:
+    """Dos nodos del mismo tipo del Guardian en una orden no tienen una sola lectura: el motor y
+    el EA podrían aplicar cosas distintas. Uno de cada tipo; los umbrales van en sus parámetros."""
+    vistos: dict[tuple[str, str], str] = {}
+    for n in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+        tipo = ctx.tipos.get(n.id)
+        ref = n.entradas.get("orden")
+        if tipo is None or tipo.categoria != "guardian" or ref is None:
+            continue
+        orden = ctx.origen_en_grafo(ref)
+        if orden is None:
+            continue
+        clave = (orden, n.tipo)
+        if clave in vistos:
+            ctx.error("G13", n.id, f"la orden {orden} ya tiene un {n.tipo} ({vistos[clave]}): "
+                      "usa uno solo")  # fmt: skip
+        else:
+            vistos[clave] = n.id
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:

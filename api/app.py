@@ -634,7 +634,8 @@ def crear_app(
 
     @app.post("/api/quantlab/recrear")
     def quantlab_recrear(pet: PeticionRecrear) -> dict[str, Any]:
-        """La estrategia con la señal como entrada, para abrirla en el lienzo. No guarda nada."""
+        """La estrategia con la señal como entrada, para abrirla en el lienzo. Con
+        `estrategia_origen`, la guarda como una estrategia nueva de su proyecto."""
         try:
             g = recrear_quantlab(cargar(pet.grafo), pet.puerto, pet.direccion, pet.salidas)
         except GrafoInvalido as e:
