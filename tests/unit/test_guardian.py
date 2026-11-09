@@ -5,8 +5,8 @@ from datetime import datetime
 from typing import Any
 
 import numpy as np
-import pytest
 import pyarrow as pa
+import pytest
 
 from core.engine.mercado import construir
 from core.engine.motor import ejecutar
