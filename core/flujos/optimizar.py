@@ -240,8 +240,8 @@ def _resultados(
         "top": [_candidato(c, ids, r) for c in r.top],
         "candidatos": [_candidato(c, ids, r) for c in r.candidatos],
         "mapas": mapas(r),
-        "aviso": "Optimización sobre datos pasados: no promete rentabilidad. Cada combinación "
-        "probada suma al número de pruebas que corrige el veredicto.",
+        "aviso": "Cada combinación probada suma al número de pruebas que corrige el veredicto: "
+        "la mejor hay que validarla.",
     }
 
 

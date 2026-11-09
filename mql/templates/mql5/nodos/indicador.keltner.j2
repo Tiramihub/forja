@@ -1,0 +1,29 @@
+{% macro globales(n) %}
+int h_ema_{{ n.id }} = INVALID_HANDLE;
+int h_atr_{{ n.id }} = INVALID_HANDLE;
+double atr_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_ema_{{ n.id }} = iMA(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, 0, MODE_EMA, PRICE_CLOSE);
+   h_atr_{{ n.id }} = iATR(_Symbol, FORJA_TF, {{ n.p["periodo_atr"] }});
+   if(h_ema_{{ n.id }} == INVALID_HANDLE || h_atr_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+   ArraySetAsSeries(atr_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: EMA del cierre +- multiplo * ATR
+   if(CopyBuffer(h_ema_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, {{ n.salidas["media"] }}) < FORJA_PROFUNDIDAD
+      || CopyBuffer(h_atr_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, atr_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double me = {{ n.salidas["media"] }}[i], a = atr_{{ n.id }}[i];
+      bool ok = Valido(me) && Valido(a);
+      {{ n.salidas["superior"] }}[i] = ok ? me + {{ n.p["multiplo"] }} * a : EMPTY_VALUE;
+      {{ n.salidas["inferior"] }}[i] = ok ? me - {{ n.p["multiplo"] }} * a : EMPTY_VALUE;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_ema_{{ n.id }});
+   IndicatorRelease(h_atr_{{ n.id }});
+{% endmacro %}

@@ -45,7 +45,7 @@ export function PantallaExportacion({ carpeta }: { carpeta: Carpeta }) {
     <>
       <Aviso nivel="advertencia" titulo="Aún no es un EA para operar">
         Un EA generado no se da por bueno hasta pasar la paridad con el Strategy Tester (§11), y
-        después una demo. Forja no promete rentabilidad.
+        después una demo.
       </Aviso>
       <Panel titulo="Qué se ha generado">
         <dl className="estres-ficha">

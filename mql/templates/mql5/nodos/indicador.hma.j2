@@ -1,0 +1,49 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: LWMA(2 LWMA(x, N/2) - LWMA(x, N), raiz de N), con las LWMA de MT5
+   {
+    int nn = {{ n.p["periodo"] }}, n2 = {{ n.p["periodo"] }} / 2, r = (int)MathSqrt({{ n.p["periodo"] }});
+    double dif[];
+    ArrayResize(dif, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       dif[i] = EMPTY_VALUE;
+       if(i + nn - 1 >= FORJA_PROFUNDIDAD)
+          continue;
+       double s1 = 0.0, s2 = 0.0;
+       bool ok = true;
+       for(int j = 0; j < nn && ok; j++)
+         {
+          double v = {{ n.e["serie"] }}[i + j];
+          if(!Valido(v))
+             ok = false;
+          else
+            {
+             s2 += (nn - j) * v;
+             if(j < n2)
+                s1 += (n2 - j) * v;
+            }
+         }
+       if(ok)
+          dif[i] = 2.0 * s1 / (n2 * (n2 + 1) / 2.0) - s2 / (nn * (nn + 1) / 2.0);
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double s = 0.0;
+       bool ok = i + r - 1 < FORJA_PROFUNDIDAD;
+       for(int j = 0; j < r && ok; j++)
+         {
+          if(!Valido(dif[i + j]))
+             ok = false;
+          else
+             s += (r - j) * dif[i + j];
+         }
+       {{ n.salidas["valor"] }}[i] = ok ? s / (r * (r + 1) / 2.0) : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

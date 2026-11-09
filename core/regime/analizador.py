@@ -127,6 +127,5 @@ def analizar(c: np.ndarray, comp: Componentes) -> dict[str, Any]:
         "transicion_cambios": normalizar(tc),
         "prob_cambio": cambio,
         "actual": actual,
-        "aviso": "Describe el pasado hasta el corte del holdout: no es una predicción ni promete "
-        "rentabilidad.",
+        "aviso": "Describe el pasado hasta el corte del holdout.",
     }

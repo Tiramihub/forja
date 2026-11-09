@@ -521,6 +521,10 @@ void GuardianGuardar()
   {
    GlobalVariableSet(GuardianClave("pico"), g_pico);
    GlobalVariableSet(GuardianClave("desde"), (double)g_desde);
+   // Los tickets ya contados de esa hora: sin ellos, tras un reinicio se contarian otra vez.
+   GlobalVariableSet(GuardianClave("nv"), ArraySize(g_vistos));
+   for(int i = 0; i < ArraySize(g_vistos); i++)
+      GlobalVariableSet(GuardianClave("v" + IntegerToString(i)), (double)g_vistos[i]);
    for(int o = 0; o < 2; o++)
      {
       GlobalVariableSet(GuardianClave("r" + IntegerToString(o)), g_racha[o]);
@@ -568,6 +572,10 @@ void GuardianIniciar()
      {
       g_pico = GlobalVariableGet(GuardianClave("pico"));
       g_desde = (datetime)GlobalVariableGet(GuardianClave("desde"));
+      int nv = GlobalVariableCheck(GuardianClave("nv")) ? (int)GlobalVariableGet(GuardianClave("nv")) : 0;
+      ArrayResize(g_vistos, nv);
+      for(int i = 0; i < nv; i++)
+         g_vistos[i] = (long)GlobalVariableGet(GuardianClave("v" + IntegerToString(i)));
       for(int o = 0; o < 2; o++)
         {
          g_racha[o] = (int)GlobalVariableGet(GuardianClave("r" + IntegerToString(o)));

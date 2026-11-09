@@ -1,8 +1,8 @@
 """Biblioteca de plantillas y asistente de inicio (§6; plan de la Fase 4, §6).
 
 - **Plantillas base:** las cinco de §6, cada una un `Blueprint`, así que su grafo sale del mismo
-  constructor que el formulario. Más las 20 estrategias de referencia de la paridad, que ya pasan
-  por el Strategy Tester de MT5.
+  constructor que el formulario. Más las estrategias de referencia de la paridad (al menos 20,
+  ADR-0040), que ya pasan por el Strategy Tester de MT5.
 - **Cada plantilla trae su reporte de validación** (respuesta 8 del plan): sobre series sintéticas
   (un paseo aleatorio y otro con deriva), con un registro aparte que no toca el del usuario. Los
   escribe `scripts/reportes_plantillas.py` en `core/blueprint/reportes/`. Enseñan lo frágiles que
@@ -64,7 +64,7 @@ class Plantilla:
 
 
 def plantillas() -> list[Plantilla]:
-    """Las 5 base y las 20 de referencia, en ese orden."""
+    """Las 5 base y las de referencia, en ese orden."""
     salida = []
     for clave, bp in BASE.items():
         g = a_grafo(bp)

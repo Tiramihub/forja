@@ -158,6 +158,6 @@ def test_lookahead_motor() -> None:
         fin = cortado.operaciones.column("k_salida").to_numpy() < corte - 1
         a = cortado.operaciones.filter(pa.array(fin))
         b = ops.filter(pa.array(ops.column("k_salida").to_numpy() < corte - 1))
-        assert a.drop_columns(["regimen"]).equals(b.drop_columns(["regimen"]))
+        assert a.equals(b)  # también el régimen al entrar
         n = len(cortado.equity) - 1
         np.testing.assert_array_equal(cortado.equity[:n], completo.equity[:n])

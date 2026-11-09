@@ -220,3 +220,69 @@ Adrián aprobó el plan con **todas las propuestas**:
     del 100 %, 389 de 389 operaciones, con una diferencia de neto del 0,57 %.
   - El MQL4 no se ha compilado (no hay MT4 en el PC). La «hora de noticias» de la spec queda fuera:
     el plan no la incluye y necesita un calendario de noticias que Forja aún no tiene.
+- **5a, paso 3 (catálogo), primera parte:** lógica, nativos, calculados y estructura. Cada nodo
+  tiene su evaluador, su lookahead y sus dos plantillas MQL, y entra en una familia de golden
+  medida en el tester (0 divergencias en las cuatro) y en una referencia con paridad real.
+  - **Lógica nueva** (referencia 24): valor absoluto, mínimo y máximo, pendiente, dentro de rango,
+    barras desde un evento (con tope) y retener una señal.
+  - **Nativos de MT5** (referencia 25): KAMA, Williams %R, MFI, Momentum e Ichimoku, con las
+    fórmulas de `MQL5/Indicators/Examples`. MT5 ya da desplazadas las nubes del Ichimoku al copiar
+    el buffer; sin la Chikou, que mira el futuro. En MQL4, sin AMA nativa, el EA la calcula desde
+    el inicio del historial. Calculados: ROC, Aroon, OBV de N barras (el acumulado depende de dónde
+    empieza el histórico) y fractales confirmados.
+  - **Calculados clásicos** (referencia 26): HMA, StochRSI, Keltner, Donchian, percentil de ATR,
+    VWAP del día, pivotes (clásicos, Fibonacci y Camarilla) y Heikin Ashi con memoria finita. Los
+    empates no dependen del redondeo.
+  - **Estructura** (referencia 27): swings confirmados (el ZigZag sin repintar), BOS y CHoCH, FVG,
+    order blocks con mitigación de 3 estados y zonas de liquidez con barridas. Sus definiciones
+    exactas están en `core/indicators/estructura.py`; cada valor depende de una ventana fija de
+    barras pasadas.
+  - **Reconstruidos de StratOS** (respuesta 3): nodos de WaveTrend (LazyBear, con memoria finita),
+    TDI y TTM Squeeze (familia `stratos`, 0 divergencias, y referencia 31). El triple Supertrend
+    (referencia 28), el dashboard multitemporal (29: velas H4 y D1 a favor y gatillo en H1, porque
+    un indicador sobre otro timeframe no se exporta) y la **aproximación a Market Cipher B**
+    (30: WaveTrend y flujo de dinero; no es el original, que es propietario) se arman con nodos que
+    ya existen y están en la biblioteca, con paridad real. Pattern Scalp queda para la fase 7.
+- **5a, paso 3: hecho.**
+- **5a, paso 4 (Quant Lab), primera parte:** el núcleo, las herramientas, el CLI y la API.
+  - **Estudio** (`core/quantlab/`): retorno futuro a 1, 5, 10 y 20 barras junto a la tasa base de
+    la misma hora; permutación con señales al azar de la misma frecuencia, dirección y horas; valor
+    p corregido (Šidák) por las variantes de la familia del indicador y por los horizontes; MAE/MFE
+    con la propuesta de stop y objetivo; por año, por régimen y dentro y fuera de muestra;
+    veredictos de §10 y Edge Score. Las reglas están en `docs/quantlab.md`.
+  - **Fusionador** con la nota de diversidad, **ingeniería inversa** (cada combinación cuenta en la
+    N) y **Recrear como EA**.
+  - `forja quantlab` y `forja inversa`, trabajos de la API con los mismos nombres, y
+    `POST /api/quantlab/puertos` y `/api/quantlab/recrear`. Solo con datos anteriores al corte.
+  - **Pantalla** del estudio con sus 5 pestañas (Contexto, Señales, Radar, Proyección y Edge
+    Score), la de la ingeniería inversa y el lanzador en el panel de trabajos del lienzo.
+  - **Calibración** (§7 del plan): 100 señales al azar salen sin ventaja en al menos el 95 % de los
+    casos, también en rachas; la ventaja plantada se detecta.
+- **El Runner** desglosa las operaciones por el régimen con el que entraron: el motor ya anota el
+  régimen de cada operación (la fase 4 dejó ese campo vacío).
+- **Cambio de rumbo (2026-11-09):** todo en local, sin CI de pago (ADR-0041), y el foco en encontrar
+  las mejores ventajas, con una sola nota discreta sobre los datos pasados (ADR-0042).
+
+### Cierre de la fase 5a (2026-11-09)
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | Clasificador de 7 estados y analizador | Hecho (paso 1) |
+| 2 | Guardian en el motor y en el generador | Hecho: 4 pausas, paridad real (refs. 22 y 23), regla G13 |
+| 3 | Quant Lab, Fusionador, ingeniería inversa y Recrear como EA | Hecho, con calibración |
+| 4 | Resto del catálogo y reconstruidos de StratOS | Hecho: 6 familias de golden sin divergencias, refs. 24 a 31 |
+| — | Interfaz: régimen en la barra, biblioteca por régimen, Runner por régimen | Hecho |
+
+**Revisión del cierre** (un subagente, sobre todo lo de la 5a). Sin fallos de lookahead, de holdout
+ni de determinismo. Encontró y quedaron corregidos, con su prueba:
+- el Quant Lab daba ventajas con señales en rachas y comparaba los tramos con la base de todo el
+  periodo, y elegía el horizonte con datos de fuera de muestra;
+- el Guardian del EA podía contar dos veces un cierre tras un reinicio;
+- dos nodos del mismo tipo del Guardian en una orden se leían distinto en el motor y en el EA;
+- la N del Quant Lab sumaba por opciones que no cambian la medición.
+
+Quedan documentadas (`docs/mql.md`, `docs/quantlab.md`): la pausa por spread no tiene historia
+tras reiniciar el EA; el drawdown del EA es el de la cuenta (retiradas y otros EA lo mueven); las
+búsquedas del Quant Lab no se heredan en la N del EA recreado.
+
+**Siguiente:** la fase 5b (IA, Self-Healer, anomalías, análisis de mercado y escáner), con su plan.

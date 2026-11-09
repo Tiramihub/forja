@@ -40,6 +40,7 @@ from core.flujos.datos import (
     ultimas_descargas,
 )
 from core.flujos.paridad import solapa_holdout
+from core.flujos.quantlab import recrear as recrear_quantlab
 from core.flujos.vista import mercado_para_lienzo
 from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
@@ -60,6 +61,7 @@ from core.proyectos.paquete import (
     indice_resultados,
     resumen,
 )
+from core.quantlab.herramientas import puertos_de_senal
 from core.regime.analizador import analizar as analizar_regimen
 from core.regime.clasificador import ESTADOS as ESTADOS_REGIMEN
 from core.regime.clasificador import clasificar as clasificar_regimen
@@ -72,7 +74,7 @@ from workers.tareas import TAREAS, analizar, opciones_de
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 # Filas de un Parquet que se sirven de una vez (las operaciones de un backtest caben de sobra).
 MAX_FILAS = 200_000
-AVISO = "Simulación sobre datos pasados: Forja no promete rentabilidad."
+AVISO = "Resultados sobre datos pasados."
 
 
 class NuevoNombre(BaseModel):
@@ -125,6 +127,19 @@ class GuardarBlueprint(BaseModel):
 class VersionGuardada(BaseModel):
     estrategia: int
     numero: int
+
+
+class PeticionPuertos(BaseModel):
+    grafo: dict[str, Any]
+
+
+class PeticionRecrear(BaseModel):
+    grafo: dict[str, Any]
+    puerto: str
+    direccion: Literal["largo", "corto"] = "largo"
+    salidas: dict[str, float] | None = None
+    # Si viene, la estrategia recreada se guarda como una nueva del mismo proyecto.
+    estrategia_origen: int | None = None
 
 
 class NuevoTrabajo(BaseModel):
@@ -604,6 +619,42 @@ def crear_app(
     def blueprint_guardar(cuerpo: GuardarBlueprint) -> dict[str, Any]:
         bp, g = grafo_de_blueprint(cuerpo.blueprint)
         return guardar_grafo_nuevo(cuerpo.proyecto, bp.nombre, g, f"Desde el Blueprint ({bp.modo})")
+
+    # --- Quant Lab (plan de la fase 5, §4) -------------------------------------------
+    # El estudio y la ingeniería inversa son trabajos (`quantlab`, `inversa`): pasan por el CLI
+    # y por el registro. Aquí, lo que no mide nada: los puertos de señal y «Recrear como EA».
+
+    @app.post("/api/quantlab/puertos")
+    def quantlab_puertos(pet: PeticionPuertos) -> dict[str, Any]:
+        try:
+            g = cargar(pet.grafo)
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        return {"puertos": puertos_de_senal(g)}
+
+    @app.post("/api/quantlab/recrear")
+    def quantlab_recrear(pet: PeticionRecrear) -> dict[str, Any]:
+        """La estrategia con la señal como entrada, para abrirla en el lienzo. Con
+        `estrategia_origen`, la guarda como una estrategia nueva de su proyecto."""
+        try:
+            g = recrear_quantlab(cargar(pet.grafo), pet.puerto, pet.direccion, pet.salidas)
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        except (TypeError, ValueError) as e:
+            raise HTTPException(422, str(e)) from e
+        salida: dict[str, Any] = {"grafo": g.model_dump(mode="json", exclude_none=True)}
+        if pet.estrategia_origen is not None:
+            with proyectos() as pr:
+                origen = pr.estrategia(pet.estrategia_origen)
+            if origen is None:
+                raise HTTPException(404, "no existe la estrategia de origen")
+            salida |= guardar_grafo_nuevo(
+                origen.proyecto_id,
+                f"{origen.nombre} (EA del Quant Lab)",
+                g,
+                f"Recreada como EA desde {pet.puerto}",
+            )
+        return salida
 
     # --- trabajos -----------------------------------------------------------------
 

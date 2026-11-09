@@ -65,7 +65,7 @@ def _suite(args: argparse.Namespace) -> int:
             )
             if r.primera_divergencia:
                 print(f"{'':28} {r.primera_divergencia}")
-    print("  La paridad dice que el EA hace lo mismo que el motor. No promete rentabilidad.")
+    print("  La paridad dice que el EA hace lo mismo que el motor.")
     return 1 if fallos else 0
 
 
@@ -130,7 +130,7 @@ def ejecutar(args: argparse.Namespace) -> int:
     if r.primera_divergencia:
         print(f"Primera divergencia: {r.primera_divergencia}")
     print(f"  resultados: {p.carpeta / 'paridad.json'}")
-    print("  La paridad dice que el EA hace lo mismo que el motor. No promete rentabilidad.")
+    print("  La paridad dice que el EA hace lo mismo que el motor.")
     return 0 if r.pasa else 1
 
 

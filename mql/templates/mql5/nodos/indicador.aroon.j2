@@ -1,0 +1,28 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: 100 * (N - barras desde el maximo o el minimo de las ultimas N + 1) / N
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      if(i + {{ n.p["periodo"] }} >= FORJA_PROFUNDIDAD)
+        {
+         {{ n.salidas["arriba"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["abajo"] }}[i] = EMPTY_VALUE;
+         continue;
+        }
+      int im = i, il = i;
+      for(int k = i + 1; k <= i + {{ n.p["periodo"] }}; k++)
+        {
+         if(s_precio_high[k] > s_precio_high[im])
+            im = k;
+         if(s_precio_low[k] < s_precio_low[il])
+            il = k;
+        }
+      {{ n.salidas["arriba"] }}[i] = 100.0 * ({{ n.p["periodo"] }} - (im - i)) / {{ n.p["periodo"] }};
+      {{ n.salidas["abajo"] }}[i] = 100.0 * ({{ n.p["periodo"] }} - (il - i)) / {{ n.p["periodo"] }};
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

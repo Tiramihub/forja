@@ -1,0 +1,91 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: zonas de liquidez (swings casi iguales) y sus barridas (core/indicators/estructura.py)
+   {
+    int izq = {{ n.p["izquierda"] }}, der = {{ n.p["derecha"] }}, ven = {{ n.p["ventana"] }};
+    double ca[], cb[];
+    ArrayResize(ca, FORJA_PROFUNDIDAD);
+    ArrayResize(cb, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       ca[i] = 0.0;
+       cb[i] = 0.0;
+       int c = i + der;
+       if(c + izq >= FORJA_PROFUNDIDAD)
+          continue;
+       bool oa = true, ob = true;
+       for(int k = 1; k <= izq; k++)
+         {
+          if(!(s_precio_high[c] > s_precio_high[c + k]))
+             oa = false;
+          if(!(s_precio_low[c] < s_precio_low[c + k]))
+             ob = false;
+         }
+       for(int k = 1; k <= der; k++)
+         {
+          if(s_precio_high[c - k] > s_precio_high[c])
+             oa = false;
+          if(s_precio_low[c - k] < s_precio_low[c])
+             ob = false;
+         }
+       ca[i] = oa ? 1.0 : 0.0;
+       cb[i] = ob ? 1.0 : 0.0;
+      }
+    double tol = {{ n.p["tolerancia_pct"] }} / 100.0;
+    double za[], zb[], pa[], pb[];
+    ArrayResize(za, FORJA_PROFUNDIDAD);
+    ArrayResize(zb, FORJA_PROFUNDIDAD);
+    ArrayResize(pa, ven);
+    ArrayResize(pb, ven);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       za[i] = EMPTY_VALUE;
+       zb[i] = EMPTY_VALUE;
+       int ma = 0, mb = 0;
+       for(int k = 0; k < ven && i + k < FORJA_PROFUNDIDAD; k++)
+         {
+          int j = i + k;
+          if(ca[j] != 0.0)
+             pa[ma++] = s_precio_high[j + der];
+          if(cb[j] != 0.0)
+             pb[mb++] = s_precio_low[j + der];
+         }
+       bool hecho = false;
+       for(int x = 0; x < ma && !hecho; x++)
+          for(int y = x + 1; y < ma; y++)
+             if(MathAbs(pa[x] - pa[y]) <= tol * pa[x])
+               {
+                za[i] = MathMax(pa[x], pa[y]);
+                hecho = true;
+                break;
+               }
+       hecho = false;
+       for(int x = 0; x < mb && !hecho; x++)
+          for(int y = x + 1; y < mb; y++)
+             if(MathAbs(pb[x] - pb[y]) <= tol * pb[x])
+               {
+                zb[i] = MathMin(pb[x], pb[y]);
+                hecho = true;
+                break;
+               }
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["nivel_alto"] }}[i] = za[i];
+       {{ n.salidas["nivel_bajo"] }}[i] = zb[i];
+       {{ n.salidas["barrida_alta"] }}[i] = 0.0;
+       {{ n.salidas["barrida_baja"] }}[i] = 0.0;
+       if(i + 1 >= FORJA_PROFUNDIDAD)
+          continue;
+       if(Valido(za[i + 1]) && s_precio_high[i] > za[i + 1] && s_precio_close[i] < za[i + 1])
+          {{ n.salidas["barrida_alta"] }}[i] = 1.0;
+       if(Valido(zb[i + 1]) && s_precio_low[i] < zb[i + 1] && s_precio_close[i] > zb[i + 1])
+          {{ n.salidas["barrida_baja"] }}[i] = 1.0;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

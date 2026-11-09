@@ -47,3 +47,5 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0038](0038-supertrend-con-memoria-finita.md) | El Supertrend de Forja tiene memoria finita |
 | [0039](0039-lienzo-en-el-grafo.md) | Los grupos y las notas del lienzo van en el grafo, como vista |
 | [0040](0040-referencias-de-paridad-crecen.md) | Las estrategias de referencia de la paridad pasan a ser al menos 20 |
+| [0041](0041-trabajo-en-local.md) | Forja se trabaja en local; GitHub es solo una copia privada |
+| [0042](0042-buscar-ventajas.md) | El foco de Forja es encontrar las mejores ventajas |

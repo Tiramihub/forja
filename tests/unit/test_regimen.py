@@ -139,7 +139,7 @@ def test_analizador() -> None:
     assert a["actual"]["fatiga"] is None or 0 <= a["actual"]["fatiga"] <= 1
     ent = [x["entropia"] for x in a["por_estado"] if x["entropia"] is not None]
     assert all(0 < e <= 1 for e in ent)
-    assert "no es una predicción" in a["aviso"]
+    assert "corte del holdout" in a["aviso"]
 
 
 def test_analizador_a_mano() -> None:
@@ -148,3 +148,49 @@ def test_analizador_a_mano() -> None:
 
     e = np.array([-1, PASEO, PASEO, REVERSIVO, REVERSIVO, REVERSIVO, PASEO])
     assert _rachas(e) == [(PASEO, 1, 2), (REVERSIVO, 3, 3), (PASEO, 6, 1)]
+
+
+def test_cada_operacion_trae_el_regimen_con_el_que_entro() -> None:
+    """El motor anota el régimen de la última barra cerrada antes de entrar (el Runner lo
+    desglosa); antes del calentamiento del clasificador, vacío."""
+    import pyarrow as pa
+
+    from core.data.ficha import fichas_ejemplo
+    from core.engine.mercado import construir
+    from core.engine.motor import ejecutar, regimen_de_barras
+    from core.graph.migrar import cargar
+    from core.regime.clasificador import ESTADOS
+
+    rng = np.random.default_rng(11)
+    n = 24 * 90
+    c = 2000 + np.cumsum(rng.normal(0, 1.0, n))
+    o = np.r_[c[0], c[:-1]]
+    h, lo = np.maximum(o, c) + 0.5, np.minimum(o, c) - 0.5
+    dia = np.arange(n) // 24
+    fecha = np.datetime64("2024-01-01") + (dia + 2 * (dia // 5)) * np.timedelta64(1, "D")
+    hora = (np.arange(n) % 24) * np.timedelta64(1, "h")
+    ts = (fecha + hora).astype("datetime64[ns]").astype(np.int64)
+    t = pa.table({"ts": ts, "open": o, "high": h, "low": lo, "close": c, "ask_open": o + 0.2,
+                  "ask_high": h + 0.2, "ask_low": lo + 0.2, "ask_close": c + 0.2,
+                  "tick_volume": np.ones(n)})  # fmt: skip
+    m = construir(t, "H1", "H1", fichas_ejemplo()["XAUUSD"])
+    g = cargar({"schema_version": "1.1", "id": "x", "nombre": "x", "timeframe": "H1", "nodos": [
+        {"id": "r", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+         "params": {"periodo": {"valor": 5}}},
+        {"id": "l", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"},
+         "params": {"periodo": {"valor": 20}}},
+        {"id": "x", "tipo": "logica.cruza_arriba", "entradas": {"a": "r", "b": "l"}},
+        {"id": "e", "tipo": "orden.mercado", "entradas": {"senal": "x"},
+         "params": {"direccion": {"valor": "largo"}}},
+        {"id": "q", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "e"},
+         "params": {"lotes": {"valor": 0.01}}},
+        {"id": "s", "tipo": "salida.stop_atr", "entradas": {"orden": "e"},
+         "params": {"multiplo": {"valor": 2.0}, "periodo_atr": {"valor": 14}}},
+    ]})  # fmt: skip
+    ops = ejecutar(g, m).operaciones.to_pylist()
+    estado = regimen_de_barras(m)
+    con = [o for o in ops if o["regimen"] is not None]
+    assert con and len(con) < len(ops)  # las primeras, en el calentamiento, sin régimen
+    for o in con:
+        j = int(np.searchsorted(m.i0, o["k_entrada"], side="right")) - 2
+        assert o["regimen"] == ESTADOS[int(estado[j])]

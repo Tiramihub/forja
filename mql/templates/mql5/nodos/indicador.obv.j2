@@ -1,0 +1,28 @@
+{% macro globales(n) %}
+long vol_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+   ArraySetAsSeries(vol_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: suma del volumen de ticks con el signo del cambio del cierre, en N barras
+   if(CopyTickVolume(_Symbol, FORJA_TF, 1, FORJA_PROFUNDIDAD, vol_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      if(i + {{ n.p["barras"] }} >= FORJA_PROFUNDIDAD)
+        {
+         {{ n.salidas["valor"] }}[i] = EMPTY_VALUE;
+         continue;
+        }
+      double suma = 0.0;
+      for(int k = i; k < i + {{ n.p["barras"] }}; k++)
+        {
+         double d = s_precio_close[k] - s_precio_close[k + 1];
+         suma += (d > 0.0 ? 1.0 : (d < 0.0 ? -1.0 : 0.0)) * (double)vol_{{ n.id }}[k];
+        }
+      {{ n.salidas["valor"] }}[i] = suma;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

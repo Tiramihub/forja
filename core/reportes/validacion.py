@@ -7,8 +7,8 @@
 - **Lote:** el mapa de supervivencia estrategia × activo, con enlaces a cada validación.
 - **Vision Lab:** el histórico, el abanico de los caminos y la distribución del EA sobre ellos.
 
-ECharts va incrustado, como en el reporte de la fase 1. Nunca promete rentabilidad: el aviso
-va arriba y abajo, y el preveredicto dice que el holdout aún no se ha abierto. Se imprime a
+ECharts va incrustado, como en el reporte de la fase 1. Una nota dice que es sobre
+datos pasados (ADR-0042), y el preveredicto dice que el holdout aún no se ha abierto. Se imprime a
 PDF desde el navegador (pregunta 10).
 """
 

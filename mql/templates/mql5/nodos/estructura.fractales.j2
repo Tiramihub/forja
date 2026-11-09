@@ -1,0 +1,39 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: fractales confirmados (el de la barra c se sabe en c - 2) y su ultimo nivel
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["arriba"] }}[i] = 0.0;
+      {{ n.salidas["abajo"] }}[i] = 0.0;
+      if(i + 4 >= FORJA_PROFUNDIDAD)
+         continue;
+      int c = i + 2;
+      double h = s_precio_high[c], l = s_precio_low[c];
+      if(h > s_precio_high[i + 1] && h > s_precio_high[i] && h >= s_precio_high[i + 3] && h >= s_precio_high[i + 4])
+         {{ n.salidas["arriba"] }}[i] = 1.0;
+      if(l < s_precio_low[i + 1] && l < s_precio_low[i] && l <= s_precio_low[i + 3] && l <= s_precio_low[i + 4])
+         {{ n.salidas["abajo"] }}[i] = 1.0;
+     }
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["nivel_arriba"] }}[i] = EMPTY_VALUE;
+      {{ n.salidas["nivel_abajo"] }}[i] = EMPTY_VALUE;
+      for(int k = i; k < i + {{ n.p["ventana"] }} && k + 4 < FORJA_PROFUNDIDAD; k++)
+         if({{ n.salidas["arriba"] }}[k] != 0.0)
+           {
+            {{ n.salidas["nivel_arriba"] }}[i] = s_precio_high[k + 2];
+            break;
+           }
+      for(int k = i; k < i + {{ n.p["ventana"] }} && k + 4 < FORJA_PROFUNDIDAD; k++)
+         if({{ n.salidas["abajo"] }}[k] != 0.0)
+           {
+            {{ n.salidas["nivel_abajo"] }}[i] = s_precio_low[k + 2];
+            break;
+           }
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

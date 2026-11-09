@@ -1,9 +1,8 @@
 name: CI
 
+# Solo a mano (ADR-0041): la puerta para fusionar es la batería local, sin minutos de pago.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   pruebas:

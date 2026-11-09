@@ -214,4 +214,6 @@ export const api = {
   cancelar: (id: string) =>
     pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
   repetir: (carpeta: string) => pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
+  puertosSenal: (grafo: Grafo) =>
+    pedir<{ puertos: string[] }>("/api/quantlab/puertos", { cuerpo: { grafo } }),
 };

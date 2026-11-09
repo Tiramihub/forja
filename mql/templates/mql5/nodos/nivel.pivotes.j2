@@ -1,0 +1,74 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: pivotes con el maximo, el minimo y el cierre del dia anterior (D1)
+   {
+    int previo = -2;
+    double ah = EMPTY_VALUE, al = EMPTY_VALUE, ac = EMPTY_VALUE;
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       int d = iBarShift(_Symbol, PERIOD_D1, t_barra[i], false);
+       if(d < 0)
+          return false;
+       if(d != previo)
+         {
+          double h1[], l1[], c1[];
+          previo = d;
+          ah = EMPTY_VALUE;
+          if(CopyHigh(_Symbol, PERIOD_D1, d + 1, 1, h1) == 1 && CopyLow(_Symbol, PERIOD_D1, d + 1, 1, l1) == 1
+             && CopyClose(_Symbol, PERIOD_D1, d + 1, 1, c1) == 1)
+            {
+             ah = h1[0];
+             al = l1[0];
+             ac = c1[0];
+            }
+          else if(i == 0)
+             return false;
+         }
+       if(!Valido(ah))
+         {
+          {{ n.salidas["pp"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["r1"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["r2"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["r3"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["s1"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["s2"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["s3"] }}[i] = EMPTY_VALUE;
+          continue;
+         }
+       double pp = (ah + al + ac) / 3.0, r = ah - al;
+       {{ n.salidas["pp"] }}[i] = pp;
+       if({{ n.p["tipo"] }} == "fibonacci")
+         {
+          {{ n.salidas["r1"] }}[i] = pp + 0.382 * r;
+          {{ n.salidas["r2"] }}[i] = pp + 0.618 * r;
+          {{ n.salidas["r3"] }}[i] = pp + r;
+          {{ n.salidas["s1"] }}[i] = pp - 0.382 * r;
+          {{ n.salidas["s2"] }}[i] = pp - 0.618 * r;
+          {{ n.salidas["s3"] }}[i] = pp - r;
+         }
+       else if({{ n.p["tipo"] }} == "camarilla")
+         {
+          {{ n.salidas["r1"] }}[i] = ac + r * 1.1 / 12;
+          {{ n.salidas["r2"] }}[i] = ac + r * 1.1 / 6;
+          {{ n.salidas["r3"] }}[i] = ac + r * 1.1 / 4;
+          {{ n.salidas["s1"] }}[i] = ac - r * 1.1 / 12;
+          {{ n.salidas["s2"] }}[i] = ac - r * 1.1 / 6;
+          {{ n.salidas["s3"] }}[i] = ac - r * 1.1 / 4;
+         }
+       else
+         {
+          {{ n.salidas["r1"] }}[i] = 2 * pp - al;
+          {{ n.salidas["r2"] }}[i] = pp + r;
+          {{ n.salidas["r3"] }}[i] = ah + 2 * (pp - al);
+          {{ n.salidas["s1"] }}[i] = 2 * pp - ah;
+          {{ n.salidas["s2"] }}[i] = pp - r;
+          {{ n.salidas["s3"] }}[i] = al - 2 * (ah - pp);
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

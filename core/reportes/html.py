@@ -2,8 +2,8 @@
 StratOS (ADR-0019): Resumen, Curva de equity, Regímenes, Operaciones, Análisis, Riesgo y
 Montecarlo. ECharts va incrustado para que funcione sin internet.
 
-Forja nunca promete rentabilidad: el reporte dice siempre que es una simulación sobre datos
-pasados, muestra cuántas pruebas hay registradas y marca en rojo un backtest sin costes.
+El reporte dice que es una simulación sobre datos pasados (una nota, ADR-0042), muestra cuántas
+pruebas hay registradas y marca en rojo un backtest sin costes.
 """
 
 import json

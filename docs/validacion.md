@@ -278,10 +278,11 @@ Se mide la **entrada**, con las mismas salidas:
   suelo: 1 / (T − 1), la varianza del Sharpe estimado de una estrategia sin ventaja. Sin
   matrices de retornos (pruebas hechas a mano) la varianza saldría 0, y la N no contaría
   nada. Con N = 1, SR* = 0 y queda el PSR contra 0.
-- **Límite.** Se agrupa dentro de cada matriz (una por optimización), no entre matrices.
-  Las ventanas del walk-forward y las repeticiones suman al menos un grupo cada una, aunque
-  sean la misma idea. La N efectiva sale alta y la corrección es conservadora, más dura de
-  lo necesario. Agrupar sobre los días comunes de todas las matrices queda pendiente.
+- **Entre matrices.** Después se unen los grupos de matrices distintas (otra optimización de
+  la misma familia) cuya media se correlaciona por encima del umbral sobre los días comunes.
+  Con menos de 60 días en común no se comparan y siguen aparte: las ventanas del walk-forward
+  que no se solapan cuentan cada una, y la N solo baja cuando hay pruebas de que es la misma
+  idea. V[SR] sigue saliendo de los grupos de cada matriz.
 - **Criterio.** DSR ≥ 0,95.
 - **Prueba.** Reproduce el ejemplo de Bailey y López de Prado (2014): SR₀ = 0,1132 y
   DSR = 0,9004.

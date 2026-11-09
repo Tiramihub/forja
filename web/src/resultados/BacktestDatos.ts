@@ -269,3 +269,36 @@ export function totalPaginas(total: number, por = FILAS_POR_PAGINA): number {
 export function hayOperaciones(m: Metricas | undefined): boolean {
   return (m?.operaciones.numero ?? 0) > 0;
 }
+
+
+export const NOMBRE_REGIMEN: Record<string, string> = {
+  tendencia_alcista: "Tendencia alcista",
+  tendencia_bajista: "Tendencia bajista",
+  rango_tranquilo: "Rango tranquilo",
+  rango_volatil: "Rango volátil",
+  choque: "Choque",
+  reversivo: "Reversivo",
+  paseo_aleatorio: "Paseo aleatorio",
+};
+
+/** Las operaciones agrupadas por el régimen al entrar, de más a menos operaciones. */
+export function porRegimen(ops: Operacion[]) {
+  const grupos = new Map<string, Operacion[]>();
+  for (const o of ops) {
+    if (!o.regimen) continue;
+    grupos.set(o.regimen, [...(grupos.get(o.regimen) ?? []), o]);
+  }
+  return [...grupos.entries()]
+    .map(([r, xs]) => {
+      const neto = xs.reduce((s, o) => s + o.neto, 0);
+      return {
+        regimen: r,
+        nombre: NOMBRE_REGIMEN[r] ?? r,
+        n: xs.length,
+        ganadoras: (100 * xs.filter((o) => o.neto > 0).length) / xs.length,
+        neto,
+        medio: neto / xs.length,
+      };
+    })
+    .sort((a, b) => b.n - a.n || a.regimen.localeCompare(b.regimen));
+}

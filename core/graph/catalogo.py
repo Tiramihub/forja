@@ -254,10 +254,11 @@ def _catalogo_de_ejemplo() -> Catalogo:
             descripcion="Tamaño tal que el stop cueste ese % del capital.",
         )
     )
-    from core.graph import nodos_fase1, nodos_gestion  # import local: usan este módulo
+    from core.graph import nodos_catalogo, nodos_fase1, nodos_gestion  # import local: usan este
 
     nodos_fase1.registrar(c)
     nodos_gestion.registrar(c)
+    nodos_catalogo.registrar(c)
     return c
 
 

@@ -6,7 +6,18 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import core
-from cli import autopro, backtest, datos, estres, exportar, optimizar, paridad, validar, web
+from cli import (
+    autopro,
+    backtest,
+    datos,
+    estres,
+    exportar,
+    optimizar,
+    paridad,
+    quantlab,
+    validar,
+    web,
+)
 from cli.config import aplicar_ajustes
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import GrafoInvalido, cargar_fichero
@@ -40,7 +51,7 @@ def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="forja",
         description="Forja: backtesting y validación de bots de trading. "
-        "No promete rentabilidad: rechaza ventajas falsas.",
+        "Encuentra, valida y exporta las mejores ventajas.",
     )
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("version", help="versión de Forja y del motor").set_defaults(func=_version)
@@ -55,6 +66,7 @@ def construir_parser() -> argparse.ArgumentParser:
     estres.registrar(sub)
     exportar.registrar(sub)
     paridad.registrar(sub)
+    quantlab.registrar(sub)
     web.registrar(sub)
     return parser
 

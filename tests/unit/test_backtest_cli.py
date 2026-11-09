@@ -47,7 +47,6 @@ def test_backtest_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert main(["backtest", "cruce.json", "--data", "XAUUSD", "--tf", "H1"]) == 0
     salida = capsys.readouterr().out
     assert "Holdout de XAUUSD desde" in salida
-    assert "no promete rentabilidad" in salida
     almacen = Almacen(entorno / "almacen")
     with Registro(almacen.raiz / "forja.sqlite") as reg:
         corte = reg.corte("XAUUSD", "H1")

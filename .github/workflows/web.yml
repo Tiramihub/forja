@@ -1,16 +1,9 @@
 name: Web
 
 # Las pruebas de punta a punta corren contra la API: también se lanzan si cambia el lado Python.
+# Solo a mano (ADR-0041): la puerta para fusionar es la batería local, sin minutos de pago.
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", "api/**", "core/**", "workers/**", "cli/**", "scripts/**",
-            "tests/fixtures/paridad_e2e/**", "pyproject.toml", "uv.lock",
-            ".github/workflows/web.yml"]
-  pull_request:
-    paths: ["web/**", "api/**", "core/**", "workers/**", "cli/**", "scripts/**",
-            "tests/fixtures/paridad_e2e/**", "pyproject.toml", "uv.lock",
-            ".github/workflows/web.yml"]
+  workflow_dispatch:
 
 jobs:
   web:

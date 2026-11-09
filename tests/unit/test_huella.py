@@ -30,7 +30,7 @@ def test_compatibilidad_con_el_activo() -> None:
     assert huella(g).compatibilidad == "sin_lectura" and huella(g).hurst is None
     assert huella(g, h(0.62, datos=500)).notas
     assert "no es un backtest" in a.aviso and a.aviso == AVISO
-    assert "rentabilidad" in a.aviso
+    assert "backtest" in a.aviso
 
 
 def test_reversion_en_activo_que_revierte() -> None:

@@ -58,7 +58,7 @@ def esperar(c: TestClient, id_: str, estados: tuple[str, ...], tope: float = 240
 
 def test_estado_catalogo_y_validacion(cliente: TestClient) -> None:
     e = cliente.get("/api/estado").json()
-    assert "no promete rentabilidad" in e["aviso"]
+    assert "datos pasados" in e["aviso"]
     tipos = {n["tipo"] for n in cliente.get("/api/catalogo").json()}
     assert {"indicador.ema", "orden.mercado", "salida.stop_fijo"} <= tipos
     grafo = json.loads(GRAFO.read_text(encoding="utf-8"))

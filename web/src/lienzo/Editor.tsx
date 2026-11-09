@@ -576,6 +576,7 @@ function EditorInterno(props: Props) {
               sinGuardar={sinGuardar}
               simboloPorDefecto={grafo.simbolo_por_defecto ?? null}
               timeframe={grafo.timeframe}
+              grafo={grafo}
             />
           ) : props.verLateral && props.lateral ? (
             props.lateral
@@ -615,7 +616,7 @@ function EditorInterno(props: Props) {
           </span>
         )}
         <span className="editor-pie-aviso">
-          Simulación sobre datos pasados: Forja no promete rentabilidad.
+          Resultados sobre datos pasados.
         </span>
       </footer>
     </div>

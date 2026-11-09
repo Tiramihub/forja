@@ -25,7 +25,7 @@ def test_autopro_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert "barrido grueso → fino" in salida and "Exclusiones optimizadas: dias, lados" in salida
     verificadas = re.findall(r"prueba \d+: (.+)", salida)
     assert len(verificadas) >= 1 and set(verificadas) == {"idénticos"}  # todas reproducibles
-    assert "no promete rentabilidad" in salida
+    assert "forja validar" in salida
     almacen = Almacen(entorno / "almacen")
     carpeta = next((almacen.raiz / "resultados").glob("opt-*"))
     estrategia = json.loads((carpeta / "estrategia.json").read_text(encoding="utf-8"))
@@ -87,7 +87,7 @@ def test_validar_lote_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> 
         ("b.json", "EURUSD"),
     ]
     html = (lote / "reporte.html").read_text(encoding="utf-8")
-    assert "Mapa de supervivencia" in html and "No prometen rentabilidad" in html
+    assert "Mapa de supervivencia" in html and "sin abrir el holdout" in html
     for p in datos["parejas"]:
         assert (almacen.raiz / p["carpeta"] / "reporte.html").exists()
     with Registro(almacen.raiz / "forja.sqlite") as reg:

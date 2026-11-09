@@ -1,0 +1,30 @@
+{% macro globales(n) %}
+double atr_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: percentil del ATR entre los de la ventana
+   ArrayResize(atr_{{ n.id }}, FORJA_PROFUNDIDAD);
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      atr_{{ n.id }}[i] = iATR(_Symbol, FORJA_TF, {{ n.p["periodo_atr"] }}, i + 1);
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["valor"] }}[i] = EMPTY_VALUE;
+      if(i + {{ n.p["ventana"] }} - 1 >= FORJA_PROFUNDIDAD || !Valido(atr_{{ n.id }}[i]))
+         continue;
+      int cuenta = 0;
+      bool ok = true;
+      for(int j = i; j < i + {{ n.p["ventana"] }} && ok; j++)
+        {
+         if(!Valido(atr_{{ n.id }}[j]))
+            ok = false;
+         else if(atr_{{ n.id }}[j] - atr_{{ n.id }}[i] <= 1e-9 * MathAbs(atr_{{ n.id }}[i]))  // empate, como el motor
+            cuenta++;
+        }
+      if(ok)
+         {{ n.salidas["valor"] }}[i] = 100.0 * cuenta / {{ n.p["ventana"] }};
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

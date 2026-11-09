@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: barras desde la ultima senal, con tope; de la mas antigua a la ultima
+   int d_{{ n.id }} = {{ n.p["maximo"] }};
+   for(int i = FORJA_PROFUNDIDAD - 1; i >= 0; i--)
+     {
+      d_{{ n.id }} = {{ n.e["senal"] }}[i] != 0.0 ? 0 : (int)MathMin(d_{{ n.id }} + 1, {{ n.p["maximo"] }});
+      {{ n.salidas["valor"] }}[i] = d_{{ n.id }};
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

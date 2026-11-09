@@ -1,0 +1,21 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: Heikin Ashi; la apertura arranca {{ n.extra["memoria"] }} barras atras (memoria finita)
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int s = (int)MathMin(i + {{ n.extra["memoria"] }}, FORJA_PROFUNDIDAD - 1);
+      double ap = (s_precio_open[s] + s_precio_close[s]) / 2.0;
+      for(int j = s - 1; j >= i; j--)
+         ap = (ap + (s_precio_open[j + 1] + s_precio_high[j + 1] + s_precio_low[j + 1] + s_precio_close[j + 1]) / 4.0) / 2.0;
+      double ci = (s_precio_open[i] + s_precio_high[i] + s_precio_low[i] + s_precio_close[i]) / 4.0;
+      {{ n.salidas["apertura"] }}[i] = ap;
+      {{ n.salidas["cierre"] }}[i] = ci;
+      {{ n.salidas["maximo"] }}[i] = MathMax(s_precio_high[i], MathMax(ap, ci));
+      {{ n.salidas["minimo"] }}[i] = MathMin(s_precio_low[i], MathMin(ap, ci));
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

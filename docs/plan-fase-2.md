@@ -522,7 +522,8 @@ estrategia.
 - **Calibración local.** Las 500 estrategias al azar sobre los mercados reales
   (`FORJA_CALIBRACION=completa`) y la curva de 25 series de la ventaja plantada. Tardan
   horas.
-- **Agrupar la N efectiva entre matrices**, sobre los días comunes.
+- **Agrupar la N efectiva entre matrices**, sobre los días comunes. **Hecho el 2026-11-09**
+  (`agrupar_entre_matrices`, con al menos 60 días comunes).
 - **Descarga masiva.** La prioridad 2 y siguientes; está parada en AUDCAD.
 - **PR 2 de Tiramihub/forja**, de la sesión aparte. Es una prueba de regresión de la regla
   G10 para «ambos» en las órdenes a mercado, que ya funcionaba.

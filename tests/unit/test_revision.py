@@ -473,3 +473,34 @@ def test_multiactivo_salta_un_timeframe_incompatible_con_la_estrategia(tmp_path:
         ctx.tf = tf
         res = multiactivo(ctx, ctx.espacio.actual, [], Umbrales())
     assert all(TF_NS[t] <= TF_NS[tf] for _, t in res.celdas)
+
+
+def test_la_n_efectiva_une_matrices_que_son_la_misma_idea(tmp_path: Path) -> None:
+    """Dos optimizaciones de la misma idea sobre los mismos días son un grupo, no dos; una sobre
+    días que no se solapan sigue contando aparte (pendiente del plan de la fase 2)."""
+    rng = np.random.default_rng(3)
+    base_ret = rng.normal(0.0, 0.01, 300)
+    dias = np.arange(300)
+    pq.write_table(
+        pa.table({"dia": dias, "a": base_ret, "b": base_ret * 1.1}), tmp_path / "m1.parquet"
+    )
+    pq.write_table(pa.table({"dia": dias, "c": base_ret + rng.normal(0, 0.001, 300)}),
+                   tmp_path / "m2.parquet")  # fmt: skip
+    pq.write_table(pa.table({"dia": dias + 1000, "d": base_ret}), tmp_path / "m3.parquet")
+    base: dict[str, Any] = {
+        "hash_familia": "f" * 64,
+        "dataset_id": "d",
+        "simbolo": "S",
+        "timeframe": "H1",
+        "tramo": "is",
+        "tipo": "optimizacion",
+        "costes_hash": "c" * 64,
+        "manifiesto_ruta": "m",
+    }
+    with Registro(tmp_path / "r.sqlite") as reg:
+        for i, ruta in enumerate(("m1.parquet#a", "m1.parquet#b", "m2.parquet#c", "m3.parquet#d")):
+            reg.registrar(Prueba(**base, hash_logica=str(i) * 64, params={"p": i},
+                                 retornos_ruta=ruta))  # fmt: skip
+        fam = familia(reg, "f" * 64, tmp_path, 0.7)
+    assert fam.n_pruebas == 4
+    assert fam.n_efectiva == 2  # m1 y m2 juntas; m3, sin días comunes, aparte

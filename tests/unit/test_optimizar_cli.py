@@ -37,7 +37,7 @@ ARGS += ["--presupuesto", "20", "--min-operaciones", "0", "--procesos", "1"]
 def test_optimizar_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> None:  # noqa: F811
     assert main(ARGS) == 0
     salida = capsys.readouterr().out
-    assert "Top 5 diverso" in salida and "no promete rentabilidad" in salida
+    assert "Top 5 diverso" in salida and "forja validar" in salida
     assert "Se optimiza solo en el entrenamiento" in salida
     almacen = Almacen(entorno / "almacen")
     carpeta = next((almacen.raiz / "resultados").glob("opt-*"))
@@ -46,7 +46,7 @@ def test_optimizar_cli(entorno: Path, capsys: pytest.CaptureFixture[str]) -> Non
     assert 1 <= len(res["top"]) <= 5
     assert len(res["mapas"]) == 3  # tres parámetros numéricos: tres pares
     html = (carpeta / "reporte.html").read_text(encoding="utf-8")
-    assert "Top 5 diverso" in html and "no promete rentabilidad" in html
+    assert "Top 5 diverso" in html and "validarla" in html
     matriz = pq.read_table(carpeta / "retornos.parquet")
     assert matriz.num_columns == 1 + res["evaluadas"]
 

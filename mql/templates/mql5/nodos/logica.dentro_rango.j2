@@ -1,0 +1,14 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: bajo <= serie <= alto; falso si falta alguno
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double x = {{ n.e["serie"] }}[i], bajo = {{ n.e["bajo"] }}[i], alto = {{ n.e["alto"] }}[i];
+      {{ n.salidas["senal"] }}[i] = Valido(x) && Valido(bajo) && Valido(alto) && bajo <= x && x <= alto ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

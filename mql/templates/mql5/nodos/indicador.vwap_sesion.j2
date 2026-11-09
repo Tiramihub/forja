@@ -1,0 +1,25 @@
+{% macro globales(n) %}
+long vol_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+   ArraySetAsSeries(vol_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: precio tipico ponderado por el volumen de ticks, desde el inicio del dia
+   if(CopyTickVolume(_Symbol, FORJA_TF, 1, FORJA_PROFUNDIDAD, vol_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      long dia = DiaDe(t_barra[i]);
+      double num = 0.0, den = 0.0;
+      for(int j = i; j < FORJA_PROFUNDIDAD && DiaDe(t_barra[j]) == dia; j++)
+        {
+         double v = (double)vol_{{ n.id }}[j];
+         num += (s_precio_high[j] + s_precio_low[j] + s_precio_close[j]) / 3.0 * v;
+         den += v;
+        }
+      {{ n.salidas["valor"] }}[i] = den > 0.0 ? num / den : EMPTY_VALUE;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -439,3 +439,7 @@ def _nivel_fijo(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sali
 @evaluador("matematica.constante")
 def _constante(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     return {"valor": np.full(m.barra.n, float(p["valor"]))}
+
+
+# Los del catálogo de la fase 5 se registran al importar su módulo.
+from core.engine import series_catalogo  # noqa: E402, F401

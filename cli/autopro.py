@@ -80,7 +80,7 @@ def ejecutar(args: argparse.Namespace) -> int:
     for i, v in enumerate(a.verificaciones, 1):
         print(f"  {i}. prueba {v.prueba_id}: {v.detalle}")
     print(f"  reporte: {o.carpeta / 'reporte.html'}")
-    print("  Optimización sobre datos pasados: no promete rentabilidad. Pásala por forja validar.")
+    print("  Siguiente paso: pasa la mejor por forja validar para ver cuánto aguanta.")
     if not a.reproducible:
         print("error: el resultado no es reproducible", file=sys.stderr)
         return 1

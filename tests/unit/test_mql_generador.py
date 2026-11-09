@@ -56,6 +56,14 @@ CUBIERTAS = {
     "21_regimen",
     "22_guardian",
     "23_guardian_regimen_spread",
+    "24_logica_catalogo",
+    "25_catalogo_nativos",
+    "26_catalogo_calculados",
+    "27_estructura",
+    "28_triple_supertrend",
+    "29_dashboard_multitemporal",
+    "30_aproximacion_market_cipher",
+    "31_tdi_squeeze",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
@@ -163,7 +171,7 @@ def test_exportar_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
 
     assert main(["exportar", str(ESTRATEGIAS[0]), "--salida", str(tmp_path)]) == 0
     salida = capsys.readouterr().out
-    assert "no promete rentabilidad" in salida.lower() and "paridad" in salida
+    assert "paridad" in salida
     assert (tmp_path / "ref-01-cruce-ema.mq5").read_text(encoding="ascii") == generar(
         cargar_fichero(ESTRATEGIAS[0])
     )

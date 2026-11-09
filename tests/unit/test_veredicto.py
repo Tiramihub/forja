@@ -28,7 +28,7 @@ def capas(**estados: str) -> list[Capa]:
 def test_robusto() -> None:
     d = decidir(capas(), 300, 60, 70.0, CFG)
     assert d.veredicto == "robusto" and d.motivos == []
-    assert "no promete rentabilidad" in d.explicacion
+    assert "datos pasados" in d.explicacion
 
 
 def test_rechazado_por_cada_capa_de_rechazo() -> None:

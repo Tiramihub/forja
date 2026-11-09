@@ -127,5 +127,5 @@ def test_cada_plantilla_trae_su_reporte_al_dia() -> None:
         assert r is not None, f"falta el reporte de {p.id}"
         assert r["hash_completo"] == hash_completo(p.grafo), f"el reporte de {p.id} es viejo"
         assert set(r["series"]) == {"paseo", "deriva"}
-        assert "no promete rentabilidad" in r["aviso"]
+        assert "valídala" in r["aviso"]
         assert "aparte" in r["registro"]

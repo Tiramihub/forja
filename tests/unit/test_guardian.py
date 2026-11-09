@@ -176,3 +176,17 @@ def test_pausa_por_regimen_es_el_filtro_anotado() -> None:
     assert len(a.operaciones.to_pylist()) > 3
     assert len(pausas(a)) >= 3 and pausas(b) == []
     assert min(pausas(a)) < 701  # en el calentamiento, pausa
+
+
+def test_g13_un_nodo_de_cada_tipo_del_guardian_por_orden() -> None:
+    """Revisión del cierre de la 5a: con dos pausas por pérdidas en una orden, el motor usaba la
+    última y el EA la primera. El validador lo rechaza."""
+    import pytest as _pytest
+
+    from core.graph.migrar import GrafoInvalido
+
+    otra = {**pausa_perdidas(5, 10), "id": "guardian2"}
+    with _pytest.raises(GrafoInvalido) as e:
+        grafo([stop(0.5), pausa_perdidas(3, 8), otra])
+    assert any(x.codigo == "G13" for x in e.value.errores)
+    grafo([stop(0.5), pausa_perdidas(3, 8), {**pausa_dd(3.0, 10.0), "id": "dd"}])  # otro tipo: vale

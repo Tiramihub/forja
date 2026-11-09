@@ -12,6 +12,7 @@ import { PantallaExportacion } from "./PantallaExportacion";
 import { PantallaLote } from "./PantallaLote";
 import { PantallaOptimizacion } from "./PantallaOptimizacion";
 import { PantallaParidad } from "./PantallaParidad";
+import { PantallaInversa, PantallaQuantLab } from "./PantallaQuantLab";
 import { PantallaValidacion } from "./PantallaValidacion";
 import "./resultados.css";
 
@@ -24,6 +25,8 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   estres: PantallaEstres,
   exportacion: PantallaExportacion,
   paridad: PantallaParidad,
+  quantlab: PantallaQuantLab,
+  inversa: PantallaInversa,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */
@@ -65,7 +68,7 @@ function ListaResultados() {
         {lista.data && !hechos.length && <li className="paleta-nota">Aún no hay resultados.</li>}
       </ul>
       <p className="editor-pie-aviso">
-        Simulación sobre datos pasados: Forja no promete rentabilidad.
+        Resultados sobre datos pasados.
       </p>
     </div>
   );

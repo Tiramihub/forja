@@ -1,7 +1,6 @@
 # Forja
 
-Plataforma propia de backtesting y validación de bots de trading. Su valor es rechazar
-ventajas falsas; no promete rentabilidad. La especificación está en `docs/spec.md` y las
+Plataforma propia para encontrar, validar y exportar las mejores ventajas de bots de trading. La especificación está en `docs/spec.md` y las
 decisiones en `docs/decisiones/`.
 
 ```bash

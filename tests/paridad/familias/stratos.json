@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-stratos",
+  "nombre": "Familia: reconstruidos de StratOS con definición pública",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "wt", "tipo": "indicador.wavetrend", "params": {"canal": {"valor": 10}, "media": {"valor": 21}}},
+    {"id": "tdi", "tipo": "indicador.tdi", "entradas": {"serie": "precio.close"}, "params": {"rsi": {"valor": 13}, "linea": {"valor": 2}, "senal": {"valor": 7}, "base": {"valor": 34}, "desviaciones": {"valor": 1.6185}}},
+    {"id": "ttm", "tipo": "indicador.ttm_squeeze", "params": {"periodo": {"valor": 20}, "desviaciones": {"valor": 2.0}, "multiplo": {"valor": 1.5}}},
+    {"id": "cero", "tipo": "matematica.constante", "params": {"valor": {"valor": 0.0}}},
+    {"id": "c_wt", "tipo": "logica.comparar", "entradas": {"a": "wt.wt1", "b": "wt.wt2"}, "params": {"operador": {"valor": ">"}}},
+    {"id": "c_tdi", "tipo": "logica.comparar", "entradas": {"a": "tdi.linea", "b": "tdi.senal"}, "params": {"operador": {"valor": ">"}}},
+    {"id": "c_tdi2", "tipo": "logica.dentro_rango", "entradas": {"serie": "tdi.base", "bajo": "tdi.inferior", "alto": "tdi.superior"}},
+    {"id": "c_ttm", "tipo": "logica.comparar", "entradas": {"a": "ttm.momento", "b": "cero.valor"}, "params": {"operador": {"valor": ">"}}},
+    {"id": "y1", "tipo": "logica.y", "entradas": {"a": "c_wt", "b": "c_tdi"}},
+    {"id": "y2", "tipo": "logica.y", "entradas": {"a": "y1", "b": "c_tdi2"}},
+    {"id": "y3", "tipo": "logica.o", "entradas": {"a": "y2", "b": "ttm.squeeze"}},
+    {"id": "senal", "tipo": "logica.y", "entradas": {"a": "y3", "b": "c_ttm"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "senal"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "riesgo", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "compra"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop", "tipo": "salida.stop_fijo", "entradas": {"orden": "compra"}, "params": {"distancia": {"valor": 5.0}, "unidad": {"valor": "precio"}}}
+  ]
+}

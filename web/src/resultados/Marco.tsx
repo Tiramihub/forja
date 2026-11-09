@@ -39,7 +39,7 @@ function RefEstrategia({ ruta, versiones }: { ruta: string; versiones: Carpeta["
 
 /** Lo que lleva toda pantalla de resultados (§13 y plan de la Fase 4, §3): versión exacta de la
  * estrategia y dataset, pruebas de la familia, rojo si no hay costes, volver a ejecutar desde el
- * manifiesto, el reporte HTML y el aviso de que nada de esto promete rentabilidad. */
+ * manifiesto, el reporte HTML y la nota de que es sobre datos pasados. */
 export function Marco({
   tipo,
   carpeta,
@@ -162,7 +162,7 @@ ${m.estrategia.hash_completo}`}
       <main className="resultado-cuerpo">{children}</main>
       <footer className="resultado-pie">
         <span className="cifras">{carpeta.carpeta}</span>
-        <span>Simulación sobre datos pasados: Forja no promete rentabilidad.</span>
+        <span>Resultados sobre datos pasados.</span>
       </footer>
     </div>
   );

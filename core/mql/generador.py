@@ -21,6 +21,7 @@ from core.canonico import json_canonico
 from core.graph.esquema import Grafo
 from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import cargar
+from core.indicators.catalogo import HA_MEMORIA
 from core.mql.ir import ErrorExportacion, NodoIR, OrdenIR, construir
 
 __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
@@ -135,6 +136,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     for n in ea.series:
         if n.tipo in ("filtro.regimen", "guardian.pausa_regimen"):
             n.extra["regimen"] = constantes_regimen()
+        if n.tipo == "indicador.heikin_ashi":
+            n.extra["memoria"] = HA_MEMORIA
         if "serie" in n.refs and n.tipo.startswith("indicador."):
             n.extra["aplicado"] = _aplicado(n, nodos)
             if lenguaje == "mql4":

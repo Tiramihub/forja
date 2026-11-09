@@ -1,0 +1,50 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: fair value gaps de 3 velas y el mas reciente sin rellenar (core/indicators/estructura.py)
+   {
+    int ven = {{ n.p["ventana"] }};
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       bool ok = i + 2 < FORJA_PROFUNDIDAD;
+       {{ n.salidas["alcista"] }}[i] = ok && s_precio_low[i] > s_precio_high[i + 2] ? 1.0 : 0.0;
+       {{ n.salidas["bajista"] }}[i] = ok && s_precio_high[i] < s_precio_low[i + 2] ? 1.0 : 0.0;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["alcista_superior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["alcista_inferior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["bajista_superior"] }}[i] = EMPTY_VALUE;
+       {{ n.salidas["bajista_inferior"] }}[i] = EMPTY_VALUE;
+       double min_lo = DBL_MAX, max_h = -DBL_MAX;
+       bool ha = false, hb = false;
+       for(int k = 0; k < ven && !(ha && hb); k++)
+         {
+          int j = i + k;
+          if(j + 2 >= FORJA_PROFUNDIDAD)
+             break;
+          if(k > 0)
+            {
+             min_lo = MathMin(min_lo, s_precio_low[j - 1]);
+             max_h = MathMax(max_h, s_precio_high[j - 1]);
+            }
+          if(!ha && {{ n.salidas["alcista"] }}[j] != 0.0 && min_lo > s_precio_high[j + 2])
+            {
+             {{ n.salidas["alcista_superior"] }}[i] = s_precio_low[j];
+             {{ n.salidas["alcista_inferior"] }}[i] = s_precio_high[j + 2];
+             ha = true;
+            }
+          if(!hb && {{ n.salidas["bajista"] }}[j] != 0.0 && max_h < s_precio_low[j + 2])
+            {
+             {{ n.salidas["bajista_superior"] }}[i] = s_precio_low[j + 2];
+             {{ n.salidas["bajista_inferior"] }}[i] = s_precio_high[j];
+             hb = true;
+            }
+         }
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
