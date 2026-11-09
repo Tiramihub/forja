@@ -303,5 +303,9 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
   negativo, el piso, para seguir midiendo. El EA guarda los cierres en variables globales, como el
   resto del Guardian. Referencia 35 con paridad real.
 
-**Falta:** `guardian.self_healer`, `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
+- **Self-Healer, primer paso** (ADR-0044): `guardian.self_healer` mide los últimos cierres de su
+  orden y, degradado, recorta el lote, ajusta el stop y desactiva la condición (c1 a c3) que más
+  pierde. Solo MT5 de momento. Referencia 36 con paridad real.
+
+**Falta:** la coma en papel del Self-Healer, `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
 `ia.smart_router` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.

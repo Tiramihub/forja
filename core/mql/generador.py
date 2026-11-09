@@ -174,6 +174,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     ea = construir(grafo)
     if lenguaje == "mql4" and ea.gestion:
         raise ErrorExportacion("un gestor solo se exporta a MQL5, de momento")
+    if lenguaje == "mql4" and any(o.sanador for o in ea.ordenes):
+        raise ErrorExportacion("el Self-Healer solo se exporta a MQL5, de momento")
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.
     ea.magico = int(hash_logica(grafo)[:7], 16)
     env = _entorno()
@@ -209,10 +211,22 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
             bloqueo.append(f"GuardianSpreadAnomalo({o.indice})")
         if o.anomalias:
             bloqueo.append(f"GuardianAnomalia({o.indice})")
+        if o.sanador and o.sanador.e:
+            bloqueo.append(f"GuardianDesactivada({o.indice})")
         return f" && !GuardianPausada({o.indice}, {' || '.join(bloqueo) or 'false'})"
+
+    def lotes(o: OrdenIR) -> str:
+        """El lote del riesgo de la orden; el Self-Healer lo recorta si está degradada."""
+        texto = macro(o.riesgo, "lotes")
+        if o.sanador:
+            texto = (
+                f"({texto}) * (GuardianDegradada({o.indice}) ? {o.sanador.p['factor_lote']} : 1.0)"
+            )
+        return texto
 
     env.globals["macro"] = macro
     env.globals["guardia"] = guardia
+    env.globals["lotes"] = lotes
     canonico = json_canonico(forma(grafo, "completo"))
     grafo_b64 = base64.b64encode(canonico.encode("utf-8")).decode("ascii")
     esqueleto = "gestor" if ea.gestion else "ea"
@@ -222,6 +236,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         lenguaje=lenguaje,
         guardian=any(o.guardian or o.riesgo.tipo in RIESGO_CON_GUARDIAN for o in ea.ordenes),
         kelly=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY],
+        anillo=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY or o.sanador],
+        sanador=[o for o in ea.ordenes if o.sanador],
         arrays=sorted(
             {
                 *ea.fuentes,

@@ -170,10 +170,13 @@ class OrdenIR:
     regimen: NodoIR | None = None  # Guardian: pausa por régimen desfavorable
     spread: NodoIR | None = None  # Guardian: pausa por spread anómalo
     anomalias: NodoIR | None = None  # Guardian: anomalías (ADR-0018)
+    sanador: NodoIR | None = None  # Guardian: Self-Healer (ADR-0044)
 
     @property
     def guardian(self) -> bool:
-        return any((self.perdidas, self.drawdown, self.regimen, self.spread, self.anomalias))
+        return any(
+            (self.perdidas, self.drawdown, self.regimen, self.spread, self.anomalias, self.sanador)
+        )
 
     @property
     def clase(self) -> str:
@@ -331,6 +334,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 regimen=uno("guardian.pausa_regimen"),
                 spread=uno("guardian.pausa_spread"),
                 anomalias=uno("guardian.anomalias"),
+                sanador=uno("guardian.self_healer"),
             )
         )
 

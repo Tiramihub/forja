@@ -98,6 +98,7 @@ EXPORTABLES = frozenset(
         "riesgo.modo_recuperacion",
         "riesgo.kelly",
         "riesgo.kelly_regimen",
+        "guardian.self_healer",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -657,6 +658,29 @@ def _nodos() -> list[TipoNodo]:
                 "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
                 "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
                 "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.self_healer",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            entradas_opcionales={"c1": P.SENAL, "c2": P.SENAL, "c3": P.SENAL},
+            params={
+                "ventana": _int(5, 500, 20, "Últimos cierres de la orden que se miran"),
+                "minimo": _int(3, 500, 10, "Cierres necesarios para juzgar"),
+                "pf_min": _float(0.0, 10.0, 1.0, "Profit factor por debajo del cual se degrada"),
+                "acierto_min_pct": _float(0.0, 100.0, 0.0, "0: sin la regla del acierto"),
+                "racha_max": _int(0, 100, 0, "Pérdidas seguidas que degradan; 0: sin la regla"),
+                "factor_lote": _float(0.0, 1.0, 0.5, "El lote se multiplica por esto"),
+                "factor_stop": _float(0.25, 4.0, 1.0, "La distancia del stop, por esto"),
+            },
+            descripcion=(
+                "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» "
+                "cierres de la orden, si el profit factor, el acierto o la racha se degradan, "
+                "recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) "
+                "que más pierde: no se abre nada con ella activa."
             ),
         )
     )

@@ -301,6 +301,10 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0044):** el Self-Healer mide los últimos cierres de su orden (profit factor, acierto
+> y racha) y, degradado, recorta el lote, ajusta el stop y desactiva la condición desactivable que
+> más pierde; la coma en papel solo con stop y objetivo.
+
 > **Cambio (ADR-0043):** un nodo de IA puede llevar `modelo`, su modelo congelado. Entra en
 > `hash_logica` y no en `hash_familia`; sin él, el nodo se entrena en walk-forward.
 

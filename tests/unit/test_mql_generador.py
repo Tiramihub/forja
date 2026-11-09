@@ -68,7 +68,10 @@ CUBIERTAS = {
     "33_modo_recuperacion",
     "34_ia",
     "35_kelly",
+    "36_self_healer",
 }
+# Lo que solo se exporta a MQL5, de momento (MQL4 lo rechaza con un error claro).
+SOLO_MQL5 = {"36_self_healer"}
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
 
@@ -195,6 +198,7 @@ CASOS = [
     )
     for f in ESTRATEGIAS
     for lenguaje in ("mql5", "mql4")
+    if lenguaje == "mql5" or f.stem not in SOLO_MQL5
 ]
 
 
@@ -211,6 +215,12 @@ def test_instantaneas(estrategia: Path, lenguaje: str) -> None:
 @pytest.mark.parametrize("fichero", ESTRATEGIAS, ids=lambda f: f.stem)
 def test_mql4_no_usa_nada_de_mql5(fichero: Path) -> None:
     """Sin compilador de MQL4 en este PC: al menos, ni handles ni la librería de MT5."""
+    if fichero.stem in SOLO_MQL5:
+        from core.mql.generador import ErrorExportacion
+
+        with pytest.raises(ErrorExportacion, match="solo se exporta a MQL5"):
+            generar(cargar_fichero(fichero), "mql4")
+        return
     texto = generar(cargar_fichero(fichero), "mql4")
     assert texto.isascii() and "#property strict" in texto
     for de_mql5 in ("CopyBuffer", "CTrade", "Trade.mqh", "comercio.", "PositionSelect"):

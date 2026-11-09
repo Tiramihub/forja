@@ -95,6 +95,10 @@ Diferencias que quedan con el motor:
   lotes de 0,01 a 0,03, unos céntimos de diferencia en el capital cambian el lote un 30 %, y el
   neto se separa aunque las operaciones coincidan: la referencia 33 usa EURUSD, con lotes de
   0,04 a 1,07.
+- El **Kelly** y el **Self-Healer** guardan los netos de los últimos cierres de cada orden (y, el
+  Self-Healer, las condiciones activas al entrar) en variables globales del terminal: un reinicio
+  no los borra. El Self-Healer anota las condiciones con el ticket de la posición; una posición
+  abierta antes de arrancar el EA cuenta sin condiciones. Solo se exporta a MQL5, de momento.
 
 **Diferencias que quedan entre el EA y el motor:**
 - **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA

@@ -807,7 +807,7 @@ bool GuardianPausada(const int orden, const bool bloqueo)
 //+------------------------------------------------------------------+
 //| Tras cada cierre de una orden: su racha y el drawdown del balance |
 //+------------------------------------------------------------------+
-void GuardianTrasCierre(const int orden, const double neto, const bool ultimo, const datetime cuando, const long dia, const double balance)
+void GuardianTrasCierre(const int orden, const double neto, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
   {
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
@@ -830,7 +830,7 @@ int GuardianPosicion(const long pos)
 //| Los movimientos del balance desde el ultimo contado, en orden.   |
 //| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
 //+------------------------------------------------------------------+
-int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[])
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[])
   {
    int n = 0;
    if(!HistorySelect(g_desde, TimeCurrent() + 1))
@@ -854,6 +854,7 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       int o = -1;
       double resultado = e;
       bool fin = false;
+      int m = 0;
       if(nuestro && entrada == DEAL_ENTRY_IN && GuardianPosicion(pos) < 0)
         {
          int k = ArraySize(g_pos);
@@ -896,6 +897,8 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(orden, n + 1, 16);
       ArrayResize(neto, n + 1, 16);
       ArrayResize(ultimo, n + 1, 16);
+      ArrayResize(mascara, n + 1, 16);
+      mascara[n] = m;
       t[n] = cuando;
       ticket[n] = (long)d;
       efecto[n] = e;
@@ -917,10 +920,10 @@ void GuardianCierres()
    datetime t[];
    long ticket[];
    double efecto[], neto[];
-   int orden[];
+   int orden[], mascara[];
    bool ultimo[];
    double balance = AccountInfoDouble(ACCOUNT_BALANCE);
-   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo);
+   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo, mascara);
    if(n == 0)
       return;
    for(int i = 0; i < n; i++)
@@ -943,7 +946,7 @@ void GuardianCierres()
       ArrayResize(g_vistos, k + 1, 16);
       g_vistos[k] = ticket[i];
       if(orden[i] >= 0)
-         GuardianTrasCierre(orden[i], neto[i], ultimo[i], t[i], dia, balance);
+         GuardianTrasCierre(orden[i], neto[i], mascara[i], ultimo[i], t[i], dia, balance);
      }
    GuardianGuardar();
   }

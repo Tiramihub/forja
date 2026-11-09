@@ -49,6 +49,7 @@ class Plan:
     # Guardian por régimen o spread: la señal de la barra j no abre (plan de la fase 5, §2).
     g_bloqueo: np.ndarray
     r_tope: np.ndarray  # Kelly: el tope del riesgo en % en cada barra (por régimen, o fijo)
+    sh_cond: np.ndarray  # Self-Healer: las condiciones activas en cada barra, en bits
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
@@ -242,6 +243,7 @@ def compilar(
     co_senal = np.zeros((no, nj), np.bool_)
     g_bloqueo = np.zeros((no, nj), np.bool_)
     r_tope = np.zeros((no, nj))
+    sh_cond = np.zeros((no, nj), np.int64)
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
@@ -361,6 +363,19 @@ def compilar(
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
                 o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
                 o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
+            elif nombre == "guardian.self_healer":
+                o_int[i, nu.I_SH_VENTANA] = int(q["ventana"])
+                o_int[i, nu.I_SH_MINIMO] = int(q["minimo"])
+                o_int[i, nu.I_SH_RACHA] = int(q["racha_max"])
+                o_real[i, nu.R_SH_PF] = float(q["pf_min"])
+                o_real[i, nu.R_SH_ACIERTO] = float(q["acierto_min_pct"])
+                o_real[i, nu.R_SH_LOTE] = float(q["factor_lote"])
+                o_real[i, nu.R_SH_STOP] = float(q["factor_stop"])
+                conds = [c for c in ("c1", "c2", "c3") if c in nodo.entradas]
+                o_int[i, nu.I_SH_NC] = len(conds)
+                for bit, c in enumerate(conds):
+                    activa = np.nan_to_num(resolver(nodo.entradas[c]), nan=0.0) != 0.0
+                    sh_cond[i] |= activa.astype(np.int64) << bit
             elif nombre in ("riesgo.kelly", "riesgo.kelly_regimen"):
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 4
@@ -398,5 +413,6 @@ def compilar(
         co_senal=co_senal,
         g_bloqueo=g_bloqueo,
         r_tope=r_tope,
+        sh_cond=sh_cond,
         valores=ev.valores,
     )

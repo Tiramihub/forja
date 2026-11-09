@@ -52,6 +52,7 @@ CUBIERTAS = [
     "33_modo_recuperacion",
     "34_ia",
     "35_kelly",
+    "36_self_healer",
 ]
 
 

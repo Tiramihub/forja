@@ -91,12 +91,16 @@ I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO, I_COLOCACION = 13, 14, 15, 16, 17
 # Guardian (plan de la fase 5, §2): pérdidas seguidas, sus barras de pausa y las del DD total.
 I_G_PERD, I_G_PBARRAS, I_G_DDBARRAS = 18, 19, 20
 I_K_VENTANA, I_K_MINIMO = 21, 22  # Kelly (ADR-0018): cierres que mira y mínimo para usarlo
-N_INT = 23
+# Self-Healer (ADR-0044): cierres que mira (0: sin él), mínimo, racha máxima y condiciones.
+I_SH_VENTANA, I_SH_MINIMO, I_SH_RACHA, I_SH_NC = 23, 24, 25, 26
+N_INT = 27
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
 R_G_DDD, R_G_DDT = 5, 6  # drawdown diario y total del balance, en %; 0: sin esa regla
 R_REC_DD, R_REC_FACTOR = 7, 8  # modo recuperación: drawdown que lo activa y factor del riesgo
 R_K_FRACCION, R_K_PISO = 9, 10  # Kelly: la fracción y el riesgo mínimo, en %
-N_REAL = 11
+# Self-Healer: profit factor y acierto mínimos, y los factores del lote y del stop si se degrada.
+R_SH_PF, R_SH_ACIERTO, R_SH_LOTE, R_SH_STOP = 11, 12, 13, 14
+N_REAL = 15
 # Los cierres de cada orden que se guardan para el Kelly (la ventana máxima del nodo).
 K_MAX = 500
 
@@ -314,12 +318,16 @@ def _guardian(
     g_pausa_j: np.ndarray,
     g_pausa_dia: np.ndarray,
     k_hist: np.ndarray,
+    mascara: int,
+    k_mascara: np.ndarray,
 ) -> None:
     """Tras cada cierre: la racha de pérdidas de su orden y el drawdown del balance, que pausa las
     entradas nuevas (plan de la fase 5, §2). Un cierre parcial no cuenta en la racha.
     g_estado = [pico del balance, balance al empezar el día].
-    k_hist[o] = [cierres contados, netos de los últimos K_MAX en anillo]: el Kelly."""
+    k_hist[o] = [cierres contados, netos de los últimos K_MAX en anillo]: el Kelly y el
+    Self-Healer, que guarda en k_mascara las condiciones activas al entrar de cada cierre."""
     if motivo != PARCIAL:
+        k_mascara[o, int(k_hist[o, 0]) % K_MAX] = mascara
         k_hist[o, 1 + int(k_hist[o, 0]) % K_MAX] = neto
         k_hist[o, 0] += 1.0
         g_racha[o] = g_racha[o] + 1 if neto < 0 else 0
@@ -374,6 +382,53 @@ def kelly_pct(
 
 
 @njit(cache=True)
+def sanador(
+    o: int, k_hist: np.ndarray, k_mascara: np.ndarray, o_int: np.ndarray, o_real: np.ndarray
+) -> tuple[bool, int]:
+    """El Self-Healer (ADR-0044) con los últimos cierres de la orden, del más reciente al más
+    antiguo: si la orden está degradada y la condición desactivada (-1: ninguna).
+    Degradada, con al menos «minimo» cierres: profit factor por debajo del mínimo, acierto por
+    debajo del mínimo o racha de pérdidas de «racha_max». Se desactiva la condición cuyos
+    cierres suman la pérdida mayor, si pierde."""
+    ventana = o_int[o, I_SH_VENTANA]
+    total = int(k_hist[o, 0])
+    n = min(total, int(ventana), K_MAX)
+    if ventana == 0 or n < o_int[o, I_SH_MINIMO]:
+        return False, -1
+    ganan = 0
+    racha = 0
+    en_racha = True
+    sg = 0.0
+    sp = 0.0
+    por_condicion = np.zeros(3)
+    for i in range(total - 1, total - n - 1, -1):
+        v = k_hist[o, 1 + i % K_MAX]
+        if v > 0.0:
+            ganan += 1
+            sg += v
+        elif v < 0.0:
+            sp -= v
+        if en_racha and v < 0.0:
+            racha += 1
+        else:
+            en_racha = False
+        m = k_mascara[o, i % K_MAX]
+        for c in range(3):
+            if (m >> c) & 1:
+                por_condicion[c] += v
+    degradada = sp > 0.0 and sg < o_real[o, R_SH_PF] * sp
+    degradada = degradada or ganan * 100.0 < o_real[o, R_SH_ACIERTO] * n
+    degradada = degradada or (o_int[o, I_SH_RACHA] > 0 and racha >= o_int[o, I_SH_RACHA])
+    if not degradada:
+        return False, -1
+    peor = -1
+    for c in range(o_int[o, I_SH_NC]):
+        if por_condicion[c] < 0.0 and (peor < 0 or por_condicion[c] < por_condicion[peor]):
+            peor = c
+    return True, peor
+
+
+@njit(cache=True)
 def simular(
     bo: np.ndarray,
     bh: np.ndarray,
@@ -407,6 +462,7 @@ def simular(
     co_senal: np.ndarray,
     g_bloqueo: np.ndarray,
     r_tope: np.ndarray,
+    sh_cond: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -493,6 +549,8 @@ def simular(
     g_pausa_dia = np.full(n_ord, -1, np.int64)  # sin entradas nuevas en este día del bróker
     g_estado = np.array([capital, capital])
     k_hist = np.zeros((n_ord, K_MAX + 1))
+    k_mascara = np.zeros((n_ord, K_MAX), np.int64)
+    p_mascara = np.zeros(cap_p, np.int64)  # las condiciones del Self-Healer activas al entrar
     j_ult = 0
 
     for k in range(n):
@@ -603,6 +661,8 @@ def simular(
                 g_pausa_j,
                 g_pausa_dia,
                 k_hist,
+                p_mascara[p],
+                k_mascara,
             )
             p_act[p] = False
 
@@ -639,6 +699,11 @@ def simular(
             if jj < g_pausa_j[o] or dia_num[k] == g_pausa_dia[o] or g_bloqueo[o, jj]:
                 n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 0.0)
                 continue
+            if o_int[o, I_SH_VENTANA] > 0:
+                _, desactivada = sanador(o, k_hist, k_mascara, o_int, o_real)
+                if desactivada >= 0 and (sh_cond[o, jj] >> desactivada) & 1:
+                    n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 1.0 + desactivada)
+                    continue
             ocup = 0
             for p in range(p_hi):
                 if p_act[p] and p_ord[p] == o:
@@ -756,11 +821,16 @@ def simular(
             entrada = nuevas_px[t]
             j_sen = nuevas_j[t]  # la barra en que se decidió la entrada
             s_modo = o_int[o, I_S_MODO]
+            degradada = False
+            if o_int[o, I_SH_VENTANA] > 0:
+                degradada, _ = sanador(o, k_hist, k_mascara, o_int, o_real)
             dist = np.nan
             if s_modo == 1:
                 dist = s_val[o, j_sen]
             elif s_modo == 2:
                 dist = s_val[o, j_sen] / 100.0 * entrada
+            if degradada:
+                dist *= o_real[o, R_SH_STOP]  # el Self-Healer ajusta el stop
             sl = -INF * dd
             if s_modo > 0:
                 if not np.isfinite(dist) or dist <= 0:
@@ -799,6 +869,8 @@ def simular(
                     if pico > 0.0 and pico - balance >= pico * o_real[o, R_REC_DD] / 100.0:
                         riesgo *= o_real[o, R_REC_FACTOR]
                 lotes = riesgo / (dist * contrato * conv[k])
+            if degradada:
+                lotes *= o_real[o, R_SH_LOTE]  # y recorta el lote
             lotes = np.floor(lotes / lote_paso + 1e-9) * lote_paso
             if lotes < lote_min - 1e-12:
                 n_ev = _evento(ev, n_ev, k, RECHAZO_LOTE, o, lotes)
@@ -823,6 +895,7 @@ def simular(
             p_lot[p] = lotes
             p_ent[p] = entrada
             p_kent[p] = k
+            p_mascara[p] = sh_cond[o, j_sen]
             p_sl[p] = sl
             p_tp[p] = tp
             p_r[p] = dist if s_modo > 0 else np.nan
@@ -939,6 +1012,8 @@ def simular(
                     g_pausa_j,
                     g_pausa_dia,
                     k_hist,
+                    p_mascara[p],
+                    k_mascara,
                 )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
@@ -1022,6 +1097,8 @@ def simular(
                     g_pausa_j,
                     g_pausa_dia,
                     k_hist,
+                    p_mascara[p],
+                    k_mascara,
                 )
                 p_act[p] = False
             margen_usado = 0.0
@@ -1089,6 +1166,8 @@ def simular(
                 g_pausa_j,
                 g_pausa_dia,
                 k_hist,
+                p_mascara[p],
+                k_mascara,
             )
             p_act[p] = False
         equity[k] = balance
