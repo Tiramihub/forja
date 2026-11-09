@@ -90,6 +90,10 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
+        "guardian.pausa_drawdown",
+        "guardian.pausa_perdidas",
+        "guardian.pausa_regimen",
+        "guardian.pausa_spread",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -562,6 +566,73 @@ def _nodos() -> list[TipoNodo]:
             entradas={"orden": P.ORDEN},
             params={"lotes": _float(0.0001, 10_000.0, 0.1)},
             descripcion="Siempre el mismo tamaño.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_perdidas",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={"perdidas": _int(1, 50, 3), "barras": _int(1, 10_000, 24)},
+            descripcion=(
+                "Guardian: tras «perdidas» operaciones seguidas en pérdida de su orden, no abre "
+                "nada nuevo durante «barras» barras de la estrategia (contando la del cierre). Lo "
+                "que ya está abierto sigue con sus salidas. Es parte de la estrategia: el backtest "
+                "y la suite lo incluyen."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_drawdown",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "dd_diario_pct": _float(0.0, 100.0, 3.0, "0: sin pausa diaria"),
+                "dd_total_pct": _float(0.0, 100.0, 10.0, "0: sin pausa por el total"),
+                "barras": _int(1, 10_000, 24, "Barras de pausa al pasar el drawdown total"),
+            },
+            descripcion=(
+                "Guardian sobre el balance de la cuenta: si cae «dd_diario_pct» desde el inicio "
+                "del día del bróker, su orden no abre nada más ese día; si cae «dd_total_pct» "
+                "desde su máximo, no abre nada durante «barras» barras. Se mide al cerrar cada "
+                "operación."
+            ),
+        )
+    )
+    from core.regime.clasificador import ESTADOS as _ESTADOS
+
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_regimen",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                e: _opcion(("operar", "excluir"), "excluir" if e == "choque" else "operar")
+                for e in _ESTADOS
+            },
+            descripcion=(
+                "Guardian por régimen desfavorable: con la última barra cerrada en un estado "
+                "excluido, su orden no abre nada nuevo. El mismo clasificador de 7 estados que "
+                "filtro.regimen; la diferencia es que la pausa queda anotada como del Guardian."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_spread",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "multiplo": _float(0.0, 50.0, 3.0, "0: sin la regla del múltiplo"),
+                "barras": _int(2, 1000, 24, "Barras de la media del spread"),
+                "max_puntos": _float(0.0, 100_000.0, 0.0, "0: sin máximo fijo"),
+            },
+            descripcion=(
+                "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, "
+                "pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, "
+                "o de «max_puntos»."
+            ),
         )
     )
     n.append(

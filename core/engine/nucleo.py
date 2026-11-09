@@ -47,6 +47,7 @@ CANCELADA = 6
 SIN_NIVEL = 7
 MAX_POS = 8
 SIN_CASILLA = 9
+GUARDIAN = 10
 EVENTOS = {
     RECHAZO_LOTE: "rechazo_lote_minimo",
     RECHAZO_MARGEN: "rechazo_margen",
@@ -57,6 +58,7 @@ EVENTOS = {
     SIN_NIVEL: "orden_sin_nivel",
     MAX_POS: "maximo_de_posiciones",
     SIN_CASILLA: "sin_casilla_libre",
+    GUARDIAN: "pausa_del_guardian",
 }
 
 # Columnas de la tabla de operaciones.
@@ -86,9 +88,12 @@ COLUMNAS_OPS = (
 I_TIPO, I_DIR, I_MAX, I_CANCEL, I_EXP, I_OCO = 0, 1, 2, 3, 4, 5
 I_S_MODO, I_T_MODO, I_TRAIL, I_BE, I_PARCIAL, I_TI_MODO, I_TI_N = 6, 7, 8, 9, 10, 11, 12
 I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO, I_COLOCACION = 13, 14, 15, 16, 17
-N_INT = 18
+# Guardian (plan de la fase 5, §2): pérdidas seguidas, sus barras de pausa y las del DD total.
+I_G_PERD, I_G_PBARRAS, I_G_DDBARRAS = 18, 19, 20
+N_INT = 21
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
-N_REAL = 5
+R_G_DDD, R_G_DDT = 5, 6  # drawdown diario y total del balance, en %; 0: sin esa regla
+N_REAL = 7
 
 INF = np.inf
 
@@ -290,6 +295,41 @@ def _anotar(
 
 
 @njit(cache=True)
+def _guardian(
+    o: int,
+    neto: float,
+    motivo: int,
+    j: int,
+    dia: int,
+    balance: float,
+    g_estado: np.ndarray,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    g_racha: np.ndarray,
+    g_pausa_j: np.ndarray,
+    g_pausa_dia: np.ndarray,
+) -> None:
+    """Tras cada cierre: la racha de pérdidas de su orden y el drawdown del balance, que pausa las
+    entradas nuevas (plan de la fase 5, §2). Un cierre parcial no cuenta en la racha.
+    g_estado = [pico del balance, balance al empezar el día]."""
+    if motivo != PARCIAL:
+        g_racha[o] = g_racha[o] + 1 if neto < 0 else 0
+        n = o_int[o, I_G_PERD]
+        if n > 0 and g_racha[o] >= n:
+            g_pausa_j[o] = max(g_pausa_j[o], j + o_int[o, I_G_PBARRAS])
+            g_racha[o] = 0
+    if balance > g_estado[0]:
+        g_estado[0] = balance
+    for oo in range(o_int.shape[0]):
+        ddd = o_real[oo, R_G_DDD]
+        if ddd > 0.0 and g_estado[1] > 0.0 and g_estado[1] - balance >= g_estado[1] * ddd / 100.0:
+            g_pausa_dia[oo] = dia
+        ddt = o_real[oo, R_G_DDT]
+        if ddt > 0.0 and g_estado[0] > 0.0 and g_estado[0] - balance >= g_estado[0] * ddt / 100.0:
+            g_pausa_j[oo] = max(g_pausa_j[oo], j + o_int[oo, I_G_DDBARRAS])
+
+
+@njit(cache=True)
 def simular(
     bo: np.ndarray,
     bh: np.ndarray,
@@ -321,6 +361,7 @@ def simular(
     t_val: np.ndarray,
     tr_dist: np.ndarray,
     co_senal: np.ndarray,
+    g_bloqueo: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -402,9 +443,18 @@ def simular(
     nuevas_px = np.empty(n_ord + cap_q)
     nuevas_j = np.empty(n_ord + cap_q, np.int64)
     nuevas_lim = np.zeros(n_ord + cap_q, np.bool_)
+    g_racha = np.zeros(n_ord, np.int64)
+    g_pausa_j = np.full(n_ord, -1, np.int64)  # sin entradas nuevas mientras la barra < esto
+    g_pausa_dia = np.full(n_ord, -1, np.int64)  # sin entradas nuevas en este día del bróker
+    g_estado = np.array([capital, capital])
+    j_ult = 0
 
     for k in range(n):
         j_acc = accion[k]
+        if jbar[k] >= 0:
+            j_ult = jbar[k]
+        if k == 0 or es_inicio[k]:
+            g_estado[1] = balance  # el balance al empezar el día del bróker
 
         # 0. Cancelar las órdenes pendientes que caducan.
         for q in range(q_hi):
@@ -493,6 +543,20 @@ def simular(
                 p_r[p],
                 abs(p_tp[p] - p_ent[p]),
             )
+            _guardian(
+                o,
+                neto,
+                motivo,
+                j_ult,
+                dia_num[k],
+                balance,
+                g_estado,
+                o_int,
+                o_real,
+                g_racha,
+                g_pausa_j,
+                g_pausa_dia,
+            )
             p_act[p] = False
 
         # 2. Trailing con el cierre de la barra de la estrategia que acaba de terminar.
@@ -524,6 +588,9 @@ def simular(
             else:
                 continue
             if not senal[o, jj]:
+                continue
+            if jj < g_pausa_j[o] or dia_num[k] == g_pausa_dia[o] or g_bloqueo[o, jj]:
+                n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 0.0)
                 continue
             ocup = 0
             for p in range(p_hi):
@@ -801,6 +868,20 @@ def simular(
                     p_r[p],
                     abs(p_tp[p] - p_ent[p]),
                 )
+                _guardian(
+                    o,
+                    neto,
+                    motivo,
+                    j_ult,
+                    dia_num[k],
+                    balance,
+                    g_estado,
+                    o_int,
+                    o_real,
+                    g_racha,
+                    g_pausa_j,
+                    g_pausa_dia,
+                )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
                     p_act[p] = False
@@ -869,6 +950,20 @@ def simular(
                     p_r[p],
                     abs(p_tp[p] - p_ent[p]),
                 )
+                _guardian(
+                    p_ord[p],
+                    neto,
+                    STOP_OUT,
+                    j_ult,
+                    dia_num[k],
+                    balance,
+                    g_estado,
+                    o_int,
+                    o_real,
+                    g_racha,
+                    g_pausa_j,
+                    g_pausa_dia,
+                )
                 p_act[p] = False
             margen_usado = 0.0
             n_ev = _evento(ev, n_ev, k, EV_STOP_OUT, -1, eq_peor)
@@ -920,6 +1015,20 @@ def simular(
                 p_riesgo[p],
                 p_r[p],
                 abs(p_tp[p] - p_ent[p]),
+            )
+            _guardian(
+                p_ord[p],
+                neto,
+                FIN_DATOS,
+                j_ult,
+                dia_num[k],
+                balance,
+                g_estado,
+                o_int,
+                o_real,
+                g_racha,
+                g_pausa_j,
+                g_pausa_dia,
             )
             p_act[p] = False
         equity[k] = balance

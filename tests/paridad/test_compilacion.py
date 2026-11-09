@@ -38,6 +38,8 @@ CUBIERTAS = [
     "19_varias_posiciones",
     "20_dos_lados_atr",
     "21_regimen",
+    "22_guardian",
+    "23_guardian_regimen_spread",
 ]
 
 

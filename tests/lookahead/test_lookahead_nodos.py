@@ -114,7 +114,7 @@ def test_lookahead_nodo(tipo: str, tf: str) -> None:
 def test_todos_los_nodos_de_series_tienen_evaluador() -> None:
     for tipo in CATALOGO.tipos():
         t = CATALOGO.obtener(tipo)
-        if t.categoria not in ("orden", "salida", "riesgo", "gestion"):
+        if t.categoria not in ("orden", "salida", "riesgo", "gestion", "guardian"):
             assert tipo in EVALUADORES, tipo
 
 

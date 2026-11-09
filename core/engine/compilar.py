@@ -46,6 +46,8 @@ class Plan:
     t_val: np.ndarray
     tr_dist: np.ndarray
     co_senal: np.ndarray
+    # Guardian por régimen o spread: la señal de la barra j no abre (plan de la fase 5, §2).
+    g_bloqueo: np.ndarray
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
@@ -109,7 +111,7 @@ def evaluar_series(
 
     for nodo in orden_topologico(grafo):
         tipo = catalogo.obtener(nodo.tipo)
-        if tipo.categoria in ("orden", "salida", "riesgo", "gestion"):
+        if tipo.categoria in ("orden", "salida", "riesgo", "gestion", "guardian"):
             continue
         evaluar = EVALUADORES.get(nodo.tipo)
         if evaluar is None:
@@ -144,6 +146,35 @@ def _atr(m: Mercado, periodo: int, cache: Cache | None = None) -> np.ndarray:
     return valor
 
 
+def spread_de_entrada(m: Mercado) -> np.ndarray:
+    """El spread, en puntos enteros, en la primera barra base tras el cierre de cada barra de la
+    estrategia: lo que ve el EA al decidir en la apertura siguiente. NaN en la última."""
+    clave = "spread_de_entrada"
+    if clave not in m.memo:
+        b = m.base
+        k = np.minimum(m.i1, b.n - 1)
+        sp = np.rint((b.ao[k] - b.o[k]) / m.ficha.punto)
+        m.memo[clave] = np.where(m.i1 < b.n, sp, np.nan)
+    guardado: np.ndarray = m.memo[clave]
+    return guardado
+
+
+def spread_anomalo(sp: np.ndarray, multiplo: float, barras: int, max_puntos: float) -> np.ndarray:
+    """Para la señal de cada barra j: si el spread al entrar, sp[j], pasa de `max_puntos` o de
+    `multiplo` veces la media de sp en las `barras` anteriores. Las cuentas, en enteros y sin
+    dividir, como el EA."""
+    fuera = np.zeros(len(sp), np.bool_)
+    ok = np.isfinite(sp)
+    if max_puntos > 0.0:
+        fuera |= ok & (sp > max_puntos)
+    if multiplo > 0.0 and len(sp) > barras:
+        acum = np.concatenate([[0.0], np.cumsum(np.nan_to_num(sp))])
+        j = np.arange(barras, len(sp))
+        suma = acum[j] - acum[j - barras]
+        fuera[j] |= ok[j] & (sp[j] * barras > multiplo * suma)
+    return fuera
+
+
 def compilar(
     grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
 ) -> Plan:
@@ -163,11 +194,16 @@ def compilar(
     t_val = np.full((no, nj), np.nan)
     tr_dist = np.full((no, nj), np.nan)
     co_senal = np.zeros((no, nj), np.bool_)
+    g_bloqueo = np.zeros((no, nj), np.bool_)
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
         ref = n.entradas.get("orden")
-        if ref is not None and catalogo.obtener(n.tipo).categoria in ("salida", "riesgo"):
+        if ref is not None and catalogo.obtener(n.tipo).categoria in (
+            "salida",
+            "riesgo",
+            "guardian",
+        ):
             partes = partir_referencia(ref)
             if partes and partes[0] in enganchados:
                 enganchados[partes[0]].append(n)
@@ -248,6 +284,20 @@ def compilar(
             elif nombre == "salida.senal_contraria":
                 o_int[i, nu.I_CONTRARIA] = 1
                 co_senal[i] = resolver(nodo.entradas["senal"]).astype(bool)
+            elif nombre == "guardian.pausa_perdidas":
+                o_int[i, nu.I_G_PERD] = int(q["perdidas"])
+                o_int[i, nu.I_G_PBARRAS] = int(q["barras"])
+            elif nombre == "guardian.pausa_drawdown":
+                o_real[i, nu.R_G_DDD] = float(q["dd_diario_pct"])
+                o_real[i, nu.R_G_DDT] = float(q["dd_total_pct"])
+                o_int[i, nu.I_G_DDBARRAS] = int(q["barras"])
+            elif nombre == "guardian.pausa_regimen":
+                g_bloqueo[i] |= ~EVALUADORES["filtro.regimen"](m, {}, q)["senal"].astype(bool)
+            elif nombre == "guardian.pausa_spread":
+                g_bloqueo[i] |= spread_anomalo(
+                    spread_de_entrada(m), float(q["multiplo"]), int(q["barras"]),
+                    float(q["max_puntos"]),
+                )  # fmt: skip
             elif nombre == "riesgo.lote_fijo":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 0
@@ -282,5 +332,6 @@ def compilar(
         t_val=t_val,
         tr_dist=tr_dist,
         co_senal=co_senal,
+        g_bloqueo=g_bloqueo,
         valores=ev.valores,
     )
