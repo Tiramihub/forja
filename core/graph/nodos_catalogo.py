@@ -21,6 +21,9 @@ EXPORTABLES = frozenset(
         "indicador.keltner",
         "indicador.percentil_atr",
         "indicador.stoch_rsi",
+        "indicador.tdi",
+        "indicador.ttm_squeeze",
+        "indicador.wavetrend",
         "indicador.vwap_sesion",
         "nivel.pivotes",
         "indicador.aroon",
@@ -129,6 +132,61 @@ def _nodos() -> list[TipoNodo]:
             descripcion=(
                 "Ichimoku de MT5 (iIchimoku). Las nubes son las que se ven sobre la barra: las "
                 "calculadas hace «kijun» barras. Sin la Chikou, que mira el futuro."
+            ),
+        ),
+        # --- reconstruidos de StratOS con definición pública (respuesta 3 del plan) -------
+        TipoNodo(
+            tipo="indicador.wavetrend",
+            categoria="indicador",
+            salidas={"wt1": P.SERIE, "wt2": P.SERIE},
+            params={
+                "canal": _int(1, 200, 10, "EMA del precio típico y de su desviación"),
+                "media": _int(1, 200, 21, "EMA del índice"),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "WaveTrend de LazyBear: el índice del canal, (ap − EMA) / (0,015 · desviación), "
+                "suavizado con otra EMA (wt1) y su media de 4 barras (wt2). Con memoria finita: "
+                "las EMA arrancan 10 · (canal + media) barras atrás, y el EA las calcula igual."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.tdi",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={
+                "linea": P.SERIE,
+                "senal": P.SERIE,
+                "base": P.SERIE,
+                "superior": P.SERIE,
+                "inferior": P.SERIE,
+            },
+            params={
+                "rsi": _int(1, 500, 13),
+                "linea": _int(1, 100, 2, "Media del RSI: la línea de precio"),
+                "senal": _int(1, 100, 7, "Media del RSI: la línea de señal"),
+                "base": _int(2, 500, 34, "Media del RSI: la base, y la de sus bandas"),
+                "desviaciones": EspecParam(tipo="float", min=0.1, max=10.0, por_defecto=1.6185),
+            },
+            descripcion=(
+                "Traders Dynamic Index: medias simples del RSI de MT5 (la línea, la señal y la "
+                "base) y bandas a ± desviaciones de la base (desviación poblacional del RSI)."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.ttm_squeeze",
+            categoria="indicador",
+            salidas={"squeeze": P.SENAL, "momento": P.SERIE},
+            params={
+                "periodo": _int(2, 500, 20),
+                "desviaciones": EspecParam(tipo="float", min=0.1, max=10.0, por_defecto=2.0),
+                "multiplo": EspecParam(tipo="float", min=0.1, max=10.0, por_defecto=1.5),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "TTM Squeeze (versión de LazyBear): squeeze mientras las Bollinger caben dentro "
+                "del Keltner (media simple ± múltiplo · ATR de MT5). El momento es la regresión "
+                "lineal del cierre frente al centro del canal de N barras."
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------

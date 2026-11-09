@@ -335,3 +335,102 @@ def media_ventana(x: np.ndarray, n: int) -> np.ndarray:
         if ok:
             out[i] = s / n
     return out
+
+
+def ventana_wavetrend(canal: int, media: int) -> int:
+    """Barras con que arranca la recursión del WaveTrend en cada barra (memoria finita)."""
+    return 10 * (canal + media)
+
+
+@njit(cache=True)
+def wavetrend(
+    h: np.ndarray, lo: np.ndarray, c: np.ndarray, canal: int, media: int, ventana: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """WaveTrend de LazyBear, con memoria finita: en cada barra, las tres EMA arrancan `ventana`
+    barras atrás con el precio típico (y la desviación en 0) y siguen hasta ella.
+    ap = (h + l + c) / 3; esa = EMA(ap, canal); d = EMA(|ap − esa|, canal);
+    ci = (ap − esa) / (0,015 · d); wt1 = EMA(ci, media); wt2 = media simple de wt1 en 4 barras."""
+    n = c.shape[0]
+    wt1 = np.full(n, np.nan)
+    wt2 = np.full(n, np.nan)
+    a1 = 2.0 / (canal + 1.0)
+    a2 = 2.0 / (media + 1.0)
+    for t in range(ventana, n):
+        s = t - ventana
+        esa = (h[s] + lo[s] + c[s]) / 3.0
+        d = 0.0
+        tci = 0.0
+        for j in range(s + 1, t + 1):
+            ap = (h[j] + lo[j] + c[j]) / 3.0
+            esa = a1 * ap + (1.0 - a1) * esa
+            d = a1 * abs(ap - esa) + (1.0 - a1) * d
+            ci = (ap - esa) / (0.015 * d) if d > 0.0 else 0.0
+            tci = a2 * ci + (1.0 - a2) * tci
+        wt1[t] = tci
+    for t in range(ventana + 3, n):
+        suma = 0.0
+        for j in range(t, t - 4, -1):
+            suma += wt1[j]
+        wt2[t] = suma / 4.0
+    return wt1, wt2
+
+
+@njit(cache=True)
+def desviacion_ventana(x: np.ndarray, n: int) -> np.ndarray:
+    """Desviación poblacional de las últimas n barras (la de iStdDev de MT5), sumando de la más
+    reciente a la más antigua, como el EA."""
+    m = x.shape[0]
+    out = np.full(m, np.nan)
+    for i in range(n - 1, m):
+        s = 0.0
+        ok = True
+        for j in range(i, i - n, -1):
+            if not np.isfinite(x[j]):
+                ok = False
+                break
+            s += x[j]
+        if not ok:
+            continue
+        media = s / n
+        q = 0.0
+        for j in range(i, i - n, -1):
+            q += (x[j] - media) * (x[j] - media)
+        out[i] = np.sqrt(q / n)
+    return out
+
+
+@njit(cache=True)
+def ttm_squeeze(
+    h: np.ndarray, lo: np.ndarray, c: np.ndarray, atr: np.ndarray, periodo: int,
+    desviaciones: float, multiplo: float,
+) -> tuple[np.ndarray, np.ndarray]:  # fmt: skip
+    """TTM Squeeze (la versión de LazyBear): hay squeeze si las Bollinger (media simple ±
+    desviaciones · desviación poblacional) caben dentro del Keltner (media simple ± múltiplo ·
+    ATR de MT5), es decir, si desviaciones · σ < múltiplo · ATR. El momento es el valor final de
+    la recta de mínimos cuadrados, en N barras, de c − ((máximo + mínimo de N) / 2 + media) / 2."""
+    n = c.shape[0]
+    media = media_ventana(c, periodo)
+    sd = desviacion_ventana(c, periodo)
+    sq = np.zeros(n, np.bool_)
+    x = np.full(n, np.nan)
+    for t in range(periodo - 1, n):
+        if np.isfinite(sd[t]) and np.isfinite(atr[t]):
+            sq[t] = desviaciones * sd[t] < multiplo * atr[t]
+        x[t] = c[t] - ((_maximo(h, periodo, t) + _minimo(lo, periodo, t)) / 2.0 + media[t]) / 2.0
+    mom = np.full(n, np.nan)
+    for t in range(2 * periodo - 2, n):
+        sx = 0.0
+        sy = 0.0
+        sxy = 0.0
+        sxx = 0.0
+        for k in range(periodo):  # de la más reciente a la más antigua; la abscisa, al revés
+            xx = periodo - 1 - k
+            y = x[t - k]
+            sx += xx
+            sy += y
+            sxy += xx * y
+            sxx += xx * xx
+        b = (periodo * sxy - sx * sy) / (periodo * sxx - sx * sx)
+        a = (sy - b * sx) / periodo
+        mom[t] = a + b * (periodo - 1)
+    return sq, mom

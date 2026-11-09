@@ -59,6 +59,9 @@ VENTANA = {
     "estructura.fvg": "({id}_ventana + 3)",
     "estructura.order_blocks": "(2 * {id}_ventana + {id}_izquierda + {id}_derecha + 3)",
     "estructura.liquidez": "({id}_ventana + {id}_izquierda + {id}_derecha + 2)",
+    "indicador.wavetrend": "(10 * ({id}_canal + {id}_media) + 4)",
+    "indicador.tdi": "({id}_base + {id}_linea + {id}_senal)",
+    "indicador.ttm_squeeze": "(2 * {id}_periodo)",
     # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
@@ -83,6 +86,7 @@ NATIVOS = frozenset(
         "indicador.kama",
         "indicador.momentum",
         "indicador.stoch_rsi",
+        "indicador.tdi",
     }
 )
 # Los precios que un nodo lee por su cuenta, sin tenerlos como entrada.
@@ -104,6 +108,8 @@ PRECIOS_PROPIOS = {
     "estructura.fvg": ("high", "low"),
     "estructura.order_blocks": ("open", "high", "low", "close"),
     "estructura.liquidez": ("high", "low", "close"),
+    "indicador.wavetrend": ("high", "low", "close"),
+    "indicador.ttm_squeeze": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),

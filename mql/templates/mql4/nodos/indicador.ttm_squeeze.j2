@@ -1,0 +1,57 @@
+{% macro globales(n) %}
+double atr_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: TTM Squeeze (Bollinger dentro del Keltner) y su momento
+   ArrayResize(atr_{{ n.id }}, FORJA_PROFUNDIDAD);
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      atr_{{ n.id }}[i] = iATR(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, i + 1);
+   {
+    int np_ = {{ n.p["periodo"] }};
+    double xs[];
+    ArrayResize(xs, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       xs[i] = EMPTY_VALUE;
+       {{ n.salidas["squeeze"] }}[i] = 0.0;
+       if(i + np_ - 1 >= FORJA_PROFUNDIDAD)
+          continue;
+       double s = 0.0, hi = s_precio_high[i], lo = s_precio_low[i];
+       for(int j = i; j < i + np_; j++)
+         {
+          s += s_precio_close[j];
+          hi = MathMax(hi, s_precio_high[j]);
+          lo = MathMin(lo, s_precio_low[j]);
+         }
+       double media = s / np_, q = 0.0;
+       for(int j = i; j < i + np_; j++)
+          q += (s_precio_close[j] - media) * (s_precio_close[j] - media);
+       double sd = MathSqrt(q / np_);
+       if(Valido(atr_{{ n.id }}[i]) && {{ n.p["desviaciones"] }} * sd < {{ n.p["multiplo"] }} * atr_{{ n.id }}[i])
+          {{ n.salidas["squeeze"] }}[i] = 1.0;
+       xs[i] = s_precio_close[i] - ((hi + lo) / 2.0 + media) / 2.0;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       {{ n.salidas["momento"] }}[i] = EMPTY_VALUE;
+       if(i + 2 * np_ - 2 >= FORJA_PROFUNDIDAD)
+          continue;
+       double sx = 0.0, sy = 0.0, sxy = 0.0, sxx = 0.0;
+       for(int k = 0; k < np_; k++)
+         {
+          double xx = np_ - 1 - k, y = xs[i + k];
+          sx += xx;
+          sy += y;
+          sxy += xx * y;
+          sxx += xx * xx;
+         }
+       double b = (np_ * sxy - sx * sy) / (np_ * sxx - sx * sx);
+       double a = (sy - b * sx) / np_;
+       {{ n.salidas["momento"] }}[i] = a + b * (np_ - 1);
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

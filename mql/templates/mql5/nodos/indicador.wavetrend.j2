@@ -1,0 +1,46 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: WaveTrend de LazyBear con memoria finita: las EMA arrancan 10 * (canal + media)
+   // barras atras (ventana_wavetrend en core/indicators/catalogo.py)
+   {
+    int ven = 10 * ({{ n.p["canal"] }} + {{ n.p["media"] }});
+    double a1 = 2.0 / ({{ n.p["canal"] }} + 1.0), a2 = 2.0 / ({{ n.p["media"] }} + 1.0);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       int s = i + ven;
+       if(s >= FORJA_PROFUNDIDAD)
+         {
+          {{ n.salidas["wt1"] }}[i] = EMPTY_VALUE;
+          continue;
+         }
+       double esa = (s_precio_high[s] + s_precio_low[s] + s_precio_close[s]) / 3.0, d = 0.0, tci = 0.0;
+       for(int j = s - 1; j >= i; j--)
+         {
+          double ap = (s_precio_high[j] + s_precio_low[j] + s_precio_close[j]) / 3.0;
+          esa = a1 * ap + (1.0 - a1) * esa;
+          d = a1 * MathAbs(ap - esa) + (1.0 - a1) * d;
+          double ci = d > 0.0 ? (ap - esa) / (0.015 * d) : 0.0;
+          tci = a2 * ci + (1.0 - a2) * tci;
+         }
+       {{ n.salidas["wt1"] }}[i] = tci;
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double s = 0.0;
+       bool ok = i + 3 < FORJA_PROFUNDIDAD;
+       for(int j = i; j < i + 4 && ok; j++)
+         {
+          if(!Valido({{ n.salidas["wt1"] }}[j]))
+             ok = false;
+          else
+             s += {{ n.salidas["wt1"] }}[j];
+         }
+       {{ n.salidas["wt2"] }}[i] = ok ? s / 4.0 : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

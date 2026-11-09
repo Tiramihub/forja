@@ -1129,8 +1129,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
   hora de noticias queda pendiente** (necesita un calendario de noticias)
 - [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
   EA"
-- [ ] Resto del catálogo de indicadores y nodos de estructura, incluidos los
-  reconstruidos de StratOS
+- [x] Resto del catálogo de indicadores y nodos de estructura, incluidos los
+  reconstruidos de StratOS (con definición pública; Market Cipher como aproximación y Pattern
+  Scalp a la fase 7)
 - [ ] Nodos de IA y Smart Router (ADR-0017); Self-Healer y guardián de anomalías
   (ADR-0018)
 - [ ] Análisis cuantitativo de mercado y escáner (ADR-0019)

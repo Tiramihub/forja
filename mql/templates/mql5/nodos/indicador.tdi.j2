@@ -1,0 +1,48 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+double rsi_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iRSI(_Symbol, FORJA_TF, {{ n.p["rsi"] }}, {{ n.extra["aplicado"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+   ArraySetAsSeries(rsi_{{ n.id }}, true);
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: Traders Dynamic Index sobre el RSI de MT5
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, rsi_{{ n.id }}) < FORJA_PROFUNDIDAD)
+      return false;
+   {
+    int nl = {{ n.p["linea"] }}, ns = {{ n.p["senal"] }}, nb = {{ n.p["base"] }};
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double sl = 0.0, ss = 0.0, sb = 0.0;
+       bool ol = i + nl - 1 < FORJA_PROFUNDIDAD, os = i + ns - 1 < FORJA_PROFUNDIDAD, ob = i + nb - 1 < FORJA_PROFUNDIDAD;
+       for(int j = i; j < i + nl && ol; j++)
+          if(!Valido(rsi_{{ n.id }}[j])) ol = false; else sl += rsi_{{ n.id }}[j];
+       for(int j = i; j < i + ns && os; j++)
+          if(!Valido(rsi_{{ n.id }}[j])) os = false; else ss += rsi_{{ n.id }}[j];
+       for(int j = i; j < i + nb && ob; j++)
+          if(!Valido(rsi_{{ n.id }}[j])) ob = false; else sb += rsi_{{ n.id }}[j];
+       {{ n.salidas["linea"] }}[i] = ol ? sl / nl : EMPTY_VALUE;
+       {{ n.salidas["senal"] }}[i] = os ? ss / ns : EMPTY_VALUE;
+       if(!ob)
+         {
+          {{ n.salidas["base"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["superior"] }}[i] = EMPTY_VALUE;
+          {{ n.salidas["inferior"] }}[i] = EMPTY_VALUE;
+          continue;
+         }
+       double base = sb / nb, q = 0.0;
+       for(int j = i; j < i + nb; j++)
+          q += (rsi_{{ n.id }}[j] - base) * (rsi_{{ n.id }}[j] - base);
+       double banda = {{ n.p["desviaciones"] }} * MathSqrt(q / nb);
+       {{ n.salidas["base"] }}[i] = base;
+       {{ n.salidas["superior"] }}[i] = base + banda;
+       {{ n.salidas["inferior"] }}[i] = base - banda;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}

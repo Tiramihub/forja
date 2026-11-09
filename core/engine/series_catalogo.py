@@ -236,3 +236,34 @@ def _liquidez(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
     _, h, lo, c = ohlc(m, p["precio"])
     za, zb, ba, bb = es.liquidez(h, lo, c, *_sw(p), float(p["tolerancia_pct"]))
     return {"nivel_alto": za, "nivel_bajo": zb, "barrida_alta": ba, "barrida_baja": bb}
+
+
+@evaluador("indicador.wavetrend")
+def _wavetrend(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    canal, media = int(p["canal"]), int(p["media"])
+    wt1, wt2 = ind.wavetrend(h, lo, c, canal, media, ind.ventana_wavetrend(canal, media))
+    return {"wt1": wt1, "wt2": wt2}
+
+
+@evaluador("indicador.tdi")
+def _tdi(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    r = desde_validos(lambda v: osciladores.rsi(v, int(p["rsi"])), e["serie"])
+    base = ind.media_ventana(r, int(p["base"]))
+    banda = float(p["desviaciones"]) * ind.desviacion_ventana(r, int(p["base"]))
+    return {
+        "linea": ind.media_ventana(r, int(p["linea"])),
+        "senal": ind.media_ventana(r, int(p["senal"])),
+        "base": base,
+        "superior": base + banda,
+        "inferior": base - banda,
+    }
+
+
+@evaluador("indicador.ttm_squeeze")
+def _ttm_squeeze(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    n = int(p["periodo"])
+    a = volatilidad.atr(h, lo, c, n)
+    sq, mom = ind.ttm_squeeze(h, lo, c, a, n, float(p["desviaciones"]), float(p["multiplo"]))
+    return {"squeeze": sq, "momento": mom}

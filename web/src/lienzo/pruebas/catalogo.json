@@ -2158,6 +2158,69 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Traders Dynamic Index: medias simples del RSI de MT5 (la línea, la señal y la base) y bandas a ± desviaciones de la base (desviación poblacional del RSI).",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "base": {
+     "descripcion": "Media del RSI: la base, y la de sus bandas",
+     "max": 500,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 34,
+     "tipo": "int"
+    },
+    "desviaciones": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.6185,
+     "tipo": "float"
+    },
+    "linea": {
+     "descripcion": "Media del RSI: la línea de precio",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 2,
+     "tipo": "int"
+    },
+    "rsi": {
+     "descripcion": "",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 13,
+     "tipo": "int"
+    },
+    "senal": {
+     "descripcion": "Media del RSI: la línea de señal",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 7,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "base": "serie",
+    "inferior": "serie",
+    "linea": "serie",
+    "senal": "serie",
+    "superior": "serie"
+   },
+   "tipo": "indicador.tdi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Triple EMA de MT5.",
    "entradas": {
     "serie": "serie"
@@ -2181,6 +2244,59 @@
     "valor": "serie"
    },
    "tipo": "indicador.tema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "TTM Squeeze (versión de LazyBear): squeeze mientras las Bollinger caben dentro del Keltner (media simple ± múltiplo · ATR de MT5). El momento es la regresión lineal del cierre frente al centro del canal de N barras.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "desviaciones": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "multiplo": {
+     "descripcion": "",
+     "max": 10.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 1.5,
+     "tipo": "float"
+    },
+    "periodo": {
+     "descripcion": "",
+     "max": 500,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "momento": "serie",
+    "squeeze": "senal"
+   },
+   "tipo": "indicador.ttm_squeeze",
    "variante_confirmada": null
   },
   {
@@ -2209,6 +2325,51 @@
     "valor": "precio"
    },
    "tipo": "indicador.vwap_sesion",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "WaveTrend de LazyBear: el índice del canal, (ap − EMA) / (0,015 · desviación), suavizado con otra EMA (wt1) y su media de 4 barras (wt2). Con memoria finita: las EMA arrancan 10 · (canal + media) barras atrás, y el EA las calcula igual.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "canal": {
+     "descripcion": "EMA del precio típico y de su desviación",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "media": {
+     "descripcion": "EMA del índice",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 21,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "wt1": "serie",
+    "wt2": "serie"
+   },
+   "tipo": "indicador.wavetrend",
    "variante_confirmada": null
   },
   {

@@ -237,5 +237,10 @@ Adrián aprobó el plan con **todas las propuestas**:
     order blocks con mitigación de 3 estados y zonas de liquidez con barridas. Sus definiciones
     exactas están en `core/indicators/estructura.py`; cada valor depende de una ventana fija de
     barras pasadas.
-  - **Falta:** los reconstruidos de StratOS (WaveTrend, TDI, TTM Squeeze, triple Supertrend,
-    dashboard multitemporal y la aproximación a Market Cipher).
+  - **Reconstruidos de StratOS** (respuesta 3): nodos de WaveTrend (LazyBear, con memoria finita),
+    TDI y TTM Squeeze (familia `stratos`, 0 divergencias, y referencia 31). El triple Supertrend
+    (referencia 28), el dashboard multitemporal (29: velas H4 y D1 a favor y gatillo en H1, porque
+    un indicador sobre otro timeframe no se exporta) y la **aproximación a Market Cipher B**
+    (30: WaveTrend y flujo de dinero; no es el original, que es propietario) se arman con nodos que
+    ya existen y están en la biblioteca, con paridad real. Pattern Scalp queda para la fase 7.
+- **5a, paso 3: hecho.**

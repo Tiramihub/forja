@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-28-triple-supertrend",
+  "nombre": "Referencia 28: Supertrend con triple filtro (reconstrucción de StratOS con tres Supertrend)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "st1", "tipo": "indicador.supertrend", "params": {"periodo": {"valor": 10}, "multiplicador": {"valor": 1.0}}},
+    {"id": "st2", "tipo": "indicador.supertrend", "params": {"periodo": {"valor": 11}, "multiplicador": {"valor": 2.0}}},
+    {"id": "st3", "tipo": "indicador.supertrend", "params": {"periodo": {"valor": 12}, "multiplicador": {"valor": 3.0}}},
+    {"id": "dos", "tipo": "logica.y", "entradas": {"a": "st1.alcista", "b": "st2.alcista"}},
+    {"id": "tres_al", "tipo": "logica.y", "entradas": {"a": "dos", "b": "st3.alcista"}},
+    {"id": "no1", "tipo": "logica.no", "entradas": {"a": "st1.alcista"}},
+    {"id": "no2", "tipo": "logica.no", "entradas": {"a": "st2.alcista"}},
+    {"id": "no3", "tipo": "logica.no", "entradas": {"a": "st3.alcista"}},
+    {"id": "dos_ba", "tipo": "logica.y", "entradas": {"a": "no1", "b": "no2"}},
+    {"id": "tres_ba", "tipo": "logica.y", "entradas": {"a": "dos_ba", "b": "no3"}},
+    {"id": "entra_al", "tipo": "logica.primera_vez_dia", "entradas": {"senal": "tres_al"}},
+    {"id": "entra_ba", "tipo": "logica.primera_vez_dia", "entradas": {"senal": "tres_ba"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "entra_al"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "riesgo_compra", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "compra"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop_compra", "tipo": "salida.stop_atr", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 2.0}, "periodo_atr": {"valor": 14}}},
+    {"id": "sale_compra", "tipo": "salida.senal_contraria", "entradas": {"orden": "compra", "senal": "no1"}},
+    {"id": "venta", "tipo": "orden.mercado", "entradas": {"senal": "entra_ba"}, "params": {"direccion": {"valor": "corto"}}},
+    {"id": "riesgo_venta", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "venta"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop_venta", "tipo": "salida.stop_atr", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 2.0}, "periodo_atr": {"valor": 14}}},
+    {"id": "sale_venta", "tipo": "salida.senal_contraria", "entradas": {"orden": "venta", "senal": "st1.alcista"}}
+  ]
+}
