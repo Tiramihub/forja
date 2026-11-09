@@ -254,4 +254,35 @@ Adrián aprobó el plan con **todas las propuestas**:
     N) y **Recrear como EA**.
   - `forja quantlab` y `forja inversa`, trabajos de la API con los mismos nombres, y
     `POST /api/quantlab/puertos` y `/api/quantlab/recrear`. Solo con datos anteriores al corte.
-  - **Falta:** la pantalla del estudio con sus 5 pestañas.
+  - **Pantalla** del estudio con sus 5 pestañas (Contexto, Señales, Radar, Proyección y Edge
+    Score), la de la ingeniería inversa y el lanzador en el panel de trabajos del lienzo.
+  - **Calibración** (§7 del plan): 100 señales al azar salen sin ventaja en al menos el 95 % de los
+    casos, también en rachas; la ventaja plantada se detecta.
+- **El Runner** desglosa las operaciones por el régimen con el que entraron: el motor ya anota el
+  régimen de cada operación (la fase 4 dejó ese campo vacío).
+- **Cambio de rumbo (2026-11-09):** todo en local, sin CI de pago (ADR-0041), y el foco en encontrar
+  las mejores ventajas, con una sola nota discreta sobre los datos pasados (ADR-0042).
+
+### Cierre de la fase 5a (2026-11-09)
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | Clasificador de 7 estados y analizador | Hecho (paso 1) |
+| 2 | Guardian en el motor y en el generador | Hecho: 4 pausas, paridad real (refs. 22 y 23), regla G13 |
+| 3 | Quant Lab, Fusionador, ingeniería inversa y Recrear como EA | Hecho, con calibración |
+| 4 | Resto del catálogo y reconstruidos de StratOS | Hecho: 6 familias de golden sin divergencias, refs. 24 a 31 |
+| — | Interfaz: régimen en la barra, biblioteca por régimen, Runner por régimen | Hecho |
+
+**Revisión del cierre** (un subagente, sobre todo lo de la 5a). Sin fallos de lookahead, de holdout
+ni de determinismo. Encontró y quedaron corregidos, con su prueba:
+- el Quant Lab daba ventajas con señales en rachas y comparaba los tramos con la base de todo el
+  periodo, y elegía el horizonte con datos de fuera de muestra;
+- el Guardian del EA podía contar dos veces un cierre tras un reinicio;
+- dos nodos del mismo tipo del Guardian en una orden se leían distinto en el motor y en el EA;
+- la N del Quant Lab sumaba por opciones que no cambian la medición.
+
+Quedan documentadas (`docs/mql.md`, `docs/quantlab.md`): la pausa por spread no tiene historia
+tras reiniciar el EA; el drawdown del EA es el de la cuenta (retiradas y otros EA lo mueven); las
+búsquedas del Quant Lab no se heredan en la N del EA recreado.
+
+**Siguiente:** la fase 5b (IA, Self-Healer, anomalías, análisis de mercado y escáner), con su plan.

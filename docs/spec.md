@@ -1128,8 +1128,8 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Guardian incluido en el motor y en el generador: pérdidas seguidas, drawdown diario y
   total, régimen desfavorable y spread anómalo, con paridad real (referencias 22 y 23). **La
   hora de noticias queda pendiente** (necesita un calendario de noticias)
-- [ ] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
-  EA"
+- [x] Estudio de indicadores con Quant Lab, Fusionador, ingeniería inversa y "Recrear como
+  EA" (`docs/quantlab.md`)
 - [x] Resto del catálogo de indicadores y nodos de estructura, incluidos los
   reconstruidos de StratOS (con definición pública; Market Cipher como aproximación y Pattern
   Scalp a la fase 7)
