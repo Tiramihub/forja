@@ -30,3 +30,17 @@ describe("Quant Lab", () => {
     });
   });
 });
+
+import { porRegimen, type Operacion } from "./BacktestDatos";
+
+describe("Runner: desglose por régimen", () => {
+  it("agrupa por el régimen al entrar y deja fuera las que no lo tienen", () => {
+    const op = (regimen: string | null, neto: number) => ({ regimen, neto }) as unknown as Operacion;
+    const f = porRegimen([op("choque", -2), op("reversivo", 3), op("reversivo", -1), op(null, 5)]);
+    expect(f.map((x) => [x.regimen, x.n, x.neto])).toEqual([
+      ["reversivo", 2, 2],
+      ["choque", 1, -2],
+    ]);
+    expect(f[0]?.ganadoras).toBe(50);
+  });
+});

@@ -285,9 +285,32 @@ def _tabla_operaciones(ops: np.ndarray, m: Mercado, plan: Plan) -> Any:
             "riesgo": pa.array(col["riesgo"]),
             "dist_stop": pa.array(col["dist_stop"]),
             "dist_objetivo": pa.array(col["dist_objetivo"]),
-            "regimen": pa.nulls(len(ops), pa.string()),  # llega en la fase 5
+            "regimen": pa.array(_regimen_al_entrar(m, k_ent), pa.string()),
         }
     )
+
+
+def regimen_de_barras(m: Mercado) -> np.ndarray:
+    """El estado del clasificador de 7 estados en cada barra de la estrategia (-1 si aún no hay).
+    Se calcula una vez por mercado: el optimizador ejecuta miles de veces sobre el mismo."""
+    if "regimen" not in m.memo:
+        from core.regime.clasificador import clasificar
+
+        b = m.barra
+        m.memo["regimen"] = clasificar(b.h, b.lo, b.c).estado
+    estado: np.ndarray = m.memo["regimen"]
+    return estado
+
+
+def _regimen_al_entrar(m: Mercado, k_ent: np.ndarray) -> list[str | None]:
+    """El régimen de la última barra cerrada antes de la entrada: con el que se decidió."""
+    if len(k_ent) == 0:
+        return []
+    from core.regime.clasificador import ESTADOS
+
+    estado = regimen_de_barras(m)
+    j = np.searchsorted(m.i0, k_ent, side="right") - 2  # la barra anterior a la de la entrada
+    return [ESTADOS[int(estado[x])] if x >= 0 and estado[x] >= 0 else None for x in j]
 
 
 def _tabla_eventos(ev: np.ndarray, m: Mercado, plan: Plan) -> Any:

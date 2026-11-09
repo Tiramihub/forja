@@ -20,6 +20,7 @@ import {
   type Metricas,
   type Operacion,
   type PuntoCurva,
+  porRegimen,
 } from "./BacktestDatos";
 import { BacktestGrafico, ejeBase, tooltipBase, type PaletaGrafico } from "./BacktestGrafico";
 import { BacktestVelas } from "./BacktestVelas";
@@ -197,19 +198,32 @@ function CurvaEquity({ puntos }: { puntos: PuntoCurva[] }) {
 /* ---------- Regímenes ---------- */
 
 function Regimenes({ ops }: { ops: Operacion[] }) {
-  const con = ops.filter((o) => o.regimen).length;
-  if (!con) {
+  const filas = porRegimen(ops);
+  if (!filas.length) {
     return (
       <Vacio>
-        Llega en la fase 5: el clasificador de regímenes aún no existe, así que el campo «régimen al
-        entrar» de cada operación queda vacío.
+        Ninguna operación tiene régimen al entrar: el clasificador necesita unas 700 barras antes
+        de dar el primero.
       </Vacio>
     );
   }
   return (
-    <Vacio>
-      {con} operaciones traen régimen al entrar. El desglose por régimen llega en la fase 5.
-    </Vacio>
+    <>
+      <Tabla
+        columnas={[
+          { clave: "r", titulo: "Régimen al entrar", celda: (f) => f.nombre },
+          { clave: "n", titulo: "Operaciones", numerica: true, celda: (f) => String(f.n) },
+          { clave: "g", titulo: "Ganadoras", numerica: true, celda: (f) => `${f.ganadoras.toFixed(1)} %` },
+          { clave: "t", titulo: "Neto", numerica: true, celda: (f) => f.neto.toFixed(2) },
+          { clave: "m", titulo: "Neto medio", numerica: true, celda: (f) => f.medio.toFixed(2) },
+        ]}
+        filas={filas}
+      />
+      <p className="paleta-nota">
+        El régimen es el de la última barra cerrada antes de entrar (clasificador de 7 estados). Los
+        regímenes donde gana son los candidatos para un filtro o una pausa del Guardian.
+      </p>
+    </>
   );
 }
 

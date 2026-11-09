@@ -89,7 +89,7 @@ def test_regimen_del_activo_sin_el_holdout(entorno: Path) -> None:  # noqa: F811
         assert s["regimen"] in ESTADOS and "corte del holdout" in s["regimen_aviso"]
         a = c.get("/api/datos/simbolos/xauusd/regimen", params={"tf": "H1"}).json()
         assert a["estado_al_corte"] == s["regimen"] and a["tf"] == "H1"
-        assert len(a["transicion"]) == 7 and "no es una predicción" in a["aviso"]
+        assert len(a["transicion"]) == 7 and "corte del holdout" in a["aviso"]
         corte = c.get("/api/datos/catalogo").json()[0]["corte"]
         assert corte is not None
         assert c.get("/api/datos/simbolos/NADA/regimen").status_code == 404
