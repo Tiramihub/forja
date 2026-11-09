@@ -55,7 +55,7 @@ def test_validar_y_examen(tmp_path: Path) -> None:
         assert len(datos["cementerio"]) == len(v.informe.optimizacion.resultado.evaluados)  # type: ignore[union-attr]
         assert sum(c["elegida"] for c in datos["cementerio"]) == 1
         html = (v.carpeta / "reporte.html").read_text(encoding="utf-8")
-        assert "preveredicto" in html and "no promete rentabilidad" in html
+        assert "preveredicto" in html and "datos pasados" in html
         # El cementerio se mide sin elegir: no suma a la N.
         fila = reg._con.execute(
             "SELECT count(*), sum(cuenta_seleccion) FROM prueba WHERE tramo = 'oos'"
@@ -167,7 +167,7 @@ def test_validar_y_examen_por_cli(
     args = ["validar", "cruce.json", "--data", "XAUUSD", "--tf", "H1", "--rapida"]
     assert main([*args, "--procesos", "1"]) == 0
     salida = capsys.readouterr().out
-    assert "Preveredicto:" in salida and "no promete rentabilidad" in salida
+    assert "Preveredicto:" in salida and "holdout" in salida.lower()
     assert "Configuración reducida" in salida
     carpeta = next((entorno / "almacen" / "resultados").glob("validacion-*"))
     datos = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))

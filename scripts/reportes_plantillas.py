@@ -126,8 +126,7 @@ def main() -> int:
                         "forja": core.__version__,
                         "escrito": datetime.now(UTC).strftime("%Y-%m-%d"),
                         "aviso": "Validación sobre series sintéticas: enseña lo frágil que es "
-                        "la plantilla, no si gana en un mercado real. Forja no promete "
-                        "rentabilidad.",
+                        "la plantilla; para un mercado real, valídala con sus datos.",
                     },
                     indent=2,
                     ensure_ascii=False,

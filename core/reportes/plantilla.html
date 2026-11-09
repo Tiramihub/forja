@@ -64,7 +64,7 @@
 {% if sin_costes %}
 <div class="aviso rojo">BACKTEST SIN COSTES: sin spread, sin comisión, sin swap y sin slippage. No sirve para decidir nada.</div>
 {% endif %}
-<div class="aviso">Simulación sobre datos pasados. No es una predicción ni promete rentabilidad: un buen resultado aquí solo es el primer filtro (backtest → suite de validación → holdout → paridad con MT5 → demo).</div>
+<div class="aviso">Simulación sobre datos pasados. El camino de una buena estrategia: backtest → suite de validación → holdout → paridad con MT5 → demo.</div>
 {% for a in ctx.avisos %}<div class="aviso">{{ a }}</div>{% endfor %}
 
 <nav>
@@ -157,7 +157,7 @@
   <h2>Manifiesto de reproducibilidad</h2>
   <pre>{{ manifiesto }}</pre>
 </section>
-<footer>Forja {{ ctx.forja_version }} · motor {{ ctx.motor_version }} · Ningún resultado de este reporte es una promesa de rentabilidad.</footer>
+<footer>Forja {{ ctx.forja_version }} · motor {{ ctx.motor_version }} · Resultados sobre datos pasados.</footer>
 
 <script>{{ echarts | safe }}</script>
 <script>

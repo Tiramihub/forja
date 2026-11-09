@@ -125,7 +125,7 @@ export const NOMBRE_VEREDICTO: Record<VeredictoQuantLab, string> = {
   sin_ventaja: "Sin ventaja",
 };
 
-/** El nivel del aviso del veredicto: solo «real» es buena noticia, y aun así no promete nada. */
+/** El nivel del aviso del veredicto: «real» es la buena noticia. */
 export function nivelVeredicto(v: VeredictoQuantLab): "info" | "advertencia" | "error" {
   if (v === "real") return "info";
   if (v === "sin_ventaja" || v === "sobreajustada") return "error";

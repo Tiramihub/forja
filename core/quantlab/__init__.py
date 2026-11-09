@@ -18,7 +18,7 @@ variantes probadas (las del registro, en la familia del indicador) y por los hor
 - **fina:** se mantiene, pero no cubre el spread y la comisión;
 - **real:** todo lo anterior se cumple.
 
-Forja no promete rentabilidad: esto enseña lo que pasó, con su tasa base y su N.
+Sirve para quedarse con las mejores señales: lo que pasó tras cada una, con su tasa base y su N.
 """
 
 from dataclasses import asdict, dataclass, field
@@ -296,21 +296,29 @@ def estudiar(
     if not mejor.senal.n or p_corr >= ALFA:
         veredicto: Veredicto = "sin_ventaja"
         explicacion.append(f"Valor p corregido {p_corr:.3f} con {n_variantes} variantes y "
-                           f"{len(horizontes)} horizontes: no es significativa.")  # fmt: skip
+                           f"{len(horizontes)} horizontes: aún no se distingue del azar. Más "
+                           "historia, otro timeframe o una señal más selectiva pueden "
+                           "hacerla pasar.")  # fmt: skip
     elif oos.p is None or oos.p >= ALFA or oos.ventaja <= 0:
         veredicto = "sobreajustada"
-        explicacion.append("Significativa dentro de muestra, pero no fuera.")
+        explicacion.append("Significativa dentro de muestra, pero no fuera: con menos "
+                           "parámetros o rangos más amplios suele aguantar mejor.")  # fmt: skip
     elif estabilidad < ESTABILIDAD_MINIMA:
         veredicto = "fragil"
         explicacion.append(f"La ventaja sobre la tasa base solo se mantiene en el "
-                           f"{100 * estabilidad:.0f} % de los años (mínimo 70 %).")  # fmt: skip
+                           f"{100 * estabilidad:.0f} % de los años (mínimo 70 %): mira en qué "
+                           "años y regímenes falla para filtrarlos.")  # fmt: skip
     elif mejor.ventaja <= coste:
         veredicto = "fina"
         explicacion.append(f"La ventaja media ({100 * mejor.ventaja:.3f} %) no cubre el coste "
-                           f"de ida y vuelta ({100 * coste:.3f} %).")  # fmt: skip
+                           f"de ida y vuelta ({100 * coste:.3f} %): prueba un horizonte más "
+                           "largo o un activo más barato de operar.")  # fmt: skip
     else:
         veredicto = "real"
-        explicacion.append("Significativa tras la corrección, estable y también fuera de muestra.")
+        explicacion.append(
+            "Ventaja real: significativa tras la corrección, estable y también fuera de muestra. "
+            "Siguiente paso: recrearla como EA y validarla."
+        )
     explicacion.append(f"Horizonte de {h0} barras: {100 * mejor.senal.acierto:.1f} % de acierto "
                        f"frente a una tasa base del {100 * mejor.base_acierto:.1f} %.")  # fmt: skip
 

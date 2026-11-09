@@ -19,8 +19,8 @@ Perfil = Literal["tendencia", "reversion", "mixto", "sin_perfil"]
 Compatibilidad = Literal["a_favor", "en_contra", "neutra", "sin_lectura"]
 
 AVISO = (
-    "La huella no es un backtest: describe la estrategia y el activo, no dice si la estrategia "
-    "gana. Forja no promete rentabilidad."
+    "La huella no es un backtest: describe la estrategia y el activo. Para saber cuánto gana, "
+    "un backtest y la validación."
 )
 
 # Nodos que siguen el movimiento: rupturas, filtros de tendencia y salidas que lo acompañan.

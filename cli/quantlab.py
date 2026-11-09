@@ -105,7 +105,6 @@ def _estudio(args: argparse.Namespace) -> int:
     for linea in e["explicacion"]:
         print(f"  {linea}")
     print(f"  resultado: {r.carpeta / 'estudio.json'}")
-    print("  Lo que pasó tras la señal, con su tasa base: no promete rentabilidad.")
     return 0
 
 

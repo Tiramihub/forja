@@ -171,7 +171,7 @@ def test_exportar_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> Non
 
     assert main(["exportar", str(ESTRATEGIAS[0]), "--salida", str(tmp_path)]) == 0
     salida = capsys.readouterr().out
-    assert "no promete rentabilidad" in salida.lower() and "paridad" in salida
+    assert "paridad" in salida
     assert (tmp_path / "ref-01-cruce-ema.mq5").read_text(encoding="ascii") == generar(
         cargar_fichero(ESTRATEGIAS[0])
     )

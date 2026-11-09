@@ -11,12 +11,13 @@ suscripciones: diseñar un bot sin programar, probarlo, optimizarlo, validarlo y
 exportarlo a MetaTrader. Además, va más lejos en rigor estadístico. Nombre provisional:
 **Forja**.
 
-**Objetivo:** que ningún bot llegue a una cuenta real sin haber demostrado, con pruebas
-reproducibles, que su ventaja no es suerte ni sobreajuste.
+**Objetivo:** encontrar las mejores ventajas para bots de trading y llevarlas a MetaTrader
+con pruebas reproducibles de que no son suerte ni sobreajuste.
 
-> Forja no asegura rentabilidad. Lo que hace es rechazar con fiabilidad las ventajas
-> falsas y decir con qué incertidumbre una ventaja puede ser real. Un veredicto
-> "Robusto" significa "sobrevivió a todo lo que podía matarlo", no "va a ganar".
+> **Cambio (ADR-0042):** el foco es buscar ventajas y elegir las mejores; la validación es lo
+> que hace que unos buenos números sean de fiar. Un veredicto "Robusto" significa que la ventaja
+> aguantó todo lo que podía tumbarla. Los resultados son sobre datos pasados y lo dice una sola
+> nota discreta, no un aviso en cada pantalla.
 
 - **Usuario principal:** Adrián, para uso personal. El diseño multiusuario no se requiere
   en v1, pero no se toma ninguna decisión que lo impida.

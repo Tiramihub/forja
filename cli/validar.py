@@ -167,7 +167,7 @@ def validar_lote_cli(args: argparse.Namespace) -> int:
         estado = NOMBRES[p.veredicto] if p.veredicto else f"error: {p.error}"
         print(f"  {p.estrategia:<30} {p.simbolo:<10} {estado}")
     print(f"  reporte: {lote.carpeta / 'reporte.html'}")
-    print("  Preveredictos sobre datos pasados: no prometen rentabilidad.")
+    print("  Preveredictos sin abrir el holdout: el examen final dice la última palabra.")
     return 0 if all(p.veredicto for p in lote.parejas) else 1
 
 

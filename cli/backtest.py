@@ -79,7 +79,6 @@ def ejecutar(args: argparse.Namespace) -> int:
         f"  Sharpe {m['ratios']['sharpe']}  DD {m['riesgo']['max_dd_pct']:.2f} %"
     )
     print(f"  reporte: {r.reporte}")
-    print("  Simulación sobre datos pasados: no promete rentabilidad.")
     return 0
 
 

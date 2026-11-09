@@ -51,7 +51,7 @@ def construir_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="forja",
         description="Forja: backtesting y validación de bots de trading. "
-        "No promete rentabilidad: rechaza ventajas falsas.",
+        "Encuentra, valida y exporta las mejores ventajas.",
     )
     sub = parser.add_subparsers(dest="comando", required=True)
     sub.add_parser("version", help="versión de Forja y del motor").set_defaults(func=_version)

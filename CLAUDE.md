@@ -20,8 +20,8 @@ Empieza cada respuesta con "Adrián:" (canario de contexto del usuario).
 - `core/` no depende de la API ni de la web.
 - Toda estrategia de un solo lado pasa el control de beta (ADR-0005) antes de cualquier
   veredicto.
-- Forja nunca promete rentabilidad: ni en la interfaz, ni en los reportes, ni en los
-  mensajes.
+- Forja busca las mejores ventajas (ADR-0042): nada presenta un resultado pasado como garantía,
+  con una sola nota discreta («Resultados sobre datos pasados»), sin repetirla en cada mensaje.
 
 ## Forma de trabajar
 
@@ -29,6 +29,8 @@ Empieza cada respuesta con "Adrián:" (canario de contexto del usuario).
 - Primero el plan (`docs/plan-fase-N.md`, que revisa Adrián), luego las pruebas, luego el
   código.
 - Commits pequeños con mensaje en español.
+- Todo en local (ADR-0041): se fusiona en `main` con la batería local en verde; GitHub es solo
+  una copia privada, sin PRs ni CI de pago.
 - Cada indicador nuevo llega con su prueba golden.
 - Cada nodo nuevo llega con su prueba de lookahead y su plantilla MQL.
 - Si algo de la especificación no se puede cumplir, se detiene y se pregunta.

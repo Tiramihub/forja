@@ -39,11 +39,11 @@ export function Navegacion({ titulo }: { titulo: string }) {
   );
 }
 
-/** El pie de todas: nada de esto promete rentabilidad. */
+/** El pie de todas: una nota discreta (ADR-0042). */
 export function Pie() {
   return (
     <footer className="gestion-pie">
-      Simulación sobre datos pasados: Forja no promete rentabilidad.
+      Resultados sobre datos pasados.
     </footer>
   );
 }

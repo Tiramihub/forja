@@ -74,7 +74,7 @@ from workers.tareas import TAREAS, analizar, opciones_de
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
 # Filas de un Parquet que se sirven de una vez (las operaciones de un backtest caben de sobra).
 MAX_FILAS = 200_000
-AVISO = "Simulación sobre datos pasados: Forja no promete rentabilidad."
+AVISO = "Resultados sobre datos pasados."
 
 
 class NuevoNombre(BaseModel):

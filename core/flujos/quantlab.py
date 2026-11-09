@@ -226,7 +226,7 @@ def estudio(
         "modo": modo if len(puertos) > 1 else None,
         "diversidad": None if div is None else div.__dict__,
         "estudio": e.a_dict(), "prueba_id": pid, "familia": familia, "avisos": avisos,
-        "aviso": "Lo que pasó tras la señal, con su tasa base y su N: no promete rentabilidad.",
+        "aviso": "Lo que pasó tras la señal, frente a su tasa base y con su N.",
     })  # fmt: skip
     _escribir(carpeta, "estudio.json", datos)
     avisar(progreso, "listo", 3, 3)

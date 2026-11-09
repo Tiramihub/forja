@@ -33,7 +33,7 @@ export function PantallaParidad({ carpeta }: { carpeta: Carpeta }) {
         titulo={r.pasa ? "Paridad conseguida" : "No hay paridad"}
       >
         {r.pasa
-          ? "El motor y el Strategy Tester coinciden dentro de los criterios. Es lo que permite fiarse de lo que mide el motor sobre este EA, no una promesa de rentabilidad."
+          ? "El motor y el Strategy Tester coinciden dentro de los criterios. Lo que mide el motor sobre este EA vale también en MetaTrader."
           : `El EA y el motor no hacen lo mismo: no se da por bueno. ${r.primera_divergencia ?? ""}`}
       </Aviso>
       {d.avisos.map((a) => (

@@ -145,7 +145,7 @@ export function ElegirEstrategia() {
         </section>
       </div>
       <p className="editor-pie-aviso">
-        Simulación sobre datos pasados: Forja no promete rentabilidad.
+        Resultados sobre datos pasados.
       </p>
     </div>
   );

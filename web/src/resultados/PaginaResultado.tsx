@@ -68,7 +68,7 @@ function ListaResultados() {
         {lista.data && !hechos.length && <li className="paleta-nota">Aún no hay resultados.</li>}
       </ul>
       <p className="editor-pie-aviso">
-        Simulación sobre datos pasados: Forja no promete rentabilidad.
+        Resultados sobre datos pasados.
       </p>
     </div>
   );

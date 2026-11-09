@@ -10,8 +10,8 @@
   muestra, y con el multiactivo evaluado: sin activos relacionados, el techo es Moderado
   (ADR-0027).
 
-El veredicto explica cada falla y cada advertencia en lenguaje sencillo, y nunca promete
-rentabilidad.
+El veredicto explica cada falla y cada advertencia en lenguaje sencillo, y qué le falta a la
+estrategia para pasar.
 """
 
 from dataclasses import dataclass
@@ -24,10 +24,7 @@ Veredicto = Literal["robusto", "moderado", "fragil", "rechazado"]
 
 CAPAS_DE_RECHAZO = frozenset({"embudo", "beta", "azar", "dsr", "pbo", "holdout"})
 CAPAS_DE_FRAGILIDAD = frozenset({"sensibilidad", "montecarlo", "multiactivo"})
-AVISO = (
-    "Es una evaluación sobre datos pasados: no promete rentabilidad ni dice cómo se "
-    "comportará la estrategia en el futuro."
-)
+AVISO = "Evaluación sobre datos pasados."
 NOMBRES = {
     "robusto": "Robusta",
     "moderado": "Moderada",

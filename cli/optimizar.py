@@ -86,7 +86,7 @@ def ejecutar(args: argparse.Namespace) -> int:
         )
     print(f"  resultados: {o.carpeta / 'resultados.json'}")
     print(f"  reporte: {o.carpeta / 'reporte.html'}")
-    print("  Optimización sobre datos pasados: no promete rentabilidad.")
+    print("  Siguiente paso: pasa las mejores por forja validar para ver cuánto aguantan.")
     return 0
 
 

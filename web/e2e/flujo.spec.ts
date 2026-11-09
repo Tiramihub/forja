@@ -75,7 +75,7 @@ test("crear, probar, validar, exportar y la paridad, sin errores", async ({ page
     const h1 = page.locator(".resultado-cabecera h1");
     await expect(h1).toBeVisible({ timeout: 30_000 });
     titulos.push((await h1.textContent()) ?? "");
-    await expect(page.getByText("Forja no promete rentabilidad").first()).toBeVisible();
+    await expect(page.getByText("Resultados sobre datos pasados").first()).toBeVisible();
   }
   expect(titulos.sort()).toEqual(["Backtest", "Paridad", "Validación"]);
 

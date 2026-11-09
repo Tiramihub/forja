@@ -234,7 +234,7 @@ def exportar(
                     "resultados": [x.carpeta for x in ligados],
                     "con_resultados": con_resultados,
                     "aviso": "Las pruebas registradas no viajan: la N es la del almacén donde se "
-                    "importe. Forja no promete rentabilidad.",
+                    "importe.",
                 },
                 indent=2,
                 ensure_ascii=False,

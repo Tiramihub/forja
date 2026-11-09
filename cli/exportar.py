@@ -63,7 +63,6 @@ def ejecutar(args: argparse.Namespace) -> int:
     fichero = x.fichero
     print(f"Código: {fichero}")
     print("Un EA generado no se da por bueno hasta pasar la paridad con el Strategy Tester (§11).")
-    print("No promete rentabilidad.")
     return 0
 
 

@@ -442,8 +442,7 @@ export function Trabajos({
         {lista.data?.length === 0 && <li className="paleta-nota">Aún no hay trabajos.</li>}
       </ol>
       <p className="prop-ayuda">
-        Cada trabajo es el comando del CLI y cuenta en el registro igual. Ninguno promete
-        rentabilidad.
+        Cada trabajo es el comando del CLI y cuenta en el registro igual.
       </p>
     </section>
   );
