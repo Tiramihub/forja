@@ -518,7 +518,7 @@ def familia(registro: Registro, hash_familia: str, raiz: Path, umbral: float) ->
         fichero, col = ruta.split("#", 1)
         por_fichero.setdefault(fichero, []).append(col)
     srs: list[float] = []
-    n_grupos = 0
+    representantes: list[tuple[np.ndarray, np.ndarray]] = []  # (días, media del grupo)
     rutas_leidas = 0
     for fichero in sorted(por_fichero):
         # Otra versión pudo reescribir el fichero: lo que ya no está sigue contando en la N.
@@ -532,12 +532,55 @@ def familia(registro: Registro, hash_familia: str, raiz: Path, umbral: float) ->
         x = _matriz(camino, ["dia", *columnas])
         if x.shape[1] == 0:
             continue
+        dias = pq.read_table(camino, columns=["dia"]).column("dia").to_numpy()
         etiquetas = grupos(x, umbral)
         for g in np.unique(etiquetas):
-            srs.append(float(_sharpe(x[:, etiquetas == g].mean(axis=1, keepdims=True))[0]))
-        n_grupos += len(np.unique(etiquetas))
+            media = x[:, etiquetas == g].mean(axis=1)
+            srs.append(float(_sharpe(media[:, None])[0]))
+            representantes.append((np.asarray(dias), media))
     var_sr = float(np.var(srs, ddof=1)) if len(srs) > 1 else 0.0
+    n_grupos = len(set(agrupar_entre_matrices(representantes, umbral)))
     return Familia(rutas_leidas + sin_retornos, max(1, n_grupos + sin_retornos), var_sr)
+
+
+MIN_DIAS_COMUNES = 60  # por debajo, dos grupos de matrices distintas no se comparan
+
+
+def agrupar_entre_matrices(
+    representantes: list[tuple[np.ndarray, np.ndarray]], umbral: float
+) -> list[int]:
+    """Une los grupos de matrices distintas que se parecen (plan de la fase 2, pendiente): la
+    correlación de sus medias sobre los días comunes, con líderes, como `grupos`. Dos grupos sin
+    al menos `MIN_DIAS_COMUNES` días en común (ventanas del walk-forward que no se solapan)
+    siguen separados: la N no baja sin pruebas de que son la misma idea. Devuelve la etiqueta de
+    cada representante; el número de grupos es el de etiquetas distintas."""
+    if not representantes:
+        return []
+    todos = np.unique(np.concatenate([d for d, _ in representantes]))
+    m = np.full((len(todos), len(representantes)), np.nan)
+    for j, (d, v) in enumerate(representantes):
+        m[np.searchsorted(todos, d), j] = v
+    lideres: list[int] = []
+    etiquetas: list[int] = []
+    for j in range(len(representantes)):
+        mejor, cual = -np.inf, -1
+        if lideres:
+            ok = ~np.isnan(m[:, lideres]) & ~np.isnan(m[:, [j]])
+            n = ok.sum(axis=0)
+            for k, li in enumerate(lideres):
+                if n[k] < MIN_DIAS_COMUNES:
+                    continue
+                a, b = m[ok[:, k], li], m[ok[:, k], j]
+                if a.std() > 0 and b.std() > 0:
+                    c = float(np.corrcoef(a, b)[0, 1])
+                    if c > mejor:
+                        mejor, cual = c, k
+        if cual >= 0 and mejor > umbral:
+            etiquetas.append(cual)
+        else:
+            etiquetas.append(len(lideres))
+            lideres.append(j)
+    return etiquetas
 
 
 def dsr_de(rd: np.ndarray, fam: Familia, minimo: float, extra: int = 0) -> ResultadoDSR:
