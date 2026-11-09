@@ -57,6 +57,7 @@ CUBIERTAS = {
     "22_guardian",
     "23_guardian_regimen_spread",
     "24_logica_catalogo",
+    "25_catalogo_nativos",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 

@@ -1,0 +1,23 @@
+{% macro globales(n) %}
+int h_{{ n.id }} = INVALID_HANDLE;
+{% endmacro %}
+{% macro iniciar(n) %}
+   h_{{ n.id }} = iIchimoku(_Symbol, FORJA_TF, {{ n.p["tenkan"] }}, {{ n.p["kijun"] }}, {{ n.p["senkou"] }});
+   if(h_{{ n.id }} == INVALID_HANDLE)
+      return INIT_FAILED;
+{% endmacro %}
+{% macro calcular(n) %}
+   // Las nubes: MT5 ya aplica su desplazamiento al copiar el buffer, y en la barra 1 da la
+   // calculada hace kijun barras, la que se ve sobre ella.
+   if(CopyBuffer(h_{{ n.id }}, 0, 1, FORJA_PROFUNDIDAD, {{ n.salidas["tenkan"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 1, 1, FORJA_PROFUNDIDAD, {{ n.salidas["kijun"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 2, 1, FORJA_PROFUNDIDAD, {{ n.salidas["nube_a"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+   if(CopyBuffer(h_{{ n.id }}, 3, 1, FORJA_PROFUNDIDAD, {{ n.salidas["nube_b"] }}) < FORJA_PROFUNDIDAD)
+      return false;
+{% endmacro %}
+{% macro liberar(n) %}
+   IndicatorRelease(h_{{ n.id }});
+{% endmacro %}

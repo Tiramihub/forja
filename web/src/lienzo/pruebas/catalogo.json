@@ -45,6 +45,45 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "estructura",
+   "descripcion": "Fractales de Bill Williams como los de MT5, confirmados: el de una barra se sabe dos barras después, y el evento va ahí. El nivel es el del último confirmado en las últimas «ventana» barras.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "Barras que vale el nivel de un fractal",
+     "max": 5000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 200,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "abajo": "evento",
+    "arriba": "evento",
+    "nivel_abajo": "precio",
+    "nivel_arriba": "precio"
+   },
+   "tipo": "estructura.fractales",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "filtro",
    "descripcion": "Señal al azar, determinista por semilla y por fecha de la barra: entradas sin ventaja para calibrar la suite (§14) y comparar contra el azar.",
    "entradas": {},
@@ -855,6 +894,43 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Aroon: 100 · (N − barras desde el máximo, o el mínimo, de las últimas N + 1) / N. Con empate cuenta el más reciente.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "abajo": "serie",
+    "arriba": "serie"
+   },
+   "tipo": "indicador.aroon",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "ATR de MT5: media simple del rango verdadero.",
    "entradas": {},
    "entradas_opcionales": {},
@@ -1098,6 +1174,104 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Ichimoku de MT5 (iIchimoku). Las nubes son las que se ven sobre la barra: las calculadas hace «kijun» barras. Sin la Chikou, que mira el futuro.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "kijun": {
+     "descripcion": "",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 26,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "senkou": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 52,
+     "tipo": "int"
+    },
+    "tenkan": {
+     "descripcion": "",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 9,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "kijun": "precio",
+    "nube_a": "precio",
+    "nube_b": "precio",
+    "tenkan": "precio"
+   },
+   "tipo": "indicador.ichimoku",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media adaptativa de Kaufman (iAMA de MT5). En MQL4, que no la tiene, el EA la calcula igual desde el inicio del historial.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "lenta": {
+     "descripcion": "Periodo de la EMA lenta",
+     "max": 500,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    },
+    "periodo": {
+     "descripcion": "",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "rapida": {
+     "descripcion": "Periodo de la EMA rápida",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 2,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.kama",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Media ponderada lineal.",
    "entradas": {
     "serie": "serie"
@@ -1166,6 +1340,132 @@
     "senal": "serie"
    },
    "tipo": "indicador.macd",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Money Flow Index de MT5 (iMFI) con el volumen de ticks, de 0 a 100.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.mfi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Momentum de MT5 (iMomentum): x · 100 / x hace N barras.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.momentum",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "OBV de las últimas N barras: suma del volumen de ticks con el signo del cambio del cierre. El OBV acumulado depende de dónde empieza el histórico; este no.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 5000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.obv",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Tasa de cambio en %: (x − x hace N) / x hace N · 100.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 12,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.roc",
    "variante_confirmada": null
   },
   {
@@ -1363,6 +1663,42 @@
     "valor": "serie"
    },
    "tipo": "indicador.tema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Williams %R de MT5 (iWPR), de -100 a 0.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.williams_r",
    "variante_confirmada": null
   },
   {

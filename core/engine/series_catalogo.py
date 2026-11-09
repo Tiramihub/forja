@@ -6,7 +6,8 @@ from typing import Any
 import numpy as np
 
 from core.engine.mercado import Mercado
-from core.engine.series import Salidas, evaluador
+from core.engine.series import Salidas, desde_validos, evaluador, ohlc
+from core.indicators import catalogo as ind
 
 
 def _distancia(s: np.ndarray, tope: int) -> np.ndarray:
@@ -56,3 +57,59 @@ def _barras_desde(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sa
 def _retener(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     n = int(p["barras"])
     return {"senal": _distancia(e["senal"].astype(bool), n) < n}
+
+
+@evaluador("indicador.kama")
+def _kama(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    n, r, lenta = int(p["periodo"]), int(p["rapida"]), int(p["lenta"])
+    return {"valor": desde_validos(lambda x: ind.kama(x, n, r, lenta), e["serie"])}
+
+
+@evaluador("indicador.williams_r")
+def _williams_r(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    return {"valor": ind.williams_r(h, lo, c, int(p["periodo"]))}
+
+
+@evaluador("indicador.mfi")
+def _mfi(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    vol = np.asarray(m.barra.volumen, np.float64)
+    return {"valor": ind.mfi(h, lo, c, vol, int(p["periodo"]))}
+
+
+@evaluador("indicador.momentum")
+def _momentum(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return {"valor": desde_validos(lambda x: ind.momentum(x, int(p["periodo"])), e["serie"])}
+
+
+@evaluador("indicador.ichimoku")
+def _ichimoku(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    t, k, a, b = ind.ichimoku(h, lo, int(p["tenkan"]), int(p["kijun"]), int(p["senkou"]))
+    return {"tenkan": t, "kijun": k, "nube_a": a, "nube_b": b}
+
+
+@evaluador("indicador.roc")
+def _roc(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    return {"valor": ind.roc(e["serie"], int(p["periodo"]))}
+
+
+@evaluador("indicador.aroon")
+def _aroon(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    arriba, abajo = ind.aroon(h, lo, int(p["periodo"]))
+    return {"arriba": arriba, "abajo": abajo}
+
+
+@evaluador("indicador.obv")
+def _obv(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, _h, _lo, c = ohlc(m, p["precio"])
+    return {"valor": ind.obv_n(c, m.barra.volumen, int(p["barras"]))}
+
+
+@evaluador("estructura.fractales")
+def _fractales(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    ev_a, ev_b, nv_a, nv_b = ind.fractales(h, lo, int(p["ventana"]))
+    return {"arriba": ev_a, "abajo": ev_b, "nivel_arriba": nv_a, "nivel_abajo": nv_b}

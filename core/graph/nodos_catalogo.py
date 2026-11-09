@@ -9,6 +9,15 @@ from core.graph.tipos import TipoPuerto as P
 
 EXPORTABLES = frozenset(
     {
+        "estructura.fractales",
+        "indicador.aroon",
+        "indicador.ichimoku",
+        "indicador.kama",
+        "indicador.mfi",
+        "indicador.momentum",
+        "indicador.obv",
+        "indicador.roc",
+        "indicador.williams_r",
         "logica.barras_desde",
         "logica.dentro_rango",
         "logica.retener",
@@ -27,6 +36,10 @@ def _opcion(opciones: tuple[str, ...], defecto: str, desc: str = "") -> EspecPar
     return EspecParam(tipo="opcion", opciones=opciones, por_defecto=defecto, descripcion=desc)
 
 
+def _precio() -> EspecParam:
+    return _opcion(("bid", "medio"), "bid", "Precio de las barras: bid (como ve MT5) o medio")
+
+
 def registrar(c: Catalogo) -> None:
     for nodo in _nodos():
         c.registrar(nodo)
@@ -35,6 +48,112 @@ def registrar(c: Catalogo) -> None:
 
 def _nodos() -> list[TipoNodo]:
     return [
+        # --- indicadores nativos de MT5 ---------------------------------------------------
+        TipoNodo(
+            tipo="indicador.kama",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={
+                "periodo": _int(1, 500, 10),
+                "rapida": _int(1, 100, 2, "Periodo de la EMA rápida"),
+                "lenta": _int(2, 500, 30, "Periodo de la EMA lenta"),
+            },
+            descripcion=(
+                "Media adaptativa de Kaufman (iAMA de MT5). En MQL4, que no la tiene, el EA la "
+                "calcula igual desde el inicio del historial."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.williams_r",
+            categoria="indicador",
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(1, 1000, 14), "precio": _precio()},
+            descripcion="Williams %R de MT5 (iWPR), de -100 a 0.",
+        ),
+        TipoNodo(
+            tipo="indicador.mfi",
+            categoria="indicador",
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(1, 1000, 14), "precio": _precio()},
+            descripcion="Money Flow Index de MT5 (iMFI) con el volumen de ticks, de 0 a 100.",
+        ),
+        TipoNodo(
+            tipo="indicador.momentum",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(1, 1000, 14)},
+            descripcion="Momentum de MT5 (iMomentum): x · 100 / x hace N barras.",
+        ),
+        TipoNodo(
+            tipo="indicador.ichimoku",
+            categoria="indicador",
+            salidas={
+                "tenkan": P.PRECIO,
+                "kijun": P.PRECIO,
+                "nube_a": P.PRECIO,
+                "nube_b": P.PRECIO,
+            },
+            params={
+                "tenkan": _int(1, 500, 9),
+                "kijun": _int(1, 500, 26),
+                "senkou": _int(1, 1000, 52),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "Ichimoku de MT5 (iIchimoku). Las nubes son las que se ven sobre la barra: las "
+                "calculadas hace «kijun» barras. Sin la Chikou, que mira el futuro."
+            ),
+        ),
+        # --- indicadores calculados ---------------------------------------------------------
+        TipoNodo(
+            tipo="indicador.roc",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(1, 1000, 12)},
+            descripcion="Tasa de cambio en %: (x − x hace N) / x hace N · 100.",
+        ),
+        TipoNodo(
+            tipo="indicador.aroon",
+            categoria="indicador",
+            salidas={"arriba": P.SERIE, "abajo": P.SERIE},
+            params={"periodo": _int(1, 1000, 14), "precio": _precio()},
+            descripcion=(
+                "Aroon: 100 · (N − barras desde el máximo, o el mínimo, de las últimas N + 1) / N. "
+                "Con empate cuenta el más reciente."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.obv",
+            categoria="indicador",
+            salidas={"valor": P.SERIE},
+            params={"barras": _int(1, 5000, 20), "precio": _precio()},
+            descripcion=(
+                "OBV de las últimas N barras: suma del volumen de ticks con el signo del cambio "
+                "del cierre. El OBV acumulado depende de dónde empieza el histórico; este no."
+            ),
+        ),
+        TipoNodo(
+            tipo="estructura.fractales",
+            categoria="estructura",
+            salidas={
+                "arriba": P.EVENTO,
+                "abajo": P.EVENTO,
+                "nivel_arriba": P.PRECIO,
+                "nivel_abajo": P.PRECIO,
+            },
+            params={
+                "ventana": _int(1, 5000, 200, "Barras que vale el nivel de un fractal"),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "Fractales de Bill Williams como los de MT5, confirmados: el de una barra se sabe "
+                "dos barras después, y el evento va ahí. El nivel es el del último confirmado en "
+                "las últimas «ventana» barras."
+            ),
+        ),
         # --- lógica y matemática ----------------------------------------------------------
         TipoNodo(
             tipo="matematica.absoluto",

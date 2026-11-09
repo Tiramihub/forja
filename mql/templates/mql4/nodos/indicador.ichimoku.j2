@@ -1,0 +1,17 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int k = i + 1;  // como en MQL5: el buffer de las nubes ya va desplazado
+      {{ n.salidas["tenkan"] }}[i] = iIchimoku(_Symbol, FORJA_TF, {{ n.p["tenkan"] }}, {{ n.p["kijun"] }}, {{ n.p["senkou"] }}, MODE_TENKANSEN, i + 1);
+      {{ n.salidas["kijun"] }}[i] = iIchimoku(_Symbol, FORJA_TF, {{ n.p["tenkan"] }}, {{ n.p["kijun"] }}, {{ n.p["senkou"] }}, MODE_KIJUNSEN, i + 1);
+      {{ n.salidas["nube_a"] }}[i] = iIchimoku(_Symbol, FORJA_TF, {{ n.p["tenkan"] }}, {{ n.p["kijun"] }}, {{ n.p["senkou"] }}, MODE_SENKOUSPANA, k);
+      {{ n.salidas["nube_b"] }}[i] = iIchimoku(_Symbol, FORJA_TF, {{ n.p["tenkan"] }}, {{ n.p["kijun"] }}, {{ n.p["senkou"] }}, MODE_SENKOUSPANB, k);
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -42,6 +42,10 @@ VENTANA = {
     "matematica.pendiente": "{id}_barras",
     "logica.barras_desde": "{id}_maximo",
     "logica.retener": "{id}_barras",
+    "indicador.roc": "{id}_periodo",
+    "indicador.aroon": "({id}_periodo + 1)",
+    "indicador.obv": "({id}_barras + 1)",
+    "estructura.fractales": "({id}_ventana + 5)",
     # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
@@ -63,6 +67,8 @@ NATIVOS = frozenset(
         "indicador.macd",
         "indicador.bollinger",
         "indicador.desviacion",
+        "indicador.kama",
+        "indicador.momentum",
     }
 )
 # Los precios que un nodo lee por su cuenta, sin tenerlos como entrada.
@@ -73,6 +79,9 @@ PRECIOS_PROPIOS = {
     "nivel.minimo_n": ("low",),
     "indicador.supertrend": ("high", "low", "close"),
     "filtro.regimen": ("high", "low", "close"),
+    "indicador.aroon": ("high", "low"),
+    "indicador.obv": ("close",),
+    "estructura.fractales": ("high", "low"),
     "guardian.pausa_regimen": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),

@@ -1,0 +1,59 @@
+{# MQL4 no tiene iAMA: la AMA se calcula como AMA.mq5 de MT5, desde la barra mas antigua del
+   historial, y en cada barra nueva solo se anade lo que falta. `p` cuenta desde la mas antigua
+   (no cambia al abrir una barra); el desplazamiento de la barra es total - p. #}
+{% macro globales(n) %}
+double ama_{{ n.id }}[];
+int    ama_hechas_{{ n.id }} = 0;
+datetime ama_primera_{{ n.id }} = 0;
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: AMA de Kaufman, recursiva desde el inicio del historial
+   {
+    int total = iBars(_Symbol, FORJA_TF) - 1;  // barras cerradas: desplazamientos 1..total
+    int per = {{ n.p["periodo"] }};
+    double sc_r = 2.0 / ({{ n.p["rapida"] }} + 1.0), sc_l = 2.0 / ({{ n.p["lenta"] }} + 1.0);
+    if(total < per + 1)
+       return false;
+    datetime primera = iTime(_Symbol, FORJA_TF, total);
+    if(primera != ama_primera_{{ n.id }})  // el historial ha cambiado por detras: se rehace
+      {
+       ama_hechas_{{ n.id }} = 0;
+       ama_primera_{{ n.id }} = primera;
+      }
+    ArrayResize(ama_{{ n.id }}, total);
+    for(int p = ama_hechas_{{ n.id }}; p < total; p++)
+      {
+       int s = total - p;
+       double x = iMA(_Symbol, FORJA_TF, 1, 0, MODE_SMA, {{ n.extra["aplicado"] }}, s);
+       if(p < per - 1)
+         {
+          ama_{{ n.id }}[p] = EMPTY_VALUE;
+          continue;
+         }
+       if(p == per - 1)
+         {
+          ama_{{ n.id }}[p] = x;
+          continue;
+         }
+       double senal = MathAbs(x - iMA(_Symbol, FORJA_TF, 1, 0, MODE_SMA, {{ n.extra["aplicado"] }}, s + per));
+       double ruido = 0.0;
+       for(int d = 0; d < per; d++)
+          ruido += MathAbs(iMA(_Symbol, FORJA_TF, 1, 0, MODE_SMA, {{ n.extra["aplicado"] }}, s + d)
+                           - iMA(_Symbol, FORJA_TF, 1, 0, MODE_SMA, {{ n.extra["aplicado"] }}, s + d + 1));
+       double er = ruido != 0.0 ? senal / ruido : 0.0;
+       double ssc = er * (sc_r - sc_l) + sc_l;
+       double prev = ama_{{ n.id }}[p - 1];
+       ama_{{ n.id }}[p] = ssc * ssc * (x - prev) + prev;
+      }
+    ama_hechas_{{ n.id }} = total;
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       int p = total - 1 - i;
+       {{ n.salidas["valor"] }}[i] = p >= per ? ama_{{ n.id }}[p] : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -41,6 +41,7 @@ CUBIERTAS = [
     "22_guardian",
     "23_guardian_regimen_spread",
     "24_logica_catalogo",
+    "25_catalogo_nativos",
 ]
 
 

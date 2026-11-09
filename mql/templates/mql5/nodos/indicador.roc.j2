@@ -1,0 +1,16 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: (x - x hace N) / x hace N * 100; sin dato, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int k = i + {{ n.p["periodo"] }};
+      double x = {{ n.e["serie"] }}[i];
+      double antes = k < FORJA_PROFUNDIDAD ? {{ n.e["serie"] }}[k] : EMPTY_VALUE;
+      {{ n.salidas["valor"] }}[i] = Valido(x) && Valido(antes) && antes != 0.0 ? (x - antes) * 100.0 / antes : EMPTY_VALUE;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}
