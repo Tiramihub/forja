@@ -286,3 +286,22 @@ tras reiniciar el EA; el drawdown del EA es el de la cuenta (retiradas y otros E
 búsquedas del Quant Lab no se heredan en la N del EA recreado.
 
 **Siguiente:** la fase 5b (IA, Self-Healer, anomalías, análisis de mercado y escáner), con su plan.
+
+## Avance de la fase 5b
+
+- **Riesgo en modo recuperación** (ADR-0018): el riesgo baja mientras el balance esté por debajo de
+  su máximo; paridad real (referencia 33, EURUSD, 826 de 826).
+- **Análisis cuantitativo de mercado** (14 secciones, Benjamini-Hochberg y estabilidad en tercios) y
+  **escáner de las 8 familias** con sus 14 métricas, «best», «avoid» y aviso de cambio de régimen,
+  con sus pantallas. Todo termina en el corte del activo (ADR-0037) y cada mirada cuenta.
+- **Nodos de IA** `ia.perceptron` e `ia.bosque` (el `ia.random_forest` de ADR-0017): walk-forward
+  sin mirar el futuro y modelo congelado en el grafo (ADR-0043, `forja congelar`); familia `ia`
+  medida en el tester sin divergencias y referencia 34 con paridad real.
+- **Kelly** (ADR-0018): `riesgo.kelly` (fraccional con tope) y `riesgo.kelly_regimen` (el tope del
+  estado del clasificador en la última barra cerrada; en su calentamiento, el más bajo). Mira los
+  últimos cierres completos de su orden; hasta tener el mínimo usa el riesgo inicial, y con Kelly
+  negativo, el piso, para seguir midiendo. El EA guarda los cierres en variables globales, como el
+  resto del Guardian. Referencia 35 con paridad real.
+
+**Falta:** `guardian.self_healer`, `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
+`ia.smart_router` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.

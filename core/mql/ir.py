@@ -67,10 +67,15 @@ VENTANA = {
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
     "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
     "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
+    "riesgo.kelly_regimen": str(_CALENTAMIENTO_REGIMEN),
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
-# Los del Guardian que el EA calcula como una serie más: el régimen, con la plantilla del filtro.
-GUARDIAN_SERIE = {"guardian.pausa_regimen": {"senal": "senal", "estado": "estado"}}
+# Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla
+# del filtro (la pausa por régimen y el Kelly con su tope por régimen).
+GUARDIAN_SERIE = {
+    "guardian.pausa_regimen": {"senal": "senal", "estado": "estado"},
+    "riesgo.kelly_regimen": {"senal": "senal", "estado": "estado"},
+}
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
 NATIVOS = frozenset(
     {
@@ -112,6 +117,7 @@ PRECIOS_PROPIOS = {
     "indicador.wavetrend": ("high", "low", "close"),
     "indicador.ttm_squeeze": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
+    "riesgo.kelly_regimen": ("high", "low", "close"),
     "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
@@ -306,6 +312,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             return nodos[cuales[0].id] if cuales else None
 
         riesgo = next(m for m in enganchados if m.tipo.startswith("riesgo."))
+        nodos[riesgo.id].extra["orden"] = len(ordenes)  # el Kelly lee los cierres de su orden
         ordenes.append(
             OrdenIR(
                 nodo=nodos[n.id],

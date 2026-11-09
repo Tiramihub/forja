@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-35-kelly",
+  "nombre": "Referencia 35: cruce rápido de medias con Kelly fraccional (compras con tope fijo, ventas con tope por régimen)",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 5}}},
+    {"id": "lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 13}}},
+    {"id": "sube", "tipo": "logica.cruza_arriba", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "baja", "tipo": "logica.cruza_abajo", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "sube"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "riesgo_compra", "tipo": "riesgo.kelly", "entradas": {"orden": "compra"}, "params": {"fraccion": {"valor": 0.5}, "inicial_pct": {"valor": 1.0}, "piso_pct": {"valor": 0.25}, "ventana": {"valor": 40}, "minimo": {"valor": 10}, "tope_pct": {"valor": 2.0}}},
+    {"id": "stop_compra", "tipo": "salida.stop_atr", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_compra", "tipo": "salida.objetivo_r", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}}},
+    {"id": "venta", "tipo": "orden.mercado", "entradas": {"senal": "baja"}, "params": {"direccion": {"valor": "corto"}}},
+    {"id": "riesgo_venta", "tipo": "riesgo.kelly_regimen", "entradas": {"orden": "venta"}, "params": {"fraccion": {"valor": 0.5}, "inicial_pct": {"valor": 1.0}, "piso_pct": {"valor": 0.25}, "ventana": {"valor": 40}, "minimo": {"valor": 10}, "tope_tendencia_alcista": {"valor": 2.0}, "tope_tendencia_bajista": {"valor": 2.0}, "tope_rango_tranquilo": {"valor": 1.0}, "tope_rango_volatil": {"valor": 0.5}, "tope_choque": {"valor": 0.25}, "tope_reversivo": {"valor": 1.0}, "tope_paseo_aleatorio": {"valor": 0.5}}},
+    {"id": "stop_venta", "tipo": "salida.stop_atr", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_venta", "tipo": "salida.objetivo_r", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}}}
+  ]
+}

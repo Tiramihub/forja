@@ -90,11 +90,15 @@ I_S_MODO, I_T_MODO, I_TRAIL, I_BE, I_PARCIAL, I_TI_MODO, I_TI_N = 6, 7, 8, 9, 10
 I_VIERNES, I_VI_MIN, I_CONTRARIA, I_R_MODO, I_COLOCACION = 13, 14, 15, 16, 17
 # Guardian (plan de la fase 5, §2): pérdidas seguidas, sus barras de pausa y las del DD total.
 I_G_PERD, I_G_PBARRAS, I_G_DDBARRAS = 18, 19, 20
-N_INT = 21
+I_K_VENTANA, I_K_MINIMO = 21, 22  # Kelly (ADR-0018): cierres que mira y mínimo para usarlo
+N_INT = 23
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
 R_G_DDD, R_G_DDT = 5, 6  # drawdown diario y total del balance, en %; 0: sin esa regla
 R_REC_DD, R_REC_FACTOR = 7, 8  # modo recuperación: drawdown que lo activa y factor del riesgo
-N_REAL = 9
+R_K_FRACCION, R_K_PISO = 9, 10  # Kelly: la fracción y el riesgo mínimo, en %
+N_REAL = 11
+# Los cierres de cada orden que se guardan para el Kelly (la ventana máxima del nodo).
+K_MAX = 500
 
 INF = np.inf
 
@@ -309,11 +313,15 @@ def _guardian(
     g_racha: np.ndarray,
     g_pausa_j: np.ndarray,
     g_pausa_dia: np.ndarray,
+    k_hist: np.ndarray,
 ) -> None:
     """Tras cada cierre: la racha de pérdidas de su orden y el drawdown del balance, que pausa las
     entradas nuevas (plan de la fase 5, §2). Un cierre parcial no cuenta en la racha.
-    g_estado = [pico del balance, balance al empezar el día]."""
+    g_estado = [pico del balance, balance al empezar el día].
+    k_hist[o] = [cierres contados, netos de los últimos K_MAX en anillo]: el Kelly."""
     if motivo != PARCIAL:
+        k_hist[o, 1 + int(k_hist[o, 0]) % K_MAX] = neto
+        k_hist[o, 0] += 1.0
         g_racha[o] = g_racha[o] + 1 if neto < 0 else 0
         n = o_int[o, I_G_PERD]
         if n > 0 and g_racha[o] >= n:
@@ -328,6 +336,41 @@ def _guardian(
         ddt = o_real[oo, R_G_DDT]
         if ddt > 0.0 and g_estado[0] > 0.0 and g_estado[0] - balance >= g_estado[0] * ddt / 100.0:
             g_pausa_j[oo] = max(g_pausa_j[oo], j + o_int[oo, I_G_DDBARRAS])
+
+
+@njit(cache=True)
+def kelly_pct(
+    o: int, k_hist: np.ndarray, o_int: np.ndarray, o_real: np.ndarray, tope: float
+) -> float:
+    """El riesgo en % del Kelly fraccional (ADR-0018) con los últimos cierres de la orden, del más
+    antiguo al más reciente. Con menos de «minimo» cierres, el riesgo inicial. Kelly:
+    f = W − (1 − W) / B, con W el acierto y B la ganancia media entre la pérdida media; el riesgo
+    es «fraccion» · f, entre el piso y el tope. Sin pérdidas, el tope; sin ganancias, el piso."""
+    total = int(k_hist[o, 0])
+    n = min(total, int(o_int[o, I_K_VENTANA]), K_MAX)
+    if n < o_int[o, I_K_MINIMO]:
+        return min(float(o_real[o, R_R_VAL]), tope)
+    ganan = 0
+    pierden = 0
+    sg = 0.0
+    sp = 0.0
+    for i in range(total - n, total):
+        v = k_hist[o, 1 + i % K_MAX]
+        if v > 0.0:
+            ganan += 1
+            sg += v
+        elif v < 0.0:
+            pierden += 1
+            sp -= v
+    piso = float(o_real[o, R_K_PISO])
+    if pierden == 0:
+        return tope
+    if ganan == 0:
+        return min(piso, tope)
+    w = ganan / n
+    b = (sg / ganan) / (sp / pierden)
+    f = float(o_real[o, R_K_FRACCION]) * (w - (1.0 - w) / b) * 100.0
+    return min(max(f, piso), tope)
 
 
 @njit(cache=True)
@@ -363,6 +406,7 @@ def simular(
     tr_dist: np.ndarray,
     co_senal: np.ndarray,
     g_bloqueo: np.ndarray,
+    r_tope: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -448,6 +492,7 @@ def simular(
     g_pausa_j = np.full(n_ord, -1, np.int64)  # sin entradas nuevas mientras la barra < esto
     g_pausa_dia = np.full(n_ord, -1, np.int64)  # sin entradas nuevas en este día del bróker
     g_estado = np.array([capital, capital])
+    k_hist = np.zeros((n_ord, K_MAX + 1))
     j_ult = 0
 
     for k in range(n):
@@ -557,6 +602,7 @@ def simular(
                 g_racha,
                 g_pausa_j,
                 g_pausa_dia,
+                k_hist,
             )
             p_act[p] = False
 
@@ -742,6 +788,11 @@ def simular(
                 lotes = r_val
             else:
                 riesgo = eq_actual * r_val / 100.0 if r_modo in (1, 3) else r_val
+                if r_modo == 4:
+                    # Kelly fraccional (ADR-0018), con el tope de la barra en que se decidió.
+                    riesgo = (
+                        eq_actual * kelly_pct(o, k_hist, o_int, o_real, r_tope[o, j_sen]) / 100.0
+                    )
                 if r_modo == 3:
                     # Modo recuperación (ADR-0018): con el balance a dd % de su máximo o más.
                     pico = g_estado[0]
@@ -887,6 +938,7 @@ def simular(
                     g_racha,
                     g_pausa_j,
                     g_pausa_dia,
+                    k_hist,
                 )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
@@ -969,6 +1021,7 @@ def simular(
                     g_racha,
                     g_pausa_j,
                     g_pausa_dia,
+                    k_hist,
                 )
                 p_act[p] = False
             margen_usado = 0.0
@@ -1035,6 +1088,7 @@ def simular(
                 g_racha,
                 g_pausa_j,
                 g_pausa_dia,
+                k_hist,
             )
             p_act[p] = False
         equity[k] = balance

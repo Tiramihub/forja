@@ -51,6 +51,7 @@ CUBIERTAS = [
     "32_guardian_anomalias",
     "33_modo_recuperacion",
     "34_ia",
+    "35_kelly",
 ]
 
 

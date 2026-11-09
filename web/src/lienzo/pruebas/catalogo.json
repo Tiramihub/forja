@@ -3496,6 +3496,184 @@
   },
   {
    "categoria": "riesgo",
+   "descripcion": "Kelly fraccional con tope: arriesga «fraccion» veces el Kelly (acierto menos fallo entre la relación ganancia/pérdida) de los últimos «ventana» cierres de la orden, entre «piso_pct» y «tope_pct». Hasta tener «minimo» cierres, «inicial_pct».",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "fraccion": {
+     "descripcion": "Fracción del Kelly completo",
+     "max": 1.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.25,
+     "tipo": "float"
+    },
+    "inicial_pct": {
+     "descripcion": "% de riesgo hasta tener «minimo» cierres",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "minimo": {
+     "descripcion": "Cierres necesarios para usar el Kelly",
+     "max": 500,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    },
+    "piso_pct": {
+     "descripcion": "% mínimo, también con Kelly negativo",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.25,
+     "tipo": "float"
+    },
+    "tope_pct": {
+     "descripcion": "% máximo de riesgo",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Últimos cierres de la orden que se miran",
+     "max": 500,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": true,
+   "salidas": {},
+   "tipo": "riesgo.kelly",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
+   "descripcion": "Kelly fraccional con su tope por régimen (ADR-0018): como riesgo.kelly, con el tope del estado del clasificador de 7 estados en la última barra cerrada. En su calentamiento, el tope más bajo.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "fraccion": {
+     "descripcion": "Fracción del Kelly completo",
+     "max": 1.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.25,
+     "tipo": "float"
+    },
+    "inicial_pct": {
+     "descripcion": "% de riesgo hasta tener «minimo» cierres",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "minimo": {
+     "descripcion": "Cierres necesarios para usar el Kelly",
+     "max": 500,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    },
+    "piso_pct": {
+     "descripcion": "% mínimo, también con Kelly negativo",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.25,
+     "tipo": "float"
+    },
+    "tope_choque": {
+     "descripcion": "% máximo en choque",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.25,
+     "tipo": "float"
+    },
+    "tope_paseo_aleatorio": {
+     "descripcion": "% máximo en paseo_aleatorio",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "tope_rango_tranquilo": {
+     "descripcion": "% máximo en rango_tranquilo",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "tope_rango_volatil": {
+     "descripcion": "% máximo en rango_volatil",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "tope_reversivo": {
+     "descripcion": "% máximo en reversivo",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    },
+    "tope_tendencia_alcista": {
+     "descripcion": "% máximo en tendencia_alcista",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "tope_tendencia_bajista": {
+     "descripcion": "% máximo en tendencia_bajista",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Últimos cierres de la orden que se miran",
+     "max": 500,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": true,
+   "salidas": {},
+   "tipo": "riesgo.kelly_regimen",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
    "descripcion": "Siempre el mismo tamaño.",
    "entradas": {
     "orden": "orden"

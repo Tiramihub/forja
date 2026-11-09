@@ -245,3 +245,60 @@ def test_modo_recuperacion_reduce_el_riesgo_en_drawdown() -> None:
     ops = correr(CICLO * 4, grafo([stop(0.5)], riesgo=riesgo)).operaciones.to_pylist()
     lotes = [round(o["lotes"]) for o in ops]
     assert lotes[0] > lotes[2] and lotes[2] == pytest.approx(lotes[1] / 2, rel=0.1)
+
+
+def kelly(**params: float) -> dict[str, Any]:
+    base = {"fraccion": 0.25, "inicial_pct": 2.0, "piso_pct": 0.5, "ventana": 100, "minimo": 5,
+            "tope_pct": 3.0}  # fmt: skip
+    base.update(params)
+    return {"id": "riesgo", "tipo": "riesgo.kelly", "entradas": {"orden": "entrada"},
+            "params": {k: {"valor": v} for k, v in base.items()}}  # fmt: skip
+
+
+def test_kelly_pct_a_mano() -> None:
+    """Acierto del 60 % con ganancia media 1,5 veces la pérdida media: f = 0,6 − 0,4 / 1,5 = 1/3;
+    un cuarto de Kelly es el 8,33 %, que el tope deja en lo que diga."""
+    from core.engine import nucleo as nu
+
+    o_int = np.zeros((1, nu.N_INT), np.int64)
+    o_real = np.zeros((1, nu.N_REAL))
+    o_int[0, nu.I_K_VENTANA], o_int[0, nu.I_K_MINIMO] = 10, 5
+    o_real[0, nu.R_R_VAL], o_real[0, nu.R_K_FRACCION], o_real[0, nu.R_K_PISO] = 1.0, 0.25, 0.1
+    k = np.zeros((1, nu.K_MAX + 1))
+    assert nu.kelly_pct(0, k, o_int, o_real, 5.0) == 1.0  # sin cierres: el inicial
+    # 30 cierres antiguos que la ventana de 10 ya no ve, y los 10 últimos: 6 ganan 15, 4 pierden 10.
+    netos = [-99.0] * 30 + [15.0, -10.0] * 4 + [15.0, 15.0]
+    for v in netos:
+        k[0, 1 + int(k[0, 0]) % nu.K_MAX] = v
+        k[0, 0] += 1
+    assert nu.kelly_pct(0, k, o_int, o_real, 20.0) == pytest.approx(25.0 / 3.0)
+    assert nu.kelly_pct(0, k, o_int, o_real, 2.0) == 2.0
+    # El anillo da la vuelta: con más de K_MAX cierres se miran los últimos.
+    for v in [-99.0] * nu.K_MAX + netos[30:]:
+        k[0, 1 + int(k[0, 0]) % nu.K_MAX] = v
+        k[0, 0] += 1
+    assert nu.kelly_pct(0, k, o_int, o_real, 20.0) == pytest.approx(25.0 / 3.0)
+
+
+def test_kelly_baja_al_piso_tras_perder() -> None:
+    """Riesgo inicial del 2 % (400 lotes con stop de 0,5) hasta 5 cierres; todos pierden, así que
+    el Kelly es negativo y el riesgo pasa al piso del 0,5 %: la cuarta parte."""
+    ops = correr(CICLO * 8, grafo([stop(0.5)], riesgo=kelly())).operaciones.to_pylist()
+    lotes_ = [round(o["lotes"]) for o in ops]
+    assert len(lotes_) == 8
+    assert lotes_[0] == 400 and lotes_[5] == pytest.approx(lotes_[4] / 4, rel=0.1)
+
+
+def test_kelly_regimen_tope_por_estado() -> None:
+    from core.engine.compilar import topes_kelly
+    from core.engine.motor import regimen_de_barras
+    from core.regime.clasificador import ESTADOS
+    from tests.lookahead.test_lookahead_nodos import _mercado
+
+    m = _mercado("M15")
+    q = {f"tope_{e}": float(i + 1) for i, e in enumerate(ESTADOS)}
+    topes = topes_kelly(m, "riesgo.kelly_regimen", q)
+    estado = regimen_de_barras(m)
+    assert (topes[estado < 0] == 1.0).all()
+    assert (topes[estado >= 0] == estado[estado >= 0] + 1.0).all()
+    assert (estado >= 0).any()

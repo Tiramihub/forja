@@ -1,0 +1,23 @@
+{# Kelly fraccional con su tope por regimen (ADR-0018): el EA calcula el regimen como el
+   filtro.regimen, y el tope es el del estado de la ultima barra cerrada; en el calentamiento,
+   el mas bajo, como el motor (core/engine/compilar.py, `topes_kelly`). #}
+{% import "mql5/nodos/filtro.regimen.j2" as r %}
+{% macro globales(n) %}{{ r.globales(n) }}
+{{ tope(n) }}{% endmacro %}
+{% macro tope(n) %}
+double KellyTope_{{ n.id }}()
+  {
+   double topes[7];
+{% for e in n.extra["regimen"]["estados"] %}
+   topes[{{ loop.index0 }}] = {{ n.p["tope_" + e] }};
+{% endfor %}
+   double e = {{ n.salidas["estado"] }}[0];
+   if(e == EMPTY_VALUE || e < 0.0)
+      return topes[ArrayMinimum(topes)];
+   return topes[(int)e];
+  }
+{% endmacro %}
+{% macro iniciar(n) %}{{ r.iniciar(n) }}{% endmacro %}
+{% macro calcular(n) %}{{ r.calcular(n) }}{% endmacro %}
+{% macro liberar(n) %}{{ r.liberar(n) }}{% endmacro %}
+{% macro lotes(n) %}LotesPorRiesgo(AccountInfoDouble(ACCOUNT_EQUITY) * GuardianKelly({{ n.extra["orden"] }}, {{ n.p["fraccion"] }}, {{ n.p["inicial_pct"] }}, {{ n.p["piso_pct"] }}, KellyTope_{{ n.id }}(), {{ n.p["ventana"] }}, {{ n.p["minimo"] }}) / 100.0, dist){% endmacro %}

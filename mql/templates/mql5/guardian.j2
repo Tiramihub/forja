@@ -23,6 +23,11 @@ long     g_vistos[];                 // los tickets ya contados de esa hora
 {% if ea.ordenes | selectattr("spread") | list or ea.ordenes | selectattr("anomalias") | list %}
 long     g_sp[];                     // el spread, en puntos, al abrir cada barra de la estrategia
 {% endif %}
+{% if kelly %}
+#define FORJA_K_MAX 500
+double   g_k[{{ n_ordenes }}][FORJA_K_MAX];  // Kelly: los netos de los ultimos cierres, en anillo
+int      g_kn[{{ n_ordenes }}];              // cierres contados de cada orden
+{% endif %}
 {% if not mql4 %}
 long     g_pos[];                    // posiciones abiertas: su volumen sin cerrar y la comision de entrada
 double   g_pos_vol[];
@@ -49,6 +54,11 @@ void GuardianGuardar()
       GlobalVariableSet(GuardianClave("n" + IntegerToString(o)), g_pausa_n[o]);
       GlobalVariableSet(GuardianClave("d" + IntegerToString(o)), (double)g_pausa_dia[o]);
      }
+{% for o in kelly %}
+   GlobalVariableSet(GuardianClave("kn{{ o }}"), g_kn[{{ o }}]);
+   for(int i = 0; i < MathMin(g_kn[{{ o }}], FORJA_K_MAX); i++)
+      GlobalVariableSet(GuardianClave("k{{ o }}_" + IntegerToString(i)), g_k[{{ o }}][i]);
+{% endfor %}
   }
 
 bool GuardianVisto(const long ticket)
@@ -94,6 +104,9 @@ void GuardianIniciar()
    for(int o = 0; o < {{ n_ordenes }}; o++)
       g_pausa_t[o] = 0;
    ArrayResize(g_vistos, 0);
+{% if kelly %}
+   ArrayInitialize(g_kn, 0);
+{% endif %}
    g_pico = balance;
    g_desde = TimeCurrent();
    if(GlobalVariableCheck(GuardianClave("desde")))
@@ -111,6 +124,11 @@ void GuardianIniciar()
          g_pausa_n[o] = (int)GlobalVariableGet(GuardianClave("n" + IntegerToString(o)));
          g_pausa_dia[o] = (long)GlobalVariableGet(GuardianClave("d" + IntegerToString(o)));
         }
+{% for o in kelly %}
+      g_kn[{{ o }}] = GlobalVariableCheck(GuardianClave("kn{{ o }}")) ? (int)GlobalVariableGet(GuardianClave("kn{{ o }}")) : 0;
+      for(int i = 0; i < MathMin(g_kn[{{ o }}], FORJA_K_MAX); i++)
+         g_k[{{ o }}][i] = GlobalVariableGet(GuardianClave("k{{ o }}_" + IntegerToString(i)));
+{% endfor %}
      }
    g_dia = DiaDe(TimeCurrent());
    g_dia_ini = balance - GuardianMovido((datetime)(g_dia * 86400));
@@ -150,6 +168,10 @@ void GuardianTrasCierre(const int orden, const double neto, const bool ultimo, c
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
      {
+{% if kelly %}
+      g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
+      g_kn[orden]++;
+{% endif %}
       g_racha[orden] = neto < 0.0 ? g_racha[orden] + 1 : 0;
 {% for o in ea.ordenes if o.perdidas %}
       if(orden == {{ o.indice }} && g_racha[orden] >= {{ o.perdidas.p["perdidas"] }})
@@ -473,6 +495,45 @@ bool GuardianEnRecuperacion(const double dd_pct)
   {
    double balance = {{ balance }};
    return g_pico > 0.0 && g_pico - balance >= g_pico * dd_pct / 100.0;
+  }
+
+{% endif %}
+{% if kelly %}
+//+------------------------------------------------------------------+
+//| Kelly fraccional (ADR-0018), como `kelly_pct` del motor: con los |
+//| ultimos cierres de la orden, del mas antiguo al mas reciente.    |
+//+------------------------------------------------------------------+
+double GuardianKelly(const int orden, const double fraccion, const double inicial, const double piso, const double tope, const int ventana, const int minimo)
+  {
+   int total = g_kn[orden];
+   int n = MathMin(MathMin(total, ventana), FORJA_K_MAX);
+   if(n < minimo)
+      return MathMin(inicial, tope);
+   int ganan = 0, pierden = 0;
+   double sg = 0.0, sp = 0.0;
+   for(int i = total - n; i < total; i++)
+     {
+      double v = g_k[orden][i % FORJA_K_MAX];
+      if(v > 0.0)
+        {
+         ganan++;
+         sg += v;
+        }
+      else
+         if(v < 0.0)
+           {
+            pierden++;
+            sp -= v;
+           }
+     }
+   if(pierden == 0)
+      return tope;
+   if(ganan == 0)
+      return MathMin(piso, tope);
+   double w = (double)ganan / n;
+   double b = (sg / ganan) / (sp / pierden);
+   double f = fraccion * (w - (1.0 - w) / b) * 100.0;
+   return MathMin(MathMax(f, piso), tope);
   }
 
 {% endif %}

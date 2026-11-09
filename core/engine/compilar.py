@@ -48,7 +48,22 @@ class Plan:
     co_senal: np.ndarray
     # Guardian por régimen o spread: la señal de la barra j no abre (plan de la fase 5, §2).
     g_bloqueo: np.ndarray
+    r_tope: np.ndarray  # Kelly: el tope del riesgo en % en cada barra (por régimen, o fijo)
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
+
+
+def topes_kelly(m: Mercado, tipo: str, q: dict[str, Any]) -> np.ndarray:
+    """El tope del Kelly en cada barra de la estrategia: fijo, o el del régimen de esa barra
+    (ADR-0018). En el calentamiento del clasificador, el tope más bajo."""
+    if tipo == "riesgo.kelly":
+        return np.full(m.barra.n, float(q["tope_pct"]))
+    from core.engine.motor import regimen_de_barras
+    from core.regime.clasificador import ESTADOS
+
+    topes = np.array([float(q[f"tope_{e}"]) for e in ESTADOS])
+    estado = regimen_de_barras(m)
+    out: np.ndarray = np.where(estado >= 0, topes[np.maximum(estado, 0)], topes.min())
+    return out
 
 
 def _params(nodo: Nodo) -> dict[str, Any]:
@@ -226,6 +241,7 @@ def compilar(
     tr_dist = np.full((no, nj), np.nan)
     co_senal = np.zeros((no, nj), np.bool_)
     g_bloqueo = np.zeros((no, nj), np.bool_)
+    r_tope = np.zeros((no, nj))
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
@@ -345,6 +361,15 @@ def compilar(
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
                 o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
                 o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
+            elif nombre in ("riesgo.kelly", "riesgo.kelly_regimen"):
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 4
+                o_int[i, nu.I_K_VENTANA] = int(q["ventana"])
+                o_int[i, nu.I_K_MINIMO] = int(q["minimo"])
+                o_real[i, nu.R_R_VAL] = float(q["inicial_pct"])
+                o_real[i, nu.R_K_FRACCION] = float(q["fraccion"])
+                o_real[i, nu.R_K_PISO] = float(q["piso_pct"])
+                r_tope[i] = topes_kelly(m, nombre, q)
             elif nombre == "riesgo.dinero":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 2
@@ -372,5 +397,6 @@ def compilar(
         tr_dist=tr_dist,
         co_senal=co_senal,
         g_bloqueo=g_bloqueo,
+        r_tope=r_tope,
         valores=ev.valores,
     )

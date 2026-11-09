@@ -96,6 +96,8 @@ EXPORTABLES = frozenset(
         "guardian.pausa_regimen",
         "guardian.pausa_spread",
         "riesgo.modo_recuperacion",
+        "riesgo.kelly",
+        "riesgo.kelly_regimen",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -675,6 +677,59 @@ def _nodos() -> list[TipoNodo]:
                 "Modo recuperación (ADR-0018): arriesga «riesgo_pct» del capital, y mientras el "
                 "balance esté «dd_pct» por debajo de su máximo, «factor» veces eso (a la mitad, "
                 "por defecto)."
+            ),
+        )
+    )
+
+    def kelly() -> dict[str, EspecParam]:
+        return {
+            "fraccion": _float(0.01, 1.0, 0.25, "Fracción del Kelly completo"),
+            "inicial_pct": _float(0.01, 100.0, 1.0, "% de riesgo hasta tener «minimo» cierres"),
+            "piso_pct": _float(0.0, 100.0, 0.25, "% mínimo, también con Kelly negativo"),
+            "ventana": _int(10, 500, 100, "Últimos cierres de la orden que se miran"),
+            "minimo": _int(5, 500, 30, "Cierres necesarios para usar el Kelly"),
+        }
+
+    n.append(
+        TipoNodo(
+            tipo="riesgo.kelly",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={**kelly(), "tope_pct": _float(0.01, 100.0, 2.0, "% máximo de riesgo")},
+            requiere_stop=True,
+            descripcion=(
+                "Kelly fraccional con tope: arriesga «fraccion» veces el Kelly (acierto menos "
+                "fallo entre la relación ganancia/pérdida) de los últimos «ventana» cierres de la "
+                "orden, entre «piso_pct» y «tope_pct». Hasta tener «minimo» cierres, «inicial_pct»."
+            ),
+        )
+    )
+    topes_regimen = {
+        "tendencia_alcista": 2.0,
+        "tendencia_bajista": 2.0,
+        "rango_tranquilo": 1.0,
+        "rango_volatil": 0.5,
+        "choque": 0.25,
+        "reversivo": 1.0,
+        "paseo_aleatorio": 0.5,
+    }
+    n.append(
+        TipoNodo(
+            tipo="riesgo.kelly_regimen",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={
+                **kelly(),
+                **{
+                    f"tope_{e}": _float(0.01, 100.0, topes_regimen[e], f"% máximo en {e}")
+                    for e in _ESTADOS
+                },
+            },
+            requiere_stop=True,
+            descripcion=(
+                "Kelly fraccional con su tope por régimen (ADR-0018): como riesgo.kelly, con el "
+                "tope del estado del clasificador de 7 estados en la última barra cerrada. En su "
+                "calentamiento, el tope más bajo."
             ),
         )
     )

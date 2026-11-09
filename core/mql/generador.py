@@ -89,6 +89,11 @@ def _adaptar_a_mql4(n: NodoIR, ventanas: list[str]) -> None:
     ventanas.append(n.p["periodo"])
 
 
+# Los riesgos que leen el estado del Guardian: el balance máximo o los cierres de su orden.
+KELLY = ("riesgo.kelly", "riesgo.kelly_regimen")
+RIESGO_CON_GUARDIAN = ("riesgo.modo_recuperacion", *KELLY)
+
+
 def constantes_regimen() -> dict[str, Any]:
     """Lo que la plantilla del régimen escribe tal cual: la configuración del clasificador y las
     constantes del Hurst móvil con todas sus cifras, para que el EA haga las mismas cuentas."""
@@ -174,7 +179,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     env = _entorno()
     nodos = {n.id: n for n in ea.series}
     for n in ea.series:
-        if n.tipo in ("filtro.regimen", "guardian.pausa_regimen"):
+        if n.tipo in ("filtro.regimen", "guardian.pausa_regimen", "riesgo.kelly_regimen"):
             n.extra["regimen"] = constantes_regimen()
         if n.tipo.startswith("ia."):
             n.extra["ia"] = constantes_ia(n.extra["modelo"])
@@ -215,7 +220,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         ea=ea,
         auxiliar=auxiliar,
         lenguaje=lenguaje,
-        guardian=any(o.guardian or o.riesgo.tipo == "riesgo.modo_recuperacion" for o in ea.ordenes),
+        guardian=any(o.guardian or o.riesgo.tipo in RIESGO_CON_GUARDIAN for o in ea.ordenes),
+        kelly=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY],
         arrays=sorted(
             {
                 *ea.fuentes,
