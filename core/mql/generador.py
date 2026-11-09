@@ -173,7 +173,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         ea=ea,
         auxiliar=auxiliar,
         lenguaje=lenguaje,
-        guardian=any(o.guardian for o in ea.ordenes),
+        guardian=any(o.guardian or o.riesgo.tipo == "riesgo.modo_recuperacion" for o in ea.ordenes),
         arrays=sorted(
             {
                 *ea.fuentes,

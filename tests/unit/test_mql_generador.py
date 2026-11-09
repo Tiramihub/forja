@@ -65,6 +65,7 @@ CUBIERTAS = {
     "30_aproximacion_market_cipher",
     "31_tdi_squeeze",
     "32_guardian_anomalias",
+    "33_modo_recuperacion",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 

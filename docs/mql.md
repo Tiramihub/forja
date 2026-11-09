@@ -91,6 +91,10 @@ Diferencias que quedan con el motor:
   tras arrancar, durante esas barras solo aplica el máximo fijo.
 - El **drawdown** se mide con el balance de la cuenta: en real, una retirada o los cierres de
   otros EA de la misma cuenta lo mueven. En el motor no existen.
+- El **riesgo en %** (también el modo recuperación) redondea el lote al paso del símbolo. Con
+  lotes de 0,01 a 0,03, unos céntimos de diferencia en el capital cambian el lote un 30 %, y el
+  neto se separa aunque las operaciones coincidan: la referencia 33 usa EURUSD, con lotes de
+  0,04 a 1,07.
 
 **Diferencias que quedan entre el EA y el motor:**
 - **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA

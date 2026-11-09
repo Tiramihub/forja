@@ -3377,6 +3377,47 @@
   },
   {
    "categoria": "riesgo",
+   "descripcion": "Modo recuperación (ADR-0018): arriesga «riesgo_pct» del capital, y mientras el balance esté «dd_pct» por debajo de su máximo, «factor» veces eso (a la mitad, por defecto).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "dd_pct": {
+     "descripcion": "Drawdown del balance que activa la recuperación",
+     "max": 100.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 5.0,
+     "tipo": "float"
+    },
+    "factor": {
+     "descripcion": "El riesgo se multiplica por esto mientras dura",
+     "max": 1.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "riesgo_pct": {
+     "descripcion": "% del capital por operación",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": true,
+   "salidas": {},
+   "tipo": "riesgo.modo_recuperacion",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "riesgo",
    "descripcion": "Tamaño tal que el stop cueste ese % del capital.",
    "entradas": {
     "orden": "orden"

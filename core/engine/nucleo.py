@@ -93,7 +93,8 @@ I_G_PERD, I_G_PBARRAS, I_G_DDBARRAS = 18, 19, 20
 N_INT = 21
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
 R_G_DDD, R_G_DDT = 5, 6  # drawdown diario y total del balance, en %; 0: sin esa regla
-N_REAL = 7
+R_REC_DD, R_REC_FACTOR = 7, 8  # modo recuperación: drawdown que lo activa y factor del riesgo
+N_REAL = 9
 
 INF = np.inf
 
@@ -740,7 +741,12 @@ def simular(
             if r_modo == 0:
                 lotes = r_val
             else:
-                riesgo = eq_actual * r_val / 100.0 if r_modo == 1 else r_val
+                riesgo = eq_actual * r_val / 100.0 if r_modo in (1, 3) else r_val
+                if r_modo == 3:
+                    # Modo recuperación (ADR-0018): con el balance a dd % de su máximo o más.
+                    pico = g_estado[0]
+                    if pico > 0.0 and pico - balance >= pico * o_real[o, R_REC_DD] / 100.0:
+                        riesgo *= o_real[o, R_REC_FACTOR]
                 lotes = riesgo / (dist * contrato * conv[k])
             lotes = np.floor(lotes / lote_paso + 1e-9) * lote_paso
             if lotes < lote_min - 1e-12:

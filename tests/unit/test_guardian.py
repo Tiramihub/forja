@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any
 
 import numpy as np
+import pytest
 import pyarrow as pa
 
 from core.engine.mercado import construir
@@ -233,3 +234,14 @@ def test_anomalias_spread_y_pausa_en_el_motor() -> None:
     g = grafo([stop(0.5), nodo])
     r = correr_con_spreads(CICLO * 6, g, {10: 0.50})
     assert pausas(r) == [10]
+
+
+def test_modo_recuperacion_reduce_el_riesgo_en_drawdown() -> None:
+    """Riesgo del 2 % con stop de 0,5 (lotes = 200 / 0,5 · 1 = 400). Tras perder un 2 % y un 2 %,
+    el balance está un 4 % por debajo del máximo, pasa del 3 %: el riesgo baja a la mitad."""
+    riesgo = {"id": "riesgo", "tipo": "riesgo.modo_recuperacion", "entradas": {"orden": "entrada"},
+              "params": {"riesgo_pct": {"valor": 2.0}, "dd_pct": {"valor": 3.0},
+                         "factor": {"valor": 0.5}}}  # fmt: skip
+    ops = correr(CICLO * 4, grafo([stop(0.5)], riesgo=riesgo)).operaciones.to_pylist()
+    lotes = [round(o["lotes"]) for o in ops]
+    assert lotes[0] > lotes[2] and lotes[2] == pytest.approx(lotes[1] / 2, rel=0.1)

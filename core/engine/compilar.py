@@ -336,6 +336,12 @@ def compilar(
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 1
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
+            elif nombre == "riesgo.modo_recuperacion":
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 3
+                o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
+                o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
+                o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
             elif nombre == "riesgo.dinero":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 2

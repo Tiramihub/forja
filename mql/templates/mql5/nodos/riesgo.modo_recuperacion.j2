@@ -1,0 +1,3 @@
+{# Como riesgo.porcentaje, a «factor» veces mientras el balance esta «dd_pct» por debajo de
+   su maximo (GuardianEnRecuperacion, en guardian.j2). #}
+{% macro lotes(n) %}LotesPorRiesgo(AccountInfoDouble(ACCOUNT_EQUITY) * {{ n.p["riesgo_pct"] }} / 100.0 * (GuardianEnRecuperacion({{ n.p["dd_pct"] }}) ? {{ n.p["factor"] }} : 1.0), dist){% endmacro %}

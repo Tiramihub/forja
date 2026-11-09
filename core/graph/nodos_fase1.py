@@ -95,6 +95,7 @@ EXPORTABLES = frozenset(
         "guardian.pausa_perdidas",
         "guardian.pausa_regimen",
         "guardian.pausa_spread",
+        "riesgo.modo_recuperacion",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -654,6 +655,26 @@ def _nodos() -> list[TipoNodo]:
                 "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
                 "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
                 "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="riesgo.modo_recuperacion",
+            categoria="riesgo",
+            entradas={"orden": P.ORDEN},
+            params={
+                "riesgo_pct": _float(0.01, 100.0, 1.0, "% del capital por operación"),
+                "dd_pct": _float(
+                    0.1, 100.0, 5.0, "Drawdown del balance que activa la recuperación"
+                ),
+                "factor": _float(0.0, 1.0, 0.5, "El riesgo se multiplica por esto mientras dura"),
+            },
+            requiere_stop=True,
+            descripcion=(
+                "Modo recuperación (ADR-0018): arriesga «riesgo_pct» del capital, y mientras el "
+                "balance esté «dd_pct» por debajo de su máximo, «factor» veces eso (a la mitad, "
+                "por defecto)."
             ),
         )
     )
