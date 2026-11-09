@@ -219,16 +219,28 @@ def _rupturas(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
 def _fvg(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     _, h, lo, _c = ohlc(m, p["precio"])
     ea, eb, a_s, a_i, b_s, b_i = es.fvg(h, lo, int(p["ventana"]))
-    return {"alcista": ea, "bajista": eb, "alcista_superior": a_s, "alcista_inferior": a_i,
-            "bajista_superior": b_s, "bajista_inferior": b_i}  # fmt: skip
+    return {
+        "alcista": ea,
+        "bajista": eb,
+        "alcista_superior": a_s,
+        "alcista_inferior": a_i,
+        "bajista_superior": b_s,
+        "bajista_inferior": b_i,
+    }
 
 
 @evaluador("estructura.order_blocks")
 def _order_blocks(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     o, h, lo, c = ohlc(m, p["precio"])
     a_s, a_i, a_e, b_s, b_i, b_e = es.order_blocks(o, h, lo, c, *_sw(p))
-    return {"alcista_superior": a_s, "alcista_inferior": a_i, "alcista_estado": a_e,
-            "bajista_superior": b_s, "bajista_inferior": b_i, "bajista_estado": b_e}  # fmt: skip
+    return {
+        "alcista_superior": a_s,
+        "alcista_inferior": a_i,
+        "alcista_estado": a_e,
+        "bajista_superior": b_s,
+        "bajista_inferior": b_i,
+        "bajista_estado": b_e,
+    }
 
 
 @evaluador("estructura.liquidez")
@@ -267,3 +279,24 @@ def _ttm_squeeze(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sal
     a = volatilidad.atr(h, lo, c, n)
     sq, mom = ind.ttm_squeeze(h, lo, c, a, n, float(p["desviaciones"]), float(p["multiplo"]))
     return {"squeeze": sq, "momento": mom}
+
+
+def _ia(tipo: str):  # type: ignore[no-untyped-def]
+    def evaluar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+        from core import ia
+
+        x = np.column_stack(
+            [np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e]
+        )
+        prob = (
+            ia.predecir(p["modelo"], x) if "modelo" in p else ia.walk_forward(tipo, x, m.barra.c, p)
+        )
+        senal = np.nan_to_num(prob, nan=0.0) > float(p["umbral"])
+        return {"senal": senal, "probabilidad": prob}
+
+    return evaluar
+
+
+EVALUADORES_IA = {t: _ia(t) for t in ("ia.perceptron", "ia.bosque")}
+for _t, _f in EVALUADORES_IA.items():
+    evaluador(_t)(_f)

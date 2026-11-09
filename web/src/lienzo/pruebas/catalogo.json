@@ -1187,6 +1187,150 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "ia",
+   "descripcion": "Bosque aleatorio (árboles CART) que estima si el cierre subirá en «horizonte» barras con los rasgos x1 a x4. Se entrena en walk-forward y se congela para exportar, como el perceptrón.",
+   "entradas": {
+    "x1": "serie"
+   },
+   "entradas_opcionales": {
+    "x2": "serie",
+    "x3": "serie",
+    "x4": "serie"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "arboles": {
+     "descripcion": "",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "horizonte": {
+     "descripcion": "Barras hasta el cierre que se predice",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "profundidad": {
+     "descripcion": "",
+     "max": 8,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 4,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se vuelve a entrenar",
+     "max": 10000,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 500,
+     "tipo": "int"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "umbral": {
+     "descripcion": "Probabilidad mínima para la señal",
+     "max": 0.99,
+     "min": 0.5,
+     "opciones": null,
+     "por_defecto": 0.55,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Barras con que se entrena",
+     "max": 50000,
+     "min": 100,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "probabilidad": "serie",
+    "senal": "senal"
+   },
+   "tipo": "ia.bosque",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
+   "descripcion": "Perceptrón (regresión logística) que estima si el cierre subirá en «horizonte» barras con los rasgos x1 a x4. Sin modelo congelado, se entrena en walk-forward (cada «reentreno» barras, con las «ventana» anteriores); congelado, el motor y el EA usan el mismo. Señal: probabilidad por encima de «umbral».",
+   "entradas": {
+    "x1": "serie"
+   },
+   "entradas_opcionales": {
+    "x2": "serie",
+    "x3": "serie",
+    "x4": "serie"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "horizonte": {
+     "descripcion": "Barras hasta el cierre que se predice",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se vuelve a entrenar",
+     "max": 10000,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 500,
+     "tipo": "int"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "umbral": {
+     "descripcion": "Probabilidad mínima para la señal",
+     "max": 0.99,
+     "min": 0.5,
+     "opciones": null,
+     "por_defecto": 0.55,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Barras con que se entrena",
+     "max": 50000,
+     "min": 100,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "probabilidad": "serie",
+    "senal": "senal"
+   },
+   "tipo": "ia.perceptron",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "indicador",
    "descripcion": "ADX de MT5 (iADX).",
    "entradas": {},

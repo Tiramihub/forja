@@ -52,7 +52,10 @@ class Plan:
 
 
 def _params(nodo: Nodo) -> dict[str, Any]:
-    return {k: p.valor for k, p in nodo.params.items()}
+    d: dict[str, Any] = {k: p.valor for k, p in nodo.params.items()}
+    if nodo.modelo is not None:  # ADR-0043: el modelo congelado de un nodo de IA
+        d["modelo"] = nodo.modelo
+    return d
 
 
 def orden_topologico(grafo: Grafo) -> list[Nodo]:

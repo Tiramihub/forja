@@ -265,6 +265,13 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             refs=refs,
             salidas=salidas,
         )
+        if tipo.categoria == "ia":
+            if n.modelo is None:
+                raise ErrorExportacion(
+                    f"{n.id}: el modelo no está congelado; congélalo (forja congelar) antes de "
+                    "exportar: el EA no aprende (ADR-0017)"
+                )
+            nodos[n.id].extra["modelo"] = n.modelo
 
     def extra(tipo_nodo: str) -> int:
         if tipo_nodo in MIRAN_EL_DIA:

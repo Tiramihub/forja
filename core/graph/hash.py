@@ -32,6 +32,9 @@ def forma(grafo: Grafo, modo: Modo) -> dict[str, Any]:
     d: dict[str, Any] = grafo.model_dump(mode="json")
     d["nodos"] = sorted(d["nodos"], key=lambda n: n["id"])
     for n in d["nodos"]:
+        # Sin modelo congelado (ADR-0043), el nodo da los hashes de siempre.
+        if n.get("modelo") is None or modo == "familia":
+            n.pop("modelo", None)
         for p in n["params"].values():
             if "candidatos" in p and p["candidatos"] is None:
                 del p["candidatos"]

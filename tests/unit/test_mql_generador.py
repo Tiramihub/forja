@@ -66,6 +66,7 @@ CUBIERTAS = {
     "31_tdi_squeeze",
     "32_guardian_anomalias",
     "33_modo_recuperacion",
+    "34_ia",
 }
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 

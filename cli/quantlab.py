@@ -131,6 +131,34 @@ def _escaner(args: argparse.Namespace) -> int:
     return 0
 
 
+def _congelar(args: argparse.Namespace) -> int:
+    """Congela los nodos de IA del grafo y escribe el grafo congelado, listo para exportar."""
+    from core.flujos.ia import congelar_grafo
+    from core.graph.migrar import cargar_fichero
+
+    ruta = Path(args.estrategia)
+    almacen = Almacen(raiz_almacen())
+    try:
+        with Registro(almacen.raiz / "forja.sqlite") as registro:
+            g, resumen = congelar_grafo(
+                cargar_fichero(ruta),
+                args.data.upper(),
+                almacen=almacen,
+                registro=registro,
+                tf=args.tf,
+            )
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    salida = Path(args.salida) if args.salida else ruta.with_name(f"{ruta.stem}-congelado.json")
+    salida.write_text(g.model_dump_json(indent=2, exclude_none=True) + chr(10), encoding="utf-8")
+    for nodo, r in resumen.items():
+        if isinstance(r, dict):
+            print(f"  {nodo}: {r['tipo']} con {r['muestras']} muestras")
+    print(f"  datos hasta el corte del holdout ({resumen['corte']}); grafo congelado: {salida}")
+    return 0
+
+
 def _mercado(args: argparse.Namespace) -> int:
     try:
         r = lanzar_mercado(args)
@@ -219,6 +247,13 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--horizontes", help="barras, separadas por comas (por defecto 1,5,10,20)")
     p.add_argument("--permutaciones", type=int, default=1000)
     p.set_defaults(func=_estudio)
+
+    p = sub.add_parser("congelar", help="congela los nodos de IA de un grafo para exportarlo")
+    p.add_argument("estrategia", help="grafo JSON con nodos de IA")
+    p.add_argument("--data", required=True, help="símbolo con el que se entrena")
+    p.add_argument("--tf", help="timeframe (por defecto, el del grafo)")
+    p.add_argument("--salida", help="dónde escribir el grafo congelado")
+    p.set_defaults(func=_congelar)
 
     p = sub.add_parser("escaner", help="las 8 familias de estrategia sobre las últimas barras")
     p.add_argument("--data", required=True, help="símbolo, p. ej. XAUUSD")

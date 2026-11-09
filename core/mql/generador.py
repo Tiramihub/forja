@@ -110,6 +110,46 @@ def constantes_regimen() -> dict[str, Any]:
     }
 
 
+def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
+    """El modelo congelado (ADR-0043) como listas de literales de MQL, con todas sus cifras. Los
+    árboles van en arrays planos, con los hijos ya en índices globales."""
+
+    def lista(xs: list[Any], entero: bool = False) -> str:
+        return ", ".join(str(int(v)) if entero else repr(float(v)) for v in xs)
+
+    if modelo["tipo"] == "perceptron":
+        return {
+            "media": lista(modelo["media"]),
+            "desv": lista(modelo["desv"]),
+            "pesos": lista(modelo["pesos"]),
+            "sesgo": repr(float(modelo["sesgo"])),
+            "k": len(modelo["pesos"]),
+        }
+    rasgo: list[int] = []
+    umbral: list[float] = []
+    izq: list[int] = []
+    der: list[int] = []
+    valor: list[float] = []
+    raiz: list[int] = []
+    for a in modelo["arboles"]:
+        base = len(rasgo)
+        raiz.append(base)
+        rasgo += a["rasgo"]
+        umbral += a["umbral"]
+        izq += [i + base if i >= 0 else -1 for i in a["izq"]]
+        der += [i + base if i >= 0 else -1 for i in a["der"]]
+        valor += a["valor"]
+    return {
+        "rasgo": lista(rasgo, True),
+        "umbral": lista(umbral),
+        "izq": lista(izq, True),
+        "der": lista(der, True),
+        "valor": lista(valor),
+        "raiz": lista(raiz, True),
+        "arboles": len(raiz),
+    }
+
+
 def grafo_de_mq(texto: str) -> Grafo:
     """La vuelta completa: el grafo que lleva dentro un EA generado por Forja."""
     lineas = texto.splitlines()
@@ -136,6 +176,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     for n in ea.series:
         if n.tipo in ("filtro.regimen", "guardian.pausa_regimen"):
             n.extra["regimen"] = constantes_regimen()
+        if n.tipo.startswith("ia."):
+            n.extra["ia"] = constantes_ia(n.extra["modelo"])
         if n.tipo == "indicador.heikin_ashi":
             n.extra["memoria"] = HA_MEMORIA
         if "serie" in n.refs and n.tipo.startswith("indicador."):

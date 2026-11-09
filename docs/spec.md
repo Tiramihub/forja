@@ -301,6 +301,9 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0043):** un nodo de IA puede llevar `modelo`, su modelo congelado. Entra en
+> `hash_logica` y no en `hash_familia`; sin él, el nodo se entrena en walk-forward.
+
 > **Cambio (ADR-0039):** el grafo puede llevar `lienzo`, con los grupos y las notas del lienzo.
 > Es solo vista: no entra en `hash_logica` ni en `hash_familia`, y sí en `hash_completo`.
 

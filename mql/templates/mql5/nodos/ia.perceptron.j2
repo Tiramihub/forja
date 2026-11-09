@@ -1,0 +1,30 @@
+{# Perceptron congelado (ADR-0043): la suma va rasgo a rasgo y despues el sesgo, como el motor
+   (core/ia, predecir_perceptron). #}
+{% macro globales(n) %}
+double media_{{ n.id }}[] = { {{ n.extra["ia"]["media"] }} };
+double desv_{{ n.id }}[] = { {{ n.extra["ia"]["desv"] }} };
+double pesos_{{ n.id }}[] = { {{ n.extra["ia"]["pesos"] }} };
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+{% set xs = ["x1", "x2", "x3", "x4"] | select("in", n.e) | list %}
+   // {{ n.id }}: probabilidad de subida del perceptron congelado
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double s = 0.0;
+      bool ok = true;
+{% for x in xs %}
+      if(!Valido({{ n.e[x] }}[i]))
+         ok = false;
+      else
+         s += pesos_{{ n.id }}[{{ loop.index0 }}] * (({{ n.e[x] }}[i] - media_{{ n.id }}[{{ loop.index0 }}]) / desv_{{ n.id }}[{{ loop.index0 }}]);
+{% endfor %}
+      s += {{ n.extra["ia"]["sesgo"] }};
+      double prob = 1.0 / (1.0 + MathExp(-MathMax(MathMin(s, 30.0), -30.0)));
+      {{ n.salidas["probabilidad"] }}[i] = ok ? prob : EMPTY_VALUE;
+      {{ n.salidas["senal"] }}[i] = ok && prob > {{ n.p["umbral"] }} ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

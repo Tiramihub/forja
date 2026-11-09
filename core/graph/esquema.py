@@ -6,7 +6,7 @@ con su código.
 """
 
 import math
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import (
     BaseModel,
@@ -114,6 +114,9 @@ class Nodo(_Modelo):
     params: dict[str, ParamNumerico | ParamOpcion] = Field(default_factory=dict)
     nota: str | None = None  # no entra en el hash de lógica
     posicion: tuple[float, float] | None = None  # del lienzo; no entra en el hash de lógica
+    # ADR-0043: el modelo congelado de un nodo de IA (pesos, árboles...). Entra en la lógica y
+    # no en la familia; el motor y el EA evalúan el mismo.
+    modelo: dict[str, Any] | None = None
 
 
 class Grupo(_Modelo):

@@ -1,0 +1,45 @@
+{# Bosque congelado (ADR-0043): arboles en arrays planos; la probabilidad es la media de las
+   hojas, arbol a arbol en orden, como el motor (core/ia, predecir_bosque). #}
+{% macro globales(n) %}
+int    rasgo_{{ n.id }}[] = { {{ n.extra["ia"]["rasgo"] }} };
+double umbral_{{ n.id }}[] = { {{ n.extra["ia"]["umbral"] }} };
+int    izq_{{ n.id }}[] = { {{ n.extra["ia"]["izq"] }} };
+int    der_{{ n.id }}[] = { {{ n.extra["ia"]["der"] }} };
+double valor_{{ n.id }}[] = { {{ n.extra["ia"]["valor"] }} };
+int    raiz_{{ n.id }}[] = { {{ n.extra["ia"]["raiz"] }} };
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+{% set xs = ["x1", "x2", "x3", "x4"] | select("in", n.e) | list %}
+   // {{ n.id }}: probabilidad de subida del bosque congelado
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double x[{{ xs | length }}];
+      bool ok = true;
+{% for x in xs %}
+      x[{{ loop.index0 }}] = {{ n.e[x] }}[i];
+      if(!Valido(x[{{ loop.index0 }}]))
+         ok = false;
+{% endfor %}
+      if(!ok)
+        {
+         {{ n.salidas["probabilidad"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["senal"] }}[i] = 0.0;
+         continue;
+        }
+      double suma = 0.0;
+      for(int a = 0; a < {{ n.extra["ia"]["arboles"] }}; a++)
+        {
+         int j = raiz_{{ n.id }}[a];
+         while(rasgo_{{ n.id }}[j] >= 0)
+            j = x[rasgo_{{ n.id }}[j]] <= umbral_{{ n.id }}[j] ? izq_{{ n.id }}[j] : der_{{ n.id }}[j];
+         suma += valor_{{ n.id }}[j];
+        }
+      double prob = suma / {{ n.extra["ia"]["arboles"] }};
+      {{ n.salidas["probabilidad"] }}[i] = prob;
+      {{ n.salidas["senal"] }}[i] = prob > {{ n.p["umbral"] }} ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

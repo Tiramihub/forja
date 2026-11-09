@@ -10,6 +10,8 @@ from core.graph.tipos import TipoPuerto as P
 EXPORTABLES = frozenset(
     {
         "estructura.fractales",
+        "ia.bosque",
+        "ia.perceptron",
         "estructura.fvg",
         "estructura.liquidez",
         "estructura.order_blocks",
@@ -66,6 +68,22 @@ def _swing() -> dict[str, EspecParam]:
 
 
 DEF = "Definición exacta en core/indicators/estructura.py. "
+
+
+def _ia() -> dict[str, EspecParam]:
+    return {
+        "horizonte": _int(1, 200, 10, "Barras hasta el cierre que se predice"),
+        "umbral": EspecParam(
+            tipo="float",
+            min=0.5,
+            max=0.99,
+            por_defecto=0.55,
+            descripcion="Probabilidad mínima para la señal",
+        ),
+        "ventana": _int(100, 50_000, 2000, "Barras con que se entrena"),
+        "reentreno": _int(10, 10_000, 500, "Cada cuántas barras se vuelve a entrenar"),
+        "semilla": _int(0, 2**31 - 1, 0),
+    }
 
 
 def registrar(c: Catalogo) -> None:
@@ -187,6 +205,38 @@ def _nodos() -> list[TipoNodo]:
                 "TTM Squeeze (versión de LazyBear): squeeze mientras las Bollinger caben dentro "
                 "del Keltner (media simple ± múltiplo · ATR de MT5). El momento es la regresión "
                 "lineal del cierre frente al centro del canal de N barras."
+            ),
+        ),
+        # --- IA (ADR-0017, ADR-0043) --------------------------------------------------------
+        TipoNodo(
+            tipo="ia.perceptron",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params=_ia(),
+            descripcion=(
+                "Perceptrón (regresión logística) que estima si el cierre subirá en «horizonte» "
+                "barras con los rasgos x1 a x4. Sin modelo congelado, se entrena en walk-forward "
+                "(cada «reentreno» barras, con las «ventana» anteriores); congelado, el motor y el "
+                "EA usan el mismo. Señal: probabilidad por encima de «umbral»."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.bosque",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params={
+                **_ia(),
+                "arboles": _int(1, 100, 20),
+                "profundidad": _int(1, 8, 4),
+            },
+            descripcion=(
+                "Bosque aleatorio (árboles CART) que estima si el cierre subirá en «horizonte» "
+                "barras con los rasgos x1 a x4. Se entrena en walk-forward y se congela para "
+                "exportar, como el perceptrón."
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------
