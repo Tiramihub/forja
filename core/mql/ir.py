@@ -67,6 +67,7 @@ VENTANA = {
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
     "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
     "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
+    "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
 # Los del Guardian que el EA calcula como una serie más: el régimen, con la plantilla del filtro.
 GUARDIAN_SERIE = {"guardian.pausa_regimen": {"senal": "senal", "estado": "estado"}}
@@ -111,6 +112,7 @@ PRECIOS_PROPIOS = {
     "indicador.wavetrend": ("high", "low", "close"),
     "indicador.ttm_squeeze": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
+    "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
 }
@@ -161,10 +163,11 @@ class OrdenIR:
     drawdown: NodoIR | None = None  # Guardian: pausa por drawdown del balance
     regimen: NodoIR | None = None  # Guardian: pausa por régimen desfavorable
     spread: NodoIR | None = None  # Guardian: pausa por spread anómalo
+    anomalias: NodoIR | None = None  # Guardian: anomalías (ADR-0018)
 
     @property
     def guardian(self) -> bool:
-        return any((self.perdidas, self.drawdown, self.regimen, self.spread))
+        return any((self.perdidas, self.drawdown, self.regimen, self.spread, self.anomalias))
 
     @property
     def clase(self) -> str:
@@ -313,6 +316,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 drawdown=uno("guardian.pausa_drawdown"),
                 regimen=uno("guardian.pausa_regimen"),
                 spread=uno("guardian.pausa_spread"),
+                anomalias=uno("guardian.anomalias"),
             )
         )
 

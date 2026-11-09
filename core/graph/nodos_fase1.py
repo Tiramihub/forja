@@ -90,6 +90,7 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
+        "guardian.anomalias",
         "guardian.pausa_drawdown",
         "guardian.pausa_perdidas",
         "guardian.pausa_regimen",
@@ -632,6 +633,27 @@ def _nodos() -> list[TipoNodo]:
                 "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, "
                 "pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, "
                 "o de «max_puntos»."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.anomalias",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "z_volatilidad": _float(0.0, 20.0, 3.0, "0: sin la regla de volatilidad"),
+                "spread_multiplo": _float(0.0, 50.0, 3.0, "0: sin la regla del spread"),
+                "gap_atr": _float(0.0, 20.0, 1.0, "0: sin la regla del gap"),
+                "congelados": _opcion(("bloquear", "ignorar"), "bloquear"),
+                "barras": _int(5, 1000, 50, "Barras de la media y la desviación"),
+            },
+            descripcion=(
+                "Guardián de anomalías (ADR-0018): no abre si el rango verdadero de la última "
+                "barra pasa de «z_volatilidad» desviaciones de su media en las «barras» "
+                "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
+                "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
+                "barra está congelada (sin rango)."
             ),
         )
     )

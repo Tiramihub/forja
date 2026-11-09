@@ -958,7 +958,7 @@ void OnTick()
      {
       ultima_barra = barra;
       forja_barra++;
-{% if ea.ordenes | selectattr("spread") | list %}
+{% if ea.ordenes | selectattr("spread") | list or ea.ordenes | selectattr("anomalias") | list %}
       GuardianAnotarSpread();
 {% endif %}
       if(ForjaDiagnostico)

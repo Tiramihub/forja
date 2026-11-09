@@ -160,6 +160,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
             bloqueo.append(f"{o.regimen.salidas['senal']}[0] == 0.0")
         if o.spread:
             bloqueo.append(f"GuardianSpreadAnomalo({o.indice})")
+        if o.anomalias:
+            bloqueo.append(f"GuardianAnomalia({o.indice})")
         return f" && !GuardianPausada({o.indice}, {' || '.join(bloqueo) or 'false'})"
 
     env.globals["macro"] = macro
