@@ -167,8 +167,9 @@ def test_cada_operacion_trae_el_regimen_con_el_que_entro() -> None:
     o = np.r_[c[0], c[:-1]]
     h, lo = np.maximum(o, c) + 0.5, np.minimum(o, c) - 0.5
     dia = np.arange(n) // 24
-    ts = (np.datetime64("2024-01-01") + (dia + 2 * (dia // 5)) * np.timedelta64(1, "D")
-          + (np.arange(n) % 24) * np.timedelta64(1, "h")).astype("datetime64[ns]").astype(np.int64)  # fmt: skip
+    fecha = np.datetime64("2024-01-01") + (dia + 2 * (dia // 5)) * np.timedelta64(1, "D")
+    hora = (np.arange(n) % 24) * np.timedelta64(1, "h")
+    ts = (fecha + hora).astype("datetime64[ns]").astype(np.int64)
     t = pa.table({"ts": ts, "open": o, "high": h, "low": lo, "close": c, "ask_open": o + 0.2,
                   "ask_high": h + 0.2, "ask_low": lo + 0.2, "ask_close": c + 0.2,
                   "tick_volume": np.ones(n)})  # fmt: skip
