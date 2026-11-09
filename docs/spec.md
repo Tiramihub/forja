@@ -300,6 +300,9 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0039):** el grafo puede llevar `lienzo`, con los grupos y las notas del lienzo.
+> Es solo vista: no entra en `hash_logica` ni en `hash_familia`, y sí en `hash_completo`.
+
 - **Puertos tipados:** serie numérica, señal booleana, evento, precio, tamaño, entero.
   El lienzo y el validador bloquean las conexiones de tipo incorrecto.
   **Cambio (ADR-0013):** se añade el tipo orden, y el precio es un subtipo de la serie (una
@@ -351,6 +354,11 @@ lookahead y su plantilla MQL.
 - Cada indicador reproduce la fórmula exacta de MetaTrader, comprobada contra valores
   exportados de MT5. Por ejemplo, el RSI usa el suavizado de Wilder y la SMMA usa la
   misma inicialización.
+  - **Cambio (ADR-0029):** el SAR es el que ve un EA en el tester, calculado barra a barra.
+  - **Cambio (ADR-0032):** un hueco (NaN) en medio de una serie no apaga el indicador: se aplica
+    a cada tramo seguido de valores válidos.
+  - **Cambio (ADR-0038):** los recursivos que el EA no puede calcular con todo el historial
+    (Supertrend) tienen memoria finita, para que motor y EA den lo mismo.
 - Los indicadores que repintan (ZigZag, fractales, swings) solo existen en versión
   confirmada: la señal aparece cuando el punto ya es definitivo, con su retraso real.
 - Los nodos de estructura (order blocks, FVG, BOS) documentan su definición exacta en el
@@ -846,7 +854,12 @@ el reporte señala la primera divergencia (barra, valor del indicador en cada la
 motivo) para corregir el generador o el motor.
 
 Una suite fija de 20 estrategias de referencia se compara en cada cambio del generador o
-del motor.
+del motor. **Cambio (ADR-0040):** son al menos 20; cada familia nueva de nodos (régimen, Guardian,
+IA) añade la suya, con paridad real.
+
+> **Cambio (ADR-0030):** la paridad compara con el motor en modo tester (`como_tester`): el stop
+> se llena en su nivel aunque haya gap, como el tester con «1 minuto OHLC», y no se opera en las
+> barras con la sesión cerrada. El backtest normal no cambia.
 
 ### Importación de EAs
 
@@ -991,7 +1004,7 @@ validación se calibra con estrategias de verdad conocida.
 | Motor a mano | 10 escenarios calculados a mano: stop y objetivo en la misma barra, gaps, swap, triple swap, conversión de divisa, cierre parcial | Resultado exacto |
 | Propiedades (Hypothesis) | Más costos nunca aumentan el beneficio; la suma de operaciones iguala la curva de capital; invertir la señal invierte las operaciones | Sin contraejemplos |
 | Determinismo | Misma entrada y semilla dos veces | Resultado idéntico |
-| Paridad | Suite de 20 estrategias de referencia en el tester de MT5 | Criterios de §11 |
+| Paridad | Suite de al menos 20 estrategias de referencia en el tester de MT5 (ADR-0040) | Criterios de §11 |
 | Rendimiento | Tiempos de referencia | Sin retrocesos mayores del 20 % |
 | Interfaz | Flujos completos con Playwright | Crear, probar, validar y exportar sin errores |
 
