@@ -1,0 +1,66 @@
+{% macro globales(n) %}
+double rsi_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: estocastico del RSI, %K y %D
+   ArrayResize(rsi_{{ n.id }}, FORJA_PROFUNDIDAD);
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      rsi_{{ n.id }}[i] = iRSI(_Symbol, FORJA_TF, {{ n.p["rsi"] }}, {{ n.extra["aplicado"] }}, i + 1);
+   {
+    int m = {{ n.p["estocastico"] }}, kk = {{ n.p["k"] }}, dd = {{ n.p["d"] }};
+    double st[], kv[];
+    ArrayResize(st, FORJA_PROFUNDIDAD);
+    ArrayResize(kv, FORJA_PROFUNDIDAD);
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       st[i] = EMPTY_VALUE;
+       if(i + m - 1 >= FORJA_PROFUNDIDAD || !Valido(rsi_{{ n.id }}[i]))
+          continue;
+       double hi = rsi_{{ n.id }}[i], lo = rsi_{{ n.id }}[i];
+       bool ok = true;
+       for(int j = i + 1; j < i + m && ok; j++)
+         {
+          if(!Valido(rsi_{{ n.id }}[j]))
+             ok = false;
+          else
+            {
+             hi = MathMax(hi, rsi_{{ n.id }}[j]);
+             lo = MathMin(lo, rsi_{{ n.id }}[j]);
+            }
+         }
+       if(ok)
+          st[i] = hi == lo ? 50.0 : 100.0 * (rsi_{{ n.id }}[i] - lo) / (hi - lo);
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double s = 0.0;
+       bool ok = i + kk - 1 < FORJA_PROFUNDIDAD;
+       for(int j = i; j < i + kk && ok; j++)
+         {
+          if(!Valido(st[j]))
+             ok = false;
+          else
+             s += st[j];
+         }
+       kv[i] = ok ? s / kk : EMPTY_VALUE;
+       {{ n.salidas["k"] }}[i] = kv[i];
+      }
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double s = 0.0;
+       bool ok = i + dd - 1 < FORJA_PROFUNDIDAD;
+       for(int j = i; j < i + dd && ok; j++)
+         {
+          if(!Valido(kv[j]))
+             ok = false;
+          else
+             s += kv[j];
+         }
+       {{ n.salidas["d"] }}[i] = ok ? s / dd : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

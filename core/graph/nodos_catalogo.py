@@ -10,6 +10,14 @@ from core.graph.tipos import TipoPuerto as P
 EXPORTABLES = frozenset(
     {
         "estructura.fractales",
+        "indicador.donchian",
+        "indicador.heikin_ashi",
+        "indicador.hma",
+        "indicador.keltner",
+        "indicador.percentil_atr",
+        "indicador.stoch_rsi",
+        "indicador.vwap_sesion",
+        "nivel.pivotes",
         "indicador.aroon",
         "indicador.ichimoku",
         "indicador.kama",
@@ -107,6 +115,105 @@ def _nodos() -> list[TipoNodo]:
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------
+        TipoNodo(
+            tipo="indicador.hma",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"valor": P.SERIE},
+            params={"periodo": _int(2, 1000, 21)},
+            descripcion=(
+                "Media de Hull: LWMA(2 · LWMA(x, N/2) − LWMA(x, N), √N), con las LWMA de MT5 y "
+                "N/2 y √N redondeados hacia abajo."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.stoch_rsi",
+            categoria="indicador",
+            entradas={"serie": P.SERIE},
+            salidas={"k": P.SERIE, "d": P.SERIE},
+            params={
+                "rsi": _int(1, 500, 14, "Periodo del RSI"),
+                "estocastico": _int(1, 500, 14, "Barras del estocástico sobre el RSI"),
+                "k": _int(1, 100, 3, "Media de %K"),
+                "d": _int(1, 100, 3, "Media de %D"),
+            },
+            descripcion=(
+                "Estocástico del RSI de MT5: (RSI − mínimo) / (máximo − mínimo) · 100 en N "
+                "barras (50 si el RSI está plano), %K su media simple y %D la de %K."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.keltner",
+            categoria="indicador",
+            salidas={"superior": P.PRECIO, "media": P.PRECIO, "inferior": P.PRECIO},
+            params={
+                "periodo": _int(1, 1000, 20, "EMA del cierre"),
+                "periodo_atr": _int(1, 1000, 10),
+                "multiplo": EspecParam(tipo="float", min=0.1, max=20.0, por_defecto=2.0),
+                "precio": _precio(),
+            },
+            descripcion="Canal de Keltner: EMA del cierre ± múltiplo · ATR (los de MT5).",
+        ),
+        TipoNodo(
+            tipo="indicador.donchian",
+            categoria="indicador",
+            salidas={"superior": P.PRECIO, "media": P.PRECIO, "inferior": P.PRECIO},
+            params={"periodo": _int(1, 5000, 20), "precio": _precio()},
+            descripcion="Canal de Donchian: máximo y mínimo de las N últimas barras.",
+        ),
+        TipoNodo(
+            tipo="indicador.percentil_atr",
+            categoria="indicador",
+            salidas={"valor": P.SERIE},
+            params={
+                "periodo_atr": _int(1, 1000, 14),
+                "ventana": _int(2, 5000, 100),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "Percentil del ATR de la barra entre los de las últimas «ventana» barras: el % "
+                "que no pasa de él, de 0 a 100."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.vwap_sesion",
+            categoria="indicador",
+            salidas={"valor": P.PRECIO},
+            params={"precio": _precio()},
+            descripcion=(
+                "VWAP del día del bróker: precio típico ponderado por el volumen de ticks, desde "
+                "la primera barra del día hasta esta."
+            ),
+        ),
+        TipoNodo(
+            tipo="nivel.pivotes",
+            categoria="nivel",
+            salidas={k: P.PRECIO for k in ("pp", "r1", "r2", "r3", "s1", "s2", "s3")},
+            params={
+                "tipo": _opcion(("clasico", "fibonacci", "camarilla"), "clasico"),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "Pivotes con el máximo, el mínimo y el cierre del día del bróker anterior: "
+                "clásicos, de Fibonacci (0,382, 0,618 y 1 del rango) o Camarilla (1,1/12, 1,1/6 "
+                "y 1,1/4 del rango desde el cierre)."
+            ),
+        ),
+        TipoNodo(
+            tipo="indicador.heikin_ashi",
+            categoria="indicador",
+            salidas={
+                "apertura": P.PRECIO,
+                "maximo": P.PRECIO,
+                "minimo": P.PRECIO,
+                "cierre": P.PRECIO,
+            },
+            params={"precio": _precio()},
+            descripcion=(
+                "Velas Heikin Ashi. La apertura es recursiva y arranca 64 barras atrás (memoria "
+                "finita, como el Supertrend del ADR-0038): lo olvidado no llega a 1e-19."
+            ),
+        ),
         TipoNodo(
             tipo="indicador.roc",
             categoria="indicador",

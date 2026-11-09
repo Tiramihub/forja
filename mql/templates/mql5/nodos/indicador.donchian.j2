@@ -1,0 +1,28 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: maximo y minimo de las ultimas N barras
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      if(i + {{ n.p["periodo"] }} - 1 >= FORJA_PROFUNDIDAD)
+        {
+         {{ n.salidas["superior"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["media"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["inferior"] }}[i] = EMPTY_VALUE;
+         continue;
+        }
+      double hi = s_precio_high[i], lo = s_precio_low[i];
+      for(int j = i + 1; j < i + {{ n.p["periodo"] }}; j++)
+        {
+         hi = MathMax(hi, s_precio_high[j]);
+         lo = MathMin(lo, s_precio_low[j]);
+        }
+      {{ n.salidas["superior"] }}[i] = hi;
+      {{ n.salidas["media"] }}[i] = (hi + lo) / 2.0;
+      {{ n.salidas["inferior"] }}[i] = lo;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

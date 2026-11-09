@@ -1094,6 +1094,44 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Canal de Donchian: máximo y mínimo de las N últimas barras.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 5000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "inferior": "precio",
+    "media": "precio",
+    "superior": "precio"
+   },
+   "tipo": "indicador.donchian",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Media móvil exponencial con la inicialización de MetaTrader.",
    "entradas": {
     "serie": "serie"
@@ -1170,6 +1208,64 @@
     "k": "serie"
    },
    "tipo": "indicador.estocastico",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Velas Heikin Ashi. La apertura es recursiva y arranca 64 barras atrás (memoria finita, como el Supertrend del ADR-0038): lo olvidado no llega a 1e-19.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "apertura": "precio",
+    "cierre": "precio",
+    "maximo": "precio",
+    "minimo": "precio"
+   },
+   "tipo": "indicador.heikin_ashi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Media de Hull: LWMA(2 · LWMA(x, N/2) − LWMA(x, N), √N), con las LWMA de MT5 y N/2 y √N redondeados hacia abajo.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 21,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.hma",
    "variante_confirmada": null
   },
   {
@@ -1268,6 +1364,60 @@
     "valor": "serie"
    },
    "tipo": "indicador.kama",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "Canal de Keltner: EMA del cierre ± múltiplo · ATR (los de MT5).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "multiplo": {
+     "descripcion": "",
+     "max": 20.0,
+     "min": 0.1,
+     "opciones": null,
+     "por_defecto": 2.0,
+     "tipo": "float"
+    },
+    "periodo": {
+     "descripcion": "EMA del cierre",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "inferior": "precio",
+    "media": "precio",
+    "superior": "precio"
+   },
+   "tipo": "indicador.keltner",
    "variante_confirmada": null
   },
   {
@@ -1443,6 +1593,50 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Percentil del ATR de la barra entre los de las últimas «ventana» barras: el % que no pasa de él, de 0 a 100.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "periodo_atr": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "ventana": {
+     "descripcion": "",
+     "max": 5000,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "indicador.percentil_atr",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Tasa de cambio en %: (x − x hace N) / x hace N · 100.",
    "entradas": {
     "serie": "serie"
@@ -1595,6 +1789,58 @@
   },
   {
    "categoria": "indicador",
+   "descripcion": "Estocástico del RSI de MT5: (RSI − mínimo) / (máximo − mínimo) · 100 en N barras (50 si el RSI está plano), %K su media simple y %D la de %K.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "d": {
+     "descripcion": "Media de %D",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "estocastico": {
+     "descripcion": "Barras del estocástico sobre el RSI",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    },
+    "k": {
+     "descripcion": "Media de %K",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "rsi": {
+     "descripcion": "Periodo del RSI",
+     "max": 500,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 14,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "d": "serie",
+    "k": "serie"
+   },
+   "tipo": "indicador.stoch_rsi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
    "descripcion": "Supertrend sobre el ATR de MT5: precio mediano ± multiplicador × ATR. Recorre las últimas max(50, 10 × periodo) barras en cada barra (ADR-0038).",
    "entradas": {},
    "entradas_opcionales": {},
@@ -1663,6 +1909,34 @@
     "valor": "serie"
    },
    "tipo": "indicador.tema",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "indicador",
+   "descripcion": "VWAP del día del bróker: precio típico ponderado por el volumen de ticks, desde la primera barra del día hasta esta.",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "precio"
+   },
+   "tipo": "indicador.vwap_sesion",
    "variante_confirmada": null
   },
   {
@@ -2273,6 +2547,52 @@
     "valor": "precio"
    },
    "tipo": "nivel.minimo_n",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Pivotes con el máximo, el mínimo y el cierre del día del bróker anterior: clásicos, de Fibonacci (0,382, 0,618 y 1 del rango) o Camarilla (1,1/12, 1,1/6 y 1,1/4 del rango desde el cierre).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    },
+    "tipo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "clasico",
+      "fibonacci",
+      "camarilla"
+     ],
+     "por_defecto": "clasico",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "pp": "precio",
+    "r1": "precio",
+    "r2": "precio",
+    "r3": "precio",
+    "s1": "precio",
+    "s2": "precio",
+    "s3": "precio"
+   },
+   "tipo": "nivel.pivotes",
    "variante_confirmada": null
   },
   {

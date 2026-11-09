@@ -199,3 +199,139 @@ def fractales(
         if ult_b >= 0 and t - ult_b < ventana:
             nv_b[t] = val_b
     return ev_a, ev_b, nv_a, nv_b
+
+
+EMPATE = 1e-9  # diferencia relativa por debajo de la cual dos valores son iguales
+HA_MEMORIA = 64  # barras con que arranca la apertura de Heikin Ashi (memoria finita, ADR-0038)
+
+
+@njit(cache=True)
+def heikin_ashi(
+    o: np.ndarray, h: np.ndarray, lo: np.ndarray, c: np.ndarray, memoria: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Heikin Ashi con memoria finita: la apertura de t arranca en t - memoria con (o + c) / 2 y
+    sigue la recursión de siempre, (apertura + cierre HA anteriores) / 2. Cada paso divide por 2
+    lo que viene de antes: con 64 barras, lo olvidado no llega a 1e-19 del precio, y el EA la
+    calcula igual con las barras que tiene."""
+    n = c.shape[0]
+    ha_o = np.full(n, np.nan)
+    ha_c = (o + h + lo + c) / 4.0
+    ha_h = np.full(n, np.nan)
+    ha_l = np.full(n, np.nan)
+    for t in range(n):
+        s = max(0, t - memoria)
+        ap = (o[s] + c[s]) / 2.0
+        for j in range(s + 1, t + 1):
+            ap = (ap + ha_c[j - 1]) / 2.0
+        ha_o[t] = ap
+        ha_h[t] = max(h[t], max(ap, ha_c[t]))
+        ha_l[t] = min(lo[t], min(ap, ha_c[t]))
+    return ha_o, ha_h, ha_l, ha_c
+
+
+@njit(cache=True)
+def donchian(h: np.ndarray, lo: np.ndarray, periodo: int) -> tuple[np.ndarray, np.ndarray]:
+    """Máximo y mínimo de las últimas N barras, esta incluida."""
+    n = h.shape[0]
+    alto = np.full(n, np.nan)
+    bajo = np.full(n, np.nan)
+    for i in range(periodo - 1, n):
+        alto[i] = _maximo(h, periodo, i)
+        bajo[i] = _minimo(lo, periodo, i)
+    return alto, bajo
+
+
+@njit(cache=True)
+def percentil(x: np.ndarray, ventana: int) -> np.ndarray:
+    """Percentil de x[t] entre sus últimos `ventana` valores (él incluido): el % que no pasa de
+    x[t]. Sin uno de ellos, NaN."""
+    n = x.shape[0]
+    out = np.full(n, np.nan)
+    for i in range(ventana - 1, n):
+        if not np.isfinite(x[i]):
+            continue
+        cuenta = 0
+        ok = True
+        for k in range(i - ventana + 1, i + 1):
+            if not np.isfinite(x[k]):
+                ok = False
+                break
+            if x[k] - x[i] <= EMPATE * abs(x[i]):  # un empate no depende del redondeo
+                cuenta += 1
+        if ok:
+            out[i] = 100.0 * cuenta / ventana
+    return out
+
+
+@njit(cache=True)
+def estocastico_de(x: np.ndarray, periodo: int) -> np.ndarray:
+    """(x − mínimo) / (máximo − mínimo) · 100 en las últimas N barras; plano, 50."""
+    n = x.shape[0]
+    out = np.full(n, np.nan)
+    for i in range(periodo - 1, n):
+        hi = x[i]
+        lo = x[i]
+        ok = np.isfinite(x[i])
+        for k in range(i - periodo + 1, i):
+            if not np.isfinite(x[k]):
+                ok = False
+                break
+            hi = max(hi, x[k])
+            lo = min(lo, x[k])
+        if ok:
+            out[i] = 50.0 if hi == lo else 100.0 * (x[i] - lo) / (hi - lo)
+    return out
+
+
+@njit(cache=True)
+def vwap_dia(tp: np.ndarray, vol: np.ndarray, dia: np.ndarray) -> np.ndarray:
+    """VWAP desde la primera barra del día del bróker hasta cada barra."""
+    n = tp.shape[0]
+    out = np.full(n, np.nan)
+    num = 0.0
+    den = 0.0
+    for i in range(n):
+        if i == 0 or dia[i] != dia[i - 1]:
+            num = 0.0
+            den = 0.0
+        num += tp[i] * vol[i]
+        den += vol[i]
+        if den > 0.0:
+            out[i] = num / den
+    return out
+
+
+def pivotes(
+    alto: np.ndarray, bajo: np.ndarray, cierre: np.ndarray, tipo: str
+) -> dict[str, np.ndarray]:
+    """Pivotes del día con el máximo, el mínimo y el cierre del día anterior."""
+    pp = (alto + bajo + cierre) / 3.0
+    r = alto - bajo
+    if tipo == "fibonacci":
+        return {"pp": pp, "r1": pp + 0.382 * r, "r2": pp + 0.618 * r, "r3": pp + r,
+                "s1": pp - 0.382 * r, "s2": pp - 0.618 * r, "s3": pp - r}  # fmt: skip
+    if tipo == "camarilla":
+        return {"pp": pp, "r1": cierre + r * 1.1 / 12, "r2": cierre + r * 1.1 / 6,
+                "r3": cierre + r * 1.1 / 4, "s1": cierre - r * 1.1 / 12,
+                "s2": cierre - r * 1.1 / 6, "s3": cierre - r * 1.1 / 4}  # fmt: skip
+    return {"pp": pp, "r1": 2 * pp - bajo, "r2": pp + r, "r3": alto + 2 * (pp - bajo),
+            "s1": 2 * pp - alto, "s2": pp - r, "s3": bajo - 2 * (alto - pp)}  # fmt: skip
+
+
+@njit(cache=True)
+def media_ventana(x: np.ndarray, n: int) -> np.ndarray:
+    """Media simple de las últimas n barras, sumadas de la más reciente a la más antigua, como el
+    EA: sin la suma acumulada, que deja restos de redondeo y cambia un empate (100 frente a 100)."""
+    m = x.shape[0]
+    out = np.full(m, np.nan)
+    for i in range(n - 1, m):
+        s = 0.0
+        ok = True
+        for j in range(i, i - n, -1):
+            if not np.isfinite(x[j]):
+                ok = False
+                break
+            s += x[j]
+        if ok:
+            out[i] = s / n
+    return out

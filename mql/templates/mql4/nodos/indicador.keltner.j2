@@ -1,0 +1,23 @@
+{% macro globales(n) %}
+double atr_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: EMA del cierre +- multiplo * ATR
+   ArrayResize(atr_{{ n.id }}, FORJA_PROFUNDIDAD);
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["media"] }}[i] = iMA(_Symbol, FORJA_TF, {{ n.p["periodo"] }}, 0, MODE_EMA, PRICE_CLOSE, i + 1);
+      atr_{{ n.id }}[i] = iATR(_Symbol, FORJA_TF, {{ n.p["periodo_atr"] }}, i + 1);
+     }
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double me = {{ n.salidas["media"] }}[i], a = atr_{{ n.id }}[i];
+      bool ok = Valido(me) && Valido(a);
+      {{ n.salidas["superior"] }}[i] = ok ? me + {{ n.p["multiplo"] }} * a : EMPTY_VALUE;
+      {{ n.salidas["inferior"] }}[i] = ok ? me - {{ n.p["multiplo"] }} * a : EMPTY_VALUE;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

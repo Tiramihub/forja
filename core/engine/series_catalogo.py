@@ -6,8 +6,16 @@ from typing import Any
 import numpy as np
 
 from core.engine.mercado import Mercado
-from core.engine.series import Salidas, desde_validos, evaluador, ohlc
+from core.engine.series import (
+    Salidas,
+    _dias_base,
+    _ultima_base,
+    desde_validos,
+    evaluador,
+    ohlc,
+)
 from core.indicators import catalogo as ind
+from core.indicators import medias, osciladores, volatilidad
 
 
 def _distancia(s: np.ndarray, tope: int) -> np.ndarray:
@@ -113,3 +121,76 @@ def _fractales(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salid
     _, h, lo, _c = ohlc(m, p["precio"])
     ev_a, ev_b, nv_a, nv_b = ind.fractales(h, lo, int(p["ventana"]))
     return {"arriba": ev_a, "abajo": ev_b, "nivel_arriba": nv_a, "nivel_abajo": nv_b}
+
+
+@evaluador("indicador.hma")
+def _hma(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    n = int(p["periodo"])
+    x = np.asarray(e["serie"], np.float64)
+    w1 = desde_validos(lambda v: medias.lwma(v, n // 2), x)
+    w2 = desde_validos(lambda v: medias.lwma(v, n), x)
+    raiz = int(np.sqrt(n))
+    return {"valor": desde_validos(lambda v: medias.lwma(v, raiz), 2.0 * w1 - w2)}
+
+
+@evaluador("indicador.stoch_rsi")
+def _stoch_rsi(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    r = desde_validos(lambda v: osciladores.rsi(v, int(p["rsi"])), e["serie"])
+    st = ind.estocastico_de(r, int(p["estocastico"]))
+    k = ind.media_ventana(st, int(p["k"]))
+    d = ind.media_ventana(k, int(p["d"]))
+    return {"k": k, "d": d}
+
+
+@evaluador("indicador.keltner")
+def _keltner(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    media = medias.ema(c, int(p["periodo"]))
+    a = volatilidad.atr(h, lo, c, int(p["periodo_atr"]))
+    mult = float(p["multiplo"])
+    return {"superior": media + mult * a, "media": media, "inferior": media - mult * a}
+
+
+@evaluador("indicador.donchian")
+def _donchian(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, _c = ohlc(m, p["precio"])
+    alto, bajo = ind.donchian(h, lo, int(p["periodo"]))
+    return {"superior": alto, "media": (alto + bajo) / 2.0, "inferior": bajo}
+
+
+@evaluador("indicador.percentil_atr")
+def _percentil_atr(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    a = volatilidad.atr(h, lo, c, int(p["periodo_atr"]))
+    return {"valor": ind.percentil(a, int(p["ventana"]))}
+
+
+@evaluador("indicador.vwap_sesion")
+def _vwap_sesion(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    _, h, lo, c = ohlc(m, p["precio"])
+    dia = m.base.dia[_ultima_base(m)]
+    vol = np.asarray(m.barra.volumen, np.float64)
+    return {"valor": ind.vwap_dia((h + lo + c) / 3.0, vol, dia)}
+
+
+@evaluador("nivel.pivotes")
+def _pivotes(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    num, inicio, dh, dl = _dias_base(m, p["precio"])
+    b = m.base
+    cb = b.mc() if p["precio"] == "medio" else b.c
+    fin = np.r_[inicio[1:], len(cb)]
+    dc = cb[fin - 1]
+    k = num[_ultima_base(m)]
+    ok = k >= 1
+    previo = np.maximum(k - 1, 0)
+    alto = np.where(ok, dh[previo], np.nan)
+    bajo = np.where(ok, dl[previo], np.nan)
+    cierre = np.where(ok, dc[previo], np.nan)
+    return ind.pivotes(alto, bajo, cierre, str(p["tipo"]))
+
+
+@evaluador("indicador.heikin_ashi")
+def _heikin_ashi(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    o, h, lo, c = ohlc(m, p["precio"])
+    ha_o, ha_h, ha_l, ha_c = ind.heikin_ashi(o, h, lo, c, ind.HA_MEMORIA)
+    return {"apertura": ha_o, "maximo": ha_h, "minimo": ha_l, "cierre": ha_c}
