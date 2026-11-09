@@ -576,6 +576,7 @@ function EditorInterno(props: Props) {
               sinGuardar={sinGuardar}
               simboloPorDefecto={grafo.simbolo_por_defecto ?? null}
               timeframe={grafo.timeframe}
+              grafo={grafo}
             />
           ) : props.verLateral && props.lateral ? (
             props.lateral

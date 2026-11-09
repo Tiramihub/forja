@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Aviso, BarraProgreso } from "../diseno";
 import { gestion } from "../gestion/api";
 import { costesBacktest } from "../gestion/logica";
+import { leerMarcas } from "../resultados/quantlab";
 import { api, ESTADOS_FINALES, urlResultado, type PedidoTrabajo, type Trabajo } from "./api";
+import type { Grafo } from "./modelo";
 
 /** Nombre de cada tipo de trabajo, en el orden de los botones. */
 export const TIPOS_TRABAJO: Record<string, string> = {
@@ -14,7 +16,12 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   estres: "Estrés",
   exportar: "Exportar",
   paridad: "Paridad",
+  quantlab: "Quant Lab",
+  inversa: "Ingeniería inversa",
 };
+
+/** Los que tienen su propio bloque en el panel: no salen en la fila de botones. */
+const CON_BLOQUE = ["exportar", "paridad", "quantlab", "inversa"];
 
 const ESTADOS: Record<string, string> = {
   en_cola: "En cola",
@@ -66,10 +73,27 @@ export function pedido(
     compilar: boolean;
     desde?: string;
     hasta?: string;
+    puerto?: string;
+    direccion?: "largo" | "corto";
+    marcas?: string[];
   },
   costes: Record<string, unknown> = {},
 ): PedidoTrabajo {
   const v = { estrategia, numero: version };
+  if (tipo === "quantlab") {
+    return {
+      tipo,
+      version: v,
+      opciones: { data: op.simbolo, tf: op.tf, puerto: [op.puerto], direccion: op.direccion },
+    };
+  }
+  if (tipo === "inversa") {
+    return {
+      tipo,
+      version: v,
+      opciones: { data: op.simbolo, tf: op.tf, puerto: op.puerto, marca: op.marcas ?? [] },
+    };
+  }
   if (tipo === "exportar") {
     return {
       tipo,
@@ -126,7 +150,7 @@ function Fila({ t, onCancelar }: { t: Trabajo; onCancelar: (id: string) => void 
         <div className="trabajo-enlaces">
           {typeof r.veredicto === "string" && (
             <span>
-              Preveredicto: <b>{r.veredicto}</b>
+              {t.tipo === "quantlab" ? "Veredicto" : "Preveredicto"}: <b>{r.veredicto}</b>
             </span>
           )}
           {typeof r.prueba_id === "number" && <span className="cifras">prueba {r.prueba_id}</span>}
@@ -162,11 +186,20 @@ interface Props {
   sinGuardar: boolean;
   simboloPorDefecto: string | null;
   timeframe: string;
+  /** El grafo del lienzo, para elegir el puerto de señal del Quant Lab. */
+  grafo?: Grafo;
 }
 
 /** Lanzar con un clic los trabajos de siempre sobre la versión guardada, y seguir su avance.
  * Cada uno es el comando del CLI y suma al registro igual que si se lanzara desde allí. */
-export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, timeframe }: Props) {
+export function Trabajos({
+  estrategia,
+  version,
+  sinGuardar,
+  simboloPorDefecto,
+  timeframe,
+  grafo,
+}: Props) {
   const cliente = useQueryClient();
   const simbolos = useQuery({ queryKey: ["simbolos"], queryFn: api.simbolos, staleTime: 60_000 });
   const ajustes = useQuery({ queryKey: ["ajustes"], queryFn: gestion.ajustes, staleTime: 60_000 });
@@ -198,6 +231,16 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
   const [periodoElegido, setPeriodo] = useState<{ desde: string; hasta: string } | null>(null);
   const periodo = periodoElegido ?? periodoParidad(new Date(), corte);
   const [error, setError] = useState<string | null>(null);
+  const puertos = useQuery({
+    queryKey: ["quantlab", "puertos", grafo],
+    queryFn: () => api.puertosSenal(grafo as Grafo),
+    enabled: !!grafo,
+    staleTime: 60_000,
+  });
+  const [puertoElegido, setPuerto] = useState<string | null>(null);
+  const puerto = puertoElegido ?? puertos.data?.puertos[0] ?? null;
+  const [direccion, setDireccion] = useState<"largo" | "corto">("largo");
+  const [marcas, setMarcas] = useState("");
 
   const lanzar = async (tipo: string) => {
     if (version === null) return;
@@ -216,6 +259,9 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
             compilar,
             desde: periodo.desde,
             hasta: periodo.hasta,
+            puerto: puerto ?? undefined,
+            direccion,
+            marcas: leerMarcas(marcas),
           },
           costesBacktest(ajustes.data?.ajustes),
         ),
@@ -256,7 +302,7 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
       </label>
       <div className="trabajos-botones">
         {Object.entries(TIPOS_TRABAJO)
-          .filter(([t]) => t !== "exportar" && t !== "paridad")
+          .filter(([t]) => !CON_BLOQUE.includes(t))
           .map(([t, nombre]) => (
             <button
               key={t}
@@ -324,6 +370,62 @@ export function Trabajos({ estrategia, version, sinGuardar, simboloPorDefecto, t
           onClick={() => void lanzar("paridad")}
         >
           Paridad
+        </button>
+      </div>
+      <div className="trabajos-quantlab">
+        <h4 className="prop-titulo">Quant Lab</h4>
+        <label className="prop-fila">
+          <span>Señal</span>
+          <select
+            className="prop-campo"
+            aria-label="Puerto de señal del Quant Lab"
+            value={puerto ?? ""}
+            onChange={(e) => setPuerto(e.target.value)}
+          >
+            {!puertos.data?.puertos.length && <option value="">Sin señales en el grafo</option>}
+            {puertos.data?.puertos.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <div className="trabajos-exportar">
+          <select
+            className="prop-campo"
+            aria-label="Dirección del Quant Lab"
+            value={direccion}
+            onChange={(e) => setDireccion(e.target.value as "largo" | "corto")}
+          >
+            <option value="largo">Largo</option>
+            <option value="corto">Corto</option>
+          </select>
+          <button
+            type="button"
+            className="herramienta"
+            disabled={version === null || simbolo === null || puerto === null}
+            title="Qué pasa tras la señal, frente a la tasa base del activo (cuenta en la N)"
+            onClick={() => void lanzar("quantlab")}
+          >
+            Estudiar
+          </button>
+        </div>
+        <textarea
+          className="prop-campo"
+          aria-label="Marcas de la ingeniería inversa"
+          placeholder="Ingeniería inversa: horas de apertura de las barras donde quieres señales (ISO, una por línea)"
+          rows={3}
+          value={marcas}
+          onChange={(e) => setMarcas(e.target.value)}
+        />
+        <button
+          type="button"
+          className="herramienta"
+          disabled={
+            version === null || simbolo === null || puerto === null || !leerMarcas(marcas).length
+          }
+          title="Busca los parámetros que dan señales en esas barras; cada combinación cuenta en la N"
+          onClick={() => void lanzar("inversa")}
+        >
+          Buscar parámetros
         </button>
       </div>
       {corte && (

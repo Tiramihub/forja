@@ -138,6 +138,8 @@ class PeticionRecrear(BaseModel):
     puerto: str
     direccion: Literal["largo", "corto"] = "largo"
     salidas: dict[str, float] | None = None
+    # Si viene, la estrategia recreada se guarda como una nueva del mismo proyecto.
+    estrategia_origen: int | None = None
 
 
 class NuevoTrabajo(BaseModel):
@@ -639,7 +641,19 @@ def crear_app(
             raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
         except (TypeError, ValueError) as e:
             raise HTTPException(422, str(e)) from e
-        return {"grafo": g.model_dump(mode="json", exclude_none=True)}
+        salida: dict[str, Any] = {"grafo": g.model_dump(mode="json", exclude_none=True)}
+        if pet.estrategia_origen is not None:
+            with proyectos() as pr:
+                origen = pr.estrategia(pet.estrategia_origen)
+            if origen is None:
+                raise HTTPException(404, "no existe la estrategia de origen")
+            salida |= guardar_grafo_nuevo(
+                origen.proyecto_id,
+                f"{origen.nombre} (EA del Quant Lab)",
+                g,
+                f"Recreada como EA desde {pet.puerto}",
+            )
+        return salida
 
     # --- trabajos -----------------------------------------------------------------
 

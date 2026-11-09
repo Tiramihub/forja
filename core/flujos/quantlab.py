@@ -219,7 +219,9 @@ def estudio(
             f"Las {len(puertos)} señales equivalen a {div.n_efectivo:.1f} independientes."
         )
     datos = _limpio({
-        "estrategia": grafo.id, "nombre": grafo.nombre, "puertos": puertos, "simbolo": simbolo,
+        "estrategia": grafo.id, "nombre": grafo.nombre, "estrategia_ruta": str(estrategia),
+        "grafo": grafo.model_dump(mode="json", exclude_none=True),
+        "puertos": puertos, "simbolo": simbolo,
         "timeframe": m.tf, "dataset_id": dataset_id, "corte": corte, "direccion": direccion,
         "modo": modo if len(puertos) > 1 else None,
         "diversidad": None if div is None else div.__dict__,
@@ -278,7 +280,8 @@ def inversa(
     ]  # fmt: skip
     ids = registro.registrar_varias(pruebas)
     datos = _limpio({
-        "estrategia": grafo.id, "puerto": puerto, "simbolo": simbolo, "timeframe": m.tf,
+        "estrategia": grafo.id, "nombre": grafo.nombre, "estrategia_ruta": str(estrategia),
+        "puerto": puerto, "simbolo": simbolo, "timeframe": m.tf,
         "corte": corte, "marcas": marcas, "tolerancia": tolerancia, "probadas": len(probadas),
         "mejores": [c.__dict__ for c in mejores], "familia": familia,
         "pruebas_en_familia": registro.contar(familia), "avisos": avisos,

@@ -3,7 +3,15 @@
 import { useQuery } from "@tanstack/react-query";
 
 export type TipoResultado =
-  "backtest" | "optimizacion" | "validacion" | "lote" | "estres" | "exportacion" | "paridad";
+  | "backtest"
+  | "optimizacion"
+  | "validacion"
+  | "lote"
+  | "estres"
+  | "exportacion"
+  | "paridad"
+  | "quantlab"
+  | "inversa";
 
 /** El tipo por el nombre de la carpeta, que pone el núcleo (`opt-…`, `validacion-…`…). */
 export function tipoDeCarpeta(ruta: string): TipoResultado {
@@ -14,6 +22,8 @@ export function tipoDeCarpeta(ruta: string): TipoResultado {
   if (nombre.startsWith("estres-")) return "estres";
   if (nombre.startsWith("ea-")) return "exportacion";
   if (nombre.startsWith("paridad-")) return "paridad";
+  if (nombre.startsWith("quantlab-")) return "quantlab";
+  if (nombre.startsWith("inversa-")) return "inversa";
   return "backtest";
 }
 
@@ -25,6 +35,8 @@ export const NOMBRE_TIPO: Record<TipoResultado, string> = {
   estres: "Estrés (Vision Lab)",
   exportacion: "Exportación",
   paridad: "Paridad",
+  quantlab: "Quant Lab",
+  inversa: "Ingeniería inversa",
 };
 
 export interface Manifiesto {
