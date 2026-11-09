@@ -113,6 +113,8 @@ class OrdenIR:
     tiempo: NodoIR | None = None
     viernes: NodoIR | None = None
     contraria: NodoIR | None = None
+    perdidas: NodoIR | None = None  # Guardian: pausa tras pérdidas seguidas
+    drawdown: NodoIR | None = None  # Guardian: pausa por drawdown del balance
 
     @property
     def clase(self) -> str:
@@ -255,13 +257,16 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 tiempo=uno("salida.tiempo"),
                 viernes=uno("salida.cierre_viernes"),
                 contraria=uno("salida.senal_contraria"),
+                perdidas=uno("guardian.pausa_perdidas"),
+                drawdown=uno("guardian.pausa_drawdown"),
             )
         )
 
     series = [
         nodos[n.id]
         for n in orden_topologico(grafo)
-        if catalogo.obtener(n.tipo).categoria not in ("orden", "salida", "riesgo", "gestion")
+        if catalogo.obtener(n.tipo).categoria
+        not in ("orden", "salida", "riesgo", "gestion", "guardian")
     ]
     parametros = [_parametro(n, k, catalogo) for n in por_id for k in sorted(n.params)]
     return EaIR(

@@ -641,6 +641,9 @@ void GestionDentroDeLaBarra()
   }
 
 {% endif %}
+{% if guardian %}
+{% include "mql5/guardian.j2" %}
+{% endif %}
 //+------------------------------------------------------------------+
 //| Las series, en orden: false si aun no hay barras suficientes     |
 //+------------------------------------------------------------------+
@@ -670,10 +673,10 @@ void Entradas()
 {% for o in ea.ordenes %}
    // {{ o.nodo.id }}
 {% if o.clase != "mercado" %}
-   if({{ o.nodo.e["senal"] }}[0] != 0.0 && ({{ o.nodo.p["colocacion"] }} != "inicio_dia" || DiaDe(iTime(_Symbol, FORJA_TF, 0)) != DiaDe(t_barra[0]))
+   if({{ o.nodo.e["senal"] }}[0] != 0.0{{ guardia(o) }} && ({{ o.nodo.p["colocacion"] }} != "inicio_dia" || DiaDe(iTime(_Symbol, FORJA_TF, 0)) != DiaDe(t_barra[0]))
       && Ocupacion({{ o.indice }}) < {{ o.nodo.p["max_posiciones"] }})
 {% else %}
-   if({{ o.nodo.e["senal"] }}[0] != 0.0 && Ocupacion({{ o.indice }}) < {{ o.nodo.p.get("max_posiciones", "1") }})
+   if({{ o.nodo.e["senal"] }}[0] != 0.0{{ guardia(o) }} && Ocupacion({{ o.indice }}) < {{ o.nodo.p.get("max_posiciones", "1") }})
 {% endif %}
      {
 {% if o.clase == "mercado" %}
@@ -928,6 +931,9 @@ bool Arrancar(const datetime barra)
    if(barra < actual && ticks < 100)
       return false;  // el historial aun no ha llegado a esta barra
    Recuperar();
+{% if guardian %}
+   GuardianIniciar();
+{% endif %}
    ultima_barra = actual;
    arrancado = true;
 {% if auxiliar %}
@@ -971,6 +977,9 @@ void OnTick()
      {
 {% if ea.ordenes | selectattr("trailing") | list %}
       Trailing();
+{% endif %}
+{% if guardian %}
+      GuardianCierres();  // lo cerrado hasta ahora, antes de decidir
 {% endif %}
       if(ForjaSpreadMaximo > 0.0 && (double)SymbolInfoInteger(_Symbol, SYMBOL_SPREAD) > ForjaSpreadMaximo)
          Print("Forja: spread por encima del maximo: no se opera en esta barra");

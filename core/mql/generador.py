@@ -21,7 +21,7 @@ from core.canonico import json_canonico
 from core.graph.esquema import Grafo
 from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import cargar
-from core.mql.ir import ErrorExportacion, NodoIR, construir
+from core.mql.ir import ErrorExportacion, NodoIR, OrdenIR, construir
 
 __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
 
@@ -148,13 +148,20 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         texto: str = getattr(modulo, nombre)(n)
         return texto.rstrip("\n")
 
+    def guardia(o: OrdenIR) -> str:
+        """Lo que añade el Guardian a la condición de entrada de una orden."""
+        return f" && !GuardianPausada({o.indice})" if o.perdidas or o.drawdown else ""
+
     env.globals["macro"] = macro
+    env.globals["guardia"] = guardia
     canonico = json_canonico(forma(grafo, "completo"))
     grafo_b64 = base64.b64encode(canonico.encode("utf-8")).decode("ascii")
     esqueleto = "gestor" if ea.gestion else "ea"
     texto = env.get_template(f"{lenguaje}/{esqueleto}.j2").render(
         ea=ea,
         auxiliar=auxiliar,
+        lenguaje=lenguaje,
+        guardian=any(o.perdidas or o.drawdown for o in ea.ordenes),
         arrays=sorted(
             {
                 *ea.fuentes,

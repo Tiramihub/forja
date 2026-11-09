@@ -15,6 +15,7 @@ export const CATEGORIAS: { id: string; nombre: string; icono: NombreIcono }[] = 
   { id: "orden", nombre: "Órdenes", icono: "puerta" },
   { id: "salida", nombre: "Salidas", icono: "diana" },
   { id: "riesgo", nombre: "Riesgo", icono: "escudo" },
+  { id: "guardian", nombre: "Guardian", icono: "escudo" },
   { id: "gestion", nombre: "Gestión", icono: "martillo" },
   { id: "visual", nombre: "Visual", icono: "ojo" },
 ];

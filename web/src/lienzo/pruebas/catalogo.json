@@ -607,6 +607,80 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "guardian",
+   "descripcion": "Guardian sobre el balance de la cuenta: si cae «dd_diario_pct» desde el inicio del día del bróker, su orden no abre nada más ese día; si cae «dd_total_pct» desde su máximo, no abre nada durante «barras» barras. Se mide al cerrar cada operación.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "Barras de pausa al pasar el drawdown total",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 24,
+     "tipo": "int"
+    },
+    "dd_diario_pct": {
+     "descripcion": "0: sin pausa diaria",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 3.0,
+     "tipo": "float"
+    },
+    "dd_total_pct": {
+     "descripcion": "0: sin pausa por el total",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 10.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.pausa_drawdown",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
+   "descripcion": "Guardian: tras «perdidas» operaciones seguidas en pérdida de su orden, no abre nada nuevo durante «barras» barras de la estrategia (contando la del cierre). Lo que ya está abierto sigue con sus salidas. Es parte de la estrategia: el backtest y la suite lo incluyen.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 10000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 24,
+     "tipo": "int"
+    },
+    "perdidas": {
+     "descripcion": "",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.pausa_perdidas",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "indicador",
    "descripcion": "ADX de MT5 (iADX).",
    "entradas": {},

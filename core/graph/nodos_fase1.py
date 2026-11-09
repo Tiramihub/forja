@@ -90,6 +90,8 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
+        "guardian.pausa_drawdown",
+        "guardian.pausa_perdidas",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -562,6 +564,38 @@ def _nodos() -> list[TipoNodo]:
             entradas={"orden": P.ORDEN},
             params={"lotes": _float(0.0001, 10_000.0, 0.1)},
             descripcion="Siempre el mismo tamaño.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_perdidas",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={"perdidas": _int(1, 50, 3), "barras": _int(1, 10_000, 24)},
+            descripcion=(
+                "Guardian: tras «perdidas» operaciones seguidas en pérdida de su orden, no abre "
+                "nada nuevo durante «barras» barras de la estrategia (contando la del cierre). Lo "
+                "que ya está abierto sigue con sus salidas. Es parte de la estrategia: el backtest "
+                "y la suite lo incluyen."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_drawdown",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "dd_diario_pct": _float(0.0, 100.0, 3.0, "0: sin pausa diaria"),
+                "dd_total_pct": _float(0.0, 100.0, 10.0, "0: sin pausa por el total"),
+                "barras": _int(1, 10_000, 24, "Barras de pausa al pasar el drawdown total"),
+            },
+            descripcion=(
+                "Guardian sobre el balance de la cuenta: si cae «dd_diario_pct» desde el inicio "
+                "del día del bróker, su orden no abre nada más ese día; si cae «dd_total_pct» "
+                "desde su máximo, no abre nada durante «barras» barras. Se mide al cerrar cada "
+                "operación."
+            ),
         )
     )
     n.append(

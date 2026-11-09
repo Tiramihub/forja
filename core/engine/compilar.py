@@ -109,7 +109,7 @@ def evaluar_series(
 
     for nodo in orden_topologico(grafo):
         tipo = catalogo.obtener(nodo.tipo)
-        if tipo.categoria in ("orden", "salida", "riesgo", "gestion"):
+        if tipo.categoria in ("orden", "salida", "riesgo", "gestion", "guardian"):
             continue
         evaluar = EVALUADORES.get(nodo.tipo)
         if evaluar is None:
@@ -167,7 +167,11 @@ def compilar(
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
         ref = n.entradas.get("orden")
-        if ref is not None and catalogo.obtener(n.tipo).categoria in ("salida", "riesgo"):
+        if ref is not None and catalogo.obtener(n.tipo).categoria in (
+            "salida",
+            "riesgo",
+            "guardian",
+        ):
             partes = partir_referencia(ref)
             if partes and partes[0] in enganchados:
                 enganchados[partes[0]].append(n)
@@ -248,6 +252,13 @@ def compilar(
             elif nombre == "salida.senal_contraria":
                 o_int[i, nu.I_CONTRARIA] = 1
                 co_senal[i] = resolver(nodo.entradas["senal"]).astype(bool)
+            elif nombre == "guardian.pausa_perdidas":
+                o_int[i, nu.I_G_PERD] = int(q["perdidas"])
+                o_int[i, nu.I_G_PBARRAS] = int(q["barras"])
+            elif nombre == "guardian.pausa_drawdown":
+                o_real[i, nu.R_G_DDD] = float(q["dd_diario_pct"])
+                o_real[i, nu.R_G_DDT] = float(q["dd_total_pct"])
+                o_int[i, nu.I_G_DDBARRAS] = int(q["barras"])
             elif nombre == "riesgo.lote_fijo":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 0

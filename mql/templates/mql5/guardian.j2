@@ -1,0 +1,349 @@
+{# Guardian (plan de la fase 5, §2). Lo incluyen los esqueletos de MQL5 y de MQL4: lo comun va
+   igual, y solo la lectura del historial cambia con el lenguaje. Las cuentas son las del motor
+   (core/engine/nucleo.py, `_guardian`). #}
+{% set mql4 = lenguaje == "mql4" %}
+{% set n_ordenes = ea.ordenes | length %}
+{% set balance = "AccountBalance()" if mql4 else "AccountInfoDouble(ACCOUNT_BALANCE)" %}
+//+------------------------------------------------------------------+
+//| Guardian: tras perdidas seguidas de una orden, o con el balance   |
+//| por debajo de su maximo o del inicio del dia, no se abre nada     |
+//| nuevo. Se mide al cerrar cada operacion, con el historial. El     |
+//| estado vive en variables globales del terminal: un reinicio no lo |
+//| borra.                                                            |
+//+------------------------------------------------------------------+
+int      g_racha[{{ n_ordenes }}];      // perdidas seguidas de cada orden
+datetime g_pausa_t[{{ n_ordenes }}];    // la barra de la estrategia del cierre que pauso; 0 = sin pausa
+int      g_pausa_n[{{ n_ordenes }}];    // barras de pausa, contando esa
+long     g_pausa_dia[{{ n_ordenes }}];  // dia del broker sin entradas nuevas
+double   g_pico = 0.0;               // el maximo del balance
+double   g_dia_ini = 0.0;            // el balance al empezar el dia del broker
+long     g_dia = -1;
+datetime g_desde = 0;                // la hora del ultimo movimiento contado
+long     g_vistos[];                 // los tickets ya contados de esa hora
+{% if not mql4 %}
+long     g_pos[];                    // posiciones abiertas: su volumen sin cerrar y la comision de entrada
+double   g_pos_vol[];
+double   g_pos_com[];
+{% endif %}
+
+string GuardianClave(const string k)
+  {
+   return StringFormat("Forja_%I64d_%s_%s", (long)ForjaMagico, _Symbol, k);
+  }
+
+void GuardianGuardar()
+  {
+   GlobalVariableSet(GuardianClave("pico"), g_pico);
+   GlobalVariableSet(GuardianClave("desde"), (double)g_desde);
+   for(int o = 0; o < {{ n_ordenes }}; o++)
+     {
+      GlobalVariableSet(GuardianClave("r" + IntegerToString(o)), g_racha[o]);
+      GlobalVariableSet(GuardianClave("t" + IntegerToString(o)), (double)g_pausa_t[o]);
+      GlobalVariableSet(GuardianClave("n" + IntegerToString(o)), g_pausa_n[o]);
+      GlobalVariableSet(GuardianClave("d" + IntegerToString(o)), (double)g_pausa_dia[o]);
+     }
+  }
+
+bool GuardianVisto(const long ticket)
+  {
+   for(int i = 0; i < ArraySize(g_vistos); i++)
+      if(g_vistos[i] == ticket)
+         return true;
+   return false;
+  }
+
+//+------------------------------------------------------------------+
+//| Lo que ha movido el balance desde esa hora                       |
+//+------------------------------------------------------------------+
+double GuardianMovido(const datetime desde)
+  {
+   double suma = 0.0;
+{% if mql4 %}
+   for(int i = 0; i < OrdersHistoryTotal(); i++)
+      if(OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) && (OrderType() <= OP_SELL || OrderType() == 6) && OrderCloseTime() >= desde)
+         suma += OrderProfit() + OrderSwap() + OrderCommission();
+{% else %}
+   if(!HistorySelect(desde, TimeCurrent() + 1))
+      return 0.0;
+   for(int i = 0; i < HistoryDealsTotal(); i++)
+     {
+      ulong d = HistoryDealGetTicket(i);
+      suma += HistoryDealGetDouble(d, DEAL_PROFIT) + HistoryDealGetDouble(d, DEAL_SWAP)
+              + HistoryDealGetDouble(d, DEAL_COMMISSION) + HistoryDealGetDouble(d, DEAL_FEE);
+     }
+{% endif %}
+   return suma;
+  }
+
+//+------------------------------------------------------------------+
+//| Al arrancar: lo guardado o, la primera vez, desde ahora          |
+//+------------------------------------------------------------------+
+void GuardianIniciar()
+  {
+   double balance = {{ balance }};
+   ArrayInitialize(g_racha, 0);
+   ArrayInitialize(g_pausa_n, 0);
+   ArrayInitialize(g_pausa_dia, -1);
+   for(int o = 0; o < {{ n_ordenes }}; o++)
+      g_pausa_t[o] = 0;
+   ArrayResize(g_vistos, 0);
+   g_pico = balance;
+   g_desde = TimeCurrent();
+   if(GlobalVariableCheck(GuardianClave("desde")))
+     {
+      g_pico = GlobalVariableGet(GuardianClave("pico"));
+      g_desde = (datetime)GlobalVariableGet(GuardianClave("desde"));
+      for(int o = 0; o < {{ n_ordenes }}; o++)
+        {
+         g_racha[o] = (int)GlobalVariableGet(GuardianClave("r" + IntegerToString(o)));
+         g_pausa_t[o] = (datetime)GlobalVariableGet(GuardianClave("t" + IntegerToString(o)));
+         g_pausa_n[o] = (int)GlobalVariableGet(GuardianClave("n" + IntegerToString(o)));
+         g_pausa_dia[o] = (long)GlobalVariableGet(GuardianClave("d" + IntegerToString(o)));
+        }
+     }
+   g_dia = DiaDe(TimeCurrent());
+   g_dia_ini = balance - GuardianMovido((datetime)(g_dia * 86400));
+  }
+
+//+------------------------------------------------------------------+
+//| Una pausa nueva solo cuenta si acaba despues de la que haya      |
+//+------------------------------------------------------------------+
+void GuardianPausar(const int orden, const datetime barra, const int barras)
+  {
+   if(g_pausa_t[orden] != 0
+      && g_pausa_n[orden] - iBarShift(_Symbol, FORJA_TF, g_pausa_t[orden], false) >= barras - iBarShift(_Symbol, FORJA_TF, barra, false))
+      return;
+   g_pausa_t[orden] = barra;
+   g_pausa_n[orden] = barras;
+  }
+
+//+------------------------------------------------------------------+
+//| Si la orden puede abrir con la senal de la ultima barra cerrada. |
+//| La pausa de N barras tapa las senales de la barra del cierre y   |
+//| de las N - 1 siguientes.                                         |
+//+------------------------------------------------------------------+
+bool GuardianPausada(const int orden)
+  {
+   bool pausada = g_pausa_dia[orden] == DiaDe(TimeCurrent())
+                  || (g_pausa_t[orden] != 0 && iBarShift(_Symbol, FORJA_TF, g_pausa_t[orden], false) - 1 < g_pausa_n[orden]);
+   if(pausada)
+      PrintFormat("Forja: el Guardian pausa la orden %d", orden);
+   return pausada;
+  }
+
+//+------------------------------------------------------------------+
+//| Tras cada cierre de una orden: su racha y el drawdown del balance |
+//+------------------------------------------------------------------+
+void GuardianTrasCierre(const int orden, const double neto, const bool ultimo, const datetime cuando, const long dia, const double balance)
+  {
+   datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
+   if(ultimo)  // un cierre parcial no cuenta en la racha
+     {
+      g_racha[orden] = neto < 0.0 ? g_racha[orden] + 1 : 0;
+{% for o in ea.ordenes if o.perdidas %}
+      if(orden == {{ o.indice }} && g_racha[orden] >= {{ o.perdidas.p["perdidas"] }})
+        {
+         GuardianPausar(orden, barra, {{ o.perdidas.p["barras"] }});
+         g_racha[orden] = 0;
+        }
+{% endfor %}
+     }
+   if(balance > g_pico)
+      g_pico = balance;
+{% for o in ea.ordenes if o.drawdown %}
+   if({{ o.drawdown.p["dd_diario_pct"] }} > 0.0 && g_dia_ini > 0.0 && g_dia_ini - balance >= g_dia_ini * {{ o.drawdown.p["dd_diario_pct"] }} / 100.0)
+      g_pausa_dia[{{ o.indice }}] = dia;
+   if({{ o.drawdown.p["dd_total_pct"] }} > 0.0 && g_pico > 0.0 && g_pico - balance >= g_pico * {{ o.drawdown.p["dd_total_pct"] }} / 100.0)
+      GuardianPausar({{ o.indice }}, barra, {{ o.drawdown.p["barras"] }});
+{% endfor %}
+  }
+
+{% if not mql4 %}
+int GuardianPosicion(const long pos)
+  {
+   for(int i = 0; i < ArraySize(g_pos); i++)
+      if(g_pos[i] == pos)
+         return i;
+   return -1;
+  }
+
+{% endif %}
+//+------------------------------------------------------------------+
+//| Los movimientos del balance desde el ultimo contado, en orden.   |
+//| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
+//+------------------------------------------------------------------+
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[])
+  {
+   int n = 0;
+{% if mql4 %}
+   datetime abierta[];
+   int tipos[];
+   for(int i = 0; i < OrdersHistoryTotal(); i++)
+     {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || (OrderType() > OP_SELL && OrderType() != 6))
+         continue;
+      datetime cuando = OrderCloseTime();
+      if(cuando < g_desde || (cuando == g_desde && GuardianVisto(OrderTicket())))
+         continue;
+      ArrayResize(t, n + 1, 16);
+      ArrayResize(ticket, n + 1, 16);
+      ArrayResize(efecto, n + 1, 16);
+      ArrayResize(orden, n + 1, 16);
+      ArrayResize(neto, n + 1, 16);
+      ArrayResize(ultimo, n + 1, 16);
+      ArrayResize(abierta, n + 1, 16);
+      ArrayResize(tipos, n + 1, 16);
+      t[n] = cuando;
+      ticket[n] = OrderTicket();
+      efecto[n] = OrderProfit() + OrderSwap() + OrderCommission();
+      neto[n] = efecto[n];
+      bool nuestro = OrderType() <= OP_SELL && OrderSymbol() == _Symbol
+                     && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + {{ n_ordenes }};
+      orden[n] = nuestro ? OrderMagicNumber() - ForjaMagico : -1;
+      abierta[n] = OrderOpenTime();
+      tipos[n] = OrderType();
+      ultimo[n] = true;
+      n++;
+     }
+   // Un cierre parcial deja el resto en otro ticket, con la misma hora de apertura: o sigue
+   // abierto, o se ha cerrado despues (y entonces esta en esta misma tanda).
+   for(int i = 0; i < n; i++)
+     {
+      if(orden[i] < 0)
+         continue;
+      for(int k = OrdersTotal() - 1; k >= 0 && ultimo[i]; k--)
+         if(OrderSelect(k, SELECT_BY_POS) && OrderOpenTime() == abierta[i] && OrderType() == tipos[i]
+            && OrderMagicNumber() == ForjaMagico + orden[i] && OrderSymbol() == _Symbol)
+            ultimo[i] = false;
+      for(int k = 0; k < n && ultimo[i]; k++)
+         if(k != i && orden[k] == orden[i] && abierta[k] == abierta[i] && tipos[k] == tipos[i] && t[k] > t[i])
+            ultimo[i] = false;
+     }
+   // En orden de cierre.
+   for(int i = 1; i < n; i++)
+      for(int k = i; k > 0 && (t[k] < t[k - 1] || (t[k] == t[k - 1] && ticket[k] < ticket[k - 1])); k--)
+        {
+         datetime tt = t[k]; t[k] = t[k - 1]; t[k - 1] = tt;
+         long tk = ticket[k]; ticket[k] = ticket[k - 1]; ticket[k - 1] = tk;
+         double te = efecto[k]; efecto[k] = efecto[k - 1]; efecto[k - 1] = te;
+         int to = orden[k]; orden[k] = orden[k - 1]; orden[k - 1] = to;
+         double tn = neto[k]; neto[k] = neto[k - 1]; neto[k - 1] = tn;
+         bool tu = ultimo[k]; ultimo[k] = ultimo[k - 1]; ultimo[k - 1] = tu;
+        }
+{% else %}
+   if(!HistorySelect(g_desde, TimeCurrent() + 1))
+      return 0;
+   int total = HistoryDealsTotal();
+   for(int i = 0; i < total; i++)
+     {
+      ulong d = HistoryDealGetTicket(i);
+      datetime cuando = (datetime)HistoryDealGetInteger(d, DEAL_TIME);
+      if(d == 0 || cuando < g_desde || (cuando == g_desde && GuardianVisto((long)d)))
+         continue;
+      long magico = HistoryDealGetInteger(d, DEAL_MAGIC);
+      long tipo = HistoryDealGetInteger(d, DEAL_TYPE);
+      long entrada = HistoryDealGetInteger(d, DEAL_ENTRY);
+      long pos = HistoryDealGetInteger(d, DEAL_POSITION_ID);
+      double vol = HistoryDealGetDouble(d, DEAL_VOLUME);
+      double comision = HistoryDealGetDouble(d, DEAL_COMMISSION);
+      double e = HistoryDealGetDouble(d, DEAL_PROFIT) + HistoryDealGetDouble(d, DEAL_SWAP) + comision + HistoryDealGetDouble(d, DEAL_FEE);
+      bool nuestro = HistoryDealGetString(d, DEAL_SYMBOL) == _Symbol && magico >= ForjaMagico && magico < ForjaMagico + {{ n_ordenes }}
+                     && (tipo == DEAL_TYPE_BUY || tipo == DEAL_TYPE_SELL);
+      int o = -1;
+      double resultado = e;
+      bool fin = false;
+      if(nuestro && entrada == DEAL_ENTRY_IN && GuardianPosicion(pos) < 0)
+        {
+         int k = ArraySize(g_pos);
+         ArrayResize(g_pos, k + 1, 16);
+         ArrayResize(g_pos_vol, k + 1, 16);
+         ArrayResize(g_pos_com, k + 1, 16);
+         g_pos[k] = pos;
+         g_pos_vol[k] = vol;
+         g_pos_com[k] = comision;
+        }
+      if(nuestro && (entrada == DEAL_ENTRY_OUT || entrada == DEAL_ENTRY_OUT_BY))
+        {
+         o = (int)(magico - ForjaMagico);
+         int k = GuardianPosicion(pos);
+         if(k >= 0)
+           {
+            // La comision de entrada se reparte entre los cierres, como en el motor.
+            double parte = g_pos_vol[k] > 0.0 ? g_pos_com[k] * MathMin(1.0, vol / g_pos_vol[k]) : 0.0;
+            resultado += parte;
+            g_pos_com[k] -= parte;
+            g_pos_vol[k] -= vol;
+            fin = g_pos_vol[k] <= 1e-8;
+            if(fin)
+              {
+               int ult = ArraySize(g_pos) - 1;
+               g_pos[k] = g_pos[ult];
+               g_pos_vol[k] = g_pos_vol[ult];
+               g_pos_com[k] = g_pos_com[ult];
+               ArrayResize(g_pos, ult);
+               ArrayResize(g_pos_vol, ult);
+               ArrayResize(g_pos_com, ult);
+              }
+           }
+         else
+            fin = !PositionSelectByTicket((ulong)pos);  // abierta antes de arrancar el EA
+        }
+      ArrayResize(t, n + 1, 16);
+      ArrayResize(ticket, n + 1, 16);
+      ArrayResize(efecto, n + 1, 16);
+      ArrayResize(orden, n + 1, 16);
+      ArrayResize(neto, n + 1, 16);
+      ArrayResize(ultimo, n + 1, 16);
+      t[n] = cuando;
+      ticket[n] = (long)d;
+      efecto[n] = e;
+      orden[n] = o;
+      neto[n] = resultado;
+      ultimo[n] = fin;
+      n++;
+     }
+{% endif %}
+   return n;
+  }
+
+//+------------------------------------------------------------------+
+//| Cuenta lo cerrado desde la ultima vez, con el balance que habia  |
+//| tras cada cierre. El dia empieza con el balance de antes de su   |
+//| primer movimiento.                                               |
+//+------------------------------------------------------------------+
+void GuardianCierres()
+  {
+   datetime t[];
+   long ticket[];
+   double efecto[], neto[];
+   int orden[];
+   bool ultimo[];
+   double balance = {{ balance }};
+   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo);
+   if(n == 0)
+      return;
+   for(int i = 0; i < n; i++)
+      balance -= efecto[i];
+   for(int i = 0; i < n; i++)
+     {
+      long dia = DiaDe(t[i]);
+      if(dia != g_dia)
+        {
+         g_dia = dia;
+         g_dia_ini = balance;
+        }
+      balance += efecto[i];
+      if(t[i] > g_desde)
+        {
+         g_desde = t[i];
+         ArrayResize(g_vistos, 0);
+        }
+      int k = ArraySize(g_vistos);
+      ArrayResize(g_vistos, k + 1, 16);
+      g_vistos[k] = ticket[i];
+      if(orden[i] >= 0)
+         GuardianTrasCierre(orden[i], neto[i], ultimo[i], t[i], dia, balance);
+     }
+   GuardianGuardar();
+  }
+
