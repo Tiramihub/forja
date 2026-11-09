@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: (x[t] - x[t-N]) / N; sin dato, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      int k = i + {{ n.p["barras"] }};
+      {{ n.salidas["valor"] }}[i] = k < FORJA_PROFUNDIDAD && Valido({{ n.e["serie"] }}[i]) && Valido({{ n.e["serie"] }}[k])
+                                    ? ({{ n.e["serie"] }}[i] - {{ n.e["serie"] }}[k]) / {{ n.p["barras"] }} : EMPTY_VALUE;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

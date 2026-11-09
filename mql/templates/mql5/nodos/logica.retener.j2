@@ -1,0 +1,15 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: cierta si la senal lo fue en alguna de las ultimas N barras
+   int d_{{ n.id }} = {{ n.p["barras"] }};
+   for(int i = FORJA_PROFUNDIDAD - 1; i >= 0; i--)
+     {
+      d_{{ n.id }} = {{ n.e["senal"] }}[i] != 0.0 ? 0 : (int)MathMin(d_{{ n.id }} + 1, {{ n.p["barras"] }});
+      {{ n.salidas["senal"] }}[i] = d_{{ n.id }} < {{ n.p["barras"] }} ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

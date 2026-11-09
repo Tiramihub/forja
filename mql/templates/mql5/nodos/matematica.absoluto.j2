@@ -1,0 +1,11 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: valor absoluto; sin dato, EMPTY_VALUE
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {{ n.salidas["valor"] }}[i] = Valido({{ n.e["serie"] }}[i]) ? MathAbs({{ n.e["serie"] }}[i]) : EMPTY_VALUE;
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

@@ -39,6 +39,9 @@ VENTANA = {
     "logica.hace_n": "{id}_barras",
     "nivel.maximo_n": "{id}_barras",
     "nivel.minimo_n": "{id}_barras",
+    "matematica.pendiente": "{id}_barras",
+    "logica.barras_desde": "{id}_maximo",
+    "logica.retener": "{id}_barras",
     # La ventana del Supertrend (ADR-0038): `ventana_supertrend` de core/indicators/tendencia.py.
     "indicador.supertrend": "(int)MathMax(50, 10 * {id}_periodo)",
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-logica-catalogo",
+  "nombre": "Familia: lógica y matemática del catálogo de la fase 5",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "ema", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 20}}},
+    {"id": "lenta", "tipo": "indicador.sma", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 50}}},
+    {"id": "dif", "tipo": "matematica.operacion", "entradas": {"a": "ema.valor", "b": "lenta.valor"}, "params": {"operacion": {"valor": "resta"}}},
+    {"id": "absoluto", "tipo": "matematica.absoluto", "entradas": {"serie": "dif.valor"}},
+    {"id": "mayor", "tipo": "matematica.min_max", "entradas": {"a": "ema.valor", "b": "lenta.valor"}, "params": {"operacion": {"valor": "max"}}},
+    {"id": "menor", "tipo": "matematica.min_max", "entradas": {"a": "ema.valor", "b": "lenta.valor"}, "params": {"operacion": {"valor": "min"}}},
+    {"id": "pendiente", "tipo": "matematica.pendiente", "entradas": {"serie": "ema.valor"}, "params": {"barras": {"valor": 5}}},
+    {"id": "dentro", "tipo": "logica.dentro_rango", "entradas": {"serie": "precio.close", "bajo": "menor.valor", "alto": "mayor.valor"}},
+    {"id": "cruce", "tipo": "logica.cruza_arriba", "entradas": {"a": "ema", "b": "lenta"}},
+    {"id": "desde", "tipo": "logica.barras_desde", "entradas": {"senal": "cruce"}, "params": {"maximo": {"valor": 200}}},
+    {"id": "c1", "tipo": "logica.comparar", "entradas": {"a": "absoluto.valor", "b": "pendiente.valor"}, "params": {"operador": {"valor": ">"}}},
+    {"id": "c2", "tipo": "logica.comparar", "entradas": {"a": "desde.valor", "b": "absoluto.valor"}, "params": {"operador": {"valor": "<"}}},
+    {"id": "y1", "tipo": "logica.y", "entradas": {"a": "c1", "b": "c2"}},
+    {"id": "y2", "tipo": "logica.y", "entradas": {"a": "y1", "b": "dentro"}},
+    {"id": "o1", "tipo": "logica.o", "entradas": {"a": "cruce", "b": "y2"}},
+    {"id": "retenida", "tipo": "logica.retener", "entradas": {"senal": "o1"}, "params": {"barras": {"valor": 6}}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "retenida"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "riesgo", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "compra"}, "params": {"lotes": {"valor": 0.01}}},
+    {"id": "stop", "tipo": "salida.stop_fijo", "entradas": {"orden": "compra"}, "params": {"distancia": {"valor": 5.0}, "unidad": {"valor": "precio"}}}
+  ]
+}

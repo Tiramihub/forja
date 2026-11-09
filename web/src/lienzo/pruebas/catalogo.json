@@ -1367,6 +1367,33 @@
   },
   {
    "categoria": "logica",
+   "descripcion": "Barras desde la última vez que la señal fue cierta (0 en esa misma barra), con un tope: si no lo fue en las últimas «maximo» barras, vale «maximo». El tope hace que el EA lo calcule igual con las barras que tiene.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "maximo": {
+     "descripcion": "Tope: más allá, vale esto",
+     "max": 5000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 100,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "logica.barras_desde",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
    "descripcion": "Comparación de a con b en cada barra (falso si alguno falta).",
    "entradas": {
     "a": "serie",
@@ -1436,6 +1463,26 @@
     "evento": "evento"
    },
    "tipo": "logica.cruza_arriba",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
+   "descripcion": "Cierto si bajo ≤ serie ≤ alto; falso si falta alguno.",
+   "entradas": {
+    "alto": "serie",
+    "bajo": "serie",
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.dentro_rango",
    "variante_confirmada": null
   },
   {
@@ -1538,6 +1585,33 @@
   },
   {
    "categoria": "logica",
+   "descripcion": "Cierta si la señal lo fue en alguna de las últimas N barras, esta incluida.",
+   "entradas": {
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "logica.retener",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "logica",
    "descripcion": "Evento en la barra que cierra el día del bróker (por calendario).",
    "entradas": {},
    "entradas_opcionales": {},
@@ -1573,6 +1647,24 @@
   },
   {
    "categoria": "matematica",
+   "descripcion": "Valor absoluto de la serie, barra a barra.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "matematica.absoluto",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "matematica",
    "descripcion": "Una serie constante, para comparar con umbrales.",
    "entradas": {},
    "entradas_opcionales": {},
@@ -1594,6 +1686,37 @@
     "valor": "serie"
    },
    "tipo": "matematica.constante",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "matematica",
+   "descripcion": "El menor o el mayor de a y b, barra a barra; sin uno de los dos, NaN.",
+   "entradas": {
+    "a": "serie",
+    "b": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "operacion": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "min",
+      "max"
+     ],
+     "por_defecto": "max",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "matematica.min_max",
    "variante_confirmada": null
   },
   {
@@ -1627,6 +1750,33 @@
     "valor": "serie"
    },
    "tipo": "matematica.operacion",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "matematica",
+   "descripcion": "Cuánto cambia la serie por barra: (x[t] − x[t−N]) / N.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barras": {
+     "descripcion": "",
+     "max": 1000,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 5,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "valor": "serie"
+   },
+   "tipo": "matematica.pendiente",
    "variante_confirmada": null
   },
   {
