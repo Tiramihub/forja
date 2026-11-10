@@ -33,6 +33,7 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "mercado": (),
     "escaner": (),
     "propfirm": ("estrategia",),
+    "portafolio": (),
 }
 # Los comandos que son una acción de otro (`forja datos descargar`).
 PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
@@ -55,6 +56,7 @@ TAREAS: dict[str, Tarea] = {
     "mercado": Tarea("workers.tareas:mercado", pesada=False),
     "escaner": Tarea("workers.tareas:escaner", pesada=True),
     "propfirm": Tarea("workers.tareas:propfirm", pesada=False),
+    "portafolio": Tarea("workers.tareas:portafolio", pesada=False),
 }
 
 
@@ -360,5 +362,17 @@ def propfirm(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
         "carpeta": _relativa(r.carpeta),
         "p_pasar": c["p_pasar"],
         "factor_riesgo": c["factor_riesgo"],
+        "avisos": r.avisos,
+    }
+
+
+def portafolio(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.portafolio import lanzar_portafolio
+
+    r = lanzar_portafolio(analizar("portafolio", opciones), progreso)
+    return {
+        "carpeta": _relativa(r.carpeta),
+        "pesos": r.datos["pesos"],
+        "sharpe": r.datos["metricas"]["conjunto"]["sharpe"],
         "avisos": r.avisos,
     }
