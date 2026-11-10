@@ -1,0 +1,216 @@
+"""El estudio de prop firm de una estrategia (plan de la fase 6, §1).
+
+1. El motor corre la estrategia en su **tramo de prueba** (el 25 % final antes del holdout, fuera
+   de muestra respecto al entrenamiento) o, si se pide, en todo lo anterior al corte. Nunca en el
+   holdout (ADR-0003).
+2. Sus días se remuestrean para simular el challenge con el riesgo actual y con varios factores.
+3. El mejor factor se confirma con el **motor real** a ese riesgo (el redondeo del lote y el
+   interés compuesto cambian el resultado), y esa es la cifra que cuenta.
+
+Cada factor simulado y la confirmación cuentan en el registro de pruebas, en una familia propia.
+"""
+
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from core.canonico import sha256_canonico
+from core.data.almacen import Almacen
+from core.data.formato import ts_a_iso
+from core.engine.motor import Config, ejecutar
+from core.flujos.backtest import a_ns, costes_de, params_de
+from core.flujos.quantlab import _carpeta, _escribir, mercado_hasta_corte
+from core.graph.esquema import Grafo, ParamNumerico
+from core.graph.hash import hash_familia, hash_logica
+from core.propfirm import Dias, PerfilProp, ResultadoSim, ajustar, dias_de, mejor, simular
+from core.trials.registro import Prueba, Registro
+from core.validate.particion import Particion
+
+FACTORES = [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0]
+
+# Los parámetros de riesgo de cada nodo que escalan con el factor.
+_RIESGO = {
+    "riesgo.lote_fijo": ("lotes",),
+    "riesgo.porcentaje": ("riesgo_pct",),
+    "riesgo.dinero": ("importe",),
+    "riesgo.modo_recuperacion": ("riesgo_pct",),
+}
+
+
+@dataclass
+class ResultadoProp:
+    carpeta: Path
+    datos: dict[str, Any]
+    prueba_ids: list[int]
+    avisos: list[str] = field(default_factory=list)
+
+
+def escalar_riesgo(grafo: Grafo, factor: float) -> Grafo:
+    """El grafo con el riesgo de cada orden multiplicado por `factor` (el lote, el %, el importe;
+    en el Kelly, el inicial, el piso y los topes)."""
+    nodos = []
+    for n in grafo.nodos:
+        nombres: tuple[str, ...] = _RIESGO.get(n.tipo, ())
+        if n.tipo.startswith("riesgo.kelly"):
+            nombres = tuple(k for k in n.params if k.endswith("_pct") or k.startswith("tope_"))
+        if not nombres:
+            nodos.append(n)
+            continue
+        params = dict(n.params)
+        for k in nombres:
+            p = params[k]
+            if isinstance(p, ParamNumerico):
+                params[k] = p.model_copy(update={"valor": float(p.valor) * factor})
+        nodos.append(n.model_copy(update={"params": params}))
+    return grafo.model_copy(update={"nodos": nodos})
+
+
+def _operado(ops: Any, ts: np.ndarray, paso: int) -> np.ndarray:
+    """Por barra de la estrategia: si alguna operación estaba abierta en ella."""
+    out = np.zeros(len(ts), bool)
+    if ops.num_rows == 0:
+        return out
+    ent = np.asarray(ops.column("entrada_ts").to_numpy(), np.int64)
+    sal = np.asarray(ops.column("salida_ts").to_numpy(), np.int64)
+    a = np.searchsorted(ts, ent, side="right") - 1
+    b = np.searchsorted(ts, sal + paso - 1, side="right") - 1
+    for i, j in zip(a, b, strict=True):
+        out[max(i, 0) : max(j, 0) + 1] = True
+    return out
+
+
+def _fin_de_semana(ops: Any) -> int:
+    """Operaciones que siguen abiertas un sábado (UTC)."""
+    if ops.num_rows == 0:
+        return 0
+    n = 0
+    for e, s in zip(
+        ops.column("entrada_ts").to_pylist(), ops.column("salida_ts").to_pylist(), strict=True
+    ):
+        de = datetime.fromtimestamp(int(e) / 1e9, UTC).date()
+        a = datetime.fromtimestamp(int(s) / 1e9, UTC).date()
+        dias = (a - de).days
+        if dias >= 7 or any((de.weekday() + k) % 7 == 5 for k in range(1, dias + 1)):
+            n += 1
+    return n
+
+
+def _dias(grafo: Grafo, m: Any, cfg: Config, desde_ns: int) -> tuple[Dias, Any]:
+    r = ejecutar(grafo, m, cfg)
+    ts = m.barra.ts
+    sel = ts >= desde_ns
+    paso = int(ts[1] - ts[0]) if len(ts) > 1 else 0
+    operado = _operado(r.operaciones, ts, paso)
+    return dias_de(np.asarray(r.equity)[sel], m.barra.dia[sel], operado[sel], cfg.capital), r
+
+
+def _metricas(r: ResultadoSim) -> dict[str, Any]:
+    return {
+        "p_pasar": r.p_pasar,
+        "p_violar_diaria": r.p_violar["diaria"],
+        "p_violar_total": r.p_violar["total"],
+        "p_violar_tiempo": r.p_violar["tiempo"],
+        "factor_riesgo": r.factor_riesgo,
+    }
+
+
+def estudio_prop(
+    grafo: Grafo,
+    simbolo: str,
+    perfil: PerfilProp,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    tf: str | None = None,
+    tramo: str = "prueba",
+    factores: list[float] | None = None,
+    simulaciones: int = 5000,
+    semilla: int = 0,
+    dataset_id: str | None = None,
+) -> ResultadoProp:
+    if tramo not in ("prueba", "todo"):
+        raise ValueError("el tramo es «prueba» (fuera de muestra) o «todo» (antes del holdout)")
+    factores = sorted(set(factores or FACTORES) | {1.0})
+    m, ficha, dataset_id, corte, avisos = mercado_hasta_corte(
+        simbolo, tf or grafo.timeframe, almacen, registro, dataset_id
+    )
+    part = Particion.calcular(int(m.base.ts[0]), a_ns(corte))
+    desde_ns = part.corte_is if tramo == "prueba" else int(m.base.ts[0])
+    if tramo == "todo":
+        avisos.append(
+            "Con todo lo anterior al corte entra el tramo de entrenamiento: si los parámetros se "
+            "optimizaron ahí, la probabilidad de pasar sale optimista."
+        )
+    cfg = Config(
+        capital=perfil.capital,
+        apalancamiento=perfil.apalancamiento,
+        operar_desde_ns=desde_ns if tramo == "prueba" else None,
+    )
+    dias_base, r_base = _dias(grafo, m, cfg, desde_ns)
+    if dias_base.operado.sum() < 10:
+        raise ValueError("la estrategia opera menos de 10 días en el tramo: no hay qué simular")
+    sims = ajustar(dias_base, perfil, factores, simulaciones=simulaciones, semilla=semilla)
+    elegido = mejor(sims)
+    confirmado = simular(
+        _dias(escalar_riesgo(grafo, elegido.factor_riesgo), m, cfg, desde_ns)[0],
+        perfil,
+        simulaciones=simulaciones,
+        semilla=semilla,
+    )
+    confirmado.factor_riesgo = elegido.factor_riesgo
+    fds = _fin_de_semana(r_base.operaciones)
+    if perfil.fin_de_semana and fds:
+        avisos.append(
+            f"{fds} operaciones siguen abiertas el fin de semana: el EA debe cerrarlas antes "
+            "(guardian.prop_firm)."
+        )
+
+    familia = sha256_canonico({"propfirm": hash_familia(grafo), "perfil": perfil.model_dump()})
+    clave = {"grafo": hash_logica(grafo), "perfil": perfil.model_dump(), "simbolo": simbolo,
+             "dataset": dataset_id, "tramo": tramo, "factores": factores,
+             "simulaciones": simulaciones, "semilla": semilla}  # fmt: skip
+    carpeta, rel = _carpeta(almacen, "propfirm", clave)
+    pruebas = [
+        Prueba(
+            hash_logica=hash_logica(escalar_riesgo(grafo, s.factor_riesgo)),
+            hash_familia=familia,
+            dataset_id=dataset_id,
+            simbolo=simbolo,
+            timeframe=m.tf,
+            tramo="oos" if tramo == "prueba" else "completo",
+            desde=ts_a_iso(desde_ns),
+            hasta=ts_a_iso(int(m.barra.ts[-1])),
+            tipo="propfirm",
+            params=params_de(grafo) | {"propfirm.factor_riesgo": s.factor_riesgo},
+            costes_hash=costes_de(ficha, cfg).hash,
+            semilla=semilla,
+            metricas=_metricas(s) | {"confirmado": s is confirmado},
+            manifiesto_ruta=(rel / "propfirm.json").as_posix(),
+        )
+        for s in [*sims, confirmado]
+    ]
+    ids = registro.registrar_varias(pruebas)
+    datos = {
+        "estrategia": grafo.id,
+        "simbolo": simbolo,
+        "tf": m.tf,
+        "dataset_id": dataset_id,
+        "corte": corte,
+        "tramo": tramo,
+        "desde": ts_a_iso(desde_ns),
+        "hasta": ts_a_iso(int(m.barra.ts[-1])),
+        "perfil": perfil.model_dump(),
+        "dias": dias_base.n,
+        "dias_operados": int(dias_base.operado.sum()),
+        "base": asdict(next(s for s in sims if s.factor_riesgo == 1.0)),
+        "ajuste": [asdict(s) for s in sims],
+        "confirmado": asdict(confirmado),
+        "fin_de_semana": fds,
+        "avisos": avisos,
+        "nota": "Resultados sobre datos pasados.",
+    }
+    _escribir(carpeta, "propfirm.json", datos)
+    return ResultadoProp(carpeta, datos, ids, avisos)

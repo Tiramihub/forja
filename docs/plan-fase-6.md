@@ -1,6 +1,6 @@
 # Plan de la Fase 6: Copilot, prop firm y portafolio
 
-Fecha: 2026-11-10. Estado: **borrador para revisión de Adrián** (preguntas al final).
+Fecha: 2026-11-10. Estado: **aprobado** (2026-11-10, con todas las propuestas de las preguntas).
 
 ## Qué queda hecho al cerrar la fase
 
@@ -210,3 +210,13 @@ el proveedor quede para luego.
    pantallas en sesiones aparte si lo prefieres, y la revisión de cada cierre por un subagente.
 
 Resultados sobre datos pasados.
+
+## Respuestas aprobadas (2026-11-10)
+
+Adrián aprobó el plan con **todas las propuestas**: Claude por defecto y un modelo local como
+segunda opción; la fase partida en 6a y 6b; un EA supervisor con permisos por variables globales;
+el kill switch en 8, 12, 15 y 20 %; el watchdog básico ya; el CSV de noticias opcional; el PDF desde
+el navegador; y las sesiones y la revisión como en las fases 4 y 5.
+
+## Avance
+

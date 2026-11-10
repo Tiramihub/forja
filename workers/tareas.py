@@ -32,6 +32,7 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "inversa": ("estrategia",),
     "mercado": (),
     "escaner": (),
+    "propfirm": ("estrategia",),
 }
 # Los comandos que son una acción de otro (`forja datos descargar`).
 PREFIJOS: dict[str, list[str]] = {"descargar": ["datos", "descargar"]}
@@ -53,6 +54,7 @@ TAREAS: dict[str, Tarea] = {
     "inversa": Tarea("workers.tareas:inversa", pesada=True),
     "mercado": Tarea("workers.tareas:mercado", pesada=False),
     "escaner": Tarea("workers.tareas:escaner", pesada=True),
+    "propfirm": Tarea("workers.tareas:propfirm", pesada=False),
 }
 
 
@@ -347,3 +349,16 @@ def escaner(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
     r = lanzar_escaner(analizar("escaner", opciones), progreso)
     best = [f["familia"] for f in r.datos["familias"] if f["marca"] == "best"]
     return {"carpeta": _relativa(r.carpeta), "best": best[0] if best else None, "avisos": r.avisos}
+
+
+def propfirm(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.propfirm import lanzar_propfirm
+
+    r = lanzar_propfirm(analizar("propfirm", opciones), progreso)
+    c = r.datos["confirmado"]
+    return {
+        "carpeta": _relativa(r.carpeta),
+        "p_pasar": c["p_pasar"],
+        "factor_riesgo": c["factor_riesgo"],
+        "avisos": r.avisos,
+    }
