@@ -300,3 +300,47 @@ def _ia(tipo: str):  # type: ignore[no-untyped-def]
 EVALUADORES_IA = {t: _ia(t) for t in ("ia.perceptron", "ia.bosque")}
 for _t, _f in EVALUADORES_IA.items():
     evaluador(_t)(_f)
+
+
+@evaluador("ia.enjambre")
+def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El enjambre (ADR-0045): los votos de subida de sus modelos y la probabilidad media."""
+    from core import ia
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
+    if "modelo" in p:
+        votos, prob = ia.votos_enjambre(p["modelo"], x)
+    else:
+        votos = ia.walk_forward_modelos(
+            "ia.enjambre", x, m.barra.c, p, lambda md, xs: ia.votos_enjambre(md, xs)[0]
+        )
+        prob = ia.walk_forward("ia.enjambre", x, m.barra.c, p)
+    senal = np.nan_to_num(votos, nan=0.0) >= float(p["votos"])
+    return {"senal": senal, "votos": votos, "probabilidad": prob}
+
+
+@evaluador("ia.puerta_confianza")
+def _puerta_confianza(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Deja pasar la señal solo con la confianza del modelo: la probabilidad de subida para un
+    largo, y la de bajada (1 − p) para un corto (ADR-0045)."""
+    prob = np.asarray(e["probabilidad"], np.float64)
+    conf = prob if p["lado"] == "largo" else 1.0 - prob
+    ok = np.nan_to_num(conf, nan=0.0) >= float(p["umbral"])
+    return {"senal": np.asarray(e["senal"], bool) & ok}
+
+
+@evaluador("ia.smart_router")
+def _smart_router(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """La señal de la sub-estrategia del régimen de cada barra (ADR-0045): el clasificador de 7
+    estados, el mismo de filtro.regimen. Sin entrada para ese estado, o en el calentamiento,
+    nada."""
+    from core.engine.motor import regimen_de_barras
+    from core.regime.clasificador import ESTADOS
+
+    estado = regimen_de_barras(m)
+    senal = np.zeros(m.barra.n, bool)
+    for k, nombre in enumerate(ESTADOS):
+        s = e.get(f"s_{nombre}")
+        if s is not None:
+            senal |= (estado == k) & np.asarray(s, bool)
+    return {"senal": senal, "estado": np.where(estado >= 0, estado, np.nan).astype(np.float64)}

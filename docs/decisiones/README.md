@@ -51,3 +51,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0042](0042-buscar-ventajas.md) | El foco de Forja es encontrar las mejores ventajas |
 | [0043](0043-modelo-congelado-en-el-grafo.md) | El modelo congelado de un nodo de IA va en el grafo |
 | [0044](0044-self-healer.md) | Cómo mide y actúa el Self-Healer |
+| [0045](0045-enjambre-router-puerta.md) | El enjambre, el Smart Router y la puerta de confianza |

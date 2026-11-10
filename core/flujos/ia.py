@@ -10,7 +10,6 @@ from core import ia
 from core.data.almacen import Almacen
 from core.engine.compilar import _params, evaluar_series
 from core.flujos.quantlab import mercado_hasta_corte
-from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
 from core.trials.registro import Registro
 
@@ -19,7 +18,7 @@ def congelar_grafo(
     grafo: Grafo, simbolo: str, *, almacen: Almacen, registro: Registro, tf: str | None = None
 ) -> tuple[Grafo, dict[str, Any]]:
     """El grafo con el modelo de cada nodo de IA congelado, y un resumen por nodo."""
-    ias = [n for n in grafo.nodos if CATALOGO.obtener(n.tipo).categoria == "ia"]
+    ias = [n for n in grafo.nodos if n.tipo in ia.ENTRENADOS]
     if not ias:
         raise ValueError("el grafo no tiene nodos de IA que congelar")
     m, _ficha, dataset_id, corte, _avisos = mercado_hasta_corte(

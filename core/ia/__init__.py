@@ -13,11 +13,17 @@ Modelos, todos en numpy y deterministas por semilla:
   estandarizados, por descenso de gradiente con L2.
 - **bosque:** bosque aleatorio de árboles CART (Gini), con muestras bootstrap y raíz de los rasgos
   en cada corte; la probabilidad es la media de las hojas.
+- **enjambre:** «modelos» modelos que votan (ADR-0045), alternando un perceptrón y un árbol, cada
+  uno con su muestra bootstrap y su semilla (semilla + i). Cada modelo vota subida si su
+  probabilidad pasa de 0,5; la probabilidad del enjambre es la media de las suyas.
 """
 
 from typing import Any
 
 import numpy as np
+
+# Los nodos de IA que se entrenan (y se congelan); los demás son lógica sobre sus entradas.
+ENTRENADOS = ("ia.perceptron", "ia.bosque", "ia.enjambre")
 
 ITERACIONES = 300
 APRENDIZAJE = 0.5
@@ -155,18 +161,56 @@ def predecir_bosque(m: dict[str, Any], x: np.ndarray) -> np.ndarray:
     return out
 
 
+# --- enjambre --------------------------------------------------------------------------------
+
+
+def entrenar_enjambre(
+    x: np.ndarray, y: np.ndarray, semilla: int, modelos: int, profundidad: int
+) -> dict[str, Any]:
+    lista = []
+    for i in range(modelos):
+        if i % 2 == 0:
+            rng = np.random.default_rng(semilla + i)
+            muestra = rng.integers(0, len(y), len(y))
+            xs, ys = x[muestra], y[muestra]
+            if 0 < ys.mean() < 1:
+                lista.append(entrenar_perceptron(xs, ys, semilla + i))
+                continue
+        lista.append(entrenar_bosque(x, y, semilla + i, 1, profundidad))
+    return {"tipo": "enjambre", "modelos": lista}
+
+
+def votos_enjambre(m: dict[str, Any], x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Los votos de subida y la probabilidad media, modelo a modelo en orden, como el EA."""
+    votos = np.zeros(len(x))
+    suma = np.zeros(len(x))
+    for sub in m["modelos"]:
+        p = predecir(sub, x)
+        votos = votos + (np.nan_to_num(p, nan=0.0) > 0.5)
+        suma = suma + p
+    prob: np.ndarray = suma / len(m["modelos"])
+    malo = ~np.isfinite(x).all(axis=1)
+    votos[malo] = np.nan
+    prob[malo] = np.nan
+    return votos, prob
+
+
 # --- walk-forward y congelado ---------------------------------------------------------------
 
 
 def entrenar(tipo: str, x: np.ndarray, y: np.ndarray, p: dict[str, Any]) -> dict[str, Any]:
     if tipo == "ia.perceptron":
         return entrenar_perceptron(x, y, int(p["semilla"]))
+    if tipo == "ia.enjambre":
+        return entrenar_enjambre(x, y, int(p["semilla"]), int(p["modelos"]), int(p["profundidad"]))
     return entrenar_bosque(x, y, int(p["semilla"]), int(p["arboles"]), int(p["profundidad"]))
 
 
 def predecir(m: dict[str, Any], x: np.ndarray) -> np.ndarray:
     if m["tipo"] == "perceptron":
         return predecir_perceptron(m, x)
+    if m["tipo"] == "enjambre":
+        return votos_enjambre(m, x)[1]
     return predecir_bosque(m, x)
 
 
@@ -178,6 +222,17 @@ def muestras(x: np.ndarray, y: np.ndarray, desde: int, hasta: int) -> tuple[np.n
 
 def walk_forward(tipo: str, x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> np.ndarray:
     """La probabilidad de subida en cada barra, sin mirar el futuro."""
+    return walk_forward_modelos(tipo, x, c, p, lambda m, xs: predecir(m, xs))
+
+
+def walk_forward_modelos(
+    tipo: str,
+    x: np.ndarray,
+    c: np.ndarray,
+    p: dict[str, Any],
+    usar: Any,
+) -> np.ndarray:
+    """Lo que `usar(modelo, x)` da en cada barra con el modelo de su tramo, sin mirar el futuro."""
     n = len(c)
     h, ventana, cada = int(p["horizonte"]), int(p["ventana"]), int(p["reentreno"])
     y = etiquetas(c, h)
@@ -188,7 +243,7 @@ def walk_forward(tipo: str, x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> 
         xs, ys = muestras(x, y, t - h - ventana + 1, t - h + 1)
         fin = min(n, t + cada)
         if len(ys) >= 50 and 0 < ys.mean() < 1:
-            prob[t:fin] = predecir(entrenar(tipo, xs, ys, p), x[t:fin])
+            prob[t:fin] = usar(entrenar(tipo, xs, ys, p), x[t:fin])
         t = fin
     return prob
 

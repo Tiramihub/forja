@@ -6,12 +6,16 @@ plantillas MQL.
 
 from core.graph.catalogo import Catalogo, EspecParam, TipoNodo
 from core.graph.tipos import TipoPuerto as P
+from core.regime.clasificador import ESTADOS as _ESTADOS
 
 EXPORTABLES = frozenset(
     {
         "estructura.fractales",
         "ia.bosque",
         "ia.perceptron",
+        "ia.enjambre",
+        "ia.puerta_confianza",
+        "ia.smart_router",
         "estructura.fvg",
         "estructura.liquidez",
         "estructura.order_blocks",
@@ -237,6 +241,53 @@ def _nodos() -> list[TipoNodo]:
                 "Bosque aleatorio (árboles CART) que estima si el cierre subirá en «horizonte» "
                 "barras con los rasgos x1 a x4. Se entrena en walk-forward y se congela para "
                 "exportar, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.enjambre",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "votos": P.SERIE, "probabilidad": P.SERIE},
+            params={
+                **{k: v for k, v in _ia().items() if k != "umbral"},
+                "modelos": _int(3, 9, 5, "Modelos que votan"),
+                "votos": _int(1, 9, 3, "Votos de subida para la señal"),
+                "profundidad": _int(1, 8, 3, "Profundidad de los árboles"),
+            },
+            descripcion=(
+                "Enjambre de modelos que votan (ADR-0045): perceptrones y árboles alternos, cada "
+                "uno con su muestra y su semilla. Señal: al menos «votos» votan que el cierre "
+                "subirá en «horizonte» barras. Walk-forward y congelado, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.puerta_confianza",
+            categoria="ia",
+            entradas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            salidas={"senal": P.SENAL},
+            params={
+                "umbral": EspecParam(
+                    tipo="float", min=0.5, max=0.99, por_defecto=0.6, descripcion="Confianza mínima"
+                ),
+                "lado": _opcion(("largo", "corto"), "largo"),
+            },
+            descripcion=(
+                "Puerta de confianza (ADR-0045): deja pasar la señal solo si el modelo confía: "
+                "probabilidad de subida de «umbral» o más para un largo, o de bajada para un corto."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.smart_router",
+            categoria="ia",
+            entradas={},
+            entradas_opcionales={f"s_{e}": P.SENAL for e in _ESTADOS},
+            salidas={"senal": P.SENAL, "estado": P.SERIE},
+            params={},
+            descripcion=(
+                "Smart Router (ADR-0045): en cada barra, la señal de la sub-estrategia conectada "
+                "al régimen de esa barra (el clasificador de 7 estados). Sin sub-estrategia para "
+                "ese estado, no hay señal."
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------

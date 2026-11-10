@@ -1353,6 +1353,87 @@
   },
   {
    "categoria": "ia",
+   "descripcion": "Enjambre de modelos que votan (ADR-0045): perceptrones y árboles alternos, cada uno con su muestra y su semilla. Señal: al menos «votos» votan que el cierre subirá en «horizonte» barras. Walk-forward y congelado, como el perceptrón.",
+   "entradas": {
+    "x1": "serie"
+   },
+   "entradas_opcionales": {
+    "x2": "serie",
+    "x3": "serie",
+    "x4": "serie"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "horizonte": {
+     "descripcion": "Barras hasta el cierre que se predice",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "modelos": {
+     "descripcion": "Modelos que votan",
+     "max": 9,
+     "min": 3,
+     "opciones": null,
+     "por_defecto": 5,
+     "tipo": "int"
+    },
+    "profundidad": {
+     "descripcion": "Profundidad de los árboles",
+     "max": 8,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se vuelve a entrenar",
+     "max": 10000,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 500,
+     "tipo": "int"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "ventana": {
+     "descripcion": "Barras con que se entrena",
+     "max": 50000,
+     "min": 100,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    },
+    "votos": {
+     "descripcion": "Votos de subida para la señal",
+     "max": 9,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "probabilidad": "serie",
+    "senal": "senal",
+    "votos": "serie"
+   },
+   "tipo": "ia.enjambre",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
    "descripcion": "Perceptrón (regresión logística) que estima si el cierre subirá en «horizonte» barras con los rasgos x1 a x4. Sin modelo congelado, se entrena en walk-forward (cada «reentreno» barras, con las «ventana» anteriores); congelado, el motor y el EA usan el mismo. Señal: probabilidad por encima de «umbral».",
    "entradas": {
     "x1": "serie"
@@ -1413,6 +1494,70 @@
     "senal": "senal"
    },
    "tipo": "ia.perceptron",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
+   "descripcion": "Puerta de confianza (ADR-0045): deja pasar la señal solo si el modelo confía: probabilidad de subida de «umbral» o más para un largo, o de bajada para un corto.",
+   "entradas": {
+    "probabilidad": "serie",
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "lado": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "largo",
+      "corto"
+     ],
+     "por_defecto": "largo",
+     "tipo": "opcion"
+    },
+    "umbral": {
+     "descripcion": "Confianza mínima",
+     "max": 0.99,
+     "min": 0.5,
+     "opciones": null,
+     "por_defecto": 0.6,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "ia.puerta_confianza",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
+   "descripcion": "Smart Router (ADR-0045): en cada barra, la señal de la sub-estrategia conectada al régimen de esa barra (el clasificador de 7 estados). Sin sub-estrategia para ese estado, no hay señal.",
+   "entradas": {},
+   "entradas_opcionales": {
+    "s_choque": "senal",
+    "s_paseo_aleatorio": "senal",
+    "s_rango_tranquilo": "senal",
+    "s_rango_volatil": "senal",
+    "s_reversivo": "senal",
+    "s_tendencia_alcista": "senal",
+    "s_tendencia_bajista": "senal"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "estado": "serie",
+    "senal": "senal"
+   },
+   "tipo": "ia.smart_router",
    "variante_confirmada": null
   },
   {

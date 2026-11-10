@@ -18,6 +18,7 @@ from core.engine.compilar import orden_topologico
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo, Nodo, ParamNumerico, ParamOpcion
 from core.graph.validar import partir_referencia
+from core.ia import ENTRENADOS
 from core.indicators.catalogo import HA_MEMORIA
 from core.regime.clasificador import ConfigRegimen
 
@@ -68,6 +69,7 @@ VENTANA = {
     "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
     "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
     "riesgo.kelly_regimen": str(_CALENTAMIENTO_REGIMEN),
+    "ia.smart_router": str(_CALENTAMIENTO_REGIMEN),
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
 # Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla
@@ -118,6 +120,7 @@ PRECIOS_PROPIOS = {
     "indicador.ttm_squeeze": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
     "riesgo.kelly_regimen": ("high", "low", "close"),
+    "ia.smart_router": ("high", "low", "close"),
     "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
@@ -274,7 +277,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             refs=refs,
             salidas=salidas,
         )
-        if tipo.categoria == "ia":
+        if n.tipo in ENTRENADOS:
             if n.modelo is None:
                 raise ErrorExportacion(
                     f"{n.id}: el modelo no está congelado; congélalo (forja congelar) antes de "

@@ -309,8 +309,9 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
 
 - **Coma en papel del Self-Healer** (ADR-0044): con el profit factor de la ventana por debajo de
   «pf_coma», las entradas van en papel (sin balance ni margen) hasta que la ventana vuelve a
-  «pf_min»; el EA sigue el papel con cada tick. Regla G14: solo en órdenes a mercado con stop y
+  «pf_min»; el EA revisa el papel con cada barra de M1, como el motor. Regla G14: solo en órdenes a mercado con stop y
   objetivo. Referencia 37 con paridad real.
+- **Enjambre, Smart Router y puerta de confianza** (ADR-0045): familia de golden `ia_enjambre`
+  sin divergencias y referencia 38 con paridad real.
 
-**Falta:** `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
-`ia.smart_router` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.
+**Falta:** `ia.qlearning` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.

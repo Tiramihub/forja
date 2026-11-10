@@ -64,3 +64,61 @@ def test_el_modelo_congelado_se_evalua_igual(tipo: str) -> None:
     out = EVALUADORES[tipo](mer, e, {**P, "modelo": m})
     np.testing.assert_array_equal(out["probabilidad"], ia.predecir(m, x[:n]))
     assert (out["senal"] == (out["probabilidad"] > 0.55)).all()
+
+
+P_ENJ = {**P, "modelos": 5, "votos": 3}
+
+
+def test_enjambre_sin_mirar_el_futuro_aprende_y_se_congela() -> None:
+    x, c = _datos()
+    entero = ia.walk_forward("ia.enjambre", x, c, P_ENJ)
+    for corte in (700, 1300):
+        np.testing.assert_array_equal(
+            entero[:corte], ia.walk_forward("ia.enjambre", x[:corte], c[:corte], P_ENJ)
+        )
+    y = ia.etiquetas(c, 5)
+    ok = np.isfinite(entero) & np.isfinite(y)
+    assert ((entero[ok] > 0.5) == (y[ok] == 1)).mean() > 0.6
+    m = ia.congelar("ia.enjambre", x, c, P_ENJ)
+    assert len(m["modelos"]) == 5 and {s["tipo"] for s in m["modelos"]} == {"perceptron", "bosque"}
+    votos, _ = ia.votos_enjambre(m, x)
+    assert set(np.unique(votos[np.isfinite(votos)])) <= {0, 1, 2, 3, 4, 5}
+    from tests.lookahead.test_lookahead_nodos import _mercado
+
+    mer = _mercado("M15")
+    n = mer.barra.n
+    out = EVALUADORES["ia.enjambre"](mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P_ENJ, "modelo": m})
+    np.testing.assert_array_equal(out["votos"], votos[:n])
+    assert (out["senal"] == (votos[:n] >= 3)).all()
+
+
+def test_puerta_de_confianza() -> None:
+    from tests.lookahead.test_lookahead_nodos import _mercado
+
+    mer = _mercado("M15")
+    n = mer.barra.n
+    senal = np.ones(n, bool)
+    prob = np.linspace(0.0, 1.0, n)
+    prob[5] = np.nan
+    e = {"senal": senal, "probabilidad": prob}
+    puerta = EVALUADORES["ia.puerta_confianza"]
+    largo = puerta(mer, e, {"umbral": 0.7, "lado": "largo"})["senal"]
+    corto = puerta(mer, e, {"umbral": 0.7, "lado": "corto"})["senal"]
+    assert (largo == (np.nan_to_num(prob, nan=0.0) >= 0.7)).all()
+    assert (corto == (np.nan_to_num(1.0 - prob, nan=0.0) >= 0.7)).all()
+    assert not largo[5] and not corto[5]
+
+
+def test_smart_router_toma_la_senal_del_regimen() -> None:
+    from core.engine.motor import regimen_de_barras
+    from tests.lookahead.test_lookahead_nodos import _mercado
+
+    mer = _mercado("M15")  # en H1, los datos de prueba no salen del calentamiento
+    n = mer.barra.n
+    estado = regimen_de_barras(mer)
+    uno, otro = np.ones(n, bool), np.arange(n) % 2 == 0
+    out = EVALUADORES["ia.smart_router"](mer, {"s_tendencia_alcista": uno, "s_reversivo": otro}, {})
+    esperado = ((estado == 0) & uno) | ((estado == 5) & otro)
+    assert esperado.any() and (estado == 5).any()
+    np.testing.assert_array_equal(out["senal"], esperado)
+    assert not out["senal"][estado < 0].any()

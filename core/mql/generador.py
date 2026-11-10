@@ -21,6 +21,7 @@ from core.canonico import json_canonico
 from core.graph.esquema import Grafo
 from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import cargar
+from core.ia import ENTRENADOS
 from core.indicators.catalogo import HA_MEMORIA
 from core.mql.ir import ErrorExportacion, NodoIR, OrdenIR, construir
 
@@ -89,6 +90,8 @@ def _adaptar_a_mql4(n: NodoIR, ventanas: list[str]) -> None:
     ventanas.append(n.p["periodo"])
 
 
+# Los nodos que calculan el régimen con la plantilla de filtro.regimen.
+REGIMEN = ("filtro.regimen", "guardian.pausa_regimen", "riesgo.kelly_regimen", "ia.smart_router")
 # Los riesgos que leen el estado del Guardian: el balance máximo o los cierres de su orden.
 KELLY = ("riesgo.kelly", "riesgo.kelly_regimen")
 RIESGO_CON_GUARDIAN = ("riesgo.modo_recuperacion", *KELLY)
@@ -130,6 +133,10 @@ def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
     def lista(xs: list[Any], entero: bool = False) -> str:
         return ", ".join(str(int(v)) if entero else repr(float(v)) for v in xs)
 
+    if modelo["tipo"] == "enjambre":
+        return {
+            "modelos": [{"tipo": sub["tipo"], **constantes_ia(sub)} for sub in modelo["modelos"]]
+        }
     if modelo["tipo"] == "perceptron":
         return {
             "media": lista(modelo["media"]),
@@ -189,9 +196,9 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     env = _entorno()
     nodos = {n.id: n for n in ea.series}
     for n in ea.series:
-        if n.tipo in ("filtro.regimen", "guardian.pausa_regimen", "riesgo.kelly_regimen"):
+        if n.tipo in REGIMEN:
             n.extra["regimen"] = constantes_regimen()
-        if n.tipo.startswith("ia."):
+        if n.tipo in ENTRENADOS:
             n.extra["ia"] = constantes_ia(n.extra["modelo"])
         if n.tipo == "indicador.heikin_ashi":
             n.extra["memoria"] = HA_MEMORIA
