@@ -55,6 +55,7 @@ input long   ForjaMagico = 259999518;  // numero magico base (cada orden suma su
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+input bool   ForjaVigilancia = false;  // en la cuenta demo, reescribe su volcado en cada barra (watchdog)
 input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
 
 const ENUM_TIMEFRAMES FORJA_TF = PERIOD_H1;
@@ -824,6 +825,8 @@ void OnTick()
       forja_barra++;
       if(ForjaDiagnostico)
          VolcarDiagnostico();
+      if(ForjaVigilancia)
+         VolcarOperaciones();  // para el watchdog de Forja: solo escribe, nunca opera
      }
    ComprobarLlenados();
    if(!MercadoAbierto())

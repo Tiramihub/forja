@@ -18,6 +18,7 @@ from cli import (
     propfirm,
     quantlab,
     validar,
+    vigilar,
     web,
 )
 from cli.config import aplicar_ajustes
@@ -71,6 +72,7 @@ def construir_parser() -> argparse.ArgumentParser:
     quantlab.registrar(sub)
     propfirm.registrar(sub)
     portafolio.registrar(sub)
+    vigilar.registrar(sub)
     web.registrar(sub)
     return parser
 
