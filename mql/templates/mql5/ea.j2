@@ -165,6 +165,10 @@ bool CopiarPrecio(const string puerto, double &destino[])
 //+------------------------------------------------------------------+
 //| Posiciones y pendientes de una orden: un OCO cuenta una vez      |
 //+------------------------------------------------------------------+
+{% if coma %}
+int GuardianPapelAbiertas(const int orden);
+
+{% endif %}
 int Ocupacion(const int orden)
   {
    int posiciones = 0, sueltas = 0, patas = 0;
@@ -180,6 +184,9 @@ int Ocupacion(const int orden)
          else
             patas++;
      }
+{% if coma %}
+   posiciones += GuardianPapelAbiertas(orden);  // lo que va en papel ocupa, como en el motor
+{% endif %}
    return posiciones + sueltas + patas / 2;
   }
 
@@ -712,6 +719,12 @@ void Entradas()
       if(dist_stop >= 0.0 && dist_objetivo >= 0.0)  // sin el stop o el objetivo pedidos no se entra
         {
 {% if o.clase == "mercado" %}
+{% if o in coma %}
+         if(GuardianEnComa({{ o.indice }}))
+            GuardianEntrarPapel({{ o.indice }}, {{ o.nodo.p["direccion"] }} == "largo" ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo,
+                                {{ lotes(o) }});
+         else
+{% endif %}
          EntrarMercado({{ o.indice }}, {{ o.nodo.p["direccion"] }} == "largo" ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo,
                        {{ lotes(o) }}, "Forja {{ o.nodo.id }}");
 {% else %}
@@ -979,6 +992,9 @@ void OnTick()
          VolcarDiagnostico();
      }
    ComprobarLlenados();
+{% if coma %}
+   GuardianPapelTick();
+{% endif %}
    if(!MercadoAbierto())
      {
 {% if ea.ordenes | selectattr("contraria") | list %}

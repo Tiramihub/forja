@@ -307,5 +307,10 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
   orden y, degradado, recorta el lote, ajusta el stop y desactiva la condición (c1 a c3) que más
   pierde. Solo MT5 de momento. Referencia 36 con paridad real.
 
-**Falta:** la coma en papel del Self-Healer, `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
+- **Coma en papel del Self-Healer** (ADR-0044): con el profit factor de la ventana por debajo de
+  «pf_coma», las entradas van en papel (sin balance ni margen) hasta que la ventana vuelve a
+  «pf_min»; el EA sigue el papel con cada tick. Regla G14: solo en órdenes a mercado con stop y
+  objetivo. Referencia 37 con paridad real.
+
+**Falta:** `ia.puerta_confianza`, `ia.enjambre`, `ia.qlearning`,
 `ia.smart_router` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.

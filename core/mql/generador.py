@@ -94,6 +94,14 @@ KELLY = ("riesgo.kelly", "riesgo.kelly_regimen")
 RIESGO_CON_GUARDIAN = ("riesgo.modo_recuperacion", *KELLY)
 
 
+def _con_coma(grafo: Grafo, nodo: str) -> bool:
+    """Si el Self-Healer pasa a coma en papel: «pf_coma» > 0 en el grafo (la regla G14 ya
+    comprobó que la orden es a mercado con stop y objetivo)."""
+    n = next(x for x in grafo.nodos if x.id == nodo)
+    v = n.params.get("pf_coma")
+    return v is not None and float(getattr(v, "valor", 0.0)) > 0.0
+
+
 def constantes_regimen() -> dict[str, Any]:
     """Lo que la plantilla del régimen escribe tal cual: la configuración del clasificador y las
     constantes del Hurst móvil con todas sus cifras, para que el EA haga las mismas cuentas."""
@@ -238,6 +246,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         kelly=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY],
         anillo=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY or o.sanador],
         sanador=[o for o in ea.ordenes if o.sanador],
+        coma=[o for o in ea.ordenes if o.sanador and _con_coma(grafo, o.sanador.id)],
         arrays=sorted(
             {
                 *ea.fuentes,

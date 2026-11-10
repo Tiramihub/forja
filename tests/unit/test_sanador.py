@@ -78,3 +78,50 @@ def test_determinista(factor: float) -> None:
     g = grafo([stop(0.5), sanador(factor_lote=factor)], riesgo=lotes(2))
     a = correr(CICLO * 6, g).operaciones.to_pylist()
     assert a == correr(CICLO * 6, g).operaciones.to_pylist()
+
+
+# Un ciclo que gana: entrada en 101,1 (101 + spread) y subida que toca el objetivo de 1,0.
+GANA = [
+    (100.0, 100.2, 99.8, 100.0),
+    (100.0, 101.0, 99.9, 101.0),
+    (101.0, 102.5, 100.9, 102.4),
+    (100.0, 100.2, 99.8, 100.0),
+]
+
+
+def eventos(r: Any, nombre: str) -> int:
+    return sum(1 for e in r.eventos.to_pylist() if e["evento"] == nombre)
+
+
+def test_coma_en_papel_y_vuelta() -> None:
+    """Pierde 3 de 0,5 (PF 0 < 0,5): pasa a coma y las 2 pérdidas siguientes van en papel. Las
+    2 primeras que ganan 1,0, también en papel, dejan la ventana de 5 en 2 ganadas y 3 pérdidas:
+    PF 2 / 1,5 ≥ 1, sale de la coma y las 3 últimas vuelven a ser reales."""
+    from tests.unit.test_motor import objetivo
+
+    g = grafo([stop(0.5), objetivo(1.0), sanador(pf_coma=0.5, factor_lote=1.0)], riesgo=lotes(1))
+    r = correr(CICLO * 5 + GANA * 5, g)
+    ops = r.operaciones.to_pylist()
+    assert eventos(r, "entrada_en_papel") == eventos(r, "cierre_en_papel") == 4
+    assert [o["neto"] for o in ops] == pytest.approx([-0.5, -0.5, -0.5, 1.0, 1.0, 1.0])
+    # El papel no mueve la cuenta: lo mismo que sin esas 4 operaciones.
+    assert r.equity[-1] == pytest.approx(10_000 + sum(o["neto"] for o in ops))
+
+
+def test_sin_coma_todo_es_real() -> None:
+    from tests.unit.test_motor import objetivo
+
+    g = grafo([stop(0.5), objetivo(1.0), sanador(factor_lote=1.0)], riesgo=lotes(1))
+    r = correr(CICLO * 5 + GANA * 5, g)
+    assert len(r.operaciones) == 10 and eventos(r, "entrada_en_papel") == 0
+
+
+def test_g14_la_coma_solo_con_stop_y_objetivo() -> None:
+    from core.graph.migrar import GrafoInvalido
+
+    tiempo = {"id": "salida_tiempo", "tipo": "salida.tiempo", "entradas": {"orden": "entrada"},
+              "params": {"modo": {"valor": "barras"}, "barras": {"valor": 5}}}  # fmt: skip
+    with pytest.raises(GrafoInvalido) as e:
+        grafo([stop(0.5), tiempo, sanador(pf_coma=0.5)])
+    assert any(x.codigo == "G14" for x in e.value.errores)
+    grafo([stop(0.5), tiempo, sanador()])  # sin coma: vale

@@ -1188,7 +1188,7 @@
   },
   {
    "categoria": "guardian",
-   "descripcion": "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» cierres de la orden, si el profit factor, el acierto o la racha se degradan, recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) que más pierde: no se abre nada con ella activa.",
+   "descripcion": "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» cierres de la orden, si el profit factor, el acierto o la racha se degradan, recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) que más pierde: no se abre nada con ella activa. Con el profit factor por debajo de «pf_coma», pasa a coma: opera en papel hasta recuperar «pf_min».",
    "entradas": {
     "orden": "orden"
    },
@@ -1231,6 +1231,14 @@
      "opciones": null,
      "por_defecto": 10,
      "tipo": "int"
+    },
+    "pf_coma": {
+     "descripcion": "Profit factor que pasa a coma en papel; 0: sin coma",
+     "max": 10.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
     },
     "pf_min": {
      "descripcion": "Profit factor por debajo del cual se degrada",

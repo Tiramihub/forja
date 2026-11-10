@@ -69,9 +69,10 @@ CUBIERTAS = {
     "34_ia",
     "35_kelly",
     "36_self_healer",
+    "37_coma_en_papel",
 }
 # Lo que solo se exporta a MQL5, de momento (MQL4 lo rechaza con un error claro).
-SOLO_MQL5 = {"36_self_healer"}
+SOLO_MQL5 = {"36_self_healer", "37_coma_en_papel"}
 SIN_PLANTILLA = pytest.mark.xfail(reason="sus nodos llegan en los pasos 4 y 5", strict=True)
 
 

@@ -3,8 +3,8 @@
 //| cambia la estrategia y vuelve a generarlo.                       |
 //+------------------------------------------------------------------+
 // forja-id: ref-36-self-healer
-// hash_logica: 0aa10655f5448f6361fbd9ad6fa36e104a370cb16bde6364746e5a23e4b09cfe
-// hash_completo: fbba45b8f4c3cff2fef375dc86cbfd3301c752298b699b065ec648deb222d45a
+// hash_logica: f515275e7088309a8fba39ad086abc68d3111b671201e0b3354ace30bbe350e1
+// hash_completo: 990186f15b5a4b5a486c21711c111386357218583e2acb62c262695ef949db6b
 // forja-grafo-inicio
 // eyJleGNlcGNpb25fc2luX3N0b3AiOm51bGwsImlkIjoicmVmLTM2LXNlbGYtaGVhbGVyIiwibm9kb3MiOlt7ImVudH
 // JhZGFzIjp7ImEiOiJyYXBpZGEudmFsb3IiLCJiIjoibGVudGEudmFsb3IifSwiaWQiOiJiYWphIiwibm90YSI6bnVs
@@ -43,43 +43,45 @@
 // bWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjowLjV9LCJmYWN0b3Jfc3RvcC
 // I6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MS41
 // fSwibWluaW1vIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsIn
-// ZhbG9yIjoxMH0sInBmX21pbiI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNv
-// IjpudWxsLCJ2YWxvciI6MX0sInJhY2hhX21heCI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOm
-// ZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6NH0sInZlbnRhbmEiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGlt
-// aXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjIwfX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoiZ3Vhcm
-// RpYW4uc2VsZl9oZWFsZXIifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoidmVudGEub3JkZW4ifSwiaWQiOiJzYW5hZG9y
-// X3ZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImFjaWVydG9fbWluX3BjdCI6eyJtYXgiOm51bGwsIm1pbiI6bn
-// VsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MzV9LCJmYWN0b3JfbG90ZSI6eyJtYXgi
-// Om51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MC41fSwiZmFjdG
-// 9yX3N0b3AiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFs
-// b3IiOjF9LCJtaW5pbW8iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bn
-// VsbCwidmFsb3IiOjEwfSwicGZfbWluIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2Us
-// InBhc28iOm51bGwsInZhbG9yIjowLjl9LCJyYWNoYV9tYXgiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaX
-// phYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjB9LCJ2ZW50YW5hIjp7Im1heCI6bnVsbCwibWluIjpudWxs
-// LCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjozMH19LCJwb3NpY2lvbiI6bnVsbCwidGlwby
-// I6Imd1YXJkaWFuLnNlbGZfaGVhbGVyIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6ImNvbXByYS5vcmRlbiJ9LCJpZCI6
-// InN0b3BfY29tcHJhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im11bHRpcGxvIjp7Im1heCI6bnVsbCwibWluIjpudW
-// xsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxLjV9LCJwZXJpb2RvX2F0ciI6eyJtYXgi
-// Om51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MTR9fSwicG9zaW
-// Npb24iOm51bGwsInRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoidmVudGEub3Jk
-// ZW4ifSwiaWQiOiJzdG9wX3ZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im11bHRpcGxvIjp7Im1heCI6bnVsbC
-// wibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxLjV9LCJwZXJpb2RvX2F0
-// ciI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MT
-// R9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFzIjp7ImEiOiJyYXBp
-// ZGEudmFsb3IiLCJiIjoibGVudGEudmFsb3IifSwiaWQiOiJzdWJlIiwibm90YSI6bnVsbCwicGFyYW1zIjp7fSwicG
-// 9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EuY3J1emFfYXJyaWJhIn0seyJlbnRyYWRhcyI6e30sImlkIjoidGFy
-// ZGUiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsiZGVzZGVfaG9yYSI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW
-// 1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MTN9LCJkZXNkZV9taW51dG8iOnsibWF4IjpudWxsLCJt
-// aW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjB9LCJoYXN0YV9ob3JhIjp7Im
-// 1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoyNH0sImhh
-// c3RhX21pbnV0byI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLC
-// J2YWxvciI6MH0sInJlbG9qIjp7InZhbG9yIjoiYnJva2VyIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImZpbHRy
-// by5ob3JhcmlvIn0seyJlbnRyYWRhcyI6eyJzZW5hbCI6ImJhamEuZXZlbnRvIn0sImlkIjoidmVudGEiLCJub3RhIj
-// pudWxsLCJwYXJhbXMiOnsiZGlyZWNjaW9uIjp7InZhbG9yIjoiY29ydG8ifX0sInBvc2ljaW9uIjpudWxsLCJ0aXBv
-// Ijoib3JkZW4ubWVyY2FkbyJ9XSwibm9tYnJlIjoiUmVmZXJlbmNpYSAzNjogY3J1Y2UgcsOhcGlkbyBkZSBtZWRpYX
-// MgY29uIFNlbGYtSGVhbGVyIChsb3RlLCBzdG9wIHkgY29uZGljaW9uZXMgZGVzYWN0aXZhYmxlcykiLCJwcm9waWV0
-// YXJpbyI6bnVsbCwic2NoZW1hX3ZlcnNpb24iOiIxLjEiLCJzaW1ib2xvX3Bvcl9kZWZlY3RvIjoiRVVSVVNEIiwidG
-// ltZWZyYW1lIjoiSDEifQ==
+// ZhbG9yIjoxMH0sInBmX2NvbWEiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFz
+// byI6bnVsbCwidmFsb3IiOjB9LCJwZl9taW4iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYW
+// xzZSwicGFzbyI6bnVsbCwidmFsb3IiOjF9LCJyYWNoYV9tYXgiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGlt
+// aXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjR9LCJ2ZW50YW5hIjp7Im1heCI6bnVsbCwibWluIjpudW
+// xsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoyMH19LCJwb3NpY2lvbiI6bnVsbCwidGlw
+// byI6Imd1YXJkaWFuLnNlbGZfaGVhbGVyIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZlbnRhLm9yZGVuIn0sImlkIj
+// oic2FuYWRvcl92ZW50YSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJhY2llcnRvX21pbl9wY3QiOnsibWF4IjpudWxs
+// LCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjM1fSwiZmFjdG9yX2xvdG
+// UiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjAu
+// NX0sImZhY3Rvcl9zdG9wIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm
+// 51bGwsInZhbG9yIjoxfSwibWluaW1vIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2Us
+// InBhc28iOm51bGwsInZhbG9yIjoxMH0sInBmX2NvbWEiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYm
+// xlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjB9LCJwZl9taW4iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9w
+// dGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjAuOX0sInJhY2hhX21heCI6eyJtYXgiOm51bGwsIm
+// 1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MH0sInZlbnRhbmEiOnsibWF4
+// IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjMwfX0sInBvc2
+// ljaW9uIjpudWxsLCJ0aXBvIjoiZ3VhcmRpYW4uc2VsZl9oZWFsZXIifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoiY29t
+// cHJhLm9yZGVuIn0sImlkIjoic3RvcF9jb21wcmEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibXVsdGlwbG8iOnsibW
+// F4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjEuNX0sInBl
+// cmlvZG9fYXRyIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsIn
+// ZhbG9yIjoxNH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6InNhbGlkYS5zdG9wX2F0ciJ9LHsiZW50cmFkYXMiOnsi
+// b3JkZW4iOiJ2ZW50YS5vcmRlbiJ9LCJpZCI6InN0b3BfdmVudGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsibXVsdG
+// lwbG8iOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3Ii
+// OjEuNX0sInBlcmlvZG9fYXRyIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc2
+// 8iOm51bGwsInZhbG9yIjoxNH19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6InNhbGlkYS5zdG9wX2F0ciJ9LHsiZW50
+// cmFkYXMiOnsiYSI6InJhcGlkYS52YWxvciIsImIiOiJsZW50YS52YWxvciJ9LCJpZCI6InN1YmUiLCJub3RhIjpudW
+// xsLCJwYXJhbXMiOnt9LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6ImxvZ2ljYS5jcnV6YV9hcnJpYmEifSx7ImVudHJh
+// ZGFzIjp7fSwiaWQiOiJ0YXJkZSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJkZXNkZV9ob3JhIjp7Im1heCI6bnVsbC
+// wibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxM30sImRlc2RlX21pbnV0
+// byI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MH
+// 0sImhhc3RhX2hvcmEiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVs
+// bCwidmFsb3IiOjI0fSwiaGFzdGFfbWludXRvIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6Zm
+// Fsc2UsInBhc28iOm51bGwsInZhbG9yIjowfSwicmVsb2oiOnsidmFsb3IiOiJicm9rZXIifX0sInBvc2ljaW9uIjpu
+// dWxsLCJ0aXBvIjoiZmlsdHJvLmhvcmFyaW8ifSx7ImVudHJhZGFzIjp7InNlbmFsIjoiYmFqYS5ldmVudG8ifSwiaW
+// QiOiJ2ZW50YSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJkaXJlY2Npb24iOnsidmFsb3IiOiJjb3J0byJ9fSwicG9z
+// aWNpb24iOm51bGwsInRpcG8iOiJvcmRlbi5tZXJjYWRvIn1dLCJub21icmUiOiJSZWZlcmVuY2lhIDM2OiBjcnVjZS
+// Byw6FwaWRvIGRlIG1lZGlhcyBjb24gU2VsZi1IZWFsZXIgKGxvdGUsIHN0b3AgeSBjb25kaWNpb25lcyBkZXNhY3Rp
+// dmFibGVzKSIsInByb3BpZXRhcmlvIjpudWxsLCJzY2hlbWFfdmVyc2lvbiI6IjEuMSIsInNpbWJvbG9fcG9yX2RlZm
+// VjdG8iOiJFVVJVU0QiLCJ0aW1lZnJhbWUiOiJIMSJ9
 // forja-grafo-fin
 #property copyright "Generado por Forja"
 #property version   "1.00"
@@ -101,6 +103,7 @@ input double sanador_compra_acierto_min_pct = 0.0; // sanador_compra.acierto_min
 input double sanador_compra_factor_lote = 0.5; // sanador_compra.factor_lote: fijo
 input double sanador_compra_factor_stop = 1.5; // sanador_compra.factor_stop: fijo
 input int sanador_compra_minimo = 10; // sanador_compra.minimo: fijo
+input double sanador_compra_pf_coma = 0.0; // sanador_compra.pf_coma: fijo
 input double sanador_compra_pf_min = 1.0; // sanador_compra.pf_min: fijo
 input int sanador_compra_racha_max = 4; // sanador_compra.racha_max: fijo
 input int sanador_compra_ventana = 20; // sanador_compra.ventana: fijo
@@ -108,6 +111,7 @@ input double sanador_venta_acierto_min_pct = 35.0; // sanador_venta.acierto_min_
 input double sanador_venta_factor_lote = 0.5; // sanador_venta.factor_lote: fijo
 input double sanador_venta_factor_stop = 1.0; // sanador_venta.factor_stop: fijo
 input int sanador_venta_minimo = 10; // sanador_venta.minimo: fijo
+input double sanador_venta_pf_coma = 0.0; // sanador_venta.pf_coma: fijo
 input double sanador_venta_pf_min = 0.9; // sanador_venta.pf_min: fijo
 input int sanador_venta_racha_max = 0; // sanador_venta.racha_max: fijo
 input int sanador_venta_ventana = 30; // sanador_venta.ventana: fijo
@@ -122,7 +126,7 @@ input int tarde_hasta_minuto = 0; // tarde.hasta_minuto: fijo
 input string tarde_reloj = "broker"; // tarde.reloj: broker|utc|nueva_york|londres|madrid
 input string venta_direccion = "corto"; // venta.direccion: largo|corto
 //--- operativa
-input long   ForjaMagico = 11145317;  // numero magico base (cada orden suma su indice)
+input long   ForjaMagico = 256987765;  // numero magico base (cada orden suma su indice)
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
@@ -762,6 +766,17 @@ bool GuardianPausada(const int orden, const bool bloqueo)
   }
 
 //+------------------------------------------------------------------+
+//| Un cierre completo, real o en papel, al anillo de su orden; y la |
+//| coma del Self-Healer, como `anotar_cierre` del motor.            |
+//+------------------------------------------------------------------+
+void GuardianAnillo(const int orden, const double neto, const int mascara)
+  {
+   g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
+   g_km[orden][g_kn[orden] % FORJA_K_MAX] = mascara;
+   g_kn[orden]++;
+  }
+
+//+------------------------------------------------------------------+
 //| Tras cada cierre de una orden: su racha y el drawdown del balance |
 //+------------------------------------------------------------------+
 void GuardianTrasCierre(const int orden, const double neto, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
@@ -769,9 +784,7 @@ void GuardianTrasCierre(const int orden, const double neto, const int mascara, c
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
      {
-      g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
-      g_km[orden][g_kn[orden] % FORJA_K_MAX] = mascara;
-      g_kn[orden]++;
+      GuardianAnillo(orden, neto, mascara);
       g_racha[orden] = neto < 0.0 ? g_racha[orden] + 1 : 0;
      }
    if(balance > g_pico)

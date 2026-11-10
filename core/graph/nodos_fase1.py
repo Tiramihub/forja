@@ -675,12 +675,16 @@ def _nodos() -> list[TipoNodo]:
                 "racha_max": _int(0, 100, 0, "Pérdidas seguidas que degradan; 0: sin la regla"),
                 "factor_lote": _float(0.0, 1.0, 0.5, "El lote se multiplica por esto"),
                 "factor_stop": _float(0.25, 4.0, 1.0, "La distancia del stop, por esto"),
+                "pf_coma": _float(
+                    0.0, 10.0, 0.0, "Profit factor que pasa a coma en papel; 0: sin coma"
+                ),
             },
             descripcion=(
                 "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» "
                 "cierres de la orden, si el profit factor, el acierto o la racha se degradan, "
                 "recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) "
-                "que más pierde: no se abre nada con ella activa."
+                "que más pierde: no se abre nada con ella activa. Con el profit factor por "
+                "debajo de «pf_coma», pasa a coma: opera en papel hasta recuperar «pf_min»."
             ),
         )
     )

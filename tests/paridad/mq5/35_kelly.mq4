@@ -664,6 +664,17 @@ bool GuardianPausada(const int orden, const bool bloqueo)
   }
 
 //+------------------------------------------------------------------+
+//| Un cierre completo, real o en papel, al anillo de su orden; y la |
+//| coma del Self-Healer, como `anotar_cierre` del motor.            |
+//+------------------------------------------------------------------+
+void GuardianAnillo(const int orden, const double neto, const int mascara)
+  {
+   g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
+   g_km[orden][g_kn[orden] % FORJA_K_MAX] = mascara;
+   g_kn[orden]++;
+  }
+
+//+------------------------------------------------------------------+
 //| Tras cada cierre de una orden: su racha y el drawdown del balance |
 //+------------------------------------------------------------------+
 void GuardianTrasCierre(const int orden, const double neto, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
@@ -671,9 +682,7 @@ void GuardianTrasCierre(const int orden, const double neto, const int mascara, c
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
      {
-      g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
-      g_km[orden][g_kn[orden] % FORJA_K_MAX] = mascara;
-      g_kn[orden]++;
+      GuardianAnillo(orden, neto, mascara);
       g_racha[orden] = neto < 0.0 ? g_racha[orden] + 1 : 0;
      }
    if(balance > g_pico)

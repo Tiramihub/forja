@@ -37,6 +37,8 @@
   persiste en variables globales del terminal, como el del Guardian.
 
 **Consecuencias.**
+- El neto de un cierre en papel es el bruto (sin comisión ni swap, que el EA no puede saber sin
+  operar); el papel ocupa sitio en el máximo de posiciones de su orden, como una real.
 - El backtest incluye las acciones del Self-Healer; los cierres en papel salen como eventos, no
   como operaciones, y no entran en las métricas.
 - Llega en dos pasos: primero la medición, el lote, el stop y las condiciones; después la coma en

@@ -371,6 +371,7 @@ def compilar(
                 o_real[i, nu.R_SH_ACIERTO] = float(q["acierto_min_pct"])
                 o_real[i, nu.R_SH_LOTE] = float(q["factor_lote"])
                 o_real[i, nu.R_SH_STOP] = float(q["factor_stop"])
+                o_real[i, nu.R_SH_COMA] = float(q["pf_coma"])
                 conds = [c for c in ("c1", "c2", "c3") if c in nodo.entradas]
                 o_int[i, nu.I_SH_NC] = len(conds)
                 for bit, c in enumerate(conds):

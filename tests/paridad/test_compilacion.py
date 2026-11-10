@@ -53,6 +53,7 @@ CUBIERTAS = [
     "34_ia",
     "35_kelly",
     "36_self_healer",
+    "37_coma_en_papel",
 ]
 
 

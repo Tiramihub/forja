@@ -48,6 +48,8 @@ SIN_NIVEL = 7
 MAX_POS = 8
 SIN_CASILLA = 9
 GUARDIAN = 10
+PAPEL_ENTRADA = 11  # Self-Healer en coma (ADR-0044): la entrada va en papel
+PAPEL_CIERRE = 12  # y su cierre, con el bruto en papel
 EVENTOS = {
     RECHAZO_LOTE: "rechazo_lote_minimo",
     RECHAZO_MARGEN: "rechazo_margen",
@@ -59,6 +61,8 @@ EVENTOS = {
     MAX_POS: "maximo_de_posiciones",
     SIN_CASILLA: "sin_casilla_libre",
     GUARDIAN: "pausa_del_guardian",
+    PAPEL_ENTRADA: "entrada_en_papel",
+    PAPEL_CIERRE: "cierre_en_papel",
 }
 
 # Columnas de la tabla de operaciones.
@@ -100,7 +104,8 @@ R_REC_DD, R_REC_FACTOR = 7, 8  # modo recuperación: drawdown que lo activa y fa
 R_K_FRACCION, R_K_PISO = 9, 10  # Kelly: la fracción y el riesgo mínimo, en %
 # Self-Healer: profit factor y acierto mínimos, y los factores del lote y del stop si se degrada.
 R_SH_PF, R_SH_ACIERTO, R_SH_LOTE, R_SH_STOP = 11, 12, 13, 14
-N_REAL = 15
+R_SH_COMA = 15  # profit factor por debajo del cual pasa a coma en papel; 0: sin coma
+N_REAL = 16
 # Los cierres de cada orden que se guardan para el Kelly (la ventana máxima del nodo).
 K_MAX = 500
 
@@ -122,19 +127,28 @@ def revisar_barra(
     al: np.ndarray,
     slip: float,
     al_nivel: bool = False,
+    alcista: bool = True,
 ) -> tuple[int, float]:
     """¿Sale la posición en la barra base k por stop u objetivo? Devuelve (motivo, precio),
     con motivo -1 si no sale. El stop es una orden a mercado y paga `slip`; el objetivo es una
-    límite y no (ADR-0033). `al_nivel`: como el tester, sin precio de gap."""
+    límite y no (ADR-0033). `al_nivel`: como el tester, sin precio de gap.
+    Si la barra toca los dos, gana el stop (prudente). Como el tester (`al_nivel`), decide el
+    recorrido de su modelo de 1 minuto OHLC: apertura, mínimo, máximo y cierre en una barra
+    alcista (`alcista`, cierre por encima de la apertura); apertura, máximo, mínimo y cierre en
+    las demás."""
     nivel = en_entrada or al_nivel
     if d > 0:
         lo_, hi_, op = bl[k], bh[k], bo[k]
+        if al_nivel and not alcista and lo_ <= sl and hi_ >= tp:
+            return OBJETIVO, tp  # el máximo llega antes que el mínimo
         if lo_ <= sl:
             return STOP, (op if (not nivel and op < sl) else sl) - slip
         if hi_ >= tp:
             return OBJETIVO, (op if (not nivel and op > tp) else tp)
     else:
         lo_, hi_, op = al[k], ah[k], ao[k]
+        if al_nivel and alcista and hi_ >= sl and lo_ <= tp:
+            return OBJETIVO, tp  # el mínimo llega antes que el máximo
         if hi_ >= sl:
             return STOP, (op if (not nivel and op > sl) else sl) + slip
         if lo_ <= tp:
@@ -304,6 +318,46 @@ def _anotar(
 
 
 @njit(cache=True)
+def anotar_cierre(
+    o: int,
+    neto: float,
+    mascara: int,
+    k_hist: np.ndarray,
+    k_mascara: np.ndarray,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    g_coma: np.ndarray,
+) -> None:
+    """Un cierre completo de la orden, real o en papel, al anillo del Kelly y del Self-Healer; y
+    la coma (ADR-0044): entra con el profit factor de la ventana por debajo de «pf_coma» y sale
+    cuando vuelve a «pf_min» o más. Las sumas, del más reciente al más antiguo, como el EA."""
+    k_mascara[o, int(k_hist[o, 0]) % K_MAX] = mascara
+    k_hist[o, 1 + int(k_hist[o, 0]) % K_MAX] = neto
+    k_hist[o, 0] += 1.0
+    pf_coma = o_real[o, R_SH_COMA]
+    ventana = o_int[o, I_SH_VENTANA]
+    if ventana == 0 or pf_coma <= 0.0:
+        return
+    total = int(k_hist[o, 0])
+    n = min(total, int(ventana), K_MAX)
+    if n < o_int[o, I_SH_MINIMO]:
+        return
+    sg = 0.0
+    sp = 0.0
+    for i in range(total - 1, total - n - 1, -1):
+        v = k_hist[o, 1 + i % K_MAX]
+        if v > 0.0:
+            sg += v
+        elif v < 0.0:
+            sp -= v
+    if not g_coma[o]:
+        if sp > 0.0 and sg < pf_coma * sp:
+            g_coma[o] = True
+    elif sp == 0.0 or sg >= o_real[o, R_SH_PF] * sp:
+        g_coma[o] = False
+
+
+@njit(cache=True)
 def _guardian(
     o: int,
     neto: float,
@@ -320,6 +374,7 @@ def _guardian(
     k_hist: np.ndarray,
     mascara: int,
     k_mascara: np.ndarray,
+    g_coma: np.ndarray,
 ) -> None:
     """Tras cada cierre: la racha de pérdidas de su orden y el drawdown del balance, que pausa las
     entradas nuevas (plan de la fase 5, §2). Un cierre parcial no cuenta en la racha.
@@ -327,9 +382,7 @@ def _guardian(
     k_hist[o] = [cierres contados, netos de los últimos K_MAX en anillo]: el Kelly y el
     Self-Healer, que guarda en k_mascara las condiciones activas al entrar de cada cierre."""
     if motivo != PARCIAL:
-        k_mascara[o, int(k_hist[o, 0]) % K_MAX] = mascara
-        k_hist[o, 1 + int(k_hist[o, 0]) % K_MAX] = neto
-        k_hist[o, 0] += 1.0
+        anotar_cierre(o, neto, mascara, k_hist, k_mascara, o_int, o_real, g_coma)
         g_racha[o] = g_racha[o] + 1 if neto < 0 else 0
         n = o_int[o, I_G_PERD]
         if n > 0 and g_racha[o] >= n:
@@ -551,6 +604,8 @@ def simular(
     k_hist = np.zeros((n_ord, K_MAX + 1))
     k_mascara = np.zeros((n_ord, K_MAX), np.int64)
     p_mascara = np.zeros(cap_p, np.int64)  # las condiciones del Self-Healer activas al entrar
+    p_papel = np.zeros(cap_p, np.bool_)  # en papel: no mueve el balance ni ocupa margen
+    g_coma = np.zeros(n_ord, np.bool_)
     j_ult = 0
 
     for k in range(n):
@@ -622,6 +677,14 @@ def simular(
                 swap_l,
                 swap_c,
             )
+            if p_papel[p]:
+                bruto_papel = bruto * conv[k]
+                anotar_cierre(
+                    o, bruto_papel, p_mascara[p], k_hist, k_mascara, o_int, o_real, g_coma
+                )
+                n_ev = _evento(ev, n_ev, k, PAPEL_CIERRE, o, bruto_papel)
+                p_act[p] = False
+                continue
             neto = (bruto - com + sw) * conv[k]
             balance += neto
             margen_usado -= p_margen[p]
@@ -663,6 +726,7 @@ def simular(
                 k_hist,
                 p_mascara[p],
                 k_mascara,
+                g_coma,
             )
             p_act[p] = False
 
@@ -812,7 +876,7 @@ def simular(
         # 5. Abrir las posiciones nuevas: stop, objetivo, tamaño y margen.
         eq_actual = balance
         for p in range(p_hi):
-            if p_act[p]:
+            if p_act[p] and not p_papel[p]:
                 marca = bo[k] if p_d[p] > 0 else ao[k]
                 eq_actual += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
         for t in range(n_nuevas):
@@ -877,7 +941,10 @@ def simular(
                 continue
             lotes = min(lotes, lote_max)
             req = lotes * contrato * entrada * conv[k] / apal
-            if margen_usado + req > eq_actual:
+            en_papel = g_coma[o]
+            if en_papel:
+                req = 0.0
+            elif margen_usado + req > eq_actual:
                 n_ev = _evento(ev, n_ev, k, RECHAZO_MARGEN, o, req)
                 continue
             p = -1
@@ -896,6 +963,9 @@ def simular(
             p_ent[p] = entrada
             p_kent[p] = k
             p_mascara[p] = sh_cond[o, j_sen]
+            p_papel[p] = en_papel
+            if en_papel:
+                n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)
             p_sl[p] = sl
             p_tp[p] = tp
             p_r[p] = dist if s_modo > 0 else np.nan
@@ -936,8 +1006,9 @@ def simular(
             solo_stop = en_ent and p_lim[p]
             tp_k = INF * dd if solo_stop else p_tp[p]
             motivo, px = revisar_barra(
-                dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al, slip[k], al_nivel
-            )
+                dd, p_sl[p], tp_k, k, en_ent, bo, bh, bl, ao, ah, al, slip[k], al_nivel,
+                bc[k] > bo[k],
+            )  # fmt: skip
             lotes_cierre = p_lot[p]
             if (
                 motivo < 0
@@ -972,6 +1043,14 @@ def simular(
                     swap_l,
                     swap_c,
                 )
+                if p_papel[p]:
+                    bruto_papel = bruto * conv[k]
+                    anotar_cierre(
+                        o, bruto_papel, p_mascara[p], k_hist, k_mascara, o_int, o_real, g_coma
+                    )
+                    n_ev = _evento(ev, n_ev, k, PAPEL_CIERRE, o, bruto_papel)
+                    p_act[p] = False
+                    continue
                 neto = (bruto - com + sw) * conv[k]
                 balance += neto
                 fr = lotes_cierre / p_lot[p]
@@ -1014,6 +1093,7 @@ def simular(
                     k_hist,
                     p_mascara[p],
                     k_mascara,
+                    g_coma,
                 )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
@@ -1034,14 +1114,14 @@ def simular(
         eq = balance
         eq_peor = balance
         for p in range(p_hi):
-            if p_act[p]:
+            if p_act[p] and not p_papel[p]:
                 marca = bc[k] if p_d[p] > 0 else ac[k]
                 peor = bl[k] if p_d[p] > 0 else ah[k]
                 eq += p_d[p] * (marca - p_ent[p]) * contrato * p_lot[p] * conv[k]
                 eq_peor += p_d[p] * (peor - p_ent[p]) * contrato * p_lot[p] * conv[k]
         if margen_usado > 0 and eq_peor / margen_usado * 100.0 < stop_out:
             for p in range(p_hi):
-                if not p_act[p]:
+                if not p_act[p] or p_papel[p]:
                     continue
                 px = bl[k] if p_d[p] > 0 else ah[k]
                 noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
@@ -1099,6 +1179,7 @@ def simular(
                     k_hist,
                     p_mascara[p],
                     k_mascara,
+                    g_coma,
                 )
                 p_act[p] = False
             margen_usado = 0.0
@@ -1110,7 +1191,7 @@ def simular(
     if n > 0:
         k = n - 1
         for p in range(p_hi):
-            if not p_act[p]:
+            if not p_act[p] or p_papel[p]:
                 continue
             px = bc[k] - slip[k] if p_d[p] > 0 else ac[k] + slip[k]
             noches, peso = noches_swap(p_kent[p], k, False, dia_num, es_inicio, dow_dia, triple)
@@ -1168,6 +1249,7 @@ def simular(
                 k_hist,
                 p_mascara[p],
                 k_mascara,
+                g_coma,
             )
             p_act[p] = False
         equity[k] = balance

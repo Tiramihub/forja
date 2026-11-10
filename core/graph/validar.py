@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G13).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G14).
 
 | Código | Regla |
 |---|---|
@@ -16,6 +16,7 @@
 | G11 | ningún nodo que repinta; se usa su variante confirmada |
 | G12 | un gestor (nodos `gestion.*`) no lleva órdenes: gestiona, no abre |
 | G13 | una orden lleva como mucho un nodo de cada tipo del Guardian |
+| G14 | la coma en papel del Self-Healer solo va en órdenes a mercado con stop y objetivo |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -159,7 +160,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G13 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G14 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -171,6 +172,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g11_repintado(ctx)
     _g12_gestor(ctx)
     _g13_guardian(ctx)
+    _g14_coma(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -345,6 +347,44 @@ def _g13_guardian(ctx: _Contexto) -> None:
                       "usa uno solo")  # fmt: skip
         else:
             vistos[clave] = n.id
+
+
+# Lo que el EA sabe seguir en papel: el stop y el objetivo iniciales (ADR-0044).
+_SALIDAS_EN_PAPEL = frozenset(
+    {
+        "salida.stop_fijo",
+        "salida.stop_atr",
+        "salida.stop_pct",
+        "salida.objetivo_fijo",
+        "salida.objetivo_atr",
+        "salida.objetivo_r",
+    }
+)
+
+
+def _g14_coma(ctx: _Contexto) -> None:
+    """La coma en papel del Self-Healer sigue cada posición sin dinero: el EA solo sabe hacerlo
+    con una orden a mercado cuyas salidas sean el stop y el objetivo (ADR-0044)."""
+    for n in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+        ref = n.entradas.get("orden")
+        coma = n.params.get("pf_coma")
+        if n.tipo != "guardian.self_healer" or ref is None or coma is None:
+            continue
+        if not isinstance(coma, ParamNumerico) or float(coma.valor) <= 0.0:
+            continue
+        orden = ctx.origen_en_grafo(ref)
+        if orden is None or orden not in ctx.nodos:
+            continue
+        if ctx.nodos[orden].tipo != "orden.mercado":
+            ctx.error("G14", n.id, f"la coma en papel necesita una orden a mercado ({orden})")
+        for m in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+            r = m.entradas.get("orden")
+            tipo = ctx.tipos.get(m.id)
+            if r is None or tipo is None or tipo.categoria != "salida":
+                continue
+            if ctx.origen_en_grafo(r) == orden and m.tipo not in _SALIDAS_EN_PAPEL:
+                ctx.error("G14", n.id, f"la coma en papel solo admite stop y objetivo; {m.id} "
+                          f"es {m.tipo}")  # fmt: skip
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:
