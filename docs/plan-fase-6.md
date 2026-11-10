@@ -224,4 +224,12 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   ajuste del riesgo y coste por pase), el estudio sobre el tramo de prueba con su confirmación en
   el motor y su registro (`forja propfirm`, trabajo de la cola), y el nodo `guardian.prop_firm`
   (pérdida diaria y total, objetivo) en el motor y en el EA, con la referencia 41 y paridad real.
+- **Portafolio y Correlation Lab** (6a, paso 2): `core/portfolio` y su estudio (`forja portafolio`):
+  correlaciones, drawdowns conjuntos, contribución al riesgo, pesos validados en walk-forward
+  frente a 1/N, Monte Carlo por días enteros, redundancia, leave-one-out y riesgo repartido.
+- **Supervisor, kill switch y watchdog** (6a, paso 3): el supervisor por estilo y régimen en cada
+  EA y el kill switch compartido por la cuenta (ADR-0048, `guardian.kill_switch` con la
+  referencia 42 en paridad real); el watchdog (`forja vigilar`) con el volcado del EA en vivo.
+- **Pantallas** (6a, paso 4): prop firm, portafolio con las pestañas del Correlation Lab y el
+  supervisor, y watchdog.
 
