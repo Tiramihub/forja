@@ -29,6 +29,13 @@ double   g_k[{{ n_ordenes }}][FORJA_K_MAX];  // Kelly y Self-Healer: los netos d
 int      g_km[{{ n_ordenes }}][FORJA_K_MAX]; // las condiciones del Self-Healer activas al entrar
 int      g_kn[{{ n_ordenes }}];              // cierres contados de cada orden
 {% endif %}
+{% if prop %}
+double   g_prop_hwm = 0.0;                   // prop firm: el maximo para el trailing
+bool     g_prop_fin = false;                 // detenida por la perdida total
+bool     g_prop_obj = false;                 // objetivo cumplido
+long     g_prop_dia = -1;                    // dia bloqueado por la perdida diaria
+long     g_prop_visto = -1;                  // el ultimo dia mirado
+{% endif %}
 {% if coma %}
 bool     g_coma[{{ n_ordenes }}];            // Self-Healer en coma: las entradas van en papel
 int      g_pp_orden[];                       // posiciones en papel
@@ -68,6 +75,13 @@ void GuardianGuardar()
       GlobalVariableSet(GuardianClave("n" + IntegerToString(o)), g_pausa_n[o]);
       GlobalVariableSet(GuardianClave("d" + IntegerToString(o)), (double)g_pausa_dia[o]);
      }
+{% if prop %}
+   GlobalVariableSet(GuardianClave("ph"), g_prop_hwm);
+   GlobalVariableSet(GuardianClave("pf"), g_prop_fin ? 1.0 : 0.0);
+   GlobalVariableSet(GuardianClave("po"), g_prop_obj ? 1.0 : 0.0);
+   GlobalVariableSet(GuardianClave("pd"), (double)g_prop_dia);
+   GlobalVariableSet(GuardianClave("pv"), (double)g_prop_visto);
+{% endif %}
 {% if coma %}
    for(int o = 0; o < {{ n_ordenes }}; o++)
       GlobalVariableSet(GuardianClave("c" + IntegerToString(o)), g_coma[o] ? 1.0 : 0.0);
@@ -157,8 +171,21 @@ void GuardianIniciar()
 {% endif %}
    g_pico = balance;
    g_desde = TimeCurrent();
+{% if prop %}
+   g_prop_hwm = {{ prop.p["capital"] }};
+{% endif %}
    if(GlobalVariableCheck(GuardianClave("desde")))
      {
+{% if prop %}
+      if(GlobalVariableCheck(GuardianClave("ph")))
+        {
+         g_prop_hwm = GlobalVariableGet(GuardianClave("ph"));
+         g_prop_fin = GlobalVariableGet(GuardianClave("pf")) > 0.5;
+         g_prop_obj = GlobalVariableGet(GuardianClave("po")) > 0.5;
+         g_prop_dia = (long)GlobalVariableGet(GuardianClave("pd"));
+         g_prop_visto = (long)GlobalVariableGet(GuardianClave("pv"));
+        }
+{% endif %}
       g_pico = GlobalVariableGet(GuardianClave("pico"));
       g_desde = (datetime)GlobalVariableGet(GuardianClave("desde"));
       int nv = GlobalVariableCheck(GuardianClave("nv")) ? (int)GlobalVariableGet(GuardianClave("nv")) : 0;
@@ -972,6 +999,83 @@ double GuardianRecorte(const double lotes, const double factor)
    double minimo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
    double r = lotes * factor;
    return lotes >= minimo - 1e-12 && r < minimo ? minimo : r;
+  }
+
+{% endif %}
+{% if prop %}
+//+------------------------------------------------------------------+
+//| Limites de prop firm, como `limites_prop` del motor: al abrir    |
+//| cada barra de la estrategia, con la equity de ese momento. Si    |
+//| salta uno, se cierra todo y no se abre mas (el dia o siempre).   |
+//+------------------------------------------------------------------+
+void GuardianProp()
+  {
+   double balance = AccountInfoDouble(ACCOUNT_BALANCE), eq = AccountInfoDouble(ACCOUNT_EQUITY);
+   double cap = {{ prop.p["capital"] }};
+   long hoy = DiaDe(TimeCurrent());
+   bool primera = hoy != g_prop_visto;
+   g_prop_visto = hoy;
+   if(hoy != g_dia)
+     {
+      g_dia = hoy;
+      g_dia_ini = balance - GuardianMovido((datetime)(hoy * 86400));
+     }
+   if({{ prop.p["total_tipo"] }} == "trailing_intradia")
+      g_prop_hwm = MathMax(g_prop_hwm, eq);
+   else
+      if({{ prop.p["total_tipo"] }} == "trailing_cierre" && primera)
+         g_prop_hwm = MathMax(g_prop_hwm, g_dia_ini);
+   if(g_prop_fin || g_prop_obj)
+     {
+      GuardianGuardar();
+      return;
+     }
+   bool cierra = false;
+   double total = {{ prop.p["perdida_total_pct"] }} / 100.0;
+   if(total > 0.0)
+     {
+      double suelo = {{ prop.p["total_tipo"] }} == "fija" ? cap * (1.0 - total) : MathMin(g_prop_hwm - cap * total, cap);
+      if(eq <= suelo)
+        {
+         g_prop_fin = true;
+         cierra = true;
+         Print("Forja: perdida total de la prop firm en su limite: se cierra todo y se detiene");
+        }
+     }
+   double diaria = {{ prop.p["perdida_diaria_pct"] }} / 100.0;
+   if(diaria > 0.0 && g_prop_dia != hoy)
+     {
+      double ref = {{ prop.p["diaria_sobre"] }} == "inicial" ? cap : g_dia_ini;
+      if(g_dia_ini - eq >= ref * diaria)
+        {
+         g_prop_dia = hoy;
+         cierra = true;
+         PrintFormat("Forja: perdida diaria de la prop firm en su limite (inicio del dia %.2f, equity %.2f): se cierra todo hasta manana", g_dia_ini, eq);
+        }
+     }
+   double objetivo = {{ prop.p["objetivo_pct"] }} / 100.0;
+   if(objetivo > 0.0 && eq >= cap * (1.0 + objetivo))
+     {
+      g_prop_obj = true;
+      cierra = true;
+      Print("Forja: objetivo de la prop firm cumplido: se cierra todo y se detiene");
+     }
+   if(cierra)
+      for(int i = 0; i < ArraySize(reg); i++)
+        {
+         if(reg[i].borrar)
+            continue;
+         if(reg[i].abierta)
+            CerrarPosicion(i, "prop firm");
+         else
+            BorrarPendiente(reg[i].ticket);
+        }
+   GuardianGuardar();
+  }
+
+bool GuardianPropBloquea()
+  {
+   return g_prop_fin || g_prop_obj || g_prop_dia == DiaDe(TimeCurrent());
   }
 
 {% endif %}

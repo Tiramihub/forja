@@ -232,11 +232,15 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         texto: str = getattr(modulo, nombre)(n)
         return texto.rstrip("\n")
 
+    prop = next((o.prop for o in ea.ordenes if o.prop), None)
+
     def guardia(o: OrdenIR) -> str:
         """Lo que añade el Guardian a la condición de entrada de una orden."""
-        if not o.guardian:
+        if not o.guardian and prop is None:
             return ""
         bloqueo = []
+        if prop is not None:  # los límites de prop firm valen para todas las órdenes
+            bloqueo.append("GuardianPropBloquea()")
         if o.regimen:
             bloqueo.append(f"{o.regimen.salidas['senal']}[0] == 0.0")
         if o.spread:
@@ -266,6 +270,7 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         auxiliar=auxiliar,
         lenguaje=lenguaje,
         guardian=any(o.guardian or o.riesgo.tipo in RIESGO_CON_GUARDIAN for o in ea.ordenes),
+        prop=prop,
         kelly=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY],
         anillo=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY or o.sanador],
         sanador=[o for o in ea.ordenes if o.sanador],

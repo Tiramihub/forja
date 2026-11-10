@@ -220,3 +220,8 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
 
 ## Avance
 
+- **Prop firm** (6a, paso 1): `core/propfirm` (perfil de reglas, simulación por bloques de días,
+  ajuste del riesgo y coste por pase), el estudio sobre el tramo de prueba con su confirmación en
+  el motor y su registro (`forja propfirm`, trabajo de la cola), y el nodo `guardian.prop_firm`
+  (pérdida diaria y total, objetivo) en el motor y en el EA, con la referencia 41 y paridad real.
+

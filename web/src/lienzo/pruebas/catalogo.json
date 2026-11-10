@@ -1188,6 +1188,78 @@
   },
   {
    "categoria": "guardian",
+   "descripcion": "Límites de prop firm (plan de la fase 6, §1), para toda la estrategia: al abrir cada barra mira la equity; con la pérdida del día o la total en su límite (pon un margen por debajo del de la empresa) o el objetivo cumplido, cierra todo y no abre más (el día o para siempre).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "capital": {
+     "descripcion": "Capital inicial de la cuenta",
+     "max": 1000000000.0,
+     "min": 1.0,
+     "opciones": null,
+     "por_defecto": 10000.0,
+     "tipo": "float"
+    },
+    "diaria_sobre": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "inicial",
+      "inicio_dia"
+     ],
+     "por_defecto": "inicial",
+     "tipo": "opcion"
+    },
+    "objetivo_pct": {
+     "descripcion": "Al llegar, deja de operar; 0: sin él",
+     "max": 1000.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "perdida_diaria_pct": {
+     "descripcion": "0: sin regla",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 4.0,
+     "tipo": "float"
+    },
+    "perdida_total_pct": {
+     "descripcion": "0: sin regla",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 8.0,
+     "tipo": "float"
+    },
+    "total_tipo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "fija",
+      "trailing_intradia",
+      "trailing_cierre"
+     ],
+     "por_defecto": "fija",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.prop_firm",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
    "descripcion": "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» cierres de la orden, si el profit factor, el acierto o la racha se degradan, recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) que más pierde: no se abre nada con ella activa. Con el profit factor por debajo de «pf_coma», pasa a coma: opera en papel hasta recuperar «pf_min».",
    "entradas": {
     "orden": "orden"

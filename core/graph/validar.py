@@ -15,7 +15,7 @@
 | G10 | parámetros dentro del rango del catálogo y del propio parámetro |
 | G11 | ningún nodo que repinta; se usa su variante confirmada |
 | G12 | un gestor (nodos `gestion.*`) no lleva órdenes: gestiona, no abre |
-| G13 | una orden lleva como mucho un nodo de cada tipo del Guardian |
+| G13 | una orden, un nodo de cada tipo del Guardian como mucho; el grafo, uno de prop firm |
 | G14 | la coma en papel del Self-Healer solo va en órdenes a mercado con stop y objetivo |
 | G15 | un modelo congelado es de su tipo de nodo y tiene tantos rasgos como entradas conectadas |
 
@@ -343,6 +343,8 @@ def _g13_guardian(ctx: _Contexto) -> None:
         orden = ctx.origen_en_grafo(ref)
         if orden is None:
             continue
+        if n.tipo == "guardian.prop_firm":
+            orden = "*"  # los límites de prop firm son de toda la estrategia: uno por grafo
         clave = (orden, n.tipo)
         if clave in vistos:
             ctx.error("G13", n.id, f"la orden {orden} ya tiene un {n.tipo} ({vistos[clave]}): "

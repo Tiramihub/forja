@@ -99,6 +99,7 @@ EXPORTABLES = frozenset(
         "riesgo.kelly",
         "riesgo.kelly_regimen",
         "guardian.self_healer",
+        "guardian.prop_firm",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -658,6 +659,27 @@ def _nodos() -> list[TipoNodo]:
                 "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
                 "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
                 "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.prop_firm",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "capital": _float(1.0, 1e9, 10_000.0, "Capital inicial de la cuenta"),
+                "perdida_diaria_pct": _float(0.0, 100.0, 4.0, "0: sin regla"),
+                "diaria_sobre": _opcion(("inicial", "inicio_dia"), "inicial"),
+                "perdida_total_pct": _float(0.0, 100.0, 8.0, "0: sin regla"),
+                "total_tipo": _opcion(("fija", "trailing_intradia", "trailing_cierre"), "fija"),
+                "objetivo_pct": _float(0.0, 1000.0, 0.0, "Al llegar, deja de operar; 0: sin él"),
+            },
+            descripcion=(
+                "Límites de prop firm (plan de la fase 6, §1), para toda la estrategia: al abrir "
+                "cada barra mira la equity; con la pérdida del día o la total en su límite (pon "
+                "un margen por debajo del de la empresa) o el objetivo cumplido, cierra todo y "
+                "no abre más (el día o para siempre)."
             ),
         )
     )

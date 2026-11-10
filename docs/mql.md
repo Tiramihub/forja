@@ -101,6 +101,14 @@ Diferencias que quedan con el motor:
   abierta antes de arrancar el EA cuenta sin condiciones. Solo se exporta a MQL5, de momento.
 - El **LSTM** (ADR-0047) va en el EA como bytes de su ONNX y se carga con `OnnxCreateFromBuffer`.
   Solo MT5: MQL4 no ejecuta ONNX.
+- Los **límites de prop firm** (`guardian.prop_firm`) se miran al abrir cada barra de la
+  estrategia, con la equity de la cuenta (lo flotante, el swap acumulado y la comisión ya cobrada),
+  como hace el motor. **No** se miran en cada tick: la empresa sí lo hace, así que el nodo se
+  configura con margen por debajo de sus límites. La equity es la de toda la cuenta (otros EA la
+  mueven). Un límite que cae justo entre dos resultados posibles (por ejemplo, dos stops del 1 %
+  frente a un 2 % diario) depende de unos dólares de ejecución y puede saltar en el EA y no en el
+  motor: la referencia 41 usa un 1,5 % diario y un 40 % total, que en el periodo de la paridad no
+  se alcanza (la parada total la cubren las pruebas del motor).
 - La **coma en papel** se revisa al empezar cada minuto con la barra de M1 que acaba de cerrar,
   como hace el motor en el tester: sale al nivel y, si se tocan el stop y el objetivo en la misma
   barra, decide el recorrido del modelo de 1 minuto OHLC (ver abajo).

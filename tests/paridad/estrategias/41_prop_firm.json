@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-41-prop-firm",
+  "nombre": "Referencia 41: cruce rápido de medias con límites de prop firm (pérdida diaria y total)",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 5}}},
+    {"id": "lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 13}}},
+    {"id": "sube", "tipo": "logica.cruza_arriba", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "baja", "tipo": "logica.cruza_abajo", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "sube"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "stop_compra", "tipo": "salida.stop_atr", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_compra", "tipo": "salida.objetivo_r", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}}},
+    {"id": "venta", "tipo": "orden.mercado", "entradas": {"senal": "baja"}, "params": {"direccion": {"valor": "corto"}}},
+    {"id": "stop_venta", "tipo": "salida.stop_atr", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_venta", "tipo": "salida.objetivo_r", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}}},
+    {"id": "riesgo_compra", "tipo": "riesgo.porcentaje", "entradas": {"orden": "compra"}, "params": {"riesgo_pct": {"valor": 1.0}}},
+    {"id": "riesgo_venta", "tipo": "riesgo.porcentaje", "entradas": {"orden": "venta"}, "params": {"riesgo_pct": {"valor": 1.0}}},
+    {"id": "prop", "tipo": "guardian.prop_firm", "entradas": {"orden": "compra"}, "params": {"capital": {"valor": 10000.0}, "perdida_diaria_pct": {"valor": 1.5}, "diaria_sobre": {"valor": "inicial"}, "perdida_total_pct": {"valor": 40.0}, "total_tipo": {"valor": "fija"}, "objetivo_pct": {"valor": 0.0}}}
+  ]
+}
