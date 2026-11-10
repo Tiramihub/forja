@@ -1434,6 +1434,94 @@
   },
   {
    "categoria": "ia",
+   "descripcion": "LSTM (ADR-0047), solo MT5: lee las últimas «secuencia» barras de x1 a x4 y estima si el cierre subirá en «horizonte» barras. Se entrena con PyTorch en walk-forward y se congela como ONNX; el EA lo ejecuta de forma nativa.",
+   "entradas": {
+    "x1": "serie"
+   },
+   "entradas_opcionales": {
+    "x2": "serie",
+    "x3": "serie",
+    "x4": "serie"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "epocas": {
+     "descripcion": "Pasadas por las muestras al entrenar",
+     "max": 100,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "horizonte": {
+     "descripcion": "Barras hasta el cierre que se predice",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "ocultas": {
+     "descripcion": "Unidades de la capa LSTM",
+     "max": 32,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 8,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se vuelve a entrenar",
+     "max": 10000,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    },
+    "secuencia": {
+     "descripcion": "Barras que lee el LSTM",
+     "max": 64,
+     "min": 4,
+     "opciones": null,
+     "por_defecto": 16,
+     "tipo": "int"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "umbral": {
+     "descripcion": "Probabilidad mínima para la señal",
+     "max": 0.99,
+     "min": 0.5,
+     "opciones": null,
+     "por_defecto": 0.55,
+     "tipo": "float"
+    },
+    "ventana": {
+     "descripcion": "Barras con que se entrena",
+     "max": 50000,
+     "min": 100,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "probabilidad": "serie",
+    "senal": "senal"
+   },
+   "tipo": "ia.lstm",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
    "descripcion": "Perceptrón (regresión logística) que estima si el cierre subirá en «horizonte» barras con los rasgos x1 a x4. Sin modelo congelado, se entrena en walk-forward (cada «reentreno» barras, con las «ventana» anteriores); congelado, el motor y el EA usan el mismo. Señal: probabilidad por encima de «umbral».",
    "entradas": {
     "x1": "serie"

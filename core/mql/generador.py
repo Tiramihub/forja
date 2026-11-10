@@ -133,6 +133,15 @@ def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
     def lista(xs: list[Any], entero: bool = False) -> str:
         return ", ".join(str(int(v)) if entero else repr(float(v)) for v in xs)
 
+    if modelo["tipo"] == "lstm":
+        import base64
+
+        datos = base64.b64decode(modelo["onnx"])
+        return {
+            "bytes": ", ".join(str(b) for b in datos),
+            "secuencia": int(modelo["secuencia"]),
+            "rasgos": int(modelo["rasgos"]),
+        }
     if modelo["tipo"] == "qlearning":
         return {
             "tramos": int(modelo["tramos"]),
@@ -197,6 +206,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         raise ErrorExportacion("un gestor solo se exporta a MQL5, de momento")
     if lenguaje == "mql4" and any(o.sanador for o in ea.ordenes):
         raise ErrorExportacion("el Self-Healer solo se exporta a MQL5, de momento")
+    if lenguaje == "mql4" and any(n.tipo == "ia.lstm" for n in ea.series):
+        raise ErrorExportacion("el LSTM solo se exporta a MQL5: corre como ONNX (ADR-0047)")
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.
     ea.magico = int(hash_logica(grafo)[:7], 16)
     env = _entorno()

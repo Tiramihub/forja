@@ -53,3 +53,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0044](0044-self-healer.md) | Cómo mide y actúa el Self-Healer |
 | [0045](0045-enjambre-router-puerta.md) | El enjambre, el Smart Router y la puerta de confianza |
 | [0046](0046-qlearning.md) | El agente de Q-learning, tabular y con memoria finita |
+| [0047](0047-lstm-onnx.md) | El LSTM, entrenado con PyTorch en CPU y exportado a ONNX |

@@ -17,6 +17,7 @@ EXPORTABLES = frozenset(
         "ia.puerta_confianza",
         "ia.smart_router",
         "ia.qlearning",
+        "ia.lstm",
         "estructura.fvg",
         "estructura.liquidez",
         "estructura.order_blocks",
@@ -260,6 +261,25 @@ def _nodos() -> list[TipoNodo]:
                 "Enjambre de modelos que votan (ADR-0045): perceptrones y árboles alternos, cada "
                 "uno con su muestra y su semilla. Señal: al menos «votos» votan que el cierre "
                 "subirá en «horizonte» barras. Walk-forward y congelado, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.lstm",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params={
+                **{k: v for k, v in _ia().items() if k != "reentreno"},
+                "reentreno": _int(10, 10_000, 2000, "Cada cuántas barras se vuelve a entrenar"),
+                "secuencia": _int(4, 64, 16, "Barras que lee el LSTM"),
+                "ocultas": _int(2, 32, 8, "Unidades de la capa LSTM"),
+                "epocas": _int(1, 100, 10, "Pasadas por las muestras al entrenar"),
+            },
+            descripcion=(
+                "LSTM (ADR-0047), solo MT5: lee las últimas «secuencia» barras de x1 a x4 y estima "
+                "si el cierre subirá en «horizonte» barras. Se entrena con PyTorch en walk-forward "
+                "y se congela como ONNX; el EA lo ejecuta de forma nativa."
             ),
         ),
         TipoNodo(

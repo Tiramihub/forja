@@ -317,4 +317,8 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
 - **Q-learning** (ADR-0046): tabular, con memoria finita; familia `ia_qlearning` sin divergencias y
   referencia 39 con paridad real.
 
-**Falta:** `ia.lstm` (ONNX, con su ADR) y el cierre de la 5b con su revisión.
+- **LSTM** (ADR-0047): PyTorch en CPU y ONNX; familia `ia_lstm` sin divergencias en el tester (el
+  ONNX da en MT5 la misma probabilidad que en el motor) y referencia 40 compilada. **Su paridad
+  real está pendiente:** el 2026-11-10 MT5 se estaba actualizando y no dejaba arrancar el tester.
+
+**Falta:** la paridad real de la referencia 40 y el cierre de la 5b con su revisión.

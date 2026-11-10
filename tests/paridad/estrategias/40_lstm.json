@@ -1,0 +1,274 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-40-lstm",
+  "nombre": "Referencia 40: LSTM congelado en ONNX sobre RSI, ROC, percentil de ATR y Williams %R",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rsi",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "roc",
+      "tipo": "indicador.roc",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "patr",
+      "tipo": "indicador.percentil_atr",
+      "entradas": {},
+      "params": {
+        "periodo_atr": {
+          "valor": 14,
+          "optimizable": false
+        },
+        "ventana": {
+          "valor": 100,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "wpr",
+      "tipo": "indicador.williams_r",
+      "entradas": {},
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "lstm",
+      "tipo": "ia.lstm",
+      "entradas": {
+        "x1": "rsi.valor",
+        "x2": "roc.valor",
+        "x3": "patr.valor",
+        "x4": "wpr.valor"
+      },
+      "params": {
+        "horizonte": {
+          "valor": 10,
+          "optimizable": false
+        },
+        "umbral": {
+          "valor": 0.54,
+          "optimizable": false
+        },
+        "ventana": {
+          "valor": 3000,
+          "optimizable": false
+        },
+        "reentreno": {
+          "valor": 2000,
+          "optimizable": false
+        },
+        "semilla": {
+          "valor": 3,
+          "optimizable": false
+        },
+        "secuencia": {
+          "valor": 16,
+          "optimizable": false
+        },
+        "ocultas": {
+          "valor": 8,
+          "optimizable": false
+        },
+        "epocas": {
+          "valor": 4,
+          "optimizable": false
+        }
+      },
+      "modelo": {
+        "tipo": "lstm",
+        "onnx": "CAgSB3B5dG9yY2gaBjIuMTUuMDqVHwokCgF4CgVtZWRpYRINL1N1Yl9vdXRwdXRfMBoEL1N1YiIDU3ViCi8KDS9TdWJfb3V0cHV0XzAKBGRlc3YSDS9EaXZfb3V0cHV0XzAaBC9EaXYiA0Rpdgo5Cg0vRGl2X291dHB1dF8wEhQvbHN0bS9TaGFwZV9vdXRwdXRfMBoLL2xzdG0vU2hhcGUiBVNoYXBlCk0SFy9sc3RtL0NvbnN0YW50X291dHB1dF8wGg4vbHN0bS9Db25zdGFudCIIQ29uc3RhbnQqGAoFdmFsdWUqDBAHSggAAAAAAAAAAKABBAppChQvbHN0bS9TaGFwZV9vdXRwdXRfMAoXL2xzdG0vQ29uc3RhbnRfb3V0cHV0XzASFS9sc3RtL0dhdGhlcl9vdXRwdXRfMBoML2xzdG0vR2F0aGVyIgZHYXRoZXIqCwoEYXhpcxgAoAECClMSGS9sc3RtL0NvbnN0YW50XzFfb3V0cHV0XzAaEC9sc3RtL0NvbnN0YW50XzEiCENvbnN0YW50KhoKBXZhbHVlKg4IARAHSggBAAAAAAAAAKABBApHEhJvbm54OjpVbnNxdWVlemVfMTgaC0NvbnN0YW50XzEyIghDb25zdGFudCoaCgV2YWx1ZSoOCAEQB0oIAAAAAAAAAACgAQQKYQoVL2xzdG0vR2F0aGVyX291dHB1dF8wChJvbm54OjpVbnNxdWVlemVfMTgSGC9sc3RtL1Vuc3F1ZWV6ZV9vdXRwdXRfMBoPL2xzdG0vVW5zcXVlZXplIglVbnNxdWVlemUKUxIZL2xzdG0vQ29uc3RhbnRfMl9vdXRwdXRfMBoQL2xzdG0vQ29uc3RhbnRfMiIIQ29uc3RhbnQqGgoFdmFsdWUqDggBEAdKCAgAAAAAAAAAoAEECooBChkvbHN0bS9Db25zdGFudF8xX291dHB1dF8wChgvbHN0bS9VbnNxdWVlemVfb3V0cHV0XzAKGS9sc3RtL0NvbnN0YW50XzJfb3V0cHV0XzASFS9sc3RtL0NvbmNhdF9vdXRwdXRfMBoML2xzdG0vQ29uY2F0IgZDb25jYXQqCwoEYXhpcxgAoAECCncKFS9sc3RtL0NvbmNhdF9vdXRwdXRfMBIeL2xzdG0vQ29uc3RhbnRPZlNoYXBlX291dHB1dF8wGhUvbHN0bS9Db25zdGFudE9mU2hhcGUiD0NvbnN0YW50T2ZTaGFwZSoWCgV2YWx1ZSoKCAEQAUoEAAAAAKABBApWCg0vRGl2X291dHB1dF8wEhgvbHN0bS9UcmFuc3Bvc2Vfb3V0cHV0XzAaDy9sc3RtL1RyYW5zcG9zZSIJVHJhbnNwb3NlKg8KBHBlcm1AAUAAQAKgAQcK8QEKGC9sc3RtL1RyYW5zcG9zZV9vdXRwdXRfMAoOb25ueDo6TFNUTV8xMTQKDm9ubng6OkxTVE1fMTE1Cg5vbm54OjpMU1RNXzExNgoACh4vbHN0bS9Db25zdGFudE9mU2hhcGVfb3V0cHV0XzAKHi9sc3RtL0NvbnN0YW50T2ZTaGFwZV9vdXRwdXRfMBITL2xzdG0vTFNUTV9vdXRwdXRfMBITL2xzdG0vTFNUTV9vdXRwdXRfMRITL2xzdG0vTFNUTV9vdXRwdXRfMhoKL2xzdG0vTFNUTSIETFNUTSoSCgtoaWRkZW5fc2l6ZRgIoAECClMSGS9sc3RtL0NvbnN0YW50XzNfb3V0cHV0XzAaEC9sc3RtL0NvbnN0YW50XzMiCENvbnN0YW50KhoKBXZhbHVlKg4IARAHSggBAAAAAAAAAKABBApgChMvbHN0bS9MU1RNX291dHB1dF8wChkvbHN0bS9Db25zdGFudF8zX291dHB1dF8wEhYvbHN0bS9TcXVlZXplX291dHB1dF8wGg0vbHN0bS9TcXVlZXplIgdTcXVlZXplCmMKFi9sc3RtL1NxdWVlemVfb3V0cHV0XzASGi9sc3RtL1RyYW5zcG9zZV8xX291dHB1dF8wGhEvbHN0bS9UcmFuc3Bvc2VfMSIJVHJhbnNwb3NlKg8KBHBlcm1AAUAAQAKgAQcKQxISL0NvbnN0YW50X291dHB1dF8wGgkvQ29uc3RhbnQiCENvbnN0YW50KhgKBXZhbHVlKgwQB0oI//////////+gAQQKYAoaL2xzdG0vVHJhbnNwb3NlXzFfb3V0cHV0XzAKEi9Db25zdGFudF9vdXRwdXRfMBIQL0dhdGhlcl9vdXRwdXRfMBoHL0dhdGhlciIGR2F0aGVyKgsKBGF4aXMYAaABAgqJAQoQL0dhdGhlcl9vdXRwdXRfMAoNc2FsaWRhLndlaWdodAoLc2FsaWRhLmJpYXMSFS9zYWxpZGEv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",
+        "secuencia": 16,
+        "rasgos": 4,
+        "muestras": 124644,
+        "hasta": "2024-01-04T04:36:00Z"
+      }
+    },
+    {
+      "id": "baja_limite",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.46,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "venta_ia",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "lstm.probabilidad",
+        "b": "baja_limite.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "entra_compra",
+      "tipo": "logica.primera_vez_dia",
+      "entradas": {
+        "senal": "lstm.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "entra_venta",
+      "tipo": "logica.primera_vez_dia",
+      "entradas": {
+        "senal": "venta_ia.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "entra_compra.evento"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra.orden"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0,
+          "optimizable": false
+        },
+        "periodo_atr": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "objetivo_compra",
+      "tipo": "salida.objetivo_r",
+      "entradas": {
+        "orden": "compra.orden"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 1.5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "entra_venta.evento"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "venta.orden"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0,
+          "optimizable": false
+        },
+        "periodo_atr": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "objetivo_venta",
+      "tipo": "salida.objetivo_r",
+      "entradas": {
+        "orden": "venta.orden"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 1.5,
+          "optimizable": false
+        }
+      }
+    }
+  ]
+}

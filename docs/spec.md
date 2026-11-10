@@ -301,6 +301,9 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0047):** el LSTM se entrena con PyTorch en CPU (determinista) y se congela como
+> ONNX; el motor lo evalúa con onnxruntime en float32 y el EA, de forma nativa. Solo MT5.
+
 > **Cambio (ADR-0046):** el Q-learning es tabular (rasgos por tramos y su posición) y con memoria
 > finita: arranca plano N barras antes, para que el motor y el EA lleguen a la misma posición.
 

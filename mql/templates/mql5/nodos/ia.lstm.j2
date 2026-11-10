@@ -1,0 +1,65 @@
+{# LSTM congelado (ADR-0047), solo MT5: el modelo ONNX va en el EA como bytes y se ejecuta de
+   forma nativa con las ultimas «secuencia» barras, de la mas antigua a la mas reciente, en float32
+   como el motor (core/ia/lstm.py). #}
+{% macro globales(n) %}
+{% set c = n.extra["ia"] %}
+long  onnx_{{ n.id }} = INVALID_HANDLE;
+uchar modelo_{{ n.id }}[] = { {{ c.bytes }} };
+{% endmacro %}
+{% macro iniciar(n) %}
+{% set c = n.extra["ia"] %}
+   onnx_{{ n.id }} = OnnxCreateFromBuffer(modelo_{{ n.id }}, ONNX_DEFAULT);
+   if(onnx_{{ n.id }} == INVALID_HANDLE)
+     {
+      PrintFormat("Forja: no se pudo cargar el LSTM {{ n.id }} (%d)", GetLastError());
+      return INIT_FAILED;
+     }
+     {
+      const ulong forma_entrada[] = {1, {{ c.secuencia }}, {{ c.rasgos }}};
+      const ulong forma_salida[] = {1, 1};
+      if(!OnnxSetInputShape(onnx_{{ n.id }}, 0, forma_entrada) || !OnnxSetOutputShape(onnx_{{ n.id }}, 0, forma_salida))
+        {
+         PrintFormat("Forja: forma del LSTM {{ n.id }} (%d)", GetLastError());
+         return INIT_FAILED;
+        }
+     }
+{% endmacro %}
+{% macro calcular(n) %}
+{% set c = n.extra["ia"] %}
+{% set xs = ["x1", "x2", "x3", "x4"] | select("in", n.e) | list %}
+   // {{ n.id }}: probabilidad de subida del LSTM congelado
+     {
+      matrixf entrada({{ c.secuencia }}, {{ c.rasgos }});
+      vectorf salida(1);
+      for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+        {
+         {{ n.salidas["probabilidad"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["senal"] }}[i] = 0.0;
+         if(i + {{ c.secuencia }} - 1 >= FORJA_PROFUNDIDAD)
+            continue;
+         bool ok = true;
+         for(int j = 0; j < {{ c.secuencia }} && ok; j++)
+           {
+            int s = i + {{ c.secuencia }} - 1 - j;  // j = 0: la mas antigua
+{% for x in xs %}
+            if(!Valido({{ n.e[x] }}[s]))
+               ok = false;
+            entrada[j][{{ loop.index0 }}] = (float){{ n.e[x] }}[s];
+{% endfor %}
+           }
+         if(!ok)
+            continue;
+         if(!OnnxRun(onnx_{{ n.id }}, ONNX_NO_CONVERSION, entrada, salida))
+           {
+            PrintFormat("Forja: el LSTM {{ n.id }} no se pudo ejecutar (%d)", GetLastError());
+            return false;
+           }
+         double p = (double)salida[0];
+         {{ n.salidas["probabilidad"] }}[i] = p;
+         {{ n.salidas["senal"] }}[i] = p > {{ n.p["umbral"] }} ? 1.0 : 0.0;
+        }
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+   OnnxRelease(onnx_{{ n.id }});
+{% endmacro %}

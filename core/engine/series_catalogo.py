@@ -319,6 +319,16 @@ def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
     return {"senal": senal, "votos": votos, "probabilidad": prob}
 
 
+@evaluador("ia.lstm")
+def _lstm(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El LSTM (ADR-0047): la probabilidad de subida con las últimas «secuencia» barras."""
+    from core.ia import lstm
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
+    prob = lstm.predecir(p["modelo"], x) if "modelo" in p else lstm.walk_forward(x, m.barra.c, p)
+    return {"senal": np.nan_to_num(prob, nan=0.0) > float(p["umbral"]), "probabilidad": prob}
+
+
 @evaluador("ia.qlearning")
 def _qlearning(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El agente de Q-learning (ADR-0046): su posición con memoria finita y sus señales."""

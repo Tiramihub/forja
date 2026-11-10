@@ -99,6 +99,8 @@ Diferencias que quedan con el motor:
   Self-Healer, las condiciones activas al entrar) en variables globales del terminal: un reinicio
   no los borra. El Self-Healer anota las condiciones con el ticket de la posición; una posición
   abierta antes de arrancar el EA cuenta sin condiciones. Solo se exporta a MQL5, de momento.
+- El **LSTM** (ADR-0047) va en el EA como bytes de su ONNX y se carga con `OnnxCreateFromBuffer`.
+  Solo MT5: MQL4 no ejecuta ONNX.
 - La **coma en papel** se revisa al empezar cada minuto con la barra de M1 que acaba de cerrar,
   como hace el motor en el tester: sale al nivel y, si se tocan el stop y el objetivo en la misma
   barra, decide el recorrido del modelo de 1 minuto OHLC (ver abajo).
