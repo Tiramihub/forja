@@ -392,6 +392,7 @@ def compilar(
                 prop[nu.P_TOTAL_TIPO] = {"fija": 0.0, "trailing_intradia": 1.0,
                                          "trailing_cierre": 2.0}[q["total_tipo"]]  # fmt: skip
                 prop[nu.P_OBJETIVO] = float(q["objetivo_pct"])
+                prop[nu.P_DIAS_MIN] = float(q["dias_min"])
             elif nombre == "guardian.kill_switch":
                 acciones = {"ninguna": 0, "riesgo_mitad": 1, "sin_nuevas": 2, "cerrar_todo": 3,
                             "detener": 4}  # fmt: skip

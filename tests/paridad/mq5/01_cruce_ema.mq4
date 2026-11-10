@@ -614,7 +614,10 @@ void VolcarDiagnostico()
 //+------------------------------------------------------------------+
 void VolcarOperaciones()
   {
-   int f = FileOpen("Forja\\volcado_ref-01-cruce-ema.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_ref-01-cruce-ema.csv"
+                   : StringFormat("Forja\\vigilancia_ref-01-cruce-ema_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -627,6 +630,7 @@ void VolcarOperaciones()
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
       if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderSymbol() != _Symbol
          || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + 2)
          continue;
       string tipo = OrderType() == OP_BUY ? "buy" : "sell";

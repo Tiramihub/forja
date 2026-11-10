@@ -70,3 +70,14 @@ def test_un_solo_nodo_de_prop_firm_por_grafo() -> None:
     with pytest.raises(GrafoInvalido) as e:
         grafo([stop(0.5), prop(perdida_total_pct=5.0), otro], riesgo=lotes(400))
     assert any(x.codigo == "G13" for x in e.value.errores)
+
+
+def test_el_objetivo_espera_los_dias_minimos() -> None:
+    """Con dos días operados como mínimo, el +3 % del primer día no basta: sigue operando y se
+    detiene en cuanto entra el segundo día (revisión del cierre de la fase 6a)."""
+    guardia = prop(perdida_total_pct=10.0, objetivo_pct=3.0, dias_min=2)
+    g = grafo([stop(0.5), objetivo(1.0), guardia], riesgo=lotes(100))
+    ops = correr(GANA * 30, g).operaciones.to_pylist()
+    dias = [(o["entrada_ts"] // 10**9 // 3600 + 2) // 24 for o in ops]
+    assert len(ops) > 3
+    assert dias.count(max(dias)) == 1 and len(set(dias)) == 2

@@ -84,6 +84,7 @@ input int    ForjaMagico = 66748602;  // numero magico base (cada orden suma su 
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+input bool   ForjaKsReactivar = false;  // al arrancar, borra el estado del kill switch de la cuenta
 input bool   ForjaVigilancia = false;  // en la cuenta demo, reescribe su volcado en cada barra (watchdog)
 input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
 
@@ -738,18 +739,66 @@ void GuardianCierres()
   }
 
 //+------------------------------------------------------------------+
-//| Kill switch en escalones, como `kill_switch` del motor, para     |
-//| toda la cuenta: su estado lo comparten todos los EA de Forja de  |
-//| la cuenta (variables globales con su numero, no con el magico).  |
+//| El primer tick de cada minuto: ahi se miran los limites, como el |
+//| motor en la apertura de cada barra base (M1 en la paridad).      |
 //+------------------------------------------------------------------+
+bool GuardianMinutoNuevo()
+  {
+   static datetime minuto = 0;
+   datetime ahora = iTime(_Symbol, PERIOD_M1, 0);
+   if(ahora == minuto)
+      return false;
+   minuto = ahora;
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| Cierra lo que siga abierto de este EA (y borra sus pendientes).  |
+//| Se llama en cada tick mientras un limite pida estar fuera: si un |
+//| cierre falla (recotizacion, desconexion), se reintenta.          |
+//+------------------------------------------------------------------+
+void GuardianCerrarTodo(const string motivo)
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+      if(reg[i].abierta && OrderSelect((int)reg[i].ticket, SELECT_BY_TICKET) && OrderCloseTime() == 0)
+         CerrarPosicion(i, motivo);
+      else
+         if(!reg[i].abierta)
+            BorrarPendiente(reg[i].ticket);
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| Kill switch en escalones, como `kill_switch` del motor, para     |
+//| toda la cuenta: el maximo, el factor, el bloqueo y si esta       |
+//| detenido los comparten los EA de Forja de la cuenta (variables   |
+//| globales con su numero); el escalon ya cerrado es de cada EA.    |
+//| En el tester las claves son otras: nunca tocan las de la cuenta. |
+//+------------------------------------------------------------------+
+bool g_ks_cerrando = false;  // este EA tiene que estar fuera (cerrar todo o detenido)
+
 string KsClave(const string k)
   {
-   return StringFormat("Forja_KS_%I64d_%s", AccountInfoInteger(ACCOUNT_LOGIN), k);
+   return StringFormat("Forja_KS_%s%I64d_%s", MQLInfoInteger(MQL_TESTER) ? "T" : "",
+                       AccountInfoInteger(ACCOUNT_LOGIN), k);
   }
 
 double KsLeer(const string k, const double defecto)
   {
    return GlobalVariableCheck(KsClave(k)) ? GlobalVariableGet(KsClave(k)) : defecto;
+  }
+
+//+------------------------------------------------------------------+
+//| Reactivar a mano (ForjaKsReactivar): borra el estado de la cuenta |
+//| y el maximo vuelve a ser la equity de ahora.                      |
+//+------------------------------------------------------------------+
+void GuardianKsReactivar()
+  {
+   GlobalVariablesDeleteAll(KsClave(""));
+   Print("Forja: kill switch reactivado a mano: el maximo es la equity de ahora");
   }
 
 void GuardianKillSwitch()
@@ -760,6 +809,7 @@ void GuardianKillSwitch()
    if(KsLeer("detenida", 0.0) > 0.5)
      {
       GlobalVariableSet(KsClave("bloquea"), 1.0);
+      g_ks_cerrando = true;
       return;
      }
    double dd = pico > 0.0 ? (pico - eq) / pico * 100.0 : 0.0;
@@ -769,11 +819,13 @@ void GuardianKillSwitch()
    for(int i = 0; i < 4; i++)
       if(umbral[i] > 0.0 && dd >= umbral[i])
          nivel = i + 1;
-   double previo = KsLeer("nivel", 0.0);
    double factor = 1.0;
-   bool bloquea = false, cierra = false;
+   bool bloquea = false;
+   g_ks_cerrando = false;
    for(int i = 0; i < nivel; i++)
      {
+      if(umbral[i] <= 0.0)  // un escalon sin umbral no existe
+         continue;
       if(accion[i] == "riesgo_mitad")
          factor = 0.5;
       else
@@ -783,33 +835,23 @@ void GuardianKillSwitch()
             if(accion[i] == "cerrar_todo")
               {
                bloquea = true;
-               if(i + 1 > previo)
-                  cierra = true;
+               g_ks_cerrando = true;
               }
             else
                if(accion[i] == "detener")
                  {
                   GlobalVariableSet(KsClave("detenida"), 1.0);
                   bloquea = true;
-                  cierra = true;
+                  g_ks_cerrando = true;
                  }
      }
-   GlobalVariableSet(KsClave("nivel"), nivel);
+   // El escalon con que este EA ya cerro: al bajar de el, puede volver a cerrar si vuelve.
+   double previo = GlobalVariableCheck(GuardianClave("ksn")) ? GlobalVariableGet(GuardianClave("ksn")) : 0.0;
+   if(g_ks_cerrando && nivel > previo)
+      PrintFormat("Forja: kill switch en el escalon %d (drawdown %.2f %%): se cierra todo", nivel, dd);
+   GlobalVariableSet(GuardianClave("ksn"), nivel);
    GlobalVariableSet(KsClave("factor"), factor);
    GlobalVariableSet(KsClave("bloquea"), bloquea ? 1.0 : 0.0);
-   if(cierra)
-     {
-      PrintFormat("Forja: kill switch en el escalon %d (drawdown %.2f %%): se cierra todo", nivel, dd);
-      for(int i = 0; i < ArraySize(reg); i++)
-        {
-         if(reg[i].borrar)
-            continue;
-         if(reg[i].abierta)
-            CerrarPosicion(i, "kill switch");
-         else
-            BorrarPendiente(reg[i].ticket);
-        }
-     }
   }
 
 bool GuardianKsBloquea()
@@ -820,6 +862,16 @@ bool GuardianKsBloquea()
 double GuardianKsFactor()
   {
    return KsLeer("factor", 1.0);
+  }
+
+//+------------------------------------------------------------------+
+//| En cada tick: si un limite pide estar fuera, fuera (reintentando |
+//| lo que no se haya podido cerrar).                                |
+//+------------------------------------------------------------------+
+void GuardianCerrarRestos()
+  {
+   if(g_ks_cerrando)
+      GuardianCerrarTodo("kill switch");
   }
 
 bool CalcularSeries()
@@ -979,7 +1031,10 @@ void VolcarDiagnostico()
 //+------------------------------------------------------------------+
 void VolcarOperaciones()
   {
-   int f = FileOpen("Forja\\volcado_ref-42-kill-switch.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_ref-42-kill-switch.csv"
+                   : StringFormat("Forja\\vigilancia_ref-42-kill-switch_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -992,6 +1047,7 @@ void VolcarOperaciones()
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
       if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderSymbol() != _Symbol
          || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + 2)
          continue;
       string tipo = OrderType() == OP_BUY ? "buy" : "sell";
@@ -1030,6 +1086,8 @@ bool Arrancar(const datetime barra)
       return false;  // el historial aun no ha llegado a esta barra
    Recuperar();
    GuardianIniciar();
+   if(ForjaKsReactivar)
+      GuardianKsReactivar();
    ultima_barra = actual;
    arrancado = true;
    return true;
@@ -1061,8 +1119,11 @@ void OnTick()
       return;
      }
    CancelarCaducadas();
-   if(barra_nueva)
+   if(GuardianMinutoNuevo())  // en cada minuto, antes que las demas salidas, como el motor
+     {
       GuardianKillSwitch();
+     }
+   GuardianCerrarRestos();
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

@@ -85,6 +85,7 @@ def kill_switch_diario(
 ) -> tuple[np.ndarray, dict[str, int]]:
     """Los retornos diarios del conjunto con el kill switch: cada día decide con la equity con
     que empieza (como el EA al abrir). Devuelve los retornos y los días en cada estado."""
+    escalones = sorted((e for e in escalones if e[0] > 0), key=lambda e: e[0])
     out = np.zeros(len(rp))
     eq = 1.0
     pico = 1.0
@@ -93,7 +94,7 @@ def kill_switch_diario(
     for t, r in enumerate(rp):
         pico = max(pico, eq)
         dd = (pico - eq) / pico * 100.0
-        nivel = sum(1 for u, _ in escalones if u > 0 and dd >= u)
+        nivel = sum(1 for u, _ in escalones if dd >= u)
         acciones = {a for _, a in escalones[:nivel]}
         if "detener" in acciones:
             detenida = True
@@ -108,5 +109,5 @@ def kill_switch_diario(
         if factor < 1.0:
             dias["mitad"] += 1
         out[t] = r * factor
-        eq += out[t]
+        eq *= 1.0 + out[t]
     return out, dias

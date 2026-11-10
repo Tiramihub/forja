@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G15).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G16).
 
 | Código | Regla |
 |---|---|
@@ -18,6 +18,7 @@
 | G13 | una orden, un nodo de cada tipo del Guardian como mucho; el grafo, uno de prop firm |
 | G14 | la coma en papel del Self-Healer solo va en órdenes a mercado con stop y objetivo |
 | G15 | un modelo congelado es de su tipo de nodo y tiene tantos rasgos como entradas conectadas |
+| G16 | los escalones del kill switch con umbral van de menor a mayor y tienen acción |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -161,7 +162,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G15 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G16 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -175,6 +176,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g13_guardian(ctx)
     _g14_coma(ctx)
     _g15_modelo(ctx)
+    _g16_kill_switch(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -428,6 +430,26 @@ def _g15_modelo(ctx: _Contexto) -> None:
         if n.modelo.get("rasgos") != conectados:
             ctx.error("G15", n.id, f"el modelo se congeló con {n.modelo.get('rasgos')} rasgos y "
                       f"hay {conectados} conectados: vuelve a congelarlo")  # fmt: skip
+
+
+def _g16_kill_switch(ctx: _Contexto) -> None:
+    """Los escalones valen acumulados de abajo arriba: desordenados, uno de más arriba se
+    aplicaría antes (revisión del cierre de la fase 6a). Un umbral 0 es un escalón que no existe."""
+    for n in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+        if n.tipo != "guardian.kill_switch":
+            continue
+        previo = 0.0
+        for i in range(1, 5):
+            u, a = n.params.get(f"umbral_{i}"), n.params.get(f"accion_{i}")
+            umbral = float(u.valor) if isinstance(u, ParamNumerico) else 0.0
+            if umbral <= 0.0:
+                continue
+            if umbral <= previo:
+                ctx.error("G16", n.id, f"umbral_{i} ({umbral:g} %) no es mayor que el escalón "
+                          f"de debajo ({previo:g} %): ordénalos de menor a mayor")  # fmt: skip
+            if a is not None and getattr(a, "valor", None) == "ninguna":
+                ctx.error("G16", n.id, f"el escalón {i} tiene umbral y ninguna acción")
+            previo = max(previo, umbral)
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:

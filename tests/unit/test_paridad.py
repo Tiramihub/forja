@@ -44,7 +44,9 @@ T0 = 1_704_672_000 * 10**9  # lunes 2024-01-08 00:00 UTC
 def test_el_ea_vuelca_sus_operaciones() -> None:
     texto = generar(cargar_fichero(ESTRATEGIA))
     assert "input bool   ForjaVolcado = false;" in texto
-    assert 'FileOpen("Forja\\\\volcado_ref-01-cruce-ema.csv"' in texto
+    # En el tester, el de la paridad; en una cuenta, el del watchdog (por símbolo y cuenta).
+    assert '? "Forja\\\\volcado_ref-01-cruce-ema.csv"' in texto
+    assert '"Forja\\\\vigilancia_ref-01-cruce-ema_%s_%I64d.csv"' in texto
     assert "FILE_COMMON" in texto and "HistorySelect(0, TimeCurrent())" in texto
 
 

@@ -232,4 +232,13 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   referencia 42 en paridad real); el watchdog (`forja vigilar`) con el volcado del EA en vivo.
 - **Pantallas** (6a, paso 4): prop firm, portafolio con las pestañas del Correlation Lab y el
   supervisor, y watchdog.
-
+- **Revisión del cierre de la 6a** (2026-11-10): la prop firm y el kill switch se miran en cada
+  barra base (cada minuto en el EA) y no solo al abrir la barra de la estrategia; el EA cierra lo
+  que quede en cada tick mientras un límite lo pida; el objetivo espera sus días operados
+  (`dias_min`); el escalón cerrado del kill switch es de cada EA y se reactiva a mano
+  (`ForjaKsReactivar`), con claves propias en el tester; escalones ordenados (G16). La simulación
+  de prop firm y el portafolio usan retornos sobre la equity del inicio del día (compuestos); el
+  optimizador deja fuera las series sin varianza; el walk-forward necesita un año y dos
+  trimestres; el portafolio exporta los grafos con su parte del riesgo (`para_cuenta/`) y registra
+  las estrategias supervisadas; el watchdog calienta 200 días, alerta si el EA no opera cuando el
+  motor sí y lee su propio volcado por símbolo y cuenta. Pruebas de lookahead de los dos nodos.

@@ -36,7 +36,8 @@ def _miembros(args: argparse.Namespace) -> list[Miembro]:
         if ultimo.upper() in TF_NS:
             tf = ultimo.upper()
             cabeza, _, ultimo = cabeza.rpartition(":")
-        if not cabeza:
+        # Sin símbolo, «C:ruta.json» se partiría por la unidad: la ruta sería «C».
+        if not cabeza or len(cabeza) == 1 or "/" in ultimo or "\\" in ultimo:
             raise ValueError(f"--estrategia {texto}: falta el símbolo (RUTA:SIMBOLO)")
         out.append(miembro_de_estrategia(Path(cabeza), ultimo.upper(), tf))
     return out
@@ -96,7 +97,13 @@ def _portafolio(args: argparse.Namespace) -> int:
         print(f"  {nombre}: peso {w:.2f}, Sharpe {m['sharpe']:.2f}, DD {100 * m['max_dd']:.1f} %")
     c = d["metricas"]["conjunto"]
     print(f"  conjunto ({d['metodo']}): Sharpe {c['sharpe']:.2f}, DD {100 * c['max_dd']:.1f} %")
-    print(f"  {d['nota']}")
+    wf = d["walk_forward"]
+    if wf and wf["tramos"]:
+        o, i = wf["optimizado"], wf["iguales"]
+        print(
+            f"  fuera de muestra ({len(wf['tramos'])} tramos): Sharpe {o['sharpe']:.2f} con "
+            f"{d['metodo']}, {i['sharpe']:.2f} a partes iguales"
+        )
     print(f"  resultado: {r.carpeta / 'portafolio.json'}")
     return 0
 

@@ -101,14 +101,27 @@ Diferencias que quedan con el motor:
   abierta antes de arrancar el EA cuenta sin condiciones. Solo se exporta a MQL5, de momento.
 - El **LSTM** (ADR-0047) va en el EA como bytes de su ONNX y se carga con `OnnxCreateFromBuffer`.
   Solo MT5: MQL4 no ejecuta ONNX.
-- Los **límites de prop firm** (`guardian.prop_firm`) se miran al abrir cada barra de la
-  estrategia, con la equity de la cuenta (lo flotante, el swap acumulado y la comisión ya cobrada),
-  como hace el motor. **No** se miran en cada tick: la empresa sí lo hace, así que el nodo se
-  configura con margen por debajo de sus límites. La equity es la de toda la cuenta (otros EA la
-  mueven). Un límite que cae justo entre dos resultados posibles (por ejemplo, dos stops del 1 %
-  frente a un 2 % diario) depende de unos dólares de ejecución y puede saltar en el EA y no en el
-  motor: la referencia 41 usa un 1,5 % diario y un 40 % total, que en el periodo de la paridad no
-  se alcanza (la parada total la cubren las pruebas del motor).
+- Los **límites de prop firm** (`guardian.prop_firm`) y el **kill switch** se miran en el primer
+  tick de cada minuto, con la equity de la cuenta (lo flotante, el swap acumulado y la comisión ya
+  cobrada), como hace el motor al abrir cada barra base. **No** se miran en cada tick: la empresa
+  sí lo hace, así que el nodo se configura con margen por debajo de sus límites. La equity es la
+  de toda la cuenta (otros EA la mueven). Un límite que cae justo entre dos resultados posibles
+  (por ejemplo, dos stops del 1 % frente a un 2 % diario) depende de unos dólares de ejecución y
+  puede saltar en el EA y no en el motor: la referencia 41 usa un 1,5 % diario y un 40 % total,
+  que en el periodo de la paridad no se alcanza (la parada total la cubren las pruebas del motor).
+- Mientras un límite pida estar fuera (prop firm parada, el día bloqueado, o el kill switch en
+  «cerrar todo» o «detener»), el EA cierra en **cada tick** lo que le quede abierto y borra sus
+  pendientes: si un cierre falla (recotización, desconexión), se reintenta.
+- El objetivo de la prop firm espera a sus **días operados** (`dias_min`): un día operado es un día
+  con alguna entrada del EA. El EA los cuenta y los guarda en variables globales.
+- El **kill switch** comparte por cuenta el máximo de equity, el factor de riesgo, el bloqueo y si
+  está detenido (`Forja_KS_<cuenta>_*`; en el tester, `Forja_KS_T<cuenta>_*`, que nunca tocan las de
+  la cuenta). El escalón con que cada EA ya cerró es suyo. Con «sin entradas nuevas» y sin
+  posiciones la equity no se recupera: se reactiva a mano con `ForjaKsReactivar=true` (borra el
+  estado de la cuenta y el máximo vuelve a ser la equity de ese momento).
+- El **watchdog**: con `ForjaVigilancia=true`, el EA escribe en una cuenta
+  `Common\Files\Forja\vigilancia_<id>_<símbolo>_<cuenta>.csv`, solo con sus operaciones de ese
+  símbolo; en el tester sigue escribiendo el `volcado_<id>.csv` de la paridad.
 - La **coma en papel** se revisa al empezar cada minuto con la barra de M1 que acaba de cerrar,
   como hace el motor en el tester: sale al nivel y, si se tocan el stop y el objetivo en la misma
   barra, decide el recorrido del modelo de 1 minuto OHLC (ver abajo).

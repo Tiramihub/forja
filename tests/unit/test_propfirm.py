@@ -24,11 +24,12 @@ def perfil(**cambios: object) -> PerfilProp:
 def dias(
     cierre: list[float], minimo: list[float] | None = None, maximo: list[float] | None = None
 ) -> Dias:
+    """Días en dinero sobre el capital inicial, pasados a fracción (como los da `dias_de`)."""
     n = len(cierre)
     return Dias(
-        np.array(cierre),
-        np.array(minimo or [min(c, 0.0) for c in cierre]),
-        np.array(maximo or [max(c, 0.0) for c in cierre]),
+        np.array(cierre) / CAP,
+        np.array(minimo or [min(c, 0.0) for c in cierre]) / CAP,
+        np.array(maximo or [max(c, 0.0) for c in cierre]) / CAP,
         np.ones(n, bool),
         CAP,
     )
@@ -38,9 +39,9 @@ def test_dias_de_agrupa_la_equity_por_dia() -> None:
     equity = np.array([10_000, 9_900, 10_100, 10_100, 10_300, 10_050.0])
     dia = np.array([1, 1, 1, 2, 2, 2])
     d = dias_de(equity, dia, np.array([1, 0, 0, 0, 1, 0], bool), CAP)
-    np.testing.assert_allclose(d.cierre, [100, -50])
-    np.testing.assert_allclose(d.minimo, [-100, -50])
-    np.testing.assert_allclose(d.maximo, [100, 200])
+    np.testing.assert_allclose(d.cierre, [100 / 10_000, -50 / 10_100])
+    np.testing.assert_allclose(d.minimo, [-100 / 10_000, -50 / 10_100])
+    np.testing.assert_allclose(d.maximo, [100 / 10_000, 200 / 10_100])
     assert d.operado.tolist() == [True, True]
 
 
@@ -116,8 +117,8 @@ def test_dos_fases_y_cuenta_financiada() -> None:
     r = simular(d, perfil(fases=[Fase(objetivo_pct=8.0), Fase(objetivo_pct=5.0)], reparto_pct=80.0),
                 simulaciones=100)  # fmt: skip
     assert r.p_pasar == 1.0 and r.dias_pasar["mediana"] == 8 + 5
-    # Financiada: 30 días de calendario son 21 del bróker a +100: 2.100 · 80 %.
-    assert r.pago_medio == pytest.approx(2100 * 0.8)
+    # Financiada: 30 días de calendario son 21 del bróker a +1 % compuesto, por el 80 %.
+    assert r.pago_medio == pytest.approx(CAP * (1.01**21 - 1) * 0.8)
 
 
 def test_el_perfil_necesita_una_regla_de_perdida() -> None:

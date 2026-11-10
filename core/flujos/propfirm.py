@@ -23,6 +23,7 @@ from core.data.formato import ts_a_iso
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import a_ns, costes_de, params_de
 from core.flujos.quantlab import _carpeta, _escribir, mercado_hasta_corte
+from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo, ParamNumerico
 from core.graph.hash import hash_familia, hash_logica
 from core.propfirm import Dias, PerfilProp, ResultadoSim, ajustar, dias_de, mejor, simular
@@ -50,7 +51,8 @@ class ResultadoProp:
 
 def escalar_riesgo(grafo: Grafo, factor: float) -> Grafo:
     """El grafo con el riesgo de cada orden multiplicado por `factor` (el lote, el %, el importe;
-    en el Kelly, el inicial, el piso y los topes)."""
+    en el Kelly, el inicial, el piso y los topes), sin pasar del máximo del parámetro ni del de su
+    catálogo (si no, el grafo no validaría)."""
     nodos = []
     for n in grafo.nodos:
         nombres: tuple[str, ...] = _RIESGO.get(n.tipo, ())
@@ -60,25 +62,29 @@ def escalar_riesgo(grafo: Grafo, factor: float) -> Grafo:
             nodos.append(n)
             continue
         params = dict(n.params)
+        tipo = CATALOGO.buscar(n.tipo)
         for k in nombres:
             p = params[k]
             if isinstance(p, ParamNumerico):
-                params[k] = p.model_copy(update={"valor": float(p.valor) * factor})
+                espec = tipo.params.get(k) if tipo is not None else None
+                topes = [x for x in (p.max, espec.max if espec else None) if x is not None]
+                valor = float(p.valor) * factor
+                if topes:
+                    valor = min(valor, float(min(topes)))
+                params[k] = p.model_copy(update={"valor": valor})
         nodos.append(n.model_copy(update={"params": params}))
     return grafo.model_copy(update={"nodos": nodos})
 
 
-def _operado(ops: Any, ts: np.ndarray, paso: int) -> np.ndarray:
-    """Por barra de la estrategia: si alguna operación estaba abierta en ella."""
+def _operado(ops: Any, ts: np.ndarray) -> np.ndarray:
+    """Por barra de la estrategia: si en ella entró alguna operación (un día operado es un día
+    con alguna entrada, como cuentan las prop firms)."""
     out = np.zeros(len(ts), bool)
     if ops.num_rows == 0:
         return out
     ent = np.asarray(ops.column("entrada_ts").to_numpy(), np.int64)
-    sal = np.asarray(ops.column("salida_ts").to_numpy(), np.int64)
     a = np.searchsorted(ts, ent, side="right") - 1
-    b = np.searchsorted(ts, sal + paso - 1, side="right") - 1
-    for i, j in zip(a, b, strict=True):
-        out[max(i, 0) : max(j, 0) + 1] = True
+    out[a[a >= 0]] = True
     return out
 
 
@@ -102,8 +108,7 @@ def _dias(grafo: Grafo, m: Any, cfg: Config, desde_ns: int) -> tuple[Dias, Any]:
     r = ejecutar(grafo, m, cfg)
     ts = m.barra.ts
     sel = ts >= desde_ns
-    paso = int(ts[1] - ts[0]) if len(ts) > 1 else 0
-    operado = _operado(r.operaciones, ts, paso)
+    operado = _operado(r.operaciones, ts)
     return dias_de(np.asarray(r.equity)[sel], m.barra.dia[sel], operado[sel], cfg.capital), r
 
 
@@ -165,9 +170,10 @@ def estudio_prop(
     if perfil.fin_de_semana and fds:
         avisos.append(
             f"{fds} operaciones siguen abiertas el fin de semana: el EA debe cerrarlas antes "
-            "(guardian.prop_firm)."
+            "(salida.cierre_viernes)."
         )
 
+    perfil_hash = sha256_canonico(perfil.model_dump())
     familia = sha256_canonico({"propfirm": hash_familia(grafo), "perfil": perfil.model_dump()})
     clave = {"grafo": hash_logica(grafo), "perfil": perfil.model_dump(), "simbolo": simbolo,
              "dataset": dataset_id, "tramo": tramo, "factores": factores,
@@ -184,7 +190,12 @@ def estudio_prop(
             desde=ts_a_iso(desde_ns),
             hasta=ts_a_iso(int(m.barra.ts[-1])),
             tipo="propfirm",
-            params=params_de(grafo) | {"propfirm.factor_riesgo": s.factor_riesgo},
+            params=params_de(grafo)
+            | {
+                "propfirm.factor_riesgo": s.factor_riesgo,
+                "propfirm.perfil": perfil_hash,
+                "propfirm.confirmado": s is confirmado,
+            },
             costes_hash=costes_de(ficha, cfg).hash,
             semilla=semilla,
             metricas=_metricas(s) | {"confirmado": s is confirmado},

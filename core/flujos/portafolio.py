@@ -3,8 +3,8 @@
 Cada miembro es una estrategia ya validada (su carpeta de validación trae la estrategia elegida,
 el activo, el timeframe y el veredicto) o, con aviso, una estrategia sin validar. Cada una corre
 en su activo hasta el corte de su holdout; el periodo común termina en el corte más temprano.
-Los retornos diarios (sobre el capital) se alinean por día del bróker; un día sin barras de una
-estrategia cuenta como 0.
+Los retornos diarios (sobre la equity al empezar cada día) se alinean por día del bróker; un
+día sin barras de una estrategia cuenta como 0.
 
 El estudio cuenta en el registro de pruebas (tipo portafolio): elegir pesos es una selección.
 """
@@ -23,7 +23,7 @@ from core.data.formato import ts_a_iso
 from core.engine.motor import Config, ejecutar
 from core.flujos.backtest import costes_de
 from core.flujos.quantlab import _carpeta, _escribir, mercado_hasta_corte
-from core.graph.esquema import Grafo
+from core.graph.esquema import Grafo, ParamNumerico
 from core.graph.hash import hash_familia, hash_logica
 from core.graph.huella import huella
 from core.graph.migrar import cargar_fichero
@@ -73,10 +73,27 @@ class ResultadoPortafolio:
     avisos: list[str] = field(default_factory=list)
 
 
+def fijar_riesgo_pct(grafo: Grafo, pct: float) -> Grafo | None:
+    """El grafo con su riesgo por operación en `pct` % (sus nodos riesgo.porcentaje). None si no
+    lo dimensiona en %: su parte del riesgo hay que ponerla a mano."""
+    nodos, alguno = [], False
+    for n in grafo.nodos:
+        p = n.params.get("riesgo_pct") if n.tipo == "riesgo.porcentaje" else None
+        if isinstance(p, ParamNumerico):
+            alguno = True
+            tope = float(p.max) if p.max is not None else None
+            valor = min(pct, tope) if tope is not None else pct
+            n = n.model_copy(update={"params": n.params | {"riesgo_pct": p.model_copy(
+                update={"valor": valor})}})  # fmt: skip
+        nodos.append(n)
+    return grafo.model_copy(update={"nodos": nodos}) if alguno else None
+
+
 def _diarios(
     miembro: Miembro, almacen: Almacen, registro: Registro, capital: float
 ) -> tuple[dict[int, float], Any, str, str]:
-    """Los retornos de cada día del bróker (sobre el capital) hasta el corte de su activo."""
+    """Los retornos de cada día del bróker (sobre la equity con que empezó, como un retorno
+    compuesto) hasta el corte de su activo."""
     m, ficha, dataset_id, corte, _ = mercado_hasta_corte(
         miembro.simbolo, miembro.tf, almacen, registro
     )
@@ -88,7 +105,7 @@ def _diarios(
     cambios = np.r_[np.flatnonzero(np.diff(dia)) + 1, len(dia)]
     inicio = 0
     for fin in cambios:
-        out[int(dia[inicio])] = (float(eq[fin - 1]) - previo) / capital
+        out[int(dia[inicio])] = float(eq[fin - 1]) / previo - 1.0 if previo > 0 else 0.0
         previo = float(eq[fin - 1])
         inicio = fin
     return out, ficha, dataset_id, corte
@@ -131,15 +148,23 @@ def estudio_portafolio(
     dias = sorted({x for d in series for x in d if desde <= x <= hasta})
     r = np.array([[d.get(x, 0.0) for d in series] for x in dias])
 
+    activas = pf.activas_de(r)
     for i, mb in enumerate(miembros):
         if not np.any(r[:, i]):
             avisos.append(f"{mb.nombre} no opera en el periodo común: no aporta nada.")
+        elif not activas[i]:
+            avisos.append(f"{mb.nombre} casi no se mueve en el periodo común: queda con peso 0.")
     w = pf.pesos(r, metodo)
     iguales = pf.pesos(r, "iguales")
     corr = pf.correlaciones(r)
     contrib = pf.contribucion_riesgo(r, w)
     wf = pf.walk_forward_pesos(r, metodo) if metodo != "iguales" else None
-    if wf is not None and not wf.gana_optimizado:
+    if wf is not None and not wf.tramos:
+        avisos.append(
+            "Pocos días en común para el walk-forward de los pesos (hace falta un año más dos "
+            "trimestres): no se sabe si le ganan a 1/N fuera de muestra."
+        )
+    elif wf is not None and not wf.gana_optimizado:
         avisos.append(
             f"Los pesos de {metodo} no le ganan al reparto a partes iguales fuera de muestra: "
             "mejor 1/N."
@@ -229,6 +254,7 @@ def estudio_portafolio(
             for mb, g in zip(miembros, supervisados, strict=True)
         ]
         rs = np.array([[d.get(x, 0.0) for d in series_s] for x in dias])
+        metricas_s = [pf.metricas(rs[:, i]) for i in range(len(miembros))]
         datos["supervisor"] = {
             "estilos": dict(zip(nombres, estilos, strict=True)),
             "pesos": dict(zip(nombres, map(float, ws), strict=True)),
@@ -250,6 +276,7 @@ def estudio_portafolio(
     logicas = sorted(hash_logica(mb.grafo) for mb in miembros)
     clave = {"miembros": logicas, "simbolos": [mb.simbolo for mb in miembros], "metodo": metodo,
              "supervisor": supervisor, "kill_switch": kill_switch,
+             "riesgo_total": riesgo_total_pct, "capital": capital,
              "datasets": datasets, "simulaciones": simulaciones, "semilla": semilla}  # fmt: skip
     carpeta, rel = _carpeta(almacen, "portafolio", clave)
     prueba_id = registro.registrar(
@@ -265,15 +292,59 @@ def estudio_portafolio(
             desde=fecha[0],
             hasta=fecha[-1],
             tipo="portafolio",
-            params={"portafolio.metodo": metodo, "portafolio.n": len(miembros)},
+            params={
+                "portafolio.metodo": metodo,
+                "portafolio.n": len(miembros),
+                "portafolio.supervisor": supervisor,
+                "portafolio.kill_switch": sha256_canonico(kill_switch) if kill_switch else "",
+                "portafolio.riesgo_total": riesgo_total_pct or 0.0,
+            },
             costes_hash=costes_de(fichas[0], Config()).hash,
             semilla=semilla,
             metricas=pf.metricas(rp),
             manifiesto_ruta=(rel / "portafolio.json").as_posix(),
         )
     )
-    for mb, g in zip(miembros, supervisados, strict=False):  # vacía sin supervisor
-        destino = carpeta / "supervisados" / f"{g.id}-{mb.simbolo}.json"
+    if supervisados:
+        # Cada estrategia supervisada es una variante probada: cuenta en el registro.
+        registro.registrar_varias(
+            [
+                Prueba(
+                    hash_logica=hash_logica(g),
+                    hash_familia=hash_familia(mb.grafo),
+                    dataset_id=ds,
+                    simbolo=mb.simbolo,
+                    timeframe=mb.tf,
+                    tramo="completo",
+                    desde=fecha[0],
+                    hasta=fecha[-1],
+                    tipo="portafolio",
+                    params={"portafolio.supervisada": True, "portafolio.de": prueba_id},
+                    costes_hash=costes_de(ficha, Config()).hash,
+                    semilla=semilla,
+                    metricas=ms,
+                    manifiesto_ruta=(rel / "portafolio.json").as_posix(),
+                )
+                for mb, g, ds, ficha, ms in zip(
+                    miembros, supervisados, datasets, fichas, metricas_s, strict=True
+                )
+            ]
+        )
+    # Los grafos para poner en la cuenta: supervisados (si lo están) y con su parte del riesgo.
+    finales = supervisados or [mb.grafo for mb in miembros]
+    reparto = datos["riesgo_repartido"]
+    for mb, g in zip(miembros, finales, strict=True):
+        if reparto is not None:
+            con_riesgo = fijar_riesgo_pct(g, reparto[mb.nombre])
+            if con_riesgo is None:
+                avisos.append(
+                    f"{mb.nombre} no dimensiona en % (riesgo.porcentaje): su parte del riesgo "
+                    f"({reparto[mb.nombre]:.2f} %) hay que ponerla a mano."
+                )
+            g = con_riesgo or g
+        elif not supervisados:
+            continue
+        destino = carpeta / "para_cuenta" / f"{g.id}-{mb.simbolo}.json"
         destino.parent.mkdir(exist_ok=True)
         texto = g.model_dump_json(indent=2, exclude_none=True)
         destino.write_text(texto + chr(10), encoding="utf-8")

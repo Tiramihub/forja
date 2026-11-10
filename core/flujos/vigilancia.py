@@ -1,10 +1,11 @@
 """El watchdog (plan de la fase 6, §3): compara las operaciones que el motor esperaba con las que el
 EA hizo de verdad en la cuenta demo.
 
-El EA, con `ForjaVigilancia`, reescribe su volcado (`Common\\Files\\Forja\\volcado_<id>.csv`) al
-abrir cada barra. El watchdog exporta las barras M1 del bróker hasta ahora, corre el motor desde
-la fecha en que se puso el EA y compara posición a posición, como la paridad. Solo lee: nunca toca
-la cuenta. La fase 7 lo amplía con el monitor de deriva y las alertas.
+El EA, con `ForjaVigilancia`, reescribe su volcado
+(`Common\\Files\\Forja\\vigilancia_<id>_<símbolo>_<cuenta>.csv`, solo con las operaciones de su
+símbolo) al abrir cada barra. El watchdog exporta las barras M1 del bróker hasta ahora, corre el
+motor desde la fecha en que se puso el EA y compara posición a posición, como la paridad. Solo
+lee: nunca toca la cuenta. La fase 7 lo amplía con el monitor de deriva y las alertas.
 """
 
 import json
@@ -23,7 +24,7 @@ from core.graph.esquema import Grafo
 from core.mql.paridad import ResultadoParidad, comparar, leer_volcado, operaciones_motor
 from core.validate.particion import recortar
 
-CALENTAMIENTO_DIAS = 30
+CALENTAMIENTO_DIAS = 200  # como la paridad: las medias largas de D1 necesitan su historia
 
 
 @dataclass
@@ -56,13 +57,23 @@ def vigilar_con_datos(
                  operar_desde_ns=desde_ns, como_tester=True)  # fmt: skip
     r_motor = ejecutar(grafo, m, cfg)
     reales = [o for o in leer_volcado(volcado, zona) if o.entrada_ns >= desde_ns]
-    r = comparar(operaciones_motor(r_motor.operaciones), reales, TF_NS[tf])
+    # Lo que el motor abre en la última barra puede no haber llegado aún al EA (su tick).
+    ultima = int(m.base.ts[-1]) - TF_NS[tf]
+    esperadas = [o for o in operaciones_motor(r_motor.operaciones) if o.entrada_ns < ultima]
+    r = comparar(esperadas, reales, TF_NS[tf])
     avisos = []
-    if not reales:
+    alerta = bool(reales) and not r.pasa
+    if not reales and esperadas:
+        alerta = True
+        avisos.append(
+            f"El motor esperaba {len(esperadas)} operaciones y el EA no ha hecho ninguna: ¿está "
+            "puesto, con el trading automático activado?"
+        )
+    elif not reales:
         avisos.append("El EA aún no ha operado desde esa fecha: no hay nada que comparar.")
     if any(not o.cerrada for o in reales):
         avisos.append("Hay posiciones abiertas: su resultado aún no cuenta.")
-    return Vigilancia(r, alerta=bool(reales) and not r.pasa, avisos=avisos)
+    return Vigilancia(r, alerta=alerta, avisos=avisos)
 
 
 def vigilar(
@@ -80,10 +91,16 @@ def vigilar(
     from core.flujos.paridad import datos_del_broker
     from core.mql.terminal import carpeta_terminal
 
-    ruta = (
-        volcado
-        or carpeta_terminal().parent / "Common" / "Files" / "Forja" / f"volcado_{grafo.id}.csv"
-    )
+    if volcado is None:
+        comun = carpeta_terminal().parent / "Common" / "Files" / "Forja"
+        hallados = sorted(comun.glob(f"vigilancia_{grafo.id}_{simbolo}_*.csv"))
+        if len(hallados) > 1:
+            raise ValueError(
+                f"hay volcados de {len(hallados)} cuentas para {grafo.id} en {simbolo}: elige uno "
+                "con --volcado"
+            )
+        volcado = hallados[0] if hallados else comun / f"vigilancia_{grafo.id}_{simbolo}.csv"
+    ruta = volcado
     if not ruta.exists():
         raise ValueError(
             f"no hay volcado en {ruta}: pon el EA con ForjaVigilancia=true en la cuenta demo"

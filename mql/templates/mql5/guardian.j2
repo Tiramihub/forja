@@ -35,6 +35,8 @@ bool     g_prop_fin = false;                 // detenida por la perdida total
 bool     g_prop_obj = false;                 // objetivo cumplido
 long     g_prop_dia = -1;                    // dia bloqueado por la perdida diaria
 long     g_prop_visto = -1;                  // el ultimo dia mirado
+int      g_prop_dias = 0;                    // dias con alguna entrada de este EA
+long     g_prop_ultimo = -1;                 // el ultimo de ellos
 {% endif %}
 {% if coma %}
 bool     g_coma[{{ n_ordenes }}];            // Self-Healer en coma: las entradas van en papel
@@ -81,6 +83,8 @@ void GuardianGuardar()
    GlobalVariableSet(GuardianClave("po"), g_prop_obj ? 1.0 : 0.0);
    GlobalVariableSet(GuardianClave("pd"), (double)g_prop_dia);
    GlobalVariableSet(GuardianClave("pv"), (double)g_prop_visto);
+   GlobalVariableSet(GuardianClave("pn"), g_prop_dias);
+   GlobalVariableSet(GuardianClave("pu"), (double)g_prop_ultimo);
 {% endif %}
 {% if coma %}
    for(int o = 0; o < {{ n_ordenes }}; o++)
@@ -184,6 +188,8 @@ void GuardianIniciar()
          g_prop_obj = GlobalVariableGet(GuardianClave("po")) > 0.5;
          g_prop_dia = (long)GlobalVariableGet(GuardianClave("pd"));
          g_prop_visto = (long)GlobalVariableGet(GuardianClave("pv"));
+         g_prop_dias = GlobalVariableCheck(GuardianClave("pn")) ? (int)GlobalVariableGet(GuardianClave("pn")) : 0;
+         g_prop_ultimo = GlobalVariableCheck(GuardianClave("pu")) ? (long)GlobalVariableGet(GuardianClave("pu")) : -1;
         }
 {% endif %}
       g_pico = GlobalVariableGet(GuardianClave("pico"));
@@ -1002,11 +1008,87 @@ double GuardianRecorte(const double lotes, const double factor)
   }
 
 {% endif %}
+{% if prop or ks %}
+//+------------------------------------------------------------------+
+//| El primer tick de cada minuto: ahi se miran los limites, como el |
+//| motor en la apertura de cada barra base (M1 en la paridad).      |
+//+------------------------------------------------------------------+
+bool GuardianMinutoNuevo()
+  {
+   static datetime minuto = 0;
+   datetime ahora = iTime(_Symbol, PERIOD_M1, 0);
+   if(ahora == minuto)
+      return false;
+   minuto = ahora;
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| Cierra lo que siga abierto de este EA (y borra sus pendientes).  |
+//| Se llama en cada tick mientras un limite pida estar fuera: si un |
+//| cierre falla (recotizacion, desconexion), se reintenta.          |
+//+------------------------------------------------------------------+
+void GuardianCerrarTodo(const string motivo)
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+{% if mql4 %}
+      if(reg[i].abierta && OrderSelect((int)reg[i].ticket, SELECT_BY_TICKET) && OrderCloseTime() == 0)
+{% else %}
+      if(reg[i].abierta && PositionSelectByTicket(reg[i].ticket))
+{% endif %}
+         CerrarPosicion(i, motivo);
+      else
+         if(!reg[i].abierta)
+            BorrarPendiente(reg[i].ticket);
+     }
+  }
+
+{% endif %}
 {% if prop %}
 //+------------------------------------------------------------------+
-//| Limites de prop firm, como `limites_prop` del motor: al abrir    |
-//| cada barra de la estrategia, con la equity de ese momento. Si    |
-//| salta uno, se cierra todo y no se abre mas (el dia o siempre).   |
+//| Si hoy ya hubo alguna entrada de este EA: un dia operado mas.    |
+//+------------------------------------------------------------------+
+void GuardianPropContarDia(const long hoy)
+  {
+   if(g_prop_ultimo == hoy)
+      return;
+   bool hubo = false;
+{% if mql4 %}
+   for(int i = 0; i < OrdersTotal() && !hubo; i++)
+      if(OrderSelect(i, SELECT_BY_POS) && OrderSymbol() == _Symbol && OrderType() <= OP_SELL
+         && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + {{ n_ordenes }}
+         && DiaDe(OrderOpenTime()) == hoy)
+         hubo = true;
+   for(int i = 0; i < OrdersHistoryTotal() && !hubo; i++)
+      if(OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) && OrderSymbol() == _Symbol && OrderType() <= OP_SELL
+         && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + {{ n_ordenes }}
+         && DiaDe(OrderOpenTime()) == hoy)
+         hubo = true;
+{% else %}
+   if(HistorySelect((datetime)(hoy * 86400), TimeCurrent() + 1))
+      for(int i = 0; i < HistoryDealsTotal() && !hubo; i++)
+        {
+         ulong d = HistoryDealGetTicket(i);
+         long magico = HistoryDealGetInteger(d, DEAL_MAGIC);
+         if(HistoryDealGetString(d, DEAL_SYMBOL) == _Symbol && magico >= ForjaMagico && magico < ForjaMagico + {{ n_ordenes }}
+            && HistoryDealGetInteger(d, DEAL_ENTRY) == DEAL_ENTRY_IN)
+            hubo = true;
+        }
+{% endif %}
+   if(hubo)
+     {
+      g_prop_dias++;
+      g_prop_ultimo = hoy;
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| Limites de prop firm, como `limites_prop` del motor: en el primer |
+//| tick de cada minuto, con la equity de ese momento. Si salta uno,  |
+//| se cierra todo y no se abre mas (el dia o siempre).               |
 //+------------------------------------------------------------------+
 void GuardianProp()
   {
@@ -1020,6 +1102,7 @@ void GuardianProp()
       g_dia = hoy;
       g_dia_ini = balance - GuardianMovido((datetime)(hoy * 86400));
      }
+   GuardianPropContarDia(hoy);
    if({{ prop.p["total_tipo"] }} == "trailing_intradia")
       g_prop_hwm = MathMax(g_prop_hwm, eq);
    else
@@ -1030,7 +1113,6 @@ void GuardianProp()
       GuardianGuardar();
       return;
      }
-   bool cierra = false;
    double total = {{ prop.p["perdida_total_pct"] }} / 100.0;
    if(total > 0.0)
      {
@@ -1038,7 +1120,6 @@ void GuardianProp()
       if(eq <= suelo)
         {
          g_prop_fin = true;
-         cierra = true;
          Print("Forja: perdida total de la prop firm en su limite: se cierra todo y se detiene");
         }
      }
@@ -1049,27 +1130,15 @@ void GuardianProp()
       if(g_dia_ini - eq >= ref * diaria)
         {
          g_prop_dia = hoy;
-         cierra = true;
          PrintFormat("Forja: perdida diaria de la prop firm en su limite (inicio del dia %.2f, equity %.2f): se cierra todo hasta manana", g_dia_ini, eq);
         }
      }
    double objetivo = {{ prop.p["objetivo_pct"] }} / 100.0;
-   if(objetivo > 0.0 && eq >= cap * (1.0 + objetivo))
+   if(objetivo > 0.0 && eq >= cap * (1.0 + objetivo) && g_prop_dias >= {{ prop.p["dias_min"] }})
      {
       g_prop_obj = true;
-      cierra = true;
       Print("Forja: objetivo de la prop firm cumplido: se cierra todo y se detiene");
      }
-   if(cierra)
-      for(int i = 0; i < ArraySize(reg); i++)
-        {
-         if(reg[i].borrar)
-            continue;
-         if(reg[i].abierta)
-            CerrarPosicion(i, "prop firm");
-         else
-            BorrarPendiente(reg[i].ticket);
-        }
    GuardianGuardar();
   }
 
@@ -1082,17 +1151,32 @@ bool GuardianPropBloquea()
 {% if ks %}
 //+------------------------------------------------------------------+
 //| Kill switch en escalones, como `kill_switch` del motor, para     |
-//| toda la cuenta: su estado lo comparten todos los EA de Forja de  |
-//| la cuenta (variables globales con su numero, no con el magico).  |
+//| toda la cuenta: el maximo, el factor, el bloqueo y si esta       |
+//| detenido los comparten los EA de Forja de la cuenta (variables   |
+//| globales con su numero); el escalon ya cerrado es de cada EA.    |
+//| En el tester las claves son otras: nunca tocan las de la cuenta. |
 //+------------------------------------------------------------------+
+bool g_ks_cerrando = false;  // este EA tiene que estar fuera (cerrar todo o detenido)
+
 string KsClave(const string k)
   {
-   return StringFormat("Forja_KS_%I64d_%s", AccountInfoInteger(ACCOUNT_LOGIN), k);
+   return StringFormat("Forja_KS_%s%I64d_%s", MQLInfoInteger(MQL_TESTER) ? "T" : "",
+                       AccountInfoInteger(ACCOUNT_LOGIN), k);
   }
 
 double KsLeer(const string k, const double defecto)
   {
    return GlobalVariableCheck(KsClave(k)) ? GlobalVariableGet(KsClave(k)) : defecto;
+  }
+
+//+------------------------------------------------------------------+
+//| Reactivar a mano (ForjaKsReactivar): borra el estado de la cuenta |
+//| y el maximo vuelve a ser la equity de ahora.                      |
+//+------------------------------------------------------------------+
+void GuardianKsReactivar()
+  {
+   GlobalVariablesDeleteAll(KsClave(""));
+   Print("Forja: kill switch reactivado a mano: el maximo es la equity de ahora");
   }
 
 void GuardianKillSwitch()
@@ -1103,6 +1187,7 @@ void GuardianKillSwitch()
    if(KsLeer("detenida", 0.0) > 0.5)
      {
       GlobalVariableSet(KsClave("bloquea"), 1.0);
+      g_ks_cerrando = true;
       return;
      }
    double dd = pico > 0.0 ? (pico - eq) / pico * 100.0 : 0.0;
@@ -1112,11 +1197,13 @@ void GuardianKillSwitch()
    for(int i = 0; i < 4; i++)
       if(umbral[i] > 0.0 && dd >= umbral[i])
          nivel = i + 1;
-   double previo = KsLeer("nivel", 0.0);
    double factor = 1.0;
-   bool bloquea = false, cierra = false;
+   bool bloquea = false;
+   g_ks_cerrando = false;
    for(int i = 0; i < nivel; i++)
      {
+      if(umbral[i] <= 0.0)  // un escalon sin umbral no existe
+         continue;
       if(accion[i] == "riesgo_mitad")
          factor = 0.5;
       else
@@ -1126,33 +1213,23 @@ void GuardianKillSwitch()
             if(accion[i] == "cerrar_todo")
               {
                bloquea = true;
-               if(i + 1 > previo)
-                  cierra = true;
+               g_ks_cerrando = true;
               }
             else
                if(accion[i] == "detener")
                  {
                   GlobalVariableSet(KsClave("detenida"), 1.0);
                   bloquea = true;
-                  cierra = true;
+                  g_ks_cerrando = true;
                  }
      }
-   GlobalVariableSet(KsClave("nivel"), nivel);
+   // El escalon con que este EA ya cerro: al bajar de el, puede volver a cerrar si vuelve.
+   double previo = GlobalVariableCheck(GuardianClave("ksn")) ? GlobalVariableGet(GuardianClave("ksn")) : 0.0;
+   if(g_ks_cerrando && nivel > previo)
+      PrintFormat("Forja: kill switch en el escalon %d (drawdown %.2f %%): se cierra todo", nivel, dd);
+   GlobalVariableSet(GuardianClave("ksn"), nivel);
    GlobalVariableSet(KsClave("factor"), factor);
    GlobalVariableSet(KsClave("bloquea"), bloquea ? 1.0 : 0.0);
-   if(cierra)
-     {
-      PrintFormat("Forja: kill switch en el escalon %d (drawdown %.2f %%): se cierra todo", nivel, dd);
-      for(int i = 0; i < ArraySize(reg); i++)
-        {
-         if(reg[i].borrar)
-            continue;
-         if(reg[i].abierta)
-            CerrarPosicion(i, "kill switch");
-         else
-            BorrarPendiente(reg[i].ticket);
-        }
-     }
   }
 
 bool GuardianKsBloquea()
@@ -1163,6 +1240,27 @@ bool GuardianKsBloquea()
 double GuardianKsFactor()
   {
    return KsLeer("factor", 1.0);
+  }
+
+{% endif %}
+{% if prop or ks %}
+//+------------------------------------------------------------------+
+//| En cada tick: si un limite pide estar fuera, fuera (reintentando |
+//| lo que no se haya podido cerrar).                                |
+//+------------------------------------------------------------------+
+void GuardianCerrarRestos()
+  {
+{% if prop %}
+   if(g_prop_fin || g_prop_obj || g_prop_dia == DiaDe(TimeCurrent()))
+     {
+      GuardianCerrarTodo("prop firm");
+      return;
+     }
+{% endif %}
+{% if ks %}
+   if(g_ks_cerrando)
+      GuardianCerrarTodo("kill switch");
+{% endif %}
   }
 
 {% endif %}

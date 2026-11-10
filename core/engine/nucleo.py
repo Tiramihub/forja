@@ -44,7 +44,8 @@ KS_NINGUNA, KS_MITAD, KS_SIN_NUEVAS, KS_CERRAR, KS_DETENER = range(5)
 N_KS = 9
 # Límites de prop firm (guardian.prop_firm, plan de la fase 6, §1): el vector `prop`.
 P_ACTIVO, P_CAPITAL, P_DIARIA, P_DIARIA_BASE, P_TOTAL, P_TOTAL_TIPO, P_OBJETIVO = range(7)
-N_PROP = 7
+P_DIAS_MIN = 7  # días operados (con alguna entrada) antes de dar el objetivo por cumplido
+N_PROP = 8
 
 # Eventos del registro.
 RECHAZO_LOTE = 1
@@ -467,6 +468,8 @@ def kill_switch(eq: float, ks: np.ndarray, estado: np.ndarray) -> bool:
     bloquea = False
     cierra = False
     for i in range(nivel):
+        if ks[1 + 2 * i] <= 0:  # un escalón sin umbral no existe (revisión del cierre)
+            continue
         a = int(ks[2 + 2 * i])
         if a == KS_MITAD:
             factor = 0.5
@@ -491,7 +494,9 @@ def limites_prop(
     eq: float, ini_dia: float, dia: int, inicio_dia: bool, prop: np.ndarray, estado: np.ndarray
 ) -> bool:
     """Al abrir cada barra de la estrategia, con la equity de ese momento: si salta un límite de
-    la prop firm, se cierra todo. estado = [máximo, detenida, objetivo cumplido, día bloqueado].
+    la prop firm, se cierra todo. estado = [máximo, detenida, objetivo cumplido, día bloqueado,
+    último día visto, días operados, último día operado]. El objetivo solo cuenta con los días
+    operados mínimos.
     Pérdida diaria: frente al balance del inicio del día, en % del capital inicial o de ese
     balance. Total: fija, o con trailing (sobre la equity de cada apertura o sobre el balance de
     cada inicio de día) que se queda en el capital inicial."""
@@ -517,7 +522,7 @@ def limites_prop(
             estado[3] = dia
             cierra = True
     objetivo = prop[P_OBJETIVO] / 100.0
-    if objetivo > 0 and eq >= cap * (1.0 + objetivo):
+    if objetivo > 0 and eq >= cap * (1.0 + objetivo) and estado[5] >= prop[P_DIAS_MIN]:
         estado[2] = 1.0
         cierra = True
     return cierra
@@ -697,8 +702,8 @@ def simular(
     p_mascara = np.zeros(cap_p, np.int64)  # las condiciones del Self-Healer activas al entrar
     p_papel = np.zeros(cap_p, np.bool_)  # en papel: no mueve el balance ni ocupa margen
     p_acum = np.zeros(cap_p)  # el neto de los cierres parciales de la posición
-    # [máximo, detenida, objetivo, día bloqueado, último día visto]
-    prop_estado = np.array([prop[P_CAPITAL], 0.0, 0.0, -1.0, -1.0])
+    # [máximo, detenida, objetivo, día bloqueado, último día visto, días operados, último operado]
+    prop_estado = np.array([prop[P_CAPITAL], 0.0, 0.0, -1.0, -1.0, 0.0, -1.0])
     ks_estado = np.array([capital, 0.0, 0.0, 1.0, 0.0])
     g_coma = np.zeros(n_ord, np.bool_)
     j_ult = 0
@@ -722,11 +727,12 @@ def simular(
                 q_act[q] = False
                 n_ev = _evento(ev, n_ev, k, CANCELADA, o, q_niv[q])
 
-        # 0b. Límites de prop firm, con la equity al abrir la barra nueva de la estrategia (lo
-        # que ve el EA en su primer tick): si salta uno, se cierra todo ahora.
+        # 0b. Límites de prop firm y kill switch, con la equity al abrir cada barra base (lo que
+        # ve el EA en el primer tick de cada minuto): si salta uno, se cierra todo ahora. En D1
+        # o H4, mirarlo solo al abrir la barra de la estrategia no protegería nada.
         prop_cierra = False
         ks_cierra = False
-        if (prop[P_ACTIVO] > 0 or ks[0] > 0) and j_acc >= 0 and abierto[k]:
+        if (prop[P_ACTIVO] > 0 or ks[0] > 0) and abierto[k]:
             # La equity como la de MT5: lo flotante más el swap acumulado y menos la comisión de
             # entrada, que el bróker ya cobró (la mitad de la de ida y vuelta).
             eq_abre = balance
@@ -743,7 +749,7 @@ def simular(
                     )  # fmt: skip
                     eq_abre += (bruto_p + sw_p - 0.5 * com_p) * conv[k]
             if prop[P_ACTIVO] > 0:
-                # El primer vistazo de cada día (lo que el EA ve en su primera barra del día).
+                # El primer vistazo de cada día (lo que el EA ve en su primer minuto del día).
                 primera = int(prop_estado[4]) != dia_num[k]
                 prop_estado[4] = dia_num[k]
                 prop_cierra = limites_prop(
@@ -1114,6 +1120,9 @@ def simular(
             p_kent[p] = k
             p_mascara[p] = sh_cond[o, j_sen]
             p_acum[p] = 0.0
+            if prop[P_ACTIVO] > 0 and not en_papel and int(prop_estado[6]) != dia_num[k]:
+                prop_estado[5] += 1.0
+                prop_estado[6] = dia_num[k]
             p_papel[p] = en_papel
             if en_papel:
                 n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)

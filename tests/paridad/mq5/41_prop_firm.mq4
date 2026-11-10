@@ -3,8 +3,8 @@
 //| cambia la estrategia y vuelve a generarlo.                       |
 //+------------------------------------------------------------------+
 // forja-id: ref-41-prop-firm
-// hash_logica: f1cf1b77835fe7986e096a4ebfce86ffa45c04f795cb3cfdea80c891be2d8311
-// hash_completo: 1e5ace8aa5456cc58f1d41245391f0c52e32c39995892a34afda1d596d2961b0
+// hash_logica: a4455264a6bfdd0d3e9e2110671c31bba2a6bb39c62909e5c5190abd4a0a485d
+// hash_completo: ff4491b6b4ec72bbc9f8b81b98d510f534d768ca56a64ee70879b8b624ae6f62
 // forja-grafo-inicio
 // eyJleGNlcGNpb25fc2luX3N0b3AiOm51bGwsImlkIjoicmVmLTQxLXByb3AtZmlybSIsIm5vZG9zIjpbeyJlbnRyYW
 // RhcyI6eyJhIjoicmFwaWRhLnZhbG9yIiwiYiI6ImxlbnRhLnZhbG9yIn0sImlkIjoiYmFqYSIsIm5vdGEiOm51bGws
@@ -22,36 +22,37 @@
 // J2YWxvciI6MS41fX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoic2FsaWRhLm9iamV0aXZvX3IifSx7ImVudHJhZGFz
 // Ijp7Im9yZGVuIjoiY29tcHJhLm9yZGVuIn0sImlkIjoicHJvcCIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJjYXBpdG
 // FsIjp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjox
-// MDAwMH0sImRpYXJpYV9zb2JyZSI6eyJ2YWxvciI6ImluaWNpYWwifSwib2JqZXRpdm9fcGN0Ijp7Im1heCI6bnVsbC
-// wibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjowfSwicGVyZGlkYV9kaWFy
-// aWFfcGN0Ijp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG
-// 9yIjoxLjV9LCJwZXJkaWRhX3RvdGFsX3BjdCI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZh
-// bHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6NDB9LCJ0b3RhbF90aXBvIjp7InZhbG9yIjoiZmlqYSJ9fSwicG9zaWNpb2
-// 4iOm51bGwsInRpcG8iOiJndWFyZGlhbi5wcm9wX2Zpcm0ifSx7ImVudHJhZGFzIjp7InNlcmllIjoicHJlY2lvLmNs
-// b3NlIn0sImlkIjoicmFwaWRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7InBlcmlvZG8iOnsibWF4IjpudWxsLCJtaW
-// 4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjV9fSwicG9zaWNpb24iOm51bGws
-// InRpcG8iOiJpbmRpY2Fkb3IuZW1hIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6ImNvbXByYS5vcmRlbiJ9LCJpZCI6In
-// JpZXNnb19jb21wcmEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsicmllc2dvX3BjdCI6eyJtYXgiOm51bGwsIm1pbiI6
-// bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MX19LCJwb3NpY2lvbiI6bnVsbCwidG
-// lwbyI6InJpZXNnby5wb3JjZW50YWplIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZlbnRhLm9yZGVuIn0sImlkIjoi
-// cmllc2dvX3ZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7InJpZXNnb19wY3QiOnsibWF4IjpudWxsLCJtaW4iOm
-// 51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjF9fSwicG9zaWNpb24iOm51bGwsInRp
-// cG8iOiJyaWVzZ28ucG9yY2VudGFqZSJ9LHsiZW50cmFkYXMiOnsib3JkZW4iOiJjb21wcmEub3JkZW4ifSwiaWQiOi
-// JzdG9wX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJtdWx0aXBsbyI6eyJtYXgiOm51bGwsIm1pbiI6bnVs
-// bCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MS41fSwicGVyaW9kb19hdHIiOnsibWF4Ij
-// pudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjE0fX0sInBvc2lj
-// aW9uIjpudWxsLCJ0aXBvIjoic2FsaWRhLnN0b3BfYXRyIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6InZlbnRhLm9yZG
-// VuIn0sImlkIjoic3RvcF92ZW50YSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJtdWx0aXBsbyI6eyJtYXgiOm51bGws
-// Im1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MS41fSwicGVyaW9kb19hdH
-// IiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjE0
-// fX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoic2FsaWRhLnN0b3BfYXRyIn0seyJlbnRyYWRhcyI6eyJhIjoicmFwaW
-// RhLnZhbG9yIiwiYiI6ImxlbnRhLnZhbG9yIn0sImlkIjoic3ViZSIsIm5vdGEiOm51bGwsInBhcmFtcyI6e30sInBv
-// c2ljaW9uIjpudWxsLCJ0aXBvIjoibG9naWNhLmNydXphX2FycmliYSJ9LHsiZW50cmFkYXMiOnsic2VuYWwiOiJiYW
-// phLmV2ZW50byJ9LCJpZCI6InZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7ImRpcmVjY2lvbiI6eyJ2YWxvciI6
-// ImNvcnRvIn19LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6Im9yZGVuLm1lcmNhZG8ifV0sIm5vbWJyZSI6IlJlZmVyZW
-// 5jaWEgNDE6IGNydWNlIHLDoXBpZG8gZGUgbWVkaWFzIGNvbiBsw61taXRlcyBkZSBwcm9wIGZpcm0gKHDDqXJkaWRh
-// IGRpYXJpYSB5IHRvdGFsKSIsInByb3BpZXRhcmlvIjpudWxsLCJzY2hlbWFfdmVyc2lvbiI6IjEuMSIsInNpbWJvbG
-// 9fcG9yX2RlZmVjdG8iOiJFVVJVU0QiLCJ0aW1lZnJhbWUiOiJIMSJ9
+// MDAwMH0sImRpYXJpYV9zb2JyZSI6eyJ2YWxvciI6ImluaWNpYWwifSwiZGlhc19taW4iOnsibWF4IjpudWxsLCJtaW
+// 4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjB9LCJvYmpldGl2b19wY3QiOnsi
+// bWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6bnVsbCwidmFsb3IiOjB9LCJwZX
+// JkaWRhX2RpYXJpYV9wY3QiOnsibWF4IjpudWxsLCJtaW4iOm51bGwsIm9wdGltaXphYmxlIjpmYWxzZSwicGFzbyI6
+// bnVsbCwidmFsb3IiOjEuNX0sInBlcmRpZGFfdG90YWxfcGN0Ijp7Im1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbW
+// l6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjo0MH0sInRvdGFsX3RpcG8iOnsidmFsb3IiOiJmaWphIn19
+// LCJwb3NpY2lvbiI6bnVsbCwidGlwbyI6Imd1YXJkaWFuLnByb3BfZmlybSJ9LHsiZW50cmFkYXMiOnsic2VyaWUiOi
+// JwcmVjaW8uY2xvc2UifSwiaWQiOiJyYXBpZGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsicGVyaW9kbyI6eyJtYXgi
+// Om51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6NX19LCJwb3NpY2
+// lvbiI6bnVsbCwidGlwbyI6ImluZGljYWRvci5lbWEifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoiY29tcHJhLm9yZGVu
+// In0sImlkIjoicmllc2dvX2NvbXByYSIsIm5vdGEiOm51bGwsInBhcmFtcyI6eyJyaWVzZ29fcGN0Ijp7Im1heCI6bn
+// VsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxfX0sInBvc2ljaW9u
+// IjpudWxsLCJ0aXBvIjoicmllc2dvLnBvcmNlbnRhamUifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoidmVudGEub3JkZW
+// 4ifSwiaWQiOiJyaWVzZ29fdmVudGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsicmllc2dvX3BjdCI6eyJtYXgiOm51
+// bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MX19LCJwb3NpY2lvbi
+// I6bnVsbCwidGlwbyI6InJpZXNnby5wb3JjZW50YWplIn0seyJlbnRyYWRhcyI6eyJvcmRlbiI6ImNvbXByYS5vcmRl
+// biJ9LCJpZCI6InN0b3BfY29tcHJhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im11bHRpcGxvIjp7Im1heCI6bnVsbC
+// wibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxLjV9LCJwZXJpb2RvX2F0
+// ciI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLCJ2YWxvciI6MT
+// R9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFzIjp7Im9yZGVuIjoi
+// dmVudGEub3JkZW4ifSwiaWQiOiJzdG9wX3ZlbnRhIiwibm90YSI6bnVsbCwicGFyYW1zIjp7Im11bHRpcGxvIjp7Im
+// 1heCI6bnVsbCwibWluIjpudWxsLCJvcHRpbWl6YWJsZSI6ZmFsc2UsInBhc28iOm51bGwsInZhbG9yIjoxLjV9LCJw
+// ZXJpb2RvX2F0ciI6eyJtYXgiOm51bGwsIm1pbiI6bnVsbCwib3B0aW1pemFibGUiOmZhbHNlLCJwYXNvIjpudWxsLC
+// J2YWxvciI6MTR9fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJzYWxpZGEuc3RvcF9hdHIifSx7ImVudHJhZGFzIjp7
+// ImEiOiJyYXBpZGEudmFsb3IiLCJiIjoibGVudGEudmFsb3IifSwiaWQiOiJzdWJlIiwibm90YSI6bnVsbCwicGFyYW
+// 1zIjp7fSwicG9zaWNpb24iOm51bGwsInRpcG8iOiJsb2dpY2EuY3J1emFfYXJyaWJhIn0seyJlbnRyYWRhcyI6eyJz
+// ZW5hbCI6ImJhamEuZXZlbnRvIn0sImlkIjoidmVudGEiLCJub3RhIjpudWxsLCJwYXJhbXMiOnsiZGlyZWNjaW9uIj
+// p7InZhbG9yIjoiY29ydG8ifX0sInBvc2ljaW9uIjpudWxsLCJ0aXBvIjoib3JkZW4ubWVyY2FkbyJ9XSwibm9tYnJl
+// IjoiUmVmZXJlbmNpYSA0MTogY3J1Y2UgcsOhcGlkbyBkZSBtZWRpYXMgY29uIGzDrW1pdGVzIGRlIHByb3AgZmlybS
+// AocMOpcmRpZGEgZGlhcmlhIHkgdG90YWwpIiwicHJvcGlldGFyaW8iOm51bGwsInNjaGVtYV92ZXJzaW9uIjoiMS4x
+// Iiwic2ltYm9sb19wb3JfZGVmZWN0byI6IkVVUlVTRCIsInRpbWVmcmFtZSI6IkgxIn0=
 // forja-grafo-fin
 #property copyright "Generado por Forja"
 #property version   "1.00"
@@ -64,6 +65,7 @@ input double objetivo_compra_multiplo = 1.5; // objetivo_compra.multiplo: fijo
 input double objetivo_venta_multiplo = 1.5; // objetivo_venta.multiplo: fijo
 input double prop_capital = 10000.0; // prop.capital: fijo
 input string prop_diaria_sobre = "inicial"; // prop.diaria_sobre: inicial|inicio_dia
+input int prop_dias_min = 0; // prop.dias_min: fijo
 input double prop_objetivo_pct = 0.0; // prop.objetivo_pct: fijo
 input double prop_perdida_diaria_pct = 1.5; // prop.perdida_diaria_pct: fijo
 input double prop_perdida_total_pct = 40.0; // prop.perdida_total_pct: fijo
@@ -77,7 +79,7 @@ input double stop_venta_multiplo = 1.5; // stop_venta.multiplo: fijo
 input int stop_venta_periodo_atr = 14; // stop_venta.periodo_atr: fijo
 input string venta_direccion = "corto"; // venta.direccion: largo|corto
 //--- operativa
-input int    ForjaMagico = 253555127;  // numero magico base (cada orden suma su indice)
+input int    ForjaMagico = 172250406;  // numero magico base (cada orden suma su indice)
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
@@ -510,6 +512,8 @@ bool     g_prop_fin = false;                 // detenida por la perdida total
 bool     g_prop_obj = false;                 // objetivo cumplido
 long     g_prop_dia = -1;                    // dia bloqueado por la perdida diaria
 long     g_prop_visto = -1;                  // el ultimo dia mirado
+int      g_prop_dias = 0;                    // dias con alguna entrada de este EA
+long     g_prop_ultimo = -1;                 // el ultimo de ellos
 
 string GuardianClave(const string k)
   {
@@ -536,6 +540,8 @@ void GuardianGuardar()
    GlobalVariableSet(GuardianClave("po"), g_prop_obj ? 1.0 : 0.0);
    GlobalVariableSet(GuardianClave("pd"), (double)g_prop_dia);
    GlobalVariableSet(GuardianClave("pv"), (double)g_prop_visto);
+   GlobalVariableSet(GuardianClave("pn"), g_prop_dias);
+   GlobalVariableSet(GuardianClave("pu"), (double)g_prop_ultimo);
   }
 
 bool GuardianVisto(const long ticket)
@@ -582,6 +588,8 @@ void GuardianIniciar()
          g_prop_obj = GlobalVariableGet(GuardianClave("po")) > 0.5;
          g_prop_dia = (long)GlobalVariableGet(GuardianClave("pd"));
          g_prop_visto = (long)GlobalVariableGet(GuardianClave("pv"));
+         g_prop_dias = GlobalVariableCheck(GuardianClave("pn")) ? (int)GlobalVariableGet(GuardianClave("pn")) : 0;
+         g_prop_ultimo = GlobalVariableCheck(GuardianClave("pu")) ? (long)GlobalVariableGet(GuardianClave("pu")) : -1;
         }
       g_pico = GlobalVariableGet(GuardianClave("pico"));
       g_desde = (datetime)GlobalVariableGet(GuardianClave("desde"));
@@ -754,9 +762,67 @@ void GuardianCierres()
   }
 
 //+------------------------------------------------------------------+
-//| Limites de prop firm, como `limites_prop` del motor: al abrir    |
-//| cada barra de la estrategia, con la equity de ese momento. Si    |
-//| salta uno, se cierra todo y no se abre mas (el dia o siempre).   |
+//| El primer tick de cada minuto: ahi se miran los limites, como el |
+//| motor en la apertura de cada barra base (M1 en la paridad).      |
+//+------------------------------------------------------------------+
+bool GuardianMinutoNuevo()
+  {
+   static datetime minuto = 0;
+   datetime ahora = iTime(_Symbol, PERIOD_M1, 0);
+   if(ahora == minuto)
+      return false;
+   minuto = ahora;
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| Cierra lo que siga abierto de este EA (y borra sus pendientes).  |
+//| Se llama en cada tick mientras un limite pida estar fuera: si un |
+//| cierre falla (recotizacion, desconexion), se reintenta.          |
+//+------------------------------------------------------------------+
+void GuardianCerrarTodo(const string motivo)
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+      if(reg[i].abierta && OrderSelect((int)reg[i].ticket, SELECT_BY_TICKET) && OrderCloseTime() == 0)
+         CerrarPosicion(i, motivo);
+      else
+         if(!reg[i].abierta)
+            BorrarPendiente(reg[i].ticket);
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| Si hoy ya hubo alguna entrada de este EA: un dia operado mas.    |
+//+------------------------------------------------------------------+
+void GuardianPropContarDia(const long hoy)
+  {
+   if(g_prop_ultimo == hoy)
+      return;
+   bool hubo = false;
+   for(int i = 0; i < OrdersTotal() && !hubo; i++)
+      if(OrderSelect(i, SELECT_BY_POS) && OrderSymbol() == _Symbol && OrderType() <= OP_SELL
+         && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + 2
+         && DiaDe(OrderOpenTime()) == hoy)
+         hubo = true;
+   for(int i = 0; i < OrdersHistoryTotal() && !hubo; i++)
+      if(OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) && OrderSymbol() == _Symbol && OrderType() <= OP_SELL
+         && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + 2
+         && DiaDe(OrderOpenTime()) == hoy)
+         hubo = true;
+   if(hubo)
+     {
+      g_prop_dias++;
+      g_prop_ultimo = hoy;
+     }
+  }
+
+//+------------------------------------------------------------------+
+//| Limites de prop firm, como `limites_prop` del motor: en el primer |
+//| tick de cada minuto, con la equity de ese momento. Si salta uno,  |
+//| se cierra todo y no se abre mas (el dia o siempre).               |
 //+------------------------------------------------------------------+
 void GuardianProp()
   {
@@ -770,6 +836,7 @@ void GuardianProp()
       g_dia = hoy;
       g_dia_ini = balance - GuardianMovido((datetime)(hoy * 86400));
      }
+   GuardianPropContarDia(hoy);
    if(prop_total_tipo == "trailing_intradia")
       g_prop_hwm = MathMax(g_prop_hwm, eq);
    else
@@ -780,7 +847,6 @@ void GuardianProp()
       GuardianGuardar();
       return;
      }
-   bool cierra = false;
    double total = prop_perdida_total_pct / 100.0;
    if(total > 0.0)
      {
@@ -788,7 +854,6 @@ void GuardianProp()
       if(eq <= suelo)
         {
          g_prop_fin = true;
-         cierra = true;
          Print("Forja: perdida total de la prop firm en su limite: se cierra todo y se detiene");
         }
      }
@@ -799,33 +864,34 @@ void GuardianProp()
       if(g_dia_ini - eq >= ref * diaria)
         {
          g_prop_dia = hoy;
-         cierra = true;
          PrintFormat("Forja: perdida diaria de la prop firm en su limite (inicio del dia %.2f, equity %.2f): se cierra todo hasta manana", g_dia_ini, eq);
         }
      }
    double objetivo = prop_objetivo_pct / 100.0;
-   if(objetivo > 0.0 && eq >= cap * (1.0 + objetivo))
+   if(objetivo > 0.0 && eq >= cap * (1.0 + objetivo) && g_prop_dias >= prop_dias_min)
      {
       g_prop_obj = true;
-      cierra = true;
       Print("Forja: objetivo de la prop firm cumplido: se cierra todo y se detiene");
      }
-   if(cierra)
-      for(int i = 0; i < ArraySize(reg); i++)
-        {
-         if(reg[i].borrar)
-            continue;
-         if(reg[i].abierta)
-            CerrarPosicion(i, "prop firm");
-         else
-            BorrarPendiente(reg[i].ticket);
-        }
    GuardianGuardar();
   }
 
 bool GuardianPropBloquea()
   {
    return g_prop_fin || g_prop_obj || g_prop_dia == DiaDe(TimeCurrent());
+  }
+
+//+------------------------------------------------------------------+
+//| En cada tick: si un limite pide estar fuera, fuera (reintentando |
+//| lo que no se haya podido cerrar).                                |
+//+------------------------------------------------------------------+
+void GuardianCerrarRestos()
+  {
+   if(g_prop_fin || g_prop_obj || g_prop_dia == DiaDe(TimeCurrent()))
+     {
+      GuardianCerrarTodo("prop firm");
+      return;
+     }
   }
 
 bool CalcularSeries()
@@ -985,7 +1051,10 @@ void VolcarDiagnostico()
 //+------------------------------------------------------------------+
 void VolcarOperaciones()
   {
-   int f = FileOpen("Forja\\volcado_ref-41-prop-firm.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_ref-41-prop-firm.csv"
+                   : StringFormat("Forja\\vigilancia_ref-41-prop-firm_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -998,6 +1067,7 @@ void VolcarOperaciones()
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
       if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderSymbol() != _Symbol
          || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + 2)
          continue;
       string tipo = OrderType() == OP_BUY ? "buy" : "sell";
@@ -1067,8 +1137,11 @@ void OnTick()
       return;
      }
    CancelarCaducadas();
-   if(barra_nueva)
-      GuardianProp();  // antes que las demas salidas, como el motor
+   if(GuardianMinutoNuevo())  // en cada minuto, antes que las demas salidas, como el motor
+     {
+      GuardianProp();
+     }
+   GuardianCerrarRestos();
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

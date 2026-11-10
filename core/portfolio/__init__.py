@@ -52,13 +52,15 @@ def correlacion_rodante(r: np.ndarray, ventana: int = 63) -> np.ndarray:
 
 
 def equity(r: np.ndarray) -> np.ndarray:
-    """La curva de cada una (o del conjunto), con retornos simples sumados sobre el capital."""
-    out: np.ndarray = 1.0 + np.cumsum(r, axis=0)
+    """La curva de cada una (o del conjunto), con los retornos diarios compuestos (cada uno es
+    sobre la equity al empezar el día; el conjunto se reequilibra a sus pesos cada día)."""
+    out: np.ndarray = np.cumprod(1.0 + r, axis=0)
     return out
 
 
 def drawdown(eq: np.ndarray) -> np.ndarray:
-    pico = np.maximum.accumulate(eq, axis=0)
+    """Desde el máximo, que empieza en el capital inicial (1): perder el primer día ya cuenta."""
+    pico = np.maximum.accumulate(np.maximum(eq, 1.0), axis=0)
     out: np.ndarray = (eq - pico) / pico
     return out
 
@@ -128,6 +130,14 @@ def contribucion_riesgo(r: np.ndarray, w: np.ndarray) -> dict[str, np.ndarray | 
     return {"sigma": sigma, "marginal": marginal, "total": total, "parte": parte}
 
 
+def activas_de(r: np.ndarray) -> np.ndarray:
+    """Las columnas con varianza: las de varianza casi nula (frente a la media) no cuentan."""
+    var = np.var(r, axis=0)
+    media = float(var.mean())
+    out: np.ndarray = var > max(media * 1e-6, 1e-18)
+    return out
+
+
 def pesos(r: np.ndarray, metodo: MetodoPesos) -> np.ndarray:
     """Solo largos y que suman 1. Paridad de riesgo: la misma contribución al riesgo cada una.
     Mínima varianza: la menor volatilidad del conjunto."""
@@ -135,6 +145,14 @@ def pesos(r: np.ndarray, metodo: MetodoPesos) -> np.ndarray:
     iguales = np.full(k, 1.0 / k)
     if metodo == "iguales" or k == 1:
         return iguales
+    activas = activas_de(r)
+    if activas.sum() < k:
+        # Una serie casi constante (no opera) no tiene riesgo: la mínima varianza se iría toda a
+        # ella. Fuera del optimizador, con peso 0 (el estudio avisa).
+        out = np.zeros(k)
+        if activas.any():
+            out[activas] = pesos(r[:, activas], metodo)
+        return out if activas.any() else iguales
     cov = np.atleast_2d(np.cov(r, rowvar=False))
     # Escalada a varianza media 1: con varianzas diarias de 1e-6 el optimizador se pararía en el
     # punto de partida por la tolerancia (los pesos no cambian al escalar).
@@ -182,7 +200,7 @@ def metricas(rp: np.ndarray) -> dict[str, float]:
     vol = float(rp.std(ddof=1) * np.sqrt(DIAS_ANIO)) if len(rp) > 1 else 0.0
     anual = float(rp.mean() * DIAS_ANIO)
     return {
-        "retorno": float(rp.sum()),
+        "retorno": float(np.prod(1.0 + rp) - 1.0),
         "retorno_anual": anual,
         "volatilidad": vol,
         "sharpe": anual / vol if vol > 0 else 0.0,
@@ -212,9 +230,12 @@ def walk_forward_pesos(
     r: np.ndarray, metodo: MetodoPesos, entrenamiento: int = DIAS_ANIO, prueba: int = 63
 ) -> ResultadoWF:
     """Pesos con los `entrenamiento` días anteriores, aplicados a los `prueba` siguientes; todo
-    fuera de muestra encadenado frente al 1/N en los mismos días. Gana si su Sharpe es mayor."""
+    fuera de muestra encadenado frente al 1/N en los mismos días. Gana si su Sharpe es mayor.
+    Con menos de `entrenamiento` + 2·`prueba` días no hay walk-forward (sin tramos)."""
     n, k = r.shape
     res = ResultadoWF(metodo)
+    if n < entrenamiento + 2 * prueba:
+        return res
     fuera_opt: list[np.ndarray] = []
     fuera_igual: list[np.ndarray] = []
     t = entrenamiento
@@ -253,9 +274,10 @@ def montecarlo(
     inicio = rng.integers(0, max(n - bloque + 1, 1), (simulaciones, bloques))
     idx = (inicio[:, :, None] + np.arange(bloque)).reshape(simulaciones, -1)[:, :n]
     sims = rp[np.minimum(idx, n - 1)]
-    total = sims.sum(axis=1)
-    eq = 1.0 + np.cumsum(sims, axis=1)
-    dd = ((eq - np.maximum.accumulate(eq, axis=1)) / np.maximum.accumulate(eq, axis=1)).min(axis=1)
+    eq = np.cumprod(1.0 + sims, axis=1)
+    total = eq[:, -1] - 1.0
+    pico = np.maximum.accumulate(np.maximum(eq, 1.0), axis=1)
+    dd = ((eq - pico) / pico).min(axis=1)
 
     def pct(x: np.ndarray) -> dict[str, float]:
         return {f"p{q}": float(np.percentile(x, q)) for q in (5, 50, 95)}

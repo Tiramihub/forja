@@ -47,7 +47,10 @@ def test_el_watchdog_avisa_cuando_el_ea_se_separa() -> None:
     # El EA se saltó la mitad de las operaciones: alerta.
     v2 = vigilar_con_datos(grafo, tabla, ficha, desde, _volcado(esperadas[::2]), "fijo:0")
     assert v2.alerta and v2.resultado.pct_coincidencia < 95.0
-    # Sin operaciones del EA todavía: aviso, sin alerta.
+    # El motor esperaba operaciones y el EA no hizo ninguna: alerta (¿está puesto?).
     v3 = vigilar_con_datos(grafo, tabla, ficha, desde, _volcado([]), "fijo:0")
-    assert not v3.alerta and v3.avisos
+    assert v3.alerta and "no ha hecho ninguna" in v3.avisos[0]
+    # Recién puesto, sin nada esperado aún: aviso, sin alerta.
+    v4 = vigilar_con_datos(grafo, tabla, ficha, int(ts[-1]) - 3600 * 10**9, _volcado([]), "fijo:0")
+    assert not v4.alerta and v4.avisos
     assert np.isfinite(v.resultado.neto_motor)

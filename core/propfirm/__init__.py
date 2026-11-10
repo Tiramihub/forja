@@ -87,7 +87,10 @@ class Dias:
 
 
 def dias_de(equity: np.ndarray, dia: np.ndarray, operado: np.ndarray, capital: float) -> Dias:
-    """Agrupa la equity al cierre de cada barra por día del bróker. `operado`: por barra."""
+    """Agrupa la equity al cierre de cada barra por día del bróker. `operado`: por barra.
+
+    Cada día va como fracción de la equity con que empezó (revisión del cierre de la fase 6a):
+    con el riesgo en % de la equity, el día se escala con la cuenta simulada, no con la real."""
     if len(equity) == 0:
         raise ValueError("no hay barras en el tramo")
     cambios = np.flatnonzero(np.diff(dia)) + 1
@@ -97,9 +100,9 @@ def dias_de(equity: np.ndarray, dia: np.ndarray, operado: np.ndarray, capital: f
     previo = capital
     for a, b in zip(inicios, fines, strict=True):
         tramo = equity[a:b]
-        cierre.append(tramo[-1] - previo)
-        minimo.append(min(tramo.min() - previo, 0.0))
-        maximo.append(max(tramo.max() - previo, 0.0))
+        cierre.append(tramo[-1] / previo - 1.0)
+        minimo.append(min(tramo.min() / previo - 1.0, 0.0))
+        maximo.append(max(tramo.max() / previo - 1.0, 0.0))
         op.append(bool(operado[a:b].any()))
         previo = tramo[-1]
     return Dias(np.array(cierre), np.array(minimo), np.array(maximo), np.array(op), capital)
@@ -162,9 +165,9 @@ def _fase(
             break
         j = idx[:, k]
         inicio = eq.copy()
-        bajo = inicio + factor * d.minimo[j]
-        alto = inicio + factor * d.maximo[j]
-        cierre = inicio + factor * d.cierre[j]
+        bajo = inicio * (1.0 + factor * d.minimo[j])
+        alto = inicio * (1.0 + factor * d.maximo[j])
+        cierre = inicio * (1.0 + factor * d.cierre[j])
         if diaria > 0:
             base = cap if perfil.diaria_sobre == "inicial" else inicio
             v = vivas & (inicio - bajo >= base * diaria)

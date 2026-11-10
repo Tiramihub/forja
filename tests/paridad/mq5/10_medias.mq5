@@ -773,7 +773,10 @@ void VolcarOperaciones()
   {
    if(!HistorySelect(0, TimeCurrent()))
       return;
-   int f = FileOpen("Forja\\volcado_ref-10-medias.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_ref-10-medias.csv"
+                   : StringFormat("Forja\\vigilancia_ref-10-medias_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -789,7 +792,7 @@ void VolcarOperaciones()
       ulong t = HistoryDealGetTicket(i);
       long magico = HistoryDealGetInteger(t, DEAL_MAGIC);
       long tipo = HistoryDealGetInteger(t, DEAL_TYPE);
-      if(magico < ForjaMagico || magico >= ForjaMagico + 1 || (tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL))
+      if(HistoryDealGetString(t, DEAL_SYMBOL) != _Symbol || magico < ForjaMagico || magico >= ForjaMagico + 1 || (tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL))
          continue;
       long entrada = HistoryDealGetInteger(t, DEAL_ENTRY);
       FileWriteString(f, StringFormat("%I64u,%I64d,%I64d,%s,%s,%s,%s,%s,%s,%s,%I64d,%s\n", t,

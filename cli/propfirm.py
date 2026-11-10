@@ -71,7 +71,6 @@ def _propfirm(args: argparse.Namespace) -> int:
         f"  confirmado con el motor (riesgo ×{c['factor_riesgo']:g}): pasa {_pct(c['p_pasar'])}"
         f"{coste}, primer pago medio {c['pago_medio']:.0f}"
     )
-    print(f"  {d['nota']}")
     print(f"  resultado: {r.carpeta / 'propfirm.json'}")
     return 0
 

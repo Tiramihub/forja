@@ -55,7 +55,8 @@ def test_kill_switch_diario() -> None:
     """Pierde un 1 % al día: con el 3 % el riesgo baja a la mitad y con el 5 % se para."""
     rp = np.full(20, -0.01)
     out, dias = sup.kill_switch_diario(rp, [(3.0, "riesgo_mitad"), (5.0, "sin_nuevas")])
-    assert out[:3].tolist() == [-0.01] * 3 and out[3] == pytest.approx(-0.005)
+    # Compuesto: tras tres días va un 2,97 % abajo; tras cuatro, un 3,94 %.
+    assert out[:4].tolist() == [-0.01] * 4 and out[4] == pytest.approx(-0.005)
     assert dias["parada"] > 0 and float(-out.sum()) < 0.06
 
 
@@ -79,4 +80,4 @@ def test_estudio_con_supervisor(tmp_path: Path) -> None:
     d = r.datos
     assert set(d["supervisor"]) >= {"estilos", "pesos", "supervisada", "sin_supervisar"}
     assert "kill_switch" in d and set(d["kill_switch"]["dias"]) == {"mitad", "parada", "detenida"}
-    assert len(list((r.carpeta / "supervisados").glob("*.json"))) == 2
+    assert len(list((r.carpeta / "para_cuenta").glob("*.json"))) == 2

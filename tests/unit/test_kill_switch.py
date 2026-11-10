@@ -60,3 +60,22 @@ def test_un_solo_kill_switch_por_grafo() -> None:
     with pytest.raises(GrafoInvalido):
         grafo([stop(0.5), ks((5.0, "detener")), {**ks((9.0, "detener")), "id": "ks2"}],
               riesgo=lotes(400))  # fmt: skip
+
+
+def test_un_escalon_sin_umbral_no_existe() -> None:
+    """Un umbral 0 entre dos escalones no aplica su acción (sería «siempre»)."""
+    g = grafo([stop(0.5), ks((3.0, "riesgo_mitad"), (0.0, "detener"), (7.0, "sin_nuevas"))],
+              riesgo=lotes(400))  # fmt: skip
+    ops = correr(CICLO * 10, g).operaciones.to_pylist()
+    assert [round(o["lotes"]) for o in ops] == [400, 400, 200, 200, 200]
+
+
+def test_escalones_desordenados_no_validan() -> None:
+    import pytest
+
+    from core.graph.migrar import GrafoInvalido
+
+    with pytest.raises(GrafoInvalido, match="G16"):
+        grafo([stop(0.5), ks((7.0, "sin_nuevas"), (3.0, "riesgo_mitad"))], riesgo=lotes(400))
+    with pytest.raises(GrafoInvalido, match="G16"):
+        grafo([stop(0.5), ks((3.0, "ninguna"))], riesgo=lotes(400))
