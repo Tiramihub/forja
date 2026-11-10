@@ -23,6 +23,10 @@ input int    ForjaMagico = {{ ea.magico }};  // numero magico base (cada orden s
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+{% if ks %}
+input bool   ForjaKsReactivar = false;  // al arrancar, borra el estado del kill switch de la cuenta
+{% endif %}
+input bool   ForjaVigilancia = false;  // en la cuenta demo, reescribe su volcado en cada barra (watchdog)
 input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
 
 const ENUM_TIMEFRAMES FORJA_TF = {{ ea.timeframe }};
@@ -743,7 +747,10 @@ void VolcarDiagnostico()
 //+------------------------------------------------------------------+
 void VolcarOperaciones()
   {
-   int f = FileOpen("Forja\\volcado_{{ ea.id }}.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_{{ ea.id }}.csv"
+                   : StringFormat("Forja\\vigilancia_{{ ea.id }}_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -756,6 +763,7 @@ void VolcarOperaciones()
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
       if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderSymbol() != _Symbol
          || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + {{ ea.ordenes | length }})
          continue;
       string tipo = OrderType() == OP_BUY ? "buy" : "sell";
@@ -796,6 +804,10 @@ bool Arrancar(const datetime barra)
 {% if guardian %}
    GuardianIniciar();
 {% endif %}
+{% if ks %}
+   if(ForjaKsReactivar)
+      GuardianKsReactivar();
+{% endif %}
    ultima_barra = actual;
    arrancado = true;
    return true;
@@ -821,6 +833,8 @@ void OnTick()
 {% endif %}
       if(ForjaDiagnostico)
          VolcarDiagnostico();
+      if(ForjaVigilancia)
+         VolcarOperaciones();  // para el watchdog de Forja: solo escribe, nunca opera
      }
    ComprobarLlenados();
    if(!MercadoAbierto())
@@ -832,6 +846,18 @@ void OnTick()
       return;
      }
    CancelarCaducadas();
+{% if prop or ks %}
+   if(GuardianMinutoNuevo())  // en cada minuto, antes que las demas salidas, como el motor
+     {
+{% if prop %}
+      GuardianProp();
+{% endif %}
+{% if ks %}
+      GuardianKillSwitch();
+{% endif %}
+     }
+   GuardianCerrarRestos();
+{% endif %}
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

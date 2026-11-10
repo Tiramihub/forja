@@ -50,6 +50,8 @@ class Plan:
     g_bloqueo: np.ndarray
     r_tope: np.ndarray  # Kelly: el tope del riesgo en % en cada barra (por régimen, o fijo)
     sh_cond: np.ndarray  # Self-Healer: las condiciones activas en cada barra, en bits
+    prop: np.ndarray  # los límites de prop firm de toda la estrategia (N_PROP valores)
+    ks: np.ndarray  # el kill switch de toda la estrategia (N_KS valores)
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
@@ -259,6 +261,8 @@ def compilar(
     g_bloqueo = np.zeros((no, nj), np.bool_)
     r_tope = np.zeros((no, nj))
     sh_cond = np.zeros((no, nj), np.int64)
+    prop = np.zeros(nu.N_PROP)
+    ks = np.zeros(nu.N_KS)
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
@@ -378,6 +382,24 @@ def compilar(
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
                 o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
                 o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
+            elif nombre == "guardian.prop_firm":
+                # Toda la estrategia: la regla G13 deja uno por grafo.
+                prop[nu.P_ACTIVO] = 1.0
+                prop[nu.P_CAPITAL] = float(q["capital"])
+                prop[nu.P_DIARIA] = float(q["perdida_diaria_pct"])
+                prop[nu.P_DIARIA_BASE] = 0.0 if q["diaria_sobre"] == "inicial" else 1.0
+                prop[nu.P_TOTAL] = float(q["perdida_total_pct"])
+                prop[nu.P_TOTAL_TIPO] = {"fija": 0.0, "trailing_intradia": 1.0,
+                                         "trailing_cierre": 2.0}[q["total_tipo"]]  # fmt: skip
+                prop[nu.P_OBJETIVO] = float(q["objetivo_pct"])
+                prop[nu.P_DIAS_MIN] = float(q["dias_min"])
+            elif nombre == "guardian.kill_switch":
+                acciones = {"ninguna": 0, "riesgo_mitad": 1, "sin_nuevas": 2, "cerrar_todo": 3,
+                            "detener": 4}  # fmt: skip
+                ks[0] = 1.0
+                for e in range(4):
+                    ks[1 + 2 * e] = float(q[f"umbral_{e + 1}"])
+                    ks[2 + 2 * e] = acciones[q[f"accion_{e + 1}"]]
             elif nombre == "guardian.self_healer":
                 o_int[i, nu.I_SH_VENTANA] = int(q["ventana"])
                 o_int[i, nu.I_SH_MINIMO] = int(q["minimo"])
@@ -430,5 +452,7 @@ def compilar(
         g_bloqueo=g_bloqueo,
         r_tope=r_tope,
         sh_cond=sh_cond,
+        prop=prop,
+        ks=ks,
         valores=ev.valores,
     )

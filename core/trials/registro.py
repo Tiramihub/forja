@@ -41,6 +41,8 @@ TipoPrueba = Literal[
     "genoma",
     "quantlab",
     "paridad",
+    "propfirm",
+    "portafolio",
 ]
 # Pruebas que nunca entran en N.
 TIPOS_ROBUSTEZ = frozenset({"sensibilidad", "montecarlo", "azar", "paridad"})

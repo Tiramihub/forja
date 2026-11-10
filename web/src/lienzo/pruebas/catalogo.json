@@ -979,6 +979,111 @@
   },
   {
    "categoria": "guardian",
+   "descripcion": "Kill switch en escalones (plan de la fase 6, §3), para toda la cuenta: en cada minuto mira el drawdown de la equity desde su máximo. Cada escalón tiene su acción (riesgo a la mitad, sin entradas nuevas, cerrar todo o detener) y valen las de los escalones de debajo. Sin entradas nuevas y sin posiciones, la equity no se recupera: se reactiva a mano (ForjaKsReactivar en el EA).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "accion_1": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "ninguna",
+      "riesgo_mitad",
+      "sin_nuevas",
+      "cerrar_todo",
+      "detener"
+     ],
+     "por_defecto": "riesgo_mitad",
+     "tipo": "opcion"
+    },
+    "accion_2": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "ninguna",
+      "riesgo_mitad",
+      "sin_nuevas",
+      "cerrar_todo",
+      "detener"
+     ],
+     "por_defecto": "sin_nuevas",
+     "tipo": "opcion"
+    },
+    "accion_3": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "ninguna",
+      "riesgo_mitad",
+      "sin_nuevas",
+      "cerrar_todo",
+      "detener"
+     ],
+     "por_defecto": "cerrar_todo",
+     "tipo": "opcion"
+    },
+    "accion_4": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "ninguna",
+      "riesgo_mitad",
+      "sin_nuevas",
+      "cerrar_todo",
+      "detener"
+     ],
+     "por_defecto": "detener",
+     "tipo": "opcion"
+    },
+    "umbral_1": {
+     "descripcion": "Drawdown del escalón 1, en %; 0: sin él",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 8.0,
+     "tipo": "float"
+    },
+    "umbral_2": {
+     "descripcion": "Drawdown del escalón 2, en %; 0: sin él",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 12.0,
+     "tipo": "float"
+    },
+    "umbral_3": {
+     "descripcion": "Drawdown del escalón 3, en %; 0: sin él",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 15.0,
+     "tipo": "float"
+    },
+    "umbral_4": {
+     "descripcion": "Drawdown del escalón 4, en %; 0: sin él",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 20.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.kill_switch",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
    "descripcion": "Guardian sobre el balance de la cuenta: si cae «dd_diario_pct» desde el inicio del día del bróker, su orden no abre nada más ese día; si cae «dd_total_pct» desde su máximo, no abre nada durante «barras» barras. Se mide al cerrar cada operación.",
    "entradas": {
     "orden": "orden"
@@ -1184,6 +1289,86 @@
    "requiere_stop": false,
    "salidas": {},
    "tipo": "guardian.pausa_spread",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
+   "descripcion": "Límites de prop firm (plan de la fase 6, §1), para toda la estrategia: en cada minuto mira la equity; con la pérdida del día o la total en su límite (pon un margen por debajo del de la empresa) o el objetivo cumplido con sus días mínimos, cierra todo y no abre más (el día o para siempre). El cierre antes del fin de semana es salida.cierre_viernes.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "capital": {
+     "descripcion": "Capital inicial de la cuenta",
+     "max": 1000000000.0,
+     "min": 1.0,
+     "opciones": null,
+     "por_defecto": 10000.0,
+     "tipo": "float"
+    },
+    "diaria_sobre": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "inicial",
+      "inicio_dia"
+     ],
+     "por_defecto": "inicial",
+     "tipo": "opcion"
+    },
+    "dias_min": {
+     "descripcion": "Días con alguna entrada antes de dar el objetivo",
+     "max": 100,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "objetivo_pct": {
+     "descripcion": "Al llegar, deja de operar; 0: sin él",
+     "max": 1000.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "perdida_diaria_pct": {
+     "descripcion": "0: sin regla",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 4.0,
+     "tipo": "float"
+    },
+    "perdida_total_pct": {
+     "descripcion": "0: sin regla",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 8.0,
+     "tipo": "float"
+    },
+    "total_tipo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "fija",
+      "trailing_intradia",
+      "trailing_cierre"
+     ],
+     "por_defecto": "fija",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.prop_firm",
    "variante_confirmada": null
   },
   {

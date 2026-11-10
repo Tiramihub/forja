@@ -14,8 +14,11 @@ from cli import (
     exportar,
     optimizar,
     paridad,
+    portafolio,
+    propfirm,
     quantlab,
     validar,
+    vigilar,
     web,
 )
 from cli.config import aplicar_ajustes
@@ -67,6 +70,9 @@ def construir_parser() -> argparse.ArgumentParser:
     exportar.registrar(sub)
     paridad.registrar(sub)
     quantlab.registrar(sub)
+    propfirm.registrar(sub)
+    portafolio.registrar(sub)
+    vigilar.registrar(sub)
     web.registrar(sub)
     return parser
 

@@ -73,6 +73,8 @@ CUBIERTAS = {
     "38_enjambre_router",
     "39_qlearning",
     "40_lstm",
+    "41_prop_firm",
+    "42_kill_switch",
 }
 # Lo que solo se exporta a MQL5, de momento (MQL4 lo rechaza con un error claro).
 SOLO_MQL5 = {"36_self_healer", "37_coma_en_papel", "40_lstm"}

@@ -57,6 +57,8 @@ CUBIERTAS = [
     "38_enjambre_router",
     "39_qlearning",
     "40_lstm",
+    "41_prop_firm",
+    "42_kill_switch",
 ]
 
 

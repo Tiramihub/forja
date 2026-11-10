@@ -25,7 +25,7 @@ import numpy as np
 from numba import njit
 
 # Motivos de salida.
-TIEMPO, STOP, OBJETIVO, CONTRARIA, VIERNES, STOP_OUT, FIN_DATOS, PARCIAL = range(8)
+TIEMPO, STOP, OBJETIVO, CONTRARIA, VIERNES, STOP_OUT, FIN_DATOS, PARCIAL, PROP, KILL = range(10)
 MOTIVOS = (
     "tiempo",
     "stop",
@@ -35,7 +35,17 @@ MOTIVOS = (
     "stop_out",
     "fin_datos",
     "parcial",
+    "prop_firm",
+    "kill_switch",
 )
+# Kill switch en escalones (guardian.kill_switch, plan de la fase 6, §3): el vector `ks` es
+# [activo, umbral 1, acción 1, ..., umbral 4, acción 4], con el drawdown en % del máximo.
+KS_NINGUNA, KS_MITAD, KS_SIN_NUEVAS, KS_CERRAR, KS_DETENER = range(5)
+N_KS = 9
+# Límites de prop firm (guardian.prop_firm, plan de la fase 6, §1): el vector `prop`.
+P_ACTIVO, P_CAPITAL, P_DIARIA, P_DIARIA_BASE, P_TOTAL, P_TOTAL_TIPO, P_OBJETIVO = range(7)
+P_DIAS_MIN = 7  # días operados (con alguna entrada) antes de dar el objetivo por cumplido
+N_PROP = 8
 
 # Eventos del registro.
 RECHAZO_LOTE = 1
@@ -438,6 +448,87 @@ def kelly_pct(
 
 
 @njit(cache=True)
+def kill_switch(eq: float, ks: np.ndarray, estado: np.ndarray) -> bool:
+    """Al abrir cada barra de la estrategia, con la equity de ese momento. estado = [máximo,
+    detenida, escalón anterior, factor del riesgo, bloquea]. El escalón es el más alto cuyo
+    umbral alcanza el drawdown; valen sus acciones y las de los de debajo. Cerrar todo actúa al
+    entrar en su escalón; detener deja la estrategia parada hasta reactivarla a mano. Devuelve si
+    hay que cerrar todo ahora."""
+    estado[0] = max(estado[0], eq)
+    if estado[1] > 0:
+        estado[4] = 1.0
+        return False
+    dd = (estado[0] - eq) / estado[0] * 100.0 if estado[0] > 0 else 0.0
+    nivel = 0
+    for i in range(4):
+        u = ks[1 + 2 * i]
+        if u > 0 and dd >= u:
+            nivel = i + 1
+    factor = 1.0
+    bloquea = False
+    cierra = False
+    for i in range(nivel):
+        if ks[1 + 2 * i] <= 0:  # un escalón sin umbral no existe (revisión del cierre)
+            continue
+        a = int(ks[2 + 2 * i])
+        if a == KS_MITAD:
+            factor = 0.5
+        elif a == KS_SIN_NUEVAS:
+            bloquea = True
+        elif a == KS_CERRAR:
+            bloquea = True
+            if i + 1 > estado[2]:
+                cierra = True
+        elif a == KS_DETENER:
+            estado[1] = 1.0
+            bloquea = True
+            cierra = True
+    estado[2] = nivel
+    estado[3] = factor
+    estado[4] = 1.0 if bloquea else 0.0
+    return cierra
+
+
+@njit(cache=True)
+def limites_prop(
+    eq: float, ini_dia: float, dia: int, inicio_dia: bool, prop: np.ndarray, estado: np.ndarray
+) -> bool:
+    """Al abrir cada barra de la estrategia, con la equity de ese momento: si salta un límite de
+    la prop firm, se cierra todo. estado = [máximo, detenida, objetivo cumplido, día bloqueado,
+    último día visto, días operados, último día operado]. El objetivo solo cuenta con los días
+    operados mínimos.
+    Pérdida diaria: frente al balance del inicio del día, en % del capital inicial o de ese
+    balance. Total: fija, o con trailing (sobre la equity de cada apertura o sobre el balance de
+    cada inicio de día) que se queda en el capital inicial."""
+    cap = prop[P_CAPITAL]
+    tipo = int(prop[P_TOTAL_TIPO])
+    if tipo == 1:
+        estado[0] = max(estado[0], eq)
+    elif tipo == 2 and inicio_dia:
+        estado[0] = max(estado[0], ini_dia)
+    if estado[1] > 0 or estado[2] > 0:
+        return False
+    cierra = False
+    total = prop[P_TOTAL] / 100.0
+    if total > 0:
+        suelo = cap * (1.0 - total) if tipo == 0 else min(estado[0] - cap * total, cap)
+        if eq <= suelo:
+            estado[1] = 1.0
+            cierra = True
+    diaria = prop[P_DIARIA] / 100.0
+    if diaria > 0 and int(estado[3]) != dia:
+        ref = cap if prop[P_DIARIA_BASE] == 0 else ini_dia
+        if ini_dia - eq >= ref * diaria:
+            estado[3] = dia
+            cierra = True
+    objetivo = prop[P_OBJETIVO] / 100.0
+    if objetivo > 0 and eq >= cap * (1.0 + objetivo) and estado[5] >= prop[P_DIAS_MIN]:
+        estado[2] = 1.0
+        cierra = True
+    return cierra
+
+
+@njit(cache=True)
 def sanador(
     o: int, k_hist: np.ndarray, k_mascara: np.ndarray, o_int: np.ndarray, o_real: np.ndarray
 ) -> tuple[bool, int]:
@@ -519,6 +610,8 @@ def simular(
     g_bloqueo: np.ndarray,
     r_tope: np.ndarray,
     sh_cond: np.ndarray,
+    prop: np.ndarray,
+    ks: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -609,6 +702,9 @@ def simular(
     p_mascara = np.zeros(cap_p, np.int64)  # las condiciones del Self-Healer activas al entrar
     p_papel = np.zeros(cap_p, np.bool_)  # en papel: no mueve el balance ni ocupa margen
     p_acum = np.zeros(cap_p)  # el neto de los cierres parciales de la posición
+    # [máximo, detenida, objetivo, día bloqueado, último día visto, días operados, último operado]
+    prop_estado = np.array([prop[P_CAPITAL], 0.0, 0.0, -1.0, -1.0, 0.0, -1.0])
+    ks_estado = np.array([capital, 0.0, 0.0, 1.0, 0.0])
     g_coma = np.zeros(n_ord, np.bool_)
     j_ult = 0
 
@@ -631,6 +727,42 @@ def simular(
                 q_act[q] = False
                 n_ev = _evento(ev, n_ev, k, CANCELADA, o, q_niv[q])
 
+        # 0b. Límites de prop firm y kill switch, con la equity al abrir cada barra base (lo que
+        # ve el EA en el primer tick de cada minuto): si salta uno, se cierra todo ahora. En D1
+        # o H4, mirarlo solo al abrir la barra de la estrategia no protegería nada.
+        prop_cierra = False
+        ks_cierra = False
+        if (prop[P_ACTIVO] > 0 or ks[0] > 0) and abierto[k]:
+            # La equity como la de MT5: lo flotante más el swap acumulado y menos la comisión de
+            # entrada, que el bróker ya cobró (la mitad de la de ida y vuelta).
+            eq_abre = balance
+            sin_noche_p = not al_nivel or minuto_broker[k] == 0
+            for p in range(p_hi):
+                if p_act[p] and not p_papel[p]:
+                    marca = bo[k] if p_d[p] > 0 else ao[k]
+                    _, peso_p = noches_swap(
+                        p_kent[p], k, sin_noche_p, dia_num, es_inicio, dow_dia, triple
+                    )
+                    bruto_p, com_p, sw_p = coste_operacion(
+                        p_d[p], p_ent[p], marca, p_lot[p], peso_p, contrato, punto, com_modo,
+                        comision, swap_modo, swap_l, swap_c,
+                    )  # fmt: skip
+                    eq_abre += (bruto_p + sw_p - 0.5 * com_p) * conv[k]
+            if prop[P_ACTIVO] > 0:
+                # El primer vistazo de cada día (lo que el EA ve en su primer minuto del día).
+                primera = int(prop_estado[4]) != dia_num[k]
+                prop_estado[4] = dia_num[k]
+                prop_cierra = limites_prop(
+                    eq_abre, g_estado[1], dia_num[k], primera, prop, prop_estado
+                )
+            if ks[0] > 0:
+                ks_cierra = kill_switch(eq_abre, ks, ks_estado)
+            if prop_cierra or ks_cierra:
+                for q in range(q_hi):
+                    if q_act[q]:
+                        q_act[q] = False
+                        n_ev = _evento(ev, n_ev, k, CANCELADA, q_ord[q], q_niv[q])
+
         # 1. Salidas en la apertura: tiempo, viernes y señal contraria.
         for p in range(p_hi):
             if not p_act[p] or p_kent[p] >= k:
@@ -651,6 +783,10 @@ def simular(
                     px = nivel_gap
             if motivo >= 0:
                 pass
+            elif prop_cierra and not p_papel[p]:
+                motivo = PROP
+            elif ks_cierra and not p_papel[p]:
+                motivo = KILL
             elif k >= p_ktiempo[p]:
                 motivo = TIEMPO
             elif (
@@ -767,6 +903,14 @@ def simular(
                 continue
             if jj < g_pausa_j[o] or dia_num[k] == g_pausa_dia[o] or g_bloqueo[o, jj]:
                 n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 0.0)
+                continue
+            if prop[P_ACTIVO] > 0 and (
+                prop_estado[1] > 0 or prop_estado[2] > 0 or int(prop_estado[3]) == dia_num[k]
+            ):
+                n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 10.0)  # 10: la prop firm
+                continue
+            if ks[0] > 0 and ks_estado[4] > 0:
+                n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 11.0)  # 11: el kill switch
                 continue
             if o_int[o, I_SH_VENTANA] > 0:
                 _, desactivada = sanador(o, k_hist, k_mascara, o_int, o_real)
@@ -938,6 +1082,8 @@ def simular(
                     if pico > 0.0 and pico - balance >= pico * o_real[o, R_REC_DD] / 100.0:
                         riesgo *= o_real[o, R_REC_FACTOR]
                 lotes = riesgo / (dist * contrato * conv[k])
+            if ks[0] > 0:
+                lotes *= ks_estado[3]  # el kill switch puede bajar el riesgo a la mitad
             if degradada:
                 # y recorta el lote, sin bajar del mínimo si sin recortar llegaba: si no, la orden
                 # no volvería a operar (ni en papel) y su ventana no se movería.
@@ -974,6 +1120,9 @@ def simular(
             p_kent[p] = k
             p_mascara[p] = sh_cond[o, j_sen]
             p_acum[p] = 0.0
+            if prop[P_ACTIVO] > 0 and not en_papel and int(prop_estado[6]) != dia_num[k]:
+                prop_estado[5] += 1.0
+                prop_estado[6] = dia_num[k]
             p_papel[p] = en_papel
             if en_papel:
                 n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)

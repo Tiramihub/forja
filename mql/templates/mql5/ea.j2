@@ -24,6 +24,10 @@ input long   ForjaMagico = {{ ea.magico }};  // numero magico base (cada orden s
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+{% if ks %}
+input bool   ForjaKsReactivar = false;  // al arrancar, borra el estado del kill switch de la cuenta
+{% endif %}
+input bool   ForjaVigilancia = false;  // en la cuenta demo, reescribe su volcado en cada barra (watchdog)
 input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
 
 const ENUM_TIMEFRAMES FORJA_TF = {{ ea.timeframe }};
@@ -895,7 +899,10 @@ void VolcarOperaciones()
   {
    if(!HistorySelect(0, TimeCurrent()))
       return;
-   int f = FileOpen("Forja\\volcado_{{ ea.id }}.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_{{ ea.id }}.csv"
+                   : StringFormat("Forja\\vigilancia_{{ ea.id }}_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -911,7 +918,7 @@ void VolcarOperaciones()
       ulong t = HistoryDealGetTicket(i);
       long magico = HistoryDealGetInteger(t, DEAL_MAGIC);
       long tipo = HistoryDealGetInteger(t, DEAL_TYPE);
-      if(magico < ForjaMagico || magico >= ForjaMagico + {{ ea.ordenes | length }} || (tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL))
+      if(HistoryDealGetString(t, DEAL_SYMBOL) != _Symbol || magico < ForjaMagico || magico >= ForjaMagico + {{ ea.ordenes | length }} || (tipo != DEAL_TYPE_BUY && tipo != DEAL_TYPE_SELL))
          continue;
       long entrada = HistoryDealGetInteger(t, DEAL_ENTRY);
       FileWriteString(f, StringFormat("%I64u,%I64d,%I64d,%s,%s,%s,%s,%s,%s,%s,%I64d,%s\n", t,
@@ -961,6 +968,10 @@ bool Arrancar(const datetime barra)
 {% if guardian %}
    GuardianIniciar();
 {% endif %}
+{% if ks %}
+   if(ForjaKsReactivar)
+      GuardianKsReactivar();
+{% endif %}
    ultima_barra = actual;
    arrancado = true;
 {% if auxiliar %}
@@ -990,6 +1001,8 @@ void OnTick()
 {% endif %}
       if(ForjaDiagnostico)
          VolcarDiagnostico();
+      if(ForjaVigilancia)
+         VolcarOperaciones();  // para el watchdog de Forja: solo escribe, nunca opera
      }
    ComprobarLlenados();
 {% if coma %}
@@ -1004,6 +1017,18 @@ void OnTick()
       return;
      }
    CancelarCaducadas();
+{% if prop or ks %}
+   if(GuardianMinutoNuevo())  // en cada minuto, antes que las demas salidas, como el motor
+     {
+{% if prop %}
+      GuardianProp();
+{% endif %}
+{% if ks %}
+      GuardianKillSwitch();
+{% endif %}
+     }
+   GuardianCerrarRestos();
+{% endif %}
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

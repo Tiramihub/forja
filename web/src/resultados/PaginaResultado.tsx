@@ -7,6 +7,7 @@ import { TIPOS_TRABAJO, versionDe } from "../lienzo/Trabajos";
 import { NOMBRE_TIPO, tipoDeCarpeta, useCarpeta, type Carpeta, type TipoResultado } from "./datos";
 import { Marco } from "./Marco";
 import { PantallaBacktest } from "./PantallaBacktest";
+import { PantallaPortafolio, PantallaPropFirm, PantallaVigilancia } from "./PantallaCartera";
 import { PantallaEstres } from "./PantallaEstres";
 import { PantallaExportacion } from "./PantallaExportacion";
 import { PantallaLote } from "./PantallaLote";
@@ -30,6 +31,9 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   inversa: PantallaInversa,
   mercado: PantallaMercado,
   escaner: PantallaEscaner,
+  propfirm: PantallaPropFirm,
+  portafolio: PantallaPortafolio,
+  vigilancia: PantallaVigilancia,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */

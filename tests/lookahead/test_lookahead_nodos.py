@@ -144,8 +144,14 @@ def test_todos_los_nodos_de_series_tienen_evaluador() -> None:
             assert tipo in EVALUADORES, tipo
 
 
-def _grafo_motor() -> Any:
-    return cargar(
+def _grafo_motor(*extra: dict[str, Any]) -> Any:
+    g = _definicion_motor()
+    g["nodos"] += list(extra)
+    return cargar(g)
+
+
+def _definicion_motor() -> dict[str, Any]:
+    return (
         {
             "schema_version": "1.0",
             "id": "lookahead",
@@ -185,5 +191,40 @@ def test_lookahead_motor() -> None:
         a = cortado.operaciones.filter(pa.array(fin))
         b = ops.filter(pa.array(ops.column("k_salida").to_numpy() < corte - 1))
         assert a.equals(b)  # también el régimen al entrar
+        n = len(cortado.equity) - 1
+        np.testing.assert_array_equal(cortado.equity[:n], completo.equity[:n])
+
+
+GUARDIANES = {
+    # La pérdida del día sobre el inicio del día, muy justa: salta a menudo en estos datos.
+    "guardian.prop_firm": {"perdida_diaria_pct": {"valor": 0.4},
+                           "diaria_sobre": {"valor": "inicio_dia"},
+                           "perdida_total_pct": {"valor": 0.0}, "objetivo_pct": {"valor": 0.0}},
+    "guardian.kill_switch": {"umbral_1": {"valor": 1.0}, "accion_1": {"valor": "riesgo_mitad"},
+                             "umbral_2": {"valor": 2.0}, "accion_2": {"valor": "cerrar_todo"},
+                             "umbral_3": {"valor": 0.0}, "accion_3": {"valor": "ninguna"},
+                             "umbral_4": {"valor": 0.0}, "accion_4": {"valor": "ninguna"}},
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("tipo", sorted(GUARDIANES))
+def test_lookahead_guardianes_de_cuenta(tipo: str) -> None:
+    """La prop firm y el kill switch miran la equity de cada barra base al abrirla: con los datos
+    cortados, lo anterior al corte no cambia (revisión del cierre de la fase 6a)."""
+    guardia = {"id": "guardia", "tipo": tipo, "entradas": {"orden": "entrada"}}
+    g = _grafo_motor(guardia | {"params": GUARDIANES[tipo]})
+    largo = _tabla(96 * 60)
+    completo_m = _mercado("H1", largo)
+    completo = ejecutar(g, completo_m, Config())
+    sin = ejecutar(_grafo_motor(), completo_m, Config())
+    assert not np.array_equal(completo.equity, sin.equity)  # el guardián actúa
+    ops = completo.operaciones
+    base = completo_m.agregado.base
+    for corte in (base.num_rows // 3, base.num_rows // 2, 2 * base.num_rows // 3):
+        cortado = ejecutar(g, _mercado("H1", base.slice(0, corte)), Config())
+        fin = cortado.operaciones.column("k_salida").to_numpy() < corte - 1
+        a = cortado.operaciones.filter(pa.array(fin))
+        b = ops.filter(pa.array(ops.column("k_salida").to_numpy() < corte - 1))
+        assert a.equals(b)
         n = len(cortado.equity) - 1
         np.testing.assert_array_equal(cortado.equity[:n], completo.equity[:n])

@@ -99,6 +99,8 @@ EXPORTABLES = frozenset(
         "riesgo.kelly",
         "riesgo.kelly_regimen",
         "guardian.self_healer",
+        "guardian.prop_firm",
+        "guardian.kill_switch",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -658,6 +660,53 @@ def _nodos() -> list[TipoNodo]:
                 "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
                 "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
                 "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    acciones_ks = ("ninguna", "riesgo_mitad", "sin_nuevas", "cerrar_todo", "detener")
+    por_defecto_ks = ((8.0, "riesgo_mitad"), (12.0, "sin_nuevas"), (15.0, "cerrar_todo"),
+                      (20.0, "detener"))  # fmt: skip
+    params_ks: dict[str, EspecParam] = {}
+    for i, (u, a) in enumerate(por_defecto_ks, start=1):
+        params_ks[f"umbral_{i}"] = _float(
+            0.0, 100.0, u, f"Drawdown del escalón {i}, en %; 0: sin él"
+        )
+        params_ks[f"accion_{i}"] = _opcion(acciones_ks, a)
+    n.append(
+        TipoNodo(
+            tipo="guardian.kill_switch",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params=params_ks,
+            descripcion=(
+                "Kill switch en escalones (plan de la fase 6, §3), para toda la cuenta: en cada "
+                "minuto mira el drawdown de la equity desde su máximo. Cada escalón tiene su "
+                "acción (riesgo a la mitad, sin entradas nuevas, cerrar todo o detener) y valen "
+                "las de los escalones de debajo. Sin entradas nuevas y sin posiciones, la equity "
+                "no se recupera: se reactiva a mano (ForjaKsReactivar en el EA)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.prop_firm",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "capital": _float(1.0, 1e9, 10_000.0, "Capital inicial de la cuenta"),
+                "perdida_diaria_pct": _float(0.0, 100.0, 4.0, "0: sin regla"),
+                "diaria_sobre": _opcion(("inicial", "inicio_dia"), "inicial"),
+                "perdida_total_pct": _float(0.0, 100.0, 8.0, "0: sin regla"),
+                "total_tipo": _opcion(("fija", "trailing_intradia", "trailing_cierre"), "fija"),
+                "objetivo_pct": _float(0.0, 1000.0, 0.0, "Al llegar, deja de operar; 0: sin él"),
+                "dias_min": _int(0, 100, 0, "Días con alguna entrada antes de dar el objetivo"),
+            },
+            descripcion=(
+                "Límites de prop firm (plan de la fase 6, §1), para toda la estrategia: en cada "
+                "minuto mira la equity; con la pérdida del día o la total en su límite (pon un "
+                "margen por debajo del de la empresa) o el objetivo cumplido con sus días "
+                "mínimos, cierra todo y no abre más (el día o para siempre). El cierre antes del "
+                "fin de semana es salida.cierre_viernes."
             ),
         )
     )

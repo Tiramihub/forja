@@ -100,6 +100,7 @@ input int    ForjaMagico = 205882277;  // numero magico base (cada orden suma su
 input double ForjaSpreadMaximo = 0.0;  // en puntos; 0 = sin filtro
 input int    ForjaDeslizamiento = 10;  // desviacion admitida, en puntos
 input bool   ForjaVolcado = false;  // al acabar, escribe sus operaciones (para la paridad)
+input bool   ForjaVigilancia = false;  // en la cuenta demo, reescribe su volcado en cada barra (watchdog)
 input bool   ForjaDiagnostico = false;  // en cada barra, escribe el valor de cada nodo
 
 const ENUM_TIMEFRAMES FORJA_TF = PERIOD_H1;
@@ -806,7 +807,10 @@ void VolcarDiagnostico()
 //+------------------------------------------------------------------+
 void VolcarOperaciones()
   {
-   int f = FileOpen("Forja\\volcado_ref-07-adx-tendencia.csv", FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   // En el tester, el de la paridad; en una cuenta, el del watchdog: uno por simbolo y cuenta.
+   string nombre = MQLInfoInteger(MQL_TESTER) ? "Forja\\volcado_ref-07-adx-tendencia.csv"
+                   : StringFormat("Forja\\vigilancia_ref-07-adx-tendencia_%s_%I64d.csv", _Symbol, AccountInfoInteger(ACCOUNT_LOGIN));
+   int f = FileOpen(nombre, FILE_WRITE | FILE_TXT | FILE_ANSI | FILE_COMMON);
    if(f == INVALID_HANDLE)
      {
       PrintFormat("Forja: no se puede escribir el volcado (error %d)", GetLastError());
@@ -819,6 +823,7 @@ void VolcarOperaciones()
    for(int i = 0; i < OrdersHistoryTotal(); i++)
      {
       if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY) || OrderType() > OP_SELL
+         || OrderSymbol() != _Symbol
          || OrderMagicNumber() < ForjaMagico || OrderMagicNumber() >= ForjaMagico + 2)
          continue;
       string tipo = OrderType() == OP_BUY ? "buy" : "sell";
@@ -878,6 +883,8 @@ void OnTick()
       forja_barra++;
       if(ForjaDiagnostico)
          VolcarDiagnostico();
+      if(ForjaVigilancia)
+         VolcarOperaciones();  // para el watchdog de Forja: solo escribe, nunca opera
      }
    ComprobarLlenados();
    if(!MercadoAbierto())

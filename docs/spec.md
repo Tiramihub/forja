@@ -926,6 +926,8 @@ saltarse la validación.
   - leave-one-out.
 - **Supervisor de cartera:** reparto por estilo (por defecto, 40 % tendencia, 40 %
   reversión y 20 % híbridos) que enciende y apaga bots según el régimen.
+  **Cambio (ADR-0048):** cada EA se enciende y se apaga solo por el régimen de su activo, y el
+  kill switch comparte su estado entre los EA de la cuenta por variables globales del terminal.
 
 ### GenomeLab
 

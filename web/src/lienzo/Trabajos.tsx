@@ -18,6 +18,9 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   paridad: "Paridad",
   quantlab: "Quant Lab",
   inversa: "Ingeniería inversa",
+  propfirm: "Prop firm",
+  portafolio: "Portafolio",
+  vigilar: "Watchdog",
 };
 
 /** Los que tienen su propio bloque en el panel: no salen en la fila de botones. */

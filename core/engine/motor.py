@@ -243,7 +243,8 @@ def ejecutar(
         m.conversion, slippage(m, c),
         accion, jbar, i0, m.barra.c, sac,
         plan.o_int, plan.o_real, plan.senal, plan.nivel_l, plan.nivel_c, plan.s_val, plan.t_val,
-        plan.tr_dist, plan.co_senal, plan.g_bloqueo, plan.r_tope, plan.sh_cond, cuenta,
+        plan.tr_dist, plan.co_senal, plan.g_bloqueo, plan.r_tope, plan.sh_cond, plan.prop,
+        plan.ks, cuenta,
         _abierto(m) if c.como_tester else np.ones(b.n, np.bool_),
     )  # fmt: skip
     return Resultado(
