@@ -194,7 +194,8 @@ def ejecutar(
 ) -> Resultado:
     """`cache`: ver `core/engine/compilar.py` (solo para un mismo mercado)."""
     c = config or Config()
-    plan = compilar(grafo, m, catalogo, cache)
+    # Como el tester (la paridad), el modelo congelado en todas las barras, como el EA.
+    plan = compilar(grafo, m, catalogo, cache, congelado_siempre=c.como_tester)
     if c.retraso_barras > 0:
         plan = _retrasar(plan, c.retraso_barras)
     if c.operar_desde_ns is not None:

@@ -673,7 +673,7 @@ def _nodos() -> list[TipoNodo]:
                 "pf_min": _float(0.0, 10.0, 1.0, "Profit factor por debajo del cual se degrada"),
                 "acierto_min_pct": _float(0.0, 100.0, 0.0, "0: sin la regla del acierto"),
                 "racha_max": _int(0, 100, 0, "Pérdidas seguidas que degradan; 0: sin la regla"),
-                "factor_lote": _float(0.0, 1.0, 0.5, "El lote se multiplica por esto"),
+                "factor_lote": _float(0.05, 1.0, 0.5, "El lote se multiplica por esto"),
                 "factor_stop": _float(0.25, 4.0, 1.0, "La distancia del stop, por esto"),
                 "pf_coma": _float(
                     0.0, 10.0, 0.0, "Profit factor que pasa a coma en papel; 0: sin coma"

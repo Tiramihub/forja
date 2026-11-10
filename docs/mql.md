@@ -108,8 +108,9 @@ Diferencias que quedan con el motor:
   modo del tester (`como_tester`, la paridad), el motor sigue el recorrido que genera el modelo
   de 1 minuto OHLC: apertura, mínimo, máximo y cierre en una barra alcista; apertura, máximo,
   mínimo y cierre en las demás. Antes se daba el stop también ahí, y una sola barra así (el IPC
-  de EE. UU. del 2024-01-11) separaba el neto de las referencias 33 y 37.
-  Los cierres en papel de una barra se cuentan con los reales al abrir la siguiente, en orden de
+  de EE. UU. del 2024-01-11) separaba el neto de las referencias 33 y 37. Una barra con el cierre
+  igual a la apertura se trata como bajista: falta comprobar en el tester qué hace MT5 ahí.
+- Los cierres en papel de una barra se cuentan con los reales al abrir la siguiente, en orden de
   hora (el motor los cuenta en el orden de sus casillas: en la misma barra puede cambiar la racha).
 
 **Diferencias que quedan entre el EA y el motor:**
@@ -118,7 +119,8 @@ Diferencias que quedan con el motor:
 - **Caducidad con gap.** Si una pendiente caduca y el primer tick del día ya la toca, el tester la
   llena antes de que el EA la cancele. El motor la cancela antes.
 - **Objetivo en la barra de llenado de una límite.** El motor lo ignora, y el servidor no.
-- **Tamaño de una pendiente con riesgo.** El EA lo fija al colocarla; el motor, al llenarse.
+- **Tamaño de una pendiente con riesgo.** El EA lo fija al colocarla; el motor, al llenarse. Lo
+  mismo pasa con el recorte del lote y del stop del Self-Healer en una pendiente.
 - **Tamaño de tick.** Los precios se normalizan a `_Digits`, no al tick: un índice con tick 0,25
   podría rechazar órdenes. Hay que medirlo cuando se exporte el primero.
 

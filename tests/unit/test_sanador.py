@@ -125,3 +125,47 @@ def test_g14_la_coma_solo_con_stop_y_objetivo() -> None:
         grafo([stop(0.5), tiempo, sanador(pf_coma=0.5)])
     assert any(x.codigo == "G14" for x in e.value.errores)
     grafo([stop(0.5), tiempo, sanador()])  # sin coma: vale
+
+
+def test_g14_exige_stop_y_objetivo() -> None:
+    """Revisión del cierre de la 5b: sin stop ni objetivo, lo que va en papel no cerraría nunca."""
+    from core.graph.migrar import GrafoInvalido
+
+    with pytest.raises(GrafoInvalido) as e:
+        grafo([stop(0.5), sanador(pf_coma=0.5)])  # sin objetivo
+    assert any(x.codigo == "G14" and "objetivo" in x.mensaje for x in e.value.errores)
+
+
+def test_el_recorte_no_deja_la_orden_sin_operar() -> None:
+    """Revisión del cierre de la 5b: con un lote de 0,01 (el mínimo) y el recorte a la mitad, el
+    lote quedaba por debajo del mínimo y la orden no volvía a operar, ni a salir de la coma."""
+    from tests.unit.test_motor import objetivo
+
+    g = grafo([stop(0.5), objetivo(1.0), sanador(pf_coma=0.5, factor_lote=0.5)], riesgo=lotes(0.01))
+    r = correr(CICLO * 5 + GANA * 5, g)
+    assert eventos(r, "rechazo_lote_minimo") == 0
+    assert eventos(r, "entrada_en_papel") == 4 and len(r.operaciones) == 6
+
+
+# Un ciclo con parcial: cobra el 80 % a 1R (+0,4) y el resto sale en el stop (−0,1). La posición
+# gana; su último cierre, no.
+PARCIAL_Y_STOP = [
+    (100.0, 100.2, 99.8, 100.0),
+    (100.0, 101.0, 99.9, 101.0),
+    (101.0, 101.7, 101.0, 101.6),
+    (101.6, 101.6, 100.4, 100.5),
+    (100.0, 100.2, 99.8, 100.0),
+]
+
+
+def test_el_self_healer_mira_el_neto_de_toda_la_posicion() -> None:
+    """Revisión del cierre de la 5b: tras un parcial, solo contaba el último cierre, y una posición
+    ganadora (+0,4 − 0,1) contaba como pérdida: el Self-Healer la veía degradada."""
+    parcial = {"id": "parcial", "tipo": "salida.parcial", "entradas": {"orden": "entrada"},
+               "params": {"fraccion": {"valor": 0.8}, "objetivo_r": {"valor": 1.0}}}  # fmt: skip
+    r = correr(PARCIAL_Y_STOP * 6, grafo([stop(0.5), parcial, sanador()], riesgo=lotes(1)))
+    ops = r.operaciones.to_pylist()
+    assert [o["motivo"] for o in ops[:2]] == ["parcial", "stop"]
+    assert ops[0]["neto"] > 0 > ops[1]["neto"] and ops[0]["neto"] + ops[1]["neto"] > 0
+    # Las 6 posiciones entran con el lote entero: ninguna se recorta.
+    assert {o["lotes"] for o in ops if o["motivo"] == "parcial"} == {0.8}

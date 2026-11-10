@@ -109,6 +109,9 @@ def _sesion(m: dict[str, Any]) -> Any:
 
     clave = m["onnx"]
     if clave not in _SESIONES:
+        # Pocas a la vez: cada reentreno del walk-forward trae su modelo (revisión del cierre).
+        while len(_SESIONES) >= 8:
+            _SESIONES.pop(next(iter(_SESIONES)))
         op = ort.SessionOptions()
         op.intra_op_num_threads = 1
         op.inter_op_num_threads = 1

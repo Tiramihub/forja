@@ -108,7 +108,7 @@ class GoldenNodos:
 
 
 def valores_del_motor(grafo: Grafo, mercado: Any) -> dict[str, np.ndarray]:
-    ev = evaluar_series(grafo, mercado)
+    ev = evaluar_series(grafo, mercado, congelado_siempre=True)  # como el EA
     return {f"{n}.{p}": np.asarray(v, np.float64) for (n, p), v in ev.valores.items()}
 
 

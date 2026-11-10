@@ -133,6 +133,7 @@ def _prueba(
     semilla: int,
     metricas: dict[str, Any],
     manifiesto: Path,
+    desde_ns: int | None = None,
 ) -> Prueba:
     return Prueba(
         hash_logica=hash_logica(grafo),
@@ -141,7 +142,7 @@ def _prueba(
         simbolo=simbolo,
         timeframe=m.tf,
         tramo="is",
-        desde=ts_a_iso(int(m.barra.ts[0])),
+        desde=ts_a_iso(int(m.barra.ts[0]) if desde_ns is None else desde_ns),
         hasta=ts_a_iso(int(m.barra.ts[-1])),
         tipo="quantlab",
         params=params,
@@ -495,8 +496,9 @@ def escaneo(
                 ficha,
                 params_de(g) | {"escaner.barras": barras},
                 cfg.semilla,
-                {},
+                metricas_14(met),
                 rel / "escaner.json",
+                desde_ns=int(b.ts[desde]),  # la ventana escaneada, no todo el histórico
             )
         )
     ids = registro.registrar_varias(pruebas)

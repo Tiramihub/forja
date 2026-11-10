@@ -18,6 +18,8 @@ Modelos, todos en numpy y deterministas por semilla:
   probabilidad pasa de 0,5; la probabilidad del enjambre es la media de las suyas.
 """
 
+from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 
 import numpy as np
@@ -43,6 +45,35 @@ def _estandarizar(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     desv = x.std(axis=0)
     desv[desv == 0] = 1.0
     return media, desv
+
+
+def dentro_de_muestra(ts: np.ndarray, p: dict[str, Any]) -> np.ndarray:
+    """Las barras con que se entrenó el modelo congelado (antes de su «hasta»): ahí sus resultados
+    son dentro de muestra y el nodo se evalúa en walk-forward (ADR-0043). Ninguna si se pide el
+    congelado en todas (la paridad y el golden, como el EA). Sin «hasta», todas."""
+    if "modelo" not in p or p.get("congelado_siempre"):
+        return np.zeros(len(ts), bool)
+    hasta = p["modelo"].get("hasta")
+    if hasta is None:
+        return np.ones(len(ts), bool)
+    momento = datetime.fromisoformat(str(hasta))
+    if momento.tzinfo is None:
+        momento = momento.replace(tzinfo=UTC)
+    out: np.ndarray = ts < int(momento.timestamp() * 10**9)
+    return out
+
+
+def mezclar(
+    congelado: np.ndarray, dentro: np.ndarray, walk: Callable[[int], np.ndarray]
+) -> np.ndarray:
+    """El congelado, con el walk-forward (sobre las primeras k barras) donde el modelo ya vio los
+    datos. `dentro` es un prefijo: las barras van en orden."""
+    if not dentro.any():
+        return congelado
+    k = int(np.flatnonzero(dentro)[-1]) + 1
+    out = np.array(congelado, copy=True)
+    out[:k] = walk(k)
+    return out
 
 
 # --- perceptrón (regresión logística) -------------------------------------------------------------
@@ -264,4 +295,5 @@ def congelar(tipo: str, x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> dict
         raise ValueError("no hay muestras suficientes para entrenar el modelo")
     m = entrenar(tipo, xs, ys, p)
     m["muestras"] = len(ys)
+    m["rasgos"] = int(x.shape[1])
     return m

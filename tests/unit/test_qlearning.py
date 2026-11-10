@@ -56,7 +56,9 @@ def test_el_modelo_congelado_en_el_nodo() -> None:
 
     mer = _mercado("M15")
     n = mer.barra.n
-    out = EVALUADORES["ia.qlearning"](mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P, "modelo": m})
+    out = EVALUADORES["ia.qlearning"](
+        mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P, "modelo": m, "congelado_siempre": True}
+    )
     pos = qlearning.politica(m, x[:n], 10)
     np.testing.assert_array_equal(out["posicion"], pos[:, 0])
     assert (out["compra"] == ((pos[:, 0] == 1) & (pos[:, 1] != 1))).all()

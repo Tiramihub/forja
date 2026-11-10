@@ -67,10 +67,14 @@ def topes_kelly(m: Mercado, tipo: str, q: dict[str, Any]) -> np.ndarray:
     return out
 
 
-def _params(nodo: Nodo) -> dict[str, Any]:
+def _params(nodo: Nodo, congelado_siempre: bool = False) -> dict[str, Any]:
+    """`congelado_siempre`: el modelo congelado también en las barras con que se entrenó, como el
+    EA (la paridad y el golden). Si no, esas barras van en walk-forward (ADR-0043)."""
     d: dict[str, Any] = {k: p.valor for k, p in nodo.params.items()}
     if nodo.modelo is not None:  # ADR-0043: el modelo congelado de un nodo de IA
         d["modelo"] = nodo.modelo
+        if congelado_siempre:
+            d["congelado_siempre"] = True
     return d
 
 
@@ -117,7 +121,11 @@ class Evaluacion:
 
 
 def evaluar_series(
-    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+    grafo: Grafo,
+    m: Mercado,
+    catalogo: Catalogo = CATALOGO,
+    cache: Cache | None = None,
+    congelado_siempre: bool = False,
 ) -> Evaluacion:
     ev = Evaluacion(m, catalogo)
     firmas: dict[str, Any] = {}
@@ -137,7 +145,7 @@ def evaluar_series(
             raise ErrorCompilacion(f"{nodo.tipo} no tiene evaluador en el motor")
         firma = (
             nodo.tipo,
-            json_canonico(_params(nodo)),
+            json_canonico(_params(nodo, congelado_siempre)),
             tuple(sorted((k, firma_ref(r)) for k, r in nodo.entradas.items())),
         )
         firmas[nodo.id] = firma
@@ -145,7 +153,10 @@ def evaluar_series(
         salidas = cache.get(firma) if guardar and cache is not None else None
         if salidas is None:
             entradas = {k: ev.resolver(ref) for k, ref in nodo.entradas.items()}
-            salidas = {p: np.asarray(v) for p, v in evaluar(m, entradas, _params(nodo)).items()}
+            salidas = {
+                p: np.asarray(v)
+                for p, v in evaluar(m, entradas, _params(nodo, congelado_siempre)).items()
+            }
             if guardar and cache is not None:
                 cache[firma] = salidas
         for puerto, v in salidas.items():
@@ -223,12 +234,16 @@ def anomalias(m: Mercado, q: dict[str, Any]) -> np.ndarray:
 
 
 def compilar(
-    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+    grafo: Grafo,
+    m: Mercado,
+    catalogo: Catalogo = CATALOGO,
+    cache: Cache | None = None,
+    congelado_siempre: bool = False,
 ) -> Plan:
     ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
     if not ordenes:
         raise ErrorCompilacion("el grafo no tiene ninguna orden: un gestor solo se exporta")
-    ev = evaluar_series(grafo, m, catalogo, cache)
+    ev = evaluar_series(grafo, m, catalogo, cache, congelado_siempre)
     resolver = ev.resolver
     nj = m.barra.n
     no = len(ordenes)

@@ -61,7 +61,7 @@ def test_el_modelo_congelado_se_evalua_igual(tipo: str) -> None:
     mer = _mercado("M15")
     n = mer.barra.n
     e = {"x1": x[:n, 0], "x2": x[:n, 1]}
-    out = EVALUADORES[tipo](mer, e, {**P, "modelo": m})
+    out = EVALUADORES[tipo](mer, e, {**P, "modelo": m, "congelado_siempre": True})
     np.testing.assert_array_equal(out["probabilidad"], ia.predecir(m, x[:n]))
     assert (out["senal"] == (out["probabilidad"] > 0.55)).all()
 
@@ -87,7 +87,9 @@ def test_enjambre_sin_mirar_el_futuro_aprende_y_se_congela() -> None:
 
     mer = _mercado("M15")
     n = mer.barra.n
-    out = EVALUADORES["ia.enjambre"](mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P_ENJ, "modelo": m})
+    out = EVALUADORES["ia.enjambre"](
+        mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P_ENJ, "modelo": m, "congelado_siempre": True}
+    )
     np.testing.assert_array_equal(out["votos"], votos[:n])
     assert (out["senal"] == (votos[:n] >= 3)).all()
 
@@ -122,3 +124,53 @@ def test_smart_router_toma_la_senal_del_regimen() -> None:
     assert esperado.any() and (estado == 5).any()
     np.testing.assert_array_equal(out["senal"], esperado)
     assert not out["senal"][estado < 0].any()
+
+
+def test_el_modelo_congelado_no_se_evalua_sobre_sus_datos_de_entrenamiento() -> None:
+    """Revisión del cierre de la 5b. Sobre un paseo aleatorio, un bosque congelado con todas las
+    barras «acierta» sobre ellas (dentro de muestra). Las barras anteriores a su «hasta» van en
+    walk-forward; las de después, con el congelado. La paridad pide el congelado en todas."""
+    from datetime import UTC, datetime
+
+    from tests.lookahead.test_lookahead_nodos import _mercado
+
+    mer = _mercado("M15")
+    n = mer.barra.n
+    rng = np.random.default_rng(5)
+    x = rng.normal(0, 1, (n, 3))
+    p = {**P, "ventana": 200, "reentreno": 50, "arboles": 8, "profundidad": 6}
+    corte = n * 2 // 3
+    m = ia.congelar("ia.bosque", x[:corte], mer.barra.c[:corte], p)
+    m["hasta"] = datetime.fromtimestamp(int(mer.barra.ts[corte]) / 1e9, UTC).isoformat()
+    e = {f"x{i + 1}": x[:, i] for i in range(3)}
+    out = EVALUADORES["ia.bosque"](mer, e, {**p, "modelo": m})["probabilidad"]
+    wf = ia.walk_forward("ia.bosque", x, mer.barra.c, p)
+    np.testing.assert_array_equal(out[:corte], wf[:corte])
+    np.testing.assert_array_equal(out[corte:], ia.predecir(m, x)[corte:])
+    todo = EVALUADORES["ia.bosque"](mer, e, {**p, "modelo": m, "congelado_siempre": True})
+    np.testing.assert_array_equal(todo["probabilidad"], ia.predecir(m, x))
+    # Lo que se evitaba: el congelado sobre sus propias barras parece tener ventaja.
+    y = ia.etiquetas(mer.barra.c, 5)[:corte]
+    dentro = ia.predecir(m, x)[:corte]
+    ok = np.isfinite(y) & np.isfinite(dentro)
+    assert ((dentro[ok] > 0.5) == (y[ok] == 1)).mean() > 0.6
+
+
+def test_g15_el_modelo_encaja_con_su_nodo() -> None:
+    """Revisión del cierre de la 5b: conectar un rasgo más después de congelar daba en el EA un
+    índice fuera del array. El validador lo rechaza."""
+    import json
+    from pathlib import Path
+
+    import pytest
+
+    from core.graph.migrar import GrafoInvalido, cargar
+
+    datos = json.loads(Path("tests/paridad/estrategias/34_ia.json").read_text(encoding="utf-8"))
+    cargar(datos)  # tal como se congeló: vale
+    for n in datos["nodos"]:
+        if n["id"] == "perceptron":
+            n["entradas"]["x4"] = "wpr.valor"
+    with pytest.raises(GrafoInvalido) as e:
+        cargar(datos)
+    assert any(x.codigo == "G15" for x in e.value.errores)

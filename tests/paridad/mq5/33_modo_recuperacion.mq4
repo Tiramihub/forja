@@ -605,7 +605,7 @@ bool GuardianPausada(const int orden, const bool bloqueo)
 //+------------------------------------------------------------------+
 //| Tras cada cierre de una orden: su racha y el drawdown del balance |
 //+------------------------------------------------------------------+
-void GuardianTrasCierre(const int orden, const double neto, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
+void GuardianTrasCierre(const int orden, const double neto, const double total, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
   {
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
@@ -620,7 +620,7 @@ void GuardianTrasCierre(const int orden, const double neto, const int mascara, c
 //| Los movimientos del balance desde el ultimo contado, en orden.   |
 //| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
 //+------------------------------------------------------------------+
-int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[])
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &total[])
   {
    int n = 0;
    datetime abierta[];
@@ -642,10 +642,12 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(tipos, n + 1, 16);
       ArrayResize(mascara, n + 1, 16);
       mascara[n] = 0;
+      ArrayResize(total, n + 1, 16);
       t[n] = cuando;
       ticket[n] = OrderTicket();
       efecto[n] = OrderProfit() + OrderSwap() + OrderCommission();
       neto[n] = efecto[n];
+      total[n] = efecto[n];
       bool nuestro = OrderType() <= OP_SELL && OrderSymbol() == _Symbol
                      && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + 2;
       orden[n] = nuestro ? OrderMagicNumber() - ForjaMagico : -1;
@@ -679,6 +681,7 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
          double tn = neto[k]; neto[k] = neto[k - 1]; neto[k - 1] = tn;
          bool tu = ultimo[k]; ultimo[k] = ultimo[k - 1]; ultimo[k - 1] = tu;
          int tm = mascara[k]; mascara[k] = mascara[k - 1]; mascara[k - 1] = tm;
+         double tt2 = total[k]; total[k] = total[k - 1]; total[k - 1] = tt2;
         }
    return n;
   }
@@ -695,8 +698,9 @@ void GuardianCierres()
    double efecto[], neto[];
    int orden[], mascara[];
    bool ultimo[];
+   double total[];
    double balance = AccountBalance();
-   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo, mascara);
+   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo, mascara, total);
    if(n == 0)
       return;
    for(int i = 0; i < n; i++)
@@ -719,7 +723,7 @@ void GuardianCierres()
       ArrayResize(g_vistos, k + 1, 16);
       g_vistos[k] = ticket[i];
       if(orden[i] >= 0)
-         GuardianTrasCierre(orden[i], neto[i], mascara[i], ultimo[i], t[i], dia, balance);
+         GuardianTrasCierre(orden[i], neto[i], total[i], mascara[i], ultimo[i], t[i], dia, balance);
      }
    GuardianGuardar();
   }

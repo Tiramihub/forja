@@ -321,4 +321,36 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
   ONNX da en MT5 la misma probabilidad que en el motor) y referencia 40 compilada. **Su paridad
   real está pendiente:** el 2026-11-10 MT5 se estaba actualizando y no dejaba arrancar el tester.
 
-**Falta:** la paridad real de la referencia 40 y el cierre de la 5b con su revisión.
+### Cierre de la fase 5b (2026-11-10, pendiente de la paridad en MT5)
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | Nodos de IA en walk-forward, con semilla y congelados al exportar (ADR-0017, 0043, 0045 a 0047) | Hecho: 7 nodos, 4 familias de golden sin divergencias, refs. 34 y 38 a 40 |
+| 2 | Self-Healer sin reoptimizar, con coma en papel, y guardián de anomalías (ADR-0018, 0044) | Hecho: refs. 32, 36 y 37 con paridad real |
+| 3 | Riesgo: modo recuperación y Kelly con tope y por régimen | Hecho: refs. 33 y 35 con paridad real |
+| 4 | Análisis cuantitativo de mercado y escáner, sin enseñar el holdout | Hecho, con sus pantallas |
+| 5 | Golden y lookahead de cada nodo; paridad real del Guardian, el Self-Healer y la IA | Pendiente: la ref. 40 y repetir la suite tras la revisión |
+
+**Revisión del cierre** (un subagente, sobre todo lo de la 5b). Encontró y quedaron corregidos, con su
+prueba:
+- **un modelo congelado se evaluaba sobre las barras con que se entrenó**: un backtest o la suite
+  de validación de un grafo congelado daban resultados dentro de muestra (sobre ruido, un bosque
+  acertaba un 70 % congelado y un 49 % en walk-forward). Ahora las barras anteriores a su «hasta»
+  van en walk-forward; solo la paridad y el golden usan el congelado en todas, como el EA;
+- un modelo que no encaja con sus entradas (regla G15) y congelar en otro timeframe;
+- los cierres en papel sin contar se perdían si el EA se reiniciaba;
+- el recorte del lote del Self-Healer podía dejar una orden sin operar para siempre;
+- la autocorrelación del análisis de mercado salía siempre +1, y su «barra grande» usaba la
+  desviación de todo el histórico;
+- la G14 aceptaba la coma sin stop ni objetivo;
+- la prueba genérica de lookahead no probaba los nodos de IA (ventanas mayores que los datos);
+- el Kelly y el Self-Healer contaban, tras un parcial, solo el último cierre;
+- un nodo de IA que lee otro se congelaba con la salida en walk-forward del de arriba;
+- detalles: el escáner anotaba el inicio de todo el histórico, la caché de modelos ONNX crecía sin
+  límite y la máscara del EA no trataba como inactivo un valor no válido.
+
+Quedan documentadas (`docs/mql.md`): la barra con el cierre igual a la apertura en el modelo de 1
+minuto OHLC y el recorte del Self-Healer en una orden pendiente.
+
+**Falta:** la paridad real de toda la suite en MT5 (el actualizador de MT5 está abierto desde el
+2026-11-10 a las 02:08 y no deja arrancar el tester) y, con ella en verde, fusionar en `main`.

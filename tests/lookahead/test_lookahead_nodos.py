@@ -73,6 +73,16 @@ def _params_por_defecto(tipo: str) -> dict[str, Any]:
         params["timeframe"] = ParamOpcion(valor="H4")
     if tipo == "filtro.dia_semana":  # con todo "operar" la señal sería trivial
         params["martes"] = params["viernes"] = ParamOpcion(valor="excluir")
+    if t.categoria == "ia":
+        # Revisión del cierre de la 5b: con las ventanas por defecto (miles de barras) los nodos
+        # de IA no daban nada sobre estos datos y la prueba no probaba. Ventanas pequeñas.
+        pequenos = {
+            "horizonte": 3, "ventana": 120, "reentreno": 40, "secuencia": 6, "epocas": 2,
+            "memoria": 8, "episodios": 3, "arboles": 4, "modelos": 3, "votos": 2,
+        }  # fmt: skip
+        for k, v in pequenos.items():
+            if k in params:
+                params[k] = ParamNumerico(valor=v)
     return _params(Nodo(id="x", tipo=tipo, params=params))
 
 
@@ -80,11 +90,15 @@ def _entradas(tipo: str, m: Mercado) -> dict[str, np.ndarray]:
     t = CATALOGO.obtener(tipo)
     c = m.barra.c
     e: dict[str, np.ndarray] = {}
-    for nombre, puerto in t.entradas.items():
+    todas = {**t.entradas, **(t.entradas_opcionales if t.categoria == "ia" else {})}
+    for nombre, puerto in todas.items():
         if puerto in (TipoPuerto.SENAL, TipoPuerto.EVENTO):
             e[nombre] = c > np.r_[c[0], c[:-1]]
         elif nombre == "b":
             e[nombre] = np.r_[c[0], c[:-1]]
+        elif nombre in ("x2", "x3", "x4"):  # rasgos distintos: la diferencia y su retraso
+            k = int(nombre[1])
+            e[nombre] = np.r_[np.zeros(k), np.diff(c)[: len(c) - k]] if len(c) > k else c * 0.0
         else:
             e[nombre] = c
     return e
@@ -105,6 +119,18 @@ def test_lookahead_nodo(tipo: str, tf: str) -> None:
         m = _mercado(tf, completo_m.agregado.base.slice(0, k))
         assert m.barra.n == corte_barra + 1
         cortado = EVALUADORES[tipo](m, _entradas(tipo, m), params)
+        # (El régimen del Smart Router no sale del calentamiento en H1 con estos datos.)
+        if (
+            tipo.startswith("ia.")
+            and corte_barra == completo_m.barra.n - 3
+            and not (tipo == "ia.smart_router" and tf == "H1")
+        ):
+            # Que no sea trivial: el nodo da algo en las barras comparadas.
+            assert any(
+                np.isfinite(np.asarray(v, np.float64)).any()
+                and np.nanmax(np.abs(np.asarray(v, np.float64))) > 0
+                for v in cortado.values()
+            ), tipo
         for puerto, v in cortado.items():
             np.testing.assert_array_equal(
                 v, completo[puerto][: corte_barra + 1], err_msg=f"{tipo}.{puerto} en {tf}"

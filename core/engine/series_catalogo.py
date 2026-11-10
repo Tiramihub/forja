@@ -288,9 +288,15 @@ def _ia(tipo: str):  # type: ignore[no-untyped-def]
         x = np.column_stack(
             [np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e]
         )
-        prob = (
-            ia.predecir(p["modelo"], x) if "modelo" in p else ia.walk_forward(tipo, x, m.barra.c, p)
-        )
+        c = m.barra.c
+        if "modelo" in p:
+            prob = ia.mezclar(
+                ia.predecir(p["modelo"], x),
+                ia.dentro_de_muestra(m.barra.ts, p),
+                lambda k: ia.walk_forward(tipo, x[:k], c[:k], p),
+            )
+        else:
+            prob = ia.walk_forward(tipo, x, c, p)
         senal = np.nan_to_num(prob, nan=0.0) > float(p["umbral"])
         return {"senal": senal, "probabilidad": prob}
 
@@ -308,13 +314,21 @@ def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
     from core import ia
 
     x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
-    if "modelo" in p:
-        votos, prob = ia.votos_enjambre(p["modelo"], x)
-    else:
-        votos = ia.walk_forward_modelos(
-            "ia.enjambre", x, m.barra.c, p, lambda md, xs: ia.votos_enjambre(md, xs)[0]
+    c = m.barra.c
+
+    def votos_wf(k: int) -> np.ndarray:
+        return ia.walk_forward_modelos(
+            "ia.enjambre", x[:k], c[:k], p, lambda md, xs: ia.votos_enjambre(md, xs)[0]
         )
-        prob = ia.walk_forward("ia.enjambre", x, m.barra.c, p)
+
+    if "modelo" in p:
+        dentro = ia.dentro_de_muestra(m.barra.ts, p)
+        votos, prob = ia.votos_enjambre(p["modelo"], x)
+        votos = ia.mezclar(votos, dentro, votos_wf)
+        prob = ia.mezclar(prob, dentro, lambda k: ia.walk_forward("ia.enjambre", x[:k], c[:k], p))
+    else:
+        votos = votos_wf(len(c))
+        prob = ia.walk_forward("ia.enjambre", x, c, p)
     senal = np.nan_to_num(votos, nan=0.0) >= float(p["votos"])
     return {"senal": senal, "votos": votos, "probabilidad": prob}
 
@@ -322,23 +336,38 @@ def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
 @evaluador("ia.lstm")
 def _lstm(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El LSTM (ADR-0047): la probabilidad de subida con las últimas «secuencia» barras."""
+    from core import ia
     from core.ia import lstm
 
     x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
-    prob = lstm.predecir(p["modelo"], x) if "modelo" in p else lstm.walk_forward(x, m.barra.c, p)
+    c = m.barra.c
+    if "modelo" in p:
+        prob = ia.mezclar(
+            lstm.predecir(p["modelo"], x),
+            ia.dentro_de_muestra(m.barra.ts, p),
+            lambda k: lstm.walk_forward(x[:k], c[:k], p),
+        )
+    else:
+        prob = lstm.walk_forward(x, c, p)
     return {"senal": np.nan_to_num(prob, nan=0.0) > float(p["umbral"]), "probabilidad": prob}
 
 
 @evaluador("ia.qlearning")
 def _qlearning(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El agente de Q-learning (ADR-0046): su posición con memoria finita y sus señales."""
+    from core import ia
     from core.ia import qlearning
 
     x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3") if k in e])
+    c = m.barra.c
     if "modelo" in p:
-        pos = qlearning.politica(p["modelo"], x, int(p["memoria"]))
+        pos = ia.mezclar(
+            qlearning.politica(p["modelo"], x, int(p["memoria"])),
+            ia.dentro_de_muestra(m.barra.ts, p),
+            lambda k: qlearning.walk_forward(x[:k], c[:k], p),
+        )
     else:
-        pos = qlearning.walk_forward(x, m.barra.c, p)
+        pos = qlearning.walk_forward(x, c, p)
     return qlearning.salidas(pos)
 
 

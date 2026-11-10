@@ -44,6 +44,8 @@ def test_el_onnx_congelado_en_el_nodo() -> None:
 
     mer = _mercado("M15")
     n = mer.barra.n
-    out = EVALUADORES["ia.lstm"](mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P, "modelo": m})
+    out = EVALUADORES["ia.lstm"](
+        mer, {"x1": x[:n, 0], "x2": x[:n, 1]}, {**P, "modelo": m, "congelado_siempre": True}
+    )
     np.testing.assert_array_equal(out["probabilidad"], lstm.predecir(m, x[:n]))
     assert np.isnan(out["probabilidad"][:7]).all() and np.isfinite(out["probabilidad"][7:]).all()

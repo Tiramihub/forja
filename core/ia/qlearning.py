@@ -174,6 +174,7 @@ def congelar(x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("no hay muestras suficientes para entrenar el agente")
     m = entrenar(x, c, p)
     m["muestras"] = int(np.isfinite(x).all(axis=1).sum())
+    m["rasgos"] = int(x.shape[1])
     return m
 
 

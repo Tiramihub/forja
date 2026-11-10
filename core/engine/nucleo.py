@@ -375,6 +375,7 @@ def _guardian(
     mascara: int,
     k_mascara: np.ndarray,
     g_coma: np.ndarray,
+    acumulado: float,
 ) -> None:
     """Tras cada cierre: la racha de pérdidas de su orden y el drawdown del balance, que pausa las
     entradas nuevas (plan de la fase 5, §2). Un cierre parcial no cuenta en la racha.
@@ -382,7 +383,9 @@ def _guardian(
     k_hist[o] = [cierres contados, netos de los últimos K_MAX en anillo]: el Kelly y el
     Self-Healer, que guarda en k_mascara las condiciones activas al entrar de cada cierre."""
     if motivo != PARCIAL:
-        anotar_cierre(o, neto, mascara, k_hist, k_mascara, o_int, o_real, g_coma)
+        # El Kelly y el Self-Healer miran el neto de toda la posición, con sus parciales
+        # (`acumulado`); la racha, como antes, el del último cierre.
+        anotar_cierre(o, neto + acumulado, mascara, k_hist, k_mascara, o_int, o_real, g_coma)
         g_racha[o] = g_racha[o] + 1 if neto < 0 else 0
         n = o_int[o, I_G_PERD]
         if n > 0 and g_racha[o] >= n:
@@ -605,6 +608,7 @@ def simular(
     k_mascara = np.zeros((n_ord, K_MAX), np.int64)
     p_mascara = np.zeros(cap_p, np.int64)  # las condiciones del Self-Healer activas al entrar
     p_papel = np.zeros(cap_p, np.bool_)  # en papel: no mueve el balance ni ocupa margen
+    p_acum = np.zeros(cap_p)  # el neto de los cierres parciales de la posición
     g_coma = np.zeros(n_ord, np.bool_)
     j_ult = 0
 
@@ -727,6 +731,7 @@ def simular(
                 p_mascara[p],
                 k_mascara,
                 g_coma,
+                p_acum[p],
             )
             p_act[p] = False
 
@@ -934,7 +939,12 @@ def simular(
                         riesgo *= o_real[o, R_REC_FACTOR]
                 lotes = riesgo / (dist * contrato * conv[k])
             if degradada:
-                lotes *= o_real[o, R_SH_LOTE]  # y recorta el lote
+                # y recorta el lote, sin bajar del mínimo si sin recortar llegaba: si no, la orden
+                # no volvería a operar (ni en papel) y su ventana no se movería.
+                recortado = lotes * o_real[o, R_SH_LOTE]
+                lotes = (
+                    lote_min if lotes >= lote_min - 1e-12 and recortado < lote_min else recortado
+                )
             lotes = np.floor(lotes / lote_paso + 1e-9) * lote_paso
             if lotes < lote_min - 1e-12:
                 n_ev = _evento(ev, n_ev, k, RECHAZO_LOTE, o, lotes)
@@ -963,6 +973,7 @@ def simular(
             p_ent[p] = entrada
             p_kent[p] = k
             p_mascara[p] = sh_cond[o, j_sen]
+            p_acum[p] = 0.0
             p_papel[p] = en_papel
             if en_papel:
                 n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)
@@ -1094,11 +1105,13 @@ def simular(
                     p_mascara[p],
                     k_mascara,
                     g_coma,
+                    p_acum[p],
                 )
                 if motivo != PARCIAL:
                     margen_usado -= p_margen[p]
                     p_act[p] = False
                     continue
+                p_acum[p] += neto
                 margen_usado -= p_margen[p] * fr
                 p_margen[p] *= 1.0 - fr
                 p_riesgo[p] -= riesgo_parte
@@ -1180,6 +1193,7 @@ def simular(
                     p_mascara[p],
                     k_mascara,
                     g_coma,
+                    p_acum[p],
                 )
                 p_act[p] = False
             margen_usado = 0.0
@@ -1250,6 +1264,7 @@ def simular(
                 p_mascara[p],
                 k_mascara,
                 g_coma,
+                p_acum[p],
             )
             p_act[p] = False
         equity[k] = balance

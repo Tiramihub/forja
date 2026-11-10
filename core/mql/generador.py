@@ -251,9 +251,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         """El lote del riesgo de la orden; el Self-Healer lo recorta si está degradada."""
         texto = macro(o.riesgo, "lotes")
         if o.sanador:
-            texto = (
-                f"({texto}) * (GuardianDegradada({o.indice}) ? {o.sanador.p['factor_lote']} : 1.0)"
-            )
+            f = o.sanador.p["factor_lote"]
+            texto = f"(GuardianDegradada({o.indice}) ? GuardianRecorte({texto}, {f}) : {texto})"
         return texto
 
     env.globals["macro"] = macro
