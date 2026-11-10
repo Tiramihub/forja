@@ -134,7 +134,7 @@ int Bruto_{{ n.id }}(int i)
        bruto_{{ n.id }}[i] = Bruto_{{ n.id }}(i);
     string permitido[7];
 {% for e in c.estados %}
-    permitido[{{ loop.index0 }}] = {{ n.p[e] }};
+    permitido[{{ loop.index0 }}] = {{ n.p[e] if e in n.p else '"operar"' }};
 {% endfor %}
     for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
       {

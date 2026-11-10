@@ -18,6 +18,7 @@ from core.engine.compilar import orden_topologico
 from core.graph.catalogo import CATALOGO, Catalogo
 from core.graph.esquema import Grafo, Nodo, ParamNumerico, ParamOpcion
 from core.graph.validar import partir_referencia
+from core.ia import ENTRENADOS
 from core.indicators.catalogo import HA_MEMORIA
 from core.regime.clasificador import ConfigRegimen
 
@@ -67,10 +68,18 @@ VENTANA = {
     # Las ventanas del clasificador de régimen, fijas (core/regime/clasificador.py).
     "filtro.regimen": str(_CALENTAMIENTO_REGIMEN),
     "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
+    "riesgo.kelly_regimen": str(_CALENTAMIENTO_REGIMEN),
+    "ia.smart_router": str(_CALENTAMIENTO_REGIMEN),
+    "ia.qlearning": "({id}_memoria + 1)",
+    "ia.lstm": "{id}_secuencia",
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
-# Los del Guardian que el EA calcula como una serie más: el régimen, con la plantilla del filtro.
-GUARDIAN_SERIE = {"guardian.pausa_regimen": {"senal": "senal", "estado": "estado"}}
+# Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla
+# del filtro (la pausa por régimen y el Kelly con su tope por régimen).
+GUARDIAN_SERIE = {
+    "guardian.pausa_regimen": {"senal": "senal", "estado": "estado"},
+    "riesgo.kelly_regimen": {"senal": "senal", "estado": "estado"},
+}
 # Indicadores de MT5 que reciben el precio aplicado en su handle: no necesitan el array.
 NATIVOS = frozenset(
     {
@@ -112,6 +121,8 @@ PRECIOS_PROPIOS = {
     "indicador.wavetrend": ("high", "low", "close"),
     "indicador.ttm_squeeze": ("high", "low", "close"),
     "guardian.pausa_regimen": ("high", "low", "close"),
+    "riesgo.kelly_regimen": ("high", "low", "close"),
+    "ia.smart_router": ("high", "low", "close"),
     "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),
@@ -164,10 +175,13 @@ class OrdenIR:
     regimen: NodoIR | None = None  # Guardian: pausa por régimen desfavorable
     spread: NodoIR | None = None  # Guardian: pausa por spread anómalo
     anomalias: NodoIR | None = None  # Guardian: anomalías (ADR-0018)
+    sanador: NodoIR | None = None  # Guardian: Self-Healer (ADR-0044)
 
     @property
     def guardian(self) -> bool:
-        return any((self.perdidas, self.drawdown, self.regimen, self.spread, self.anomalias))
+        return any(
+            (self.perdidas, self.drawdown, self.regimen, self.spread, self.anomalias, self.sanador)
+        )
 
     @property
     def clase(self) -> str:
@@ -265,6 +279,13 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             refs=refs,
             salidas=salidas,
         )
+        if n.tipo in ENTRENADOS:
+            if n.modelo is None:
+                raise ErrorExportacion(
+                    f"{n.id}: el modelo no está congelado; congélalo (forja congelar) antes de "
+                    "exportar: el EA no aprende (ADR-0017)"
+                )
+            nodos[n.id].extra["modelo"] = n.modelo
 
     def extra(tipo_nodo: str) -> int:
         if tipo_nodo in MIRAN_EL_DIA:
@@ -299,6 +320,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             return nodos[cuales[0].id] if cuales else None
 
         riesgo = next(m for m in enganchados if m.tipo.startswith("riesgo."))
+        nodos[riesgo.id].extra["orden"] = len(ordenes)  # el Kelly lee los cierres de su orden
         ordenes.append(
             OrdenIR(
                 nodo=nodos[n.id],
@@ -317,6 +339,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 regimen=uno("guardian.pausa_regimen"),
                 spread=uno("guardian.pausa_spread"),
                 anomalias=uno("guardian.anomalias"),
+                sanador=uno("guardian.self_healer"),
             )
         )
 

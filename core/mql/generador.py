@@ -21,6 +21,7 @@ from core.canonico import json_canonico
 from core.graph.esquema import Grafo
 from core.graph.hash import forma, hash_completo, hash_logica
 from core.graph.migrar import cargar
+from core.ia import ENTRENADOS
 from core.indicators.catalogo import HA_MEMORIA
 from core.mql.ir import ErrorExportacion, NodoIR, OrdenIR, construir
 
@@ -89,6 +90,21 @@ def _adaptar_a_mql4(n: NodoIR, ventanas: list[str]) -> None:
     ventanas.append(n.p["periodo"])
 
 
+# Los nodos que calculan el régimen con la plantilla de filtro.regimen.
+REGIMEN = ("filtro.regimen", "guardian.pausa_regimen", "riesgo.kelly_regimen", "ia.smart_router")
+# Los riesgos que leen el estado del Guardian: el balance máximo o los cierres de su orden.
+KELLY = ("riesgo.kelly", "riesgo.kelly_regimen")
+RIESGO_CON_GUARDIAN = ("riesgo.modo_recuperacion", *KELLY)
+
+
+def _con_coma(grafo: Grafo, nodo: str) -> bool:
+    """Si el Self-Healer pasa a coma en papel: «pf_coma» > 0 en el grafo (la regla G14 ya
+    comprobó que la orden es a mercado con stop y objetivo)."""
+    n = next(x for x in grafo.nodos if x.id == nodo)
+    v = n.params.get("pf_coma")
+    return v is not None and float(getattr(v, "valor", 0.0)) > 0.0
+
+
 def constantes_regimen() -> dict[str, Any]:
     """Lo que la plantilla del régimen escribe tal cual: la configuración del clasificador y las
     constantes del Hurst móvil con todas sus cifras, para que el EA haga las mismas cuentas."""
@@ -107,6 +123,65 @@ def constantes_regimen() -> dict[str, Any]:
         "tamanos": ", ".join(str(b) for b in tam),
         "lx": ", ".join(repr(float(x)) for x in lx),
         "log_e": ", ".join(repr(float(np.log(rs_esperado(b)))) for b in tam),
+    }
+
+
+def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
+    """El modelo congelado (ADR-0043) como listas de literales de MQL, con todas sus cifras. Los
+    árboles van en arrays planos, con los hijos ya en índices globales."""
+
+    def lista(xs: list[Any], entero: bool = False) -> str:
+        return ", ".join(str(int(v)) if entero else repr(float(v)) for v in xs)
+
+    if modelo["tipo"] == "lstm":
+        import base64
+
+        datos = base64.b64decode(modelo["onnx"])
+        return {
+            "bytes": ", ".join(str(b) for b in datos),
+            "secuencia": int(modelo["secuencia"]),
+            "rasgos": int(modelo["rasgos"]),
+        }
+    if modelo["tipo"] == "qlearning":
+        return {
+            "tramos": int(modelo["tramos"]),
+            "cortes": [lista(cs) for cs in modelo["cortes"]],
+            "q": lista([v for fila in modelo["q"] for v in fila]),
+        }
+    if modelo["tipo"] == "enjambre":
+        return {
+            "modelos": [{"tipo": sub["tipo"], **constantes_ia(sub)} for sub in modelo["modelos"]]
+        }
+    if modelo["tipo"] == "perceptron":
+        return {
+            "media": lista(modelo["media"]),
+            "desv": lista(modelo["desv"]),
+            "pesos": lista(modelo["pesos"]),
+            "sesgo": repr(float(modelo["sesgo"])),
+            "k": len(modelo["pesos"]),
+        }
+    rasgo: list[int] = []
+    umbral: list[float] = []
+    izq: list[int] = []
+    der: list[int] = []
+    valor: list[float] = []
+    raiz: list[int] = []
+    for a in modelo["arboles"]:
+        base = len(rasgo)
+        raiz.append(base)
+        rasgo += a["rasgo"]
+        umbral += a["umbral"]
+        izq += [i + base if i >= 0 else -1 for i in a["izq"]]
+        der += [i + base if i >= 0 else -1 for i in a["der"]]
+        valor += a["valor"]
+    return {
+        "rasgo": lista(rasgo, True),
+        "umbral": lista(umbral),
+        "izq": lista(izq, True),
+        "der": lista(der, True),
+        "valor": lista(valor),
+        "raiz": lista(raiz, True),
+        "arboles": len(raiz),
     }
 
 
@@ -129,13 +204,19 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
     ea = construir(grafo)
     if lenguaje == "mql4" and ea.gestion:
         raise ErrorExportacion("un gestor solo se exporta a MQL5, de momento")
+    if lenguaje == "mql4" and any(o.sanador for o in ea.ordenes):
+        raise ErrorExportacion("el Self-Healer solo se exporta a MQL5, de momento")
+    if lenguaje == "mql4" and any(n.tipo == "ia.lstm" for n in ea.series):
+        raise ErrorExportacion("el LSTM solo se exporta a MQL5: corre como ONNX (ADR-0047)")
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.
     ea.magico = int(hash_logica(grafo)[:7], 16)
     env = _entorno()
     nodos = {n.id: n for n in ea.series}
     for n in ea.series:
-        if n.tipo in ("filtro.regimen", "guardian.pausa_regimen"):
+        if n.tipo in REGIMEN:
             n.extra["regimen"] = constantes_regimen()
+        if n.tipo in ENTRENADOS:
+            n.extra["ia"] = constantes_ia(n.extra["modelo"])
         if n.tipo == "indicador.heikin_ashi":
             n.extra["memoria"] = HA_MEMORIA
         if "serie" in n.refs and n.tipo.startswith("indicador."):
@@ -162,10 +243,21 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
             bloqueo.append(f"GuardianSpreadAnomalo({o.indice})")
         if o.anomalias:
             bloqueo.append(f"GuardianAnomalia({o.indice})")
+        if o.sanador and o.sanador.e:
+            bloqueo.append(f"GuardianDesactivada({o.indice})")
         return f" && !GuardianPausada({o.indice}, {' || '.join(bloqueo) or 'false'})"
+
+    def lotes(o: OrdenIR) -> str:
+        """El lote del riesgo de la orden; el Self-Healer lo recorta si está degradada."""
+        texto = macro(o.riesgo, "lotes")
+        if o.sanador:
+            f = o.sanador.p["factor_lote"]
+            texto = f"(GuardianDegradada({o.indice}) ? GuardianRecorte({texto}, {f}) : {texto})"
+        return texto
 
     env.globals["macro"] = macro
     env.globals["guardia"] = guardia
+    env.globals["lotes"] = lotes
     canonico = json_canonico(forma(grafo, "completo"))
     grafo_b64 = base64.b64encode(canonico.encode("utf-8")).decode("ascii")
     esqueleto = "gestor" if ea.gestion else "ea"
@@ -173,7 +265,11 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         ea=ea,
         auxiliar=auxiliar,
         lenguaje=lenguaje,
-        guardian=any(o.guardian or o.riesgo.tipo == "riesgo.modo_recuperacion" for o in ea.ordenes),
+        guardian=any(o.guardian or o.riesgo.tipo in RIESGO_CON_GUARDIAN for o in ea.ordenes),
+        kelly=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY],
+        anillo=[o.indice for o in ea.ordenes if o.riesgo.tipo in KELLY or o.sanador],
+        sanador=[o for o in ea.ordenes if o.sanador],
+        coma=[o for o in ea.ordenes if o.sanador and _con_coma(grafo, o.sanador.id)],
         arrays=sorted(
             {
                 *ea.fuentes,

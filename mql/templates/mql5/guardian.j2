@@ -23,10 +23,29 @@ long     g_vistos[];                 // los tickets ya contados de esa hora
 {% if ea.ordenes | selectattr("spread") | list or ea.ordenes | selectattr("anomalias") | list %}
 long     g_sp[];                     // el spread, en puntos, al abrir cada barra de la estrategia
 {% endif %}
+{% if anillo %}
+#define FORJA_K_MAX 500
+double   g_k[{{ n_ordenes }}][FORJA_K_MAX];  // Kelly y Self-Healer: los netos de los ultimos cierres, en anillo
+int      g_km[{{ n_ordenes }}][FORJA_K_MAX]; // las condiciones del Self-Healer activas al entrar
+int      g_kn[{{ n_ordenes }}];              // cierres contados de cada orden
+{% endif %}
+{% if coma %}
+bool     g_coma[{{ n_ordenes }}];            // Self-Healer en coma: las entradas van en papel
+int      g_pp_orden[];                       // posiciones en papel
+double   g_pp_sentido[], g_pp_entrada[], g_pp_sl[], g_pp_tp[], g_pp_lotes[];
+int      g_pp_mascara[];
+datetime g_pc_t[];                           // sus cierres, a la espera de contarlos en orden
+int      g_pc_orden[], g_pc_mascara[];
+double   g_pc_neto[];
+void     GuardianAbrirPapel(const int orden, const double sentido, const double entrada, const double sl, const double tp,
+                            const double lotes, const int mascara);
+void     GuardianPapelHasta(int &pc, const datetime hasta);
+{% endif %}
 {% if not mql4 %}
 long     g_pos[];                    // posiciones abiertas: su volumen sin cerrar y la comision de entrada
 double   g_pos_vol[];
 double   g_pos_com[];
+double   g_pos_acum[];               // y el neto de sus cierres parciales
 {% endif %}
 
 string GuardianClave(const string k)
@@ -49,6 +68,40 @@ void GuardianGuardar()
       GlobalVariableSet(GuardianClave("n" + IntegerToString(o)), g_pausa_n[o]);
       GlobalVariableSet(GuardianClave("d" + IntegerToString(o)), (double)g_pausa_dia[o]);
      }
+{% if coma %}
+   for(int o = 0; o < {{ n_ordenes }}; o++)
+      GlobalVariableSet(GuardianClave("c" + IntegerToString(o)), g_coma[o] ? 1.0 : 0.0);
+   GlobalVariableSet(GuardianClave("np"), ArraySize(g_pp_orden));
+   for(int i = 0; i < ArraySize(g_pp_orden); i++)
+     {
+      string s = IntegerToString(i);
+      GlobalVariableSet(GuardianClave("po" + s), g_pp_orden[i]);
+      GlobalVariableSet(GuardianClave("pd" + s), g_pp_sentido[i]);
+      GlobalVariableSet(GuardianClave("pe" + s), g_pp_entrada[i]);
+      GlobalVariableSet(GuardianClave("ps" + s), g_pp_sl[i]);
+      GlobalVariableSet(GuardianClave("pt" + s), g_pp_tp[i]);
+      GlobalVariableSet(GuardianClave("pl" + s), g_pp_lotes[i]);
+      GlobalVariableSet(GuardianClave("pm" + s), g_pp_mascara[i]);
+     }
+   // Y sus cierres aun sin contar: sin ellos, un reinicio antes de la barra siguiente los perderia.
+   GlobalVariableSet(GuardianClave("nc"), ArraySize(g_pc_orden));
+   for(int i = 0; i < ArraySize(g_pc_orden); i++)
+     {
+      string s = IntegerToString(i);
+      GlobalVariableSet(GuardianClave("co" + s), g_pc_orden[i]);
+      GlobalVariableSet(GuardianClave("ct" + s), (double)g_pc_t[i]);
+      GlobalVariableSet(GuardianClave("cn" + s), g_pc_neto[i]);
+      GlobalVariableSet(GuardianClave("cm" + s), g_pc_mascara[i]);
+     }
+{% endif %}
+{% for o in anillo %}
+   GlobalVariableSet(GuardianClave("kn{{ o }}"), g_kn[{{ o }}]);
+   for(int i = 0; i < MathMin(g_kn[{{ o }}], FORJA_K_MAX); i++)
+     {
+      GlobalVariableSet(GuardianClave("k{{ o }}_" + IntegerToString(i)), g_k[{{ o }}][i]);
+      GlobalVariableSet(GuardianClave("km{{ o }}_" + IntegerToString(i)), g_km[{{ o }}][i]);
+     }
+{% endfor %}
   }
 
 bool GuardianVisto(const long ticket)
@@ -94,6 +147,14 @@ void GuardianIniciar()
    for(int o = 0; o < {{ n_ordenes }}; o++)
       g_pausa_t[o] = 0;
    ArrayResize(g_vistos, 0);
+{% if anillo %}
+   ArrayInitialize(g_kn, 0);
+{% endif %}
+{% if coma %}
+   ArrayInitialize(g_coma, false);
+   ArrayResize(g_pp_orden, 0);
+   ArrayResize(g_pc_orden, 0);
+{% endif %}
    g_pico = balance;
    g_desde = TimeCurrent();
    if(GlobalVariableCheck(GuardianClave("desde")))
@@ -111,6 +172,40 @@ void GuardianIniciar()
          g_pausa_n[o] = (int)GlobalVariableGet(GuardianClave("n" + IntegerToString(o)));
          g_pausa_dia[o] = (long)GlobalVariableGet(GuardianClave("d" + IntegerToString(o)));
         }
+{% if coma %}
+      for(int o = 0; o < {{ n_ordenes }}; o++)
+         g_coma[o] = GlobalVariableCheck(GuardianClave("c" + IntegerToString(o))) && GlobalVariableGet(GuardianClave("c" + IntegerToString(o))) > 0.5;
+      int np = GlobalVariableCheck(GuardianClave("np")) ? (int)GlobalVariableGet(GuardianClave("np")) : 0;
+      for(int i = 0; i < np; i++)
+        {
+         string s = IntegerToString(i);
+         GuardianAbrirPapel((int)GlobalVariableGet(GuardianClave("po" + s)), GlobalVariableGet(GuardianClave("pd" + s)),
+                            GlobalVariableGet(GuardianClave("pe" + s)), GlobalVariableGet(GuardianClave("ps" + s)),
+                            GlobalVariableGet(GuardianClave("pt" + s)), GlobalVariableGet(GuardianClave("pl" + s)),
+                            (int)GlobalVariableGet(GuardianClave("pm" + s)));
+        }
+      int nc = GlobalVariableCheck(GuardianClave("nc")) ? (int)GlobalVariableGet(GuardianClave("nc")) : 0;
+      ArrayResize(g_pc_orden, nc);
+      ArrayResize(g_pc_t, nc);
+      ArrayResize(g_pc_neto, nc);
+      ArrayResize(g_pc_mascara, nc);
+      for(int i = 0; i < nc; i++)
+        {
+         string s = IntegerToString(i);
+         g_pc_orden[i] = (int)GlobalVariableGet(GuardianClave("co" + s));
+         g_pc_t[i] = (datetime)GlobalVariableGet(GuardianClave("ct" + s));
+         g_pc_neto[i] = GlobalVariableGet(GuardianClave("cn" + s));
+         g_pc_mascara[i] = (int)GlobalVariableGet(GuardianClave("cm" + s));
+        }
+{% endif %}
+{% for o in anillo %}
+      g_kn[{{ o }}] = GlobalVariableCheck(GuardianClave("kn{{ o }}")) ? (int)GlobalVariableGet(GuardianClave("kn{{ o }}")) : 0;
+      for(int i = 0; i < MathMin(g_kn[{{ o }}], FORJA_K_MAX); i++)
+        {
+         g_k[{{ o }}][i] = GlobalVariableGet(GuardianClave("k{{ o }}_" + IntegerToString(i)));
+         g_km[{{ o }}][i] = GlobalVariableCheck(GuardianClave("km{{ o }}_" + IntegerToString(i))) ? (int)GlobalVariableGet(GuardianClave("km{{ o }}_" + IntegerToString(i))) : 0;
+        }
+{% endfor %}
      }
    g_dia = DiaDe(TimeCurrent());
    g_dia_ini = balance - GuardianMovido((datetime)(g_dia * 86400));
@@ -142,14 +237,64 @@ bool GuardianPausada(const int orden, const bool bloqueo)
    return pausada;
   }
 
+{% if anillo %}
+//+------------------------------------------------------------------+
+//| Un cierre completo, real o en papel, al anillo de su orden; y la |
+//| coma del Self-Healer, como `anotar_cierre` del motor.            |
+//+------------------------------------------------------------------+
+void GuardianAnillo(const int orden, const double neto, const int mascara)
+  {
+   g_k[orden][g_kn[orden] % FORJA_K_MAX] = neto;
+   g_km[orden][g_kn[orden] % FORJA_K_MAX] = mascara;
+   g_kn[orden]++;
+{% for o in coma %}
+   if(orden == {{ o.indice }})
+     {
+      int total = g_kn[orden];
+      int n = MathMin(MathMin(total, {{ o.sanador.p["ventana"] }}), FORJA_K_MAX);
+      if(n >= {{ o.sanador.p["minimo"] }} && {{ o.sanador.p["pf_coma"] }} > 0.0)
+        {
+         double sg = 0.0, sp = 0.0;
+         for(int i = total - 1; i > total - n - 1; i--)
+           {
+            double v = g_k[orden][i % FORJA_K_MAX];
+            if(v > 0.0)
+               sg += v;
+            else
+               if(v < 0.0)
+                  sp -= v;
+           }
+         if(!g_coma[orden])
+           {
+            if(sp > 0.0 && sg < {{ o.sanador.p["pf_coma"] }} * sp)
+              {
+               g_coma[orden] = true;
+               PrintFormat("Forja: el Self-Healer pasa la orden %d a coma en papel", orden);
+              }
+           }
+         else
+            if(sp == 0.0 || sg >= {{ o.sanador.p["pf_min"] }} * sp)
+              {
+               g_coma[orden] = false;
+               PrintFormat("Forja: la orden %d sale de la coma", orden);
+              }
+        }
+     }
+{% endfor %}
+  }
+
+{% endif %}
 //+------------------------------------------------------------------+
 //| Tras cada cierre de una orden: su racha y el drawdown del balance |
 //+------------------------------------------------------------------+
-void GuardianTrasCierre(const int orden, const double neto, const bool ultimo, const datetime cuando, const long dia, const double balance)
+void GuardianTrasCierre(const int orden, const double neto, const double total, const int mascara, const bool ultimo, const datetime cuando, const long dia, const double balance)
   {
    datetime barra = iTime(_Symbol, FORJA_TF, iBarShift(_Symbol, FORJA_TF, cuando, false));
    if(ultimo)  // un cierre parcial no cuenta en la racha
      {
+{% if anillo %}
+      GuardianAnillo(orden, total, mascara);  // el neto de toda la posicion, como el motor
+{% endif %}
       g_racha[orden] = neto < 0.0 ? g_racha[orden] + 1 : 0;
 {% for o in ea.ordenes if o.perdidas %}
       if(orden == {{ o.indice }} && g_racha[orden] >= {{ o.perdidas.p["perdidas"] }})
@@ -183,7 +328,7 @@ int GuardianPosicion(const long pos)
 //| Los movimientos del balance desde el ultimo contado, en orden.   |
 //| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
 //+------------------------------------------------------------------+
-int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[])
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &totales[])
   {
    int n = 0;
 {% if mql4 %}
@@ -204,10 +349,14 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(ultimo, n + 1, 16);
       ArrayResize(abierta, n + 1, 16);
       ArrayResize(tipos, n + 1, 16);
+      ArrayResize(mascara, n + 1, 16);
+      mascara[n] = 0;
+      ArrayResize(totales, n + 1, 16);
       t[n] = cuando;
       ticket[n] = OrderTicket();
       efecto[n] = OrderProfit() + OrderSwap() + OrderCommission();
       neto[n] = efecto[n];
+      totales[n] = efecto[n];
       bool nuestro = OrderType() <= OP_SELL && OrderSymbol() == _Symbol
                      && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + {{ n_ordenes }};
       orden[n] = nuestro ? OrderMagicNumber() - ForjaMagico : -1;
@@ -240,6 +389,8 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
          int to = orden[k]; orden[k] = orden[k - 1]; orden[k - 1] = to;
          double tn = neto[k]; neto[k] = neto[k - 1]; neto[k - 1] = tn;
          bool tu = ultimo[k]; ultimo[k] = ultimo[k - 1]; ultimo[k - 1] = tu;
+         int tm = mascara[k]; mascara[k] = mascara[k - 1]; mascara[k - 1] = tm;
+         double tt2 = totales[k]; totales[k] = totales[k - 1]; totales[k - 1] = tt2;
         }
 {% else %}
    if(!HistorySelect(g_desde, TimeCurrent() + 1))
@@ -263,15 +414,19 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       int o = -1;
       double resultado = e;
       bool fin = false;
+      int m = 0;
+      double acum = 0.0;
       if(nuestro && entrada == DEAL_ENTRY_IN && GuardianPosicion(pos) < 0)
         {
          int k = ArraySize(g_pos);
          ArrayResize(g_pos, k + 1, 16);
          ArrayResize(g_pos_vol, k + 1, 16);
          ArrayResize(g_pos_com, k + 1, 16);
+         ArrayResize(g_pos_acum, k + 1, 16);
          g_pos[k] = pos;
          g_pos_vol[k] = vol;
          g_pos_com[k] = comision;
+         g_pos_acum[k] = 0.0;
         }
       if(nuestro && (entrada == DEAL_ENTRY_OUT || entrada == DEAL_ENTRY_OUT_BY))
         {
@@ -287,17 +442,31 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
             fin = g_pos_vol[k] <= 1e-8;
             if(fin)
               {
+               acum = g_pos_acum[k];
                int ult = ArraySize(g_pos) - 1;
                g_pos[k] = g_pos[ult];
                g_pos_vol[k] = g_pos_vol[ult];
                g_pos_com[k] = g_pos_com[ult];
+               g_pos_acum[k] = g_pos_acum[ult];
                ArrayResize(g_pos, ult);
                ArrayResize(g_pos_vol, ult);
                ArrayResize(g_pos_com, ult);
+               ArrayResize(g_pos_acum, ult);
               }
+            else
+               g_pos_acum[k] += resultado;
            }
          else
             fin = !PositionSelectByTicket((ulong)pos);  // abierta antes de arrancar el EA
+{% if sanador %}
+         // Las condiciones del Self-Healer activas al entrar, anotadas con la posicion.
+         string clave = GuardianClave("m" + IntegerToString(pos));
+         if(fin && GlobalVariableCheck(clave))
+           {
+            m = (int)GlobalVariableGet(clave);
+            GlobalVariableDel(clave);
+           }
+{% endif %}
         }
       ArrayResize(t, n + 1, 16);
       ArrayResize(ticket, n + 1, 16);
@@ -305,6 +474,10 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(orden, n + 1, 16);
       ArrayResize(neto, n + 1, 16);
       ArrayResize(ultimo, n + 1, 16);
+      ArrayResize(mascara, n + 1, 16);
+      mascara[n] = m;
+      ArrayResize(totales, n + 1, 16);
+      totales[n] = resultado + acum;
       t[n] = cuando;
       ticket[n] = (long)d;
       efecto[n] = e;
@@ -327,12 +500,25 @@ void GuardianCierres()
    datetime t[];
    long ticket[];
    double efecto[], neto[];
-   int orden[];
+   int orden[], mascara[];
    bool ultimo[];
+   double total[];
    double balance = {{ balance }};
-   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo);
+   int n = GuardianNuevos(t, ticket, efecto, orden, neto, ultimo, mascara, total);
+{% if coma %}
+   int pc = 0;  // los cierres en papel ya contados
+   if(n == 0)
+     {
+      GuardianPapelHasta(pc, TimeCurrent() + 1);
+      ArrayResize(g_pc_orden, 0);
+      if(pc > 0)
+         GuardianGuardar();
+      return;
+     }
+{% else %}
    if(n == 0)
       return;
+{% endif %}
    for(int i = 0; i < n; i++)
       balance -= efecto[i];
    for(int i = 0; i < n; i++)
@@ -352,9 +538,16 @@ void GuardianCierres()
       int k = ArraySize(g_vistos);
       ArrayResize(g_vistos, k + 1, 16);
       g_vistos[k] = ticket[i];
+{% if coma %}
+      GuardianPapelHasta(pc, t[i]);
+{% endif %}
       if(orden[i] >= 0)
-         GuardianTrasCierre(orden[i], neto[i], ultimo[i], t[i], dia, balance);
+         GuardianTrasCierre(orden[i], neto[i], total[i], mascara[i], ultimo[i], t[i], dia, balance);
      }
+{% if coma %}
+   GuardianPapelHasta(pc, TimeCurrent() + 1);
+   ArrayResize(g_pc_orden, 0);
+{% endif %}
    GuardianGuardar();
   }
 
@@ -473,6 +666,312 @@ bool GuardianEnRecuperacion(const double dd_pct)
   {
    double balance = {{ balance }};
    return g_pico > 0.0 && g_pico - balance >= g_pico * dd_pct / 100.0;
+  }
+
+{% endif %}
+{% if kelly %}
+//+------------------------------------------------------------------+
+//| Kelly fraccional (ADR-0018), como `kelly_pct` del motor: con los |
+//| ultimos cierres de la orden, del mas antiguo al mas reciente.    |
+//+------------------------------------------------------------------+
+double GuardianKelly(const int orden, const double fraccion, const double inicial, const double piso, const double tope, const int ventana, const int minimo)
+  {
+   int total = g_kn[orden];
+   int n = MathMin(MathMin(total, ventana), FORJA_K_MAX);
+   if(n < minimo)
+      return MathMin(inicial, tope);
+   int ganan = 0, pierden = 0;
+   double sg = 0.0, sp = 0.0;
+   for(int i = total - n; i < total; i++)
+     {
+      double v = g_k[orden][i % FORJA_K_MAX];
+      if(v > 0.0)
+        {
+         ganan++;
+         sg += v;
+        }
+      else
+         if(v < 0.0)
+           {
+            pierden++;
+            sp -= v;
+           }
+     }
+   if(pierden == 0)
+      return tope;
+   if(ganan == 0)
+      return MathMin(piso, tope);
+   double w = (double)ganan / n;
+   double b = (sg / ganan) / (sp / pierden);
+   double f = fraccion * (w - (1.0 - w) / b) * 100.0;
+   return MathMin(MathMax(f, piso), tope);
+  }
+
+{% endif %}
+{% if sanador %}
+//+------------------------------------------------------------------+
+//| Self-Healer (ADR-0044), como `sanador` del motor: con los        |
+//| ultimos cierres de la orden, del mas reciente al mas antiguo, si |
+//| esta degradada y la condicion desactivada (-1: ninguna).         |
+//+------------------------------------------------------------------+
+bool GuardianSanador(const int orden, int &desactivada)
+  {
+   desactivada = -1;
+   int ventana = 0, minimo = 0, racha_max = 0, nc = 0;
+   double pf_min = 0.0, acierto_min = 0.0;
+{% for o in sanador %}
+   if(orden == {{ o.indice }})
+     {
+      ventana = {{ o.sanador.p["ventana"] }};
+      minimo = {{ o.sanador.p["minimo"] }};
+      racha_max = {{ o.sanador.p["racha_max"] }};
+      pf_min = {{ o.sanador.p["pf_min"] }};
+      acierto_min = {{ o.sanador.p["acierto_min_pct"] }};
+      nc = {{ o.sanador.e | length }};
+     }
+{% endfor %}
+   int total = g_kn[orden];
+   int n = MathMin(MathMin(total, ventana), FORJA_K_MAX);
+   if(ventana == 0 || n < minimo)
+      return false;
+   int ganan = 0, racha = 0;
+   bool en_racha = true;
+   double sg = 0.0, sp = 0.0;
+   double por_condicion[3] = {0.0, 0.0, 0.0};
+   for(int i = total - 1; i > total - n - 1; i--)
+     {
+      double v = g_k[orden][i % FORJA_K_MAX];
+      if(v > 0.0)
+        {
+         ganan++;
+         sg += v;
+        }
+      else
+         if(v < 0.0)
+            sp -= v;
+      if(en_racha && v < 0.0)
+         racha++;
+      else
+         en_racha = false;
+      int m = g_km[orden][i % FORJA_K_MAX];
+      for(int c = 0; c < 3; c++)
+         if(((m >> c) & 1) != 0)
+            por_condicion[c] += v;
+     }
+   bool degradada = sp > 0.0 && sg < pf_min * sp;
+   degradada = degradada || ganan * 100.0 < acierto_min * n;
+   degradada = degradada || (racha_max > 0 && racha >= racha_max);
+   if(!degradada)
+      return false;
+   for(int c = 0; c < nc; c++)
+      if(por_condicion[c] < 0.0 && (desactivada < 0 || por_condicion[c] < por_condicion[desactivada]))
+         desactivada = c;
+   return true;
+  }
+
+bool GuardianDegradada(const int orden)
+  {
+   int desactivada;
+   return GuardianSanador(orden, desactivada);
+  }
+
+//+------------------------------------------------------------------+
+//| Las condiciones desactivables activas en la ultima barra cerrada |
+//+------------------------------------------------------------------+
+int GuardianMascara(const int orden)
+  {
+   int m = 0;
+{% for o in sanador %}
+   if(orden == {{ o.indice }})
+     {
+{% for c in ["c1", "c2", "c3"] if c in o.sanador.e %}
+      if(Valido({{ o.sanador.e[c] }}[0]) && {{ o.sanador.e[c] }}[0] != 0.0)
+         m |= {{ 2 ** loop.index0 }};
+{% endfor %}
+     }
+{% endfor %}
+   return m;
+  }
+
+void GuardianAnotarMascara(const int orden, const ulong posicion)
+  {
+   int m = GuardianMascara(orden);
+   if(m != 0)
+      GlobalVariableSet(GuardianClave("m" + IntegerToString((long)posicion)), m);
+  }
+
+//+------------------------------------------------------------------+
+//| No se abre nada con la condicion desactivada activa              |
+//+------------------------------------------------------------------+
+bool GuardianDesactivada(const int orden)
+  {
+   int desactivada;
+   GuardianSanador(orden, desactivada);
+   return desactivada >= 0 && ((GuardianMascara(orden) >> desactivada) & 1) != 0;
+  }
+
+{% endif %}
+{% if coma %}
+//+------------------------------------------------------------------+
+//| Coma en papel (ADR-0044): la posicion se sigue sin dinero, con   |
+//| su stop y su objetivo, y su cierre cuenta en el anillo.          |
+//+------------------------------------------------------------------+
+bool GuardianEnComa(const int orden)
+  {
+   return g_coma[orden];
+  }
+
+void GuardianAbrirPapel(const int orden, const double sentido, const double entrada, const double sl, const double tp,
+                        const double lotes, const int mascara)
+  {
+   int k = ArraySize(g_pp_orden);
+   ArrayResize(g_pp_orden, k + 1, 8);
+   ArrayResize(g_pp_sentido, k + 1, 8);
+   ArrayResize(g_pp_entrada, k + 1, 8);
+   ArrayResize(g_pp_sl, k + 1, 8);
+   ArrayResize(g_pp_tp, k + 1, 8);
+   ArrayResize(g_pp_lotes, k + 1, 8);
+   ArrayResize(g_pp_mascara, k + 1, 8);
+   g_pp_orden[k] = orden;
+   g_pp_sentido[k] = sentido;
+   g_pp_entrada[k] = entrada;
+   g_pp_sl[k] = sl;
+   g_pp_tp[k] = tp;
+   g_pp_lotes[k] = lotes;
+   g_pp_mascara[k] = mascara;
+  }
+
+int GuardianPapelAbiertas(const int orden)
+  {
+   int n = 0;
+   for(int i = 0; i < ArraySize(g_pp_orden); i++)
+      if(g_pp_orden[i] == orden)
+         n++;
+   return n;
+  }
+
+//+------------------------------------------------------------------+
+//| La entrada en papel, con el precio y los niveles de EntrarMercado |
+//+------------------------------------------------------------------+
+bool GuardianEntrarPapel(const int orden, const double sentido, const double dist_stop, const double pct_stop,
+                         const double dist_objetivo, const double r_objetivo, const double lotes_pedidos)
+  {
+   double lotes = NormalizarLote(lotes_pedidos);
+   if(lotes <= 0.0)
+      return false;
+   double precio = SymbolInfoDouble(_Symbol, sentido > 0.0 ? SYMBOL_ASK : SYMBOL_BID);
+   double dist = AjustarStop(pct_stop > 0.0 ? pct_stop / 100.0 * precio : dist_stop);
+   double hasta = r_objetivo > 0.0 ? r_objetivo * dist : dist_objetivo;
+   double sl = dist > 0.0 ? NormalizeDouble(precio - sentido * dist, _Digits) : 0.0;
+   double tp = hasta > 0.0 ? NormalizeDouble(precio + sentido * hasta, _Digits) : 0.0;
+   GuardianAbrirPapel(orden, sentido, precio, sl, tp, lotes, GuardianMascara(orden));
+   PrintFormat("Forja: entrada en papel de la orden %d a %.5f", orden, precio);
+   GuardianGuardar();
+   return true;
+  }
+
+//+------------------------------------------------------------------+
+//| Al empezar cada minuto: el stop y el objetivo de lo que va en    |
+//| papel con la barra de M1 que acaba de cerrar, como el motor en   |
+//| el tester (`revisar_barra` con `al_nivel`): sale al nivel y, si  |
+//| se tocan los dos, decide el recorrido de la barra. La venta mira |
+//| el ask (el bid mas el spread de la barra).                       |
+//+------------------------------------------------------------------+
+void GuardianPapelTick()
+  {
+   static datetime minuto = 0;
+   datetime ahora = iTime(_Symbol, PERIOD_M1, 0);
+   if(ahora == minuto)
+      return;
+   bool primero = minuto == 0;
+   minuto = ahora;
+   if(primero || ArraySize(g_pp_orden) == 0)
+      return;
+   double h = iHigh(_Symbol, PERIOD_M1, 1), l = iLow(_Symbol, PERIOD_M1, 1);
+   bool alcista = iClose(_Symbol, PERIOD_M1, 1) > iOpen(_Symbol, PERIOD_M1, 1);
+   double sp = (double)iSpread(_Symbol, PERIOD_M1, 1) * _Point;
+   datetime t1 = iTime(_Symbol, PERIOD_M1, 1);
+   double valor = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE) / SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
+   bool cambio = false;
+   for(int i = ArraySize(g_pp_orden) - 1; i >= 0; i--)
+     {
+      double d = g_pp_sentido[i];
+      double alto = d > 0.0 ? h : h + sp, bajo = d > 0.0 ? l : l + sp;
+      double salida = 0.0;
+      bool sale = false;
+      bool toca_sl = g_pp_sl[i] > 0.0 && (d > 0.0 ? bajo <= g_pp_sl[i] : alto >= g_pp_sl[i]);
+      bool toca_tp = g_pp_tp[i] > 0.0 && (d > 0.0 ? alto >= g_pp_tp[i] : bajo <= g_pp_tp[i]);
+      // Los dos en la barra: el recorrido del modelo de 1 minuto OHLC, como el motor.
+      if(toca_sl && toca_tp && (d > 0.0 ? !alcista : alcista))
+         toca_sl = false;
+      if(toca_sl)
+        {
+         sale = true;
+         salida = g_pp_sl[i];
+        }
+      else
+         if(toca_tp)
+           {
+            sale = true;
+            salida = g_pp_tp[i];
+           }
+      if(!sale)
+         continue;
+      int k = ArraySize(g_pc_orden);
+      ArrayResize(g_pc_orden, k + 1, 8);
+      ArrayResize(g_pc_t, k + 1, 8);
+      ArrayResize(g_pc_neto, k + 1, 8);
+      ArrayResize(g_pc_mascara, k + 1, 8);
+      g_pc_orden[k] = g_pp_orden[i];
+      g_pc_t[k] = t1;
+      g_pc_neto[k] = d * (salida - g_pp_entrada[i]) * g_pp_lotes[i] * valor;
+      g_pc_mascara[k] = g_pp_mascara[i];
+      PrintFormat("Forja: cierre en papel de la orden %d: %.2f", g_pp_orden[i], g_pc_neto[k]);
+      int ult = ArraySize(g_pp_orden) - 1;
+      g_pp_orden[i] = g_pp_orden[ult];
+      g_pp_sentido[i] = g_pp_sentido[ult];
+      g_pp_entrada[i] = g_pp_entrada[ult];
+      g_pp_sl[i] = g_pp_sl[ult];
+      g_pp_tp[i] = g_pp_tp[ult];
+      g_pp_lotes[i] = g_pp_lotes[ult];
+      g_pp_mascara[i] = g_pp_mascara[ult];
+      ArrayResize(g_pp_orden, ult);
+      ArrayResize(g_pp_sentido, ult);
+      ArrayResize(g_pp_entrada, ult);
+      ArrayResize(g_pp_sl, ult);
+      ArrayResize(g_pp_tp, ult);
+      ArrayResize(g_pp_lotes, ult);
+      ArrayResize(g_pp_mascara, ult);
+      cambio = true;
+     }
+   if(cambio)
+      GuardianGuardar();
+  }
+
+//+------------------------------------------------------------------+
+//| Cuenta los cierres en papel de antes de esa hora, en su orden    |
+//+------------------------------------------------------------------+
+void GuardianPapelHasta(int &pc, const datetime hasta)
+  {
+   while(pc < ArraySize(g_pc_orden) && g_pc_t[pc] <= hasta)
+     {
+      GuardianAnillo(g_pc_orden[pc], g_pc_neto[pc], g_pc_mascara[pc]);
+      pc++;
+     }
+  }
+
+{% endif %}
+{% if sanador %}
+//+------------------------------------------------------------------+
+//| El lote recortado por el Self-Healer, sin bajar del minimo si    |
+//| sin recortar llegaba: si no, la orden no volveria a operar, ni   |
+//| en papel, y la ventana no se moveria (como el motor).            |
+//+------------------------------------------------------------------+
+double GuardianRecorte(const double lotes, const double factor)
+  {
+   double minimo = SymbolInfoDouble(_Symbol, SYMBOL_VOLUME_MIN);
+   double r = lotes * factor;
+   return lotes >= minimo - 1e-12 && r < minimo ? minimo : r;
   }
 
 {% endif %}

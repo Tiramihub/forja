@@ -1,0 +1,3 @@
+{# Kelly fraccional con tope (ADR-0018): los cierres de su orden los cuenta el Guardian
+   (GuardianKelly, en guardian.j2). #}
+{% macro lotes(n) %}LotesPorRiesgo(AccountInfoDouble(ACCOUNT_EQUITY) * GuardianKelly({{ n.extra["orden"] }}, {{ n.p["fraccion"] }}, {{ n.p["inicial_pct"] }}, {{ n.p["piso_pct"] }}, {{ n.p["tope_pct"] }}, {{ n.p["ventana"] }}, {{ n.p["minimo"] }}) / 100.0, dist){% endmacro %}

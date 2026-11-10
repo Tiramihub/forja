@@ -286,3 +286,70 @@ tras reiniciar el EA; el drawdown del EA es el de la cuenta (retiradas y otros E
 búsquedas del Quant Lab no se heredan en la N del EA recreado.
 
 **Siguiente:** la fase 5b (IA, Self-Healer, anomalías, análisis de mercado y escáner), con su plan.
+
+## Avance de la fase 5b
+
+- **Riesgo en modo recuperación** (ADR-0018): el riesgo baja mientras el balance esté por debajo de
+  su máximo; paridad real (referencia 33, EURUSD, 826 de 826).
+- **Análisis cuantitativo de mercado** (14 secciones, Benjamini-Hochberg y estabilidad en tercios) y
+  **escáner de las 8 familias** con sus 14 métricas, «best», «avoid» y aviso de cambio de régimen,
+  con sus pantallas. Todo termina en el corte del activo (ADR-0037) y cada mirada cuenta.
+- **Nodos de IA** `ia.perceptron` e `ia.bosque` (el `ia.random_forest` de ADR-0017): walk-forward
+  sin mirar el futuro y modelo congelado en el grafo (ADR-0043, `forja congelar`); familia `ia`
+  medida en el tester sin divergencias y referencia 34 con paridad real.
+- **Kelly** (ADR-0018): `riesgo.kelly` (fraccional con tope) y `riesgo.kelly_regimen` (el tope del
+  estado del clasificador en la última barra cerrada; en su calentamiento, el más bajo). Mira los
+  últimos cierres completos de su orden; hasta tener el mínimo usa el riesgo inicial, y con Kelly
+  negativo, el piso, para seguir midiendo. El EA guarda los cierres en variables globales, como el
+  resto del Guardian. Referencia 35 con paridad real.
+
+- **Self-Healer, primer paso** (ADR-0044): `guardian.self_healer` mide los últimos cierres de su
+  orden y, degradado, recorta el lote, ajusta el stop y desactiva la condición (c1 a c3) que más
+  pierde. Solo MT5 de momento. Referencia 36 con paridad real.
+
+- **Coma en papel del Self-Healer** (ADR-0044): con el profit factor de la ventana por debajo de
+  «pf_coma», las entradas van en papel (sin balance ni margen) hasta que la ventana vuelve a
+  «pf_min»; el EA revisa el papel con cada barra de M1, como el motor. Regla G14: solo en órdenes a mercado con stop y
+  objetivo. Referencia 37 con paridad real.
+- **Enjambre, Smart Router y puerta de confianza** (ADR-0045): familia de golden `ia_enjambre`
+  sin divergencias y referencia 38 con paridad real.
+
+- **Q-learning** (ADR-0046): tabular, con memoria finita; familia `ia_qlearning` sin divergencias y
+  referencia 39 con paridad real.
+
+- **LSTM** (ADR-0047): PyTorch en CPU y ONNX; familia `ia_lstm` sin divergencias en el tester (el
+  ONNX da en MT5 la misma probabilidad que en el motor) y referencia 40 compilada. **Su paridad
+  real está pendiente:** el 2026-11-10 MT5 se estaba actualizando y no dejaba arrancar el tester.
+
+### Cierre de la fase 5b (2026-11-10)
+
+| # | Criterio | Estado |
+|---|---|---|
+| 1 | Nodos de IA en walk-forward, con semilla y congelados al exportar (ADR-0017, 0043, 0045 a 0047) | Hecho: 7 nodos, 4 familias de golden sin divergencias, refs. 34 y 38 a 40 |
+| 2 | Self-Healer sin reoptimizar, con coma en papel, y guardián de anomalías (ADR-0018, 0044) | Hecho: refs. 32, 36 y 37 con paridad real |
+| 3 | Riesgo: modo recuperación y Kelly con tope y por régimen | Hecho: refs. 33 y 35 con paridad real |
+| 4 | Análisis cuantitativo de mercado y escáner, sin enseñar el holdout | Hecho, con sus pantallas |
+| 5 | Golden y lookahead de cada nodo; paridad real del Guardian, el Self-Healer y la IA | Hecho: tras la revisión, las 41 referencias compilan y las 40 pasan la paridad real en MT5 |
+
+**Revisión del cierre** (un subagente, sobre todo lo de la 5b). Encontró y quedaron corregidos, con su
+prueba:
+- **un modelo congelado se evaluaba sobre las barras con que se entrenó**: un backtest o la suite
+  de validación de un grafo congelado daban resultados dentro de muestra (sobre ruido, un bosque
+  acertaba un 70 % congelado y un 49 % en walk-forward). Ahora las barras anteriores a su «hasta»
+  van en walk-forward; solo la paridad y el golden usan el congelado en todas, como el EA;
+- un modelo que no encaja con sus entradas (regla G15) y congelar en otro timeframe;
+- los cierres en papel sin contar se perdían si el EA se reiniciaba;
+- el recorte del lote del Self-Healer podía dejar una orden sin operar para siempre;
+- la autocorrelación del análisis de mercado salía siempre +1, y su «barra grande» usaba la
+  desviación de todo el histórico;
+- la G14 aceptaba la coma sin stop ni objetivo;
+- la prueba genérica de lookahead no probaba los nodos de IA (ventanas mayores que los datos);
+- el Kelly y el Self-Healer contaban, tras un parcial, solo el último cierre;
+- un nodo de IA que lee otro se congelaba con la salida en walk-forward del de arriba;
+- detalles: el escáner anotaba el inicio de todo el histórico, la caché de modelos ONNX crecía sin
+  límite y la máscara del EA no trataba como inactivo un valor no válido.
+
+Quedan documentadas (`docs/mql.md`): la barra con el cierre igual a la apertura en el modelo de 1
+minuto OHLC y el recorte del Self-Healer en una orden pendiente.
+
+**Siguiente:** la fase 6 (Copilot, prop firm y portafolio), con su plan, que revisa Adrián.

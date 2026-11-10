@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G13).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G15).
 
 | Código | Regla |
 |---|---|
@@ -16,6 +16,8 @@
 | G11 | ningún nodo que repinta; se usa su variante confirmada |
 | G12 | un gestor (nodos `gestion.*`) no lleva órdenes: gestiona, no abre |
 | G13 | una orden lleva como mucho un nodo de cada tipo del Guardian |
+| G14 | la coma en papel del Self-Healer solo va en órdenes a mercado con stop y objetivo |
+| G15 | un modelo congelado es de su tipo de nodo y tiene tantos rasgos como entradas conectadas |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -159,7 +161,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G13 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G15 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -171,6 +173,8 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g11_repintado(ctx)
     _g12_gestor(ctx)
     _g13_guardian(ctx)
+    _g14_coma(ctx)
+    _g15_modelo(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -345,6 +349,83 @@ def _g13_guardian(ctx: _Contexto) -> None:
                       "usa uno solo")  # fmt: skip
         else:
             vistos[clave] = n.id
+
+
+# Lo que el EA sabe seguir en papel: el stop y el objetivo iniciales (ADR-0044).
+_SALIDAS_EN_PAPEL = frozenset(
+    {
+        "salida.stop_fijo",
+        "salida.stop_atr",
+        "salida.stop_pct",
+        "salida.objetivo_fijo",
+        "salida.objetivo_atr",
+        "salida.objetivo_r",
+    }
+)
+
+
+def _g14_coma(ctx: _Contexto) -> None:
+    """La coma en papel del Self-Healer sigue cada posición sin dinero: el EA solo sabe hacerlo
+    con una orden a mercado cuyas salidas sean el stop y el objetivo (ADR-0044)."""
+    for n in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+        ref = n.entradas.get("orden")
+        coma = n.params.get("pf_coma")
+        if n.tipo != "guardian.self_healer" or ref is None or coma is None:
+            continue
+        if not isinstance(coma, ParamNumerico) or float(coma.valor) <= 0.0:
+            continue
+        orden = ctx.origen_en_grafo(ref)
+        if orden is None or orden not in ctx.nodos:
+            continue
+        if ctx.nodos[orden].tipo != "orden.mercado":
+            ctx.error("G14", n.id, f"la coma en papel necesita una orden a mercado ({orden})")
+        tiene = {
+            m.tipo.split(".")[1].split("_")[0]
+            for m in ctx.grafo.nodos
+            if m.tipo in _SALIDAS_EN_PAPEL
+            and "orden" in m.entradas
+            and ctx.origen_en_grafo(m.entradas["orden"]) == orden
+        }
+        for falta in ("stop", "objetivo"):
+            if falta not in tiene:
+                ctx.error("G14", n.id, f"la coma en papel necesita un {falta} en {orden}: sin "
+                          "él, lo que va en papel no cierra nunca")  # fmt: skip
+        for m in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+            r = m.entradas.get("orden")
+            tipo = ctx.tipos.get(m.id)
+            if r is None or tipo is None or tipo.categoria != "salida":
+                continue
+            if ctx.origen_en_grafo(r) == orden and m.tipo not in _SALIDAS_EN_PAPEL:
+                ctx.error("G14", n.id, f"la coma en papel solo admite stop y objetivo; {m.id} "
+                          f"es {m.tipo}")  # fmt: skip
+
+
+_TIPO_DE_MODELO = {
+    "ia.perceptron": "perceptron",
+    "ia.bosque": "bosque",
+    "ia.enjambre": "enjambre",
+    "ia.qlearning": "qlearning",
+    "ia.lstm": "lstm",
+}
+
+
+def _g15_modelo(ctx: _Contexto) -> None:
+    """Un modelo congelado que no encaja con su nodo daría en el EA un índice fuera del array y en
+    el motor otro error, o ignoraría una entrada sin aviso (revisión del cierre de la 5b)."""
+    for n in sorted(ctx.grafo.nodos, key=lambda x: x.id):
+        if n.modelo is None:
+            continue
+        esperado = _TIPO_DE_MODELO.get(n.tipo)
+        if esperado is None:
+            ctx.error("G15", n.id, f"{n.tipo} no lleva modelo congelado")
+            continue
+        if n.modelo.get("tipo") != esperado:
+            ctx.error("G15", n.id, f"el modelo es de tipo {n.modelo.get('tipo')!r}, no {esperado}")
+            continue
+        conectados = sum(1 for k in ("x1", "x2", "x3", "x4") if k in n.entradas)
+        if n.modelo.get("rasgos") != conectados:
+            ctx.error("G15", n.id, f"el modelo se congeló con {n.modelo.get('rasgos')} rasgos y "
+                      f"hay {conectados} conectados: vuelve a congelarlo")  # fmt: skip
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:

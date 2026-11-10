@@ -219,16 +219,28 @@ def _rupturas(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
 def _fvg(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     _, h, lo, _c = ohlc(m, p["precio"])
     ea, eb, a_s, a_i, b_s, b_i = es.fvg(h, lo, int(p["ventana"]))
-    return {"alcista": ea, "bajista": eb, "alcista_superior": a_s, "alcista_inferior": a_i,
-            "bajista_superior": b_s, "bajista_inferior": b_i}  # fmt: skip
+    return {
+        "alcista": ea,
+        "bajista": eb,
+        "alcista_superior": a_s,
+        "alcista_inferior": a_i,
+        "bajista_superior": b_s,
+        "bajista_inferior": b_i,
+    }
 
 
 @evaluador("estructura.order_blocks")
 def _order_blocks(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     o, h, lo, c = ohlc(m, p["precio"])
     a_s, a_i, a_e, b_s, b_i, b_e = es.order_blocks(o, h, lo, c, *_sw(p))
-    return {"alcista_superior": a_s, "alcista_inferior": a_i, "alcista_estado": a_e,
-            "bajista_superior": b_s, "bajista_inferior": b_i, "bajista_estado": b_e}  # fmt: skip
+    return {
+        "alcista_superior": a_s,
+        "alcista_inferior": a_i,
+        "alcista_estado": a_e,
+        "bajista_superior": b_s,
+        "bajista_inferior": b_i,
+        "bajista_estado": b_e,
+    }
 
 
 @evaluador("estructura.liquidez")
@@ -267,3 +279,120 @@ def _ttm_squeeze(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sal
     a = volatilidad.atr(h, lo, c, n)
     sq, mom = ind.ttm_squeeze(h, lo, c, a, n, float(p["desviaciones"]), float(p["multiplo"]))
     return {"squeeze": sq, "momento": mom}
+
+
+def _ia(tipo: str):  # type: ignore[no-untyped-def]
+    def evaluar(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+        from core import ia
+
+        x = np.column_stack(
+            [np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e]
+        )
+        c = m.barra.c
+        if "modelo" in p:
+            prob = ia.mezclar(
+                ia.predecir(p["modelo"], x),
+                ia.dentro_de_muestra(m.barra.ts, p),
+                lambda k: ia.walk_forward(tipo, x[:k], c[:k], p),
+            )
+        else:
+            prob = ia.walk_forward(tipo, x, c, p)
+        senal = np.nan_to_num(prob, nan=0.0) > float(p["umbral"])
+        return {"senal": senal, "probabilidad": prob}
+
+    return evaluar
+
+
+EVALUADORES_IA = {t: _ia(t) for t in ("ia.perceptron", "ia.bosque")}
+for _t, _f in EVALUADORES_IA.items():
+    evaluador(_t)(_f)
+
+
+@evaluador("ia.enjambre")
+def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El enjambre (ADR-0045): los votos de subida de sus modelos y la probabilidad media."""
+    from core import ia
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
+    c = m.barra.c
+
+    def votos_wf(k: int) -> np.ndarray:
+        return ia.walk_forward_modelos(
+            "ia.enjambre", x[:k], c[:k], p, lambda md, xs: ia.votos_enjambre(md, xs)[0]
+        )
+
+    if "modelo" in p:
+        dentro = ia.dentro_de_muestra(m.barra.ts, p)
+        votos, prob = ia.votos_enjambre(p["modelo"], x)
+        votos = ia.mezclar(votos, dentro, votos_wf)
+        prob = ia.mezclar(prob, dentro, lambda k: ia.walk_forward("ia.enjambre", x[:k], c[:k], p))
+    else:
+        votos = votos_wf(len(c))
+        prob = ia.walk_forward("ia.enjambre", x, c, p)
+    senal = np.nan_to_num(votos, nan=0.0) >= float(p["votos"])
+    return {"senal": senal, "votos": votos, "probabilidad": prob}
+
+
+@evaluador("ia.lstm")
+def _lstm(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El LSTM (ADR-0047): la probabilidad de subida con las últimas «secuencia» barras."""
+    from core import ia
+    from core.ia import lstm
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3", "x4") if k in e])
+    c = m.barra.c
+    if "modelo" in p:
+        prob = ia.mezclar(
+            lstm.predecir(p["modelo"], x),
+            ia.dentro_de_muestra(m.barra.ts, p),
+            lambda k: lstm.walk_forward(x[:k], c[:k], p),
+        )
+    else:
+        prob = lstm.walk_forward(x, c, p)
+    return {"senal": np.nan_to_num(prob, nan=0.0) > float(p["umbral"]), "probabilidad": prob}
+
+
+@evaluador("ia.qlearning")
+def _qlearning(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El agente de Q-learning (ADR-0046): su posición con memoria finita y sus señales."""
+    from core import ia
+    from core.ia import qlearning
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3") if k in e])
+    c = m.barra.c
+    if "modelo" in p:
+        pos = ia.mezclar(
+            qlearning.politica(p["modelo"], x, int(p["memoria"])),
+            ia.dentro_de_muestra(m.barra.ts, p),
+            lambda k: qlearning.walk_forward(x[:k], c[:k], p),
+        )
+    else:
+        pos = qlearning.walk_forward(x, c, p)
+    return qlearning.salidas(pos)
+
+
+@evaluador("ia.puerta_confianza")
+def _puerta_confianza(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Deja pasar la señal solo con la confianza del modelo: la probabilidad de subida para un
+    largo, y la de bajada (1 − p) para un corto (ADR-0045)."""
+    prob = np.asarray(e["probabilidad"], np.float64)
+    conf = prob if p["lado"] == "largo" else 1.0 - prob
+    ok = np.nan_to_num(conf, nan=0.0) >= float(p["umbral"])
+    return {"senal": np.asarray(e["senal"], bool) & ok}
+
+
+@evaluador("ia.smart_router")
+def _smart_router(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """La señal de la sub-estrategia del régimen de cada barra (ADR-0045): el clasificador de 7
+    estados, el mismo de filtro.regimen. Sin entrada para ese estado, o en el calentamiento,
+    nada."""
+    from core.engine.motor import regimen_de_barras
+    from core.regime.clasificador import ESTADOS
+
+    estado = regimen_de_barras(m)
+    senal = np.zeros(m.barra.n, bool)
+    for k, nombre in enumerate(ESTADOS):
+        s = e.get(f"s_{nombre}")
+        if s is not None:
+            senal |= (estado == k) & np.asarray(s, bool)
+    return {"senal": senal, "estado": np.where(estado >= 0, estado, np.nan).astype(np.float64)}

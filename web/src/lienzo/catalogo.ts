@@ -12,6 +12,7 @@ export const CATEGORIAS: { id: string; nombre: string; icono: NombreIcono }[] = 
   { id: "matematica", nombre: "Matemática", icono: "calculadora" },
   { id: "logica", nombre: "Lógica", icono: "ramas" },
   { id: "filtro", nombre: "Filtros", icono: "embudo" },
+  { id: "ia", nombre: "IA", icono: "ramas" },
   { id: "datos", nombre: "Datos", icono: "base" },
   { id: "orden", nombre: "Órdenes", icono: "puerta" },
   { id: "salida", nombre: "Salidas", icono: "diana" },

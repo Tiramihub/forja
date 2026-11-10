@@ -301,6 +301,23 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0047):** el LSTM se entrena con PyTorch en CPU (determinista) y se congela como
+> ONNX; el motor lo evalúa con onnxruntime en float32 y el EA, de forma nativa. Solo MT5.
+
+> **Cambio (ADR-0046):** el Q-learning es tabular (rasgos por tramos y su posición) y con memoria
+> finita: arranca plano N barras antes, para que el motor y el EA lleguen a la misma posición.
+
+> **Cambio (ADR-0045):** el enjambre vota con perceptrones y árboles alternos; la puerta de
+> confianza y el Smart Router no aprenden: filtran una señal con la probabilidad de un modelo y
+> eligen la sub-estrategia del régimen de cada barra.
+
+> **Cambio (ADR-0044):** el Self-Healer mide los últimos cierres de su orden (profit factor, acierto
+> y racha) y, degradado, recorta el lote, ajusta el stop y desactiva la condición desactivable que
+> más pierde; la coma en papel solo con stop y objetivo.
+
+> **Cambio (ADR-0043):** un nodo de IA puede llevar `modelo`, su modelo congelado. Entra en
+> `hash_logica` y no en `hash_familia`; sin él, el nodo se entrena en walk-forward.
+
 > **Cambio (ADR-0039):** el grafo puede llevar `lienzo`, con los grupos y las notas del lienzo.
 > Es solo vista: no entra en `hash_logica` ni en `hash_familia`, y sí en `hash_completo`.
 
@@ -1133,9 +1150,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Resto del catálogo de indicadores y nodos de estructura, incluidos los
   reconstruidos de StratOS (con definición pública; Market Cipher como aproximación y Pattern
   Scalp a la fase 7)
-- [ ] Nodos de IA y Smart Router (ADR-0017); Self-Healer y guardián de anomalías
+- [x] Nodos de IA y Smart Router (ADR-0017); Self-Healer y guardián de anomalías
   (ADR-0018)
-- [ ] Análisis cuantitativo de mercado y escáner (ADR-0019)
+- [x] Análisis cuantitativo de mercado y escáner (ADR-0019)
 
 ### Fase 6: Copilot, prop firm y portafolio
 

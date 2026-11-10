@@ -1,0 +1,17 @@
+{# Puerta de confianza (ADR-0045): la senal pasa con la probabilidad de su lado de «umbral» o
+   mas; sin probabilidad, no pasa, como el motor. #}
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: senal con la confianza del modelo
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double p = {{ n.e["probabilidad"] }}[i];
+      double conf = {{ n.p["lado"] }} == "largo" ? p : 1.0 - p;
+      {{ n.salidas["senal"] }}[i] = ({{ n.e["senal"] }}[i] != 0.0 && Valido(p) && conf >= {{ n.p["umbral"] }}) ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

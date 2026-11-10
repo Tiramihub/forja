@@ -48,11 +48,34 @@ class Plan:
     co_senal: np.ndarray
     # Guardian por régimen o spread: la señal de la barra j no abre (plan de la fase 5, §2).
     g_bloqueo: np.ndarray
+    r_tope: np.ndarray  # Kelly: el tope del riesgo en % en cada barra (por régimen, o fijo)
+    sh_cond: np.ndarray  # Self-Healer: las condiciones activas en cada barra, en bits
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
-def _params(nodo: Nodo) -> dict[str, Any]:
-    return {k: p.valor for k, p in nodo.params.items()}
+def topes_kelly(m: Mercado, tipo: str, q: dict[str, Any]) -> np.ndarray:
+    """El tope del Kelly en cada barra de la estrategia: fijo, o el del régimen de esa barra
+    (ADR-0018). En el calentamiento del clasificador, el tope más bajo."""
+    if tipo == "riesgo.kelly":
+        return np.full(m.barra.n, float(q["tope_pct"]))
+    from core.engine.motor import regimen_de_barras
+    from core.regime.clasificador import ESTADOS
+
+    topes = np.array([float(q[f"tope_{e}"]) for e in ESTADOS])
+    estado = regimen_de_barras(m)
+    out: np.ndarray = np.where(estado >= 0, topes[np.maximum(estado, 0)], topes.min())
+    return out
+
+
+def _params(nodo: Nodo, congelado_siempre: bool = False) -> dict[str, Any]:
+    """`congelado_siempre`: el modelo congelado también en las barras con que se entrenó, como el
+    EA (la paridad y el golden). Si no, esas barras van en walk-forward (ADR-0043)."""
+    d: dict[str, Any] = {k: p.valor for k, p in nodo.params.items()}
+    if nodo.modelo is not None:  # ADR-0043: el modelo congelado de un nodo de IA
+        d["modelo"] = nodo.modelo
+        if congelado_siempre:
+            d["congelado_siempre"] = True
+    return d
 
 
 def orden_topologico(grafo: Grafo) -> list[Nodo]:
@@ -98,7 +121,11 @@ class Evaluacion:
 
 
 def evaluar_series(
-    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+    grafo: Grafo,
+    m: Mercado,
+    catalogo: Catalogo = CATALOGO,
+    cache: Cache | None = None,
+    congelado_siempre: bool = False,
 ) -> Evaluacion:
     ev = Evaluacion(m, catalogo)
     firmas: dict[str, Any] = {}
@@ -118,7 +145,7 @@ def evaluar_series(
             raise ErrorCompilacion(f"{nodo.tipo} no tiene evaluador en el motor")
         firma = (
             nodo.tipo,
-            json_canonico(_params(nodo)),
+            json_canonico(_params(nodo, congelado_siempre)),
             tuple(sorted((k, firma_ref(r)) for k, r in nodo.entradas.items())),
         )
         firmas[nodo.id] = firma
@@ -126,7 +153,10 @@ def evaluar_series(
         salidas = cache.get(firma) if guardar and cache is not None else None
         if salidas is None:
             entradas = {k: ev.resolver(ref) for k, ref in nodo.entradas.items()}
-            salidas = {p: np.asarray(v) for p, v in evaluar(m, entradas, _params(nodo)).items()}
+            salidas = {
+                p: np.asarray(v)
+                for p, v in evaluar(m, entradas, _params(nodo, congelado_siempre)).items()
+            }
             if guardar and cache is not None:
                 cache[firma] = salidas
         for puerto, v in salidas.items():
@@ -204,12 +234,16 @@ def anomalias(m: Mercado, q: dict[str, Any]) -> np.ndarray:
 
 
 def compilar(
-    grafo: Grafo, m: Mercado, catalogo: Catalogo = CATALOGO, cache: Cache | None = None
+    grafo: Grafo,
+    m: Mercado,
+    catalogo: Catalogo = CATALOGO,
+    cache: Cache | None = None,
+    congelado_siempre: bool = False,
 ) -> Plan:
     ordenes = [n for n in grafo.nodos if catalogo.obtener(n.tipo).categoria == "orden"]
     if not ordenes:
         raise ErrorCompilacion("el grafo no tiene ninguna orden: un gestor solo se exporta")
-    ev = evaluar_series(grafo, m, catalogo, cache)
+    ev = evaluar_series(grafo, m, catalogo, cache, congelado_siempre)
     resolver = ev.resolver
     nj = m.barra.n
     no = len(ordenes)
@@ -223,6 +257,8 @@ def compilar(
     tr_dist = np.full((no, nj), np.nan)
     co_senal = np.zeros((no, nj), np.bool_)
     g_bloqueo = np.zeros((no, nj), np.bool_)
+    r_tope = np.zeros((no, nj))
+    sh_cond = np.zeros((no, nj), np.int64)
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
@@ -342,6 +378,29 @@ def compilar(
                 o_real[i, nu.R_R_VAL] = float(q["riesgo_pct"])
                 o_real[i, nu.R_REC_DD] = float(q["dd_pct"])
                 o_real[i, nu.R_REC_FACTOR] = float(q["factor"])
+            elif nombre == "guardian.self_healer":
+                o_int[i, nu.I_SH_VENTANA] = int(q["ventana"])
+                o_int[i, nu.I_SH_MINIMO] = int(q["minimo"])
+                o_int[i, nu.I_SH_RACHA] = int(q["racha_max"])
+                o_real[i, nu.R_SH_PF] = float(q["pf_min"])
+                o_real[i, nu.R_SH_ACIERTO] = float(q["acierto_min_pct"])
+                o_real[i, nu.R_SH_LOTE] = float(q["factor_lote"])
+                o_real[i, nu.R_SH_STOP] = float(q["factor_stop"])
+                o_real[i, nu.R_SH_COMA] = float(q["pf_coma"])
+                conds = [c for c in ("c1", "c2", "c3") if c in nodo.entradas]
+                o_int[i, nu.I_SH_NC] = len(conds)
+                for bit, c in enumerate(conds):
+                    activa = np.nan_to_num(resolver(nodo.entradas[c]), nan=0.0) != 0.0
+                    sh_cond[i] |= activa.astype(np.int64) << bit
+            elif nombre in ("riesgo.kelly", "riesgo.kelly_regimen"):
+                riesgo = nodo
+                o_int[i, nu.I_R_MODO] = 4
+                o_int[i, nu.I_K_VENTANA] = int(q["ventana"])
+                o_int[i, nu.I_K_MINIMO] = int(q["minimo"])
+                o_real[i, nu.R_R_VAL] = float(q["inicial_pct"])
+                o_real[i, nu.R_K_FRACCION] = float(q["fraccion"])
+                o_real[i, nu.R_K_PISO] = float(q["piso_pct"])
+                r_tope[i] = topes_kelly(m, nombre, q)
             elif nombre == "riesgo.dinero":
                 riesgo = nodo
                 o_int[i, nu.I_R_MODO] = 2
@@ -369,5 +428,7 @@ def compilar(
         tr_dist=tr_dist,
         co_senal=co_senal,
         g_bloqueo=g_bloqueo,
+        r_tope=r_tope,
+        sh_cond=sh_cond,
         valores=ev.valores,
     )

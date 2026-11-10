@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-36-self-healer",
+  "nombre": "Referencia 36: cruce rápido de medias con Self-Healer (lote, stop y condiciones desactivables)",
+  "simbolo_por_defecto": "EURUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {"id": "rapida", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 5}}},
+    {"id": "lenta", "tipo": "indicador.ema", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 13}}},
+    {"id": "sube", "tipo": "logica.cruza_arriba", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "baja", "tipo": "logica.cruza_abajo", "entradas": {"a": "rapida", "b": "lenta"}},
+    {"id": "compra", "tipo": "orden.mercado", "entradas": {"senal": "sube"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "stop_compra", "tipo": "salida.stop_atr", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_compra", "tipo": "salida.objetivo_r", "entradas": {"orden": "compra"}, "params": {"multiplo": {"valor": 1.5}}},
+    {"id": "venta", "tipo": "orden.mercado", "entradas": {"senal": "baja"}, "params": {"direccion": {"valor": "corto"}}},
+    {"id": "stop_venta", "tipo": "salida.stop_atr", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}, "periodo_atr": {"valor": 14}}},
+    {"id": "objetivo_venta", "tipo": "salida.objetivo_r", "entradas": {"orden": "venta"}, "params": {"multiplo": {"valor": 1.5}}},
+    {"id": "rsi", "tipo": "indicador.rsi", "entradas": {"serie": "precio.close"}, "params": {"periodo": {"valor": 14}}},
+    {"id": "rsi_alto_lim", "tipo": "matematica.constante", "params": {"valor": {"valor": 60.0}}},
+    {"id": "rsi_alto", "tipo": "logica.comparar", "entradas": {"a": "rsi.valor", "b": "rsi_alto_lim.valor"}, "params": {"operador": {"valor": ">"}}},
+    {"id": "tarde", "tipo": "filtro.horario", "params": {"desde_hora": {"valor": 13}, "desde_minuto": {"valor": 0}, "hasta_hora": {"valor": 24}, "hasta_minuto": {"valor": 0}, "reloj": {"valor": "broker"}}},
+    {"id": "riesgo_compra", "tipo": "riesgo.porcentaje", "entradas": {"orden": "compra"}, "params": {"riesgo_pct": {"valor": 1.0}}},
+    {"id": "riesgo_venta", "tipo": "riesgo.porcentaje", "entradas": {"orden": "venta"}, "params": {"riesgo_pct": {"valor": 1.0}}},
+    {"id": "sanador_compra", "tipo": "guardian.self_healer", "entradas": {"orden": "compra", "c1": "rsi_alto", "c2": "tarde"}, "params": {"ventana": {"valor": 20}, "minimo": {"valor": 10}, "pf_min": {"valor": 1.0}, "acierto_min_pct": {"valor": 0.0}, "racha_max": {"valor": 4}, "factor_lote": {"valor": 0.5}, "factor_stop": {"valor": 1.5}}},
+    {"id": "sanador_venta", "tipo": "guardian.self_healer", "entradas": {"orden": "venta"}, "params": {"ventana": {"valor": 30}, "minimo": {"valor": 10}, "pf_min": {"valor": 0.9}, "acierto_min_pct": {"valor": 35.0}, "racha_max": {"valor": 0}, "factor_lote": {"valor": 0.5}, "factor_stop": {"valor": 1.0}}}
+  ]
+}

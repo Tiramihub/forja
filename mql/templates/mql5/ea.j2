@@ -165,6 +165,10 @@ bool CopiarPrecio(const string puerto, double &destino[])
 //+------------------------------------------------------------------+
 //| Posiciones y pendientes de una orden: un OCO cuenta una vez      |
 //+------------------------------------------------------------------+
+{% if coma %}
+int GuardianPapelAbiertas(const int orden);
+
+{% endif %}
 int Ocupacion(const int orden)
   {
    int posiciones = 0, sueltas = 0, patas = 0;
@@ -180,6 +184,9 @@ int Ocupacion(const int orden)
          else
             patas++;
      }
+{% if coma %}
+   posiciones += GuardianPapelAbiertas(orden);  // lo que va en papel ocupa, como en el motor
+{% endif %}
    return posiciones + sueltas + patas / 2;
   }
 
@@ -272,6 +279,9 @@ bool EntrarMercado(const int orden, const double sentido, const double dist_stop
       if(enviada && (codigo == TRADE_RETCODE_DONE || codigo == TRADE_RETCODE_DONE_PARTIAL || codigo == TRADE_RETCODE_PLACED))
         {
          Anotar(comercio.ResultOrder(), orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, false, 0);
+{% if sanador %}
+         GuardianAnotarMascara(orden, comercio.ResultOrder());  // en MT5, la posicion lleva el ticket de su orden
+{% endif %}
          return true;
         }
       PrintFormat("Forja: orden rechazada (%u): %s", codigo, comercio.ResultRetcodeDescription());
@@ -313,6 +323,9 @@ ulong Colocar(const int orden, const double sentido, const bool es_stop, const d
      }
    ulong ticket = comercio.ResultOrder();
    Anotar(ticket, orden, sentido, dist_stop, pct_stop, dist_objetivo, r_objetivo, !es_stop, 0);
+{% if sanador %}
+   GuardianAnotarMascara(orden, ticket);
+{% endif %}
    return ticket;
   }
 
@@ -692,18 +705,32 @@ void Entradas()
       dist_stop = 0.0;
 {% endif %}
       pct_stop = {{ o.stop.p["pct"] if o.stop and o.stop.tipo == "salida.stop_pct" else "0.0" }};
+{% if o.sanador %}
+      if(GuardianDegradada({{ o.indice }}))  // el Self-Healer ajusta el stop
+        {
+         if(dist_stop > 0.0)
+            dist_stop *= {{ o.sanador.p["factor_stop"] }};
+         pct_stop *= {{ o.sanador.p["factor_stop"] }};
+        }
+{% endif %}
       dist = AjustarStop(dist_stop);
       dist_objetivo = {{ macro(o.objetivo, "distancia") if o.objetivo and o.objetivo.tipo != "salida.objetivo_r" else "0.0" }};
       r_objetivo = {{ o.objetivo.p["multiplo"] if o.objetivo and o.objetivo.tipo == "salida.objetivo_r" else "0.0" }};
       if(dist_stop >= 0.0 && dist_objetivo >= 0.0)  // sin el stop o el objetivo pedidos no se entra
         {
 {% if o.clase == "mercado" %}
+{% if o in coma %}
+         if(GuardianEnComa({{ o.indice }}))
+            GuardianEntrarPapel({{ o.indice }}, {{ o.nodo.p["direccion"] }} == "largo" ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo,
+                                {{ lotes(o) }});
+         else
+{% endif %}
          EntrarMercado({{ o.indice }}, {{ o.nodo.p["direccion"] }} == "largo" ? 1.0 : -1.0, dist_stop, pct_stop, dist_objetivo, r_objetivo,
-                       {{ macro(o.riesgo, "lotes") }}, "Forja {{ o.nodo.id }}");
+                       {{ lotes(o) }}, "Forja {{ o.nodo.id }}");
 {% else %}
          Pendientes({{ o.indice }}, {{ o.nodo.p["direccion"] }}, {{ "true" if o.clase == "stop" else "false" }}, {{ o.nodo.p["oco_ambiguo"] }},
                     {{ o.nodo.e.get("nivel_largo", "s_vacio") }}[0], {{ o.nodo.e.get("nivel_corto", "s_vacio") }}[0], dist_stop, pct_stop, dist_objetivo, r_objetivo,
-                    {{ macro(o.riesgo, "lotes") }}, "Forja {{ o.nodo.id }}");
+                    {{ lotes(o) }}, "Forja {{ o.nodo.id }}");
 {% endif %}
         }
      }
@@ -965,6 +992,9 @@ void OnTick()
          VolcarDiagnostico();
      }
    ComprobarLlenados();
+{% if coma %}
+   GuardianPapelTick();
+{% endif %}
    if(!MercadoAbierto())
      {
 {% if ea.ordenes | selectattr("contraria") | list %}

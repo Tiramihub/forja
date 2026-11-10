@@ -6,10 +6,18 @@ plantillas MQL.
 
 from core.graph.catalogo import Catalogo, EspecParam, TipoNodo
 from core.graph.tipos import TipoPuerto as P
+from core.regime.clasificador import ESTADOS as _ESTADOS
 
 EXPORTABLES = frozenset(
     {
         "estructura.fractales",
+        "ia.bosque",
+        "ia.perceptron",
+        "ia.enjambre",
+        "ia.puerta_confianza",
+        "ia.smart_router",
+        "ia.qlearning",
+        "ia.lstm",
         "estructura.fvg",
         "estructura.liquidez",
         "estructura.order_blocks",
@@ -66,6 +74,22 @@ def _swing() -> dict[str, EspecParam]:
 
 
 DEF = "Definición exacta en core/indicators/estructura.py. "
+
+
+def _ia() -> dict[str, EspecParam]:
+    return {
+        "horizonte": _int(1, 200, 10, "Barras hasta el cierre que se predice"),
+        "umbral": EspecParam(
+            tipo="float",
+            min=0.5,
+            max=0.99,
+            por_defecto=0.55,
+            descripcion="Probabilidad mínima para la señal",
+        ),
+        "ventana": _int(100, 50_000, 2000, "Barras con que se entrena"),
+        "reentreno": _int(10, 10_000, 500, "Cada cuántas barras se vuelve a entrenar"),
+        "semilla": _int(0, 2**31 - 1, 0),
+    }
 
 
 def registrar(c: Catalogo) -> None:
@@ -187,6 +211,157 @@ def _nodos() -> list[TipoNodo]:
                 "TTM Squeeze (versión de LazyBear): squeeze mientras las Bollinger caben dentro "
                 "del Keltner (media simple ± múltiplo · ATR de MT5). El momento es la regresión "
                 "lineal del cierre frente al centro del canal de N barras."
+            ),
+        ),
+        # --- IA (ADR-0017, ADR-0043) --------------------------------------------------------
+        TipoNodo(
+            tipo="ia.perceptron",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params=_ia(),
+            descripcion=(
+                "Perceptrón (regresión logística) que estima si el cierre subirá en «horizonte» "
+                "barras con los rasgos x1 a x4. Sin modelo congelado, se entrena en walk-forward "
+                "(cada «reentreno» barras, con las «ventana» anteriores); congelado, el motor y el "
+                "EA usan el mismo. Señal: probabilidad por encima de «umbral»."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.bosque",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params={
+                **_ia(),
+                "arboles": _int(1, 100, 20),
+                "profundidad": _int(1, 8, 4),
+            },
+            descripcion=(
+                "Bosque aleatorio (árboles CART) que estima si el cierre subirá en «horizonte» "
+                "barras con los rasgos x1 a x4. Se entrena en walk-forward y se congela para "
+                "exportar, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.enjambre",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "votos": P.SERIE, "probabilidad": P.SERIE},
+            params={
+                **{k: v for k, v in _ia().items() if k != "umbral"},
+                "modelos": _int(3, 9, 5, "Modelos que votan"),
+                "votos": _int(1, 9, 3, "Votos de subida para la señal"),
+                "profundidad": _int(1, 8, 3, "Profundidad de los árboles"),
+            },
+            descripcion=(
+                "Enjambre de modelos que votan (ADR-0045): perceptrones y árboles alternos, cada "
+                "uno con su muestra y su semilla. Señal: al menos «votos» votan que el cierre "
+                "subirá en «horizonte» barras. Walk-forward y congelado, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.lstm",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE, "x4": P.SERIE},
+            salidas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            params={
+                **{k: v for k, v in _ia().items() if k != "reentreno"},
+                "reentreno": _int(10, 10_000, 2000, "Cada cuántas barras se vuelve a entrenar"),
+                "secuencia": _int(4, 64, 16, "Barras que lee el LSTM"),
+                "ocultas": _int(2, 32, 8, "Unidades de la capa LSTM"),
+                "epocas": _int(1, 100, 10, "Pasadas por las muestras al entrenar"),
+            },
+            descripcion=(
+                "LSTM (ADR-0047), solo MT5: lee las últimas «secuencia» barras de x1 a x4 y estima "
+                "si el cierre subirá en «horizonte» barras. Se entrena con PyTorch en walk-forward "
+                "y se congela como ONNX; el EA lo ejecuta de forma nativa."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.qlearning",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE},
+            salidas={
+                "compra": P.SENAL,
+                "venta": P.SENAL,
+                "cierra": P.SENAL,
+                "posicion": P.SERIE,
+            },
+            params={
+                "tramos": _int(2, 5, 3, "Tramos de cada rasgo"),
+                "memoria": _int(5, 500, 48, "Barras con que el agente llega a su posición"),
+                "ventana": _int(200, 50_000, 3000, "Barras con que se entrena"),
+                "reentreno": _int(10, 10_000, 500, "Cada cuántas barras se vuelve a entrenar"),
+                "episodios": _int(1, 200, 20, "Pasadas por las barras de entrenamiento"),
+                "alpha": EspecParam(
+                    tipo="float",
+                    min=0.001,
+                    max=1.0,
+                    por_defecto=0.1,
+                    descripcion="Tasa de aprendizaje",
+                ),
+                "gamma": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=0.999,
+                    por_defecto=0.9,
+                    descripcion="Descuento de la recompensa futura",
+                ),
+                "epsilon": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=1.0,
+                    por_defecto=0.1,
+                    descripcion="Exploración al entrenar",
+                ),
+                "coste_pct": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=1.0,
+                    por_defecto=0.02,
+                    descripcion="Coste de cada cambio de posición, en %",
+                ),
+                "semilla": _int(0, 2**31 - 1, 0),
+            },
+            descripcion=(
+                "Agente de Q-learning (ADR-0046): estados por tramos de x1 a x3 y su posición; "
+                "acciones esperar, comprar, vender y cerrar. Se entrena en walk-forward y se "
+                "congela; en vivo no aprende. Salidas: entra largo, entra corto, cierra y posición."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.puerta_confianza",
+            categoria="ia",
+            entradas={"senal": P.SENAL, "probabilidad": P.SERIE},
+            salidas={"senal": P.SENAL},
+            params={
+                "umbral": EspecParam(
+                    tipo="float", min=0.5, max=0.99, por_defecto=0.6, descripcion="Confianza mínima"
+                ),
+                "lado": _opcion(("largo", "corto"), "largo"),
+            },
+            descripcion=(
+                "Puerta de confianza (ADR-0045): deja pasar la señal solo si el modelo confía: "
+                "probabilidad de subida de «umbral» o más para un largo, o de bajada para un corto."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.smart_router",
+            categoria="ia",
+            entradas={},
+            entradas_opcionales={f"s_{e}": P.SENAL for e in _ESTADOS},
+            salidas={"senal": P.SENAL, "estado": P.SERIE},
+            params={},
+            descripcion=(
+                "Smart Router (ADR-0045): en cada barra, la señal de la sub-estrategia conectada "
+                "al régimen de esa barra (el clasificador de 7 estados). Sin sub-estrategia para "
+                "ese estado, no hay señal."
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------

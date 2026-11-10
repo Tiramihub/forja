@@ -95,6 +95,23 @@ Diferencias que quedan con el motor:
   lotes de 0,01 a 0,03, unos céntimos de diferencia en el capital cambian el lote un 30 %, y el
   neto se separa aunque las operaciones coincidan: la referencia 33 usa EURUSD, con lotes de
   0,04 a 1,07.
+- El **Kelly** y el **Self-Healer** guardan los netos de los últimos cierres de cada orden (y, el
+  Self-Healer, las condiciones activas al entrar) en variables globales del terminal: un reinicio
+  no los borra. El Self-Healer anota las condiciones con el ticket de la posición; una posición
+  abierta antes de arrancar el EA cuenta sin condiciones. Solo se exporta a MQL5, de momento.
+- El **LSTM** (ADR-0047) va en el EA como bytes de su ONNX y se carga con `OnnxCreateFromBuffer`.
+  Solo MT5: MQL4 no ejecuta ONNX.
+- La **coma en papel** se revisa al empezar cada minuto con la barra de M1 que acaba de cerrar,
+  como hace el motor en el tester: sale al nivel y, si se tocan el stop y el objetivo en la misma
+  barra, decide el recorrido del modelo de 1 minuto OHLC (ver abajo).
+- **Stop y objetivo en la misma barra de M1.** En un backtest gana el stop, por prudencia. En el
+  modo del tester (`como_tester`, la paridad), el motor sigue el recorrido que genera el modelo
+  de 1 minuto OHLC: apertura, mínimo, máximo y cierre en una barra alcista; apertura, máximo,
+  mínimo y cierre en las demás. Antes se daba el stop también ahí, y una sola barra así (el IPC
+  de EE. UU. del 2024-01-11) separaba el neto de las referencias 33 y 37. Una barra con el cierre
+  igual a la apertura se trata como bajista: falta comprobar en el tester qué hace MT5 ahí.
+- Los cierres en papel de una barra se cuentan con los reales al abrir la siguiente, en orden de
+  hora (el motor los cuenta en el orden de sus casillas: en la misma barra puede cambiar la racha).
 
 **Diferencias que quedan entre el EA y el motor:**
 - **OCO ambiguo.** Si las dos patas se tocan en el mismo minuto, el motor aplica `oco_ambiguo`. El EA
@@ -102,7 +119,8 @@ Diferencias que quedan con el motor:
 - **Caducidad con gap.** Si una pendiente caduca y el primer tick del día ya la toca, el tester la
   llena antes de que el EA la cancele. El motor la cancela antes.
 - **Objetivo en la barra de llenado de una límite.** El motor lo ignora, y el servidor no.
-- **Tamaño de una pendiente con riesgo.** El EA lo fija al colocarla; el motor, al llenarse.
+- **Tamaño de una pendiente con riesgo.** El EA lo fija al colocarla; el motor, al llenarse. Lo
+  mismo pasa con el recorte del lote y del stop del Self-Healer en una pendiente.
 - **Tamaño de tick.** Los precios se normalizan a `_Digits`, no al tick: un índice con tick 0,25
   podría rechazar órdenes. Hay que medirlo cuando se exporte el primero.
 

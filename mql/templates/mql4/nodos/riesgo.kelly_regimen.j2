@@ -1,0 +1,9 @@
+{# El Kelly con su tope por regimen de MQL5, con el regimen de MQL4. #}
+{% import "mql4/nodos/filtro.regimen.j2" as r %}
+{% import "mql5/nodos/riesgo.kelly_regimen.j2" as k %}
+{% macro globales(n) %}{{ r.globales(n) }}
+{{ k.tope(n) }}{% endmacro %}
+{% macro iniciar(n) %}{{ r.iniciar(n) }}{% endmacro %}
+{% macro calcular(n) %}{{ r.calcular(n) }}{% endmacro %}
+{% macro liberar(n) %}{{ r.liberar(n) }}{% endmacro %}
+{% macro lotes(n) %}{{ k.lotes(n) }}{% endmacro %}

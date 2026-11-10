@@ -1,0 +1,71 @@
+{# Agente de Q-learning congelado (ADR-0046), como core/ia/qlearning.py: en cada barra arranca
+   plano «memoria» barras antes y decide con la accion de mayor Q (en empate, la primera). #}
+{% macro globales(n) %}
+{% set c = n.extra["ia"] %}
+{% for cs in c.cortes %}
+double cortes_{{ n.id }}_{{ loop.index0 }}[] = { {{ cs }} };
+{% endfor %}
+double q_{{ n.id }}[] = { {{ c.q }} };
+
+// El estado de los rasgos en la barra s: -1 si falta alguno.
+int Estado_{{ n.id }}(const int s)
+  {
+   int estado = 0, base = 1;
+{% set xs = ["x1", "x2", "x3"] | select("in", n.e) | list %}
+{% for x in xs %}
+     {
+      double v = {{ n.e[x] }}[s];
+      if(!Valido(v))
+         return -1;
+      int tramo = 0;
+      for(int k = 0; k < ArraySize(cortes_{{ n.id }}_{{ loop.index0 }}); k++)
+         if(v > cortes_{{ n.id }}_{{ loop.index0 }}[k])
+            tramo++;
+      estado += tramo * base;
+      base *= {{ c.tramos }};
+     }
+{% endfor %}
+   return estado;
+  }
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: posicion del agente congelado, con memoria finita
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["compra"] }}[i] = 0.0;
+      {{ n.salidas["venta"] }}[i] = 0.0;
+      {{ n.salidas["cierra"] }}[i] = 0.0;
+      {{ n.salidas["posicion"] }}[i] = EMPTY_VALUE;
+      if(i + {{ n.p["memoria"] }} >= FORJA_PROFUNDIDAD)
+         continue;
+      int pos = 0, previa = 0;
+      for(int s = i + {{ n.p["memoria"] }}; s >= i; s--)
+        {
+         previa = pos;
+         int st = Estado_{{ n.id }}(s);
+         if(st < 0)
+            continue;
+         int fila = (st * 3 + (pos == 0 ? 0 : (pos > 0 ? 1 : 2))) * 4;
+         int a = 0;
+         for(int b = 1; b < 4; b++)
+            if(q_{{ n.id }}[fila + b] > q_{{ n.id }}[fila + a])
+               a = b;
+         if(a == 1)
+            pos = 1;
+         else
+            if(a == 2)
+               pos = -1;
+            else
+               if(a == 3)
+                  pos = 0;
+        }
+      {{ n.salidas["posicion"] }}[i] = pos;
+      {{ n.salidas["compra"] }}[i] = pos == 1 && previa != 1 ? 1.0 : 0.0;
+      {{ n.salidas["venta"] }}[i] = pos == -1 && previa != -1 ? 1.0 : 0.0;
+      {{ n.salidas["cierra"] }}[i] = pos == 0 && previa != 0 ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

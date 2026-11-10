@@ -1,0 +1,70 @@
+{# Enjambre congelado (ADR-0045): cada modelo, perceptron o arbol, como sus plantillas; vota
+   subida si su probabilidad pasa de 0,5. Probabilidad: la media, modelo a modelo en orden. #}
+{% macro globales(n) %}
+{% for m in n.extra["ia"]["modelos"] %}
+{% set k = loop.index0 %}
+{% if m.tipo == "perceptron" %}
+double media_{{ n.id }}_{{ k }}[] = { {{ m.media }} };
+double desv_{{ n.id }}_{{ k }}[] = { {{ m.desv }} };
+double pesos_{{ n.id }}_{{ k }}[] = { {{ m.pesos }} };
+{% else %}
+int    rasgo_{{ n.id }}_{{ k }}[] = { {{ m.rasgo }} };
+double umbral_{{ n.id }}_{{ k }}[] = { {{ m.umbral }} };
+int    izq_{{ n.id }}_{{ k }}[] = { {{ m.izq }} };
+int    der_{{ n.id }}_{{ k }}[] = { {{ m.der }} };
+double valor_{{ n.id }}_{{ k }}[] = { {{ m.valor }} };
+{% endif %}
+{% endfor %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+{% set xs = ["x1", "x2", "x3", "x4"] | select("in", n.e) | list %}
+   // {{ n.id }}: votos del enjambre congelado
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      double x[{{ xs | length }}];
+      bool ok = true;
+{% for x in xs %}
+      x[{{ loop.index0 }}] = {{ n.e[x] }}[i];
+      if(!Valido(x[{{ loop.index0 }}]))
+         ok = false;
+{% endfor %}
+      if(!ok)
+        {
+         {{ n.salidas["votos"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["probabilidad"] }}[i] = EMPTY_VALUE;
+         {{ n.salidas["senal"] }}[i] = 0.0;
+         continue;
+        }
+      double votos = 0.0, suma = 0.0, p = 0.0;
+{% for m in n.extra["ia"]["modelos"] %}
+{% set k = loop.index0 %}
+{% if m.tipo == "perceptron" %}
+        {
+         double s = 0.0;
+{% for x in xs %}
+         s += pesos_{{ n.id }}_{{ k }}[{{ loop.index0 }}] * ((x[{{ loop.index0 }}] - media_{{ n.id }}_{{ k }}[{{ loop.index0 }}]) / desv_{{ n.id }}_{{ k }}[{{ loop.index0 }}]);
+{% endfor %}
+         s += {{ m.sesgo }};
+         p = 1.0 / (1.0 + MathExp(-MathMax(MathMin(s, 30.0), -30.0)));
+        }
+{% else %}
+        {
+         int j = 0;
+         while(rasgo_{{ n.id }}_{{ k }}[j] >= 0)
+            j = x[rasgo_{{ n.id }}_{{ k }}[j]] <= umbral_{{ n.id }}_{{ k }}[j] ? izq_{{ n.id }}_{{ k }}[j] : der_{{ n.id }}_{{ k }}[j];
+         p = valor_{{ n.id }}_{{ k }}[j];
+        }
+{% endif %}
+      if(p > 0.5)
+         votos += 1.0;
+      suma += p;
+{% endfor %}
+      {{ n.salidas["votos"] }}[i] = votos;
+      {{ n.salidas["probabilidad"] }}[i] = suma / {{ n.extra["ia"]["modelos"] | length }};
+      {{ n.salidas["senal"] }}[i] = votos >= {{ n.p["votos"] }} ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

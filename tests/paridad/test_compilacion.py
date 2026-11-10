@@ -50,6 +50,13 @@ CUBIERTAS = [
     "31_tdi_squeeze",
     "32_guardian_anomalias",
     "33_modo_recuperacion",
+    "34_ia",
+    "35_kelly",
+    "36_self_healer",
+    "37_coma_en_papel",
+    "38_enjambre_router",
+    "39_qlearning",
+    "40_lstm",
 ]
 
 

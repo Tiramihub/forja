@@ -125,7 +125,7 @@ def test_el_escaner_corre_las_8_familias_y_las_anota(almacen: Path) -> None:
     assert main(["escaner", "--data", "XAUUSD", "--tf", "H1", "--barras", "1500"]) == 0
     carpeta = next((almacen / "resultados").glob("escaner-*"))
     d = json.loads((carpeta / "escaner.json").read_text("utf-8"))
-    assert [f["familia"] for f in d["familias"]][0] == "tendencia" and len(d["familias"]) == 8
+    assert d["familias"][0]["familia"] == "tendencia" and len(d["familias"]) == 8
     assert all(len(f["metricas"]) == 14 for f in d["familias"])
     assert sum(f["marca"] == "best" for f in d["familias"]) <= 1
     assert d["hasta"] < d["corte"]

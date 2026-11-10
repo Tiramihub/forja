@@ -175,12 +175,20 @@ def analizar(m: Mercado, regimen: np.ndarray | None = None) -> dict[str, Any]:
         + [(f"tras {k} barras a la baja", racha <= -k) for k in (3, 5)],
         siguiente,
     )
+    # «Grande» frente a la desviación de las 100 barras anteriores: la de todo el histórico usaría
+    # en la barra t datos posteriores (revisión del cierre de la 5b).
+    desv_previa = np.full(n, np.inf)
+    for t in range(100, n):
+        v = propia[t - 100 : t]
+        v = v[np.isfinite(v)]
+        if len(v) > 10:
+            desv_previa[t] = v.std()
     grupo_de(
         "momentum",
         [
             ("tras una barra al alza", sube),
-            ("tras una barra grande al alza", propia > 2 * np.nanstd(propia)),
-            ("tras una barra grande a la baja", propia < -2 * np.nanstd(propia)),
+            ("tras una barra grande al alza", propia > 2 * desv_previa),
+            ("tras una barra grande a la baja", propia < -2 * desv_previa),
         ],
         siguiente,
     )
@@ -267,15 +275,10 @@ def analizar(m: Mercado, regimen: np.ndarray | None = None) -> dict[str, Any]:
         "p01": float(np.percentile(r_ok, 1)),
         "p99": float(np.percentile(r_ok, 99)),
     }
-    a1 = (
-        float(
-            np.corrcoef(
-                propia[1:][np.isfinite(siguiente[:-1])], siguiente[:-1][np.isfinite(siguiente[:-1])]
-            )[0, 1]
-        )
-        if n > 3
-        else 0.0
-    )
+    # La autocorrelación de orden 1: cada barra con la siguiente (revisión del cierre de la 5b:
+    # antes se correlacionaba la serie consigo misma y salía siempre +1).
+    par = np.isfinite(propia[:-1]) & np.isfinite(siguiente[:-1])
+    a1 = float(np.corrcoef(propia[:-1][par], siguiente[:-1][par])[0, 1]) if par.sum() > 3 else 0.0
     buenos = [p for p in ranking if p.significativo and p.estable]
     titulos = {
         "dia_semana": "Día de la semana",
