@@ -42,6 +42,24 @@ def _miembros(args: argparse.Namespace) -> list[Miembro]:
     return out
 
 
+KILL_SWITCH_DEFECTO = "8:riesgo_mitad,12:sin_nuevas,15:cerrar_todo,20:detener"
+
+
+def _escalones(texto: str | None) -> list[tuple[float, str]] | None:
+    """«8:riesgo_mitad,12:sin_nuevas,...» (o «defecto») → [(8.0, "riesgo_mitad"), ...]."""
+    if not texto:
+        return None
+    if texto == "defecto":
+        texto = KILL_SWITCH_DEFECTO
+    out = []
+    for parte in texto.split(","):
+        umbral, _, accion = parte.partition(":")
+        if accion not in ("riesgo_mitad", "sin_nuevas", "cerrar_todo", "detener"):
+            raise ValueError(f"--kill-switch: acción desconocida «{accion}»")
+        out.append((float(umbral), accion))
+    return out
+
+
 def lanzar_portafolio(
     args: argparse.Namespace, progreso: Progreso | None = None
 ) -> ResultadoPortafolio:
@@ -56,6 +74,8 @@ def lanzar_portafolio(
             riesgo_total_pct=args.riesgo_total,
             simulaciones=args.simulaciones,
             semilla=args.semilla,
+            supervisor=args.supervisor,
+            kill_switch=_escalones(args.kill_switch),
         )
     avisar(progreso, "listo", 2, 2)
     return r
@@ -95,6 +115,10 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument(
         "--riesgo-total", type=float, help="riesgo total por operación, en %%, a repartir"
     )
+    p.add_argument(
+        "--supervisor", action="store_true", help="reparto por estilo y encendido por régimen"
+    )
+    p.add_argument("--kill-switch", help="UMBRAL:ACCION,... o «defecto» (8, 12, 15 y 20 %%)")
     p.add_argument("--simulaciones", type=int, default=2000)
     p.add_argument("--semilla", type=int, default=0)
     p.set_defaults(func=_portafolio)

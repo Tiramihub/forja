@@ -27,6 +27,7 @@ from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
 from core.graph.huella import huella
 from core.graph.migrar import cargar_fichero
+from core.portfolio import supervisor as sup
 from core.trials.registro import Prueba, Registro
 
 VEREDICTOS_VALIDOS = ("robusto", "moderado")
@@ -103,7 +104,11 @@ def estudio_portafolio(
     simulaciones: int = 2000,
     semilla: int = 0,
     capital: float = 10_000.0,
+    supervisor: bool = False,
+    kill_switch: list[tuple[float, str]] | None = None,
 ) -> ResultadoPortafolio:
+    """`supervisor`: el reparto por estilo con cada estrategia encendida solo en los regímenes de
+    su estilo (ADR-0048); `kill_switch`: sus escalones sobre la equity diaria del conjunto."""
     if len(miembros) < 2:
         raise ValueError("un portafolio necesita al menos dos estrategias")
     avisos: list[str] = []
@@ -212,8 +217,39 @@ def estudio_portafolio(
         "avisos": avisos,
         "nota": "Resultados sobre datos pasados.",
     }
+    supervisados: list[Grafo] = []
+    if supervisor:
+        estilos = [sup.estilo_de(mb.grafo) for mb in miembros]
+        ws = sup.reparto(estilos)
+        supervisados = [
+            sup.supervisar(mb.grafo, e) for mb, e in zip(miembros, estilos, strict=True)
+        ]
+        series_s = [
+            _diarios(Miembro(mb.nombre, g, mb.simbolo, mb.tf), almacen, registro, capital)[0]
+            for mb, g in zip(miembros, supervisados, strict=True)
+        ]
+        rs = np.array([[d.get(x, 0.0) for d in series_s] for x in dias])
+        datos["supervisor"] = {
+            "estilos": dict(zip(nombres, estilos, strict=True)),
+            "pesos": dict(zip(nombres, map(float, ws), strict=True)),
+            "supervisada": pf.metricas(rs @ ws),
+            "sin_supervisar": pf.metricas(r @ ws),
+            "equity": list(map(float, pf.equity(rs @ ws))),
+        }
+        rp = rs @ ws
+    if kill_switch:
+        con_ks, dias_ks = sup.kill_switch_diario(rp, kill_switch)
+        datos["kill_switch"] = {
+            "escalones": [list(e) for e in kill_switch],
+            "con": pf.metricas(con_ks),
+            "sin": pf.metricas(rp),
+            "dias": dias_ks,
+            "equity": list(map(float, pf.equity(con_ks))),
+            "nota": "Por días, con la equity del conjunto; el EA lo mira en cada barra.",
+        }
     logicas = sorted(hash_logica(mb.grafo) for mb in miembros)
     clave = {"miembros": logicas, "simbolos": [mb.simbolo for mb in miembros], "metodo": metodo,
+             "supervisor": supervisor, "kill_switch": kill_switch,
              "datasets": datasets, "simulaciones": simulaciones, "semilla": semilla}  # fmt: skip
     carpeta, rel = _carpeta(almacen, "portafolio", clave)
     prueba_id = registro.registrar(
@@ -236,5 +272,10 @@ def estudio_portafolio(
             manifiesto_ruta=(rel / "portafolio.json").as_posix(),
         )
     )
+    for mb, g in zip(miembros, supervisados, strict=False):  # vacía sin supervisor
+        destino = carpeta / "supervisados" / f"{g.id}-{mb.simbolo}.json"
+        destino.parent.mkdir(exist_ok=True)
+        texto = g.model_dump_json(indent=2, exclude_none=True)
+        destino.write_text(texto + chr(10), encoding="utf-8")
     _escribir(carpeta, "portafolio.json", datos)
     return ResultadoPortafolio(carpeta, datos, prueba_id, avisos)
