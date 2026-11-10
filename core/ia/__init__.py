@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 
 # Los nodos de IA que se entrenan (y se congelan); los demás son lógica sobre sus entradas.
-ENTRENADOS = ("ia.perceptron", "ia.bosque", "ia.enjambre")
+ENTRENADOS = ("ia.perceptron", "ia.bosque", "ia.enjambre", "ia.qlearning")
 
 ITERACIONES = 300
 APRENDIZAJE = 0.5
@@ -250,6 +250,10 @@ def walk_forward_modelos(
 
 def congelar(tipo: str, x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> dict[str, Any]:
     """El modelo con todas las barras cuya etiqueta se conoce: el que se exporta."""
+    if tipo == "ia.qlearning":
+        from core.ia import qlearning
+
+        return qlearning.congelar(x, c, p)
     y = etiquetas(c, int(p["horizonte"]))
     xs, ys = muestras(x, y, 0, len(c))
     if len(ys) < 50 or not 0 < ys.mean() < 1:

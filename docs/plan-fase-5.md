@@ -314,4 +314,7 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
 - **Enjambre, Smart Router y puerta de confianza** (ADR-0045): familia de golden `ia_enjambre`
   sin divergencias y referencia 38 con paridad real.
 
-**Falta:** `ia.qlearning` e `ia.lstm` (ONNX, con su ADR), y el cierre de la 5b con su revisión.
+- **Q-learning** (ADR-0046): tabular, con memoria finita; familia `ia_qlearning` sin divergencias y
+  referencia 39 con paridad real.
+
+**Falta:** `ia.lstm` (ONNX, con su ADR) y el cierre de la 5b con su revisión.

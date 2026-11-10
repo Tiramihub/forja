@@ -55,6 +55,7 @@ CUBIERTAS = [
     "36_self_healer",
     "37_coma_en_papel",
     "38_enjambre_router",
+    "39_qlearning",
 ]
 
 

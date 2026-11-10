@@ -133,6 +133,12 @@ def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
     def lista(xs: list[Any], entero: bool = False) -> str:
         return ", ".join(str(int(v)) if entero else repr(float(v)) for v in xs)
 
+    if modelo["tipo"] == "qlearning":
+        return {
+            "tramos": int(modelo["tramos"]),
+            "cortes": [lista(cs) for cs in modelo["cortes"]],
+            "q": lista([v for fila in modelo["q"] for v in fila]),
+        }
     if modelo["tipo"] == "enjambre":
         return {
             "modelos": [{"tipo": sub["tipo"], **constantes_ia(sub)} for sub in modelo["modelos"]]

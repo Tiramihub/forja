@@ -301,6 +301,9 @@ representación intermedia escrita a mano.
 > `"nodo.puerto"`, y `"nodo"` a secas da la salida por defecto. El ejemplo completo está en
 > `docs/grafo.md`.
 
+> **Cambio (ADR-0046):** el Q-learning es tabular (rasgos por tramos y su posición) y con memoria
+> finita: arranca plano N barras antes, para que el motor y el EA lleguen a la misma posición.
+
 > **Cambio (ADR-0045):** el enjambre vota con perceptrones y árboles alternos; la puerta de
 > confianza y el Smart Router no aprenden: filtran una señal con la probabilidad de un modelo y
 > eligen la sub-estrategia del régimen de cada barra.

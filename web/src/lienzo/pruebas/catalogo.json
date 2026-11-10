@@ -1537,6 +1537,111 @@
   },
   {
    "categoria": "ia",
+   "descripcion": "Agente de Q-learning (ADR-0046): estados por tramos de x1 a x3 y su posición; acciones esperar, comprar, vender y cerrar. Se entrena en walk-forward y se congela; en vivo no aprende. Salidas: entra largo, entra corto, cierra y posición.",
+   "entradas": {
+    "x1": "serie"
+   },
+   "entradas_opcionales": {
+    "x2": "serie",
+    "x3": "serie"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "alpha": {
+     "descripcion": "Tasa de aprendizaje",
+     "max": 1.0,
+     "min": 0.001,
+     "opciones": null,
+     "por_defecto": 0.1,
+     "tipo": "float"
+    },
+    "coste_pct": {
+     "descripcion": "Coste de cada cambio de posición, en %",
+     "max": 1.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.02,
+     "tipo": "float"
+    },
+    "episodios": {
+     "descripcion": "Pasadas por las barras de entrenamiento",
+     "max": 200,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "epsilon": {
+     "descripcion": "Exploración al entrenar",
+     "max": 1.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.1,
+     "tipo": "float"
+    },
+    "gamma": {
+     "descripcion": "Descuento de la recompensa futura",
+     "max": 0.999,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.9,
+     "tipo": "float"
+    },
+    "memoria": {
+     "descripcion": "Barras con que el agente llega a su posición",
+     "max": 500,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 48,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se vuelve a entrenar",
+     "max": 10000,
+     "min": 10,
+     "opciones": null,
+     "por_defecto": 500,
+     "tipo": "int"
+    },
+    "semilla": {
+     "descripcion": "",
+     "max": 2147483647,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "tramos": {
+     "descripcion": "Tramos de cada rasgo",
+     "max": 5,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "ventana": {
+     "descripcion": "Barras con que se entrena",
+     "max": 50000,
+     "min": 200,
+     "opciones": null,
+     "por_defecto": 3000,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "cierra": "senal",
+    "compra": "senal",
+    "posicion": "serie",
+    "venta": "senal"
+   },
+   "tipo": "ia.qlearning",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
    "descripcion": "Smart Router (ADR-0045): en cada barra, la señal de la sub-estrategia conectada al régimen de esa barra (el clasificador de 7 estados). Sin sub-estrategia para ese estado, no hay señal.",
    "entradas": {},
    "entradas_opcionales": {

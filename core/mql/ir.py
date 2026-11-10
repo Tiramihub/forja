@@ -70,6 +70,7 @@ VENTANA = {
     "guardian.pausa_regimen": str(_CALENTAMIENTO_REGIMEN),
     "riesgo.kelly_regimen": str(_CALENTAMIENTO_REGIMEN),
     "ia.smart_router": str(_CALENTAMIENTO_REGIMEN),
+    "ia.qlearning": "({id}_memoria + 1)",
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
 # Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla

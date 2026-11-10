@@ -319,6 +319,19 @@ def _enjambre(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salida
     return {"senal": senal, "votos": votos, "probabilidad": prob}
 
 
+@evaluador("ia.qlearning")
+def _qlearning(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El agente de Q-learning (ADR-0046): su posición con memoria finita y sus señales."""
+    from core.ia import qlearning
+
+    x = np.column_stack([np.asarray(e[k], np.float64) for k in ("x1", "x2", "x3") if k in e])
+    if "modelo" in p:
+        pos = qlearning.politica(p["modelo"], x, int(p["memoria"]))
+    else:
+        pos = qlearning.walk_forward(x, m.barra.c, p)
+    return qlearning.salidas(pos)
+
+
 @evaluador("ia.puerta_confianza")
 def _puerta_confianza(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """Deja pasar la señal solo con la confianza del modelo: la probabilidad de subida para un

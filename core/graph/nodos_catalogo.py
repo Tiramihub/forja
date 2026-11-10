@@ -16,6 +16,7 @@ EXPORTABLES = frozenset(
         "ia.enjambre",
         "ia.puerta_confianza",
         "ia.smart_router",
+        "ia.qlearning",
         "estructura.fvg",
         "estructura.liquidez",
         "estructura.order_blocks",
@@ -259,6 +260,59 @@ def _nodos() -> list[TipoNodo]:
                 "Enjambre de modelos que votan (ADR-0045): perceptrones y árboles alternos, cada "
                 "uno con su muestra y su semilla. Señal: al menos «votos» votan que el cierre "
                 "subirá en «horizonte» barras. Walk-forward y congelado, como el perceptrón."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.qlearning",
+            categoria="ia",
+            entradas={"x1": P.SERIE},
+            entradas_opcionales={"x2": P.SERIE, "x3": P.SERIE},
+            salidas={
+                "compra": P.SENAL,
+                "venta": P.SENAL,
+                "cierra": P.SENAL,
+                "posicion": P.SERIE,
+            },
+            params={
+                "tramos": _int(2, 5, 3, "Tramos de cada rasgo"),
+                "memoria": _int(5, 500, 48, "Barras con que el agente llega a su posición"),
+                "ventana": _int(200, 50_000, 3000, "Barras con que se entrena"),
+                "reentreno": _int(10, 10_000, 500, "Cada cuántas barras se vuelve a entrenar"),
+                "episodios": _int(1, 200, 20, "Pasadas por las barras de entrenamiento"),
+                "alpha": EspecParam(
+                    tipo="float",
+                    min=0.001,
+                    max=1.0,
+                    por_defecto=0.1,
+                    descripcion="Tasa de aprendizaje",
+                ),
+                "gamma": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=0.999,
+                    por_defecto=0.9,
+                    descripcion="Descuento de la recompensa futura",
+                ),
+                "epsilon": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=1.0,
+                    por_defecto=0.1,
+                    descripcion="Exploración al entrenar",
+                ),
+                "coste_pct": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=1.0,
+                    por_defecto=0.02,
+                    descripcion="Coste de cada cambio de posición, en %",
+                ),
+                "semilla": _int(0, 2**31 - 1, 0),
+            },
+            descripcion=(
+                "Agente de Q-learning (ADR-0046): estados por tramos de x1 a x3 y su posición; "
+                "acciones esperar, comprar, vender y cerrar. Se entrena en walk-forward y se "
+                "congela; en vivo no aprende. Salidas: entra largo, entra corto, cierra y posición."
             ),
         ),
         TipoNodo(
