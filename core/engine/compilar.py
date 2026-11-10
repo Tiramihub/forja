@@ -51,6 +51,7 @@ class Plan:
     r_tope: np.ndarray  # Kelly: el tope del riesgo en % en cada barra (por régimen, o fijo)
     sh_cond: np.ndarray  # Self-Healer: las condiciones activas en cada barra, en bits
     prop: np.ndarray  # los límites de prop firm de toda la estrategia (N_PROP valores)
+    ks: np.ndarray  # el kill switch de toda la estrategia (N_KS valores)
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
@@ -261,6 +262,7 @@ def compilar(
     r_tope = np.zeros((no, nj))
     sh_cond = np.zeros((no, nj), np.int64)
     prop = np.zeros(nu.N_PROP)
+    ks = np.zeros(nu.N_KS)
 
     enganchados: dict[str, list[Nodo]] = {o.id: [] for o in ordenes}
     for n in grafo.nodos:
@@ -390,6 +392,13 @@ def compilar(
                 prop[nu.P_TOTAL_TIPO] = {"fija": 0.0, "trailing_intradia": 1.0,
                                          "trailing_cierre": 2.0}[q["total_tipo"]]  # fmt: skip
                 prop[nu.P_OBJETIVO] = float(q["objetivo_pct"])
+            elif nombre == "guardian.kill_switch":
+                acciones = {"ninguna": 0, "riesgo_mitad": 1, "sin_nuevas": 2, "cerrar_todo": 3,
+                            "detener": 4}  # fmt: skip
+                ks[0] = 1.0
+                for e in range(4):
+                    ks[1 + 2 * e] = float(q[f"umbral_{e + 1}"])
+                    ks[2 + 2 * e] = acciones[q[f"accion_{e + 1}"]]
             elif nombre == "guardian.self_healer":
                 o_int[i, nu.I_SH_VENTANA] = int(q["ventana"])
                 o_int[i, nu.I_SH_MINIMO] = int(q["minimo"])
@@ -443,5 +452,6 @@ def compilar(
         r_tope=r_tope,
         sh_cond=sh_cond,
         prop=prop,
+        ks=ks,
         valores=ev.valores,
     )

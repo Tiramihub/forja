@@ -25,7 +25,7 @@ import numpy as np
 from numba import njit
 
 # Motivos de salida.
-TIEMPO, STOP, OBJETIVO, CONTRARIA, VIERNES, STOP_OUT, FIN_DATOS, PARCIAL, PROP = range(9)
+TIEMPO, STOP, OBJETIVO, CONTRARIA, VIERNES, STOP_OUT, FIN_DATOS, PARCIAL, PROP, KILL = range(10)
 MOTIVOS = (
     "tiempo",
     "stop",
@@ -36,7 +36,12 @@ MOTIVOS = (
     "fin_datos",
     "parcial",
     "prop_firm",
+    "kill_switch",
 )
+# Kill switch en escalones (guardian.kill_switch, plan de la fase 6, §3): el vector `ks` es
+# [activo, umbral 1, acción 1, ..., umbral 4, acción 4], con el drawdown en % del máximo.
+KS_NINGUNA, KS_MITAD, KS_SIN_NUEVAS, KS_CERRAR, KS_DETENER = range(5)
+N_KS = 9
 # Límites de prop firm (guardian.prop_firm, plan de la fase 6, §1): el vector `prop`.
 P_ACTIVO, P_CAPITAL, P_DIARIA, P_DIARIA_BASE, P_TOTAL, P_TOTAL_TIPO, P_OBJETIVO = range(7)
 N_PROP = 7
@@ -442,6 +447,46 @@ def kelly_pct(
 
 
 @njit(cache=True)
+def kill_switch(eq: float, ks: np.ndarray, estado: np.ndarray) -> bool:
+    """Al abrir cada barra de la estrategia, con la equity de ese momento. estado = [máximo,
+    detenida, escalón anterior, factor del riesgo, bloquea]. El escalón es el más alto cuyo
+    umbral alcanza el drawdown; valen sus acciones y las de los de debajo. Cerrar todo actúa al
+    entrar en su escalón; detener deja la estrategia parada hasta reactivarla a mano. Devuelve si
+    hay que cerrar todo ahora."""
+    estado[0] = max(estado[0], eq)
+    if estado[1] > 0:
+        estado[4] = 1.0
+        return False
+    dd = (estado[0] - eq) / estado[0] * 100.0 if estado[0] > 0 else 0.0
+    nivel = 0
+    for i in range(4):
+        u = ks[1 + 2 * i]
+        if u > 0 and dd >= u:
+            nivel = i + 1
+    factor = 1.0
+    bloquea = False
+    cierra = False
+    for i in range(nivel):
+        a = int(ks[2 + 2 * i])
+        if a == KS_MITAD:
+            factor = 0.5
+        elif a == KS_SIN_NUEVAS:
+            bloquea = True
+        elif a == KS_CERRAR:
+            bloquea = True
+            if i + 1 > estado[2]:
+                cierra = True
+        elif a == KS_DETENER:
+            estado[1] = 1.0
+            bloquea = True
+            cierra = True
+    estado[2] = nivel
+    estado[3] = factor
+    estado[4] = 1.0 if bloquea else 0.0
+    return cierra
+
+
+@njit(cache=True)
 def limites_prop(
     eq: float, ini_dia: float, dia: int, inicio_dia: bool, prop: np.ndarray, estado: np.ndarray
 ) -> bool:
@@ -561,6 +606,7 @@ def simular(
     r_tope: np.ndarray,
     sh_cond: np.ndarray,
     prop: np.ndarray,
+    ks: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
@@ -653,6 +699,7 @@ def simular(
     p_acum = np.zeros(cap_p)  # el neto de los cierres parciales de la posición
     # [máximo, detenida, objetivo, día bloqueado, último día visto]
     prop_estado = np.array([prop[P_CAPITAL], 0.0, 0.0, -1.0, -1.0])
+    ks_estado = np.array([capital, 0.0, 0.0, 1.0, 0.0])
     g_coma = np.zeros(n_ord, np.bool_)
     j_ult = 0
 
@@ -678,7 +725,8 @@ def simular(
         # 0b. Límites de prop firm, con la equity al abrir la barra nueva de la estrategia (lo
         # que ve el EA en su primer tick): si salta uno, se cierra todo ahora.
         prop_cierra = False
-        if prop[P_ACTIVO] > 0 and j_acc >= 0 and abierto[k]:
+        ks_cierra = False
+        if (prop[P_ACTIVO] > 0 or ks[0] > 0) and j_acc >= 0 and abierto[k]:
             # La equity como la de MT5: lo flotante más el swap acumulado y menos la comisión de
             # entrada, que el bróker ya cobró (la mitad de la de ida y vuelta).
             eq_abre = balance
@@ -694,11 +742,16 @@ def simular(
                         comision, swap_modo, swap_l, swap_c,
                     )  # fmt: skip
                     eq_abre += (bruto_p + sw_p - 0.5 * com_p) * conv[k]
-            # El primer vistazo de cada día (lo que el EA ve en su primera barra del día).
-            primera = int(prop_estado[4]) != dia_num[k]
-            prop_estado[4] = dia_num[k]
-            prop_cierra = limites_prop(eq_abre, g_estado[1], dia_num[k], primera, prop, prop_estado)
-            if prop_cierra:
+            if prop[P_ACTIVO] > 0:
+                # El primer vistazo de cada día (lo que el EA ve en su primera barra del día).
+                primera = int(prop_estado[4]) != dia_num[k]
+                prop_estado[4] = dia_num[k]
+                prop_cierra = limites_prop(
+                    eq_abre, g_estado[1], dia_num[k], primera, prop, prop_estado
+                )
+            if ks[0] > 0:
+                ks_cierra = kill_switch(eq_abre, ks, ks_estado)
+            if prop_cierra or ks_cierra:
                 for q in range(q_hi):
                     if q_act[q]:
                         q_act[q] = False
@@ -726,6 +779,8 @@ def simular(
                 pass
             elif prop_cierra and not p_papel[p]:
                 motivo = PROP
+            elif ks_cierra and not p_papel[p]:
+                motivo = KILL
             elif k >= p_ktiempo[p]:
                 motivo = TIEMPO
             elif (
@@ -847,6 +902,9 @@ def simular(
                 prop_estado[1] > 0 or prop_estado[2] > 0 or int(prop_estado[3]) == dia_num[k]
             ):
                 n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 10.0)  # 10: la prop firm
+                continue
+            if ks[0] > 0 and ks_estado[4] > 0:
+                n_ev = _evento(ev, n_ev, k, GUARDIAN, o, 11.0)  # 11: el kill switch
                 continue
             if o_int[o, I_SH_VENTANA] > 0:
                 _, desactivada = sanador(o, k_hist, k_mascara, o_int, o_real)
@@ -1018,6 +1076,8 @@ def simular(
                     if pico > 0.0 and pico - balance >= pico * o_real[o, R_REC_DD] / 100.0:
                         riesgo *= o_real[o, R_REC_FACTOR]
                 lotes = riesgo / (dist * contrato * conv[k])
+            if ks[0] > 0:
+                lotes *= ks_estado[3]  # el kill switch puede bajar el riesgo a la mitad
             if degradada:
                 # y recorta el lote, sin bajar del mínimo si sin recortar llegaba: si no, la orden
                 # no volvería a operar (ni en papel) y su ventana no se movería.

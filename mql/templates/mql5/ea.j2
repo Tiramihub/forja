@@ -1008,6 +1008,10 @@ void OnTick()
    if(barra_nueva)
       GuardianProp();  // antes que las demas salidas, como el motor
 {% endif %}
+{% if ks %}
+   if(barra_nueva)
+      GuardianKillSwitch();
+{% endif %}
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

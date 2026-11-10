@@ -177,6 +177,7 @@ class OrdenIR:
     anomalias: NodoIR | None = None  # Guardian: anomalías (ADR-0018)
     sanador: NodoIR | None = None  # Guardian: Self-Healer (ADR-0044)
     prop: NodoIR | None = None  # Guardian: límites de prop firm (de toda la estrategia)
+    ks: NodoIR | None = None  # Guardian: kill switch en escalones (de toda la cuenta)
 
     @property
     def guardian(self) -> bool:
@@ -189,6 +190,7 @@ class OrdenIR:
                 self.anomalias,
                 self.sanador,
                 self.prop,
+                self.ks,
             )
         )
 
@@ -350,6 +352,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 anomalias=uno("guardian.anomalias"),
                 sanador=uno("guardian.self_healer"),
                 prop=uno("guardian.prop_firm"),
+                ks=uno("guardian.kill_switch"),
             )
         )
 

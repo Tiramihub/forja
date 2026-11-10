@@ -1079,3 +1079,90 @@ bool GuardianPropBloquea()
   }
 
 {% endif %}
+{% if ks %}
+//+------------------------------------------------------------------+
+//| Kill switch en escalones, como `kill_switch` del motor, para     |
+//| toda la cuenta: su estado lo comparten todos los EA de Forja de  |
+//| la cuenta (variables globales con su numero, no con el magico).  |
+//+------------------------------------------------------------------+
+string KsClave(const string k)
+  {
+   return StringFormat("Forja_KS_%I64d_%s", AccountInfoInteger(ACCOUNT_LOGIN), k);
+  }
+
+double KsLeer(const string k, const double defecto)
+  {
+   return GlobalVariableCheck(KsClave(k)) ? GlobalVariableGet(KsClave(k)) : defecto;
+  }
+
+void GuardianKillSwitch()
+  {
+   double eq = AccountInfoDouble(ACCOUNT_EQUITY);
+   double pico = MathMax(KsLeer("pico", eq), eq);
+   GlobalVariableSet(KsClave("pico"), pico);
+   if(KsLeer("detenida", 0.0) > 0.5)
+     {
+      GlobalVariableSet(KsClave("bloquea"), 1.0);
+      return;
+     }
+   double dd = pico > 0.0 ? (pico - eq) / pico * 100.0 : 0.0;
+   double umbral[4] = { {{ ks.p["umbral_1"] }}, {{ ks.p["umbral_2"] }}, {{ ks.p["umbral_3"] }}, {{ ks.p["umbral_4"] }} };
+   string accion[4] = { {{ ks.p["accion_1"] }}, {{ ks.p["accion_2"] }}, {{ ks.p["accion_3"] }}, {{ ks.p["accion_4"] }} };
+   int nivel = 0;
+   for(int i = 0; i < 4; i++)
+      if(umbral[i] > 0.0 && dd >= umbral[i])
+         nivel = i + 1;
+   double previo = KsLeer("nivel", 0.0);
+   double factor = 1.0;
+   bool bloquea = false, cierra = false;
+   for(int i = 0; i < nivel; i++)
+     {
+      if(accion[i] == "riesgo_mitad")
+         factor = 0.5;
+      else
+         if(accion[i] == "sin_nuevas")
+            bloquea = true;
+         else
+            if(accion[i] == "cerrar_todo")
+              {
+               bloquea = true;
+               if(i + 1 > previo)
+                  cierra = true;
+              }
+            else
+               if(accion[i] == "detener")
+                 {
+                  GlobalVariableSet(KsClave("detenida"), 1.0);
+                  bloquea = true;
+                  cierra = true;
+                 }
+     }
+   GlobalVariableSet(KsClave("nivel"), nivel);
+   GlobalVariableSet(KsClave("factor"), factor);
+   GlobalVariableSet(KsClave("bloquea"), bloquea ? 1.0 : 0.0);
+   if(cierra)
+     {
+      PrintFormat("Forja: kill switch en el escalon %d (drawdown %.2f %%): se cierra todo", nivel, dd);
+      for(int i = 0; i < ArraySize(reg); i++)
+        {
+         if(reg[i].borrar)
+            continue;
+         if(reg[i].abierta)
+            CerrarPosicion(i, "kill switch");
+         else
+            BorrarPendiente(reg[i].ticket);
+        }
+     }
+  }
+
+bool GuardianKsBloquea()
+  {
+   return KsLeer("bloquea", 0.0) > 0.5 || KsLeer("detenida", 0.0) > 0.5;
+  }
+
+double GuardianKsFactor()
+  {
+   return KsLeer("factor", 1.0);
+  }
+
+{% endif %}

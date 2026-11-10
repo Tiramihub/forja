@@ -100,6 +100,7 @@ EXPORTABLES = frozenset(
         "riesgo.kelly_regimen",
         "guardian.self_healer",
         "guardian.prop_firm",
+        "guardian.kill_switch",
         "indicador.adx",
         "indicador.sar",
         "indicador.supertrend",
@@ -659,6 +660,29 @@ def _nodos() -> list[TipoNodo]:
                 "anteriores, si el spread al abrir pasa de «spread_multiplo» veces su media, si "
                 "la apertura salta más de «gap_atr» ATR (14) del último cierre, o si la última "
                 "barra está congelada (sin rango)."
+            ),
+        )
+    )
+    acciones_ks = ("ninguna", "riesgo_mitad", "sin_nuevas", "cerrar_todo", "detener")
+    por_defecto_ks = ((8.0, "riesgo_mitad"), (12.0, "sin_nuevas"), (15.0, "cerrar_todo"),
+                      (20.0, "detener"))  # fmt: skip
+    params_ks: dict[str, EspecParam] = {}
+    for i, (u, a) in enumerate(por_defecto_ks, start=1):
+        params_ks[f"umbral_{i}"] = _float(
+            0.0, 100.0, u, f"Drawdown del escalón {i}, en %; 0: sin él"
+        )
+        params_ks[f"accion_{i}"] = _opcion(acciones_ks, a)
+    n.append(
+        TipoNodo(
+            tipo="guardian.kill_switch",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params=params_ks,
+            descripcion=(
+                "Kill switch en escalones (plan de la fase 6, §3), para toda la cuenta: al abrir "
+                "cada barra mira el drawdown de la equity desde su máximo. Cada escalón tiene su "
+                "acción (riesgo a la mitad, sin entradas nuevas, cerrar todo o detener hasta "
+                "reactivarlo a mano), y valen las de los escalones de debajo."
             ),
         )
     )

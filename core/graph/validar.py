@@ -343,7 +343,7 @@ def _g13_guardian(ctx: _Contexto) -> None:
         orden = ctx.origen_en_grafo(ref)
         if orden is None:
             continue
-        if n.tipo == "guardian.prop_firm":
+        if n.tipo in ("guardian.prop_firm", "guardian.kill_switch"):
             orden = "*"  # los límites de prop firm son de toda la estrategia: uno por grafo
         clave = (orden, n.tipo)
         if clave in vistos:
