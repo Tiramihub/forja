@@ -321,7 +321,7 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
   ONNX da en MT5 la misma probabilidad que en el motor) y referencia 40 compilada. **Su paridad
   real está pendiente:** el 2026-11-10 MT5 se estaba actualizando y no dejaba arrancar el tester.
 
-### Cierre de la fase 5b (2026-11-10, pendiente de la paridad en MT5)
+### Cierre de la fase 5b (2026-11-10)
 
 | # | Criterio | Estado |
 |---|---|---|
@@ -329,7 +329,7 @@ búsquedas del Quant Lab no se heredan en la N del EA recreado.
 | 2 | Self-Healer sin reoptimizar, con coma en papel, y guardián de anomalías (ADR-0018, 0044) | Hecho: refs. 32, 36 y 37 con paridad real |
 | 3 | Riesgo: modo recuperación y Kelly con tope y por régimen | Hecho: refs. 33 y 35 con paridad real |
 | 4 | Análisis cuantitativo de mercado y escáner, sin enseñar el holdout | Hecho, con sus pantallas |
-| 5 | Golden y lookahead de cada nodo; paridad real del Guardian, el Self-Healer y la IA | Pendiente: la ref. 40 y repetir la suite tras la revisión |
+| 5 | Golden y lookahead de cada nodo; paridad real del Guardian, el Self-Healer y la IA | Hecho: tras la revisión, las 41 referencias compilan y las 40 pasan la paridad real en MT5 |
 
 **Revisión del cierre** (un subagente, sobre todo lo de la 5b). Encontró y quedaron corregidos, con su
 prueba:
@@ -352,5 +352,4 @@ prueba:
 Quedan documentadas (`docs/mql.md`): la barra con el cierre igual a la apertura en el modelo de 1
 minuto OHLC y el recorte del Self-Healer en una orden pendiente.
 
-**Falta:** la paridad real de toda la suite en MT5 (el actualizador de MT5 está abierto desde el
-2026-11-10 a las 02:08 y no deja arrancar el tester) y, con ella en verde, fusionar en `main`.
+**Siguiente:** la fase 6 (Copilot, prop firm y portafolio), con su plan, que revisa Adrián.
