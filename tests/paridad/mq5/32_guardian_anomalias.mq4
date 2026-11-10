@@ -640,7 +640,7 @@ void GuardianTrasCierre(const int orden, const double neto, const double total, 
 //| Los movimientos del balance desde el ultimo contado, en orden.   |
 //| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
 //+------------------------------------------------------------------+
-int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &total[])
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &totales[])
   {
    int n = 0;
    datetime abierta[];
@@ -662,12 +662,12 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(tipos, n + 1, 16);
       ArrayResize(mascara, n + 1, 16);
       mascara[n] = 0;
-      ArrayResize(total, n + 1, 16);
+      ArrayResize(totales, n + 1, 16);
       t[n] = cuando;
       ticket[n] = OrderTicket();
       efecto[n] = OrderProfit() + OrderSwap() + OrderCommission();
       neto[n] = efecto[n];
-      total[n] = efecto[n];
+      totales[n] = efecto[n];
       bool nuestro = OrderType() <= OP_SELL && OrderSymbol() == _Symbol
                      && OrderMagicNumber() >= ForjaMagico && OrderMagicNumber() < ForjaMagico + 2;
       orden[n] = nuestro ? OrderMagicNumber() - ForjaMagico : -1;
@@ -701,7 +701,7 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
          double tn = neto[k]; neto[k] = neto[k - 1]; neto[k - 1] = tn;
          bool tu = ultimo[k]; ultimo[k] = ultimo[k - 1]; ultimo[k - 1] = tu;
          int tm = mascara[k]; mascara[k] = mascara[k - 1]; mascara[k - 1] = tm;
-         double tt2 = total[k]; total[k] = total[k - 1]; total[k - 1] = tt2;
+         double tt2 = totales[k]; totales[k] = totales[k - 1]; totales[k - 1] = tt2;
         }
    return n;
   }

@@ -804,7 +804,7 @@ int GuardianPosicion(const long pos)
 //| Los movimientos del balance desde el ultimo contado, en orden.   |
 //| orden = -1: no es un cierre de este EA, pero mueve el balance.   |
 //+------------------------------------------------------------------+
-int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &total[])
+int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[], double &neto[], bool &ultimo[], int &mascara[], double &totales[])
   {
    int n = 0;
    if(!HistorySelect(g_desde, TimeCurrent() + 1))
@@ -888,8 +888,8 @@ int GuardianNuevos(datetime &t[], long &ticket[], double &efecto[], int &orden[]
       ArrayResize(ultimo, n + 1, 16);
       ArrayResize(mascara, n + 1, 16);
       mascara[n] = m;
-      ArrayResize(total, n + 1, 16);
-      total[n] = resultado + acum;
+      ArrayResize(totales, n + 1, 16);
+      totales[n] = resultado + acum;
       t[n] = cuando;
       ticket[n] = (long)d;
       efecto[n] = e;
