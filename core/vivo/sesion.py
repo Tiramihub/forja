@@ -58,8 +58,12 @@ def abanico_de(raiz: Path, validacion: str | None) -> Abanico | None:
     """El abanico de Monte Carlo de una validación (`resultados/validacion-…`), si lo tiene."""
     if not validacion:
         return None
-    ruta = (raiz / validacion / "informe.json").resolve()
-    if raiz.resolve() not in ruta.parents or not ruta.exists():
+    # Relativa al almacén (`resultados/validacion-…`) o a resultados (como la da el resumen).
+    for base in (raiz, raiz / "resultados"):
+        ruta = (base / validacion / "informe.json").resolve()
+        if raiz.resolve() in ruta.parents and ruta.exists():
+            break
+    else:
         return None
     d = json.loads(ruta.read_text(encoding="utf-8"))
     ab = (d.get("montecarlo") or {}).get("abanico") or {}

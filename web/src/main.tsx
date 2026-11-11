@@ -10,6 +10,7 @@ import { PaginaDatos } from "./gestion/PaginaDatos";
 import { PaginaProyectos } from "./gestion/PaginaProyectos";
 import { Diseno } from "./paginas/Diseno";
 import { ElegirEstrategia, PaginaLienzo } from "./paginas/Lienzo";
+import { PaginaOperacion } from "./operacion/PaginaOperacion";
 import { PaginaReplay } from "./replay/PaginaReplay";
 import { PaginaResultado } from "./resultados/PaginaResultado";
 
@@ -33,6 +34,7 @@ createRoot(raiz).render(
           <Route path="/lienzo/:estrategia" element={<PaginaLienzo />} />
           <Route path="/resultados" element={<PaginaResultado />} />
           <Route path="/replay" element={<PaginaReplay />} />
+          <Route path="/operacion" element={<PaginaOperacion />} />
           <Route path="*" element={<Navigate to="/proyectos" replace />} />
         </Routes>
       </BrowserRouter>

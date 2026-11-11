@@ -177,6 +177,11 @@ def test_la_sesion_de_papel_de_punta_a_punta(
     assert e["operaciones"] >= r1["estado"]["operaciones"] and e["color"] in (
         "verde", "amarillo", "rojo")  # fmt: skip
     assert r2["estado"]["deriva"]["banda"] is not None
+    # La validación también puede venir relativa a resultados (como la da el resumen).
+    assert sesion.abanico_de(tmp_path, "validacion-x") == sesion.abanico_de(
+        tmp_path, "resultados/validacion-x"
+    )
+    assert sesion.abanico_de(tmp_path, "../../fuera") is None
     textos = [a["texto"] for a in alertas.leer(tmp_path)]
     assert any("cerrada" in t for t in textos)
     [fila] = sesion.listar(tmp_path)
