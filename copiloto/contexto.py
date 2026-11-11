@@ -12,9 +12,12 @@ from typing import Any
 
 from core.graph.catalogo import CATALOGO, Catalogo, TipoNodo
 
-FUNCIONES = ("editar", "explicar", "siguiente", "auditar")
+FUNCIONES = ("editar", "explicar", "siguiente", "auditar", "informe")
 # Las que nunca cambian el grafo, aunque el modelo devuelva operaciones.
-SOLO_TEXTO = ("auditar",)
+SOLO_TEXTO = ("auditar", "informe")
+# El Chat Ingeniero recuerda los últimos turnos, cada uno recortado.
+MAX_TURNOS = 12
+MAX_TEXTO_TURNO = 1500
 
 # Sin estos no hay estrategia que valide: una entrada, su stop, su objetivo y su riesgo.
 IMPRESCINDIBLES = (
@@ -143,6 +146,7 @@ def mensaje_usuario(
     resultados: dict[str, Any] | None = None,
     errores_previos: list[str] | None = None,
     reglas: list[str] | None = None,
+    historial: list[tuple[str, str]] | None = None,
 ) -> str:
     """El mensaje: qué se pide, el grafo actual (sin lo que es solo del lienzo) y, si los hay, los
     resultados (nunca del holdout) y los errores del intento anterior."""
@@ -165,8 +169,25 @@ def mensaje_usuario(
             "lo más grave primero, con qué harías en cada punto. Es una opinión, no una prueba. "
             "Sin operaciones."
         ),
+        "informe": (
+            "Redacta el informe de diseño de esta estrategia para guardarlo en PDF: qué hace y "
+            "por qué, las decisiones que se tomaron en la conversación, cómo entra, cómo sale y "
+            "cómo gestiona el riesgo, y qué falta probar en Forja (backtest, validación, "
+            "paridad). Con títulos de sección (## Título) y frases cortas. Sin promesas de "
+            "resultados. Sin operaciones."
+        ),
     }[funcion]
-    partes = [
+    partes = []
+    if historial:
+        partes.append("Conversación hasta ahora (Chat Ingeniero):")
+        for rol, texto in historial[-MAX_TURNOS:]:
+            quien = "Usuario" if rol == "usuario" else "Copilot"
+            corto = texto.strip()
+            if len(corto) > MAX_TEXTO_TURNO:
+                corto = corto[:MAX_TEXTO_TURNO] + "…"
+            partes.append(f"{quien}: {corto}")
+        partes.append("")
+    partes += [
         f"Tarea: {pide}",
         f"Usuario: {mensaje.strip()}",
         "Grafo actual:",

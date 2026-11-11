@@ -1,5 +1,5 @@
 /** Llamadas a la API de Forja (`api/app.py`) que usa el lienzo. */
-import type { Compatibles, ErrorGrafo, Grafo, TipoNodo } from "./modelo";
+import type { Compatibles, ErrorGrafo, Grafo, Timeframe, TipoNodo } from "./modelo";
 
 export class ErrorApi extends Error {
   constructor(
@@ -188,7 +188,13 @@ export interface OperacionCopiloto {
   motivo: string;
 }
 
-export type FuncionCopiloto = "editar" | "explicar" | "siguiente" | "auditar";
+export type FuncionCopiloto = "editar" | "explicar" | "siguiente" | "auditar" | "informe";
+
+/** Un turno del Chat Ingeniero. */
+export interface TurnoChat {
+  rol: "usuario" | "copiloto";
+  texto: string;
+}
 
 export interface PropuestaCopiloto {
   conversacion: string;
@@ -206,6 +212,40 @@ export interface PropuestaCopiloto {
   errores: string[];
   /** La auditoría fija, sin IA (solo al auditar). */
   reglas: ErrorGrafo[] | null;
+}
+
+/** Las cinco decisiones del Bot Legendario (ADR-0022). */
+export interface PreguntasLegendario {
+  estilo: "scalping" | "intradia" | "swing";
+  mercado: string;
+  tipo: "tendencia" | "reversion" | "ruptura" | "momentum" | "rango";
+  timeframe: Timeframe;
+  riesgo: "conservador" | "moderado" | "agresivo";
+}
+
+export interface InformeLegendario {
+  titulo: string;
+  idea: string;
+  reglas: string[];
+  por_que: string;
+  indicadores: string[];
+  riesgos: string[];
+  fuentes: { titulo: string; url: string; aporta: string }[];
+}
+
+export interface ResultadoLegendario {
+  conversacion: string;
+  informe: InformeLegendario;
+  aviso_idea: string;
+  explicacion: string;
+  operaciones: OperacionCopiloto[];
+  grafo: Grafo | null;
+  proveedor: string;
+  modelo: string;
+  local: boolean;
+  segundos: number;
+  avisos: string[];
+  errores: string[];
 }
 
 export interface EstadoCopiloto {
@@ -260,11 +300,14 @@ export const api = {
     funcion: FuncionCopiloto,
     signal?: AbortSignal,
     simbolo: string | null = null,
+    historial: TurnoChat[] = [],
   ) =>
     pedir<PropuestaCopiloto>("/api/copiloto/proponer", {
-      cuerpo: { grafo, mensaje, funcion, simbolo },
+      cuerpo: { grafo, mensaje, funcion, simbolo, historial },
       signal,
     }),
+  legendario: (preguntas: PreguntasLegendario, signal?: AbortSignal) =>
+    pedir<ResultadoLegendario>("/api/copiloto/legendario", { cuerpo: preguntas, signal }),
   aplicarCopiloto: (grafo: Grafo, operaciones: OperacionCopiloto[], signal?: AbortSignal) =>
     pedir<{ grafo: Grafo | null; errores: ErrorGrafo[] }>("/api/copiloto/aplicar", {
       cuerpo: { grafo, operaciones },

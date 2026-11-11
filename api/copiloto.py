@@ -17,7 +17,8 @@ from pydantic import BaseModel, Field, ValidationError
 from copiloto import contexto
 from copiloto.contexto import FUNCIONES
 from copiloto.copiloto import proponer
-from copiloto.operaciones import Operacion, OperacionInvalida, aplicar
+from copiloto.legendario import AVISO_IDEA, Preguntas, legendario, mensaje_investigacion
+from copiloto.operaciones import Operacion, OperacionInvalida, aplicar, grafo_vacio
 from copiloto.proveedores import (
     MODELO_CLAUDE,
     MODELO_LOCAL,
@@ -34,10 +35,16 @@ from core.graph.validar import validar_datos
 from core.trials.registro import Registro
 
 
+class Turno(BaseModel):
+    rol: Literal["usuario", "copiloto"]
+    texto: str = Field(max_length=20_000)
+
+
 class PeticionCopiloto(BaseModel):
     grafo: dict[str, Any]
     mensaje: str = Field(default="", max_length=8000)
-    funcion: Literal["editar", "explicar", "siguiente", "auditar"] = "editar"
+    funcion: Literal["editar", "explicar", "siguiente", "auditar", "informe"] = "editar"
+    historial: list[Turno] = Field(default_factory=list, max_length=200)  # Chat Ingeniero
     simbolo: str | None = None  # para la auditoría: el activo en que se usa
     resultados: dict[str, Any] | None = None  # del backtest o la validación, nunca del holdout
 
@@ -105,6 +112,8 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
         if pet.funcion == "auditar":
             reglas = reglas_fijas(pet.grafo, pet.simbolo, raiz)
             mensaje = mensaje or "Audita la estrategia."
+        elif pet.funcion == "informe":
+            mensaje = mensaje or "Redacta el informe de diseño."
         elif not mensaje:
             raise HTTPException(422, "falta el mensaje")
         try:
@@ -114,6 +123,7 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
                 proveedor(),
                 funcion=pet.funcion,
                 resultados=pet.resultados,
+                historial=[(t.rol, t.texto) for t in pet.historial] or None,
                 reglas=None
                 if reglas is None
                 else [
@@ -141,6 +151,44 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
             "avisos": p.avisos,
             "errores": p.errores,
             "reglas": reglas,  # la auditoría fija (solo al auditar)
+        }
+
+    @app.post("/api/copiloto/legendario")
+    def legendario_copiloto(pre: Preguntas) -> dict[str, Any]:
+        """Las cinco preguntas → investigación en internet con fuentes → propuesta de grafo
+        (ADR-0022). Tarda minutos: la búsqueda y la lectura de las fuentes van primero."""
+        try:
+            r = legendario(pre, proveedor())
+        except NoDisponible as e:
+            raise HTTPException(503, f"El Bot Legendario no está disponible: {e}") from e
+        p = r.propuesta
+        id_ = RegistroCopiloto(raiz).guardar(
+            funcion="legendario",
+            mensaje=mensaje_investigacion(pre),
+            grafo=grafo_vacio(),
+            propuesta=p,
+            sistemas=p.sistemas,
+            extra={
+                "preguntas": pre.model_dump(),
+                "informe": r.informe.model_dump(),
+                "investigacion": {"proveedor": r.investigacion.proveedor,
+                                  "modelo": r.investigacion.modelo,
+                                  "segundos": r.investigacion.segundos},
+            },
+        )  # fmt: skip
+        return {
+            "conversacion": id_,
+            "informe": r.informe.model_dump(),
+            "aviso_idea": AVISO_IDEA,
+            "explicacion": p.explicacion,
+            "operaciones": [o.model_dump() for o in p.operaciones],
+            "grafo": p.grafo,
+            "proveedor": r.investigacion.proveedor,
+            "modelo": r.investigacion.modelo,
+            "local": r.investigacion.proveedor == "ollama",
+            "segundos": round(r.segundos, 1),
+            "avisos": r.avisos,
+            "errores": p.errores,
         }
 
     @app.post("/api/copiloto/aplicar")

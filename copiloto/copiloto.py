@@ -95,6 +95,7 @@ def proponer(
     funcion: str = "editar",
     resultados: dict[str, Any] | None = None,
     reglas: list[str] | None = None,
+    historial: list[tuple[str, str]] | None = None,
     intentos: int = INTENTOS,
     cat: Catalogo = CATALOGO,
 ) -> Propuesta:
@@ -118,6 +119,7 @@ def proponer(
             resultados=resultados,
             errores_previos=errores or None,
             reglas=reglas,
+            historial=historial,
         )
         inicio = time.monotonic()
         if isinstance(actual, ConReserva):

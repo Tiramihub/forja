@@ -47,6 +47,7 @@ def test_claude_code_con_web_solo_busca_y_lee() -> None:
     ClaudeCode(ejecutable="claude", lanzar=lanzar).pedir("s", "m", ESQUEMA, web=True)
     cmd = lanzar.llamadas[0]["cmd"]
     assert cmd[cmd.index("--tools") + 1] == "WebSearch,WebFetch"
+    assert cmd[cmd.index("--allowedTools") + 1] == "WebSearch,WebFetch"
 
 
 @pytest.mark.parametrize(

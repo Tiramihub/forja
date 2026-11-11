@@ -4,7 +4,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Aviso } from "../diseno";
-import { api, type FuncionCopiloto, type PropuestaCopiloto } from "./api";
+import { api, type FuncionCopiloto, type PropuestaCopiloto, type TurnoChat } from "./api";
+import { documentoInforme, escapar, markdownSeguro, tablaGrafo } from "./informe";
+import { VisorInforme } from "./VisorInforme";
 import { colocarNuevos, describir, diferenciaCopiloto, type DiferenciaCopiloto } from "./diferenciaCopiloto";
 import type { ErrorGrafo, Grafo } from "./modelo";
 
@@ -27,7 +29,15 @@ interface Props {
   onAceptar: (grafo: Grafo) => void;
 }
 
-const FUNCIONES: { id: FuncionCopiloto; nombre: string; ejemplo: string }[] = [
+const NOMBRE_FUNCION: Record<FuncionCopiloto, string> = {
+  editar: "Cambiar",
+  explicar: "Explicar",
+  siguiente: "Siguiente paso",
+  auditar: "Auditar",
+  informe: "Informe",
+};
+
+const FUNCIONES: { id: Exclude<FuncionCopiloto, "informe">; nombre: string; ejemplo: string }[] = [
   { id: "editar", nombre: "Cambiar", ejemplo: "Añade un filtro: solo compras con el RSI de 14 bajo 70." },
   { id: "explicar", nombre: "Explicar", ejemplo: "¿Qué hace esta estrategia y cuándo entra?" },
   { id: "siguiente", nombre: "Siguiente paso", ejemplo: "¿Qué mejorarías ahora?" },
@@ -61,6 +71,10 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
   const [recibida, setRecibida] = useState<{ p: PropuestaCopiloto; base: Grafo } | null>(null);
   const [elegidas, setElegidas] = useState<boolean[]>([]);
   const [aplicado, setAplicado] = useState<Aplicado | null>(null);
+  // El Chat Ingeniero: la conversación sigue mientras el panel esté abierto.
+  const [historial, setHistorial] = useState<TurnoChat[]>([]);
+  const [redactando, setRedactando] = useState(false);
+  const [informeHtml, setInformeHtml] = useState<string | null>(null);
   const peticion = useRef<AbortController | null>(null);
   // Si el grafo cambia por otro lado (deshacer, otra edición, aceptarla), la propuesta ya no vale.
   const vigente = recibida && recibida.base === grafo ? recibida : null;
@@ -130,13 +144,51 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
     const pedido = grafo; // si cambia mientras piensa, la propuesta se descarta
     try {
       const simbolo = pedido.simbolo_por_defecto ?? null;
-      const p = await api.proponer(pedido, mensaje, funcion, c.signal, simbolo);
+      const p = await api.proponer(pedido, mensaje, funcion, c.signal, simbolo, historial);
       setRecibida({ p, base: pedido });
       setElegidas(p.operaciones.map(() => true));
+      const cambios = p.operaciones.length ? ` (propuso ${p.operaciones.length} cambios)` : "";
+      setHistorial((h) => [
+        ...h,
+        { rol: "usuario", texto: mensaje.trim() || NOMBRE_FUNCION[funcion] },
+        { rol: "copiloto", texto: `${p.explicacion}${cambios}` },
+      ]);
+      setMensaje("");
     } catch (e) {
       if (!c.signal.aborted) setError(e instanceof Error ? e.message : String(e));
     } finally {
       setPensando(false);
+    }
+  }
+
+  async function informe() {
+    setError(null);
+    setRedactando(true);
+    try {
+      const p = await api.proponer(grafo, "", "informe", undefined, null, historial);
+      const conversacion = historial
+        .map(
+          (t) =>
+            `<div class="turno"><span class="rol">${t.rol === "usuario" ? "Tú" : "Copilot"}:` +
+            `</span>${markdownSeguro(t.texto)}</div>`,
+        )
+        .join("");
+      const datos = [
+        grafo.timeframe,
+        grafo.simbolo_por_defecto,
+        new Date().toISOString().slice(0, 10),
+        `redactado por ${p.local ? "el modelo local" : "Claude Code"}`,
+      ].filter(Boolean);
+      const html = documentoInforme(`Informe de diseño · ${grafo.nombre}`, datos.join(" · "), [
+        { titulo: "Diseño", html: markdownSeguro(p.explicacion) },
+        { titulo: "Conversación", html: conversacion || `<p>${escapar("Sin conversación.")}</p>` },
+        { titulo: "El grafo", html: tablaGrafo(grafo.nodos) },
+      ]);
+      setInformeHtml(html);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setRedactando(false);
     }
   }
 
@@ -222,6 +274,46 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
         )}
       </div>
       {error && <p className="prop-error">{error}</p>}
+      {informeHtml && (
+        <VisorInforme
+          html={informeHtml}
+          nombre={`Informe de diseño · ${grafo.nombre}`}
+          onCerrar={() => setInformeHtml(null)}
+        />
+      )}
+      {historial.length > 0 && (
+        <div className="copiloto-chat">
+          <div className="copiloto-chat-cabecera">
+            <span className="prop-subtitulo">Chat Ingeniero · {historial.length / 2} turnos</span>
+            <button
+              type="button"
+              className="herramienta"
+              disabled={pensando || redactando}
+              onClick={() => void informe()}
+            >
+              {redactando ? "Redactando…" : "Informe"}
+            </button>
+            <button
+              type="button"
+              className="herramienta"
+              disabled={pensando || redactando}
+              onClick={() => {
+                setHistorial([]);
+                descartar();
+              }}
+            >
+              Nueva conversación
+            </button>
+          </div>
+          <ol className="copiloto-turnos">
+            {(propuesta ? historial.slice(0, -2) : historial).map((t, i) => (
+              <li key={i} className={`copiloto-turno copiloto-turno-${t.rol}`}>
+                <TextoModelo texto={t.texto.length > 400 ? `${t.texto.slice(0, 400)}…` : t.texto} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {propuesta && (
         <div className="copiloto-propuesta">
           <p className="copiloto-quien">

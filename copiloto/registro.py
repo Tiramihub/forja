@@ -62,6 +62,7 @@ class RegistroCopiloto:
         grafo: dict[str, Any],
         propuesta: Propuesta,
         sistemas: list[str],
+        extra: dict[str, Any] | None = None,
     ) -> str:
         id_ = str(uuid.uuid4())
         ahora = datetime.now(UTC)
@@ -82,7 +83,7 @@ class RegistroCopiloto:
             "avisos": propuesta.avisos,
             "hash_propuesto": _hash_grafo(propuesta.grafo) if propuesta.grafo else None,
             "aceptadas": None,  # las marca el lienzo al aceptar
-        }
+        } | (extra or {})
         _escribir(self.carpeta / "conversaciones" / ahora.date().isoformat() / f"{id_}.json", datos)
         return id_
 

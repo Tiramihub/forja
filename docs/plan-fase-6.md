@@ -261,3 +261,16 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   validador. Encima, la función «Auditar» del Copilot: recibe lo que encontraron las reglas y da su
   opinión ordenada por gravedad, sin operaciones; el panel enseña las reglas y la opinión, marcada
   como opinión.
+- **Bot Legendario y Chat Ingeniero** (6b, paso 3): el Bot Legendario (`copiloto/legendario.py`,
+  `/api/copiloto/legendario`, sección en la lista de estrategias) en dos pasos, como en StratOS: una
+  llamada investiga con WebSearch y WebFetch y devuelve un informe (idea, reglas, por qué,
+  indicadores, riesgos y fuentes con su URL); luego el Copilot monta la idea en un grafo vacío con
+  el bucle de validación, sin volver a buscar. Termina en una estrategia nueva del proyecto, con el
+  grafo como v1, y el aviso de que es una idea y no una prueba. Sin Claude Code, el modelo local
+  investiga sin búsqueda y sin fuentes (cualquier URL sería inventada), avisando. Medido: una
+  ruptura del rango asiático del oro en 127 s y una reversión con tendencia en H4 en 204 s, las
+  dos con fuentes leídas y un grafo válido a la primera. El Chat Ingeniero es el panel del Copilot
+  con memoria (los últimos 12 turnos) y el informe de diseño (función «informe», solo texto),
+  que se ve en un visor dentro de la app y se imprime o guarda como PDF desde él, o se descarga
+  en HTML (respuesta 7, sin dependencias nuevas; una pestaña emergente la bloquean los
+  navegadores).

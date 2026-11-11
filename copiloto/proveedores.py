@@ -75,6 +75,9 @@ class ClaudeCode:
             self.modelo,
             "--tools",
             "WebSearch,WebFetch" if web else "",
+            # En -p no hay a quién pedir permiso: sin esto, la búsqueda se denegaría.
+            "--allowedTools",
+            "WebSearch,WebFetch" if web else "",
             "--no-session-persistence",
             "--strict-mcp-config",
             # Sin ajustes ni CLAUDE.md del usuario o del proyecto: ni su contexto personal viaja
