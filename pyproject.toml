@@ -17,6 +17,7 @@ dependencies = [
     "polars==2.1.0",
     "pyarrow==26.0.0",
     "pydantic==2.14.1",
+    "redis==8.1.0",
     "scipy==1.18.1",
     "torch==2.15.0",
     "tzdata==2026.5",
@@ -35,6 +36,7 @@ packages = ["core", "cli", "api", "workers", "copiloto"]
 
 [dependency-groups]
 dev = [
+    "fakeredis==2.40.0",
     "httpx==0.28.1",
     "hypothesis==6.170.13",
     "mypy==2.4.0",
@@ -67,11 +69,12 @@ ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra -m \"not red and not mt5 and not ia\""
+addopts = "-ra -m \"not red and not mt5 and not ia and not docker\""
 markers = [
   "red: usa la red (Dukascopy, Binance); se omite en CI, se lanza con -m red",
   "mt5: necesita el terminal de MetaTrader 5 del PC (ADR-0009); se omite en CI, se lanza con -m mt5",
   "ia: llama a Claude Code u Ollama de verdad (ADR-0049); se omite, se lanza con -m ia",
+  "docker: construye y arranca la imagen con Docker Compose; se omite, se lanza con -m docker",
 ]
 
 [tool.coverage.run]

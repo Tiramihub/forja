@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, ValidationError
 import core
 from api import copiloto as rutas_copiloto
 from api import replay as rutas_replay
+from api import vivo as rutas_vivo
 from cli.config import raiz_almacen
 from core import ajustes as aj
 from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
@@ -71,6 +72,7 @@ from core.trials.manifiesto import Manifiesto
 from core.trials.registro import AVISO_HOLDOUT_GASTADO, Registro
 from core.validate.contexto import MAX_MERCADOS
 from workers.cola import ESTADOS_FINALES, Cola, ErrorPeticion, Tarea
+from workers.cola_redis import ColaRedis, desde_entorno
 from workers.tareas import TAREAS, analizar, opciones_de
 
 WEB = Path(__file__).resolve().parents[1] / "web" / "dist"
@@ -203,7 +205,13 @@ def crear_app(
     async def vida(app: FastAPI) -> AsyncIterator[None]:
         for base in ("proyectos.sqlite", "forja.sqlite"):
             copia_de_seguridad(raiz / base, raiz / "copias", guardar=10)
-        cola = Cola(raiz / "trabajos.sqlite", tareas, entorno=entorno(), ligeros=ligeros)
+        cola: Cola | ColaRedis = Cola(raiz / "trabajos.sqlite", tareas, entorno=entorno(),
+                                      ligeros=ligeros)  # fmt: skip
+        # Con FORJA_REDIS_URL, los trabajos largos van a los workers remotos (fase 7, §6); los
+        # de MT5 siguen en la cola local, en el PC (ADR-0009).
+        remota = desde_entorno(tareas, raiz, local=cola, entorno=entorno())
+        if remota is not None:
+            cola = remota
         cola.arrancar()
         app.state.cola = cola
         Proyectos(raiz / "proyectos.sqlite").cerrar()  # crea la base si no existe
@@ -218,8 +226,8 @@ def crear_app(
         """Una conexión por petición: FastAPI atiende cada una en un hilo del grupo."""
         return Proyectos(raiz / "proyectos.sqlite")
 
-    def cola() -> Cola:
-        c: Cola = app.state.cola
+    def cola() -> Cola | ColaRedis:
+        c: Cola | ColaRedis = app.state.cola
         return c
 
     # --- generales ---------------------------------------------------------------
@@ -1128,6 +1136,12 @@ def crear_app(
     # --- el replay (fase 7a; plan de la fase 7, §4) ------------------------------------
 
     rutas_replay.registrar(app, raiz, mercado_hasta_corte, grafo_valido)
+
+    # --- la operación (fase 7b; plan de la fase 7, §5) -----------------------------------
+
+    rutas_vivo.registrar(
+        app, raiz, encolar, lambda e, n: fichero_de_version(VersionGuardada(estrategia=e, numero=n))
+    )
 
     # --- la interfaz compilada ------------------------------------------------------
 

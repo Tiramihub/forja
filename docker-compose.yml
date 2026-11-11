@@ -1,0 +1,47 @@
+# Forja con Docker Compose (plan de la fase 7, §6; ADR-0052): igual en el PC y en un servidor.
+#
+#   docker compose up -d --build              # API + web + Redis + un worker
+#   docker compose up -d --scale worker=3     # más workers en la misma máquina
+#
+# La interfaz queda en http://127.0.0.1:8765 de la máquina, nunca abierta a la red: la API no tiene
+# usuarios. En un servidor, se entra con un túnel SSH (ssh -L 8765:127.0.0.1:8765 servidor).
+# Los trabajos largos van a Redis y los toma el worker; los de MT5 no corren aquí (ADR-0009).
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis:/data
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      FORJA_DATA_STORE: /datos
+      FORJA_REDIS_URL: redis://redis:6379/0
+      FORJA_SIN_NOTIFICACIONES: "1"
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - datos:/datos
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["uv", "run", "--no-sync", "forja", "worker"]
+    environment:
+      FORJA_DATA_STORE: /datos
+      FORJA_REDIS_URL: redis://redis:6379/0
+      FORJA_SIN_NOTIFICACIONES: "1"
+    volumes:
+      - datos:/datos
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  datos: {}
+  redis: {}

@@ -130,7 +130,7 @@ interfaz no exista todavía.
 | Almacenamiento de datos | Parquet (PyArrow) + DuckDB | Rápido, columnar, consultas SQL sobre archivos |
 | Proyectos y registro de pruebas | SQLite (PostgreSQL opcional después) | Sin servidor en v1 |
 | API | FastAPI + Pydantic v2 | Los mismos esquemas validan el grafo en API y núcleo |
-| Trabajos pesados | Cola Redis + RQ; `ProcessPoolExecutor` en modo local. **Cambio (ADR-0035):** hasta la fase 7, solo el modo local | Optimizaciones y validaciones en paralelo, con progreso |
+| Trabajos pesados | Cola Redis + RQ; `ProcessPoolExecutor` en modo local. **Cambio (ADR-0035):** hasta la fase 7, solo el modo local. **Cambio (ADR-0052):** Redis sin RQ, con `forja worker`; MT5 sigue en la cola local | Optimizaciones y validaciones en paralelo, con progreso |
 | Interfaz | React + TypeScript + Vite, TanStack Query | Estándar y mantenible |
 | Lienzo | React Flow | Nodos y conexiones tipadas |
 | Gráficos de velas | Lightweight Charts (código abierto) | Velas, señales y operaciones sobre el gráfico |
@@ -577,6 +577,7 @@ rentable, y avisa cuando el ganador es un pico aislado.
 
 - Indicadores en caché por combinación de parámetros, para no recalcular lo mismo.
 - Paralelismo local por procesos; workers remotos en el servidor Oracle por la cola Redis.
+  **Cambio (ADR-0052):** `forja worker` y Docker Compose, en el PC o en cualquier servidor Linux.
 - **Cambio (ADR-0019):** validación en lote, con muchas estrategias por muchos activos en
   paralelo y la misma suite.
 - Progreso en vivo, pausa, reanudación y cancelación.
@@ -964,6 +965,10 @@ saltarse la validación.
 - Semáforo por estrategia contra su línea base: verde no se toca, amarillo a medio
   tamaño, rojo a papel.
 - Interruptor de apagado manual y automático por las reglas del Guardian.
+- **Cambio (ADR-0052):** el papel propio corre primero en el PC (Oracle, cuando exista la
+  cuenta), para cripto con la API pública de Binance; el semáforo solo propone; el interruptor
+  del EA es un fichero en la carpeta común de MT5; alertas al panel, a Windows y, si se
+  configura, a Telegram.
 - **Cambio (ADR-0019):** kill switch en escalones de drawdown (8, 12, 15 y 20 %, con una
   acción en cada uno) y watchdog de operaciones esperadas frente a observadas.
 - Alertas por Telegram o correo (configurable).
@@ -1177,8 +1182,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Diseñador multi-régimen y clasificador HMM (ADR-0050, ADR-0051)
 - [x] Importador de EAs simples
 - [x] Replay
-- [ ] Paper trading en Oracle, monitor de deriva, alertas e interruptor
-- [ ] Despliegue con Docker Compose en el servidor y workers remotos
+- [x] Paper trading en Oracle, monitor de deriva, alertas e interruptor (ADR-0052: en el PC
+  hasta que exista la cuenta de Oracle)
+- [x] Despliegue con Docker Compose en el servidor y workers remotos (ADR-0052)
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

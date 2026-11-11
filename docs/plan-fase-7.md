@@ -279,6 +279,22 @@ la revisión como en las fases anteriores.
   una estrategia (no la decide ningún grafo), así que no va al registro de pruebas, como la vista
   previa (ADR-0036); se guarda en `replay/<id>.json`.
 
+- **Paper trading** (7b, paso 7; ADR-0052): `core/vivo/papel.py` corre el motor sobre la ventana
+  con su calentamiento y opera desde el inicio del papel: es el backtest de esas barras (probado
+  barra a barra sobre barras grabadas: mismas operaciones y mismo balance). Cripto con la API
+  pública de datos de Binance, sin cuenta (`core/vivo/binance.py`; probado en vivo con BTCUSDT).
+  `forja papel`, tarea de la cola y `/api/vivo/sesiones`. El resto de activos, el EA en la demo
+  con el watchdog, al mismo panel.
+- **Deriva, semáforo, interruptor y alertas** (7b, paso 8): la curva real contra el abanico de
+  Monte Carlo de la validación (`core/vivo/deriva.py`); el semáforo solo propone. Interruptor del
+  papel (fichero `parar`) y del EA (fichero `parar_<id>.txt` en la carpeta común de MT5: el EA lo
+  mira fuera del tester; las 43 referencias compilan sin avisos). `forja vigilar --validacion`.
+  Alertas al panel, a Windows y, si se configura, a Telegram. Panel `/operacion`.
+- **Despliegue** (7b, paso 9): `workers/cola_redis.py` (Redis sin RQ, misma interfaz; MT5 en la
+  cola local), `forja worker`, `Dockerfile` y `docker-compose.yml`. Sin Docker en el PC: la imagen
+  no se ha construido aquí (prueba con la marca `docker`); la cola se prueba con un Redis en
+  memoria.
+
 ## Cierre de la 7a (2026-11-11)
 
 | Criterio | Dónde |
@@ -296,5 +312,25 @@ timeframe); una candidata que no compilaba paraba la búsqueda; el importador no
 adelante. Además, las candidatas se puntúan ahora con la gestión común del grafo final (se elige
 por lo que luego se opera), el descenso puede volver a la primera opción, el importador avisa si un
 array de `CopyBuffer` no va como serie y las sesiones de replay guardan su estrategia.
+
+## Cierre de la 7b (2026-11-11)
+
+| Criterio | Dónde |
+|---|---|
+| 1. Paper trading con el mismo motor (cripto en vivo; el resto, el EA de la demo) | `core/vivo`, `forja papel`, `/operacion` |
+| 2. Monitor de deriva contra el abanico y semáforo que solo propone | `core/vivo/deriva.py`, `forja vigilar --validacion` |
+| 3. Interruptor manual (papel y EA) y automático (Guardian y kill switch) | `core/vivo/interruptor.py`, plantillas del EA |
+| 4. Alertas: panel, Windows y Telegram opcional | `core/vivo/alertas.py` |
+| 5. Docker Compose y workers remotos con Redis | `Dockerfile`, `docker-compose.yml`, `forja worker` (ADR-0052) |
+
+Revisión del cierre: 7 hallazgos, los 7 corregidos. Los más serios: la deriva comparaba dinero con
+capitales distintos (ahora en % del capital si no coinciden); un papel cuyo proceso murió se veía
+vivo (ahora sale «sin actualizar» y se puede reanudar); un trabajo de Redis con el worker muerto
+quedaba corriendo para siempre (ahora hay latido); y las rutas del almacén viajaban absolutas a
+workers de otra máquina (ahora relativas). Además, la alerta del watchdog solo salta al empezar,
+la lista del panel lee un resumen ligero y una versión que ya no valida da 422.
+
+Pendiente de Adrián: la cuenta de Oracle (Always Free) para el servidor, Docker si quiere la
+imagen en el PC y, si quiere Telegram, las variables `FORJA_TELEGRAM_TOKEN` y `FORJA_TELEGRAM_CHAT`.
 
 Resultados sobre datos pasados.

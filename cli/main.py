@@ -16,6 +16,7 @@ from cli import (
     importar_ea,
     multiregimen,
     optimizar,
+    papel,
     paridad,
     portafolio,
     propfirm,
@@ -23,6 +24,7 @@ from cli import (
     validar,
     vigilar,
     web,
+    worker,
 )
 from cli.config import aplicar_ajustes
 from core.graph.hash import hash_completo, hash_familia, hash_logica
@@ -77,9 +79,11 @@ def construir_parser() -> argparse.ArgumentParser:
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
+    papel.registrar(sub)
     portafolio.registrar(sub)
     vigilar.registrar(sub)
     web.registrar(sub)
+    worker.registrar(sub)
     return parser
 
 

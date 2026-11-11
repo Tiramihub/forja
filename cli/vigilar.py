@@ -27,6 +27,7 @@ def lanzar_vigilar(args: argparse.Namespace, progreso: Progreso | None = None) -
         volcado=Path(args.volcado) if args.volcado else None,
         zona=args.zona_servidor,
         capital=args.capital,
+        validacion=args.validacion,
     )
     avisar(progreso, "listo", 2, 2)
     return v
@@ -48,6 +49,11 @@ def _vigilar(args: argparse.Namespace) -> int:
     print(f"  neto: motor {r.neto_motor:.2f}, EA {r.neto_mt5:.2f}")
     if v.alerta:
         print(f"  ALERTA: el EA se separa de lo esperado. {r.primera_divergencia}")
+    if v.carpeta:
+        import json
+
+        d = json.loads((v.carpeta / "vigilancia.json").read_text(encoding="utf-8"))
+        print(f"  semáforo: {d['color']}. {d['propuesta']}")
     print(f"  resultado: {v.carpeta / 'vigilancia.json' if v.carpeta else ''}")
     return 2 if v.alerta else 0
 
@@ -62,4 +68,5 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--volcado", help="el CSV del EA (por defecto, el de la carpeta común de MT5)")
     p.add_argument("--zona-servidor", default="eet", help="eet (MetaQuotes-Demo) o ny+7")
     p.add_argument("--capital", type=float, default=10_000.0, help="el capital de la cuenta")
+    p.add_argument("--validacion", help="carpeta de la validación: su abanico mide la deriva")
     p.set_defaults(func=_vigilar)

@@ -1,0 +1,91 @@
+/* La operación: solo tokens del sistema de diseño y los controles del lienzo. */
+@import "../replay/replay.css";
+
+.operacion-pagina select.prop-campo {
+  max-width: min(100%, 360px);
+}
+.semaforo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--panel-2);
+  color: var(--texto-suave);
+}
+.semaforo-verde {
+  background: color-mix(in srgb, var(--ok) 20%, transparent);
+  color: var(--ok);
+}
+.semaforo-amarillo {
+  background: color-mix(in srgb, var(--acento) 22%, transparent);
+  color: var(--acento);
+}
+.semaforo-rojo {
+  background: color-mix(in srgb, var(--error) 20%, transparent);
+  color: var(--error);
+}
+.operacion-sesiones {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.operacion-sesiones li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--radio-chico);
+  background: var(--panel-2);
+}
+.operacion-elegida {
+  outline: 1px solid var(--azul);
+}
+.operacion-sesion {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+.operacion-parar {
+  border-color: var(--error) !important;
+  color: var(--error) !important;
+}
+.operacion-curva {
+  width: 100%;
+  height: 120px;
+  margin: 8px 0;
+  background: var(--panel-2);
+  border-radius: var(--radio-chico);
+}
+.operacion-vigilancia {
+  border-top: 1px solid var(--borde);
+  padding: 10px 0;
+}
+.operacion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.operacion-alertas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+}
+.operacion-alerta-alerta {
+  color: var(--error);
+}
+.operacion-alerta-aviso {
+  color: var(--acento);
+}
