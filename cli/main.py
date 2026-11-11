@@ -24,6 +24,7 @@ from cli import (
     validar,
     vigilar,
     web,
+    worker,
 )
 from cli.config import aplicar_ajustes
 from core.graph.hash import hash_completo, hash_familia, hash_logica
@@ -82,6 +83,7 @@ def construir_parser() -> argparse.ArgumentParser:
     portafolio.registrar(sub)
     vigilar.registrar(sub)
     web.registrar(sub)
+    worker.registrar(sub)
     return parser
 
 

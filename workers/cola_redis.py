@@ -1,0 +1,237 @@
+"""Cola con Redis para los workers remotos (plan de la fase 7, §6; ADR-0035 y ADR-0052).
+
+La misma interfaz que la cola local (`enviar`, `trabajo`, `trabajos`, `cancelar`, `arrancar`,
+`parar`): la API no cambia, solo la implementación, que se elige con `FORJA_REDIS_URL`.
+
+- **Remotos:** los trabajos largos de cálculo (`REMOTAS`: optimizaciones, validaciones, GenomeLab,
+  multi-régimen, el papel…) van a Redis, una lista por tipo (`forja:cola:<tipo>`). Los toma
+  cualquier `forja worker` que escuche ese tipo, en el PC o en un servidor Linux.
+- **Locales:** MT5 y la paridad siguen en el PC (ADR-0009): el resto de tipos corre en la cola
+  local de siempre, dentro de la API.
+- **Estado:** cada trabajo es un hash `forja:trabajo:<id>` con los mismos campos que la tabla de
+  SQLite; `forja:trabajos` los ordena por creación. El avance lo escribe el worker y la API lo lee.
+- **Cancelar:** uno en cola se saca de su lista; uno que corre se para en su siguiente aviso de
+  avance, como en la cola local.
+
+No usa RQ (necesita `fork`, que Windows no tiene): solo listas y hashes de Redis. Los workers y la
+API tienen que ver el mismo almacén (`FORJA_DATA_STORE`): en Docker Compose, un volumen; en otra
+máquina, una copia sincronizada.
+"""
+
+import json
+import time
+import traceback
+import uuid
+from collections.abc import Callable, Iterable, Mapping
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from core.progreso import Avance
+from workers.cola import ESTADOS_FINALES, Cancelado, Cola, ErrorPeticion, Tarea, resolver
+
+REMOTAS = frozenset({
+    "optimizar", "autopro", "validar", "validar-lote", "estres", "inversa", "escaner", "genoma",
+    "multiregimen", "papel",
+})  # fmt: skip
+CAMPOS = ("id", "tipo", "opciones", "estado", "creado", "empezado", "terminado", "avance",
+          "resultado", "error")  # fmt: skip
+JSON = ("opciones", "avance", "resultado")
+
+
+def _texto(x: Any) -> Any:
+    return x.decode() if isinstance(x, bytes) else x
+
+
+def _ahora() -> str:
+    return datetime.now(UTC).isoformat(timespec="milliseconds")
+
+
+class ColaRedis:
+    def __init__(
+        self,
+        cliente: Any,
+        tareas: Mapping[str, Tarea],
+        *,
+        local: Cola | None = None,
+        entorno: dict[str, str] | None = None,
+        remotas: Iterable[str] = REMOTAS,
+        prefijo: str = "forja",
+    ) -> None:
+        """`cliente`: un `redis.Redis` (o uno falso en las pruebas). `local`: la cola de los tipos
+        que no van a Redis (los de MT5)."""
+        self.r = cliente
+        self.tareas = dict(tareas)
+        self.local = local
+        self.remotas = frozenset(remotas)
+        self.p = prefijo
+        self._entorno = entorno or {}
+
+    # La API cambia el entorno al guardar los ajustes: también la cola local.
+    @property
+    def entorno(self) -> dict[str, str]:
+        return self._entorno
+
+    @entorno.setter
+    def entorno(self, valor: dict[str, str]) -> None:
+        self._entorno = valor
+        if self.local is not None:
+            self.local.entorno = valor
+
+    def _clave(self, id_: str) -> str:
+        return f"{self.p}:trabajo:{id_}"
+
+    def _lista(self, tipo: str) -> str:
+        return f"{self.p}:cola:{tipo}"
+
+    def es_remota(self, tipo: str) -> bool:
+        return tipo in self.remotas or self.local is None
+
+    def arrancar(self) -> int:
+        """Los trabajos de Redis siguen aunque la API se reinicie (los corre otro proceso): solo
+        se marcan los de la cola local."""
+        return self.local.arrancar() if self.local is not None else 0
+
+    def parar(self) -> None:
+        if self.local is not None:
+            self.local.parar()
+
+    def enviar(self, tipo: str, opciones: dict[str, Any]) -> str:
+        if tipo not in self.tareas:
+            raise ErrorPeticion(f"tipo de trabajo desconocido: {tipo}")
+        if not self.es_remota(tipo):
+            assert self.local is not None
+            return self.local.enviar(tipo, opciones)
+        id_ = uuid.uuid4().hex
+        creado = _ahora()
+        pipe = self.r.pipeline()
+        pipe.hset(self._clave(id_), mapping={"id": id_, "tipo": tipo, "estado": "en_cola",
+                                             "creado": creado, "opciones": json.dumps(opciones),
+                                             "entorno": json.dumps(self._entorno)})  # fmt: skip
+        pipe.zadd(f"{self.p}:trabajos", {id_: time.time()})
+        pipe.rpush(self._lista(tipo), id_)
+        pipe.execute()
+        return id_
+
+    def _leer(self, id_: str) -> dict[str, Any] | None:
+        h = self.r.hgetall(self._clave(id_))
+        if not h:
+            return None
+        d = {_texto(k): _texto(v) for k, v in h.items()}
+        out: dict[str, Any] = {c: d.get(c) for c in CAMPOS}
+        for c in JSON:
+            out[c] = json.loads(out[c]) if out[c] not in (None, "") else None
+        return out
+
+    def trabajo(self, id_: str) -> dict[str, Any] | None:
+        t = self._leer(id_)
+        if t is None and self.local is not None:
+            return self.local.trabajo(id_)
+        return t
+
+    def trabajos(self, limite: int = 50) -> list[dict[str, Any]]:
+        ids = [x.decode() if isinstance(x, bytes) else x
+               for x in self.r.zrevrange(f"{self.p}:trabajos", 0, limite - 1)]  # fmt: skip
+        lista = [t for t in (self._leer(i) for i in ids) if t is not None]
+        if self.local is not None:
+            lista += self.local.trabajos(limite)
+        return sorted(lista, key=lambda t: t["creado"], reverse=True)[:limite]
+
+    def cancelar(self, id_: str) -> bool:
+        t = self._leer(id_)
+        if t is None:
+            return self.local.cancelar(id_) if self.local is not None else False
+        if t["estado"] in ESTADOS_FINALES:
+            return False
+        if t["estado"] == "en_cola" and self.r.lrem(self._lista(t["tipo"]), 0, id_):
+            self.r.hset(self._clave(id_), mapping={"estado": "cancelado", "terminado": _ahora()})
+        else:
+            self.r.hset(self._clave(id_), "estado", "cancelando")
+        return True
+
+
+# --- el worker ---------------------------------------------------------------------------
+
+
+def _terminar(r: Any, clave: str, estado: str, resultado: Any, error: str | None) -> None:
+    datos = {"estado": estado, "terminado": _ahora()}
+    if resultado is not None:
+        datos["resultado"] = json.dumps(resultado)
+    if error is not None:
+        datos["error"] = error
+    r.hset(clave, mapping=datos)
+
+
+def ejecutar_uno(cola: ColaRedis, id_: str) -> str:
+    """Corre el trabajo `id_` en este proceso y devuelve en qué estado acabó."""
+    r, clave = cola.r, cola._clave(id_)
+    t = cola._leer(id_)
+    if t is None:
+        return "perdido"
+    if t["estado"] == "cancelando":
+        _terminar(r, clave, "cancelado", None, None)
+        return "cancelado"
+    if t["estado"] != "en_cola":
+        return str(t["estado"])
+    # El worker usa su propio entorno (su almacén y su MT5, si lo tiene): las rutas de la API
+    # pueden ser de otra máquina.
+    r.hset(clave, mapping={"estado": "corriendo", "empezado": _ahora()})
+
+    def progreso(a: Avance) -> None:
+        estado = r.hget(clave, "estado")
+        if (estado.decode() if isinstance(estado, bytes) else estado) == "cancelando":
+            raise Cancelado
+        avance = {"etapa": a.etapa, "paso": a.paso, "pasos": a.pasos, "detalle": a.detalle,
+                  "fraccion": a.fraccion}  # fmt: skip
+        r.hset(clave, "avance", json.dumps(avance))
+
+    try:
+        resultado = resolver(cola.tareas[t["tipo"]].funcion)(t["opciones"], progreso)
+    except Cancelado:
+        _terminar(r, clave, "cancelado", None, None)
+        return "cancelado"
+    except Exception as e:
+        _terminar(r, clave, "fallido", None, f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
+        return "fallido"
+    _terminar(r, clave, "hecho", resultado, None)
+    return "hecho"
+
+
+def trabajar(
+    cola: ColaRedis,
+    tipos: Iterable[str],
+    *,
+    espera_s: int = 5,
+    vueltas: int | None = None,
+    al_tomar: Callable[[str, str], None] | None = None,
+) -> int:
+    """El bucle de un worker: toma trabajos de las listas de `tipos` (por orden de llegada en
+    cada una) y los corre de uno en uno. Devuelve cuántos corrió."""
+    listas = [cola._lista(t) for t in tipos]
+    hechos = 0
+    n = 0
+    while vueltas is None or n < vueltas:
+        n += 1
+        item = cola.r.blpop(listas, timeout=espera_s)
+        if item is None:
+            continue
+        _, id_ = item
+        id_ = id_.decode() if isinstance(id_, bytes) else id_
+        t = cola._leer(id_)
+        if al_tomar is not None and t is not None:
+            al_tomar(id_, t["tipo"])
+        ejecutar_uno(cola, id_)
+        hechos += 1
+    return hechos
+
+
+def desde_entorno(tareas: Mapping[str, Tarea], raiz: Path, **kw: Any) -> ColaRedis | None:
+    """La cola de Redis si `FORJA_REDIS_URL` está puesta; si no, None (la cola local)."""
+    import os
+
+    url = os.environ.get("FORJA_REDIS_URL")
+    if not url:
+        return None
+    import redis
+
+    return ColaRedis(redis.Redis.from_url(url), tareas, **kw)
