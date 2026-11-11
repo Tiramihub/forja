@@ -54,3 +54,38 @@ def test_el_watchdog_avisa_cuando_el_ea_se_separa() -> None:
     v4 = vigilar_con_datos(grafo, tabla, ficha, int(ts[-1]) - 3600 * 10**9, _volcado([]), "fijo:0")
     assert not v4.alerta and v4.avisos
     assert np.isfinite(v.resultado.neto_motor)
+
+
+def test_la_deriva_del_ea_y_sus_alertas(tmp_path, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Fase 7b: la curva real del EA contra el abanico de su validación; lo que se sale avisa."""
+    import json
+
+    from core.flujos.vigilancia import _alertas, _deriva
+    from core.vivo import alertas
+
+    monkeypatch.setenv("FORJA_SIN_NOTIFICACIONES", "1")
+    tabla = serie_sintetica(
+        dias=120, semilla=5, tf="M1", ventaja=Ventaja(hora=10, barras=4, delta=0.004)
+    )
+    ficha, grafo = e.ficha_sintetica(), e.ventaja()
+    ts = tabla.column("ts").to_numpy()
+    desde = int(ts[0]) + 60 * 86_400 * 10**9
+    m = construir(tabla, "M1", grafo.timeframe, ficha)
+    esperadas = ejecutar(grafo, m, Config(slippage_valor=0.0, operar_desde_ns=desde,
+                                          como_tester=True)).operaciones.to_pylist()  # fmt: skip
+    v = vigilar_con_datos(grafo, tabla, ficha, desde, _volcado(esperadas), "fijo:0")
+    assert len(v.netos_reales) == len([o for o in esperadas if o["motivo"] != "fin_datos"])
+    total = sum(v.netos_reales)
+    # Un abanico cuyo 5 % está muy por encima de lo que hizo el EA: deriva por abajo, rojo.
+    val = tmp_path / "resultados" / "validacion-y"
+    val.mkdir(parents=True)
+    alto = 10_000 + total + 1_000
+    (val / "informe.json").write_text(json.dumps({"motor": {"capital": 10_000.0}, "montecarlo": {
+        "abanico": {"operacion": [1, 500], "p5": [alto] * 2, "p25": [alto + 1] * 2,
+                    "p50": [alto + 2] * 2, "p75": [alto + 3] * 2, "p95": [alto + 4] * 2}}}),
+        encoding="utf-8")  # fmt: skip
+    d = _deriva(tmp_path, "resultados/validacion-y", v)
+    assert d is not None and d.color == "rojo" and d.fuera == "abajo"
+    _alertas(tmp_path, grafo, v, d.color, "verde", d)
+    assert any("semáforo en rojo" in a["texto"] for a in alertas.leer(tmp_path))
+    assert _deriva(tmp_path, None, v) is None

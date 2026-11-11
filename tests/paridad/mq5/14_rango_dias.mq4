@@ -420,6 +420,43 @@ void CerrarPosicion(const int i, const string motivo)
       PrintFormat("Forja: no se cierra la posicion (%s, %d)", motivo, GetLastError());
   }
 
+//+------------------------------------------------------------------+
+//| Interruptor de Forja (plan de la fase 7, seccion 5): si existe   |
+//| Common\Files\Forja\parar_<id>.txt, el EA cierra lo suyo y no     |
+//| abre nada hasta que se borre. Solo fuera del tester.             |
+//+------------------------------------------------------------------+
+bool ForjaParada()
+  {
+   static datetime visto = 0;
+   static bool parada = false;
+   if(MQLInfoInteger(MQL_TESTER))
+      return false;
+   datetime ahora = TimeLocal();
+   if(ahora != visto)
+     {
+      visto = ahora;
+      bool antes = parada;
+      parada = FileIsExist("Forja\\parar_ref-14-rango-dias.txt", FILE_COMMON);
+      if(parada != antes)
+         Print(parada ? "Forja: interruptor activado: se cierra lo abierto y no se abre nada"
+                      : "Forja: interruptor retirado: vuelve a operar");
+     }
+   return parada;
+  }
+
+void CerrarPorParada()
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(reg[i].borrar)
+         continue;
+      if(reg[i].abierta)
+         CerrarPosicion(i, "interruptor");
+      else
+         BorrarPendiente(reg[i].ticket);
+     }
+  }
+
 void SalidasEnApertura(const bool barra_nueva)
   {
    datetime ahora = TimeCurrent();
@@ -739,6 +776,11 @@ void OnTick()
          VolcarOperaciones();  // para el watchdog de Forja: solo escribe, nunca opera
      }
    ComprobarLlenados();
+   if(ForjaParada())  // el interruptor de Forja: antes que cualquier otra decision
+     {
+      CerrarPorParada();
+      return;
+     }
    if(!MercadoAbierto())
      {
       return;

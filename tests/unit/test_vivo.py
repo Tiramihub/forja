@@ -225,3 +225,31 @@ def test_las_rutas_de_la_operacion(tmp_path: Path, monkeypatch: pytest.MonkeyPat
                                                "simbolo": "XAUUSD"})  # fmt: skip
         assert r.status_code == 422 and "EA" in r.json()["detail"]
     assert sesion.leer(tmp_path, sid)["parada"]
+
+
+def test_el_interruptor_del_ea(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """La orden de parar al EA es un fichero en la carpeta común de MT5; el watchdog la enseña."""
+    from fastapi.testclient import TestClient
+
+    from api.app import crear_app
+    from core.vivo import interruptor
+
+    monkeypatch.setenv("FORJA_SIN_NOTIFICACIONES", "1")
+    comun = tmp_path / "Common" / "Files" / "Forja"
+    monkeypatch.setattr(interruptor, "carpeta_comun", lambda: comun)
+    vig = tmp_path / "resultados" / "vigilancia-ref-01"
+    vig.mkdir(parents=True)
+    (vig / "vigilancia.json").write_text(json.dumps({
+        "estrategia": "ref-01", "ea_id": "ref-01", "simbolo": "EURUSD", "alerta": False,
+        "color": "verde", "resultado": {"pct_coincidencia": 100.0}, "netos_reales": [1.0],
+    }), encoding="utf-8")  # fmt: skip
+    with TestClient(crear_app(tmp_path, tareas={}, ligeros=1, web=None)) as c:
+        assert c.post("/api/vivo/ea/ref-01/parar").json()["parado"]
+        assert (comun / "parar_ref-01.txt").exists()
+        [v] = c.get("/api/vivo/vigilancias").json()
+        assert v["parado"] and v["color"] == "verde" and v["coincidencia"] == 100.0
+        assert not c.post("/api/vivo/ea/ref-01/reanudar").json()["parado"]
+        assert not (comun / "parar_ref-01.txt").exists()
+        assert c.post("/api/vivo/ea/..%2Fx/parar").status_code in (404, 422)
+    with pytest.raises(ValueError):
+        interruptor.parar_ea(comun, "../fuera")

@@ -5,7 +5,11 @@ El EA, con `ForjaVigilancia`, reescribe su volcado
 (`Common\\Files\\Forja\\vigilancia_<id>_<símbolo>_<cuenta>.csv`, solo con las operaciones de su
 símbolo) al abrir cada barra. El watchdog exporta las barras M1 del bróker hasta ahora, corre el
 motor desde la fecha en que se puso el EA y compara posición a posición, como la paridad. Solo
-lee: nunca toca la cuenta. La fase 7 lo amplía con el monitor de deriva y las alertas.
+lee: nunca toca la cuenta.
+
+Fase 7b (plan de la fase 7, §5): con `validacion`, la curva real del EA se mide contra el abanico
+de Monte Carlo de esa validación (deriva y semáforo, `core/vivo/deriva.py`), y lo que se sale va a
+las alertas. El interruptor del EA es aparte (`core/vivo/interruptor.py`).
 """
 
 import json
@@ -23,6 +27,9 @@ from core.engine.motor import Config, ejecutar
 from core.graph.esquema import Grafo
 from core.mql.paridad import ResultadoParidad, comparar, leer_volcado, operaciones_motor
 from core.validate.particion import recortar
+from core.vivo import alertas
+from core.vivo.deriva import PROPUESTA, Deriva, deriva
+from core.vivo.sesion import abanico_de
 
 CALENTAMIENTO_DIAS = 200  # como la paridad: las medias largas de D1 necesitan su historia
 
@@ -33,6 +40,7 @@ class Vigilancia:
     alerta: bool
     avisos: list[str] = field(default_factory=list)
     carpeta: Path | None = None
+    netos_reales: list[float] = field(default_factory=list)  # las cerradas del EA, en orden
 
 
 def vigilar_con_datos(
@@ -73,7 +81,8 @@ def vigilar_con_datos(
         avisos.append("El EA aún no ha operado desde esa fecha: no hay nada que comparar.")
     if any(not o.cerrada for o in reales):
         avisos.append("Hay posiciones abiertas: su resultado aún no cuenta.")
-    return Vigilancia(r, alerta=alerta, avisos=avisos)
+    cerradas = sorted((o for o in reales if o.cerrada), key=lambda o: o.salida_ns or 0)
+    return Vigilancia(r, alerta=alerta, avisos=avisos, netos_reales=[o.neto for o in cerradas])
 
 
 def vigilar(
@@ -86,6 +95,7 @@ def vigilar(
     zona: str = "eet",
     capital: float = 10_000.0,
     barras: int = 400_000,
+    validacion: str | None = None,
 ) -> Vigilancia:
     """Con las barras del bróker (las exporta MT5) y el volcado del EA en la carpeta común."""
     from core.flujos.paridad import datos_del_broker
@@ -111,6 +121,12 @@ def vigilar(
                           capital=capital)  # fmt: skip
     carpeta = raiz / "resultados" / f"vigilancia-{grafo.id}"
     carpeta.mkdir(parents=True, exist_ok=True)
+    previo = carpeta / "vigilancia.json"
+    color_antes = json.loads(previo.read_text(encoding="utf-8")).get("color") \
+        if previo.exists() else None  # fmt: skip
+    d = _deriva(raiz, validacion, v)
+    color = d.color if d else ("rojo" if v.alerta else "sin_datos")
+    _alertas(raiz, grafo, v, color, color_antes, d)
     datos = {
         "estrategia": grafo.id,
         "simbolo": simbolo,
@@ -121,9 +137,34 @@ def vigilar(
         "alerta": v.alerta,
         "resultado": asdict(v.resultado),
         "avisos": v.avisos,
+        "ea_id": grafo.id,
+        "validacion": validacion,
+        "color": color,
+        "propuesta": PROPUESTA[color],
+        "deriva": asdict(d) if d else None,
+        "netos_reales": v.netos_reales,
     }
     (carpeta / "vigilancia.json").write_text(
         json.dumps(datos, indent=2, ensure_ascii=False, default=str) + "\n", encoding="utf-8"
     )
     v.carpeta = carpeta
     return v
+
+
+def _deriva(raiz: Path, validacion: str | None, v: Vigilancia) -> Deriva | None:
+    ab = abanico_de(raiz, validacion)
+    return deriva(v.netos_reales, ab, alerta_vigilancia=v.alerta) if ab else None
+
+
+def _alertas(
+    raiz: Path, grafo: Grafo, v: Vigilancia, color: str, antes: str | None, d: Deriva | None
+) -> None:
+    origen = f"vigilancia:{grafo.id}"
+    if v.alerta:
+        alertas.avisar(raiz, "alerta", origen,
+                       f"{grafo.nombre}: el EA se separa de lo que esperaba el motor. "
+                       + (v.resultado.primera_divergencia or " ".join(v.avisos)))  # fmt: skip
+    if d is not None and color != antes and color in ("amarillo", "rojo"):
+        alertas.avisar(raiz, "alerta", f"deriva:{grafo.id}",
+                       f"{grafo.nombre}: semáforo en {color}. {PROPUESTA[d.color]} "
+                       + " ".join(d.motivos))  # fmt: skip
