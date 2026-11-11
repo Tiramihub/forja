@@ -1,0 +1,302 @@
+/** El panel del Copilot (plan de la fase 6, §4; ADR-0049): se le pide un cambio, una explicación
+ * o el siguiente paso; la propuesta se ve en el lienzo como diferencia y se acepta por partes.
+ * Aceptar es una edición más, con deshacer. */
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Aviso } from "../diseno";
+import { api, type FuncionCopiloto, type PropuestaCopiloto } from "./api";
+import { colocarNuevos, describir, diferenciaCopiloto, type DiferenciaCopiloto } from "./diferenciaCopiloto";
+import type { ErrorGrafo, Grafo } from "./modelo";
+
+interface Aplicado {
+  clave: string;
+  grafo: Grafo | null;
+  errores: ErrorGrafo[];
+}
+
+export interface VistaCopiloto extends DiferenciaCopiloto {
+  grafo: Grafo;
+}
+
+interface Props {
+  grafo: Grafo;
+  soloLectura: boolean;
+  /** La vista previa en el lienzo (null: el grafo de siempre). */
+  onVista: (v: VistaCopiloto | null) => void;
+  /** Acepta el grafo con las operaciones elegidas (una edición, con deshacer). */
+  onAceptar: (grafo: Grafo) => void;
+}
+
+const FUNCIONES: { id: FuncionCopiloto; nombre: string; ejemplo: string }[] = [
+  { id: "editar", nombre: "Cambiar", ejemplo: "Añade un filtro: solo compras con el RSI de 14 bajo 70." },
+  { id: "explicar", nombre: "Explicar", ejemplo: "¿Qué hace esta estrategia y cuándo entra?" },
+  { id: "siguiente", nombre: "Siguiente paso", ejemplo: "¿Qué mejorarías ahora?" },
+];
+
+/** Lo poco de Markdown que usa el modelo: **negrita** y `código`. Sin HTML: elementos de React. */
+export function TextoModelo({ texto }: { texto: string }) {
+  const partes = texto.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return (
+    <>
+      {partes.map((p, i) =>
+        p.startsWith("**") && p.endsWith("**") && p.length > 4 ? (
+          <strong key={i}>{p.slice(2, -2)}</strong>
+        ) : p.startsWith("`") && p.endsWith("`") && p.length > 2 ? (
+          <code key={i}>{p.slice(1, -1)}</code>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  );
+}
+
+export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
+  const [funcion, setFuncion] = useState<FuncionCopiloto>("editar");
+  const [mensaje, setMensaje] = useState("");
+  const [pensando, setPensando] = useState(false);
+  const [segundos, setSegundos] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [recibida, setRecibida] = useState<{ p: PropuestaCopiloto; base: Grafo } | null>(null);
+  const [elegidas, setElegidas] = useState<boolean[]>([]);
+  const [aplicado, setAplicado] = useState<Aplicado | null>(null);
+  const peticion = useRef<AbortController | null>(null);
+  // Si el grafo cambia por otro lado (deshacer, otra edición, aceptarla), la propuesta ya no vale.
+  const vigente = recibida && recibida.base === grafo ? recibida : null;
+  const propuesta = vigente?.p ?? null;
+  const base = vigente?.base ?? null;
+  const ops = useMemo(
+    () => (propuesta ? propuesta.operaciones.filter((_, i) => elegidas[i]) : []),
+    [propuesta, elegidas],
+  );
+  const clave = base && ops.length ? `${propuesta?.conversacion}:${elegidas.join()}` : null;
+  const actual = aplicado && aplicado.clave === clave ? aplicado : null;
+  const vista = actual?.grafo ?? null;
+  const errores = actual?.errores ?? [];
+  const estado = useQuery({
+    queryKey: ["copiloto-estado"],
+    queryFn: api.estadoCopiloto,
+    staleTime: 60_000,
+  });
+
+  useEffect(() => {
+    if (!pensando) return;
+    const inicio = Date.now();
+    const t = setInterval(() => setSegundos(Math.round((Date.now() - inicio) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [pensando]);
+
+  // Con las operaciones elegidas, la API aplica y valida; el lienzo enseña el resultado.
+  useEffect(() => {
+    if (!clave || !base) return;
+    const c = new AbortController();
+    api
+      .aplicarCopiloto(base, ops, c.signal)
+      .then((r) =>
+        setAplicado({ clave, grafo: r.grafo ? colocarNuevos(r.grafo) : null, errores: r.errores }),
+      )
+      .catch((e: unknown) => {
+        if (!c.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+      });
+    return () => c.abort();
+  }, [clave, base, ops]);
+
+  const diferencia = useMemo(
+    () => (vista && base ? diferenciaCopiloto(base, vista) : null),
+    [vista, base],
+  );
+  useEffect(() => {
+    onVista(vista && diferencia ? { grafo: vista, ...diferencia } : null);
+  }, [vista, diferencia, onVista]);
+  useEffect(() => () => onVista(null), [onVista]); // al cerrar el panel, fuera la vista previa
+
+  useEffect(() => () => peticion.current?.abort(), []);
+
+  function descartar() {
+    setRecibida(null);
+    setElegidas([]);
+    setAplicado(null);
+  }
+
+  async function pedir() {
+    if (!mensaje.trim()) return;
+    descartar();
+    setError(null);
+    setPensando(true);
+    setSegundos(0);
+    const c = new AbortController();
+    peticion.current = c;
+    const pedido = grafo; // si cambia mientras piensa, la propuesta se descarta
+    try {
+      const p = await api.proponer(pedido, mensaje, funcion, c.signal);
+      setRecibida({ p, base: pedido });
+      setElegidas(p.operaciones.map(() => true));
+    } catch (e) {
+      if (!c.signal.aborted) setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setPensando(false);
+    }
+  }
+
+  function aceptar() {
+    if (!propuesta || !vista || errores.length) return;
+    const indices = elegidas.flatMap((x, i) => (x ? [i] : []));
+    void api.aceptarCopiloto(propuesta.conversacion, indices, vista).catch(() => {});
+    const aceptado = vista;
+    descartar();
+    onAceptar(aceptado);
+  }
+
+  const motor = estado.data;
+  const sinMotor = motor && !motor.claude_code.instalado && !motor.ollama.instalado;
+  const elegidasN = elegidas.filter(Boolean).length;
+  const quien = propuesta
+    ? propuesta.local
+      ? `Modelo local (${propuesta.modelo}), de reserva`
+      : `Claude Code (${propuesta.modelo})`
+    : null;
+
+  return (
+    <section className="copiloto" aria-label="Copilot">
+      <h3 className="prop-titulo">Copilot</h3>
+      <p className="prop-ayuda">
+        Propone cambios sobre el grafo; nada llega al lienzo sin pasar la validación ni sin que
+        lo aceptes.
+        {motor &&
+          (motor.claude_code.instalado
+            ? ` Responde Claude Code; si no puede, el modelo local${motor.ollama.instalado ? "" : " (sin instalar)"}.`
+            : motor.ollama.instalado
+              ? " Sin Claude Code: responde el modelo local, bastante más flojo."
+              : "")}
+      </p>
+      {sinMotor && (
+        <Aviso nivel="advertencia">
+          No hay Claude Code ni el modelo local ({motor.ollama.modelo}) en este PC.
+        </Aviso>
+      )}
+      <div className="copiloto-funciones" role="radiogroup" aria-label="Qué pedir">
+        {FUNCIONES.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            role="radio"
+            aria-checked={funcion === f.id}
+            className={`herramienta${funcion === f.id ? " herramienta-activa" : ""}`}
+            onClick={() => setFuncion(f.id)}
+          >
+            {f.nombre}
+          </button>
+        ))}
+      </div>
+      <textarea
+        className="prop-campo copiloto-mensaje"
+        aria-label="Mensaje al Copilot"
+        rows={4}
+        placeholder={FUNCIONES.find((f) => f.id === funcion)?.ejemplo}
+        value={mensaje}
+        disabled={pensando}
+        onChange={(e) => setMensaje(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) void pedir();
+        }}
+      />
+      <div className="trabajos-botones">
+        <button
+          type="button"
+          className="herramienta"
+          disabled={pensando || !mensaje.trim() || (funcion === "editar" && soloLectura)}
+          onClick={() => void pedir()}
+        >
+          {pensando ? `Pensando… ${segundos} s` : "Pedir"}
+        </button>
+        {pensando && (
+          <button type="button" className="herramienta" onClick={() => peticion.current?.abort()}>
+            Cancelar
+          </button>
+        )}
+      </div>
+      {error && <p className="prop-error">{error}</p>}
+      {propuesta && (
+        <div className="copiloto-propuesta">
+          <p className="copiloto-quien">
+            {quien} · {propuesta.segundos} s
+            {propuesta.intentos > 1 ? ` · ${propuesta.intentos} intentos` : ""}
+          </p>
+          {propuesta.avisos.map((a) => (
+            <Aviso key={a} nivel="advertencia">
+              {a}
+            </Aviso>
+          ))}
+          <p className="copiloto-explicacion">
+            <TextoModelo texto={propuesta.explicacion} />
+          </p>
+          {propuesta.errores.length > 0 && (
+            <div className="prop-errores">
+              {propuesta.errores.map((e) => (
+                <p key={e} className="prop-error">
+                  {e}
+                </p>
+              ))}
+            </div>
+          )}
+          {propuesta.operaciones.length > 0 && (
+            <>
+              <ul className="copiloto-operaciones">
+                {propuesta.operaciones.map((op, i) => (
+                  <li key={i}>
+                    <label className="prop-check">
+                      <input
+                        type="checkbox"
+                        checked={elegidas[i] ?? false}
+                        onChange={(e) =>
+                          setElegidas((x) => x.map((v, j) => (j === i ? e.target.checked : v)))
+                        }
+                      />
+                      <span>
+                        {describir(op)}
+                        {op.motivo && <span className="prop-ayuda"> — {op.motivo}</span>}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              {vista && (
+                <p className="prop-ayuda">
+                  En el lienzo: en verde lo nuevo, en ámbar lo que cambia
+                  {diferencia?.borrados.length
+                    ? `; se borra ${diferencia.borrados.join(", ")}`
+                    : ""}
+                  .
+                </p>
+              )}
+              {errores.length > 0 && (
+                <div className="prop-errores">
+                  <p className="prop-ayuda">Con esas operaciones el grafo no valida:</p>
+                  {errores.map((e) => (
+                    <p key={`${e.codigo}${e.nodo}${e.mensaje}`} className="prop-error">
+                      {e.codigo}
+                      {e.nodo ? ` [${e.nodo}]` : ""} {e.mensaje}
+                    </p>
+                  ))}
+                </div>
+              )}
+              <div className="trabajos-botones">
+                <button
+                  type="button"
+                  className="herramienta"
+                  disabled={soloLectura || !vista || errores.length > 0}
+                  onClick={aceptar}
+                >
+                  Aceptar {elegidasN === propuesta.operaciones.length ? "todo" : `${elegidasN}`}
+                </button>
+                <button type="button" className="herramienta" onClick={descartar}>
+                  Descartar
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -36,6 +36,7 @@ def test_claude_code_sin_herramientas_ni_clave(monkeypatch: pytest.MonkeyPatch) 
     cmd = llamada["cmd"]
     assert cmd[cmd.index("--tools") + 1] == ""
     assert "--no-session-persistence" in cmd and "--strict-mcp-config" in cmd
+    assert cmd[cmd.index("--setting-sources") + 1] == ""  # sin el CLAUDE.md del usuario
     assert json.loads(cmd[cmd.index("--json-schema") + 1]) == ESQUEMA
     assert "ANTHROPIC_API_KEY" not in llamada["env"]  # nunca gasta dinero de la API
     assert llamada["input"] == "hola"

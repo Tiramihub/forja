@@ -243,3 +243,13 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   trimestres; el portafolio exporta los grafos con su parte del riesgo (`para_cuenta/`) y registra
   las estrategias supervisadas; el watchdog calienta 200 días, alerta si el EA no opera cuando el
   motor sí y lee su propio volcado por símbolo y cuenta. Pruebas de lookahead de los dos nodos.
+- **Copilot** (6b, paso 1; ADR-0049): `copiloto/` con los proveedores (Claude Code por defecto, sin
+  clave de API ni ajustes del usuario; Ollama `gemma4:12b-it-qat` solo de reserva), las
+  operaciones sobre el grafo (`agregar_nodo`, `conectar`, `cambiar_parametro`, `eliminar` y
+  `cambiar_grafo`, con los valores como texto y un esquema plano), el contexto (reglas y catálogo
+  entero o resumido), el bucle que valida y devuelve los errores al modelo (3 intentos) y el
+  registro de cada conversación (`copiloto/conversaciones/`, con las aceptadas). En la API:
+  `/api/copiloto/estado`, `proponer`, `aplicar` (aceptar por partes con la misma lógica) y
+  `conversaciones/{id}/aceptadas`. En el lienzo: el panel del Copilot (cambiar, explicar, siguiente
+  paso), la propuesta como diferencia (verde lo nuevo, ámbar lo que cambia, la lista de lo que se
+  borra) y aceptar todo o por partes, con deshacer.

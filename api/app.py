@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 import core
+from api import copiloto as rutas_copiloto
 from cli.config import raiz_almacen
 from core import ajustes as aj
 from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
@@ -179,6 +180,7 @@ def crear_app(
     tareas: dict[str, Tarea] | None = None,
     ligeros: int = 2,
     web: Path | None = WEB,
+    copiloto: Callable[[], Any] | None = None,
 ) -> FastAPI:
     """`raiz`: el almacén (por defecto, el del CLI). `tareas`: los tipos de trabajo. `web`: la
     interfaz compilada (`npm run build`), que se sirve en el mismo puerto si existe."""
@@ -1101,6 +1103,10 @@ def crear_app(
         aj.guardar(raiz, cuerpo)
         cola().entorno = entorno()  # para los trabajos que se lancen desde ahora
         return estado_ajustes()
+
+    # --- el Copilot (fase 6b; ADR-0049) ---------------------------------------------
+
+    rutas_copiloto.registrar(app, raiz, copiloto)
 
     # --- la interfaz compilada ------------------------------------------------------
 

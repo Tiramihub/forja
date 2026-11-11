@@ -77,6 +77,10 @@ class ClaudeCode:
             "WebSearch,WebFetch" if web else "",
             "--no-session-persistence",
             "--strict-mcp-config",
+            # Sin ajustes ni CLAUDE.md del usuario o del proyecto: ni su contexto personal viaja
+            # en cada llamada ni cambia cómo responde (sin esto, saludaba con el canario).
+            "--setting-sources",
+            "",
             "--system-prompt-file",
             str(ruta_sistema),
             "--json-schema",
@@ -203,8 +207,15 @@ class ConReserva:
     nombre: str = "con_reserva"
 
     def pedir(
-        self, sistema: str, mensaje: str, esquema: dict[str, Any], *, web: bool = False
+        self,
+        sistema: str,
+        mensaje: str,
+        esquema: dict[str, Any],
+        *,
+        web: bool = False,
+        sistema_reserva: str | None = None,
     ) -> Respuesta:
+        """`sistema_reserva`: el prompt para el modelo local (con el catálogo resumido)."""
         try:
             return self.principal.pedir(sistema, mensaje, esquema, web=web)
         except NoDisponible as e:
@@ -212,7 +223,7 @@ class ConReserva:
                 raise
             motivo = str(e)
         try:
-            r = self.reserva.pedir(sistema, mensaje, esquema, web=web)
+            r = self.reserva.pedir(sistema_reserva or sistema, mensaje, esquema, web=web)
         except NoDisponible as e:
             raise NoDisponible(f"{motivo}; y el modelo local tampoco: {e}") from e
         r.avisos.insert(0, f"{motivo}: responde el modelo local ({r.modelo}), bastante más flojo.")

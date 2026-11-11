@@ -174,6 +174,43 @@ export interface PedidoTrabajo {
 }
 
 /** La ruta de un fichero de resultados para abrirlo en el navegador (reporte HTML, código). */
+/** Una operación del Copilot sobre el grafo (`copiloto/operaciones.py`). */
+export interface OperacionCopiloto {
+  op: "agregar_nodo" | "conectar" | "cambiar_parametro" | "eliminar" | "cambiar_grafo";
+  nodo: string;
+  tipo: string;
+  entrada: string;
+  origen: string;
+  param: string;
+  valor: string;
+  entradas: { entrada: string; origen: string }[];
+  params: { param: string; valor: string }[];
+  motivo: string;
+}
+
+export type FuncionCopiloto = "editar" | "explicar" | "siguiente";
+
+export interface PropuestaCopiloto {
+  conversacion: string;
+  explicacion: string;
+  operaciones: OperacionCopiloto[];
+  /** El grafo con todas las operaciones (válido); null si no hay ninguna. */
+  grafo: Grafo | null;
+  proveedor: string;
+  modelo: string;
+  /** Respondió el modelo local (Ollama), de reserva: bastante más flojo. */
+  local: boolean;
+  intentos: number;
+  segundos: number;
+  avisos: string[];
+  errores: string[];
+}
+
+export interface EstadoCopiloto {
+  claude_code: { instalado: boolean; modelo: string };
+  ollama: { activo: boolean; modelo: string; instalado: boolean };
+}
+
 export function urlResultado(ruta: string): string {
   return `/api/resultados/fichero?ruta=${encodeURIComponent(ruta)}`;
 }
@@ -214,6 +251,21 @@ export const api = {
   cancelar: (id: string) =>
     pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
   repetir: (carpeta: string) => pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
+  estadoCopiloto: () => pedir<EstadoCopiloto>("/api/copiloto/estado"),
+  proponer: (grafo: Grafo, mensaje: string, funcion: FuncionCopiloto, signal?: AbortSignal) =>
+    pedir<PropuestaCopiloto>("/api/copiloto/proponer", {
+      cuerpo: { grafo, mensaje, funcion },
+      signal,
+    }),
+  aplicarCopiloto: (grafo: Grafo, operaciones: OperacionCopiloto[], signal?: AbortSignal) =>
+    pedir<{ grafo: Grafo | null; errores: ErrorGrafo[] }>("/api/copiloto/aplicar", {
+      cuerpo: { grafo, operaciones },
+      signal,
+    }),
+  aceptarCopiloto: (conversacion: string, indices: number[], grafo: Grafo) =>
+    pedir<{ conversacion: string }>(`/api/copiloto/conversaciones/${conversacion}/aceptadas`, {
+      cuerpo: { indices, grafo },
+    }),
   puertosSenal: (grafo: Grafo) =>
     pedir<{ puertos: string[] }>("/api/quantlab/puertos", { cuerpo: { grafo } }),
 };

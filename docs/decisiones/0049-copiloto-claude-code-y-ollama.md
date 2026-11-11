@@ -19,7 +19,9 @@
   - **Sin herramientas** (`--tools ""`): el modelo solo responde, no toca ficheros ni ejecuta
     nada. El Bot Legendario es la única excepción: le deja `WebSearch` y `WebFetch`, que traen
     las fuentes que cita el informe.
-  - Corre en una carpeta vacía del almacén, para que no cargue el `CLAUDE.md` del proyecto.
+  - Corre en una carpeta vacía del almacén y con `--setting-sources ""`: no carga ningún
+    `CLAUDE.md` ni ajustes, ni del proyecto ni del usuario. Así el contexto personal de Adrián no
+    viaja en cada llamada ni cambia cómo responde (sin esto, la respuesta empezaba con su canario).
   - **Nunca con clave de API:** Forja quita `ANTHROPIC_API_KEY` del entorno del proceso. Así
     usa la sesión de Claude Code (la suscripción de Adrián) y no puede gastar dinero de la API.
     Forja nunca lee, pide ni guarda credenciales.
@@ -28,8 +30,15 @@
 - **Ollama, solo de reserva.** Se usa únicamente cuando Claude Code no se puede usar: no está
   instalado, no tiene sesión, no hay conexión, el plan llegó a su límite, o falla o tarda más del
   tiempo máximo. Modelo por defecto `gemma4:12b-it-qat` (7,2 GB, el más fuerte que cabe en la
-  GPU), con la salida estructurada de Ollama (`format` con el mismo esquema). Ollama se actualizó
-  a la 0.40.16.
+  GPU), con la salida estructurada de Ollama (`format` con el mismo esquema) y **sin
+  razonamiento** (`think: false`): con él tardaba 7 veces más y falló una suma. Recibe el catálogo
+  resumido (unos 40 tipos: los imprescindibles, los del grafo y los que nombra el mensaje). Ollama
+  se actualizó a la 0.40.16.
+- **Medido** con la misma idea en español (RSI 14 que cruza 30, EMA 200, 2 ATR, 2R, 1 %) desde un
+  grafo vacío: Claude Code dio un grafo válido a la primera en 18 s; el modelo local, al tercer
+  intento y en casi 12 min (un 30 % del modelo va a la CPU). Sirve de reserva, no para el día a
+  día. `gemma4:e4b-it-qat` (cabe entero en la GPU) iba a 15-22 s por intento, pero repitió el
+  mismo error tres veces y no dio un grafo válido: se descartó.
 - **Siempre se ve quién respondió.** Cada respuesta lleva su proveedor y su modelo, y el lienzo
   marca las del modelo local, que es bastante más flojo: más reintentos del validador y
   propuestas más simples.
