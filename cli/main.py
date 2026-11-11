@@ -16,6 +16,7 @@ from cli import (
     importar_ea,
     multiregimen,
     optimizar,
+    papel,
     paridad,
     portafolio,
     propfirm,
@@ -77,6 +78,7 @@ def construir_parser() -> argparse.ArgumentParser:
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
+    papel.registrar(sub)
     portafolio.registrar(sub)
     vigilar.registrar(sub)
     web.registrar(sub)

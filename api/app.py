@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, ValidationError
 import core
 from api import copiloto as rutas_copiloto
 from api import replay as rutas_replay
+from api import vivo as rutas_vivo
 from cli.config import raiz_almacen
 from core import ajustes as aj
 from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
@@ -1128,6 +1129,12 @@ def crear_app(
     # --- el replay (fase 7a; plan de la fase 7, §4) ------------------------------------
 
     rutas_replay.registrar(app, raiz, mercado_hasta_corte, grafo_valido)
+
+    # --- la operación (fase 7b; plan de la fase 7, §5) -----------------------------------
+
+    rutas_vivo.registrar(
+        app, raiz, encolar, lambda e, n: fichero_de_version(VersionGuardada(estrategia=e, numero=n))
+    )
 
     # --- la interfaz compilada ------------------------------------------------------
 

@@ -35,6 +35,7 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "propfirm": ("estrategia",),
     "genoma": ("estrategia",),
     "multiregimen": (),
+    "papel": ("sesion",),
     "portafolio": (),
     "vigilar": ("estrategia",),
 }
@@ -61,6 +62,8 @@ TAREAS: dict[str, Tarea] = {
     "propfirm": Tarea("workers.tareas:propfirm", pesada=False),
     "genoma": Tarea("workers.tareas:genoma", pesada=True),
     "multiregimen": Tarea("workers.tareas:multiregimen", pesada=True),
+    # Corre hasta el interruptor: ligera, para no ocupar un hueco de las optimizaciones.
+    "papel": Tarea("workers.tareas:papel", pesada=False),
     "portafolio": Tarea("workers.tareas:portafolio", pesada=False),
     # Exporta las barras del bróker con el terminal: de uno en uno, como la paridad.
     "vigilar": Tarea("workers.tareas:vigilar", pesada=True),
@@ -394,6 +397,12 @@ def multiregimen(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]
         "estrategia": _relativa(r.estrategia) if r.estrategia else None,
         "avisos": r.avisos,
     }
+
+
+def papel(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.papel import lanzar_papel
+
+    return lanzar_papel(analizar("papel", opciones), progreso)
 
 
 def portafolio(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
