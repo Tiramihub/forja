@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 import core
 from api import copiloto as rutas_copiloto
+from api import replay as rutas_replay
 from cli.config import raiz_almacen
 from core import ajustes as aj
 from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
@@ -1123,6 +1124,10 @@ def crear_app(
     # --- el Copilot (fase 6b; ADR-0049) ---------------------------------------------
 
     rutas_copiloto.registrar(app, raiz, copiloto)
+
+    # --- el replay (fase 7a; plan de la fase 7, §4) ------------------------------------
+
+    rutas_replay.registrar(app, raiz, mercado_hasta_corte, grafo_valido)
 
     # --- la interfaz compilada ------------------------------------------------------
 
