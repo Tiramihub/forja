@@ -18,6 +18,7 @@ import {
 import { aplicar, deshacer, iniciar, rehacer, sustituir, type Historial } from "./historial";
 import { LienzoFlujo, type EstadoFuentes } from "./LienzoFlujo";
 import { canonico, type ErrorGrafo, type Grafo, type NodoGrafo, type TipoNodo } from "./modelo";
+import { Copiloto, type VistaCopiloto } from "./Copiloto";
 import { Indicadores } from "./Indicadores";
 import { Paleta, type FlujoProyecto } from "./Paleta";
 import { PanelSenales, useSenales, type Pestana } from "./PanelSenales";
@@ -143,6 +144,8 @@ function EditorInterno(props: Props) {
   const [guardando, setGuardando] = useState(false);
   const [encuadre, setEncuadre] = useState(0);
   const [verTrabajos, setVerTrabajos] = useState(false);
+  const [verCopiloto, setVerCopiloto] = useState(false);
+  const [vistaCopiloto, setVistaCopiloto] = useState<VistaCopiloto | null>(null);
   const [erroresGuardar, setErroresGuardar] = useState<ErrorGrafo[]>([]);
   const portapapeles = useRef<NodoGrafo[]>([]);
   const fichero = useRef<HTMLInputElement>(null);
@@ -445,9 +448,20 @@ function EditorInterno(props: Props) {
             }}
           />
           <Boton
+            icono="chispa"
+            texto="Copilot: pide cambios, explicaciones o el siguiente paso"
+            onClick={() => {
+              setVerTrabajos(false);
+              setVerCopiloto((v) => !v);
+            }}
+          />
+          <Boton
             icono="martillo"
             texto="Trabajos: backtest, optimizar, validar, exportar"
-            onClick={() => setVerTrabajos((v) => !v)}
+            onClick={() => {
+              setVerCopiloto(false);
+              setVerTrabajos((v) => !v);
+            }}
           />
           <Boton
             icono="historial"
@@ -522,11 +536,11 @@ function EditorInterno(props: Props) {
         />
         <main className="editor-lienzo" aria-label="Lienzo" ref={zonaLienzo}>
           <LienzoFlujo
-            grafo={grafo}
+            grafo={vistaCopiloto?.grafo ?? grafo}
             catalogo={catalogo}
-            errores={errores}
-            marcas={marcas}
-            soloLectura={soloLectura}
+            errores={vistaCopiloto ? [] : errores}
+            marcas={vistaCopiloto?.marcas ?? marcas}
+            soloLectura={soloLectura || vistaCopiloto !== null}
             oscuro={tema === "oscuro"}
             seleccion={seleccion}
             fuentes={fuentes}
@@ -569,7 +583,18 @@ function EditorInterno(props: Props) {
           )}
         </main>
         <aside className="editor-propiedades" aria-label="Propiedades">
-          {verTrabajos ? (
+          {verCopiloto ? (
+            <Copiloto
+              grafo={grafo}
+              soloLectura={soloLectura}
+              onVista={setVistaCopiloto}
+              onAceptar={(g) => {
+                const vacio = !grafo.nodos.length;
+                editar(() => g);
+                if (vacio) setEncuadre((n) => n + 1);
+              }}
+            />
+          ) : verTrabajos ? (
             <Trabajos
               estrategia={props.estrategiaId}
               version={version?.numero ?? null}

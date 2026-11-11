@@ -206,3 +206,47 @@ def test_las_series_del_flujo_son_las_del_motor() -> None:
         nodo, puerto = c.origen.split(".")
         v = np.asarray(ev.valores[(nodo, puerto)], bool)
         assert c.pct == pytest.approx(100.0 * v.mean())
+
+
+def test_auditoria_comparaciones_opuestas() -> None:
+    """`rapida > lenta` y `lenta > rapida` (la misma, girada) unidas por un Y: nunca."""
+    d = dato(ref("01_cruce_ema"))
+    d["nodos"] += [
+        {"id": "encima", "tipo": "logica.comparar", "entradas": {"a": "rapida", "b": "lenta"},
+         "params": {"operador": {"valor": ">"}}},
+        {"id": "debajo", "tipo": "logica.comparar", "entradas": {"a": "lenta", "b": "rapida"},
+         "params": {"operador": {"valor": ">"}}},
+        {"id": "nunca", "tipo": "logica.y", "entradas": {"a": "encima", "b": "debajo"}},
+        {"id": "filtro", "tipo": "logica.y", "entradas": {"a": "sube", "b": "nunca"}},
+    ]  # fmt: skip
+    for n in d["nodos"]:
+        if n["id"] == "compra":
+            n["entradas"]["senal"] = "filtro"
+    fallos = [x for x in salud(cargar(d)).fallos if x.codigo == "contradiccion"]
+    assert fallos and fallos[0].nodo == "nunca"
+    # Con >= y <= sí pueden cumplirse a la vez (iguales): no es contradicción.
+    d["nodos"][-3]["params"]["operador"]["valor"] = ">="
+    d["nodos"][-4]["params"]["operador"]["valor"] = ">="
+    assert "contradiccion" not in {x.codigo for x in salud(cargar(d)).fallos}
+
+
+def test_auditoria_sin_stop_justificado() -> None:
+    d = dato(ref("01_cruce_ema"))
+    d["nodos"] = [n for n in d["nodos"] if not n["id"].startswith("stop_")]
+    d["excepcion_sin_stop"] = "sale por señal contraria"
+    s = salud(cargar(d))
+    assert [x.mensaje for x in s.fallos if x.codigo == "sin_stop"] == [
+        "opera sin stop de pérdida por la excepción: «sale por señal contraria»"
+    ]
+
+
+def test_auditoria_ia_de_otro_activo_o_desfasada() -> None:
+    g = ref("34_ia")
+    otro = {"simbolo": "EURUSD", "hasta": "2023-01-01"}
+    g = g.model_copy(update={"nodos": [n.model_copy(update={"modelo": n.modelo | otro})
+                                       if n.modelo else n for n in g.nodos]})  # fmt: skip
+    codigos = {x.codigo for x in salud(g, simbolo="XAUUSD", corte="2024-06-01").fallos}
+    assert {"ia_otro_activo", "ia_desfasada"} <= codigos
+    assert not {"ia_otro_activo", "ia_desfasada"} & {
+        x.codigo for x in salud(g, simbolo="eurusd", corte="2023-01-01").fallos
+    }

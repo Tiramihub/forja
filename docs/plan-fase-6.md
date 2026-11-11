@@ -96,9 +96,10 @@ exportan, operan ni ven cuentas (§6).
 
 - **Dónde:** un paquete nuevo, `copiloto/`, al lado de `api/`. Usa el catálogo y el validador de
   `core/`, pero `core/` sigue sin depender de la IA (ADR-0010).
-- **Proveedor intercambiable** (ver la pregunta 1). Con Claude: modelo `claude-opus-5-5` por
-  defecto, cambiable en ajustes. La clave va en una variable de entorno que pone Adrián; Forja
-  nunca la pide, la guarda ni la escribe en ningún fichero.
+- **Proveedor intercambiable** (ver la pregunta 1). **Cambio (ADR-0049):** Claude Code sin
+  interfaz (`claude -p`, modelo `claude-opus-5-5` por defecto, cambiable en ajustes) con la sesión
+  de Adrián y sin clave de API; Ollama (`gemma4:12b-it-qat`) solo cuando Claude Code no se puede
+  usar. Forja nunca pide, guarda ni escribe credenciales.
 - **Operaciones validadas:** el modelo responde con una lista de operaciones con un esquema fijo
   (herramientas con `strict` o salida estructurada). Forja las aplica sobre una copia del grafo y
   pasa el validador. Si algo falla, devuelve el error al modelo para que lo corrija, con un
@@ -214,7 +215,7 @@ Resultados sobre datos pasados.
 ## Respuestas aprobadas (2026-11-10)
 
 Adrián aprobó el plan con **todas las propuestas**: Claude por defecto y un modelo local como
-segunda opción; la fase partida en 6a y 6b; un EA supervisor con permisos por variables globales;
+segunda opción (**cambio, ADR-0049:** Claude Code sin clave de API y Ollama solo de reserva); la fase partida en 6a y 6b; un EA supervisor con permisos por variables globales;
 el kill switch en 8, 12, 15 y 20 %; el watchdog básico ya; el CSV de noticias opcional; el PDF desde
 el navegador; y las sesiones y la revisión como en las fases 4 y 5.
 
@@ -242,3 +243,55 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   trimestres; el portafolio exporta los grafos con su parte del riesgo (`para_cuenta/`) y registra
   las estrategias supervisadas; el watchdog calienta 200 días, alerta si el EA no opera cuando el
   motor sí y lee su propio volcado por símbolo y cuenta. Pruebas de lookahead de los dos nodos.
+- **Copilot** (6b, paso 1; ADR-0049): `copiloto/` con los proveedores (Claude Code por defecto, sin
+  clave de API ni ajustes del usuario; Ollama `gemma4:12b-it-qat` solo de reserva), las
+  operaciones sobre el grafo (`agregar_nodo`, `conectar`, `cambiar_parametro`, `eliminar` y
+  `cambiar_grafo`, con los valores como texto y un esquema plano), el contexto (reglas y catálogo
+  entero o resumido), el bucle que valida y devuelve los errores al modelo (3 intentos) y el
+  registro de cada conversación (`copiloto/conversaciones/`, con las aceptadas). En la API:
+  `/api/copiloto/estado`, `proponer`, `aplicar` (aceptar por partes con la misma lógica) y
+  `conversaciones/{id}/aceptadas`. En el lienzo: el panel del Copilot (cambiar, explicar, siguiente
+  paso), la propuesta como diferencia (verde lo nuevo, ámbar lo que cambia, la lista de lo que se
+  borra) y aceptar todo o por partes, con deshacer.
+- **Auditoría de estrategia** (6b, paso 2): las reglas fijas siguen en `core/graph/salud.py` (las de
+  la fase 4: riesgo mayor del 2 %, señal y su negación, bordes de rango y pocas operaciones por
+  parámetro) y suman comparaciones opuestas unidas por un Y (`a > b` con `a < b`, también girado),
+  la orden sin stop por excepción justificada y la IA congelada sobre otro activo o antes del corte
+  de su activo. La coma sin salidas (G14) y el modelo que no encaja (G15) ya los para el
+  validador. Encima, la función «Auditar» del Copilot: recibe lo que encontraron las reglas y da su
+  opinión ordenada por gravedad, sin operaciones; el panel enseña las reglas y la opinión, marcada
+  como opinión.
+- **Bot Legendario y Chat Ingeniero** (6b, paso 3): el Bot Legendario (`copiloto/legendario.py`,
+  `/api/copiloto/legendario`, sección en la lista de estrategias) en dos pasos, como en StratOS: una
+  llamada investiga con WebSearch y WebFetch y devuelve un informe (idea, reglas, por qué,
+  indicadores, riesgos y fuentes con su URL); luego el Copilot monta la idea en un grafo vacío con
+  el bucle de validación, sin volver a buscar. Termina en una estrategia nueva del proyecto, con el
+  grafo como v1, y el aviso de que es una idea y no una prueba. Sin Claude Code, el modelo local
+  investiga sin búsqueda y sin fuentes (cualquier URL sería inventada), avisando. Medido: una
+  ruptura del rango asiático del oro en 127 s y una reversión con tendencia en H4 en 204 s, las
+  dos con fuentes leídas y un grafo válido a la primera. El Chat Ingeniero es el panel del Copilot
+  con memoria (los últimos 12 turnos) y el informe de diseño (función «informe», solo texto),
+  que se ve en un visor dentro de la app y se imprime o guarda como PDF desde él, o se descarga
+  en HTML (respuesta 7, sin dependencias nuevas; una pestaña emergente la bloquean los
+  navegadores).
+- **Revisión del cierre de la 6b** (2026-11-11): las fuentes del Bot Legendario solo enlazan a
+  URL http(s) (una página leída podría colar un `javascript:`) y el visor del informe es un iframe
+  sin scripts; la investigación con búsqueda tiene 15 min de margen (antes, los 5 de una llamada
+  normal hacían saltar al modelo local); el panel solo manda los turnos que usa el prompt; el Bot
+  Legendario valida el grafo antes de crear la estrategia; si no se anota lo aceptado, se avisa;
+  el corte de cada activo va en caché en la salud del lienzo. Queda pendiente que cancelar en el
+  panel pare también el proceso del servidor (hoy termina su respuesta y no se usa).
+
+## Cierre de la fase 6 (2026-11-11)
+
+| Criterio | Dónde |
+|---|---|
+| 1. Copilot con operaciones validadas, diferencia y aceptar por partes | `copiloto/`, `/api/copiloto/*`, panel del lienzo (ADR-0049) |
+| 2. Auditoría: reglas fijas y comentario del modelo | `core/graph/salud.py`, función «Auditar» |
+| 3. Prop firm con simulación, ajuste de riesgo y límites en el EA | `core/propfirm`, `guardian.prop_firm` (ref. 41) |
+| 4. Portafolio: correlación, riesgo, pesos y Monte Carlo | `core/portfolio`, `forja portafolio` |
+| 5. Correlation Lab, supervisor, kill switch y watchdog | ADR-0048, `guardian.kill_switch` (ref. 42), `forja vigilar` |
+| 6. Bot Legendario con fuentes y Chat Ingeniero con informe en PDF | `copiloto/legendario.py`, panel del Copilot |
+
+El Copilot no usa la API de pago: Claude Code con la sesión de Adrián y Ollama solo de reserva
+(ADR-0049).

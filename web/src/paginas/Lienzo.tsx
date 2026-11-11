@@ -6,6 +6,7 @@ import { api, type Diferencia, type Version } from "../lienzo/api";
 import { Navegacion } from "../gestion/Navegacion";
 import { Catalogo } from "../lienzo/catalogo";
 import { Editor } from "../lienzo/Editor";
+import { BotLegendario } from "../lienzo/BotLegendario";
 import type { Marca } from "../lienzo/flujo";
 import { grafoVacio, idDeNombre, type Grafo } from "../lienzo/modelo";
 import "../lienzo/lienzo.css";
@@ -144,6 +145,7 @@ export function ElegirEstrategia() {
           )}
         </section>
       </div>
+      <BotLegendario proyecto={elegido} />
       <p className="editor-pie-aviso">
         Resultados sobre datos pasados.
       </p>

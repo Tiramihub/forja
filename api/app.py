@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field, ValidationError
 
 import core
+from api import copiloto as rutas_copiloto
 from cli.config import raiz_almacen
 from core import ajustes as aj
 from core.blueprint import PASOS_AVANZADO, PASOS_GUIADO, Blueprint, a_grafo, lista_de_control
@@ -179,6 +180,7 @@ def crear_app(
     tareas: dict[str, Tarea] | None = None,
     ligeros: int = 2,
     web: Path | None = WEB,
+    copiloto: Callable[[], Any] | None = None,
 ) -> FastAPI:
     """`raiz`: el almacén (por defecto, el del CLI). `tareas`: los tipos de trabajo. `web`: la
     interfaz compilada (`npm run build`), que se sirve en el mismo puerto si existe."""
@@ -403,6 +405,20 @@ def crear_app(
             "corte_holdout": ts_a_iso(corte),
         }
 
+    cortes: dict[str, str] = {}
+
+    def corte_de(simbolo: str) -> str | None:
+        """El corte del holdout del activo, en caché: una vez fijado no cambia, y la salud se
+        pide en cada edición del lienzo (revisión del cierre de la 6b)."""
+        clave = simbolo.upper()
+        if clave not in cortes:
+            with Registro(raiz / "forja.sqlite") as reg:
+                c = reg.corte(clave)
+            if c is None:
+                return None  # sin fijar todavía: se vuelve a mirar la próxima vez
+            cortes[clave] = c
+        return cortes[clave]
+
     @app.post("/api/lienzo/salud")
     def ver_salud(pet: PeticionSalud) -> dict[str, Any]:
         try:  # aunque tenga errores de reglas: la salud es justo lo que los cuenta
@@ -412,7 +428,9 @@ def crear_app(
         except ValidationError as e:
             raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
         rg = regimen_de(pet.simbolo, g.timeframe) if pet.simbolo else None
-        s = salud(g, operaciones=pet.operaciones, capital=pet.capital)
+        corte = corte_de(pet.simbolo) if pet.simbolo else None
+        s = salud(g, operaciones=pet.operaciones, capital=pet.capital, simbolo=pet.simbolo,
+                  corte=corte)  # fmt: skip
         r = riesgo(g, capital=pet.capital)
         # La N de la familia del grafo (principio 9): lo que ya se ha probado con esta estructura.
         # El hash sale del grafo normalizado (`cargar`); con errores de reglas no hay N.
@@ -1101,6 +1119,10 @@ def crear_app(
         aj.guardar(raiz, cuerpo)
         cola().entorno = entorno()  # para los trabajos que se lancen desde ahora
         return estado_ajustes()
+
+    # --- el Copilot (fase 6b; ADR-0049) ---------------------------------------------
+
+    rutas_copiloto.registrar(app, raiz, copiloto)
 
     # --- la interfaz compilada ------------------------------------------------------
 

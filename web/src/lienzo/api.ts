@@ -1,5 +1,5 @@
 /** Llamadas a la API de Forja (`api/app.py`) que usa el lienzo. */
-import type { Compatibles, ErrorGrafo, Grafo, TipoNodo } from "./modelo";
+import type { Compatibles, ErrorGrafo, Grafo, Timeframe, TipoNodo } from "./modelo";
 
 export class ErrorApi extends Error {
   constructor(
@@ -174,6 +174,85 @@ export interface PedidoTrabajo {
 }
 
 /** La ruta de un fichero de resultados para abrirlo en el navegador (reporte HTML, código). */
+/** Una operación del Copilot sobre el grafo (`copiloto/operaciones.py`). */
+export interface OperacionCopiloto {
+  op: "agregar_nodo" | "conectar" | "cambiar_parametro" | "eliminar" | "cambiar_grafo";
+  nodo: string;
+  tipo: string;
+  entrada: string;
+  origen: string;
+  param: string;
+  valor: string;
+  entradas: { entrada: string; origen: string }[];
+  params: { param: string; valor: string }[];
+  motivo: string;
+}
+
+export type FuncionCopiloto = "editar" | "explicar" | "siguiente" | "auditar" | "informe";
+
+/** Un turno del Chat Ingeniero. */
+export interface TurnoChat {
+  rol: "usuario" | "copiloto";
+  texto: string;
+}
+
+export interface PropuestaCopiloto {
+  conversacion: string;
+  explicacion: string;
+  operaciones: OperacionCopiloto[];
+  /** El grafo con todas las operaciones (válido); null si no hay ninguna. */
+  grafo: Grafo | null;
+  proveedor: string;
+  modelo: string;
+  /** Respondió el modelo local (Ollama), de reserva: bastante más flojo. */
+  local: boolean;
+  intentos: number;
+  segundos: number;
+  avisos: string[];
+  errores: string[];
+  /** La auditoría fija, sin IA (solo al auditar). */
+  reglas: ErrorGrafo[] | null;
+}
+
+/** Las cinco decisiones del Bot Legendario (ADR-0022). */
+export interface PreguntasLegendario {
+  estilo: "scalping" | "intradia" | "swing";
+  mercado: string;
+  tipo: "tendencia" | "reversion" | "ruptura" | "momentum" | "rango";
+  timeframe: Timeframe;
+  riesgo: "conservador" | "moderado" | "agresivo";
+}
+
+export interface InformeLegendario {
+  titulo: string;
+  idea: string;
+  reglas: string[];
+  por_que: string;
+  indicadores: string[];
+  riesgos: string[];
+  fuentes: { titulo: string; url: string; aporta: string }[];
+}
+
+export interface ResultadoLegendario {
+  conversacion: string;
+  informe: InformeLegendario;
+  aviso_idea: string;
+  explicacion: string;
+  operaciones: OperacionCopiloto[];
+  grafo: Grafo | null;
+  proveedor: string;
+  modelo: string;
+  local: boolean;
+  segundos: number;
+  avisos: string[];
+  errores: string[];
+}
+
+export interface EstadoCopiloto {
+  claude_code: { instalado: boolean; modelo: string };
+  ollama: { activo: boolean; modelo: string; instalado: boolean };
+}
+
 export function urlResultado(ruta: string): string {
   return `/api/resultados/fichero?ruta=${encodeURIComponent(ruta)}`;
 }
@@ -214,6 +293,30 @@ export const api = {
   cancelar: (id: string) =>
     pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
   repetir: (carpeta: string) => pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
+  estadoCopiloto: () => pedir<EstadoCopiloto>("/api/copiloto/estado"),
+  proponer: (
+    grafo: Grafo,
+    mensaje: string,
+    funcion: FuncionCopiloto,
+    signal?: AbortSignal,
+    simbolo: string | null = null,
+    historial: TurnoChat[] = [],
+  ) =>
+    pedir<PropuestaCopiloto>("/api/copiloto/proponer", {
+      cuerpo: { grafo, mensaje, funcion, simbolo, historial },
+      signal,
+    }),
+  legendario: (preguntas: PreguntasLegendario, signal?: AbortSignal) =>
+    pedir<ResultadoLegendario>("/api/copiloto/legendario", { cuerpo: preguntas, signal }),
+  aplicarCopiloto: (grafo: Grafo, operaciones: OperacionCopiloto[], signal?: AbortSignal) =>
+    pedir<{ grafo: Grafo | null; errores: ErrorGrafo[] }>("/api/copiloto/aplicar", {
+      cuerpo: { grafo, operaciones },
+      signal,
+    }),
+  aceptarCopiloto: (conversacion: string, indices: number[], grafo: Grafo) =>
+    pedir<{ conversacion: string }>(`/api/copiloto/conversaciones/${conversacion}/aceptadas`, {
+      cuerpo: { indices, grafo },
+    }),
   puertosSenal: (grafo: Grafo) =>
     pedir<{ puertos: string[] }>("/api/quantlab/puertos", { cuerpo: { grafo } }),
 };

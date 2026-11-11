@@ -4,7 +4,9 @@
 - **Salud:** el % de comprobaciones que pasa el grafo. Son las reglas G01-G12 y las de la
   auditoría fija de §6 que no necesitan IA: sin stop, riesgo por operación mayor del 2 %,
   condiciones contradictorias, parámetros en el borde de su rango y, con un backtest, demasiados
-  parámetros para las operaciones.
+  parámetros para las operaciones. La auditoría de la fase 6b añade: comparaciones opuestas unidas
+  por un Y, una orden sin stop (con su excepción justificada) y la IA congelada sobre otro activo o
+  antes del corte actual de su activo.
 - **Riesgo:** el % del capital en riesgo por operación, por el máximo de posiciones a la vez. Con
   lote fijo depende del precio y del stop, así que no se da.
 - **Estilo:** scalping, intradía o swing, por el timeframe y la salida por tiempo; con un backtest,
@@ -79,20 +81,79 @@ def riesgo(grafo: Grafo, *, capital: float = 10_000.0, catalogo: Catalogo = CATA
     return Riesgo(pct, por_orden)
 
 
+# Pares de operadores que nunca se cumplen a la vez sobre las mismas dos series.
+_OPUESTOS = {
+    frozenset({">", "<"}), frozenset({">", "<="}), frozenset({">=", "<"}),
+    frozenset({"==", "!="}), frozenset({">", "=="}), frozenset({"<", "=="}),
+}  # fmt: skip
+_GIRO = {">": "<", "<": ">", ">=": "<=", "<=": ">=", "==": "==", "!=": "!="}
+
+
+def _comparacion(grafo: Grafo, id_: str | None) -> tuple[str, str, str] | None:
+    """(a, operador, b) de un logica.comparar, con a <= b (girando el operador)."""
+    n = next((x for x in grafo.nodos if x.id == id_), None)
+    if n is None or n.tipo != "logica.comparar":
+        return None
+    a, b = n.entradas.get("a"), n.entradas.get("b")
+    op = n.params.get("operador")
+    if a is None or b is None or op is None:
+        return None
+    o = str(op.valor)
+    return (a, o, b) if a <= b else (b, _GIRO.get(o, o), a)
+
+
 def _contradicciones(grafo: Grafo) -> list[Fallo]:
-    """Un `y` de una señal y su negación nunca se cumple."""
+    """Un `y` de una señal y su negación, o de dos comparaciones opuestas de las mismas series
+    (`a > b` y `a < b`), nunca se cumple."""
     niega = {n.id: n.entradas.get("a") for n in grafo.nodos if n.tipo == "logica.no"}
     fallos = []
     for n in grafo.nodos:
         if n.tipo != "logica.y":
             continue
         refs = {_orden_de(r) for r in n.entradas.values()}
+        motivo = None
         for r in n.entradas.values():
             nodo = _orden_de(r)
             if nodo in niega and _orden_de(niega[nodo]) in refs:
-                fallos.append(Fallo("contradiccion", n.id, "combina una señal con su negación: "
-                                    "nunca se cumple"))  # fmt: skip
+                motivo = "combina una señal con su negación: nunca se cumple"
                 break
+        comps = [c for c in (_comparacion(grafo, x) for x in refs) if c is not None]
+        for i, (a1, o1, b1) in enumerate(comps):
+            for a2, o2, b2 in comps[i + 1 :]:
+                if (a1, b1) == (a2, b2) and frozenset({o1, o2}) in _OPUESTOS:
+                    motivo = f"combina {a1} {o1} {b1} con {a1} {o2} {b1}: nunca se cumplen a la vez"
+        if motivo:
+            fallos.append(Fallo("contradiccion", n.id, motivo))
+    return fallos
+
+
+def _sin_stop(grafo: Grafo) -> list[Fallo]:
+    """Una excepción justificada deja pasar G09, pero la auditoría la sigue señalando."""
+    if not (grafo.excepcion_sin_stop or "").strip():
+        return []
+    return [Fallo("sin_stop", None, f"opera sin stop de pérdida por la excepción: "
+                  f"«{grafo.excepcion_sin_stop.strip()}»")]  # type: ignore[union-attr]  # fmt: skip
+
+
+def _ia(grafo: Grafo, simbolo: str | None, corte: str | None) -> list[Fallo]:
+    """La IA congelada aprende un activo hasta el corte de su holdout (ADR-0043): sobre otro
+    activo, o congelada antes del corte actual, no es lo que se validó."""
+    fallos = []
+    for n in grafo.nodos:
+        m = n.modelo
+        if not m:
+            continue
+        suyo = str(m.get("simbolo") or "").upper()
+        if simbolo and suyo and suyo != simbolo.upper():
+            msg = f"su modelo aprendió {suyo} y se usa en {simbolo.upper()}: vuelve a congelarlo"
+            fallos.append(Fallo("ia_otro_activo", n.id, msg))
+        hasta = str(m.get("hasta") or "")
+        if corte and hasta and hasta[:10] < corte[:10]:
+            msg = (
+                f"su modelo llega hasta {hasta[:10]} y el corte del activo es {corte[:10]}: "
+                "vuelve a congelarlo"
+            )
+            fallos.append(Fallo("ia_desfasada", n.id, msg))
     return fallos
 
 
@@ -114,9 +175,10 @@ def _optimizables(grafo: Grafo) -> int:
 
 def salud(
     grafo: Grafo, *, operaciones: int | None = None, capital: float = 10_000.0,
-    catalogo: Catalogo = CATALOGO,
+    catalogo: Catalogo = CATALOGO, simbolo: str | None = None, corte: str | None = None,
 ) -> Salud:  # fmt: skip
-    """`operaciones`: las de un backtest de este grafo, si lo hay."""
+    """`operaciones`: las de un backtest de este grafo, si lo hay. `simbolo` y `corte`: el activo
+    en que se usa y el corte de su holdout, para la IA congelada."""
     fallos = [Fallo(e.codigo, e.nodo, e.mensaje) for e in validar(grafo, catalogo)]
     comprobaciones = 12  # G01-G12
     r = riesgo(grafo, capital=capital, catalogo=catalogo)
@@ -125,8 +187,11 @@ def salud(
         if v is not None and v > RIESGO_MAX_PCT:
             fallos.append(Fallo("riesgo_alto", orden, f"arriesga un {v:g} % por operación, más "
                                 f"del {RIESGO_MAX_PCT:g} %"))  # fmt: skip
-    comprobaciones += 2
-    fallos += _contradicciones(grafo) + _bordes(grafo)
+    comprobaciones += 3
+    fallos += _contradicciones(grafo) + _bordes(grafo) + _sin_stop(grafo)
+    if any(n.modelo for n in grafo.nodos):
+        comprobaciones += 2
+        fallos += _ia(grafo, simbolo, corte)
     if operaciones is not None:
         comprobaciones += 1
         k = _optimizables(grafo)

@@ -137,7 +137,7 @@ interfaz no exista todavía.
 | Gráficos de métricas | Apache ECharts | Mapas de calor, superficies, abanicos de Monte Carlo |
 | Generación MQL | Plantillas Jinja2 | Determinista, sin IA |
 | Compilación y paridad | MetaEditor y terminal MT5 por línea de comandos | Requiere Windows o Wine en x86 |
-| Copilot | Cliente LLM intercambiable | Claude API u otro proveedor, configurable |
+| Copilot | Cliente LLM intercambiable | Claude Code (`claude -p`) y, de reserva, Ollama local (**cambio, ADR-0049**) |
 | Empaquetado | Docker Compose | Mismo entorno en PC y servidor |
 
 **Cambio (ADR-0002):** la versión de Python se fija en **3.14**, la del PC, dentro de un
@@ -440,6 +440,9 @@ acepta o rechaza, y nunca escribe código MQL.
   demasiados nodos para la cantidad de operaciones. Luego, el comentario del modelo.
 - Proveedor configurable en ajustes: Claude API u otro compatible, o un gateway propio.
   Las claves van en variables de entorno.
+- **Cambio (ADR-0049):** sin clave de API. Por defecto, Claude Code sin interfaz (`claude -p`,
+  con la sesión del usuario y sin herramientas); Ollama local solo cuando Claude Code no se puede
+  usar. Cada respuesta dice qué proveedor la dio.
 - **Límites:** el Copilot no ve cuentas, credenciales ni dinero, y no puede exportar ni
   operar.
 - **Cambio (ADR-0010):** el proveedor se decide en la fase 6.
@@ -1158,13 +1161,13 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 6: Copilot, prop firm y portafolio
 
-- [ ] Copilot que propone operaciones sobre el grafo con diferencia aceptable por partes
-- [ ] Auditoría de estrategia con reglas fijas y comentario del modelo
-- [ ] Módulo prop firm con simulación y ajuste de riesgo
-- [ ] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
-- [ ] Correlation Lab completo, supervisor de cartera, kill switch en escalones y
+- [x] Copilot que propone operaciones sobre el grafo con diferencia aceptable por partes
+- [x] Auditoría de estrategia con reglas fijas y comentario del modelo
+- [x] Módulo prop firm con simulación y ajuste de riesgo
+- [x] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
+- [x] Correlation Lab completo, supervisor de cartera, kill switch en escalones y
   watchdog (ADR-0019)
-- [ ] Bot Legendario con búsqueda en internet y Chat Ingeniero (ADR-0022)
+- [x] Bot Legendario con búsqueda en internet y Chat Ingeniero (ADR-0022)
 
 ### Fase 7: avanzado y operación
 
