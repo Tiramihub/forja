@@ -237,5 +237,13 @@ la revisión como en las fases anteriores.
   implementación directa en logaritmos. Prueba de lookahead en ventana creciente y congelado,
   plantilla MQL compartida, familia `regimen_hmm` y referencia 43, congeladas con XAUUSD H1 hasta
   el corte (124.762 barras).
+  Golden en MT5 sin divergencias y paridad real de la referencia 43, a la primera.
+- **GenomeLab** (7a, paso 2; ADR-0051): `core/genome` con las mutaciones (media, salida, añadir o
+  quitar un filtro de régimen, horario o tendencia mayor, y parámetros), el cruce, la aptitud con
+  λ por nodo de más, élite y torneo, todo con semilla. Las operaciones del grafo bajaron a
+  `core/graph/operaciones.py` (el Copilot y GenomeLab las comparten). `forja genoma`, trabajo de
+  la cola y pantalla con la evolución y los ganadores con sus cambios frente a la base. Cada
+  individuo cuenta en la familia de la base y cada ganador la hereda (tabla `familia_madre`).
+  Unos 0,12 s por individuo en 10 años de H1: la configuración por defecto, en torno a un minuto.
 
 Resultados sobre datos pasados.

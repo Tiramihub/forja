@@ -93,6 +93,10 @@ CREATE TABLE IF NOT EXISTS corte_holdout (   -- un corte por activo, para todos 
   simbolo TEXT PRIMARY KEY, corte TEXT NOT NULL, fijado TEXT NOT NULL,
   timeframe_origen TEXT                          -- con qué timeframe se fijó (informativo)
 );
+CREATE TABLE IF NOT EXISTS familia_madre (     -- ADR-0051: la búsqueda de la que salió una familia
+  hija TEXT NOT NULL, madre TEXT NOT NULL, motivo TEXT NOT NULL, creado TEXT NOT NULL,
+  PRIMARY KEY (hija, madre)
+);
 """
 
 
@@ -381,11 +385,38 @@ class Registro:
         fila = self._con.execute("SELECT 1 FROM prueba WHERE id = ?", (prueba_id,)).fetchone()
         return fila is not None
 
+    def enlazar_familia(self, hija: str, madre: str, motivo: str) -> None:
+        """La familia `hija` salió de una búsqueda sobre `madre` (un ganador de GenomeLab, por
+        ejemplo): sus pruebas cuentan en la N de la hija (ADR-0051). Repetirlo no hace nada."""
+        if hija == madre:
+            return
+        with self._transaccion() as con:
+            con.execute(
+                "INSERT OR IGNORE INTO familia_madre (hija, madre, motivo, creado) "
+                "VALUES (?, ?, ?, ?)",
+                (hija, madre, motivo, self._reloj()),
+            )
+
+    def familias_de(self, hash_familia: str) -> list[str]:
+        """La familia y sus madres, de cualquier generación (sin repetir ni dar vueltas)."""
+        vistas = [hash_familia]
+        i = 0
+        while i < len(vistas):
+            for (madre,) in self._con.execute(
+                "SELECT madre FROM familia_madre WHERE hija = ? ORDER BY madre", (vistas[i],)
+            ).fetchall():
+                if madre not in vistas:
+                    vistas.append(madre)
+            i += 1
+        return vistas
+
     def contar(self, hash_familia: str, cuenta_seleccion: bool | None = True) -> int:
-        """Pruebas distintas de una familia. True: las de selección (la N del Deflated
-        Sharpe); False: las de robustez; None: todas."""
-        sql = "SELECT count(*) FROM prueba WHERE hash_familia = ?"
-        args: tuple[object, ...] = (hash_familia,)
+        """Pruebas distintas de una familia y de las búsquedas de las que salió (ADR-0051).
+        True: las de selección (la N del Deflated Sharpe); False: las de robustez; None: todas."""
+        familias = self.familias_de(hash_familia)
+        marcas = ", ".join("?" * len(familias))
+        sql = f"SELECT count(*) FROM prueba WHERE hash_familia IN ({marcas})"
+        args: tuple[object, ...] = tuple(familias)
         if cuenta_seleccion is not None:
             sql += " AND cuenta_seleccion = ?"
             args += (int(cuenta_seleccion),)
@@ -394,10 +425,12 @@ class Registro:
     def retornos_seleccion(self, hash_familia: str) -> tuple[list[str], int]:
         """Las rutas de los retornos de las pruebas de selección de una familia (`ruta#col`,
         para la N efectiva y el PBO) y cuántas de esas pruebas no los tienen."""
+        familias = self.familias_de(hash_familia)
+        marcas = ", ".join("?" * len(familias))
         filas = self._con.execute(
-            "SELECT retornos_ruta FROM prueba WHERE hash_familia = ? AND cuenta_seleccion = 1 "
-            "ORDER BY id",
-            (hash_familia,),
+            f"SELECT retornos_ruta FROM prueba WHERE hash_familia IN ({marcas}) "
+            "AND cuenta_seleccion = 1 ORDER BY id",
+            tuple(familias),
         ).fetchall()
         rutas = [f[0] for f in filas if f[0] and "#" in f[0]]
         return rutas, len(filas) - len(rutas)
