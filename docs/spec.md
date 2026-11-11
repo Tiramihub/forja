@@ -1182,8 +1182,9 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Diseñador multi-régimen y clasificador HMM (ADR-0050, ADR-0051)
 - [x] Importador de EAs simples
 - [x] Replay
-- [ ] Paper trading en Oracle, monitor de deriva, alertas e interruptor
-- [ ] Despliegue con Docker Compose en el servidor y workers remotos
+- [x] Paper trading en Oracle, monitor de deriva, alertas e interruptor (ADR-0052: en el PC
+  hasta que exista la cuenta de Oracle)
+- [x] Despliegue con Docker Compose en el servidor y workers remotos (ADR-0052)
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

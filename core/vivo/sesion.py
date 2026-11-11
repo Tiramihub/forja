@@ -111,15 +111,33 @@ def crear(
     return sid
 
 
-def leer(raiz: Path, sid: str) -> dict[str, Any]:
-    ruta = carpeta(raiz, sid) / "sesion.json"
+def leer(raiz: Path, sid: str, *, completo: bool = True) -> dict[str, Any]:
+    """La sesión con su estado (`completo`: el entero; si no, el resumen ligero de la lista)."""
+    c = carpeta(raiz, sid)
+    ruta = c / "sesion.json"
     if not ruta.exists():
         raise ErrorSesion("no existe esa sesión")
     d: dict[str, Any] = json.loads(ruta.read_text(encoding="utf-8"))
-    estado = carpeta(raiz, sid) / "estado.json"
+    nombre = "estado.json" if completo or not (c / "resumen.json").exists() else "resumen.json"
+    estado = c / nombre
     d["estado"] = json.loads(estado.read_text(encoding="utf-8")) if estado.exists() else None
-    d["parada"] = (carpeta(raiz, sid) / "parar").exists()
+    d["parada"] = (c / "parar").exists()
+    d["sin_actualizar"] = not d["parada"] and _parado_sin_aviso(d)
     return d
+
+
+def _parado_sin_aviso(d: dict[str, Any], ahora_ns: int | None = None) -> bool:
+    """Si el bucle lleva más de tres barras base sin escribir: el proceso murió (la API se
+    reinició, el PC se apagó). La sesión no está parada, pero tampoco corre."""
+    from core.flujos.backtest import a_ns
+
+    tf = (d.get("estrategia") or {}).get("timeframe") or d.get("timeframe") or "H1"
+    margen = 3 * TF_NS[tf_base_para(tf)] + 120 * 10**9
+    ultimo = (d.get("estado") or {}).get("actualizado") or d.get("creada")
+    if not ultimo:
+        return False
+    ahora = ahora_ns if ahora_ns is not None else time.time_ns()
+    return ahora - a_ns(str(ultimo)) > margen
 
 
 def listar(raiz: Path) -> list[dict[str, Any]]:
@@ -129,11 +147,10 @@ def listar(raiz: Path) -> list[dict[str, Any]]:
     out = []
     for c in sorted(base.iterdir()):
         if c.is_dir() and _ID.match(c.name) and (c / "sesion.json").exists():
-            d = leer(raiz, c.name)
-            d.pop("estrategia", None)
+            d = leer(raiz, c.name, completo=False)
+            d["timeframe"] = (d.pop("estrategia", None) or {}).get("timeframe")
             if d["estado"]:
-                d["estado"] = {k: d["estado"].get(k) for k in ("hasta", "balance", "equity",
-                                                               "color", "operaciones")}  # fmt: skip
+                d["estado"] = {k: d["estado"].get(k) for k in RESUMEN}
             out.append(d)
     return sorted(out, key=lambda x: x["creada"], reverse=True)
 
@@ -220,18 +237,34 @@ def actualizar(
         "propuesta": PROPUESTA[d.color if d else "sin_datos"],
         "actualizado": ts_a_iso(ahora),
     }
+    # La curva, como mucho MAX_CURVA puntos (los últimos, enteros); la lista lee solo el resumen.
+    curva = datos["equity_curva"]
+    if len(curva) > MAX_CURVA:
+        cada = -(-len(curva) // MAX_CURVA)  # el entero de arriba
+        datos["equity_curva"] = [*curva[::cada], curva[-1]]
     (c / "estado.json").write_text(json.dumps(datos, ensure_ascii=False) + "\n", encoding="utf-8")
+    resumen = {k: datos.get(k) for k in RESUMEN}
+    (c / "resumen.json").write_text(json.dumps(resumen) + "\n", encoding="utf-8")
     return {"estado": datos, "nuevas": int(nuevas.num_rows)}
 
 
 _CAMPOS = ("hasta", "barras", "balance", "equity", "cerradas", "abiertas", "equity_curva")
+RESUMEN = ("hasta", "balance", "equity", "color", "operaciones", "actualizado")
+MAX_CURVA = 2000
 
 
 def _deriva(raiz: Path, s: dict[str, Any], estado: EstadoPapel) -> Deriva | None:
     ab = abanico_de(raiz, s.get("validacion"))
     if ab is None:
         return None
-    return deriva(estado.netos, ab)
+    capital = float(s["capital"])
+    if abs(capital - ab.capital) < 1e-9:
+        return deriva(estado.netos, ab)
+    # Otro capital: se compara en % del capital (el abanico se hizo con el de la validación).
+    d = deriva([n * ab.capital / capital for n in estado.netos], ab)
+    d.motivos.append(f"Comparado en % del capital: la validación usó {ab.capital:.0f} y el papel "
+                     f"{capital:.0f}; con lotes fijos la escala no es exacta.")  # fmt: skip
+    return d
 
 
 def bucle(

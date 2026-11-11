@@ -122,11 +122,10 @@ def vigilar(
     carpeta = raiz / "resultados" / f"vigilancia-{grafo.id}"
     carpeta.mkdir(parents=True, exist_ok=True)
     previo = carpeta / "vigilancia.json"
-    color_antes = json.loads(previo.read_text(encoding="utf-8")).get("color") \
-        if previo.exists() else None  # fmt: skip
+    antes = json.loads(previo.read_text(encoding="utf-8")) if previo.exists() else {}
     d = _deriva(raiz, validacion, v)
     color = d.color if d else ("rojo" if v.alerta else "sin_datos")
-    _alertas(raiz, grafo, v, color, color_antes, d)
+    _alertas(raiz, grafo, v, color, antes.get("color"), d, alerta_antes=bool(antes.get("alerta")))
     datos = {
         "estrategia": grafo.id,
         "simbolo": simbolo,
@@ -157,10 +156,19 @@ def _deriva(raiz: Path, validacion: str | None, v: Vigilancia) -> Deriva | None:
 
 
 def _alertas(
-    raiz: Path, grafo: Grafo, v: Vigilancia, color: str, antes: str | None, d: Deriva | None
+    raiz: Path,
+    grafo: Grafo,
+    v: Vigilancia,
+    color: str,
+    antes: str | None,
+    d: Deriva | None,
+    *,
+    alerta_antes: bool = False,
 ) -> None:
+    """Solo los cambios: la alerta del watchdog al empezar (no en cada vigilancia mientras dure)
+    y el semáforo al pasar a amarillo o a rojo."""
     origen = f"vigilancia:{grafo.id}"
-    if v.alerta:
+    if v.alerta and not alerta_antes:
         alertas.avisar(raiz, "alerta", origen,
                        f"{grafo.nombre}: el EA se separa de lo que esperaba el motor. "
                        + (v.resultado.primera_divergencia or " ".join(v.avisos)))  # fmt: skip

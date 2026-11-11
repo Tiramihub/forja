@@ -51,6 +51,8 @@ export interface SesionPapel {
   desde: string;
   creada: string;
   parada: boolean;
+  /** El proceso del papel dejó de escribir (la API se reinició, el PC se apagó). */
+  sin_actualizar?: boolean;
   estado: Partial<EstadoPapel> | null;
 }
 
@@ -139,9 +141,15 @@ export function esCripto(simbolo: string): boolean {
   return /USDT$|BUSD$|USDC$/.test(simbolo.toUpperCase());
 }
 
+/** Si el botón de la sesión la reanuda (parada, o con el proceso muerto) o la para. */
+export function seReanuda(s: SesionPapel): boolean {
+  return s.parada || Boolean(s.sin_actualizar);
+}
+
 /** El texto corto del estado de una sesión. */
 export function estadoSesion(s: SesionPapel): string {
   if (s.parada) return "Detenida (interruptor)";
+  if (s.sin_actualizar) return "Sin actualizar: el papel no está corriendo";
   if (!s.estado) return "Esperando la primera barra";
   return `Hasta ${(s.estado.hasta ?? "").slice(0, 16).replace("T", " ")}`;
 }

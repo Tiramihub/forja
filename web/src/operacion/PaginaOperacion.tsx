@@ -11,6 +11,7 @@ import {
   esCripto,
   estadoSesion,
   NOMBRE_COLOR,
+  seReanuda,
   type Color,
   type SesionPapel,
   type Vigilancia,
@@ -294,7 +295,7 @@ export function PaginaOperacion() {
   const refrescar = () => void cliente.invalidateQueries({ queryKey: ["vivo-sesiones"] });
 
   async function interruptor(s: SesionPapel) {
-    if (s.parada) await apiVivo.reanudar(s.id);
+    if (seReanuda(s)) await apiVivo.reanudar(s.id);
     else await apiVivo.parar(s.id);
     refrescar();
     void cliente.invalidateQueries({ queryKey: ["vivo-sesion", s.id] });
@@ -329,9 +330,9 @@ export function PaginaOperacion() {
                   <span> · balance {cifra(s.estado?.balance)}</span>
                 </button>
                 <Semaforo color={s.estado?.color} />
-                <button type="button" className={`herramienta${s.parada ? "" : " operacion-parar"}`}
+                <button type="button" className={`herramienta${seReanuda(s) ? "" : " operacion-parar"}`}
                   onClick={() => void interruptor(s)}>
-                  {s.parada ? "Reanudar" : "Parar"}
+                  {seReanuda(s) ? "Reanudar" : "Parar"}
                 </button>
               </li>
             ))}

@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from core.graph.migrar import cargar_fichero
+from core.graph.migrar import GrafoInvalido, cargar_fichero
 from core.vivo import alertas, interruptor, sesion
 
 
@@ -44,7 +44,10 @@ def registrar(
 
     @app.post("/api/vivo/sesiones", status_code=202)
     def nueva(pet: NuevaSesion) -> dict[str, Any]:
-        grafo = cargar_fichero(fichero_de_version(pet.estrategia, pet.numero))
+        try:
+            grafo = cargar_fichero(fichero_de_version(pet.estrategia, pet.numero))
+        except GrafoInvalido as e:
+            raise HTTPException(422, f"la versión no valida con las reglas de hoy: {e}") from e
         try:
             sid = sesion.crear(raiz, grafo, pet.simbolo, capital=pet.capital,
                                validacion=pet.validacion)  # fmt: skip

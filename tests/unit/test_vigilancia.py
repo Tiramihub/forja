@@ -88,4 +88,9 @@ def test_la_deriva_del_ea_y_sus_alertas(tmp_path, monkeypatch) -> None:  # type:
     assert d is not None and d.color == "rojo" and d.fuera == "abajo"
     _alertas(tmp_path, grafo, v, d.color, "verde", d)
     assert any("semáforo en rojo" in a["texto"] for a in alertas.leer(tmp_path))
+    # Revisión del cierre de la 7b: la alerta del watchdog solo al empezar, no en cada vigilancia.
+    v.alerta = True
+    _alertas(tmp_path, grafo, v, "rojo", "rojo", d)
+    _alertas(tmp_path, grafo, v, "rojo", "rojo", d, alerta_antes=True)
+    assert sum("se separa" in a["texto"] for a in alertas.leer(tmp_path)) == 1
     assert _deriva(tmp_path, None, v) is None

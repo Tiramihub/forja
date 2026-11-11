@@ -12,6 +12,11 @@ La misma interfaz que la cola local (`enviar`, `trabajo`, `trabajos`, `cancelar`
   SQLite; `forja:trabajos` los ordena por creación. El avance lo escribe el worker y la API lo lee.
 - **Cancelar:** uno en cola se saca de su lista; uno que corre se para en su siguiente aviso de
   avance, como en la cola local.
+- **Latido:** mientras corre, el worker renueva `forja:latido:<id>` (caduca en `LATIDO_S`). Si
+  caduca con el trabajo corriendo (el worker murió), se cierra como fallido al leerlo.
+- **Rutas:** las rutas de las opciones que caen dentro del almacén de la API viajan relativas
+  (`@almacen/…`) y el worker las resuelve con el suyo: las dos máquinas no tienen por qué tener
+  el almacén en el mismo sitio.
 
 No usa RQ (necesita `fork`, que Windows no tiene): solo listas y hashes de Redis. Los workers y la
 API tienen que ver el mismo almacén (`FORJA_DATA_STORE`): en Docker Compose, un volumen; en otra
@@ -19,6 +24,7 @@ máquina, una copia sincronizada.
 """
 
 import json
+import threading
 import time
 import traceback
 import uuid
@@ -37,6 +43,8 @@ REMOTAS = frozenset({
 CAMPOS = ("id", "tipo", "opciones", "estado", "creado", "empezado", "terminado", "avance",
           "resultado", "error")  # fmt: skip
 JSON = ("opciones", "avance", "resultado")
+LATIDO_S = 90
+ALMACEN = "@almacen/"
 
 
 def _texto(x: Any) -> Any:
@@ -57,6 +65,7 @@ class ColaRedis:
         entorno: dict[str, str] | None = None,
         remotas: Iterable[str] = REMOTAS,
         prefijo: str = "forja",
+        raiz: Path | None = None,
     ) -> None:
         """`cliente`: un `redis.Redis` (o uno falso en las pruebas). `local`: la cola de los tipos
         que no van a Redis (los de MT5)."""
@@ -65,6 +74,7 @@ class ColaRedis:
         self.local = local
         self.remotas = frozenset(remotas)
         self.p = prefijo
+        self.raiz = raiz
         self._entorno = entorno or {}
 
     # La API cambia el entorno al guardar los ajustes: también la cola local.
@@ -104,6 +114,7 @@ class ColaRedis:
             return self.local.enviar(tipo, opciones)
         id_ = uuid.uuid4().hex
         creado = _ahora()
+        opciones = {k: _a_relativa(v, self.raiz) for k, v in opciones.items()}
         pipe = self.r.pipeline()
         pipe.hset(self._clave(id_), mapping={"id": id_, "tipo": tipo, "estado": "en_cola",
                                              "creado": creado, "opciones": json.dumps(opciones),
@@ -121,7 +132,14 @@ class ColaRedis:
         out: dict[str, Any] = {c: d.get(c) for c in CAMPOS}
         for c in JSON:
             out[c] = json.loads(out[c]) if out[c] not in (None, "") else None
+        if out["estado"] in ("corriendo", "cancelando") and not self.r.exists(self._latido(id_)):
+            error = "el worker dejó de responder (sin latido): se cierra el trabajo"
+            _terminar(self.r, self._clave(id_), "fallido", None, error)
+            out.update(estado="fallido", error=error, terminado=_ahora())
         return out
+
+    def _latido(self, id_: str) -> str:
+        return f"{self.p}:latido:{id_}"
 
     def trabajo(self, id_: str) -> dict[str, Any] | None:
         t = self._leer(id_)
@@ -174,8 +192,20 @@ def ejecutar_uno(cola: ColaRedis, id_: str) -> str:
     if t["estado"] != "en_cola":
         return str(t["estado"])
     # El worker usa su propio entorno (su almacén y su MT5, si lo tiene): las rutas de la API
-    # pueden ser de otra máquina.
+    # pueden ser de otra máquina; las del almacén viajan relativas.
+    raiz = _raiz_worker()
+    opciones = {k: _de_relativa(v, raiz) for k, v in t["opciones"].items()}
+    latido = cola._latido(id_)
+    r.set(latido, "1", ex=LATIDO_S)
     r.hset(clave, mapping={"estado": "corriendo", "empezado": _ahora()})
+    parar = threading.Event()
+
+    def latir() -> None:
+        while not parar.wait(LATIDO_S / 3):
+            r.set(latido, "1", ex=LATIDO_S)
+
+    hilo = threading.Thread(target=latir, daemon=True)
+    hilo.start()
 
     def progreso(a: Avance) -> None:
         estado = r.hget(clave, "estado")
@@ -186,15 +216,42 @@ def ejecutar_uno(cola: ColaRedis, id_: str) -> str:
         r.hset(clave, "avance", json.dumps(avance))
 
     try:
-        resultado = resolver(cola.tareas[t["tipo"]].funcion)(t["opciones"], progreso)
+        resultado = resolver(cola.tareas[t["tipo"]].funcion)(opciones, progreso)
     except Cancelado:
         _terminar(r, clave, "cancelado", None, None)
         return "cancelado"
     except Exception as e:
         _terminar(r, clave, "fallido", None, f"{type(e).__name__}: {e}\n{traceback.format_exc()}")
         return "fallido"
+    finally:
+        parar.set()
+        r.delete(latido)
     _terminar(r, clave, "hecho", resultado, None)
     return "hecho"
+
+
+def _a_relativa(v: Any, raiz: Path | None) -> Any:
+    if raiz is None or not isinstance(v, str) or not v:
+        return v
+    try:
+        ruta = Path(v)
+        if not ruta.is_absolute():
+            return v
+        return ALMACEN + ruta.resolve().relative_to(raiz.resolve()).as_posix()
+    except ValueError, OSError:
+        return v  # fuera del almacén: tal cual
+
+
+def _de_relativa(v: Any, raiz: Path) -> Any:
+    if isinstance(v, str) and v.startswith(ALMACEN):
+        return str(raiz / v[len(ALMACEN) :])
+    return v
+
+
+def _raiz_worker() -> Path:
+    from cli.config import raiz_almacen
+
+    return raiz_almacen()
 
 
 def trabajar(
@@ -234,4 +291,4 @@ def desde_entorno(tareas: Mapping[str, Tarea], raiz: Path, **kw: Any) -> ColaRed
         return None
     import redis
 
-    return ColaRedis(redis.Redis.from_url(url), tareas, **kw)
+    return ColaRedis(redis.Redis.from_url(url), tareas, raiz=raiz, **kw)

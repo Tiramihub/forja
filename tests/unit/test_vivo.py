@@ -258,3 +258,40 @@ def test_el_interruptor_del_ea(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         assert c.post("/api/vivo/ea/..%2Fx/parar").status_code in (404, 422)
     with pytest.raises(ValueError):
         interruptor.parar_ea(comun, "../fuera")
+
+
+def test_revision_del_cierre_7b(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Un papel cuyo proceso murió se ve como tal; otro capital se compara en %; la lista lee
+    solo el resumen."""
+    from core.flujos.backtest import a_ns
+    from core.vivo import sesion
+
+    monkeypatch.setenv("FORJA_SIN_NOTIFICACIONES", "1")
+    g = _grafo()
+    d = {"estrategia": {"timeframe": "H1"}, "creada": "2026-01-01T00:00:00Z", "estado": None}
+    ahora = a_ns("2026-01-01T00:30:00Z")
+    assert not sesion._parado_sin_aviso(d, ahora)
+    assert sesion._parado_sin_aviso(d, ahora + 2 * 3600 * 10**9)  # 3 barras M15 y algo
+    d["estado"] = {"actualizado": "2026-01-01T02:00:00Z"}
+    assert not sesion._parado_sin_aviso(d, ahora + 2 * 3600 * 10**9)
+
+    val = tmp_path / "resultados" / "validacion-z"
+    val.mkdir(parents=True)
+    (val / "informe.json").write_text(json.dumps({"motor": {"capital": 10_000.0}, "montecarlo": {
+        "abanico": {"operacion": [1, 100], "p5": [9_000] * 2, "p25": [9_500] * 2,
+                    "p50": [10_000] * 2, "p75": [10_500] * 2, "p95": [11_000] * 2}}}),
+        encoding="utf-8")  # fmt: skip
+    sid = sesion.crear(
+        tmp_path, g, "BTCUSDT", capital=2_000.0, validacion="resultados/validacion-z"
+    )
+    s = sesion.leer(tmp_path, sid)
+    from core.vivo.papel import EstadoPapel
+
+    # 10 operaciones de −30 con 2.000: −300 (−15 %); en la escala del abanico, −1.500 < p5 (−1.000).
+    e = EstadoPapel("x", 1, 1_700.0, 1_700.0, cerradas=[{"neto": -30.0}] * 10)
+    r = sesion._deriva(tmp_path, s, e)
+    assert r is not None and r.color == "rojo" and "% del capital" in r.motivos[-1]
+    (sesion.carpeta(tmp_path, sid) / "resumen.json").write_text(json.dumps({"color": "verde"}))
+    (sesion.carpeta(tmp_path, sid) / "estado.json").write_text("{roto")  # la lista no lo lee
+    [fila] = sesion.listar(tmp_path)
+    assert fila["estado"]["color"] == "verde" and fila["timeframe"] == "H1"

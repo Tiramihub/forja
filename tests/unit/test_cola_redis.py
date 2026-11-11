@@ -106,3 +106,39 @@ def test_tipos_y_configuracion(cola: ColaRedis, monkeypatch: pytest.MonkeyPatch)
     assert desde_entorno(TAREAS, Path(".")) is None
     monkeypatch.setenv("FORJA_REDIS_URL", "redis://localhost:6399/0")
     assert isinstance(desde_entorno(TAREAS, Path(".")), ColaRedis)  # no conecta hasta usarse
+
+
+def test_sin_latido_el_trabajo_se_cierra(cola: ColaRedis) -> None:
+    """Revisión del cierre de la 7b: si el worker muere, su trabajo no queda corriendo."""
+    a = cola.enviar("optimizar", {"a": 1, "b": 1})
+    cola.r.hset(cola._clave(a), mapping={"estado": "corriendo", "empezado": "x"})
+    cola.r.set(cola._latido(a), "1", ex=90)
+    assert cola.trabajo(a)["estado"] == "corriendo"  # type: ignore[index]
+    cola.r.delete(cola._latido(a))  # caducó: el worker dejó de latir
+    t = cola.trabajo(a)
+    assert t is not None and t["estado"] == "fallido" and "latido" in t["error"]
+    assert cola.trabajo(a)["estado"] == "fallido"  # type: ignore[index]
+
+
+def test_las_rutas_del_almacen_viajan_relativas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    api = tmp_path / "pc" / "data_store"
+    worker = tmp_path / "servidor" / "datos"
+    eco = Tarea("tests.unit.test_cola_redis:_eco", pesada=True)
+    c = ColaRedis(fakeredis.FakeRedis(), TAREAS | {"optimizar": eco}, remotas={"optimizar"},
+                  raiz=api)  # fmt: skip
+    fuera = str(tmp_path / "otra" / "x.json")
+    a = c.enviar("optimizar", {"estrategia": str(api / "estrategias" / "e1" / "v2.json"),
+                               "otra": fuera, "n": 3})  # fmt: skip
+    assert c.trabajo(a)["opciones"]["estrategia"] == "@almacen/estrategias/e1/v2.json"  # type: ignore[index]
+    monkeypatch.setenv("FORJA_DATA_STORE", str(worker))
+    assert ejecutar_uno(c, a) == "hecho"
+    r = c.trabajo(a)["resultado"]  # type: ignore[index]
+    assert Path(r["estrategia"]) == worker / "estrategias" / "e1" / "v2.json"
+    assert r["otra"] == fuera and r["n"] == 3
+    assert not c.r.exists(c._latido(a))
+
+
+def _eco(opciones: dict[str, Any], progreso: Any) -> dict[str, Any]:
+    return opciones
