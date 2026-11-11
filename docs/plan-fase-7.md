@@ -1,0 +1,223 @@
+# Plan de la fase 7: avanzado y operación
+
+**Estado:** propuesta (2026-11-11), pendiente de que Adrián la revise.
+
+## Qué queda hecho al cerrar la fase
+
+Son los criterios de §15 (spec v1.2), con los ADR 0019, 0020, 0035, 0041 y 0045:
+
+1. **GenomeLab** con penalización de complejidad: un algoritmo genético que muta la estructura
+   (un indicador, un filtro, una salida) y los parámetros de una estrategia base. La aptitud se
+   mide solo dentro de muestra, cada individuo cuenta en el registro de pruebas y los ganadores
+   pasan por la suite y el holdout (§12, ADR-0020).
+2. **Diseñador multi-régimen** (Auto-Pro): una sub-estrategia por estado del clasificador y el
+   `ia.smart_router` que activa la de su régimen, validado como un todo. Y el **clasificador HMM**
+   (v2 de §10), en modo filtrado.
+3. **Importador de EAs simples**: la vuelta completa de los EA de Forja, los patrones comunes de
+   indicadores, condiciones y órdenes, y para el resto, el Copilot propone el grafo y la paridad
+   confirma la equivalencia (§11).
+4. **Replay**: las velas una a una con los indicadores, órdenes manuales y sus métricas con el
+   mismo motor (§12).
+5. **Paper trading**, **monitor de deriva**, **alertas** e **interruptor** (§12, ADR-0019).
+6. **Despliegue** con Docker Compose y **workers remotos** (§3, ADR-0035).
+
+**Lo que no entra:** nada que aprenda o reoptimice con dinero real (ADR-0017 y ADR-0018), ninguna
+función para ocultar a una prop firm que se opera la misma estrategia (ADR-0020), y ninguna
+ejecución en brókers fuera de MetaTrader (§16).
+
+## Lo que ya hay y se reutiliza
+
+- **El optimizador** (`core/optimize/`): rejilla, Sobol, el genético por parámetros
+  (`metodos.genetica`, con torneo), Auto-Pro, mesetas y el Top diverso. GenomeLab añade la
+  mutación de la **estructura** encima.
+- **El registro de pruebas, la N por familia, el Deflated Sharpe y el holdout por activo**: cada
+  individuo de GenomeLab y cada combinación del diseñador cuenta, como cualquier prueba.
+- **El clasificador de 7 estados** (`core/regime/`), con su paridad en el EA, y el
+  `ia.smart_router`, que ya da en cada barra la señal de su régimen (ADR-0045). Lo que falta es
+  quien elija qué sub-estrategia va en cada estado.
+- **La biblioteca de plantillas y la huella** (estilo y régimen compatible): son la cantera del
+  diseñador multi-régimen.
+- **El grafo dentro del EA**: cada `.mq5` de Forja lleva su grafo entre `forja-grafo-inicio` y
+  `forja-grafo-fin`, y `core/mql/generador.py` ya lo sabe leer. La vuelta completa del importador
+  está casi hecha.
+- **El Copilot** (Claude Code, ADR-0049): lee código MQL y propone grafos con operaciones
+  validadas.
+- **El watchdog, el kill switch y el supervisor** (fase 6): el EA en la demo de MT5 ya vuelca sus
+  operaciones y `forja vigilar` las compara con el motor. El monitor de deriva y el semáforo se
+  apoyan en esto.
+- **Los klines públicos de Binance** (`core/data/importar/binance.py`): la fuente del paper
+  trading de cripto, sin cuenta ni clave.
+- **La cola de trabajos local** (ADR-0035): SQLite y procesos, con la interfaz pensada para
+  cambiar de implementación sin tocar a quien la usa.
+- `core/genome/` existe, vacío, desde la fase 0.
+
+## 1. GenomeLab (`core/genome/`)
+
+- **Genoma = el grafo.** Las mutaciones son operaciones sobre él, las mismas del Copilot
+  (`copiloto/operaciones.py`, que no dependen de la IA y bajan a `core/graph/` para que `core/` no
+  dependa de `copiloto/`):
+  - cambiar un indicador por otro de su misma familia (EMA ↔ SMA ↔ DEMA…), con sus entradas;
+  - añadir o quitar un filtro (horario, régimen, volatilidad, tendencia mayor);
+  - cambiar una salida (stop fijo ↔ ATR ↔ porcentaje; objetivo en R ↔ trailing ↔ tiempo);
+  - mover parámetros dentro de su rango, como el genético actual.
+  Cada hijo pasa el validador antes de evaluarse: un grafo que no valida no ocupa sitio.
+- **Cruce:** se intercambian subárboles compatibles (por ejemplo, la salida entera de una orden).
+- **Aptitud:** la del optimizador (sobre el tramo de entrenamiento) menos una **penalización por
+  complejidad**: λ por cada nodo por encima de los de la base y por cada parámetro optimizable.
+  λ por defecto 0,02 del objetivo por nodo, configurable.
+- **Presupuesto:** población 40, 15 generaciones (600 individuos como mucho), semilla registrada.
+  Cada individuo cuenta en el registro, en la familia de su estructura; la N de la base sube con
+  cada uno (ADR-0015). El informe dice cuántos se probaron y cómo endurece eso el Deflated Sharpe.
+- **Salida:** las 5 mejores estructuras distintas (Top diverso), cada una con su diferencia frente a
+  la base. Para darlas por buenas pasan por la suite completa; el holdout, como siempre, una vez.
+- **Variantes α/β/γ** (ADR-0020): son familias de investigación, nada más.
+- `forja genoma <grafo> --data ... --tf ...`, trabajo de la cola y una pantalla con el árbol de
+  generaciones y la diferencia de cada ganador en el lienzo.
+
+## 2. Diseñador multi-régimen y HMM (`core/regime/`, `core/optimize/`)
+
+- **Diseñador (Auto-Pro multi-régimen):**
+  - Cantera: las plantillas de la biblioteca compatibles con cada estado (por su huella) y las
+    estrategias del proyecto que elija Adrián.
+  - Para cada estado se evalúa cada candidata **solo en las barras de ese estado** del tramo de
+    entrenamiento y se quedan las 2 mejores (o ninguna: en ese estado no se opera).
+  - Se monta el grafo con el `ia.smart_router` y se optimiza la combinación como un todo, con los
+    cambios de régimen dentro (una operación abierta en un estado se gestiona con sus salidas
+    aunque el régimen cambie).
+  - Todo lo evaluado cuenta en el registro. Sale una estrategia normal: suite, paridad y holdout.
+- **Clasificador HMM:**
+  - Gaussiano sobre retornos y volatilidad (v2 de §10), con 3 a 5 estados, reentrenado en
+    **ventana creciente** cada N barras y usado con el algoritmo **forward** (filtrado), nunca
+    suavizado. Prueba de lookahead como cualquier nodo.
+  - Implementación propia en NumPy (forward y Baum-Welch, unas 150 líneas) para que sea
+    determinista y exportable, con `hmmlearn` solo como oráculo en las pruebas (pregunta 3).
+  - Nodo `filtro.regimen_hmm`. En el EA, como los modelos de IA: los parámetros congelados en el
+    grafo hasta el corte (ADR-0043) y solo el filtrado en MQL, con paridad real.
+
+## 3. Importador de EAs (`core/mql/importar.py`)
+
+- **Vuelta completa:** un `.mq5`/`.mq4` de Forja → su grafo (ya se lee) y se comprueba que el
+  `hash_logica` coincide. Si alguien lo editó a mano, se avisa.
+- **EAs simples:** un analizador de patrones para lo común: `iMA`, `iRSI`, `iMACD`, `iBands`,
+  `iATR`, `iStochastic`, `iADX`, `iCCI`; comparaciones y cruces entre sus buffers; `OrderSend` /
+  `CTrade.Buy/Sell` con SL y TP en puntos o en precio; filtros de hora. No es un compilador: lee
+  esos patrones y nada más.
+- **Lo que no entiende** se reporta con su línea exacta, y se le puede pasar al Copilot: Claude
+  Code lee el código y propone un grafo con las operaciones de siempre. La equivalencia **no** se
+  da por leer el código: se confirma por paridad en el tester de MT5 entre el EA original y el
+  generado (§11).
+- `forja importar-ea <fichero>` y en el lienzo «Abrir un EA».
+
+## 4. Replay (`web/`, `core/engine/`)
+
+- Una pantalla con el gráfico de velas (Lightweight Charts, como los resultados) que avanza barra a
+  barra (paso, play a varias velocidades, saltar a una fecha), con los indicadores del grafo que se
+  elijan.
+- Órdenes manuales: comprar, vender, cerrar, con stop y objetivo opcionales, siempre al precio de
+  apertura de la barra siguiente (sin lookahead) y con los costes del activo.
+- Las operaciones manuales se guardan como una sesión y sus métricas salen del **mismo motor**
+  (las mismas fichas de costes y las mismas métricas que un backtest).
+- **Solo datos anteriores al corte del holdout** (ADR-0037): el replay nunca enseña el holdout.
+
+## 5. Paper trading, deriva, alertas e interruptor (`core/vivo/`, `workers/`)
+
+- **Paper trading propio:** un proceso que, al cerrar cada barra, añade la barra nueva y corre el
+  motor sobre una ventana reciente con el estado de la cuenta en papel (posiciones abiertas,
+  equity). Mismo motor y mismos costes que el backtest: lo que ve el papel es lo que vería el
+  backtest en esas barras.
+  - **Cripto:** klines en vivo de la API pública de Binance (sin cuenta).
+  - **Resto de activos:** el EA en la demo de MT5 con su volcado (lo que ya hace el watchdog).
+  Los dos reportan al mismo panel.
+- **Monitor de deriva:** el rendimiento real frente al abanico de Monte Carlo de la validación;
+  alerta al salir de la banda del 5 % al 95 %.
+- **Semáforo** por estrategia contra su línea base: verde, no se toca; amarillo, a medio tamaño;
+  rojo, a papel. Lo decide Adrián: Forja propone el color y no cambia nada en una cuenta.
+- **Interruptor:** manual (para el papel y deja una orden de parar al EA por variable global, como
+  `ForjaKsReactivar`) y automático por las reglas del Guardian y el kill switch, que ya están en
+  el EA.
+- **Alertas** (pregunta 2): en el panel siempre; por fuera, Telegram o una notificación de
+  Windows.
+
+## 6. Despliegue y workers remotos
+
+- **Docker Compose** con la API, la web compilada y los workers, para levantar Forja igual en el
+  PC y en un servidor.
+- **Workers remotos:** la cola de trabajos gana una implementación con Redis para que un servidor
+  Linux tome los trabajos largos (optimizaciones, GenomeLab, paper trading). MT5 y la paridad siguen
+  en el PC (ADR-0009). La interfaz de la cola no cambia (ADR-0035).
+- **Dónde** (pregunta 1): el plan de §3 era Oracle Cloud. Su capa gratuita (Always Free, ARM)
+  basta, pero la cuenta la tiene que crear Adrián.
+
+## 7. Pruebas
+
+- **GenomeLab:** cada mutación da un grafo válido o se descarta; determinismo con semilla; la N del
+  registro sube con cada individuo; la penalización frena el crecimiento sobre una estrategia
+  sintética de ventaja conocida (gana la estructura simple que la captura).
+- **Diseñador multi-régimen:** sobre una serie sintética con dos regímenes y una ventaja distinta en
+  cada uno, encuentra la sub-estrategia de cada régimen. Prueba de lookahead del router con el
+  régimen cambiando.
+- **HMM:** golden contra `hmmlearn` (forward y Baum-Welch), prueba de lookahead (el filtrado de la
+  barra t no cambia con los datos de después) y paridad real del nodo.
+- **Importador:** la vuelta completa de las 42 referencias (grafo y hash iguales); EAs simples
+  escritos a mano con su grafo esperado; lo que no entiende sale con su línea.
+- **Replay:** las métricas de una sesión manual coinciden con un backtest que hace las mismas
+  operaciones; nunca llega una barra del holdout.
+- **Paper trading:** sobre barras grabadas, el papel barra a barra da lo mismo que el backtest de
+  esas barras; el monitor de deriva con un abanico conocido. Las pruebas en vivo (Binance) llevan la
+  marca `red`, como las descargas.
+- **Despliegue:** la imagen arranca y responde `/api/estado`; el worker remoto, con un Redis de
+  prueba (marca aparte).
+- **API y web**, con Vitest y Playwright, como siempre.
+
+## Orden de trabajo (propuesta: partir la fase, pregunta 4)
+
+**7a, todo en el PC y sin cuentas nuevas:**
+1. HMM y su nodo, con paridad.
+2. GenomeLab.
+3. Diseñador multi-régimen.
+4. Importador de EAs.
+5. Replay.
+6. Cierre de la 7a con revisión.
+
+**7b, operación:**
+7. Paper trading (cripto en vivo y el EA de la demo) y el panel.
+8. Monitor de deriva, semáforo, interruptor y alertas.
+9. Docker Compose y workers remotos.
+10. Cierre de la 7b y de Forja v1, con revisión.
+
+La 7a no depende de ninguna de las preguntas 1 y 2: puede empezar en cuanto apruebes el plan.
+
+## Preguntas antes de escribir código
+
+1. **El servidor para los workers remotos y el paper trading 24 h.**
+   - **Propuesta.** Hacerlo todo para que funcione **en el PC** primero (el paper trading como un
+     trabajo más de la cola, mientras Forja esté abierta) y dejar el Docker Compose y el worker con
+     Redis listos para un servidor. Si quieres el servidor, Oracle Cloud Always Free (gratis; la
+     cuenta la creas tú, yo no puedo crear cuentas), y lo desplegamos al final de la 7b.
+   - **Alternativa.** Sin servidor: el Docker Compose se queda solo para el PC.
+2. **Las alertas.**
+   - **Propuesta.** En el panel siempre y una **notificación de Windows** (gratis, sin cuentas).
+     **Telegram** como opción: creas un bot con BotFather y pones su token en una variable de
+     entorno; Forja nunca lo pide ni lo guarda.
+   - **Alternativa.** Correo por SMTP (necesita una contraseña de aplicación de tu correo).
+3. **El HMM.**
+   - **Propuesta.** Implementación propia en NumPy, determinista y fácil de llevar a MQL, con
+     `hmmlearn` (se instala bien en Python 3.14) solo para las pruebas.
+   - **Alternativa.** Usar `hmmlearn` también en el motor: menos código, pero el EA necesitaría
+     igualmente su propio filtrado y habría que asegurar que dan lo mismo.
+4. **Partir la fase.**
+   - **Propuesta.** **7a** (HMM, GenomeLab, multi-régimen, importador y replay, todo en el PC) y
+     **7b** (paper trading, deriva, alertas, despliegue), cada una con su cierre.
+5. **El presupuesto de GenomeLab.**
+   - **Propuesta.** Población 40 y 15 generaciones (600 individuos como mucho), λ = 0,02 por nodo,
+     todo configurable. Cada individuo endurece el Deflated Sharpe de los ganadores, así que más
+     no siempre es mejor.
+6. **El semáforo de la deriva.**
+   - **Propuesta.** Forja **propone** el color (verde, amarillo, rojo) y avisa; el cambio de tamaño
+     o el paso a papel lo haces tú. El interruptor automático solo es el del Guardian y el kill
+     switch, que ya están en el EA.
+   - **Alternativa.** Que el amarillo reduzca el tamaño solo, por variable global en el EA.
+7. **Modelos y sesiones.** Como en las fases anteriores: el núcleo y la API en la sesión principal,
+   las pantallas aparte si lo prefieres, y la revisión de cada cierre.
+
+Resultados sobre datos pasados.
