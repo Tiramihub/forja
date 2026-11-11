@@ -59,6 +59,8 @@ class ClaudeCode:
     ejecutable: str | None = None
     carpeta: Path | None = None
     tiempo_max: float = 300.0
+    # Buscar y leer fuentes tarda más: hasta 3 min en las pruebas (revisión del cierre de la 6b).
+    tiempo_max_web: float = 900.0
     lanzar: Lanzador = subprocess.run
     nombre: str = "claude_code"
 
@@ -103,6 +105,7 @@ class ClaudeCode:
             ruta = Path(tmp) / "sistema.txt"
             ruta.write_text(sistema, encoding="utf-8")
             cmd = self.comando(ruta, esquema, web)
+            limite = self.tiempo_max_web if web else self.tiempo_max
             try:
                 p = self.lanzar(
                     cmd,
@@ -112,12 +115,12 @@ class ClaudeCode:
                     encoding="utf-8",
                     cwd=tmp,
                     env=self.entorno(),
-                    timeout=self.tiempo_max,
+                    timeout=limite,
                 )
             except FileNotFoundError as e:
                 raise NoDisponible("Claude Code no está instalado") from e
             except subprocess.TimeoutExpired as e:
-                raise NoDisponible(f"Claude Code tardó más de {self.tiempo_max:.0f} s") from e
+                raise NoDisponible(f"Claude Code tardó más de {limite:.0f} s") from e
         return self._leer(p, time.monotonic() - inicio)
 
     def _leer(self, p: subprocess.CompletedProcess[str], segundos: float) -> Respuesta:

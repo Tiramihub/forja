@@ -13,7 +13,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from copiloto.copiloto import Propuesta, proponer
 from copiloto.operaciones import grafo_vacio
@@ -56,6 +56,13 @@ class Informe(BaseModel):
     indicadores: list[str]
     riesgos: list[str]
     fuentes: list[Fuente]
+
+    @field_validator("fuentes")
+    @classmethod
+    def _solo_web(cls, v: list[Fuente]) -> list[Fuente]:
+        """Solo enlaces http(s): una página leída podría colar un `javascript:` (revisión del
+        cierre de la 6b)."""
+        return [f for f in v if f.url.strip().lower().startswith(("https://", "http://"))]
 
 
 def esquema_informe() -> dict[str, Any]:

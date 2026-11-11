@@ -28,14 +28,20 @@ const RIESGOS: [PreguntasLegendario["riesgo"], string][] = [
   ["agresivo", "Agresivo (2 %)"],
 ];
 
+/** Solo enlaces web: lo demás (un `javascript:` colado por una página leída) no se enlaza. */
+function esWeb(url: string): boolean {
+  return /^https?:\/\//i.test(url.trim());
+}
+
 function lista(items: string[]): string {
   return items.length ? `<ul>${items.map((x) => `<li>${escapar(x)}</li>`).join("")}</ul>` : "";
 }
 
 function informeLegendario(r: ResultadoLegendario, p: PreguntasLegendario): string {
   const i = r.informe;
-  const fuentes = i.fuentes.length
-    ? `<ul>${i.fuentes
+  const web = i.fuentes.filter((f) => esWeb(f.url));
+  const fuentes = web.length
+    ? `<ul>${web
         .map(
           (f) =>
             `<li><a href="${escapar(f.url)}">${escapar(f.titulo)}</a>` +
@@ -101,12 +107,30 @@ export function BotLegendario({ proyecto }: { proyecto: number | null }) {
 
   async function crear() {
     if (!r?.grafo || proyecto === null) return;
+    const nombre = r.informe.titulo.slice(0, 120);
     try {
-      const s = await api.crearEstrategia(proyecto, r.informe.titulo.slice(0, 120));
-      await api.guardar(s.id, r.grafo, `Bot Legendario: ${r.informe.titulo}`.slice(0, 200));
-      navegar(`/lienzo/${s.id}`);
+      // Antes de crear nada: una estrategia sin versión se quedaría vacía en el proyecto.
+      const v = await api.validar(r.grafo);
+      if (!v.valido) {
+        setError(`El grafo no valida: ${v.errores.map((x) => x.mensaje).join(" · ")}`);
+        return;
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      return;
+    }
+    let creada: number | null = null;
+    try {
+      creada = (await api.crearEstrategia(proyecto, nombre)).id;
+      await api.guardar(creada, r.grafo, `Bot Legendario: ${r.informe.titulo}`.slice(0, 200));
+      navegar(`/lienzo/${creada}`);
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e);
+      setError(
+        creada === null
+          ? motivo
+          : `Se creó «${nombre}», pero sin versión (${motivo}): ábrela y guarda el grafo.`,
+      );
     }
   }
 
@@ -232,7 +256,7 @@ export function BotLegendario({ proyecto }: { proyecto: number | null }) {
           )}
           {r.informe.fuentes.length > 0 && (
             <ul className="legendario-fuentes">
-              {r.informe.fuentes.map((f) => (
+              {r.informe.fuentes.filter((f) => esWeb(f.url)).map((f) => (
                 <li key={f.url}>
                   <a href={f.url} target="_blank" rel="noreferrer noopener">
                     {f.titulo}

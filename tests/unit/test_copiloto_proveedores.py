@@ -107,3 +107,12 @@ def test_ollama_solo_si_claude_code_no_puede() -> None:
     assert r.proveedor == "ollama" and "límite de uso" in r.avisos[0] and "más flojo" in r.avisos[0]
     with pytest.raises(NoDisponible, match="tampoco"):
         ConReserva(caido, Falso("ollama", "Ollama no responde")).pedir("s", "m", ESQUEMA)
+
+
+def test_la_busqueda_web_tiene_mas_tiempo() -> None:
+    lanzar = Lanzador(BIEN)
+    cc = ClaudeCode(ejecutable="claude", lanzar=lanzar)
+    cc.pedir("s", "m", ESQUEMA)
+    cc.pedir("s", "m", ESQUEMA, web=True)
+    assert [x["timeout"] for x in lanzar.llamadas] == [cc.tiempo_max, cc.tiempo_max_web]
+    assert cc.tiempo_max_web > cc.tiempo_max

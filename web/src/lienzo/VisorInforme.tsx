@@ -37,7 +37,14 @@ export function VisorInforme({ html, nombre, onCerrar }: Props) {
             Cerrar
           </button>
         </div>
-        <iframe ref={marco} className="visor-informe-marco" title={nombre} srcDoc={html} />
+        {/* Sin allow-scripts: nada del informe se ejecuta. Mismo origen para poder imprimirlo. */}
+        <iframe
+          ref={marco}
+          className="visor-informe-marco"
+          title={nombre}
+          srcDoc={html}
+          sandbox="allow-same-origin allow-modals allow-popups allow-popups-to-escape-sandbox"
+        />
       </div>
     </div>
   );

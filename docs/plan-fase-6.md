@@ -274,3 +274,24 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   que se ve en un visor dentro de la app y se imprime o guarda como PDF desde él, o se descarga
   en HTML (respuesta 7, sin dependencias nuevas; una pestaña emergente la bloquean los
   navegadores).
+- **Revisión del cierre de la 6b** (2026-11-11): las fuentes del Bot Legendario solo enlazan a
+  URL http(s) (una página leída podría colar un `javascript:`) y el visor del informe es un iframe
+  sin scripts; la investigación con búsqueda tiene 15 min de margen (antes, los 5 de una llamada
+  normal hacían saltar al modelo local); el panel solo manda los turnos que usa el prompt; el Bot
+  Legendario valida el grafo antes de crear la estrategia; si no se anota lo aceptado, se avisa;
+  el corte de cada activo va en caché en la salud del lienzo. Queda pendiente que cancelar en el
+  panel pare también el proceso del servidor (hoy termina su respuesta y no se usa).
+
+## Cierre de la fase 6 (2026-11-11)
+
+| Criterio | Dónde |
+|---|---|
+| 1. Copilot con operaciones validadas, diferencia y aceptar por partes | `copiloto/`, `/api/copiloto/*`, panel del lienzo (ADR-0049) |
+| 2. Auditoría: reglas fijas y comentario del modelo | `core/graph/salud.py`, función «Auditar» |
+| 3. Prop firm con simulación, ajuste de riesgo y límites en el EA | `core/propfirm`, `guardian.prop_firm` (ref. 41) |
+| 4. Portafolio: correlación, riesgo, pesos y Monte Carlo | `core/portfolio`, `forja portafolio` |
+| 5. Correlation Lab, supervisor, kill switch y watchdog | ADR-0048, `guardian.kill_switch` (ref. 42), `forja vigilar` |
+| 6. Bot Legendario con fuentes y Chat Ingeniero con informe en PDF | `copiloto/legendario.py`, panel del Copilot |
+
+El Copilot no usa la API de pago: Claude Code con la sesión de Adrián y Ollama solo de reserva
+(ADR-0049).

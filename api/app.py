@@ -405,6 +405,20 @@ def crear_app(
             "corte_holdout": ts_a_iso(corte),
         }
 
+    cortes: dict[str, str] = {}
+
+    def corte_de(simbolo: str) -> str | None:
+        """El corte del holdout del activo, en caché: una vez fijado no cambia, y la salud se
+        pide en cada edición del lienzo (revisión del cierre de la 6b)."""
+        clave = simbolo.upper()
+        if clave not in cortes:
+            with Registro(raiz / "forja.sqlite") as reg:
+                c = reg.corte(clave)
+            if c is None:
+                return None  # sin fijar todavía: se vuelve a mirar la próxima vez
+            cortes[clave] = c
+        return cortes[clave]
+
     @app.post("/api/lienzo/salud")
     def ver_salud(pet: PeticionSalud) -> dict[str, Any]:
         try:  # aunque tenga errores de reglas: la salud es justo lo que los cuenta
@@ -414,10 +428,7 @@ def crear_app(
         except ValidationError as e:
             raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
         rg = regimen_de(pet.simbolo, g.timeframe) if pet.simbolo else None
-        corte = None
-        if pet.simbolo:
-            with Registro(raiz / "forja.sqlite") as reg:
-                corte = reg.corte(pet.simbolo.upper())
+        corte = corte_de(pet.simbolo) if pet.simbolo else None
         s = salud(g, operaciones=pet.operaciones, capital=pet.capital, simbolo=pet.simbolo,
                   corte=corte)  # fmt: skip
         r = riesgo(g, capital=pet.capital)

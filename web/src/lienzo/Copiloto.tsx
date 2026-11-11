@@ -29,6 +29,9 @@ interface Props {
   onAceptar: (grafo: Grafo) => void;
 }
 
+/** El prompt usa los últimos 12 turnos (`copiloto/contexto.py`): no se manda más. */
+const TURNOS_ENVIADOS = 12;
+
 const NOMBRE_FUNCION: Record<FuncionCopiloto, string> = {
   editar: "Cambiar",
   explicar: "Explicar",
@@ -144,7 +147,8 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
     const pedido = grafo; // si cambia mientras piensa, la propuesta se descarta
     try {
       const simbolo = pedido.simbolo_por_defecto ?? null;
-      const p = await api.proponer(pedido, mensaje, funcion, c.signal, simbolo, historial);
+      const recientes = historial.slice(-TURNOS_ENVIADOS);
+      const p = await api.proponer(pedido, mensaje, funcion, c.signal, simbolo, recientes);
       setRecibida({ p, base: pedido });
       setElegidas(p.operaciones.map(() => true));
       const cambios = p.operaciones.length ? ` (propuso ${p.operaciones.length} cambios)` : "";
@@ -165,7 +169,8 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
     setError(null);
     setRedactando(true);
     try {
-      const p = await api.proponer(grafo, "", "informe", undefined, null, historial);
+      const recientes = historial.slice(-TURNOS_ENVIADOS);
+      const p = await api.proponer(grafo, "", "informe", undefined, null, recientes);
       const conversacion = historial
         .map(
           (t) =>
@@ -195,7 +200,9 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
   function aceptar() {
     if (!propuesta || !vista || errores.length) return;
     const indices = elegidas.flatMap((x, i) => (x ? [i] : []));
-    void api.aceptarCopiloto(propuesta.conversacion, indices, vista).catch(() => {});
+    void api
+      .aceptarCopiloto(propuesta.conversacion, indices, vista)
+      .catch(() => setError("Aplicado, pero no se pudo anotar en el registro lo aceptado."));
     const aceptado = vista;
     descartar();
     onAceptar(aceptado);

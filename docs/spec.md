@@ -1161,13 +1161,13 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 6: Copilot, prop firm y portafolio
 
-- [ ] Copilot que propone operaciones sobre el grafo con diferencia aceptable por partes
-- [ ] Auditoría de estrategia con reglas fijas y comentario del modelo
-- [ ] Módulo prop firm con simulación y ajuste de riesgo
-- [ ] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
-- [ ] Correlation Lab completo, supervisor de cartera, kill switch en escalones y
+- [x] Copilot que propone operaciones sobre el grafo con diferencia aceptable por partes
+- [x] Auditoría de estrategia con reglas fijas y comentario del modelo
+- [x] Módulo prop firm con simulación y ajuste de riesgo
+- [x] Portafolio con correlación, contribución al riesgo, pesos y Monte Carlo conjunto
+- [x] Correlation Lab completo, supervisor de cartera, kill switch en escalones y
   watchdog (ADR-0019)
-- [ ] Bot Legendario con búsqueda en internet y Chat Ingeniero (ADR-0022)
+- [x] Bot Legendario con búsqueda en internet y Chat Ingeniero (ADR-0022)
 
 ### Fase 7: avanzado y operación
 

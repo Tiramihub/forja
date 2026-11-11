@@ -120,3 +120,13 @@ def test_api_del_bot_legendario(tmp_path: Path) -> None:
         assert c.post("/api/copiloto/legendario", json=mal).status_code == 422
     [ruta] = list((tmp_path / "copiloto" / "conversaciones").glob("*/*.json"))
     assert '"funcion": "legendario"' in ruta.read_text(encoding="utf-8")
+
+
+def test_las_fuentes_solo_enlazan_a_la_web() -> None:
+    """Una página leída podría colar un `javascript:` como fuente: no se acepta."""
+    malas = INFORME | {"fuentes": [
+        {"titulo": "trampa", "url": "javascript:fetch('/api/proyectos')", "aporta": ""},
+        {"titulo": "bien", "url": "https://ejemplo.org/x", "aporta": ""},
+    ]}  # fmt: skip
+    r = legendario(PREGUNTAS, ConWeb(malas, {"explicacion": "Montado.", "operaciones": OPS}))
+    assert [f.url for f in r.informe.fuentes] == ["https://ejemplo.org/x"]
