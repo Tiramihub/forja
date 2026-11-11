@@ -253,3 +253,11 @@ el navegador; y las sesiones y la revisión como en las fases 4 y 5.
   `conversaciones/{id}/aceptadas`. En el lienzo: el panel del Copilot (cambiar, explicar, siguiente
   paso), la propuesta como diferencia (verde lo nuevo, ámbar lo que cambia, la lista de lo que se
   borra) y aceptar todo o por partes, con deshacer.
+- **Auditoría de estrategia** (6b, paso 2): las reglas fijas siguen en `core/graph/salud.py` (las de
+  la fase 4: riesgo mayor del 2 %, señal y su negación, bordes de rango y pocas operaciones por
+  parámetro) y suman comparaciones opuestas unidas por un Y (`a > b` con `a < b`, también girado),
+  la orden sin stop por excepción justificada y la IA congelada sobre otro activo o antes del corte
+  de su activo. La coma sin salidas (G14) y el modelo que no encaja (G15) ya los para el
+  validador. Encima, la función «Auditar» del Copilot: recibe lo que encontraron las reglas y da su
+  opinión ordenada por gravedad, sin operaciones; el panel enseña las reglas y la opinión, marcada
+  como opinión.

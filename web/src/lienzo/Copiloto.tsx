@@ -31,6 +31,7 @@ const FUNCIONES: { id: FuncionCopiloto; nombre: string; ejemplo: string }[] = [
   { id: "editar", nombre: "Cambiar", ejemplo: "Añade un filtro: solo compras con el RSI de 14 bajo 70." },
   { id: "explicar", nombre: "Explicar", ejemplo: "¿Qué hace esta estrategia y cuándo entra?" },
   { id: "siguiente", nombre: "Siguiente paso", ejemplo: "¿Qué mejorarías ahora?" },
+  { id: "auditar", nombre: "Auditar", ejemplo: "Opcional: en qué fijarse (riesgo, lógica…)." },
 ];
 
 /** Lo poco de Markdown que usa el modelo: **negrita** y `código`. Sin HTML: elementos de React. */
@@ -119,7 +120,7 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
   }
 
   async function pedir() {
-    if (!mensaje.trim()) return;
+    if (!mensaje.trim() && funcion !== "auditar") return;
     descartar();
     setError(null);
     setPensando(true);
@@ -128,7 +129,8 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
     peticion.current = c;
     const pedido = grafo; // si cambia mientras piensa, la propuesta se descarta
     try {
-      const p = await api.proponer(pedido, mensaje, funcion, c.signal);
+      const simbolo = pedido.simbolo_por_defecto ?? null;
+      const p = await api.proponer(pedido, mensaje, funcion, c.signal, simbolo);
       setRecibida({ p, base: pedido });
       setElegidas(p.operaciones.map(() => true));
     } catch (e) {
@@ -204,7 +206,11 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
         <button
           type="button"
           className="herramienta"
-          disabled={pensando || !mensaje.trim() || (funcion === "editar" && soloLectura)}
+          disabled={
+            pensando ||
+            (!mensaje.trim() && funcion !== "auditar") ||
+            (funcion === "editar" && soloLectura)
+          }
           onClick={() => void pedir()}
         >
           {pensando ? `Pensando… ${segundos} s` : "Pedir"}
@@ -227,6 +233,25 @@ export function Copiloto({ grafo, soloLectura, onVista, onAceptar }: Props) {
               {a}
             </Aviso>
           ))}
+          {propuesta.reglas && (
+            <div className="copiloto-reglas">
+              <h4 className="prop-subtitulo">Reglas fijas</h4>
+              {propuesta.reglas.length ? (
+                <ul>
+                  {propuesta.reglas.map((r) => (
+                    <li key={`${r.codigo}${r.nodo}${r.mensaje}`}>
+                      <code>{r.codigo}</code>
+                      {r.nodo ? ` [${r.nodo}]` : ""} {r.mensaje}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="prop-ayuda">No encuentran nada.</p>
+              )}
+              <h4 className="prop-subtitulo">Opinión del modelo</h4>
+              <p className="prop-ayuda">Es una opinión, no una prueba: lo que vale es el backtest.</p>
+            </div>
+          )}
           <p className="copiloto-explicacion">
             <TextoModelo texto={propuesta.explicacion} />
           </p>

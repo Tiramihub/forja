@@ -72,6 +72,8 @@ def _revisar(
         explicacion, ops = _leer(datos)
     except ValidationError as e:
         return "", [], None, [f"la respuesta no sigue el esquema: {e.errors()[0]['msg']}"]
+    if funcion in contexto.SOLO_TEXTO:
+        ops = []
     if not ops:
         if funcion == "editar" and not explicacion:
             return "", [], None, ["no hay ni operaciones ni explicación"]
@@ -92,6 +94,7 @@ def proponer(
     *,
     funcion: str = "editar",
     resultados: dict[str, Any] | None = None,
+    reglas: list[str] | None = None,
     intentos: int = INTENTOS,
     cat: Catalogo = CATALOGO,
 ) -> Propuesta:
@@ -109,7 +112,12 @@ def proponer(
     ultimo: Respuesta | None = None
     for _ in range(max(intentos, 1)):
         texto = contexto.mensaje_usuario(
-            mensaje, grafo, funcion, resultados=resultados, errores_previos=errores or None
+            mensaje,
+            grafo,
+            funcion,
+            resultados=resultados,
+            errores_previos=errores or None,
+            reglas=reglas,
         )
         inicio = time.monotonic()
         if isinstance(actual, ConReserva):

@@ -187,3 +187,10 @@ def test_con_claude_code_caido_responde_el_local_con_su_catalogo_resumido() -> N
 def test_el_esquema_es_plano() -> None:
     texto = json.dumps(esquema_respuesta())
     assert "anyOf" not in texto and "oneOf" not in texto
+
+
+def test_auditar_pasa_las_reglas_fijas_y_no_cambia_el_grafo() -> None:
+    g = Guion({"explicacion": "Opinión.", "operaciones": [CAMBIO]})
+    p = proponer(grafo(), "Audita", g, funcion="auditar", reglas=["riesgo_alto [compra] 3 %"])
+    assert p.operaciones == [] and p.grafo is None and p.explicacion == "Opinión."
+    assert "Reglas fijas de Forja:" in g.mensajes[0] and "riesgo_alto" in g.mensajes[0]

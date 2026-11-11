@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from copiloto import contexto
 from copiloto.contexto import FUNCIONES
@@ -27,12 +27,18 @@ from copiloto.proveedores import (
     por_defecto,
 )
 from copiloto.registro import RegistroCopiloto
+from core.graph.esquema import Grafo
+from core.graph.migrar import GrafoInvalido, migrar
+from core.graph.salud import salud
+from core.graph.validar import validar_datos
+from core.trials.registro import Registro
 
 
 class PeticionCopiloto(BaseModel):
     grafo: dict[str, Any]
-    mensaje: str = Field(min_length=1, max_length=8000)
-    funcion: Literal["editar", "explicar", "siguiente"] = "editar"
+    mensaje: str = Field(default="", max_length=8000)
+    funcion: Literal["editar", "explicar", "siguiente", "auditar"] = "editar"
+    simbolo: str | None = None  # para la auditoría: el activo en que se usa
     resultados: dict[str, Any] | None = None  # del backtest o la validación, nunca del holdout
 
 
@@ -53,6 +59,20 @@ def _ollama(url: str = URL_OLLAMA) -> dict[str, Any]:
     except OSError, ValueError:
         return {"activo": False, "modelo": MODELO_LOCAL, "instalado": False}
     return {"activo": True, "modelo": MODELO_LOCAL, "instalado": MODELO_LOCAL in modelos}
+
+
+def reglas_fijas(grafo: dict[str, Any], simbolo: str | None, raiz: Path) -> list[dict[str, Any]]:
+    """La auditoría fija, sin IA (`core/graph/salud.py`); si no es un grafo, sus errores."""
+    try:
+        g = Grafo.model_validate(migrar(grafo))
+    except GrafoInvalido, ValidationError:
+        return [{"codigo": e.codigo, "nodo": e.nodo, "mensaje": e.mensaje}
+                for e in validar_datos(grafo)]  # fmt: skip
+    corte = None
+    if simbolo:
+        with Registro(raiz / "forja.sqlite") as reg:
+            corte = reg.corte(simbolo.upper())
+    return [f.__dict__ for f in salud(g, simbolo=simbolo, corte=corte).fallos]
 
 
 def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None = None) -> None:
@@ -80,15 +100,32 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
     def proponer_copiloto(pet: PeticionCopiloto) -> dict[str, Any]:
         if pet.funcion not in FUNCIONES:
             raise HTTPException(422, f"función desconocida: {pet.funcion}")
+        mensaje = pet.mensaje.strip()
+        reglas = None
+        if pet.funcion == "auditar":
+            reglas = reglas_fijas(pet.grafo, pet.simbolo, raiz)
+            mensaje = mensaje or "Audita la estrategia."
+        elif not mensaje:
+            raise HTTPException(422, "falta el mensaje")
         try:
             p = proponer(
-                pet.grafo, pet.mensaje, proveedor(), funcion=pet.funcion, resultados=pet.resultados
+                pet.grafo,
+                mensaje,
+                proveedor(),
+                funcion=pet.funcion,
+                resultados=pet.resultados,
+                reglas=None
+                if reglas is None
+                else [
+                    f"{r['codigo']}{f' [{r["nodo"]}]' if r['nodo'] else ''} {r['mensaje']}"
+                    for r in reglas
+                ],
             )
         except NoDisponible as e:
             raise HTTPException(503, f"El Copilot no está disponible: {e}") from e
         sistemas = p.sistemas or [contexto.sistema(pet.mensaje, pet.grafo)]
         id_ = RegistroCopiloto(raiz).guardar(
-            funcion=pet.funcion, mensaje=pet.mensaje, grafo=pet.grafo, propuesta=p,
+            funcion=pet.funcion, mensaje=mensaje, grafo=pet.grafo, propuesta=p,
             sistemas=sistemas,
         )  # fmt: skip
         return {
@@ -103,6 +140,7 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
             "segundos": round(p.segundos, 1),
             "avisos": p.avisos,
             "errores": p.errores,
+            "reglas": reglas,  # la auditoría fija (solo al auditar)
         }
 
     @app.post("/api/copiloto/aplicar")

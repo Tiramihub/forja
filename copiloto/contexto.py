@@ -12,7 +12,9 @@ from typing import Any
 
 from core.graph.catalogo import CATALOGO, Catalogo, TipoNodo
 
-FUNCIONES = ("editar", "explicar", "siguiente")
+FUNCIONES = ("editar", "explicar", "siguiente", "auditar")
+# Las que nunca cambian el grafo, aunque el modelo devuelva operaciones.
+SOLO_TEXTO = ("auditar",)
 
 # Sin estos no hay estrategia que valide: una entrada, su stop, su objetivo y su riesgo.
 IMPRESCINDIBLES = (
@@ -140,6 +142,7 @@ def mensaje_usuario(
     *,
     resultados: dict[str, Any] | None = None,
     errores_previos: list[str] | None = None,
+    reglas: list[str] | None = None,
 ) -> str:
     """El mensaje: qué se pide, el grafo actual (sin lo que es solo del lienzo) y, si los hay, los
     resultados (nunca del holdout) y los errores del intento anterior."""
@@ -154,6 +157,14 @@ def mensaje_usuario(
         "editar": "Cambia el grafo como pide el usuario.",
         "explicar": "Explica lo que pide el usuario sobre el grafo. Sin operaciones.",
         "siguiente": "Sugiere el siguiente paso más útil para mejorar esta estrategia.",
+        "auditar": (
+            "Audita esta estrategia (plan de la fase 6, §5). Las reglas fijas de Forja ya han "
+            "encontrado lo que va abajo: no lo repitas, complétalo. Da tu opinión sobre la "
+            "lógica (condiciones que casi nunca se cumplen, entradas y salidas que se pisan), el "
+            "riesgo, el sobreajuste y si la idea tiene sentido en ese mercado y timeframe. Ordena "
+            "lo más grave primero, con qué harías en cada punto. Es una opinión, no una prueba. "
+            "Sin operaciones."
+        ),
     }[funcion]
     partes = [
         f"Tarea: {pide}",
@@ -163,6 +174,12 @@ def mensaje_usuario(
     ]
     if resultados:
         partes += ["Resultados (fuera del holdout):", json.dumps(resultados, ensure_ascii=False)]
+    if reglas is not None:
+        partes += (
+            ["Reglas fijas de Forja:", *(f"- {r}" for r in reglas)]
+            if reglas
+            else ["Reglas fijas de Forja: no han encontrado nada."]
+        )
     if errores_previos:
         partes += [
             "Tu propuesta anterior no pasó la validación. Corrígela y devuelve todas las "

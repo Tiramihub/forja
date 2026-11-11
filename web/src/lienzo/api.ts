@@ -188,7 +188,7 @@ export interface OperacionCopiloto {
   motivo: string;
 }
 
-export type FuncionCopiloto = "editar" | "explicar" | "siguiente";
+export type FuncionCopiloto = "editar" | "explicar" | "siguiente" | "auditar";
 
 export interface PropuestaCopiloto {
   conversacion: string;
@@ -204,6 +204,8 @@ export interface PropuestaCopiloto {
   segundos: number;
   avisos: string[];
   errores: string[];
+  /** La auditoría fija, sin IA (solo al auditar). */
+  reglas: ErrorGrafo[] | null;
 }
 
 export interface EstadoCopiloto {
@@ -252,9 +254,15 @@ export const api = {
     pedir<{ cancelado: boolean }>(`/api/trabajos/${id}/cancelar`, { method: "POST" }),
   repetir: (carpeta: string) => pedir<Trabajo>("/api/resultados/repetir", { cuerpo: { carpeta } }),
   estadoCopiloto: () => pedir<EstadoCopiloto>("/api/copiloto/estado"),
-  proponer: (grafo: Grafo, mensaje: string, funcion: FuncionCopiloto, signal?: AbortSignal) =>
+  proponer: (
+    grafo: Grafo,
+    mensaje: string,
+    funcion: FuncionCopiloto,
+    signal?: AbortSignal,
+    simbolo: string | null = null,
+  ) =>
     pedir<PropuestaCopiloto>("/api/copiloto/proponer", {
-      cuerpo: { grafo, mensaje, funcion },
+      cuerpo: { grafo, mensaje, funcion, simbolo },
       signal,
     }),
   aplicarCopiloto: (grafo: Grafo, operaciones: OperacionCopiloto[], signal?: AbortSignal) =>

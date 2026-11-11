@@ -414,7 +414,12 @@ def crear_app(
         except ValidationError as e:
             raise HTTPException(422, {"errores": [error_de_esquema(e).__dict__]}) from e
         rg = regimen_de(pet.simbolo, g.timeframe) if pet.simbolo else None
-        s = salud(g, operaciones=pet.operaciones, capital=pet.capital)
+        corte = None
+        if pet.simbolo:
+            with Registro(raiz / "forja.sqlite") as reg:
+                corte = reg.corte(pet.simbolo.upper())
+        s = salud(g, operaciones=pet.operaciones, capital=pet.capital, simbolo=pet.simbolo,
+                  corte=corte)  # fmt: skip
         r = riesgo(g, capital=pet.capital)
         # La N de la familia del grafo (principio 9): lo que ya se ha probado con esta estructura.
         # El hash sale del grafo normalizado (`cargar`); con errores de reglas no hay N.

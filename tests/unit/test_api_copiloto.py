@@ -80,3 +80,15 @@ def test_aplicar_una_parte(cliente: TestClient) -> None:
     malo = CAMBIO | {"nodo": "nadie"}
     r = cliente.post("/api/copiloto/aplicar", json={"grafo": grafo(), "operaciones": [malo]})
     assert r.json()["grafo"] is None and "nadie" in r.json()["errores"][0]["mensaje"]
+
+
+def test_auditar_devuelve_reglas_y_opinion(cliente: TestClient, guion: Guion) -> None:
+    guion.respuestas.append({"explicacion": "Le falta un objetivo.", "operaciones": []})
+    d = grafo()
+    d["excepcion_sin_stop"] = "prueba"
+    r = cliente.post("/api/copiloto/proponer", json={"grafo": d, "funcion": "auditar",
+                                                     "simbolo": "XAUUSD"})  # fmt: skip
+    assert r.status_code == 200
+    assert "sin_stop" in {x["codigo"] for x in r.json()["reglas"]}
+    assert r.json()["explicacion"] == "Le falta un objetivo." and "sin_stop" in guion.mensajes[0]
+    assert cliente.post("/api/copiloto/proponer", json={"grafo": d}).status_code == 422
