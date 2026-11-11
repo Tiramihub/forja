@@ -21,5 +21,5 @@
 **Consecuencias.**
 - La N de un ganador nunca es menor que el número de individuos de su búsqueda (lo comprueba
   `tests/unit/test_genoma_flujo.py`).
-- El mismo mecanismo vale para cualquier búsqueda futura que cambie la estructura (el diseñador
-  multi-régimen).
+- El diseñador multi-régimen usa el mismo mecanismo: la búsqueda enlaza con la familia de cada
+  candidata, y la estrategia elegida con la búsqueda.

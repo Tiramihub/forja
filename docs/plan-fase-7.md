@@ -245,5 +245,15 @@ la revisión como en las fases anteriores.
   la cola y pantalla con la evolución y los ganadores con sus cambios frente a la base. Cada
   individuo cuenta en la familia de la base y cada ganador la hereda (tabla `familia_madre`).
   Unos 0,12 s por individuo en 10 años de H1: la configuración por defecto, en torno a un minuto.
+- **Diseñador multi-régimen** (7a, paso 3): `core/optimize/multiregimen.py`. Cada candidata corre
+  una vez en el entrenamiento; sus operaciones se reparten por el régimen en que se decidieron y se
+  puntúan por estado y dirección con el SQN en R (mínimo 15 operaciones). Del subgrafo de la señal
+  de las elegidas (renombrado) sale un grafo con un `ia.smart_router` por dirección y la gestión
+  común (stop por ATR, objetivo en R, riesgo en %); la combinación se elige como un todo, estado a
+  estado (la segunda o ninguna), con los cambios de régimen dentro. La cantera: la biblioteca (las
+  plantillas con órdenes a mercado, sin IA ni Guardian), la estrategia del lienzo y las que se le
+  den. Registro como en ADR-0051: las candidatas en su familia, las combinaciones en la de la
+  búsqueda y la elegida enlazada a ella. `forja multiregimen`, trabajo y pantalla. El grafo
+  elegido se exporta a MQL5 y MQL4 como cualquier otro.
 
 Resultados sobre datos pasados.

@@ -39,6 +39,7 @@ TipoPrueba = Literal[
     "montecarlo",
     "azar",
     "genoma",
+    "multiregimen",
     "quantlab",
     "paridad",
     "propfirm",

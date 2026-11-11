@@ -22,6 +22,7 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   portafolio: "Portafolio",
   vigilar: "Watchdog",
   genoma: "GenomeLab",
+  multiregimen: "Multi-régimen",
 };
 
 /** Los que tienen su propio bloque en el panel: no salen en la fila de botones. */

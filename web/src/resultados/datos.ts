@@ -17,7 +17,8 @@ export type TipoResultado =
   | "propfirm"
   | "portafolio"
   | "vigilancia"
-  | "genoma";
+  | "genoma"
+  | "multiregimen";
 
 /** El tipo por el nombre de la carpeta, que pone el núcleo (`opt-…`, `validacion-…`…). */
 export function tipoDeCarpeta(ruta: string): TipoResultado {
@@ -36,6 +37,7 @@ export function tipoDeCarpeta(ruta: string): TipoResultado {
   if (nombre.startsWith("portafolio-")) return "portafolio";
   if (nombre.startsWith("vigilancia-")) return "vigilancia";
   if (nombre.startsWith("genoma-")) return "genoma";
+  if (nombre.startsWith("multiregimen-")) return "multiregimen";
   return "backtest";
 }
 
@@ -55,6 +57,7 @@ export const NOMBRE_TIPO: Record<TipoResultado, string> = {
   portafolio: "Portafolio",
   vigilancia: "Watchdog",
   genoma: "GenomeLab",
+  multiregimen: "Multi-régimen",
 };
 
 export interface Manifiesto {
