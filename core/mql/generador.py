@@ -152,6 +152,16 @@ def constantes_ia(modelo: dict[str, Any]) -> dict[str, Any]:
         return {
             "modelos": [{"tipo": sub["tipo"], **constantes_ia(sub)} for sub in modelo["modelos"]]
         }
+    if modelo["tipo"] == "hmm":
+        return {
+            "k": int(modelo["estados"]),
+            "pi": lista(modelo["pi"]),
+            "a": lista([v for fila in modelo["a"] for v in fila]),
+            "mu": lista([v for fila in modelo["mu"] for v in fila]),
+            "var": lista([v for fila in modelo["var"] for v in fila]),
+            "media": lista(modelo["media"]),
+            "desv": lista(modelo["desv"]),
+        }
     if modelo["tipo"] == "perceptron":
         return {
             "media": lista(modelo["media"]),

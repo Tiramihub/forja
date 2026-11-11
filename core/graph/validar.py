@@ -410,6 +410,7 @@ _TIPO_DE_MODELO = {
     "ia.enjambre": "enjambre",
     "ia.qlearning": "qlearning",
     "ia.lstm": "lstm",
+    "filtro.regimen_hmm": "hmm",
 }
 
 
@@ -425,6 +426,12 @@ def _g15_modelo(ctx: _Contexto) -> None:
             continue
         if n.modelo.get("tipo") != esperado:
             ctx.error("G15", n.id, f"el modelo es de tipo {n.modelo.get('tipo')!r}, no {esperado}")
+            continue
+        if esperado == "hmm":
+            estados = n.params.get("estados")
+            if estados is not None and n.modelo.get("estados") != estados.valor:
+                ctx.error("G15", n.id, f"el modelo tiene {n.modelo.get('estados')} estados y el "
+                          f"nodo pide {estados.valor}: vuelve a congelarlo")  # fmt: skip
             continue
         conectados = sum(1 for k in ("x1", "x2", "x3", "x4") if k in n.entradas)
         if n.modelo.get("rasgos") != conectados:

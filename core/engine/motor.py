@@ -196,6 +196,13 @@ def ejecutar(
     c = config or Config()
     # Como el tester (la paridad), el modelo congelado en todas las barras, como el EA.
     plan = compilar(grafo, m, catalogo, cache, congelado_siempre=c.como_tester)
+    return ejecutar_plan(plan, m, c)
+
+
+def ejecutar_plan(plan: Plan, m: Mercado, config: Config | None = None) -> Resultado:
+    """El motor sobre un plan ya compilado. El replay (plan de la fase 7, §4) monta el suyo con
+    las órdenes manuales y pasa por aquí: los mismos costes y la misma simulación."""
+    c = config or Config()
     if c.retraso_barras > 0:
         plan = _retrasar(plan, c.retraso_barras)
     if c.operar_desde_ns is not None:

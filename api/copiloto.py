@@ -32,6 +32,7 @@ from core.graph.esquema import Grafo
 from core.graph.migrar import GrafoInvalido, migrar
 from core.graph.salud import salud
 from core.graph.validar import validar_datos
+from core.mql.importar import importar_ea
 from core.trials.registro import Registro
 
 
@@ -47,6 +48,11 @@ class PeticionCopiloto(BaseModel):
     historial: list[Turno] = Field(default_factory=list, max_length=200)  # Chat Ingeniero
     simbolo: str | None = None  # para la auditoría: el activo en que se usa
     resultados: dict[str, Any] | None = None  # del backtest o la validación, nunca del holdout
+
+
+class CodigoEA(BaseModel):
+    codigo: str = Field(min_length=1, max_length=200_000)
+    nombre: str = Field(default="importado", max_length=200)
 
 
 class Aplicar(BaseModel):
@@ -66,6 +72,13 @@ def _ollama(url: str = URL_OLLAMA) -> dict[str, Any]:
     except OSError, ValueError:
         return {"activo": False, "modelo": MODELO_LOCAL, "instalado": False}
     return {"activo": True, "modelo": MODELO_LOCAL, "instalado": MODELO_LOCAL in modelos}
+
+
+def _id_ea(nombre: str) -> str:
+    import re
+
+    s = re.sub(r"[^a-z0-9_-]+", "-", Path(nombre).stem.lower()).strip("-")[:60]
+    return s if s and s[0].isalnum() else "importado"
 
 
 def reglas_fijas(grafo: dict[str, Any], simbolo: str | None, raiz: Path) -> list[dict[str, Any]]:
@@ -188,6 +201,54 @@ def registrar(app: FastAPI, raiz: Path, fabrica: Callable[[], Proveedor] | None 
             "local": r.investigacion.proveedor == "ollama",
             "segundos": round(r.segundos, 1),
             "avisos": r.avisos,
+            "errores": p.errores,
+        }
+
+    @app.post("/api/importar-ea")
+    def importar_ea_patrones(cuerpo: CodigoEA) -> dict[str, Any]:
+        """Un .mq5/.mq4 → grafo: la vuelta completa si es de Forja, o los patrones de un EA simple
+        (§11). Sin IA: lo que no entiende sale con su línea."""
+        r = importar_ea(cuerpo.codigo, Path(cuerpo.nombre).stem)
+        return {
+            "grafo": r.grafo.model_dump(mode="json", exclude_none=True) if r.grafo else None,
+            "origen": r.origen,
+            "avisos": r.avisos,
+            "no_entendido": [x.__dict__ for x in r.no_entendido],
+        }
+
+    @app.post("/api/copiloto/importar-ea")
+    def importar_ea_copiloto(cuerpo: CodigoEA) -> dict[str, Any]:
+        """Lo que los patrones no entienden: el Copilot lee el código y propone un grafo con las
+        operaciones de siempre. La equivalencia se confirma en el tester, no aquí (§11)."""
+        r = importar_ea(cuerpo.codigo, Path(cuerpo.nombre).stem)
+        pistas = "".join(f"\n- línea {x.numero}: {x.motivo}" for x in r.no_entendido)
+        mensaje = (
+            "Convierte este EA de MetaTrader en un grafo de Forja que haga lo mismo: mismas "
+            "entradas, salidas, stops, objetivos y lotes. Pon el timeframe del EA con "
+            "cambiar_grafo. Lo que no puedas montar con los bloques, dilo en la explicación "
+            "con su línea."
+            + (f" El importador automático no entendió:{pistas}" if pistas else "")
+            + "\nCódigo:\n"
+            + cuerpo.codigo[:60_000]
+        )
+        base = grafo_vacio(_id_ea(cuerpo.nombre), f"Importado: {Path(cuerpo.nombre).stem}")
+        try:
+            p = proponer(base, mensaje, proveedor())
+        except NoDisponible as e:
+            raise HTTPException(503, f"El Copilot no está disponible: {e}") from e
+        id_ = RegistroCopiloto(raiz).guardar(
+            funcion="importar_ea", mensaje=mensaje, grafo=base, propuesta=p, sistemas=p.sistemas
+        )
+        return {
+            "conversacion": id_,
+            "grafo": p.grafo,
+            "explicacion": p.explicacion,
+            "local": p.proveedor == "ollama",
+            "modelo": p.modelo,
+            "avisos": [
+                *p.avisos,
+                "Propuesto por el Copilot: confirma la equivalencia en el tester de MT5.",
+            ],
             "errores": p.errores,
         }
 

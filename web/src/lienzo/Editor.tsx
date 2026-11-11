@@ -303,26 +303,55 @@ function EditorInterno(props: Props) {
     }
   }, [soloLectura, guardando, props, grafo, comentario]);
 
+  /** Un .mq5/.mq4 (§11): la vuelta completa o los patrones; si no sale nada, el Copilot. */
+  const abrirEa = useCallback(async (f: File): Promise<{ grafo: Grafo; nota: string } | null> => {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const utf16 = bytes.length > 1 && bytes[0] === 0xff && bytes[1] === 0xfe;
+    const codigo = new TextDecoder(utf16 ? "utf-16le" : "utf-8").decode(bytes);
+    const r = await api.importarEa(codigo, f.name);
+    const dudas = r.no_entendido.map((x) => `línea ${x.numero}: ${x.motivo}`);
+    if (r.grafo) {
+      const nota = [...r.avisos, ...dudas].join(" · ");
+      return { grafo: r.grafo, nota: `${f.name} importado (${r.origen}). ${nota}` };
+    }
+    setAviso({ nivel: "info", texto: `${f.name}: no se entiende por patrones; se lo pido al Copilot…` });
+    const c = await api.importarEaCopiloto(codigo, f.name);
+    if (!c.grafo) {
+      avisar(`${f.name}: el Copilot no consiguió un grafo válido. ${c.errores.join("; ")}`);
+      return null;
+    }
+    return { grafo: c.grafo, nota: `${f.name} propuesto por el Copilot. ${c.avisos.join(" · ")}` };
+  }, [avisar]);
+
   const abrirFichero = useCallback(
     async (f: File) => {
       try {
-        const r = await api.abrir(JSON.parse(await f.text()));
-        if (!r.grafo) {
-          avisar(`${f.name}: ${r.errores.map((e) => e.mensaje).join("; ")}`);
-          return;
+        let nuevo: Grafo;
+        let nota = `${f.name} abierto: guárdalo para crear una versión`;
+        if (/\.mq[45]$/i.test(f.name)) {
+          const ea = await abrirEa(f);
+          if (!ea) return;
+          nuevo = ea.grafo;
+          nota = ea.nota;
+        } else {
+          const r = await api.abrir(JSON.parse(await f.text()));
+          if (!r.grafo) {
+            avisar(`${f.name}: ${r.errores.map((e) => e.mensaje).join("; ")}`);
+            return;
+          }
+          nuevo = r.grafo;
         }
-        const nuevo = r.grafo;
         const d = faltanPosiciones(nuevo) ? await disponer(nuevo, catalogo) : null;
         editar(() => (d ? mover(nuevo, d.nodos) : nuevo));
         if (d) setFuentes({ posiciones: d.fuentes, sueltas: [] });
         setEncuadre((n) => n + 1);
         setSeleccion(new Set());
-        setAviso({ nivel: "info", texto: `${f.name} abierto: guárdalo para crear una versión` });
+        setAviso({ nivel: "info", texto: nota });
       } catch (e) {
         avisar(`${f.name}: ${e instanceof Error ? e.message : String(e)}`);
       }
     },
-    [catalogo, editar, avisar],
+    [catalogo, editar, avisar, abrirEa],
   );
 
   const descargar = useCallback(() => {
@@ -434,7 +463,7 @@ function EditorInterno(props: Props) {
           />
           <Boton
             icono="abrir"
-            texto="Abrir un grafo JSON"
+            texto="Abrir un grafo JSON o un EA (.mq5, .mq4)"
             onClick={() => fichero.current?.click()}
             desactivado={soloLectura}
           />
@@ -479,7 +508,7 @@ function EditorInterno(props: Props) {
           <input
             ref={fichero}
             type="file"
-            accept="application/json,.json"
+            accept="application/json,.json,.mq5,.mq4"
             hidden
             onChange={(e) => {
               const f = e.target.files?.[0];

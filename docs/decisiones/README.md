@@ -56,3 +56,5 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0047](0047-lstm-onnx.md) | El LSTM, entrenado con PyTorch en CPU y exportado a ONNX |
 | [0048](0048-supervisor-sin-ea-aparte.md) | El supervisor de cartera, en cada EA y con el kill switch compartido |
 | [0049](0049-copiloto-claude-code-y-ollama.md) | El Copilot usa Claude Code (sin clave de API) y Ollama solo de reserva |
+| [0050](0050-hmm-propio-con-memoria-finita.md) | El clasificador HMM, propio y con memoria finita |
+| [0051](0051-genomelab-familia-madre.md) | GenomeLab cuenta en la familia de la base y sus ganadores la heredan |

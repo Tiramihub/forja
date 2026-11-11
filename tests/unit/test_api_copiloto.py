@@ -92,3 +92,19 @@ def test_auditar_devuelve_reglas_y_opinion(cliente: TestClient, guion: Guion) ->
     assert "sin_stop" in {x["codigo"] for x in r.json()["reglas"]}
     assert r.json()["explicacion"] == "Le falta un objetivo." and "sin_stop" in guion.mensajes[0]
     assert cliente.post("/api/copiloto/proponer", json={"grafo": d}).status_code == 422
+
+
+def test_importar_un_ea(cliente: TestClient, guion: Guion) -> None:
+    from tests.unit.test_importar_ea import CRUCE_MQL5
+
+    r = cliente.post("/api/importar-ea", json={"codigo": CRUCE_MQL5, "nombre": "cruce.mq5"})
+    assert r.status_code == 200 and r.json()["origen"] == "patrones" and r.json()["grafo"]
+    # Lo que no entiende va al Copilot, con el código y las líneas dudosas.
+    from tests.unit.test_legendario import OPS
+
+    guion.respuestas.append({"explicacion": "Hecho.", "operaciones": OPS})
+    r = cliente.post(
+        "/api/copiloto/importar-ea", json={"codigo": "void OnTick(){}", "nombre": "a.mq5"}
+    )
+    assert r.status_code == 200 and "void OnTick" in guion.mensajes[-1]
+    assert any("MT5" in a for a in r.json()["avisos"])

@@ -9,6 +9,8 @@ import { Marco } from "./Marco";
 import { PantallaBacktest } from "./PantallaBacktest";
 import { PantallaPortafolio, PantallaPropFirm, PantallaVigilancia } from "./PantallaCartera";
 import { PantallaEstres } from "./PantallaEstres";
+import { PantallaGenoma } from "./PantallaGenoma";
+import { PantallaMultiRegimen } from "./PantallaMultiRegimen";
 import { PantallaExportacion } from "./PantallaExportacion";
 import { PantallaLote } from "./PantallaLote";
 import { PantallaOptimizacion } from "./PantallaOptimizacion";
@@ -34,6 +36,8 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   propfirm: PantallaPropFirm,
   portafolio: PantallaPortafolio,
   vigilancia: PantallaVigilancia,
+  genoma: PantallaGenoma,
+  multiregimen: PantallaMultiRegimen,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */

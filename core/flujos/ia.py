@@ -45,7 +45,8 @@ def congelar_grafo(
             for k in ("x1", "x2", "x3", "x4")
             if k in n.entradas
         ]
-        modelo = ia.congelar(n.tipo, np.column_stack(cols), m.barra.c, _params(n))
+        x = np.column_stack(cols) if cols else np.empty((len(m.barra.c), 0))  # el HMM: ninguna
+        modelo = ia.congelar(n.tipo, x, m.barra.c, _params(n))
         modelo["hasta"] = corte
         modelo["simbolo"] = simbolo
         nuevos[n.id] = modelo

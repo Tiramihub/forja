@@ -59,6 +59,7 @@ CUBIERTAS = [
     "40_lstm",
     "41_prop_firm",
     "42_kill_switch",
+    "43_regimen_hmm",
 ]
 
 

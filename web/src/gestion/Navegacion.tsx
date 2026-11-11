@@ -8,6 +8,7 @@ const SECCIONES: [string, string][] = [
   ["/lienzo", "Lienzo"],
   ["/biblioteca", "Biblioteca"],
   ["/blueprint", "Blueprint"],
+  ["/replay", "Replay"],
   ["/datos", "Datos"],
   ["/ajustes", "Ajustes"],
 ];

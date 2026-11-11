@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-regimen-hmm",
+  "nombre": "Familia: régimen con HMM congelado",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "reg",
+      "tipo": "filtro.regimen_hmm",
+      "entradas": {},
+      "params": {
+        "estados": {
+          "valor": 3,
+          "optimizable": false
+        },
+        "ventana": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "memoria": {
+          "valor": 300,
+          "optimizable": false
+        },
+        "minimo": {
+          "valor": 1000,
+          "optimizable": false
+        },
+        "reentreno": {
+          "valor": 1000,
+          "optimizable": false
+        },
+        "e1": {
+          "valor": "operar",
+          "optimizable": false
+        },
+        "e2": {
+          "valor": "operar",
+          "optimizable": false
+        },
+        "e3": {
+          "valor": "excluir",
+          "optimizable": false
+        },
+        "e4": {
+          "valor": "operar",
+          "optimizable": false
+        },
+        "e5": {
+          "valor": "operar",
+          "optimizable": false
+        }
+      },
+      "modelo": {
+        "tipo": "hmm",
+        "estados": 3,
+        "pi": [
+          1.0,
+          4.534358894252011e-168,
+          5.150416055370401e-178
+        ],
+        "a": [
+          [
+            0.9723530835264128,
+            0.02149880246597758,
+            0.00614811400760952
+          ],
+          [
+            0.027969112630676096,
+            0.9610247702796291,
+            0.011006117089694845
+          ],
+          [
+            0.002095214448822394,
+            0.03416791187261171,
+            0.963736873678566
+          ]
+        ],
+        "mu": [
+          [
+            -0.0021699984802972267,
+            -0.7174230173861048
+          ],
+          [
+            0.013597111186852676,
+            0.015255018621263362
+          ],
+          [
+            -0.02352957593007613,
+            1.5309596441198812
+          ]
+        ],
+        "var": [
+          [
+            0.27625891474800945,
+            0.05182313117704878
+          ],
+          [
+            0.7288999325366123,
+            0.07771603554328313
+          ],
+          [
+            3.1388482244576354,
+            1.5164691795763499
+          ]
+        ],
+        "media": [
+          0.000014337732128895664,
+          0.001945656030800232
+        ],
+        "desv": [
+          0.002241933374304784,
+          0.0011139459231058564
+        ],
+        "muestras": 124762,
+        "hasta": "2024-01-04T04:36:00Z",
+        "simbolo": "XAUUSD"
+      }
+    },
+    {
+      "id": "rapida",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "lenta",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 30,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "rapida.valor",
+        "b": "lenta.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "entra",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce.evento",
+        "b": "reg.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "entra.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra.orden"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0,
+          "optimizable": false
+        },
+        "unidad": {
+          "valor": "precio",
+          "optimizable": false
+        }
+      }
+    }
+  ]
+}

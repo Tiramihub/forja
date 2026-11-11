@@ -21,6 +21,8 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   propfirm: "Prop firm",
   portafolio: "Portafolio",
   vigilar: "Watchdog",
+  genoma: "GenomeLab",
+  multiregimen: "Multi-régimen",
 };
 
 /** Los que tienen su propio bloque en el panel: no salen en la fila de botones. */
@@ -110,6 +112,10 @@ export function pedido(
   if (tipo === "paridad") {
     // Con los datos del bróker que exporta el terminal, no con los del almacén (§11).
     return { tipo, version: v, opciones: { data: op.simbolo, desde: op.desde, hasta: op.hasta } };
+  }
+  if (tipo === "genoma") {
+    // GenomeLab muta el grafo en su timeframe: no lleva --tf (plan de la fase 7, §1).
+    return { tipo, version: v, opciones: { data: op.simbolo } };
   }
   const opciones: Record<string, unknown> = { data: op.simbolo, tf: op.tf };
   if (tipo === "backtest") Object.assign(opciones, costes);

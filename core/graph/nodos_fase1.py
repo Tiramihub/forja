@@ -90,6 +90,7 @@ EXPORTABLES = frozenset(
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
+        "filtro.regimen_hmm",
         "guardian.anomalias",
         "guardian.pausa_drawdown",
         "guardian.pausa_perdidas",
@@ -427,6 +428,29 @@ def _nodos() -> list[TipoNodo]:
                 "tendencia, por el Hurst móvil (reversivo, paseo aleatorio o rango tranquilo o "
                 "volátil). Solo el pasado. La señal es cierta si el estado no está excluido; el "
                 "estado sale como número (0 a 6, en el orden de los parámetros)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="filtro.regimen_hmm",
+            categoria="filtro",
+            salidas={"senal": P.SENAL, "estado": P.SERIE, "probabilidad": P.SERIE},
+            params={
+                "estados": _int(2, 5, 3, "Estados ocultos, de menos a más volátil"),
+                "ventana": _int(5, 200, 20, "Barras de la volatilidad (raíz de la media de r²)"),
+                "memoria": _int(20, 2000, 300, "Barras del filtrado (memoria finita)"),
+                "minimo": _int(200, 50_000, 1000, "Barras antes del primer entrenamiento"),
+                "reentreno": _int(50, 50_000, 1000, "Cada cuántas barras se reentrena"),
+                **{f"e{i}": _opcion(("operar", "excluir"), "operar") for i in range(1, 6)},
+            },
+            descripcion=(
+                "Régimen con un modelo oculto de Markov gaussiano sobre el retorno y la "
+                "volatilidad de cada barra (v2 de §10; plan de la fase 7). Filtrado (algoritmo "
+                "forward con memoria finita), nunca suavizado: solo el pasado. Sin modelo "
+                "congelado se entrena en ventana creciente; congelado, el motor y el EA usan el "
+                "mismo. El estado 1 es el más tranquilo; la señal es cierta si el estado no está "
+                "excluido (e1 a e5)."
             ),
         )
     )
