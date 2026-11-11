@@ -114,10 +114,10 @@ def multiregimen(
         return r.operaciones, _limpio(resumen(met)), objetivo.puntuar(met)
 
     def operaciones(g: Grafo) -> Any:
-        ops, res, punt = metricas(g)
-        prueba(g, hash_familia(g), "backtest", {"puntuacion": punt} | res, {})
         n_cand[0] += 1
         avisar(progreso, "candidatas", min(n_cand[0], len(candidatas)), len(candidatas))
+        ops, res, punt = metricas(g)
+        prueba(g, hash_familia(g), "backtest", {"puntuacion": punt} | res, {})
         return ops
 
     def evaluar(g: Grafo) -> tuple[float, dict[str, Any]]:
@@ -127,7 +127,9 @@ def multiregimen(
     res = disenar(candidatas, operaciones, evaluar, tf, cfg,
                   id_=f"multiregimen-{simbolo.lower()}-{tf.lower()}",
                   nombre=f"Multi-régimen {simbolo} {tf}")  # fmt: skip
-    familias = sorted(hash_familia(g) for g in candidatas.values())
+    # Las familias con que se registraron (la señal con la gestión común, en este tf): la N del
+    # elegido tiene que llegar a esas pruebas (ADR-0051).
+    familias = sorted(hash_familia(g) for g in res.puntuadas.values())
     busqueda = sha256_canonico({"multiregimen": familias, "simbolo": simbolo, "tf": tf})
     for c in res.combinaciones:
         prueba(c.grafo, busqueda, "multiregimen", {"puntuacion": c.puntuacion} | c.metricas,
@@ -139,7 +141,7 @@ def multiregimen(
     for p in pruebas:
         p.manifiesto_ruta = (rel / "multiregimen.json").as_posix()
     registro.registrar_varias(pruebas)
-    for g in candidatas.values():
+    for g in res.puntuadas.values():
         registro.enlazar_familia(busqueda, hash_familia(g), f"multi-régimen {rel.name}")
     estrategia = None
     if res.mejor is not None:

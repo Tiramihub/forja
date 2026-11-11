@@ -6,7 +6,9 @@ que en cada barra da la señal de la del régimen de esa barra.
 1. **Por estado.** Cada candidata (una estrategia con órdenes a mercado) corre una vez en el tramo
    de entrenamiento. Sus operaciones se reparten por el régimen de la barra en que se decidieron
    (la columna `regimen` del motor) y se puntúan por estado y dirección con el SQN en R (media /
-   desviación · √n), con un mínimo de operaciones. Se quedan las 2 mejores con SQN positivo.
+   desviación · √n), con un mínimo de operaciones. Se quedan las 2 mejores con SQN positivo. La
+   candidata corre con su señal y la **gestión común** del grafo final (no con sus salidas): se
+   puntúa lo mismo que luego se opera.
 2. **El grafo.** De cada candidata elegida se copia el subgrafo que da la señal de su orden de esa
    dirección (con sus nodos renombrados, `c<k>_…`). Cada router recibe esas señales en sus entradas
    `s_<estado>`, y una orden por dirección con la gestión común (stop por ATR, objetivo en R y
@@ -68,6 +70,8 @@ class ResultadoMultiRegimen:
     combinaciones: list[Combinacion]  # en el orden en que se evaluaron
     mejor: Combinacion | None
     descartadas: dict[str, str]  # candidata → por qué no entra
+    # candidata → el grafo con que se puntuó (su señal con la gestión común, en el tf pedido)
+    puntuadas: dict[str, Grafo] = field(default_factory=dict)
 
 
 def lado_de(orden: Any) -> str:
@@ -167,6 +171,32 @@ def subgrafo_senal(g: Grafo, ref: str, prefijo: str) -> tuple[list[dict[str, Any
     return nodos, prefijo + ref
 
 
+def _gestion(orden: str, lado: str, senal: str, cfg: ConfigMultiRegimen) -> list[dict[str, Any]]:
+    """Una orden a mercado con la gestión común: stop por ATR, objetivo en R y riesgo en %."""
+    return [
+        {"id": orden, "tipo": "orden.mercado", "entradas": {"senal": senal},
+         "params": {"direccion": {"valor": lado}}},
+        {"id": f"stop_{orden}", "tipo": "salida.stop_atr", "entradas": {"orden": orden},
+         "params": {"multiplo": {"valor": cfg.stop_atr}}},
+        {"id": f"objetivo_{orden}", "tipo": "salida.objetivo_r", "entradas": {"orden": orden},
+         "params": {"multiplo": {"valor": cfg.objetivo_r}}},
+        {"id": f"riesgo_{orden}", "tipo": "riesgo.porcentaje", "entradas": {"orden": orden},
+         "params": {"riesgo_pct": {"valor": cfg.riesgo_pct}}},
+    ]  # fmt: skip
+
+
+def con_gestion_comun(g: Grafo, cfg: ConfigMultiRegimen) -> Grafo:
+    """La candidata con sus señales de entrada y la gestión común del grafo montado."""
+    nodos: list[dict[str, Any]] = []
+    for lado, ref in sorted(ordenes_mercado(g).items()):
+        nuevos, senal = subgrafo_senal(g, ref, "s_")
+        ya = {n["id"] for n in nodos}
+        nodos += [n for n in nuevos if n["id"] not in ya]
+        nodos += _gestion("compra" if lado == "largo" else "venta", lado, senal, cfg)
+    return cargar({"schema_version": "1.1", "id": g.id, "nombre": g.nombre,
+                   "timeframe": g.timeframe, "nodos": nodos})  # fmt: skip
+
+
 def montar(
     eleccion: dict[tuple[str, str], str | None],
     candidatas: dict[str, Grafo],
@@ -197,17 +227,8 @@ def montar(
         if not entradas:
             continue
         router, orden = f"router_{lado}", "compra" if lado == "largo" else "venta"
-        nodos += [
-            {"id": router, "tipo": "ia.smart_router", "entradas": entradas},
-            {"id": orden, "tipo": "orden.mercado", "entradas": {"senal": f"{router}.senal"},
-             "params": {"direccion": {"valor": lado}}},
-            {"id": f"stop_{orden}", "tipo": "salida.stop_atr", "entradas": {"orden": orden},
-             "params": {"multiplo": {"valor": cfg.stop_atr}}},
-            {"id": f"objetivo_{orden}", "tipo": "salida.objetivo_r", "entradas": {"orden": orden},
-             "params": {"multiplo": {"valor": cfg.objetivo_r}}},
-            {"id": f"riesgo_{orden}", "tipo": "riesgo.porcentaje", "entradas": {"orden": orden},
-             "params": {"riesgo_pct": {"valor": cfg.riesgo_pct}}},
-        ]  # fmt: skip
+        nodos.append({"id": router, "tipo": "ia.smart_router", "entradas": entradas})
+        nodos += _gestion(orden, lado, f"{router}.senal", cfg)
     if not nodos:
         raise ValueError("ningún estado tiene sub-estrategia")
     return cargar({"schema_version": "1.1", "id": id_, "nombre": nombre, "timeframe": tf,
@@ -225,7 +246,8 @@ def disenar(
     nombre: str = "Multi-régimen",
 ) -> ResultadoMultiRegimen:
     """`operaciones(g)`: la tabla de operaciones de una candidata en el entrenamiento;
-    `evaluar(g)`: la puntuación (y métricas) del grafo montado, en el mismo tramo."""
+    `evaluar(g)`: la puntuación (y métricas) del grafo montado, en el mismo tramo. La candidata
+    se puntúa con la gestión común; un grafo que no compila (`ValueError`) se descarta."""
     cfg = cfg or ConfigMultiRegimen()
     aptas: dict[str, Grafo] = {}
     descartadas: dict[str, str] = {}
@@ -236,11 +258,21 @@ def disenar(
             descartadas[c] = motivo
         else:
             aptas[c] = g
-    puntuaciones = [p for c, g in aptas.items() for p in puntuar(c, operaciones(g), cfg)]
+    puntuaciones: list[Puntuacion] = []
+    puntuadas: dict[str, Grafo] = {}
+    for c in list(aptas):
+        try:
+            gc = con_gestion_comun(aptas[c], cfg)
+            puntuaciones += puntuar(c, operaciones(gc), cfg)
+        except ValueError as e:
+            descartadas[c] = f"no compila: {e}"
+            del aptas[c]
+            continue
+        puntuadas[c] = gc
     opciones = elegir_opciones(puntuaciones, cfg)
     combinaciones: list[Combinacion] = []
     if not opciones:
-        return ResultadoMultiRegimen(puntuaciones, opciones, [], None, descartadas)
+        return ResultadoMultiRegimen(puntuaciones, opciones, [], None, descartadas, puntuadas)
     vistas: dict[tuple[tuple[tuple[str, str], str | None], ...], Combinacion] = {}
 
     def probar(eleccion: dict[tuple[str, str], str | None]) -> Combinacion | None:
@@ -249,9 +281,9 @@ def disenar(
             return vistas[clave]
         try:
             g = montar(eleccion, aptas, tf, cfg, id_=id_, nombre=nombre)
+            punt, met = evaluar(g)
         except ValueError:
             return None
-        punt, met = evaluar(g)
         comb = Combinacion(dict(eleccion), g, punt, met)
         vistas[clave] = comb
         combinaciones.append(comb)
@@ -262,7 +294,7 @@ def disenar(
     for _ in range(cfg.vueltas):
         cambio = False
         for k in sorted(opciones):
-            for alternativa in [*opciones[k][1:], None]:
+            for alternativa in [*opciones[k], None]:  # también volver a la primera
                 if eleccion.get(k) == alternativa:
                     continue
                 prueba = copy.copy(eleccion)
@@ -272,4 +304,6 @@ def disenar(
                     mejor, eleccion, cambio = comb, prueba, True
         if not cambio:
             break
-    return ResultadoMultiRegimen(puntuaciones, opciones, combinaciones, mejor, descartadas)
+    return ResultadoMultiRegimen(
+        puntuaciones, opciones, combinaciones, mejor, descartadas, puntuadas
+    )

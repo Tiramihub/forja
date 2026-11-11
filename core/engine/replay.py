@@ -45,7 +45,10 @@ def barra_de(m: Mercado, ts: int) -> int:
 
 def plan_manual(m: Mercado, ordenes: list[OrdenManual]) -> Plan:
     """El plan del motor con las órdenes manuales. Cerrar marca la salida por señal en todas las
-    filas: el motor cierra en la apertura siguiente lo que esté abierto."""
+    filas: el motor cierra en la apertura siguiente lo que esté abierto. Las órdenes de después de
+    la última barra aún no se han dado (el replay se rebobinó): no entran."""
+    ultima = int(m.barra.ts[-1]) if m.barra.n else -1
+    ordenes = [o for o in ordenes if o.ts <= ultima]
     aperturas = [o for o in ordenes if o.accion != "cerrar"]
     cierres = [barra_de(m, o.ts) for o in ordenes if o.accion == "cerrar"]
     nj = m.barra.n

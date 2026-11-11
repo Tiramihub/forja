@@ -124,3 +124,19 @@ def test_con_el_motor() -> None:
     assert r.puntuaciones
     if r.mejor is not None:
         assert validar(r.mejor.grafo) == []
+
+
+def test_una_candidata_que_no_compila_se_descarta() -> None:
+    cand = {"cruce": ref("01_cruce_ema"), "rsi": ref("03_rsi_media")}
+    guion = ops(buenas("tendencia_alcista", 1, 0.6))
+
+    def operaciones(g: Grafo) -> Any:
+        if any(n.tipo == "indicador.rsi" for n in g.nodos):
+            raise ValueError("indicador.rsi no tiene evaluador en el motor")
+        # La candidata corre con la gestión común, no con sus salidas.
+        assert {n.tipo for n in g.nodos} >= {"salida.stop_atr", "salida.objetivo_r"}
+        return guion
+
+    r = disenar(cand, operaciones, lambda g: (1.0, {}), "H1")
+    assert "no compila" in r.descartadas["rsi"] and set(r.puntuadas) == {"cruce"}
+    assert r.mejor is not None

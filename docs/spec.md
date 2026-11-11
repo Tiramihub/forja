@@ -1173,10 +1173,10 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 7: avanzado y operación
 
-- [ ] GenomeLab con penalización de complejidad
-- [ ] Diseñador multi-régimen y clasificador HMM
-- [ ] Importador de EAs simples
-- [ ] Replay
+- [x] GenomeLab con penalización de complejidad
+- [x] Diseñador multi-régimen y clasificador HMM (ADR-0050, ADR-0051)
+- [x] Importador de EAs simples
+- [x] Replay
 - [ ] Paper trading en Oracle, monitor de deriva, alertas e interruptor
 - [ ] Despliegue con Docker Compose en el servidor y workers remotos
 

@@ -76,6 +76,21 @@ def _argumentos(s: str) -> list[str]:
     return out
 
 
+def _condicion_if(linea: str) -> tuple[str, int] | None:
+    """La condición de un `if` de la línea (entre sus paréntesis, aunque dentro haya otros) y
+    dónde termina; None si no hay `if` o no se cierra en la línea."""
+    m = re.search(r"\bif\s*\(", linea)
+    if not m:
+        return None
+    nivel, i = 1, m.end()
+    while i < len(linea) and nivel:
+        nivel += {"(": 1, ")": -1}.get(linea[i], 0)
+        i += 1
+    if nivel:
+        return None
+    return linea[m.end() : i - 1], i
+
+
 def _llamada(linea: str, nombre: str) -> list[str] | None:
     m = re.search(rf"\b{nombre}\s*\(", linea)
     if not m:
@@ -103,6 +118,8 @@ class _Analizador:
         self.series: dict[str, _Serie] = {}  # array (MQL5) o valor (MQL4) → serie
         self.no_entendido: list[Linea] = []
         self.avisos: list[str] = []
+        self.copiados: dict[str, int] = {}  # array de CopyBuffer → su línea
+        self.como_serie: set[str] = set()
         self.timeframe = "H1"
 
     # --- valores ---------------------------------------------------------------------------
@@ -207,33 +224,53 @@ class _Analizador:
         return n["id"], desp
 
     def leer_indicadores(self) -> None:
-        for numero, lin in enumerate(self.lineas, start=1):
-            for f in INDICADORES:
-                args = _llamada(lin, f)
-                if args is None:
-                    continue
-                destino = re.match(rf"\s*(?:\w+\s+)?(\w+)\s*=\s*{f}\s*\(", lin)
-                mql4 = self._parece_mql4(f, args)
-                r = self.indicador(f, args, mql4)
-                if r is None or destino is None:
-                    self.no_entendido.append(
-                        Linea(numero, lin.strip(), f"{f} con argumentos que no reconoce")
-                    )
-                    continue
-                nodo, desp = r
-                if mql4:
-                    puerto = self._puerto_mql4(f, args)
-                    self.series[destino.group(1)] = _Serie(nodo, puerto, desp)
-                else:
-                    self.handles[destino.group(1)] = (nodo, f)
-            buf = _llamada(lin, "CopyBuffer")
-            if buf and len(buf) == 5 and buf[0] in self.handles:
-                nodo, f = self.handles[buf[0]]
-                b = int(self.numero(buf[1]) or 0)
-                puertos = PUERTOS.get(f)
-                self.series[buf[4].strip()] = _Serie(
-                    nodo, puertos[b] if puertos and b < len(puertos) else None, 0
+        for numero, linea in enumerate(self.lineas, start=1):
+            for lin in linea.split(";"):  # cada sentencia, aunque vayan varias en una línea
+                self._sentencia(numero, lin)
+        self._comprobar_series()
+
+    def _sentencia(self, numero: int, lin: str) -> None:
+        for f in INDICADORES:
+            args = _llamada(lin, f)
+            if args is None:
+                continue
+            destino = re.search(rf"(\w+)\s*=\s*{f}\s*\(", lin)
+            mql4 = self._parece_mql4(f, args)
+            r = self.indicador(f, args, mql4)
+            if r is None or destino is None:
+                self.no_entendido.append(
+                    Linea(numero, lin.strip(), f"{f} con argumentos que no reconoce")
                 )
+                continue
+            nodo, desp = r
+            if mql4:
+                puerto = self._puerto_mql4(f, args)
+                self.series[destino.group(1)] = _Serie(nodo, puerto, desp)
+            else:
+                self.handles[destino.group(1)] = (nodo, f)
+        buf = _llamada(lin, "CopyBuffer")
+        if buf and len(buf) == 5 and buf[0] in self.handles:
+            nodo, f = self.handles[buf[0]]
+            b = int(self.numero(buf[1]) or 0)
+            puertos = PUERTOS.get(f)
+            self.series[buf[4].strip()] = _Serie(
+                nodo, puertos[b] if puertos and b < len(puertos) else None, 0
+            )
+            self.copiados[buf[4].strip()] = numero
+        como_serie = re.search(r"ArraySetAsSeries\s*\(\s*(\w+)\s*,\s*true\s*\)", lin)
+        if como_serie:
+            self.como_serie.add(como_serie.group(1))
+
+    def _comprobar_series(self) -> None:
+        """Con CopyBuffer, el índice 1 es la última barra cerrada solo si el array va como serie
+        (`ArraySetAsSeries(a, true)`). Si no, lo que se lee no es lo que se importa."""
+        for nombre, numero in sorted(self.copiados.items(), key=lambda x: x[1]):
+            if nombre not in self.como_serie:
+                self.no_entendido.append(Linea(
+                    numero, self.lineas[numero - 1].strip(),
+                    f"{nombre} no va como serie (ArraySetAsSeries): su índice 1 no sería la "
+                    "última barra cerrada; se importa como si lo fuera",
+                ))  # fmt: skip
 
     @staticmethod
     def _parece_mql4(f: str, args: list[str]) -> bool:
@@ -335,7 +372,8 @@ class _Analizador:
         """La primera orden del bloque que empieza en la línea `inicio` (índice 0): el bloque entre
         llaves, o la sentencia única del `if` (en su misma línea o en la siguiente)."""
         cabeza = self.lineas[inicio]
-        resto = cabeza[cabeza.find(")", cabeza.find("if")) + 1 :] if "if" in cabeza else ""
+        cond = _condicion_if(cabeza)
+        resto = cabeza[cond[1] :] if cond else ""
         if ";" in resto and "{" not in resto:
             fin = inicio + 1  # `if(...) sentencia;`: solo esta línea
         elif "{" in cabeza or (
@@ -391,14 +429,14 @@ def importar_ea(texto: str, nombre: str = "importado") -> Importado:
     a.leer_indicadores()
     ordenes: dict[str, dict[str, Any]] = {}
     for k, lin in enumerate(a.lineas):
-        m = re.search(r"\bif\s*\((.*)\)", lin)
-        if not m:
+        cond = _condicion_if(lin)
+        if cond is None:
             continue
         orden = a.orden_en(k)
         if orden is None:
             continue
         lado, linea_orden, args = orden
-        senal = a.condicion(m.group(1))
+        senal = a.condicion(cond[0])
         if senal is None:
             a.no_entendido.append(Linea(k + 1, lin.strip(), "una condición que no reconoce"))
             continue

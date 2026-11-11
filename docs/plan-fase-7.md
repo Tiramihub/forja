@@ -279,4 +279,22 @@ la revisión como en las fases anteriores.
   una estrategia (no la decide ningún grafo), así que no va al registro de pruebas, como la vista
   previa (ADR-0036); se guarda en `replay/<id>.json`.
 
+## Cierre de la 7a (2026-11-11)
+
+| Criterio | Dónde |
+|---|---|
+| 1. HMM propio con su nodo, golden y paridad real | `core/regime/hmm.py`, `filtro.regimen_hmm` (ref. 43, ADR-0050) |
+| 2. GenomeLab con penalización de complejidad y la N en la familia de la base | `core/genome`, `forja genoma` (ADR-0051) |
+| 3. Diseñador multi-régimen con la N de todo lo probado | `core/optimize/multiregimen.py`, `forja multiregimen` |
+| 4. Importador: vuelta completa, patrones y Copilot; equivalencia en el tester | `core/mql/importar.py`, `forja importar-ea` |
+| 5. Replay con el mismo motor y sin holdout | `core/engine/replay.py`, `/replay` |
+
+Revisión del cierre: 10 hallazgos, los 10 corregidos con su prueba. Los más serios: la N del
+multi-régimen no llegaba a las candidatas de otro timeframe (el hash de familia lleva el
+timeframe); una candidata que no compilaba paraba la búsqueda; el importador no entendía el
+`if(...) orden;` de una línea; y un replay rebobinado dejaba entrar órdenes ya decididas más
+adelante. Además, las candidatas se puntúan ahora con la gestión común del grafo final (se elige
+por lo que luego se opera), el descenso puede volver a la primera opción, el importador avisa si un
+array de `CopyBuffer` no va como serie y las sesiones de replay guardan su estrategia.
+
 Resultados sobre datos pasados.

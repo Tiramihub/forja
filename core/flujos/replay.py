@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 
 from core.data.almacen import Almacen
-from core.data.ficha import fichas_ejemplo
+from core.data.ficha import FichaSimbolo, fichas_ejemplo
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.compilar import evaluar_series
@@ -55,13 +55,33 @@ class Sesion:
     hasta: int  # apertura de la última barra que entra
 
 
-def _tabla(almacen: Almacen, registro: Registro, simbolo: str, dataset: str | None) -> Any:
+@dataclass(frozen=True)
+class DatosReplay:
+    """Lo que el replay lee del almacén una vez: las barras base hasta el corte, la ficha y la
+    conversión. La API lo guarda en caché para no releer el parquet en cada paso del play."""
+
+    dataset_id: str
+    tf_base: str
+    tabla: Any  # pa.Table, ya sin nada del holdout
+    corte: int
+    ficha: FichaSimbolo
+    conversion: Any
+
+
+def datos_replay(
+    almacen: Almacen, registro: Registro, simbolo: str, dataset: str | None = None
+) -> DatosReplay:
+    ficha = fichas_ejemplo().get(simbolo)
+    if ficha is None:
+        raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
     ds = elegir_dataset(almacen, simbolo, dataset)
     tf_base = almacen.tf_base(ds, simbolo)
     tabla = almacen.leer(ds.dataset_id, simbolo, tf_base)
     ts = tabla.column("ts").to_numpy()
     corte = a_ns(asegurar_corte(registro, simbolo, tf_base, ts))
-    return ds, tf_base, tabla, corte
+    tabla = recortar(tabla, int(ts[0]), corte, TF_NS[tf_base])
+    return DatosReplay(ds.dataset_id, tf_base, tabla, corte, ficha,
+                       serie_conversion(almacen, ficha))  # fmt: skip
 
 
 def mercado_replay(
@@ -72,22 +92,21 @@ def mercado_replay(
     desde_ns: int,
     hasta_ns: int,
     dataset: str | None = None,
+    *,
+    datos: DatosReplay | None = None,
 ) -> tuple[Mercado, int]:
     """(mercado de las barras de la estrategia que abren entre `desde_ns` y `hasta_ns`, ambas
-    incluidas, sin pasar del corte; corte en ns)."""
-    ficha = fichas_ejemplo().get(simbolo)
-    if ficha is None:
-        raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
-    ds, tf_base, tabla, corte = _tabla(almacen, registro, simbolo, dataset)
-    if desde_ns >= corte:
+    incluidas, sin pasar del corte; corte en ns). `datos`: lo ya leído del almacén."""
+    d = datos or datos_replay(almacen, registro, simbolo, dataset)
+    if desde_ns >= d.corte:
         raise ErrorBacktest("el replay empieza dentro del holdout: el holdout no se enseña")
-    fin = min(hasta_ns + TF_NS[tf], corte)  # la barra de `hasta_ns` entera, si cabe
-    tabla = recortar(tabla, desde_ns, fin, TF_NS[tf_base])
+    fin = min(hasta_ns + TF_NS[tf], d.corte)  # la barra de `hasta_ns` entera, si cabe
+    tabla = recortar(d.tabla, desde_ns, fin, TF_NS[d.tf_base])
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras en ese tramo del replay")
-    m = construir(tabla, tf_base, tf, ficha, conversion=serie_conversion(almacen, ficha),
-                  dataset_id=ds.dataset_id)  # fmt: skip
-    return m, corte
+    m = construir(tabla, d.tf_base, tf, d.ficha, conversion=d.conversion,
+                  dataset_id=d.dataset_id)  # fmt: skip
+    return m, d.corte
 
 
 def simular(
@@ -101,11 +120,13 @@ def simular(
     *,
     config: Config | None = None,
     dataset: str | None = None,
+    datos: DatosReplay | None = None,
 ) -> Sesion:
     """La sesión hasta la barra `hasta_ns`: lo que ha pasado con las órdenes hasta ahí. Lo que
     sigue abierto se cierra al final de los datos, como en un backtest (motivo `fin_datos`)."""
     c = config or Config()
-    m, corte = mercado_replay(almacen, registro, simbolo, tf, desde_ns, hasta_ns, dataset)
+    m, corte = mercado_replay(almacen, registro, simbolo, tf, desde_ns, hasta_ns, dataset,
+                              datos=datos)  # fmt: skip
     resultado = ejecutar_plan(plan_manual(m, ordenes), m, c)
     metricas = calcular(
         resultado.operaciones, resultado.equity, resultado.equity_ts, capital=c.capital,

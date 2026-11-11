@@ -28,6 +28,7 @@ import {
   distancia,
   indiceDe,
   isoDe,
+  ordenesHasta,
   puedeCerrar,
   VELOCIDADES,
   type Accion,
@@ -282,6 +283,7 @@ export function PaginaReplay() {
   });
 
   async function empezar(
+    a: Ajuste,
     ordenesIniciales: OrdenManual[] = [],
     posicion: string | null = null,
   ) {
@@ -290,15 +292,15 @@ export function PaginaReplay() {
     setPlay(false);
     try {
       let grafo: Grafo | null = null;
-      if (aj.estrategia) {
-        const [id, numero] = aj.estrategia.split(":").map(Number);
+      if (a.estrategia) {
+        const [id, numero] = a.estrategia.split(":").map(Number);
         grafo = await api.version(id as number, numero as number);
       }
       const datos = await apiReplay.velas({
-        simbolo: aj.simbolo,
-        tf: aj.tf,
-        desde: aj.desde
-          ? new Date(aj.desde).toISOString()
+        simbolo: a.simbolo,
+        tf: a.tf,
+        desde: a.desde
+          ? new Date(a.desde).toISOString()
           : "1970-01-01T00:00:00Z",
         grafo,
       });
@@ -315,32 +317,21 @@ export function PaginaReplay() {
 
   async function abrirSesion(id: string) {
     const s = await apiReplay.leer(id);
-    setAj({
+    // Con las líneas de la estrategia con que se guardó, si sigue existiendo.
+    const estrategia =
+      s.estrategia && estrategias.some((e) => e.clave === s.estrategia)
+        ? s.estrategia
+        : "";
+    const nuevo = {
       simbolo: s.simbolo,
       tf: s.tf,
       desde: s.desde.slice(0, 10),
-      estrategia: aj.estrategia,
-    });
+      estrategia,
+    };
+    setAj(nuevo);
     setNombre(s.nombre);
     setSesionId(id);
-    // Las velas con el ajuste de la sesión (el estado aún no se ha aplicado).
-    setError(null);
-    setCargando(true);
-    try {
-      const datos = await apiReplay.velas({
-        simbolo: s.simbolo,
-        tf: s.tf,
-        desde: s.desde,
-      });
-      setV(datos);
-      setOrdenes(s.ordenes);
-      setPos(Math.max(0, s.posicion ? indiceDe(datos.t, s.posicion) : 0));
-      setPlay(false);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setCargando(false);
-    }
+    await empezar(nuevo, s.ordenes, s.posicion);
   }
 
   async function guardar() {
@@ -354,6 +345,7 @@ export function PaginaReplay() {
         hasta: isoDe(v.t[pos] as number),
         posicion: isoDe(v.t[pos] as number),
         ordenes,
+        estrategia: aj.estrategia || null,
       },
       sesionId,
     );
@@ -450,7 +442,7 @@ export function PaginaReplay() {
             disabled={!aj.simbolo || cargando}
             onClick={() => {
               setSesionId(null);
-              void empezar();
+              void empezar(aj);
             }}
           >
             {cargando ? "Cargando…" : "Empezar"}
@@ -507,7 +499,11 @@ export function PaginaReplay() {
                 <button
                   type="button"
                   className="herramienta"
-                  onClick={() => setPos(0)}
+                  onClick={() => {
+                    // Rebobinar borra lo decidido después: no se puede operar con lo ya visto.
+                    setOrdenes((os) => ordenesHasta(os, v.t[0] as number));
+                    setPos(0);
+                  }}
                 >
                   Al inicio
                 </button>

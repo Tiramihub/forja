@@ -16,6 +16,8 @@ from core.engine.replay import ErrorReplay, OrdenManual
 from core.flujos.backtest import ErrorBacktest, a_ns
 from core.flujos.replay import (
     MAX_BARRAS,
+    DatosReplay,
+    datos_replay,
     guardar_sesion,
     leer_sesion,
     listar_sesiones,
@@ -59,7 +61,7 @@ class PeticionSesion(BaseModel):
 class SesionGuardada(PeticionSesion):
     nombre: str = Field(default="replay", max_length=200)
     posicion: str | None = None
-    grafo: dict[str, Any] | None = None
+    estrategia: str | None = Field(default=None, max_length=40)  # "id:versión" de sus líneas
 
 
 def registrar(
@@ -68,6 +70,18 @@ def registrar(
     mercado_hasta_corte: Callable[[str, str, str | None], tuple[Any, int]],
     grafo_valido: Callable[[dict[str, Any]], Grafo],
 ) -> None:
+    cache: dict[tuple[str, str | None], DatosReplay] = {}
+
+    def datos(simbolo: str, dataset: str | None) -> DatosReplay:
+        """Lo leído del almacén, en caché: en play se pide la sesión cada segundo."""
+        clave = (simbolo, dataset)
+        if clave not in cache:
+            with Registro(raiz / "forja.sqlite") as reg:
+                cache[clave] = datos_replay(Almacen(raiz), reg, simbolo, dataset)
+            while len(cache) > 4:
+                cache.pop(next(iter(cache)))
+        return cache[clave]
+
     @app.post("/api/replay/velas")
     def ver_velas(pet: PeticionVelas) -> dict[str, Any]:
         g = grafo_valido(pet.grafo) if pet.grafo is not None else None
@@ -84,10 +98,11 @@ def registrar(
         try:
             ordenes = [OrdenManual(a_ns(o.ts), o.accion, o.lotes, o.stop, o.objetivo)
                        for o in pet.ordenes]  # fmt: skip
+            simbolo = pet.simbolo.upper()
+            d = datos(simbolo, pet.dataset)
             with Registro(raiz / "forja.sqlite") as reg:
-                s = simular(Almacen(raiz), reg, pet.simbolo.upper(), pet.tf, a_ns(pet.desde),
-                            a_ns(pet.hasta), ordenes, config=Config(capital=pet.capital),
-                            dataset=pet.dataset)  # fmt: skip
+                s = simular(Almacen(raiz), reg, simbolo, pet.tf, a_ns(pet.desde), a_ns(pet.hasta),
+                            ordenes, config=Config(capital=pet.capital), datos=d)  # fmt: skip
         except (ErrorBacktest, ErrorMercado, ErrorReplay, ValueError) as e:
             raise HTTPException(422, str(e)) from e
         return resumen_sesion(s) | {"aviso": AVISO}

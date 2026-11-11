@@ -6,6 +6,7 @@ import {
   distancia,
   indiceDe,
   isoDe,
+  ordenesHasta,
   puedeCerrar,
   type OrdenManual,
   type SesionReplay,
@@ -74,5 +75,20 @@ describe("replay", () => {
     expect(
       puedeCerrar([compra, { ...compra, accion: "cerrar" }], 0, ahora),
     ).toBe(false);
+  });
+});
+
+describe("rebobinar", () => {
+  it("borra las órdenes decididas después de la vela a la que se vuelve", () => {
+    const o = (t: number): OrdenManual => ({
+      ts: isoDe(t),
+      accion: "compra",
+      lotes: 0.01,
+      stop: null,
+      objetivo: null,
+    });
+    const os = [o(T[0] as number), o(T[2] as number)];
+    expect(ordenesHasta(os, T[0] as number)).toEqual([os[0]]);
+    expect(ordenesHasta(os, T[3] as number)).toEqual(os);
   });
 });

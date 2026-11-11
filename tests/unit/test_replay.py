@@ -156,3 +156,38 @@ def test_las_sesiones_se_guardan(tmp_path: Path) -> None:
     assert leer_sesion(tmp_path, "../forja") is None
     with pytest.raises(ErrorBacktest):
         guardar_sesion(tmp_path, {}, "../x")
+
+
+def test_las_ordenes_de_despues_no_entran(tmp_path: Path) -> None:
+    """Revisión del cierre de la 7a: rebobinado el replay, una orden puesta más adelante no se
+    pliega sobre la barra actual."""
+    alm = _almacen(tmp_path)
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        m, _ = mercado_replay(alm, reg, "XAUUSD", "H1", INICIO, FIN)
+        ts = m.barra.ts
+        s = simular(
+            alm,
+            reg,
+            "XAUUSD",
+            "H1",
+            int(ts[0]),
+            int(ts[50]),
+            [OrdenManual(int(ts[49]), "compra"), OrdenManual(int(ts[80]), "venta")],
+        )
+    [op] = s.resultado.operaciones.to_pylist()
+    assert op["direccion"] == 1 and op["motivo"] == "fin_datos"
+    assert plan_manual(m, [OrdenManual(int(ts[-1]) + 1, "compra")]).senal.sum() == 0
+
+
+def test_los_datos_leidos_una_vez_dan_lo_mismo(tmp_path: Path) -> None:
+    from core.flujos.replay import datos_replay
+
+    alm = _almacen(tmp_path)
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        m, corte = mercado_replay(alm, reg, "XAUUSD", "H1", INICIO, FIN)
+        d = datos_replay(alm, reg, "XAUUSD")
+        orden = [OrdenManual(int(m.barra.ts[10]), "compra", stop=1.0)]
+        a = simular(alm, reg, "XAUUSD", "H1", INICIO, int(m.barra.ts[200]), orden)
+        b = simular(alm, reg, "XAUUSD", "H1", INICIO, int(m.barra.ts[200]), orden, datos=d)
+    assert d.corte == corte and int(d.tabla.column("ts").to_numpy()[-1]) < corte
+    assert a.resultado.operaciones.equals(b.resultado.operaciones)

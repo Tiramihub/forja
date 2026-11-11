@@ -79,7 +79,8 @@ export interface SesionGuardada {
   posicion: string | null;
   ordenes: OrdenManual[];
   capital?: number;
-  grafo?: Grafo | null;
+  /** "id:versión" de la estrategia cuyas líneas se ven. */
+  estrategia?: string | null;
 }
 
 export interface FilaSesion {
@@ -174,6 +175,12 @@ export function abiertas(s: SesionReplay | undefined): OperacionReplay[] {
 
 export function cerradas(s: SesionReplay | undefined): OperacionReplay[] {
   return s ? s.operaciones.filter((o) => o.motivo !== "fin_datos") : [];
+}
+
+/** Las órdenes decididas hasta la vela `t` (segundos), incluida: al rebobinar, las de después
+ * se borran. */
+export function ordenesHasta(ordenes: OrdenManual[], t: number): OrdenManual[] {
+  return ordenes.filter((o) => Date.parse(o.ts) / 1000 <= t);
 }
 
 /** Las velas por segundo de cada velocidad del play. */

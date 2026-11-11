@@ -135,3 +135,28 @@ def test_sin_stop_se_avisa_y_se_puede_completar() -> None:
     texto = RSI_MQL4.replace("Ask - SL * Point", "0").replace("sl, tp", "0, tp")
     r = importar_ea(texto)
     assert r.grafo is not None and any("stop" in a for a in r.avisos)
+
+
+COMPACTO = """\
+input int Rapida = 10;
+CTrade trade; int h1, h2; double a[], b[];
+int OnInit(){h1=iMA(_Symbol,PERIOD_H1,Rapida,0,MODE_EMA,PRICE_CLOSE);h2=iMA(_Symbol,PERIOD_H1,50,0,MODE_EMA,PRICE_CLOSE);ArraySetAsSeries(a,true);ArraySetAsSeries(b,true);return 0;}
+void OnTick(){
+ CopyBuffer(h1,0,0,3,a); CopyBuffer(h2,0,0,3,b);
+ if(a[1] > b[1] && a[2] <= b[2]) trade.Buy(0.1);
+}
+"""  # noqa: E501
+
+
+def test_un_if_de_una_linea_y_varias_llamadas_por_linea() -> None:
+    """Revisión del cierre de la 7a: el `if(...) orden;` de una línea y dos indicadores en una."""
+    r = importar_ea(COMPACTO)
+    assert r.origen == "patrones" and r.grafo is not None and r.no_entendido == []
+    tipos = sorted(n.tipo for n in r.grafo.nodos)
+    assert tipos.count("indicador.ema") == 2 and "logica.cruza_arriba" in tipos
+
+
+def test_copybuffer_sin_serie_se_avisa() -> None:
+    r = importar_ea(COMPACTO.replace("ArraySetAsSeries(a,true);", ""))
+    [x] = r.no_entendido
+    assert "ArraySetAsSeries" in x.motivo and x.numero == 5
