@@ -255,5 +255,17 @@ la revisión como en las fases anteriores.
   den. Registro como en ADR-0051: las candidatas en su familia, las combinaciones en la de la
   búsqueda y la elegida enlazada a ella. `forja multiregimen`, trabajo y pantalla. El grafo
   elegido se exporta a MQL5 y MQL4 como cualquier otro.
+- **Importador de EAs** (7a, paso 4): `core/mql/importar.py`. La vuelta completa de los EA de Forja
+  comprueba el `hash_logica` de la cabecera (avisa si se editó a mano); las 43 referencias vuelven
+  con su mismo hash. Los EAs simples se leen por patrones (iMA, iRSI, iMACD, iBands, iATR,
+  iStochastic, iADX, iCCI; cruces y comparaciones con la última barra cerrada; CTrade u
+  OrderSend con lote, stop y objetivo en puntos; `input`/`extern`). Lo que no entiende sale con
+  su línea; si no sale nada, el Copilot propone el grafo (`/api/copiloto/importar-ea`). En el
+  lienzo, «Abrir» acepta `.mq5` y `.mq4`. `forja importar-ea --comparar` pasa el original y el
+  generado por el tester de MT5 y compara sus netos (el compilador admite EAs ajenos: UTF-16 y
+  advertencias). Probado: un EA de muestra que entra en cada tick sale «no equivalente» (−9.878
+  frente a −301); con barra nueva y una posición, −331 frente a −301, por el `PositionsTotal()`
+  del original, que no deja abrir una venta con una compra abierta: justo lo que la comprobación
+  tiene que destapar.
 
 Resultados sobre datos pasados.

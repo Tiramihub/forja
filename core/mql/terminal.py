@@ -60,15 +60,17 @@ def leer_registro(texto: str) -> tuple[int, int, list[str]]:
     return int(m.group(1)), int(m.group(2)), lineas
 
 
-def compilar(texto: str, nombre: str, destino: Path) -> Compilacion:
+def compilar(texto: str, nombre: str, destino: Path, *, ajeno: bool = False) -> Compilacion:
     """Compila en `MQL5/Experts/Forja/` del terminal y deja el `.mq5` y el `.ex5` en `destino`.
-    Falla con las líneas del registro si hay cualquier error o advertencia."""
+    Falla con las líneas del registro si hay cualquier error o advertencia. `ajeno`: un EA que no
+    es de Forja (el importador): se guarda en UTF-16, como MetaEditor, y admite advertencias."""
     if not hay_terminal():
         raise ErrorCompilacionMql(f"no hay MetaEditor en {mt5()}")
     carpeta = carpeta_terminal() / "MQL5" / "Experts" / "Forja"
     carpeta.mkdir(parents=True, exist_ok=True)
     mq5 = carpeta / f"{nombre}.mq5"
-    mq5.write_text(texto, encoding="ascii", newline="\n")
+    codificacion = "utf-16" if ajeno else "ascii"
+    mq5.write_text(texto, encoding=codificacion, newline="\n")
     ex5 = mq5.with_suffix(".ex5")
     ex5.unlink(missing_ok=True)
     log = mq5.with_suffix(".log")
@@ -81,12 +83,12 @@ def compilar(texto: str, nombre: str, destino: Path) -> Compilacion:
     )
     registro = log.read_bytes().decode("utf-16", errors="ignore") if log.exists() else ""
     errores, avisos, lineas = leer_registro(registro)
-    if errores or avisos or not ex5.exists():
+    if errores or (avisos and not ajeno) or not ex5.exists():
         detalle = "\n".join(lineas) or registro
         raise ErrorCompilacionMql(f"{errores} errores y {avisos} advertencias:\n{detalle}")
     destino.mkdir(parents=True, exist_ok=True)
     final_mq5 = destino / mq5.name
-    final_mq5.write_text(texto, encoding="ascii", newline="\n")
+    final_mq5.write_text(texto, encoding=codificacion, newline="\n")
     final_ex5 = destino / ex5.name
     shutil.copyfile(ex5, final_ex5)
     return Compilacion(final_mq5, final_ex5, registro)

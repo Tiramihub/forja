@@ -194,10 +194,13 @@ def _no_escribio(terminal: Path, que: str) -> ErrorTerminal:
     return ErrorTerminal(motivo or f"MT5 no escribió {que}: mira la pestaña Diario del terminal")
 
 
-def ejecutar(texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path) -> SalidaTester:
-    """Compila el EA, lo pasa por el tester con el volcado encendido y devuelve lo que dejó."""
+def ejecutar(
+    texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path, *, ajeno: bool = False
+) -> SalidaTester:
+    """Compila el EA, lo pasa por el tester con el volcado encendido y devuelve lo que dejó.
+    `ajeno`: un EA que no es de Forja (no tiene volcado): solo cuenta el informe del tester."""
     try:
-        compilar(texto_mq5, id_ea, destino)
+        compilar(texto_mq5, id_ea, destino, ajeno=ajeno)
     except ErrorCompilacionMql as e:
         raise ErrorTerminal(f"el EA no compila: {e}") from e
     terminal = carpeta_terminal()
@@ -229,13 +232,13 @@ def ejecutar(texto_mq5: str, id_ea: str, c: ConfigTester, destino: Path) -> Sali
         newline="\n",
     )
     _lanzar(terminal, ini)
-    if not volcado.exists():
+    if not volcado.exists() and not ajeno:
         raise _no_escribio(terminal, "el volcado de operaciones")
     neto = None
     if informe.exists():
         neto = beneficio_del_informe(informe.read_bytes().decode("utf-16", errors="ignore"))
     return SalidaTester(
-        volcado.read_text(encoding="ascii"),
+        volcado.read_text(encoding="ascii") if volcado.exists() else "",
         neto,
         diag.read_text(encoding="ascii") if c.diagnostico and diag.exists() else None,
     )

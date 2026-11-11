@@ -13,6 +13,7 @@ from cli import (
     estres,
     exportar,
     genoma,
+    importar_ea,
     multiregimen,
     optimizar,
     paridad,
@@ -74,6 +75,7 @@ def construir_parser() -> argparse.ArgumentParser:
     quantlab.registrar(sub)
     propfirm.registrar(sub)
     genoma.registrar(sub)
+    importar_ea.registrar(sub)
     multiregimen.registrar(sub)
     portafolio.registrar(sub)
     vigilar.registrar(sub)

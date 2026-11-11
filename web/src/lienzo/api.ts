@@ -248,6 +248,14 @@ export interface ResultadoLegendario {
   errores: string[];
 }
 
+/** Un EA importado (`core/mql/importar.py`): la vuelta completa o los patrones de un EA simple. */
+export interface EaImportado {
+  grafo: Grafo | null;
+  origen: "forja" | "patrones" | "ninguno";
+  avisos: string[];
+  no_entendido: { numero: number; texto: string; motivo: string }[];
+}
+
 export interface EstadoCopiloto {
   claude_code: { instalado: boolean; modelo: string };
   ollama: { activo: boolean; modelo: string; instalado: boolean };
@@ -308,6 +316,13 @@ export const api = {
     }),
   legendario: (preguntas: PreguntasLegendario, signal?: AbortSignal) =>
     pedir<ResultadoLegendario>("/api/copiloto/legendario", { cuerpo: preguntas, signal }),
+  importarEa: (codigo: string, nombre: string) =>
+    pedir<EaImportado>("/api/importar-ea", { cuerpo: { codigo, nombre } }),
+  importarEaCopiloto: (codigo: string, nombre: string) =>
+    pedir<{ grafo: Grafo | null; explicacion: string; avisos: string[]; errores: string[] }>(
+      "/api/copiloto/importar-ea",
+      { cuerpo: { codigo, nombre } },
+    ),
   aplicarCopiloto: (grafo: Grafo, operaciones: OperacionCopiloto[], signal?: AbortSignal) =>
     pedir<{ grafo: Grafo | null; errores: ErrorGrafo[] }>("/api/copiloto/aplicar", {
       cuerpo: { grafo, operaciones },
