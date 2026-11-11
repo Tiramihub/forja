@@ -96,9 +96,10 @@ exportan, operan ni ven cuentas (§6).
 
 - **Dónde:** un paquete nuevo, `copiloto/`, al lado de `api/`. Usa el catálogo y el validador de
   `core/`, pero `core/` sigue sin depender de la IA (ADR-0010).
-- **Proveedor intercambiable** (ver la pregunta 1). Con Claude: modelo `claude-opus-5-5` por
-  defecto, cambiable en ajustes. La clave va en una variable de entorno que pone Adrián; Forja
-  nunca la pide, la guarda ni la escribe en ningún fichero.
+- **Proveedor intercambiable** (ver la pregunta 1). **Cambio (ADR-0049):** Claude Code sin
+  interfaz (`claude -p`, modelo `claude-opus-5-5` por defecto, cambiable en ajustes) con la sesión
+  de Adrián y sin clave de API; Ollama (`gemma4:12b-it-qat`) solo cuando Claude Code no se puede
+  usar. Forja nunca pide, guarda ni escribe credenciales.
 - **Operaciones validadas:** el modelo responde con una lista de operaciones con un esquema fijo
   (herramientas con `strict` o salida estructurada). Forja las aplica sobre una copia del grafo y
   pasa el validador. Si algo falla, devuelve el error al modelo para que lo corrija, con un
@@ -214,7 +215,7 @@ Resultados sobre datos pasados.
 ## Respuestas aprobadas (2026-11-10)
 
 Adrián aprobó el plan con **todas las propuestas**: Claude por defecto y un modelo local como
-segunda opción; la fase partida en 6a y 6b; un EA supervisor con permisos por variables globales;
+segunda opción (**cambio, ADR-0049:** Claude Code sin clave de API y Ollama solo de reserva); la fase partida en 6a y 6b; un EA supervisor con permisos por variables globales;
 el kill switch en 8, 12, 15 y 20 %; el watchdog básico ya; el CSV de noticias opcional; el PDF desde
 el navegador; y las sesiones y la revisión como en las fases 4 y 5.
 
