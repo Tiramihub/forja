@@ -168,7 +168,8 @@ def velas(
                     "valores": [None if not np.isfinite(x) else float(x) for x in v],
                 })  # fmt: skip
     return {
-        "ts": b.ts[i:f].tolist(), "o": b.o[i:f].tolist(), "h": b.h[i:f].tolist(),
+        # En segundos: un ns de 2015 no cabe exacto en un número de JavaScript.
+        "t": (b.ts[i:f] // 10**9).tolist(), "o": b.o[i:f].tolist(), "h": b.h[i:f].tolist(),
         "l": b.lo[i:f].tolist(), "c": b.c[i:f].tolist(), "lineas": lineas,
         "punto": m.ficha.punto, "corte_holdout": ts_a_iso(corte),
         "primera": ts_a_iso(int(b.ts[0])), "fin_de_datos": f >= b.n,
@@ -225,11 +226,11 @@ def resumen_sesion(s: Sesion) -> dict[str, Any]:
     return {
         "operaciones": [
             {k: x[k] for k in claves}
-            | {"entrada": ts_a_iso(x["entrada_ts"]), "salida": ts_a_iso(x["salida_ts"])}
+            | {"entrada_t": x["entrada_ts"] // 10**9, "salida_t": x["salida_ts"] // 10**9}
             for x in filas
         ],
         "equity": s.resultado.equity.tolist(),
-        "equity_ts": s.resultado.equity_ts.tolist(),
+        "equity_t": (s.resultado.equity_ts // 10**9).tolist(),
         "metricas": resumen(s.metricas),
         "hasta": ts_a_iso(s.hasta),
         "corte_holdout": ts_a_iso(s.corte),

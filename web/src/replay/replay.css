@@ -1,0 +1,102 @@
+/* El replay: solo tokens del sistema de diseño (tokens.css) y los controles del lienzo. */
+
+.replay-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .replay-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}
+.replay-grafico {
+  height: 480px;
+  width: 100%;
+}
+.replay-controles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+.replay-control {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.replay-corto {
+  min-width: 0 !important;
+  width: auto;
+}
+.replay-ordenes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.replay-ordenes > :last-child {
+  grid-column: 1 / -1;
+}
+.replay-compra {
+  border-color: var(--azul) !important;
+  color: var(--azul) !important;
+}
+.replay-venta {
+  border-color: var(--acento) !important;
+  color: var(--acento) !important;
+}
+.replay-lista {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.replay-guardar {
+  margin-top: 12px;
+}
+.replay-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.replay-metricas div {
+  background: var(--panel-2);
+  border-radius: var(--radio-chico);
+  padding: 8px 10px;
+}
+.replay-metricas dt {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.replay-metricas dd {
+  margin: 2px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.replay-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.replay-tabla th,
+.replay-tabla td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--borde);
+}
+.replay-pagina select.prop-campo {
+  max-width: min(100%, 360px);
+  text-overflow: ellipsis;
+}
+.replay-pagina .gestion-campo {
+  min-width: 0;
+  max-width: 100%;
+}
+.replay-cuerpo > * {
+  min-width: 0;
+}

@@ -113,7 +113,7 @@ def test_el_replay_nunca_ve_el_holdout(tmp_path: Path) -> None:
         m, corte = mercado_replay(alm, reg, "XAUUSD", "H1", INICIO, FIN)
         assert int(m.base.ts[-1]) + 3600 * 10**9 <= corte
         v = velas(alm, reg, "XAUUSD", "H1", int(m.barra.ts[-30]), barras=500)
-        assert len(v["ts"]) == 30 and v["fin_de_datos"] and max(v["ts"]) < corte
+        assert len(v["t"]) == 30 and v["fin_de_datos"] and max(v["t"]) * 10**9 < corte
         with pytest.raises(ErrorBacktest, match="holdout"):
             mercado_replay(alm, reg, "XAUUSD", "H1", corte, FIN)
         with pytest.raises(ErrorBacktest, match="holdout"):

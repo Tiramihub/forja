@@ -267,5 +267,16 @@ la revisión como en las fases anteriores.
   frente a −301); con barra nueva y una posición, −331 frente a −301, por el `PositionsTotal()`
   del original, que no deja abrir una venta con una compra abierta: justo lo que la comprobación
   tiene que destapar.
+- **Replay** (7a, paso 5): `/replay` con las velas una a una (paso, +10, play de 1 a 25 velas/s,
+  saltar a una fecha, siempre hacia delante), las líneas del grafo elegido (sobre las velas las
+  que andan cerca del precio; las demás, en un panel aparte) y órdenes manuales (comprar, vender,
+  cerrar todo; lote, stop y objetivo en puntos). Las órdenes no tienen simulación propia: se
+  traducen a un plan del motor (`core/engine/replay.py`, una fila por orden) y pasan por
+  `ejecutar_plan`, la mitad de `ejecutar` que ya no compila. Probado: las operaciones de un
+  backtest metidas a mano dan las mismas operaciones, la misma curva y las mismas métricas. Las
+  velas y la sesión salen del almacén hasta el corte del holdout (`core/flujos/replay.py`); pedir
+  más allá se queda en el corte y empezar en el holdout es un error. Una sesión no es la prueba de
+  una estrategia (no la decide ningún grafo), así que no va al registro de pruebas, como la vista
+  previa (ADR-0036); se guarda en `replay/<id>.json`.
 
 Resultados sobre datos pasados.

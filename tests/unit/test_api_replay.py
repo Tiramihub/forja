@@ -31,10 +31,10 @@ def test_velas_sesion_y_guardado(cliente: TestClient) -> None:
                                                 "grafo": grafo})  # fmt: skip
     assert r.status_code == 200, r.text
     v = r.json()
-    assert len(v["ts"]) == 300 and len(v["lineas"]) == 2
+    assert len(v["t"]) == 300 and len(v["lineas"]) == 2
     corte = a_ns(v["corte_holdout"])
-    assert max(v["ts"]) < corte
-    ts = v["ts"]
+    assert max(v["t"]) * 10**9 < corte
+    ts = [x * 10**9 for x in v["t"]]
     pet = {"simbolo": "XAUUSD", "tf": "H1", "desde": ts_a_iso(ts[0]), "hasta": ts_a_iso(ts[120]),
            "ordenes": [{"ts": ts_a_iso(ts[100]), "accion": "compra", "stop": 2.0},
                        {"ts": ts_a_iso(ts[110]), "accion": "cerrar"}]}  # fmt: skip
@@ -43,6 +43,7 @@ def test_velas_sesion_y_guardado(cliente: TestClient) -> None:
     d = s.json()
     assert len(d["operaciones"]) == 1 and d["aviso"] == "Resultados sobre datos pasados."
     assert d["operaciones"][0]["motivo"] in ("senal_contraria", "stop")
+    assert d["operaciones"][0]["entrada_t"] == v["t"][101] and len(d["equity_t"]) == 121
     assert d["metricas"]["n"] == 1
 
     g = cliente.post("/api/replay/sesiones", json=pet | {"nombre": "oro", "posicion": pet["hasta"]})

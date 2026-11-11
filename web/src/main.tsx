@@ -10,6 +10,7 @@ import { PaginaDatos } from "./gestion/PaginaDatos";
 import { PaginaProyectos } from "./gestion/PaginaProyectos";
 import { Diseno } from "./paginas/Diseno";
 import { ElegirEstrategia, PaginaLienzo } from "./paginas/Lienzo";
+import { PaginaReplay } from "./replay/PaginaReplay";
 import { PaginaResultado } from "./resultados/PaginaResultado";
 
 const consultas = new QueryClient();
@@ -31,6 +32,7 @@ createRoot(raiz).render(
           <Route path="/lienzo" element={<ElegirEstrategia />} />
           <Route path="/lienzo/:estrategia" element={<PaginaLienzo />} />
           <Route path="/resultados" element={<PaginaResultado />} />
+          <Route path="/replay" element={<PaginaReplay />} />
           <Route path="*" element={<Navigate to="/proyectos" replace />} />
         </Routes>
       </BrowserRouter>
