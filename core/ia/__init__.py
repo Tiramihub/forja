@@ -25,7 +25,9 @@ from typing import Any
 import numpy as np
 
 # Los nodos de IA que se entrenan (y se congelan); los demás son lógica sobre sus entradas.
-ENTRENADOS = ("ia.perceptron", "ia.bosque", "ia.enjambre", "ia.qlearning", "ia.lstm")
+ENTRENADOS = (
+    "ia.perceptron", "ia.bosque", "ia.enjambre", "ia.qlearning", "ia.lstm", "filtro.regimen_hmm",
+)  # fmt: skip
 
 ITERACIONES = 300
 APRENDIZAJE = 0.5
@@ -289,6 +291,10 @@ def congelar(tipo: str, x: np.ndarray, c: np.ndarray, p: dict[str, Any]) -> dict
         from core.ia import lstm
 
         return lstm.congelar(x, c, p)
+    if tipo == "filtro.regimen_hmm":
+        from core.regime import hmm
+
+        return hmm.entrenar(hmm.rasgos(c, int(p["ventana"])), int(p["estados"]))
     y = etiquetas(c, int(p["horizonte"]))
     xs, ys = muestras(x, y, 0, len(c))
     if len(ys) < 50 or not 0 < ys.mean() < 1:

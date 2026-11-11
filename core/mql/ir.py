@@ -72,6 +72,8 @@ VENTANA = {
     "ia.smart_router": str(_CALENTAMIENTO_REGIMEN),
     "ia.qlearning": "({id}_memoria + 1)",
     "ia.lstm": "{id}_secuencia",
+    # El HMM (plan de la fase 7): la memoria del filtrado más la ventana de la volatilidad.
+    "filtro.regimen_hmm": "({id}_memoria + {id}_ventana + 1)",
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
 }
 # Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla
@@ -123,6 +125,7 @@ PRECIOS_PROPIOS = {
     "guardian.pausa_regimen": ("high", "low", "close"),
     "riesgo.kelly_regimen": ("high", "low", "close"),
     "ia.smart_router": ("high", "low", "close"),
+    "filtro.regimen_hmm": ("close",),
     "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
     "gestion.trailing": ("close",),

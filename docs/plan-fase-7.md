@@ -1,6 +1,6 @@
 # Plan de la fase 7: avanzado y operación
 
-**Estado:** propuesta (2026-11-11), pendiente de que Adrián la revise.
+**Estado:** aprobado (2026-11-11), con todas las propuestas.
 
 ## Qué queda hecho al cerrar la fase
 
@@ -219,5 +219,23 @@ La 7a no depende de ninguna de las preguntas 1 y 2: puede empezar en cuanto apru
    - **Alternativa.** Que el amarillo reduzca el tamaño solo, por variable global en el EA.
 7. **Modelos y sesiones.** Como en las fases anteriores: el núcleo y la API en la sesión principal,
    las pantallas aparte si lo prefieres, y la revisión de cada cierre.
+
+## Respuestas aprobadas (2026-11-11)
+
+Adrián aprobó el plan con **todas las propuestas**: todo funciona primero en el PC y el Docker
+Compose y el worker con Redis quedan listos para un servidor (Oracle Always Free si lo quiere, con
+la cuenta creada por él); alertas en el panel y por notificación de Windows, con Telegram como
+opción; HMM propio en NumPy con `hmmlearn` solo en las pruebas; la fase partida en 7a y 7b;
+GenomeLab con población 40, 15 generaciones y λ = 0,02; el semáforo solo propone; y las sesiones y
+la revisión como en las fases anteriores.
+
+## Avance
+
+- **HMM** (7a, paso 1; ADR-0050): `core/regime/hmm.py` y el nodo `filtro.regimen_hmm`, propio
+  y con memoria finita en el filtrado (motor y EA dan lo mismo empiecen donde empiecen).
+  `hmmlearn` no tiene paquete para Python 3.14 en Windows: el oráculo de las pruebas es una
+  implementación directa en logaritmos. Prueba de lookahead en ventana creciente y congelado,
+  plantilla MQL compartida, familia `regimen_hmm` y referencia 43, congeladas con XAUUSD H1 hasta
+  el corte (124.762 barras).
 
 Resultados sobre datos pasados.

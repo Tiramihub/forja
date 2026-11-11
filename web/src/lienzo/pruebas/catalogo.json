@@ -641,6 +641,120 @@
    "variante_confirmada": null
   },
   {
+   "categoria": "filtro",
+   "descripcion": "Régimen con un modelo oculto de Markov gaussiano sobre el retorno y la volatilidad de cada barra (v2 de §10; plan de la fase 7). Filtrado (algoritmo forward con memoria finita), nunca suavizado: solo el pasado. Sin modelo congelado se entrena en ventana creciente; congelado, el motor y el EA usan el mismo. El estado 1 es el más tranquilo; la señal es cierta si el estado no está excluido (e1 a e5).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "e1": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "e2": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "e3": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "e4": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "e5": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "operar",
+      "excluir"
+     ],
+     "por_defecto": "operar",
+     "tipo": "opcion"
+    },
+    "estados": {
+     "descripcion": "Estados ocultos, de menos a más volátil",
+     "max": 5,
+     "min": 2,
+     "opciones": null,
+     "por_defecto": 3,
+     "tipo": "int"
+    },
+    "memoria": {
+     "descripcion": "Barras del filtrado (memoria finita)",
+     "max": 2000,
+     "min": 20,
+     "opciones": null,
+     "por_defecto": 300,
+     "tipo": "int"
+    },
+    "minimo": {
+     "descripcion": "Barras antes del primer entrenamiento",
+     "max": 50000,
+     "min": 200,
+     "opciones": null,
+     "por_defecto": 1000,
+     "tipo": "int"
+    },
+    "reentreno": {
+     "descripcion": "Cada cuántas barras se reentrena",
+     "max": 50000,
+     "min": 50,
+     "opciones": null,
+     "por_defecto": 1000,
+     "tipo": "int"
+    },
+    "ventana": {
+     "descripcion": "Barras de la volatilidad (raíz de la media de r²)",
+     "max": 200,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "estado": "serie",
+    "probabilidad": "serie",
+    "senal": "senal"
+   },
+   "tipo": "filtro.regimen_hmm",
+   "variante_confirmada": null
+  },
+  {
    "categoria": "fuente",
    "descripcion": "Spread de la barra en puntos y volumen de ticks.",
    "entradas": {},

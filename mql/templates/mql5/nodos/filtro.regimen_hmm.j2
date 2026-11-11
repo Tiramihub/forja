@@ -1,0 +1,120 @@
+{# HMM congelado (plan de la fase 7, §2): los mismos rasgos y el mismo filtrado con memoria finita
+   que core/regime/hmm.py, operacion a operacion y en el mismo orden (la paridad es exacta).
+   Los estados van de menos a mas volatil; la salida «estado» es 1..k, como el motor. #}
+{% macro globales(n) %}
+{% set m = n.extra["ia"] %}
+double pi_{{ n.id }}[] = { {{ m.pi }} };
+double a_{{ n.id }}[] = { {{ m.a }} };
+double mu_{{ n.id }}[] = { {{ m.mu }} };
+double var_{{ n.id }}[] = { {{ m.var }} };
+double media_{{ n.id }}[] = { {{ m.media }} };
+double desv_{{ n.id }}[] = { {{ m.desv }} };
+double r_{{ n.id }}[];
+double v_{{ n.id }}[];
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+{% set m = n.extra["ia"] %}
+{% set k = m.k %}
+   // {{ n.id }}: rasgos de cada barra (retorno y volatilidad), de la mas nueva a la mas vieja
+   ArrayResize(r_{{ n.id }}, FORJA_PROFUNDIDAD);
+   ArrayResize(v_{{ n.id }}, FORJA_PROFUNDIDAD);
+   for(int j = 0; j < FORJA_PROFUNDIDAD; j++)
+     {
+      r_{{ n.id }}[j] = EMPTY_VALUE;
+      if(j + 1 < FORJA_PROFUNDIDAD && Valido(s_precio_close[j]) && Valido(s_precio_close[j + 1]))
+         r_{{ n.id }}[j] = MathLog(s_precio_close[j] / s_precio_close[j + 1]);
+     }
+   for(int j = 0; j < FORJA_PROFUNDIDAD; j++)
+     {
+      v_{{ n.id }}[j] = EMPTY_VALUE;
+      if(j + {{ n.p["ventana"] }} > FORJA_PROFUNDIDAD)
+         continue;
+      double s = 0.0;
+      bool ok = true;
+      for(int q = 0; q < {{ n.p["ventana"] }}; q++)
+        {
+         if(!Valido(r_{{ n.id }}[j + q]))
+           {
+            ok = false;
+            break;
+           }
+         s += r_{{ n.id }}[j + q] * r_{{ n.id }}[j + q];
+        }
+      if(ok)
+         v_{{ n.id }}[j] = MathSqrt(s / {{ n.p["ventana"] }});
+     }
+   // {{ n.id }}: filtrado forward con memoria finita, arrancando en pi
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      {{ n.salidas["estado"] }}[i] = EMPTY_VALUE;
+      {{ n.salidas["probabilidad"] }}[i] = EMPTY_VALUE;
+      {{ n.salidas["senal"] }}[i] = 0.0;
+      if(i + {{ n.p["memoria"] }} > FORJA_PROFUNDIDAD)
+         continue;
+      double alfa[{{ k }}], nuevo[{{ k }}], b[{{ k }}];
+      bool ok = true;
+      for(int u = 0; u < {{ n.p["memoria"] }} && ok; u++)
+        {
+         int j = i + {{ n.p["memoria"] }} - 1 - u;
+         if(!Valido(r_{{ n.id }}[j]) || !Valido(v_{{ n.id }}[j]))
+           {
+            ok = false;
+            break;
+           }
+         double z0 = (r_{{ n.id }}[j] - media_{{ n.id }}[0]) / desv_{{ n.id }}[0];
+         double z1 = (v_{{ n.id }}[j] - media_{{ n.id }}[1]) / desv_{{ n.id }}[1];
+         double mx = -1e300;
+         for(int s = 0; s < {{ k }}; s++)
+           {
+            double lp = 0.0;
+            double d0 = z0 - mu_{{ n.id }}[s * 2];
+            lp += -0.5 * (MathLog(2.0 * M_PI * var_{{ n.id }}[s * 2]) + d0 * d0 / var_{{ n.id }}[s * 2]);
+            double d1 = z1 - mu_{{ n.id }}[s * 2 + 1];
+            lp += -0.5 * (MathLog(2.0 * M_PI * var_{{ n.id }}[s * 2 + 1]) + d1 * d1 / var_{{ n.id }}[s * 2 + 1]);
+            b[s] = lp;
+            if(lp > mx)
+               mx = lp;
+           }
+         for(int s = 0; s < {{ k }}; s++)
+            b[s] = MathExp(b[s] - mx);
+         double tot = 0.0;
+         if(u == 0)
+           {
+            for(int s = 0; s < {{ k }}; s++)
+              {
+               alfa[s] = pi_{{ n.id }}[s] * b[s];
+               tot += alfa[s];
+              }
+            for(int s = 0; s < {{ k }}; s++)
+               alfa[s] /= tot;
+            continue;
+           }
+         for(int s = 0; s < {{ k }}; s++)
+           {
+            double acc = 0.0;
+            for(int q = 0; q < {{ k }}; q++)
+               acc += alfa[q] * a_{{ n.id }}[q * {{ k }} + s];
+            nuevo[s] = acc * b[s];
+            tot += nuevo[s];
+           }
+         for(int s = 0; s < {{ k }}; s++)
+            alfa[s] = tot > 0.0 ? nuevo[s] / tot : 1.0 / {{ k }};
+        }
+      if(!ok)
+         continue;
+      int mejor = 0;
+      for(int s = 1; s < {{ k }}; s++)
+         if(alfa[s] > alfa[mejor])
+            mejor = s;
+      {{ n.salidas["estado"] }}[i] = mejor + 1;
+      {{ n.salidas["probabilidad"] }}[i] = alfa[mejor];
+{% for e in range(1, k + 1) %}
+      if(mejor == {{ e - 1 }} && {{ n.p["e" ~ e] }} == "operar")
+         {{ n.salidas["senal"] }}[i] = 1.0;
+{% endfor %}
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

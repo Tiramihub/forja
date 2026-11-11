@@ -385,6 +385,46 @@ def _dia_semana(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sali
     return {"senal": ~np.isin(m.barra.dia_semana, excluidos)}
 
 
+@evaluador("filtro.regimen_hmm")
+def _regimen_hmm(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """El HMM (plan de la fase 7, §2): con el modelo congelado, su filtrado (y walk-forward donde
+    el modelo ya vio los datos, ADR-0043); sin él, en ventana creciente. El estado y su
+    probabilidad se calculan una vez por mercado y parámetros."""
+    import json
+
+    from core import ia
+    from core.regime import hmm
+
+    k, ventana, memoria = int(p["estados"]), int(p["ventana"]), int(p["memoria"])
+    minimo, cada = int(p["minimo"]), int(p["reentreno"])
+    modelo = p.get("modelo")
+    clave = "hmm:" + json.dumps(
+        [k, ventana, memoria, minimo, cada, bool(p.get("congelado_siempre")), modelo],
+        sort_keys=True,
+    )
+    if clave not in m.memo:
+        x = hmm.rasgos(m.barra.c, ventana)
+
+        def walk(n: int) -> tuple[np.ndarray, np.ndarray]:
+            return hmm.walk_forward(x[:n], k, memoria, minimo, cada)
+
+        if modelo:
+            estado, prob = hmm.filtrar(x, modelo, memoria)
+            dentro = ia.dentro_de_muestra(m.barra.ts, p)
+            estado = ia.mezclar(estado, dentro, lambda n: walk(n)[0])
+            prob = ia.mezclar(prob, dentro, lambda n: walk(n)[1])
+        else:
+            estado, prob = walk(len(x))
+        m.memo[clave] = (np.asarray(estado), np.asarray(prob))
+    estado, prob = m.memo[clave]
+    permitidos = [i for i in range(k) if p[f"e{i + 1}"] == "operar"]
+    return {
+        "senal": np.isin(estado, permitidos),
+        "estado": np.where(estado >= 0, estado + 1, np.nan).astype(np.float64),
+        "probabilidad": prob,
+    }
+
+
 @evaluador("filtro.regimen")
 def _regimen(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El clasificador de 7 estados sobre las barras de la estrategia (bid): solo el pasado."""

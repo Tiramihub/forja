@@ -228,3 +228,27 @@ def test_lookahead_guardianes_de_cuenta(tipo: str) -> None:
         assert a.equals(b)
         n = len(cortado.equity) - 1
         np.testing.assert_array_equal(cortado.equity[:n], completo.equity[:n])
+
+
+@pytest.mark.parametrize("congelado", [False, True])
+def test_lookahead_hmm(congelado: bool) -> None:
+    """El HMM con datos suficientes para entrenar (con los de por defecto no llega al mínimo):
+    en ventana creciente y congelado, lo anterior al corte no cambia (plan de la fase 7, §2)."""
+    from core.regime import hmm
+
+    params = _params_por_defecto("filtro.regimen_hmm") | {
+        "minimo": 300, "reentreno": 150, "memoria": 60, "estados": 2,
+    }  # fmt: skip
+    base = _tabla(96 * 40)
+    completo_m = _mercado("M15", base)
+    if congelado:
+        params["modelo"] = hmm.entrenar(hmm.rasgos(completo_m.barra.c, params["ventana"]), 2)
+        params["congelado_siempre"] = True
+    completo = EVALUADORES["filtro.regimen_hmm"](completo_m, {}, params)
+    assert np.isfinite(completo["estado"]).sum() > 1000
+    for corte_barra in (500, 1700, completo_m.barra.n - 3):
+        k = int(completo_m.i1[corte_barra])
+        m = _mercado("M15", completo_m.agregado.base.slice(0, k))
+        cortado = EVALUADORES["filtro.regimen_hmm"](m, {}, params)
+        for puerto, v in cortado.items():
+            np.testing.assert_array_equal(v, completo[puerto][: corte_barra + 1], err_msg=puerto)

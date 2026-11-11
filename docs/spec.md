@@ -734,6 +734,8 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
 - **v2:** modelo oculto de Markov (hmmlearn) sobre retornos y volatilidad, reentrenado en
   ventana creciente y usado en modo filtrado (algoritmo forward), nunca suavizado con
   datos futuros.
+  **Cambio (ADR-0050):** implementación propia en NumPy (sin `hmmlearn`) y filtrado con memoria
+  finita, para que el EA dé el mismo estado que el motor. Nodo `filtro.regimen_hmm`.
 - Usos: nodo de filtro en el grafo, desglose de métricas por régimen, reglas del Guardian
   y diseñador multi-régimen.
 - Persistencia mínima configurable, para evitar cambios de estado en cada barra.
