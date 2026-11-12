@@ -178,6 +178,7 @@ class OrdenIR:
     regimen: NodoIR | None = None  # Guardian: pausa por régimen desfavorable
     spread: NodoIR | None = None  # Guardian: pausa por spread anómalo
     anomalias: NodoIR | None = None  # Guardian: anomalías (ADR-0018)
+    noticias: NodoIR | None = None  # Guardian: pausa por noticias (ADR-0053)
     sanador: NodoIR | None = None  # Guardian: Self-Healer (ADR-0044)
     prop: NodoIR | None = None  # Guardian: límites de prop firm (de toda la estrategia)
     ks: NodoIR | None = None  # Guardian: kill switch en escalones (de toda la cuenta)
@@ -191,6 +192,7 @@ class OrdenIR:
                 self.regimen,
                 self.spread,
                 self.anomalias,
+                self.noticias,
                 self.sanador,
                 self.prop,
                 self.ks,
@@ -353,6 +355,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 regimen=uno("guardian.pausa_regimen"),
                 spread=uno("guardian.pausa_spread"),
                 anomalias=uno("guardian.anomalias"),
+                noticias=uno("guardian.pausa_noticias"),
                 sanador=uno("guardian.self_healer"),
                 prop=uno("guardian.prop_firm"),
                 ks=uno("guardian.kill_switch"),

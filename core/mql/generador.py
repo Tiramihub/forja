@@ -260,6 +260,8 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
             bloqueo.append(f"GuardianSpreadAnomalo({o.indice})")
         if o.anomalias:
             bloqueo.append(f"GuardianAnomalia({o.indice})")
+        if o.noticias:
+            bloqueo.append(f"GuardianNoticias({o.indice})")
         if o.sanador and o.sanador.e:
             bloqueo.append(f"GuardianDesactivada({o.indice})")
         return f" && !GuardianPausada({o.indice}, {' || '.join(bloqueo) or 'false'})"

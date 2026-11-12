@@ -199,22 +199,11 @@ def manifiesto(raiz: Path) -> dict[str, Any] | None:
     return d
 
 
-# Las monedas de cada símbolo: las tres primeras y las tres últimas letras de un par de divisas;
-# los metales e índices, las de su cotización.
-MONEDAS_ESPECIALES = {
-    "XAUUSD": ("USD",), "XAGUSD": ("USD",), "ES": ("USD",), "NQ": ("USD",), "US30": ("USD",),
-    "US500": ("USD",), "USTEC": ("USD",), "GDAXI": ("EUR",), "DE40": ("EUR",), "UK100": ("GBP",),
-    "JP225": ("JPY",), "BTCUSDT": ("USD",), "ETHUSDT": ("USD",),
-}  # fmt: skip
-
-
-def monedas_de(simbolo: str) -> tuple[str, ...]:
-    s = simbolo.upper()
-    if s in MONEDAS_ESPECIALES:
-        return MONEDAS_ESPECIALES[s]
-    if len(s) == 6 and s.isalpha():
-        return (s[:3], s[3:])
-    return ("USD",)
+def monedas_de(ficha: Any) -> tuple[str, ...]:
+    """Las monedas cuyas noticias afectan a un símbolo: su divisa base y la de beneficio, como las
+    da MT5 al EA (`SYMBOL_CURRENCY_BASE` y `SYMBOL_CURRENCY_PROFIT`). XAUUSD: XAU no tiene
+    noticias, así que cuenta USD; EURUSD: EUR y USD."""
+    return tuple(sorted({m for m in (ficha.divisa_base, ficha.divisa_beneficio) if m}))
 
 
 def de_utc(ts_ns: np.ndarray, zona: str) -> np.ndarray:
@@ -282,3 +271,20 @@ def activo() -> tuple[Any | None, Path]:
         guardado = (marca, pq.read_table(ruta))
         _CACHE[str(ruta)] = guardado
     return guardado[1], raiz
+
+
+_HUELLA: dict[str, tuple[float, str]] = {}
+
+
+def huella_activa() -> str | None:
+    """Los 16 primeros caracteres del sha del calendario del proceso, en caché por fecha."""
+    _, raiz = activo()
+    ruta = raiz / "calendario" / "calendario.parquet"
+    if not ruta.exists():
+        return None
+    marca = ruta.stat().st_mtime
+    guardada = _HUELLA.get(str(ruta))
+    if guardada is None or guardada[0] != marca:
+        guardada = (marca, (sha(raiz) or "")[:16])
+        _HUELLA[str(ruta)] = guardada
+    return guardada[1]

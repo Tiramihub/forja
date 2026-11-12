@@ -900,6 +900,10 @@ void OnTick()
      }
    GuardianCerrarRestos();
 {% endif %}
+{% if ea.ordenes | selectattr("noticias") | list %}
+   if(barra_nueva)
+      GuardianCerrarPorNoticias();  // la pausa por noticias con cerrar = si
+{% endif %}
    SalidasEnApertura(barra_nueva);
    ComprobarLlenados();  // lo que acaba de salir ya no ocupa: se puede volver a entrar en esta barra
    if(barra_nueva)

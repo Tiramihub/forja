@@ -69,9 +69,14 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--solo", choices=["base", "referencia"])
     p.add_argument("--procesos", type=int)
+    p.add_argument("--id", nargs="*", help="solo estas plantillas (p. ej. ref-44_pausa_noticias)")
     args = p.parse_args()
     REPORTES.mkdir(parents=True, exist_ok=True)
-    elegidas = [x for x in plantillas() if args.solo is None or x.origen == args.solo]
+    elegidas = [x for x in plantillas() if (args.solo is None or x.origen == args.solo)
+                and (not args.id or x.id in args.id)]  # fmt: skip
+    # El calendario de noticias (fase 8): solo horas de eventos, ningún precio. Sin él, las
+    # plantillas con la pausa por noticias no compilarían en el almacén sintético.
+    calendario = Path(os.environ.get("FORJA_DATA_STORE") or RAIZ / "data_store") / "calendario"
     with tempfile.TemporaryDirectory(prefix="forja-plantillas-") as tmp:
         raiz = Path(tmp)
         entorno = {**os.environ, "FORJA_DATA_STORE": "", "PYTHONIOENCODING": "utf-8"}
@@ -83,6 +88,10 @@ def main() -> int:
                     fuente="csv",
                     nota=f"Sintético para los reportes de plantillas: {serie}",
                 )
+                if calendario.exists() and not (almacen / "calendario").exists():
+                    import shutil
+
+                    shutil.copytree(calendario, almacen / "calendario")
         for pl in elegidas:
             simbolo = pl.grafo.simbolo_por_defecto or "XAUUSD"
             fichero = raiz / f"{pl.id}.json"

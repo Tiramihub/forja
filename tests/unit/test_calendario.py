@@ -76,10 +76,12 @@ def test_ida_y_vuelta_de_la_zona() -> None:
 
 
 def test_las_monedas_de_cada_simbolo() -> None:
-    assert cal.monedas_de("XAUUSD") == ("USD",)
-    assert cal.monedas_de("eurusd") == ("EUR", "USD")
-    assert cal.monedas_de("GDAXI") == ("EUR",)
-    assert cal.monedas_de("RARO") == ("USD",)
+    from core.data.ficha import fichas_ejemplo
+
+    f = fichas_ejemplo()
+    assert cal.monedas_de(f["XAUUSD"]) == ("USD", "XAU")
+    assert cal.monedas_de(f["EURUSD"]) == ("EUR", "USD")
+    assert cal.monedas_de(f["GDAXI"]) == ("EUR",)
 
 
 def test_el_activo_lee_el_almacen_del_proceso(

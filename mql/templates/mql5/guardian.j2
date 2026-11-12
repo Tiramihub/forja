@@ -242,6 +242,9 @@ void GuardianIniciar()
      }
    g_dia = DiaDe(TimeCurrent());
    g_dia_ini = balance - GuardianMovido((datetime)(g_dia * 86400));
+{% if ea.ordenes | selectattr("noticias") | list %}
+   GuardianCargarNoticias();
+{% endif %}
   }
 
 //+------------------------------------------------------------------+
@@ -1264,3 +1267,4 @@ void GuardianCerrarRestos()
   }
 
 {% endif %}
+{% include "mql5/noticias.j2" %}

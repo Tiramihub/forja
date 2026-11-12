@@ -157,4 +157,18 @@ primero las noticias y después Pattern Scalp; y las sesiones y la revisión com
 
 ## Avance
 
+- **Calendario** (paso 1): `exportar_calendario.mq5` lo pide por tramos de 30 días (en una sola
+  petición el servidor se niega: «too many events») y descarta los eventos sin hora concreta.
+  `core/data/calendario.py` lo pasa a UTC; las horas que caen en el hueco del cambio de hora de
+  verano se leen una hora después, como haría el reloj. Exportado de verdad desde la demo:
+  **197 681 eventos de 2007-01-06 a 2026-12-11**, 14 757 de importancia alta, 19 monedas. Los precios
+  empiezan en 2003: antes de 2007 la pausa no tiene eventos, y el backtest lo avisa.
+- **Pausa por noticias** (paso 2): las monedas son la base y la de beneficio de la ficha, lo mismo
+  que el EA lee de MT5. En el EA, `noticias.j2` (incluida por el Guardian): CSV en el tester,
+  calendario en línea en vivo (solo MQL5), búsqueda binaria. Referencia **44** con paridad real en
+  verde; en todo el histórico de XAUUSD cierra 1402 veces por noticias, así que la paridad mide la
+  pausa de verdad. La huella del calendario entra en los parámetros de cada prueba que lo usa.
+- **Prop firms** (paso 3): las operaciones abiertas o cerradas a menos de `noticias_minutos`
+  (2 por defecto) de una noticia de alta importancia salen en el informe como incumplimiento.
+
 Resultados sobre datos pasados.

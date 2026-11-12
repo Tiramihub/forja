@@ -96,6 +96,7 @@ EXPORTABLES = frozenset(
         "guardian.pausa_perdidas",
         "guardian.pausa_regimen",
         "guardian.pausa_spread",
+        "guardian.pausa_noticias",
         "riesgo.modo_recuperacion",
         "riesgo.kelly",
         "riesgo.kelly_regimen",
@@ -663,6 +664,33 @@ def _nodos() -> list[TipoNodo]:
                 "Guardian por spread anómalo: no abre si el spread al abrir la barra, en puntos, "
                 "pasa de «multiplo» veces su media en la apertura de las «barras» anteriores, "
                 "o de «max_puntos»."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="guardian.pausa_noticias",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={
+                "minutos_antes": _int(0, 1440, 30, "Minutos antes del evento sin abrir"),
+                "minutos_despues": _int(0, 1440, 30, "Minutos después del evento sin abrir"),
+                "importancia": _opcion(
+                    ("alta", "media", "baja"), "alta", "Importancia mínima del evento"
+                ),
+                "monedas": _opcion(
+                    ("del_simbolo", "todas"),
+                    "del_simbolo",
+                    "Las monedas del símbolo (base y beneficio) o todas",
+                ),
+                "cerrar": _opcion(("no", "si"), "no", "Cerrar lo abierto al entrar en la ventana"),
+            },
+            descripcion=(
+                "Guardian por noticias (plan de la fase 8, ADR-0053): no abre si la apertura de la "
+                "barra siguiente cae entre «minutos_antes» de un evento económico y "
+                "«minutos_despues» de él; con «cerrar», sale de lo abierto ahí mismo. Usa la hora "
+                "programada del calendario de MT5 (forja datos calendario), que se publica con "
+                "antelación, nunca el dato."
             ),
         )
     )
