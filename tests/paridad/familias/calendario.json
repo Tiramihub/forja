@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-calendario",
+  "nombre": "Familia: filtro de calendario (fase 9)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "hora_esta",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "hora"
+        },
+        "desde": {
+          "valor": 9
+        },
+        "hasta": {
+          "valor": 16
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "hora_sig",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "hora"
+        },
+        "desde": {
+          "valor": 23
+        },
+        "hasta": {
+          "valor": 2
+        },
+        "barra": {
+          "valor": "siguiente"
+        }
+      }
+    },
+    {
+      "id": "dia_esta",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "dia_semana"
+        },
+        "desde": {
+          "valor": 0
+        },
+        "hasta": {
+          "valor": 2
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "dia_sig",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "dia_semana"
+        },
+        "desde": {
+          "valor": 4
+        },
+        "hasta": {
+          "valor": 4
+        },
+        "barra": {
+          "valor": "siguiente"
+        }
+      }
+    },
+    {
+      "id": "mes_esta",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "mes"
+        },
+        "desde": {
+          "valor": 2
+        },
+        "hasta": {
+          "valor": 5
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "mes_sig",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "mes"
+        },
+        "desde": {
+          "valor": 11
+        },
+        "hasta": {
+          "valor": 1
+        },
+        "barra": {
+          "valor": "siguiente"
+        }
+      }
+    },
+    {
+      "id": "dmes_esta",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "dia_mes"
+        },
+        "desde": {
+          "valor": 1
+        },
+        "hasta": {
+          "valor": 5
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "dmes_sig",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "dia_mes"
+        },
+        "desde": {
+          "valor": 26
+        },
+        "hasta": {
+          "valor": 31
+        },
+        "barra": {
+          "valor": "siguiente"
+        }
+      }
+    },
+    {
+      "id": "y",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "hora_esta",
+        "b": "dia_esta"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "tiempo_compra",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 3
+        }
+      }
+    }
+  ]
+}

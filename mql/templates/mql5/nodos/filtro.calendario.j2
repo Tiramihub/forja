@@ -1,0 +1,30 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: campo {{ n.p["campo"] }} del reloj del servidor en [desde, hasta], barra {{ n.p["barra"] }}
+   for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+     {
+      datetime t = t_barra[i];
+      if({{ n.p["barra"] }} == "siguiente")
+         t += PeriodSeconds(FORJA_TF);
+      MqlDateTime d;
+      TimeToStruct(t, d);
+      int v = 0;
+      if({{ n.p["campo"] }} == "hora")
+         v = d.hour;
+      else if({{ n.p["campo"] }} == "dia_semana")
+         v = (d.day_of_week + 6) % 7;
+      else if({{ n.p["campo"] }} == "mes")
+         v = d.mon;
+      else
+         v = d.day;
+      int desde = {{ n.p["desde"] }};
+      int hasta = {{ n.p["hasta"] }};
+      bool dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+      {{ n.salidas["senal"] }}[i] = dentro ? 1.0 : 0.0;
+     }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

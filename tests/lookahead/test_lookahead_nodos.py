@@ -107,6 +107,7 @@ def _entradas(tipo: str, m: Mercado) -> dict[str, np.ndarray]:
 # Los que con sus valores por defecto no llegan a dar nada con estos datos: unos a su medida.
 A_MEDIDA = {
     "ia.pattern_scalp": {"memoria": 100, "patron": 8, "vecinos": 10, "horizonte": 3},
+    "filtro.calendario": {"barra": "siguiente", "campo": "hora", "desde": 9, "hasta": 16},
 }
 SERIES = sorted(t for t in EVALUADORES if not t.startswith("fuente."))
 FUENTES = sorted(t for t in EVALUADORES if t.startswith("fuente."))

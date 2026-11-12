@@ -62,6 +62,7 @@ CUBIERTAS = [
     "43_regimen_hmm",
     "44_pausa_noticias",
     "45_pattern_scalp",
+    "46_filtro_calendario",
 ]
 
 
