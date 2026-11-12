@@ -1,6 +1,6 @@
 # Plan de la fase 8: los pendientes de v1
 
-**Estado:** propuesta (2026-11-12), pendiente de que la revise Adrián.
+**Estado:** aprobado (2026-11-12), con todas las propuestas.
 
 Forja v1 está cerrada (`docs/cierre-v1.md`). Esta fase recoge los dos pendientes que necesitan
 código y un plan: el **calendario de noticias** (pendiente desde la fase 5) y **Pattern Scalp**
@@ -146,5 +146,15 @@ evento; y cualquier promesa sobre la proyección de Pattern Scalp.
    - **Alternativa.** Pattern Scalp primero.
 6. **Modelos y sesiones.** Como siempre: el núcleo y la API en la sesión principal, las pantallas
    aparte si lo prefieres, y la revisión del cierre.
+
+## Respuestas aprobadas (2026-11-12)
+
+Adrián aprobó el plan con **todas las propuestas**: el calendario sale del de MetaTrader 5,
+exportado desde la cuenta demo, con la opción de un CSV propio; la historia, la que dé MT5,
+apuntada en el manifiesto; la pausa por defecto, 30 minutos antes y 30 después, solo importancia
+alta y sin cerrar; Pattern Scalp con L = 20, K = 30, H = 5, 2000 barras de memoria y umbral 0,60;
+primero las noticias y después Pattern Scalp; y las sesiones y la revisión como siempre.
+
+## Avance
 
 Resultados sobre datos pasados.

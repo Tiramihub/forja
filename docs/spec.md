@@ -749,6 +749,7 @@ si las señales de un indicador superan al azar antes de convertirlas en bot.
 
 - Reglas de pausa automática: drawdown diario o total, N pérdidas seguidas, régimen
   desfavorable, spread anómalo, hora de noticias.
+  **Cambio (ADR-0053):** la hora de noticias, con el calendario exportado de MT5 (fase 8).
 - Se valida como parte de la estrategia: el backtest incluye las pausas, para que el
   efecto del Guardian también pase por la suite.
 - **Cambio (ADR-0017):** los nodos de IA (Random Forest, perceptrón, LSTM, enjambre,
@@ -1077,7 +1078,8 @@ validación se calibra con estrategias de verdad conocida.
 
 ## 15. Plan por fases
 
-Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios. Al final
+Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
+**Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1185,6 +1187,14 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Paper trading en Oracle, monitor de deriva, alertas e interruptor (ADR-0052: en el PC
   hasta que exista la cuenta de Oracle)
 - [x] Despliegue con Docker Compose en el servidor y workers remotos (ADR-0052)
+
+### Fase 8: pendientes de v1 (ADR-0053)
+
+- [ ] Calendario de noticias exportado del de MT5, o CSV propio
+- [ ] Pausa por noticias del Guardian, en el motor y en el EA, con paridad real
+- [ ] Regla de noticias de las prop firms comprobada contra el calendario
+- [ ] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
+- [ ] Sus «velas del futuro» como proyección medida en el Quant Lab
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 
