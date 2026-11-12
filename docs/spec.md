@@ -637,6 +637,11 @@ qué.
      estratifican por trimestre y por hora de la entrada real. Para estrategias de un solo
      lado se compara además con "entrar todos los días a la misma hora, con las mismas
      salidas". Una ventaja que no supera ese control se clasifica como deriva del activo.
+   - **Cambio (ADR-0055):** en una regla de **calendario puro** (sus entradas solo dependen
+     de la hora, el día o el mes) la hora es la regla, y "entrar cada día a la misma hora"
+     sería la propia estrategia. Ahí la referencia es entrar en cada barra del mismo lado,
+     con las mismas salidas, y el azar se estratifica solo por trimestre. Sigue exigiendo
+     t ≥ 2 y ser mejor fuera de muestra.
    - **Cambio (ADR-0007):** el PBO solo se calcula cuando hay al menos 16 variantes
      registradas de la misma familia. Si no las hay, la capa dice "no aplica" y el peso
      lo lleva el Deflated Sharpe.
@@ -675,7 +680,7 @@ qué.
 | Monte Carlo | Probabilidad de ruina (capital bajo −50 %, configurable) | Menor que 1 % |
 | Multiactivo | Activos relacionados donde sobrevive | Al menos 50 % |
 | Contra el azar | Percentil frente a entradas aleatorias | Al menos 95 (corregido por el número de pruebas) |
-| Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" | Positiva con t ≥ 2 |
+| Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" (en una regla de calendario, con "entrar en cada barra"; ADR-0055) | Positiva con t ≥ 2 |
 | Deflated Sharpe | Probabilidad de que el Sharpe sea real | Al menos 0,95 |
 | PBO (ADR-0007) | Probabilidad de sobreajuste | Menor que 0,2 |
 

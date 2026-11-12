@@ -125,19 +125,23 @@ def _capa_beta(b: ResultadoBeta, t_min: float) -> Capa:
             "no_aplica",
             "Opera los dos lados: el control de beta es para estrategias de un solo lado.",
         )
+    referencia = (
+        "entrar en cada barra"  # regla de calendario puro (ADR-0055)
+        if b.referencia_tipo == "todas_las_barras"
+        else f"entrar cada día a las {b.hora} h"
+    )
     if b.pasa:
         return Capa(
             "beta",
             "Control de beta",
             "aprobado",
-            f"Le gana a entrar cada día a las {b.hora} h con t = {_n(b.t)} y también fuera de "
-            "muestra.",
+            f"Le gana a {referencia} con t = {_n(b.t)} y también fuera de muestra.",
         )
     if b.motivo == "sin_operaciones":
         texto = "No hay operaciones con las que comparar."
     else:
         texto = (
-            f"No le gana a entrar cada día a las {b.hora} h del mismo lado (t = {_n(b.t)}, "
+            f"No le gana a {referencia} del mismo lado (t = {_n(b.t)}, "
             f"hace falta {t_min:g}; diferencia fuera de muestra {_n(b.diferencia_oos, 3)} R): "
             "lo que gana parece la deriva del activo, no una ventaja de la regla."
         )
@@ -157,7 +161,8 @@ def _capa_dsr(d: ResultadoDSR, minimo: float) -> Capa:
 def _capa_azar(a: ResultadoAzar) -> Capa:
     texto = (
         f"Percentil {_n(a.percentil, 1)} frente a {a.simulaciones} simulaciones de entradas al "
-        f"azar del mismo trimestre y hora (p = {a.p:.2g}; exigido {a.alfa:.2g}, corregido por "
+        f"azar del mismo trimestre{' y hora' if a.con_hora else ''} (p = {a.p:.2g}; exigido "
+        f"{a.alfa:.2g}, corregido por "
         f"{a.n_efectiva} pruebas efectivas)."
     )
     return Capa("azar", "Contra el azar", "aprobado" if a.pasa else "falla", texto, "azar")

@@ -66,7 +66,10 @@ def test_sin_nada_que_encontrar_casi_nada_se_confirma() -> None:
     assert sum(c.confirmada and c.cubre_coste for *_, c in hip) <= 1
 
 
-def test_un_efecto_de_hora_plantado_se_encuentra_y_confirma() -> None:
+def test_un_efecto_de_hora_plantado_se_encuentra_confirma_y_valida(tmp_path: Path) -> None:
+    """Con el control de beta de las reglas de calendario (ADR-0055): la referencia es entrar en
+    cada barra, no a la misma hora, que sería la propia estrategia. Lo único que la frena es la
+    sensibilidad (ver abajo)."""
     sesgo = {14: 0.0015, 15: -0.0015}
     tablas = [_serie(200 + k, sesgo if k < 3 else None) for k in range(8)]
     hip = _campana(tablas)
@@ -75,6 +78,33 @@ def test_un_efecto_de_hora_plantado_se_encuentra_y_confirma() -> None:
     for k in range(3):
         assert (k, "14:00", 1) in buenas and (k, "15:00", -1) in buenas
     assert not any(k >= 3 for k, *_ in buenas)  # nada en las series sin efecto
+    from core.validate.suite import ConfigValidacion, validar
+
+    p = next(x for x in patrones("H1") if x.clave == "hora:14:00")
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        cfg = ConfigValidacion.rapida()
+        inf = validar(grafo(p, "largo", "H1"), tablas[0], simbolo="EURUSD", ficha=FICHA,
+                      tf_base="H1", tf="H1", registro=reg, config=cfg)  # fmt: skip
+    # El control de beta la deja pasar (ADR-0055); la sensibilidad, que mueve también la hora un
+    # ±20 % (ADR-0004: las 14 pasan a ser las 11 o las 17, otra hipótesis), la deja en frágil.
+    # Queda así hasta que Adrián decida si las coordenadas de calendario se mueven.
+    assert inf.beta is not None and inf.beta.pasa
+    assert inf.beta.referencia_tipo == "todas_las_barras"
+    assert inf.veredicto == "fragil" and inf.motivos == ["sensibilidad"], inf.motivos
+
+
+def test_una_deriva_plantada_en_una_regla_de_calendario_se_rechaza(tmp_path: Path) -> None:
+    """La referencia de cada barra sigue cazando la deriva: comprar a las 14:00 en una serie que
+    sube en todas las horas por igual no le gana a comprar en cualquiera."""
+    from core.validate.suite import ConfigValidacion, validar
+
+    t = serie_sintetica(dias=DIAS, semilla=250, precio0=1.1, spread=0.00015, deriva_anual=0.6)
+    p = next(x for x in patrones("H1") if x.clave == "hora:14:00")
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        cfg = ConfigValidacion.rapida()
+        inf = validar(grafo(p, "largo", "H1"), t, simbolo="EURUSD", ficha=FICHA,
+                      tf_base="H1", tf="H1", registro=reg, config=cfg)  # fmt: skip
+    assert inf.veredicto == "rechazado"
 
 
 def test_un_efecto_de_estado_plantado_se_encuentra_confirma_y_valida(tmp_path: Path) -> None:

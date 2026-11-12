@@ -143,13 +143,11 @@ def confirmar(
     margen: float = MARGEN_COSTE,
 ) -> Confirmado:
     """La medición única de una hipótesis en el tramo de confirmación."""
-    from core.flujos.quantlab import coste_ida_vuelta
-
     r = retorno_siguiente(m)
     ok = t.confirmacion & np.isfinite(r)
     g = ok & senal
     resto = ok & ~senal
-    coste = coste_ida_vuelta(m, ficha, g)
+    coste = coste_por_operacion(m, ficha, g, direccion)
     if g.sum() < MIN_N or resto.sum() < MIN_N:
         return Confirmado(int(g.sum()), float("nan"), float("nan"), float("nan"), 1.0, coste,
                           float("nan"))  # fmt: skip
@@ -163,6 +161,35 @@ def confirmar(
                    coste, bruto)  # fmt: skip
     c.cubre_coste = bool(bruto >= margen * coste)
     return c
+
+
+def coste_por_operacion(
+    m: Mercado, ficha: FichaSimbolo, senal: np.ndarray, direccion: int
+) -> float:
+    """Lo que cuesta cada operación frente al retorno medido (el del bid de la barra *t + 1*), como
+    fracción del precio: el spread que paga el lado y la comisión de ida y vuelta.
+
+    - **Largo:** compra al ask de la apertura de *t + 1*: el spread al entrar.
+    - **Corto:** vende al bid y recompra al ask al cierre de *t + 1*: el spread **al salir**. Justo
+      antes del cierre diario del bróker el spread se dispara, y con el de la entrada un corto en
+      esa hora parecía cubrir costes (lo destapó la primera campaña de verdad).
+
+    Media, no mediana: los picos de spread se pagan."""
+    b = m.base
+    t = np.flatnonzero(np.asarray(senal, bool))
+    t = t[t + 1 < m.barra.n]
+    if len(t) == 0:
+        return float("nan")
+    k = np.minimum(m.i1[t] if direccion > 0 else m.i1[t + 1], b.n - 1)
+    precio = b.o[k]
+    spread = float(np.mean((b.ao[k] - b.o[k]) / precio))
+    if ficha.comision_modo == "pct_nominal_ida_vuelta":
+        comision = ficha.comision / 100.0
+    elif ficha.comision_modo == "por_lote_ida_vuelta":
+        comision = ficha.comision / (ficha.contrato * float(np.median(precio)))
+    else:
+        comision = 0.0
+    return spread + comision
 
 
 def corregir_confirmaciones(conf: list[Confirmado], alfa: float = ALFA) -> None:

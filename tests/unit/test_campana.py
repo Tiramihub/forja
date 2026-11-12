@@ -140,6 +140,24 @@ def test_la_confirmacion_es_a_una_cola_y_cuenta_el_coste() -> None:
     assert a_favor.cubre_coste and not en_contra.cubre_coste
 
 
+def test_el_corto_paga_el_spread_de_la_salida() -> None:
+    """Como en el cierre diario del bróker: el spread se dispara al abrir las 00:00, justo donde
+    recompra un corto de las 23:00. Un largo de esa hora no lo paga."""
+    tabla = _serie(300, 9)
+    f = fichas_ejemplo()["EURUSD"]
+    ts = tabla.column("ts").to_numpy()
+    cero = (Calendario(f.zona_sesion, f.cierre_diario).broker(ts) // HORA) % 24 == 0
+    cols = {k: tabla.column(k).to_numpy() for k in tabla.column_names}
+    for k in ("ask_open", "ask_high", "ask_low", "ask_close"):
+        cols[k] = np.where(cero, cols[k] + 0.002, cols[k])
+    m = _mercado(pa.table(cols, schema=tabla.schema))
+    p = next(x for x in patrones("H1") if x.clave == "hora:23:00")
+    sen = medir.senales(m, [p])[p.clave]
+    largo = medir.coste_por_operacion(m, f, sen, +1)
+    corto = medir.coste_por_operacion(m, f, sen, -1)
+    assert corto > 10 * largo and corto > 0.0015
+
+
 CLAVES = ["hora:14:00", "dia_semana:martes", "rachas:tras 3 barras al alza",
           "regimenes:paseo_aleatorio", "velas:doji (cuerpo < 10 %)"]  # fmt: skip
 
@@ -221,3 +239,16 @@ def test_la_campana_encuentra_lo_plantado_y_se_reanuda(tmp_path: Path) -> None:
         assert reg.contar(hash_familia(g)) >= e["mirados"]
     assert len(v.llamadas) == llamadas  # type: ignore[attr-defined]
     assert r2.datos == r.datos
+
+
+def test_las_reglas_de_calendario_puro() -> None:
+    """ADR-0055: el control de beta y el azar las tratan aparte."""
+    from core.quantlab.escaner import grafo_familia
+    from core.validate.significacion import de_calendario
+
+    pats = {p.clave: p for p in patrones("H1")}
+    for clave in ("hora:14:00", "dia_semana:lunes", "calendario:ene", "sesiones:Londres (08-13)"):
+        assert de_calendario(grafo(pats[clave], "largo", "H1"))
+    for clave in ("rachas:tras 3 barras al alza", "regimenes:choque", "senales:RSI < 30"):
+        assert not de_calendario(grafo(pats[clave], "largo", "H1"))
+    assert not de_calendario(grafo_familia("sesgo_sesion"))  # hora y una EMA: no es calendario
