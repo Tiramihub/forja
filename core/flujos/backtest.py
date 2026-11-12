@@ -221,8 +221,10 @@ def backtest(
         avisos.append("Modelo intrabarra a resolución M15 con «stop primero» (ADR-0008).")
     avisar(progreso, "motor", 2, 4)
     resultado = ejecutar(grafo, m, config)
-    if "aviso_noticias" in m.memo:
-        avisos.append(m.memo["aviso_noticias"])
+    from core.engine.noticias import aviso_cobertura
+
+    if aviso := aviso_cobertura(grafo, int(m.barra.ts[0])):
+        avisos.append(aviso)
     avisar(progreso, "metricas", 3, 4)
     metricas = calcular(
         resultado.operaciones,

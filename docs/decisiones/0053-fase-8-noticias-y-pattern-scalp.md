@@ -24,4 +24,10 @@
 
 **Consecuencias.**
 - §15 gana la fase 8; §10 y el catálogo marcan el cambio.
-- Sin calendario que cubra el periodo, la pausa por noticias no se valida ni se exporta.
+- Sin calendario, la pausa por noticias no compila. Si el calendario empieza después que los
+  datos (el de MT5 llega a 2007), el backtest y la validación lo avisan y antes no actúa.
+- **Límites conocidos.** El calendario de MT5 no distingue los eventos programados de los que se
+  añadieron sin aviso (un recorte de tipos de urgencia): con «cerrar», el backtest sale antes de
+  ellos aunque en vivo nadie los viera venir. Son pocos, pero favorecen al backtest. Y las monedas
+  del motor salen de la ficha (base y beneficio) y las del EA, del bróker: en un índice cuya ficha
+  no tenga divisa base pueden no coincidir; la paridad real lo destaparía.

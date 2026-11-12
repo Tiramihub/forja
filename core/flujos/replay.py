@@ -163,9 +163,12 @@ def _proyeccion(grafo: Grafo | None, m: Mercado, i: int, f: int) -> dict[str, An
         k: q.get(k, defecto[k].por_defecto)
         for k in ("patron", "vecinos", "horizonte", "memoria", "peso_markov")
     }
-    _, _, camino = pattern_scalp(m.barra.c, int(v["patron"]), int(v["vecinos"]),
-                                 int(v["horizonte"]), int(v["memoria"]),
-                                 float(v["peso_markov"]))  # fmt: skip
+    clave = "proyeccion:" + json.dumps(v, sort_keys=True)
+    if clave not in m.memo:  # el mercado del lienzo vive en caché en la API: una vez
+        m.memo[clave] = pattern_scalp(m.barra.c, int(v["patron"]), int(v["vecinos"]),
+                                      int(v["horizonte"]), int(v["memoria"]),
+                                      float(v["peso_markov"]))[2]  # fmt: skip
+    camino = m.memo[clave]
     trozo = camino[i:f]
     return {
         "nodo": nodo.id, "horizonte": int(v["horizonte"]),

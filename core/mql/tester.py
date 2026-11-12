@@ -273,10 +273,16 @@ def exportar_calendario(dias: int = 7300, simbolo: str = "EURUSD") -> Path:
         encoding="utf-16",
     )
     salida = terminal.parent / "Common" / "Files" / "Forja" / "calendario.csv"
-    salida.unlink(missing_ok=True)
+    # El CSV de ahora lo leen los EAs y el tester: se aparta y, si el terminal falla, vuelve.
+    anterior = salida.with_suffix(".csv.anterior")
+    if salida.exists():
+        salida.replace(anterior)
     _lanzar(terminal, ini)
     if not salida.exists():
+        if anterior.exists():
+            anterior.replace(salida)
         raise _no_escribio(terminal, "el calendario")
+    anterior.unlink(missing_ok=True)
     return salida
 
 

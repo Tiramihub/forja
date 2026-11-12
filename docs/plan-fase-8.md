@@ -63,8 +63,10 @@ evento; y cualquier promesa sobre la proyección de Pattern Scalp.
   Con «cerrar», sale a mercado en la primera barra de la ventana.
 - **En el EA:** en el tester lee `calendario.csv` de la carpeta común (el mismo que usó el motor);
   en vivo usa el calendario de MT5 en línea, con el CSV como reserva si no responde.
-- **Sin calendario que cubra el periodo**, la validación lo dice y el nodo no se puede exportar
-  hasta tenerlo.
+- **Sin calendario**, el nodo no compila (ni backtest, ni validación, ni exportación). **Si el
+  calendario empieza después que los datos**, el backtest y la validación lo avisan: antes de esa
+  fecha la pausa no actúa. (Cambio de la revisión del cierre: el plan decía que no se podría
+  exportar; el EA lee el CSV al arrancar y, sin él, lo dice en el diario.)
 
 ## 3. La regla de noticias de las prop firms (`core/propfirm`)
 

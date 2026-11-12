@@ -1,6 +1,8 @@
 """La pausa por noticias en el motor (plan de la fase 8, §2): no abre en la ventana de un evento de
 las monedas del símbolo, sale con «cerrar» y no mira el futuro."""
 
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -17,6 +19,7 @@ from core.graph.migrar import cargar
 from core.validate.sinteticas import serie_sintetica
 
 HORA = 3600 * 10**9
+REF = Path(__file__).resolve().parents[1] / "paridad" / "estrategias"
 
 
 def _mercado(dias: int = 30) -> Any:
@@ -155,3 +158,27 @@ def test_la_regla_de_noticias_de_las_prop_firms(
     assert r is not None and [x["orden"] for x in r] == ["a", "b"]
     assert "entrada" in r[0] and "salida" in r[1]
     assert operaciones_en_noticias(ops, ficha, 0) == []
+
+
+def test_un_calendario_nuevo_no_reutiliza_ventanas_viejas() -> None:
+    """Revisión del cierre de la fase 8: el mercado del lienzo vive en caché en la API."""
+    m = _mercado()
+    ts = m.barra.ts
+    m.memo["calendario"] = _calendario([(int(ts[101]) + 20 * 60 * 10**9, "USD", 3)])
+    assert np.flatnonzero(ventana(m, Q)).tolist() == [100]
+    m.memo["calendario"] = _calendario([(int(ts[201]) + 20 * 60 * 10**9, "USD", 3)])
+    assert np.flatnonzero(ventana(m, Q)).tolist() == [200]
+
+
+def test_el_aviso_de_cobertura(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from core.data import calendario as cal
+    from core.engine.noticias import aviso_cobertura
+
+    monkeypatch.setenv("FORJA_DATA_STORE", str(tmp_path))
+    inicio = 1_700_000_000 * 10**9
+    cal.guardar(tmp_path, _calendario([(inicio, "USD", 3)]), "prueba")
+    g = _grafo("no")
+    assert "no actúa" in (aviso_cobertura(g, inicio - 10**15) or "")
+    assert aviso_cobertura(g, inicio + 1) is None
+    sin = cargar(json.loads((REF / "01_cruce_ema.json").read_text(encoding="utf-8")))
+    assert aviso_cobertura(sin, inicio - 10**15) is None

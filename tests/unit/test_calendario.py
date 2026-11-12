@@ -93,3 +93,31 @@ def test_el_activo_lee_el_almacen_del_proceso(
     cal.guardar(tmp_path, t, "csv")
     tabla, raiz = cal.activo()
     assert raiz == tmp_path and tabla is not None and tabla.num_rows == 1
+
+
+def test_una_exportacion_fallida_no_borra_el_csv_del_ea(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Revisión del cierre de la fase 8: si el terminal no escribe, vuelve el CSV de antes (lo
+    leen los EAs y el tester)."""
+    from core.mql import tester
+
+    terminal = tmp_path / "Terminal" / "ABC"
+    (terminal / "MQL5" / "Scripts").mkdir(parents=True)
+    comun = tmp_path / "Terminal" / "Common" / "Files" / "Forja"
+    comun.mkdir(parents=True)
+    (comun / "calendario.csv").write_text("el de antes\n", encoding="ascii")
+
+    def compilar(orden: list[str], **_: object) -> None:
+        log = next(a for a in orden if a.startswith("/log:"))[5:]
+        Path(log).write_bytes(" 0 errors".encode("utf-16"))
+
+    monkeypatch.setattr(tester, "carpeta_terminal", lambda: terminal)
+    monkeypatch.setattr(tester, "mt5", lambda: tmp_path)
+    monkeypatch.setattr(tester.subprocess, "run", compilar)
+    monkeypatch.setattr(tester, "_cuenta_o_error", lambda t: None)
+    monkeypatch.setattr(tester, "seccion_cuenta", lambda c: "")
+    monkeypatch.setattr(tester, "_lanzar", lambda t, ini: None)  # el terminal no escribe nada
+    with pytest.raises(tester.ErrorTerminal):
+        tester.exportar_calendario(10)
+    assert (comun / "calendario.csv").read_text(encoding="ascii") == "el de antes\n"

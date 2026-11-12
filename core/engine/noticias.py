@@ -51,8 +51,10 @@ def eventos(m: Mercado, q: dict[str, Any]) -> np.ndarray:
 
 def ventana(m: Mercado, q: dict[str, Any]) -> np.ndarray:
     """Por barra *j* de la estrategia: si la apertura de *j + 1* cae en la ventana de un evento."""
-    clave = (f"noticias:{q['importancia']}:{q['monedas']}:{int(q['minutos_antes'])}:"
-             f"{int(q['minutos_despues'])}")  # fmt: skip
+    tabla = calendario_de(m)
+    # Con la identidad del calendario: uno importado después no reutiliza ventanas viejas.
+    clave = (f"noticias:{id(tabla)}:{tabla.num_rows}:{q['importancia']}:{q['monedas']}:"
+             f"{int(q['minutos_antes'])}:{int(q['minutos_despues'])}")  # fmt: skip
     hecho: np.ndarray | None = m.memo.get(clave)
     if hecho is not None:
         return hecho
@@ -68,19 +70,22 @@ def ventana(m: Mercado, q: dict[str, Any]) -> np.ndarray:
     )
     out: np.ndarray = n > 0
     m.memo[clave] = out
-    if len(ev) and len(ts) and int(siguiente[0]) < int(cal_inicio(m)):
-        m.memo["aviso_noticias"] = (
-            f"El calendario empieza el {fecha(cal_inicio(m))}: antes, la pausa por noticias no "
-            "tiene eventos que mirar."
-        )
     return out
 
 
-def cal_inicio(m: Mercado) -> int:
-    return int(calendario_de(m).column("ts").to_numpy().min())
-
-
-def fecha(ns: int) -> str:
+def aviso_cobertura(grafo: Any, desde_ns: int) -> str | None:
+    """Si el grafo usa la pausa por noticias y los datos empiezan antes que el calendario: el
+    aviso para el informe (backtest, validación). Antes de esa fecha la pausa no actúa."""
+    if not any(n.tipo == "guardian.pausa_noticias" for n in grafo.nodos):
+        return None
+    tabla, _ = cal.activo()
+    if tabla is None or tabla.num_rows == 0:
+        return None
+    inicio = int(tabla.column("ts").to_numpy().min())
+    if desde_ns >= inicio:
+        return None
     from core.data.formato import ts_a_iso
 
-    return ts_a_iso(ns)[:10]
+    return (f"El calendario de noticias empieza el {ts_a_iso(inicio)[:10]} y los datos el "
+            f"{ts_a_iso(desde_ns)[:10]}: antes, la pausa por noticias no tiene eventos y no "
+            "actúa.")  # fmt: skip

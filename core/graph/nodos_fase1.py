@@ -690,7 +690,9 @@ def _nodos() -> list[TipoNodo]:
                 "barra siguiente cae entre «minutos_antes» de un evento económico y "
                 "«minutos_despues» de él; con «cerrar», sale de lo abierto ahí mismo. Usa la hora "
                 "programada del calendario de MT5 (forja datos calendario), que se publica con "
-                "antelación, nunca el dato."
+                "antelación, nunca el dato. Límite: el calendario no separa los eventos "
+                "añadidos sin aviso, y con «cerrar» el backtest los esquiva aunque en vivo no se "
+                "vieran venir."
             ),
         )
     )
