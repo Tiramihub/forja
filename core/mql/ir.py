@@ -75,6 +75,9 @@ VENTANA = {
     # El HMM (plan de la fase 7): la memoria del filtrado más la ventana de la volatilidad.
     "filtro.regimen_hmm": "({id}_memoria + {id}_ventana + 1)",
     "guardian.anomalias": "(int)MathMax({id}_barras + 2, 16)",
+    # Pattern Scalp (fase 8): la memoria, el patrón y el desenlace, y unas barras de margen para
+    # que las primeras salidas anteriores a la de ahora también salgan al arrancar.
+    "ia.pattern_scalp": "({id}_memoria + {id}_patron + {id}_horizonte + 10)",
 }
 # Los del Guardian y del riesgo que el EA calcula como una serie más: el régimen, con la plantilla
 # del filtro (la pausa por régimen y el Kelly con su tope por régimen).

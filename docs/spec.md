@@ -1193,7 +1193,7 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Calendario de noticias exportado del de MT5, o CSV propio
 - [x] Pausa por noticias del Guardian, en el motor y en el EA, con paridad real
 - [x] Regla de noticias de las prop firms comprobada contra el calendario
-- [ ] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
+- [x] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
 - [ ] Sus «velas del futuro» como proyección medida en el Quant Lab
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas

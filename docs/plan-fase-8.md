@@ -170,5 +170,12 @@ primero las noticias y después Pattern Scalp; y las sesiones y la revisión com
   pausa de verdad. La huella del calendario entra en los parámetros de cada prueba que lo usa.
 - **Prop firms** (paso 3): las operaciones abiertas o cerradas a menos de `noticias_minutos`
   (2 por defecto) de una noticia de alta importancia salen en el informe como incumplimiento.
+- **Pattern Scalp** (paso 4): `core/indicators/patrones.py` (Numba) y `ia.pattern_scalp`, con un
+  oráculo directo en NumPy, prueba de lookahead y calibración: en un paseo aleatorio la
+  probabilidad media es 0,50 y no acierta más que el azar; con una forma plantada (tres retornos
+  crecientes y luego subida) la ve. Pearson centra los retornos: ve **formas**, no signos (una racha
+  de bajadas no es un patrón para él). En el EA, cada barra cerrada se calcula una vez (todo al
+  arrancar, luego solo la nueva). **Golden contra MT5 y paridad real de la referencia 45 en verde a
+  la primera**; su reporte sintético la rechaza en las dos series, como debe.
 
 Resultados sobre datos pasados.
