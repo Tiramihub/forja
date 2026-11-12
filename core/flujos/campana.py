@@ -26,13 +26,14 @@ import numpy as np
 
 import core
 from core.campana import medir
-from core.campana.patrones import VERSION, PatronCampana, grafo, patrones
+from core.campana.patrones import VERSION, grafo, patrones
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo
 from core.data.formato import ts_a_iso
+from core.engine.mercado import ErrorMercado
 from core.engine.motor import Config
-from core.flujos.backtest import costes_de, elegir_dataset
+from core.flujos.backtest import ErrorBacktest, costes_de, elegir_dataset
 from core.flujos.quantlab import _escribir, _limpio, mercados_hasta_corte
 from core.graph.hash import hash_familia
 from core.progreso import Progreso, avisar
@@ -181,7 +182,7 @@ def campana(
         if any(x is None for x in hechos):
             try:
                 nuevos = _descubrir_activo(s, tfs, almacen, registro, datasets[s], reparto)
-            except Exception as e:  # un activo sin datos suficientes no para la campaña
+            except (ErrorBacktest, ErrorMercado, OSError) as e:  # datos, no fallos del código
                 avisos.append(f"{s}: no se pudo descubrir ({e}).")
                 continue
             for r, d in zip(rutas, nuevos, strict=True):
@@ -236,7 +237,8 @@ def campana(
         hecha = _leer(ruta_v)
         if hecha is None and validar:
             hecha = _validar(g, c, almacen, registro, procesos, config_validacion, validador)
-            _escribir(ruta_v.parent, ruta_v.name, _limpio(hecha))
+            if hecha.get("veredicto"):  # un fallo no se guarda: la próxima vez se reintenta
+                _escribir(ruta_v.parent, ruta_v.name, _limpio(hecha))
         if hecha is not None:
             c["validacion"] = hecha
 
@@ -394,7 +396,3 @@ def _informe(
         "coherentes": coherentes,
         "avisos": avisos,
     }
-
-
-def patron_de(tf: str, clave: str) -> PatronCampana:
-    return next(p for p in patrones(tf) if p.clave == clave)

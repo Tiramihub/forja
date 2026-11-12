@@ -280,3 +280,18 @@ def test_la_api_lista_las_campanas_y_abre_una_candidata(tmp_path: Path) -> None:
         )
         fuera = c.post("/api/campanas/estrategia", json={"carpeta": "../x", "id": h["id"]})
         assert fuera.status_code == 404
+
+
+def test_una_validacion_que_falla_se_reintenta(tmp_path: Path) -> None:
+    a = _almacen(tmp_path)
+
+    def roto(*_: Any, **__: Any) -> Any:
+        raise MemoryError("sin memoria")
+
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        r = campana(almacen=a, registro=reg, tfs=["H1"], validador=roto)
+        assert {
+            h["validacion"].get("error") for h in r.datos["hipotesis"] if "validacion" in h
+        } == {"sin memoria"}
+        r2 = campana(almacen=a, registro=reg, tfs=["H1"], validador=_validador("robusto"))
+    assert r2.datos["embudo"]["candidatas"] == r2.datos["embudo"]["validadas"] > 0

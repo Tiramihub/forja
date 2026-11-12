@@ -13,17 +13,8 @@ from cli.quantlab import ERRORES
 from core.data.almacen import Almacen
 from core.flujos.campana import TFS, ResultadoCampana, campana
 from core.progreso import Progreso
+from core.reportes.campana import ETAPAS
 from core.trials.registro import Registro
-
-ETAPAS = (
-    ("mirados", "patrones mirados"),
-    ("significativos", "significativos (toda la campaña)"),
-    ("hipotesis", "hipótesis (significativas y estables)"),
-    ("confirmadas", "confirmadas"),
-    ("cubren_coste", "cubren el coste"),
-    ("validadas", "validadas"),
-    ("candidatas", "candidatas al examen"),
-)
 
 
 def lanzar_campana(args: argparse.Namespace, progreso: Progreso | None = None) -> ResultadoCampana:
@@ -49,7 +40,7 @@ def _campana(args: argparse.Namespace) -> int:
     for aviso in r.avisos:
         print(f"aviso: {aviso}")
     for k, nombre in ETAPAS:
-        print(f"  {r.datos['embudo'][k]:6d}  {nombre}")
+        print(f"  {r.datos['embudo'][k]:6d}  {nombre.lower()}")
     for h in r.datos["hipotesis"]:
         v = (h.get("validacion") or {}).get("veredicto")
         if h["confirmada"] and h["cubre_coste"]:
