@@ -147,4 +147,27 @@ revisión como siempre.
 
 ## Avance
 
+- **Precio medio** (paso 1): la radiografía y la campaña miden el retorno de la barra sobre
+  (bid + ask) / 2; las señales siguen saliendo del bid, como en el EA. El coste de la campaña spot
+  pasa a ser medio spread al entrar y medio al salir (igual para los dos lados). Patrones v2. La
+  prueba del rollover: el spread que se abre por los dos lados a las 23:00 daba un patrón sobre el
+  bid y ninguno sobre el medio.
+- **El contrato** (paso 2, `core/binarias`): entrada en la apertura de *t + 1*, vencimiento al
+  cierre de *t + N*, empate = pérdida, prueba binomial a una cola frente al mayor de el equilibrio y
+  la tasa base, rendimiento esperado. **Sin solapes:** no se abre un contrato hasta que vence el
+  anterior. Lo destapó la revisión: con vencimientos de 3 o 5 barras, una señal frecuente abría
+  contratos que se pisaban y la prueba binomial los contaba como independientes (valores p
+  demasiado optimistas). La campaña binaria se paró y se relanzó antes de anotar nada en el
+  registro; la huella lleva la versión del contrato.
+- **Parejas, con hipótesis del descubrimiento** (no con confirmadas, como decía el plan): así la
+  confirmación de la pareja usa datos que no tocó su selección. Con las confirmadas, sus dos patrones
+  ya habrían pasado por el tramo de confirmación y la pareja saldría favorecida.
+- **La regla de cada binaria confirmada** (también las parejas, con `juntar`) se guarda como grafo:
+  se abre en el lienzo («Abrir en el lienzo») y se mide con `forja binaria`.
+- **`forja binaria`**: una regla propia (un grafo con una orden de un lado) medida por tramos, con su
+  examen del holdout aparte (`--examen`), una vez por activo y solo si antes del corte ya supera lo
+  exigido. En el lienzo, el botón «Binaria» la mide sobre la versión guardada (1 barra, 80 %).
+- **Calibración** en verde: sin nada que encontrar, ningún contrato confirmado; con una reversión
+  plantada (cerca del 65 %), la encuentra y confirma solo donde está.
+
 Resultados sobre datos pasados.
