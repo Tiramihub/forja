@@ -9,6 +9,7 @@ import core
 from cli import (
     autopro,
     backtest,
+    binarias,
     campana,
     datos,
     estres,
@@ -80,6 +81,7 @@ def construir_parser() -> argparse.ArgumentParser:
     propfirm.registrar(sub)
     proyeccion.registrar(sub)
     campana.registrar(sub)
+    binarias.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
