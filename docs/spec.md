@@ -1216,12 +1216,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 10: opciones binarias, medidas sin artefactos (ADR-0056)
 
-- [ ] Radiografía y campaña medidas sobre el precio medio (sin el rollover ni el rebote del bid)
-- [ ] El contrato binario: acierto frente al punto de equilibrio y rendimiento esperado
-- [ ] Campaña binaria con descubrimiento, confirmación y Benjamini-Hochberg, y combinaciones de dos
-- [ ] `forja binaria` para medir una regla propia, con su examen del holdout aparte
-- [ ] Calibración: sobre paseos aleatorios, ningún contrato confirmado por encima del equilibrio
-- [ ] Informe y web
+- [x] Radiografía y campaña medidas sobre el precio medio (sin el rollover ni el rebote del bid)
+- [x] El contrato binario: acierto frente al punto de equilibrio y rendimiento esperado
+- [x] Campaña binaria con descubrimiento, confirmación y Benjamini-Hochberg, y combinaciones de dos
+- [x] `forja binaria` para medir una regla propia, con su examen del holdout aparte
+- [x] Calibración: sobre paseos aleatorios, ningún contrato confirmado por encima del equilibrio
+- [x] Informe y web
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

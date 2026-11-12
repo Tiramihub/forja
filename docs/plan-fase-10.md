@@ -170,4 +170,92 @@ revisión como siempre.
 - **Calibración** en verde: sin nada que encontrar, ningún contrato confirmado; con una reversión
   plantada (cerca del 65 %), la encuentra y confirma solo donde está.
 
+## La campaña binaria de verdad (2026-11-12)
+
+`forja binarias` (huella `13a1d38e470ab2df`, 50 min): los 28 pares del forex y el oro, M5 y M15,
+vencimientos de 1, 3 y 5 barras, pago del 80 % (equilibrio 55,6 %), hasta el corte del holdout de
+cada activo.
+
+| Etapa | Cuántos |
+|---|---|
+| Contratos mirados (patrón × vencimiento × dirección) | 25 056 |
+| Hipótesis (por encima de lo exigido, tras Benjamini-Hochberg y estables) | 45 |
+| Parejas de hipótesis medidas / que son hipótesis | 6 / 6 |
+| Confirmadas en el tramo siguiente | 2 |
+| Confirmadas con rendimiento esperado positivo | 2 |
+
+Las 45 hipótesis y sus 6 parejas son casi todas M5 (44 de 51) y de reversión (momentum y señales:
+RSI < 30 o > 70, la barra grande en contra), en los cruces del AUD y el NZD (NZDCAD 12, AUDNZD 11,
+AUDCAD 9, GBPNZD 5). Las 5 del día de la semana son el jueves (4 en AUDJPY, 1 en GBPAUD). En confirmación, la mayoría se queda entre
+el 56 y el 58 %: por encima del equilibrio, pero no lo bastante para pasar la corrección.
+
+| Contrato | Descubrimiento | Confirmación | q | Rendimiento esperado |
+|---|---|---|---|---|
+| AUDNZD M5, barra grande a la baja + RSI < 30, largo a 3 barras | 60,6 % (2424) | 60,5 % (2002) | 0,0002 | +8,9 % |
+| AUDJPY M15, jueves, corto a 3 barras | 64,3 % (574) | 63,2 % (383) | 0,04 | +13,7 % |
+
+**AUDJPY «jueves» es un artefacto del rollover.** `filtro.calendario` cuenta el día en la hora del
+servidor, así que el contrato entra en la primera barra del jueves del servidor, que son las
+21:00 o 22:00 UTC del miércoles: el rollover del triple swap. En esa barra el spread es 2,4 veces
+el normal (4,5 frente a 1,9 pb) y el precio medio se mueve porque el spread no se abre igual por
+los dos lados. El precio medio quita la parte simétrica del rollover, pero no la asimétrica. Ningún
+bróker de binarias liquida a esa cotización. No se lleva al examen.
+
+**AUDNZD M5 es la que vale la pena mirar.** Entra con el spread normal (2,5 pb) y fuera de la
+ventana del rollover acierta el 59,7 % en 3615 contratos: no depende de esa hora. Es una reversión
+de muy corto plazo en un cruce que se mueve en rango, que la campaña spot no podía pagar (el
+spread se come el movimiento) y que la binaria, con el pago fijo, sí aprovecha. Le falta su examen
+del holdout (`forja binaria --examen`), que gasta la única apertura del holdout de AUDNZD: la
+decide Adrián.
+
+## La campaña spot sobre el precio medio (patrones v2)
+
+`forja campana --procesos 4` (huella `b587fb3d1fea0fae`, 14 min). La comparación con la de la
+fase 9, que medía sobre el bid:
+
+| Etapa | Fase 9 (bid) | Fase 10 (medio) |
+|---|---|---|
+| Patrones mirados | 4330 | 4330 |
+| Significativos (Benjamini-Hochberg global) | 485 | 389 |
+| Hipótesis | 450 | 367 |
+| Confirmadas | 260 | 144 |
+| Cubren 1,5 veces el coste | 3 | 4 |
+| Candidatas (robusta o moderada) | 0 | 0 |
+
+Al pasar al precio medio desaparecen 116 confirmadas: eran el rebote del bid y el rollover. Las 4
+que cubren el coste (EURUSD H4 a las 12:00, corto; USDJPY H1 a las 05:00, corto; USDJPY H1 tras 5
+barras a la baja, largo; USDJPY H4 a las 04:00, corto) caen en la validación completa por el
+rendimiento fuera de muestra. BTCUSDT y ETHUSDT no entran: tienen barras sin ask ni spread.
+
+**Lo que dicen las dos juntas:** en spot, las reversiones cortas son reales pero no pagan el
+spread. Como binaria, con el pago fijo, una de ellas (AUDNZD M5) sale por encima del equilibrio en
+los dos tramos.
+
+**Para una fase siguiente:** marcar como sospechoso cualquier contrato o patrón que entre con un
+spread muy por encima de su mediana (como el de AUDJPY), o medirlo sin las barras del rollover.
+Hoy hay que verlo a mano.
+
+## Cierre de la fase 10 (2026-11-12)
+
+| Criterio | Estado |
+|---|---|
+| Medición sobre el precio medio en la radiografía y la campaña (patrones v2) | Hecho |
+| El contrato binario: acierto frente al equilibrio, prueba binomial y rendimiento esperado | Hecho |
+| Campaña binaria con descubrimiento, confirmación, Benjamini-Hochberg y parejas | Hecho |
+| `forja binaria` para una regla propia, con su examen del holdout aparte | Hecho |
+| Calibración: sobre paseos aleatorios, ningún contrato confirmado | Hecho |
+| Informe y web: embudo, contratos frente al equilibrio, botón «Binaria» en el lienzo | Hecho |
+
+**Revisión de cierre:** 1 hallazgo, corregido: los contratos de 3 y 5 barras podían solaparse y la
+prueba binomial los contaba como independientes (ver «Avance»). La campaña se relanzó antes de
+anotar nada en el registro.
+
+**Baterías:** Python 1410 en verde (1 omitida: la calibración completa, solo a mano); web 119 pruebas, eslint (sin errores; el aviso de `PantallaCartera` viene
+de la fase 6a) y tsc limpios; ruff, formato y mypy limpios. MT5 no hace falta: ni el generador ni
+los nodos cambian, y el único cambio del motor (guardar el estado de `filtro.regimen` en la memoria
+del mercado) lo cubren las pruebas golden de la batería.
+
+**Queda para Adrián:** decidir si AUDNZD M5 va al examen del holdout; lo de siempre: aceptar la
+actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
+
 Resultados sobre datos pasados.
