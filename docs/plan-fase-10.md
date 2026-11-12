@@ -1,6 +1,6 @@
 # Plan de la fase 10: opciones binarias, medidas sin artefactos
 
-**Estado:** propuesta (2026-11-12), pendiente de la revisión de Adrián.
+**Estado:** aprobado (2026-11-12), con todas las propuestas.
 
 ## Por qué esta fase
 
@@ -137,5 +137,14 @@ cualquier promesa: el resultado es un acierto sobre datos pasados frente a un pu
 6. **ADR.** Esto amplía el alcance de §1 y §16 (Forja es una plataforma de bots de MetaTrader): un
    ADR nuevo lo dice, y que Forja **mide** contratos binarios pero nunca los ejecuta.
 7. **Sesiones.** Como siempre, con la revisión al cierre.
+
+## Respuestas aprobadas (2026-11-12)
+
+Todas las propuestas: pago del 80 % por defecto (configurable); M5 y M15 con vencimientos de 1, 3
+y 5 barras; los empates cuentan como pérdida; los 28 pares de forex y el oro; relanzar también la
+campaña spot con el precio medio; un ADR nuevo (el 0056) para el alcance; y las sesiones y la
+revisión como siempre.
+
+## Avance
 
 Resultados sobre datos pasados.
