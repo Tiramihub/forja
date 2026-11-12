@@ -137,6 +137,11 @@ class PeticionPuertos(BaseModel):
     grafo: dict[str, Any]
 
 
+class PeticionCampana(BaseModel):
+    carpeta: str  # resultados/campana-…
+    id: str  # la hipótesis (su estrategia está en estrategias/<id>.json)
+
+
 class PeticionRecrear(BaseModel):
     grafo: dict[str, Any]
     puerto: str
@@ -682,6 +687,52 @@ def crear_app(
                 f"Recreada como EA desde {pet.puerto}",
             )
         return salida
+
+    # --- campañas (plan de la fase 9) ------------------------------------------------
+
+    @app.get("/api/campanas")
+    def lista_campanas() -> list[dict[str, Any]]:
+        """Las campañas del almacén, de la más reciente a la más antigua, con su embudo."""
+        out = []
+        base = raiz / "resultados"
+        for f in sorted(base.glob("campana-*/campana.json"), key=lambda p: -p.stat().st_mtime):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except OSError, json.JSONDecodeError:
+                continue
+            out.append({
+                "carpeta": f.parent.relative_to(raiz).as_posix(),
+                "huella": d.get("huella", "")[:16],
+                "activos": len(d.get("activos", [])),
+                "tfs": d.get("tfs", []),
+                "embudo": d.get("embudo", {}),
+                "actualizada": ts_a_iso(int(f.stat().st_mtime * 10**9)),
+            })  # fmt: skip
+        return out
+
+    @app.post("/api/campanas/estrategia", status_code=201)
+    def estrategia_de_campana(pet: PeticionCampana) -> dict[str, Any]:
+        """La estrategia de una hipótesis, guardada como nueva en el proyecto «Campañas» (que se
+        crea si no está), para abrirla en el lienzo."""
+        carpeta = ruta_resultado(pet.carpeta)
+        datos = json.loads((carpeta / "campana.json").read_text(encoding="utf-8"))
+        h = next((x for x in datos.get("hipotesis", []) if x.get("id") == pet.id), None)
+        if h is None or not h.get("estrategia"):
+            raise HTTPException(404, "esa hipótesis no tiene estrategia")
+        try:
+            g = cargar_fichero(ruta_resultado(f"{pet.carpeta}/{h['estrategia']}"))
+        except GrafoInvalido as e:
+            raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
+        lado = "largo" if h["direccion"] > 0 else "corto"
+        nombre = f"{h['simbolo']} {h['tf']} · {h['patron']} ({lado})"
+        with proyectos() as pr:
+            p = next((x for x in pr.proyectos() if x.nombre == "Campañas"), None)
+            if p is None:
+                p = pr.crear_proyecto("Campañas")
+            ya = next((e for e in pr.estrategias(p.id) if e.nombre == nombre), None)
+        if ya is not None:  # abrirla otra vez no la duplica
+            return {"estrategia": ya.__dict__}
+        return guardar_grafo_nuevo(p.id, nombre, g, f"Desde la campaña {datos['huella'][:16]}")
 
     # --- trabajos -----------------------------------------------------------------
 

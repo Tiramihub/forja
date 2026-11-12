@@ -390,6 +390,63 @@
   },
   {
    "categoria": "filtro",
+   "descripcion": "Cierto si la hora, el día de la semana, el mes o el día del mes del bróker cae en [desde, hasta] (con los dos extremos). Con «siguiente», mira la barra que abre al cerrar esta (su apertura más el periodo, por calendario): se sabe antes de que abra, así que no mira el futuro, y sirve para entrar justo en esa barra (plan de la fase 9).",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "barra": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "esta",
+      "siguiente"
+     ],
+     "por_defecto": "esta",
+     "tipo": "opcion"
+    },
+    "campo": {
+     "descripcion": "",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "hora",
+      "dia_semana",
+      "mes",
+      "dia_mes"
+     ],
+     "por_defecto": "hora",
+     "tipo": "opcion"
+    },
+    "desde": {
+     "descripcion": "Hora 0-23, día 0-6 (0 = lunes), mes 1-12 o día 1-31",
+     "max": 31,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "hasta": {
+     "descripcion": "Incluido; si es menor que «desde», da la vuelta",
+     "max": 31,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 23,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "senal": "senal"
+   },
+   "tipo": "filtro.calendario",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "filtro",
    "descripcion": "Cierto si el día del bróker de la barra no está excluido. Sus días son las exclusiones del Auto-Pro (ADR-0019).",
    "entradas": {},
    "entradas_opcionales": {},

@@ -637,6 +637,11 @@ qué.
      estratifican por trimestre y por hora de la entrada real. Para estrategias de un solo
      lado se compara además con "entrar todos los días a la misma hora, con las mismas
      salidas". Una ventaja que no supera ese control se clasifica como deriva del activo.
+   - **Cambio (ADR-0055):** en una regla de **calendario puro** (sus entradas solo dependen
+     de la hora, el día o el mes) la hora es la regla, y "entrar cada día a la misma hora"
+     sería la propia estrategia. Ahí la referencia es entrar en cada barra del mismo lado,
+     con las mismas salidas, y el azar se estratifica solo por trimestre. Sigue exigiendo
+     t ≥ 2 y ser mejor fuera de muestra.
    - **Cambio (ADR-0007):** el PBO solo se calcula cuando hay al menos 16 variantes
      registradas de la misma familia. Si no las hay, la capa dice "no aplica" y el peso
      lo lleva el Deflated Sharpe.
@@ -675,7 +680,7 @@ qué.
 | Monte Carlo | Probabilidad de ruina (capital bajo −50 %, configurable) | Menor que 1 % |
 | Multiactivo | Activos relacionados donde sobrevive | Al menos 50 % |
 | Contra el azar | Percentil frente a entradas aleatorias | Al menos 95 (corregido por el número de pruebas) |
-| Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" | Positiva con t ≥ 2 |
+| Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" (en una regla de calendario, con "entrar en cada barra"; ADR-0055) | Positiva con t ≥ 2 |
 | Deflated Sharpe | Probabilidad de que el Sharpe sea real | Al menos 0,95 |
 | PBO (ADR-0007) | Probabilidad de sobreajuste | Menor que 0,2 |
 
@@ -1079,7 +1084,8 @@ validación se calibra con estrategias de verdad conocida.
 ## 15. Plan por fases
 
 Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
-**Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. Al final
+**Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. **Cambio (ADR-0054):** una
+décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1195,6 +1201,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Regla de noticias de las prop firms comprobada contra el calendario
 - [x] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
 - [x] Sus «velas del futuro» como proyección medida en el Quant Lab
+
+### Fase 9: del hallazgo a la estrategia (ADR-0054)
+
+- [x] Campaña de radiografías sobre los activos del almacén, reanudable
+- [x] Descubrimiento y confirmación en tramos separados, con Benjamini-Hochberg sobre toda la campaña
+- [x] Hipótesis confirmadas que cubren costes, convertidas en estrategias mínimas sin optimizar
+- [x] Nodo `filtro.calendario` con lookahead, plantilla MQL y paridad real
+- [x] Validación de esas estrategias e informe con el embudo, en la CLI y en la web
+- [x] Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

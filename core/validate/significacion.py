@@ -9,6 +9,11 @@
    mediana de las reales, con las mismas salidas. La regla debe ganarle con t ≥ 2 (Welch) y
    ser mejor fuera de muestra; si no, el motivo es «deriva del activo». Siempre se informa
    del espejo y del reparto por lado.
+
+   **Cambio (ADR-0055):** en una regla de **calendario puro** (sus entradas solo dependen de la
+   hora, el día o el mes) la hora es la regla, y «entrar cada día a la misma hora» sería la
+   propia estrategia. Ahí la referencia es entrar en **cada barra** del mismo lado, con las mismas
+   salidas (la deriva del activo sin hora), y el azar se estratifica solo por trimestre.
 3. **Deflated Sharpe** (Bailey y López de Prado, 2014), con la N efectiva del registro.
 4. **PBO por CSCV** (Bailey, Borwein, López de Prado y Zhu, 2014), con S = 16, solo con al
    menos 16 variantes distintas (ADR-0007).
@@ -34,6 +39,7 @@ from scipy.stats import kurtosis, norm, skew, ttest_ind
 from core.engine import nucleo as nu
 from core.engine.mercado import Mercado
 from core.engine.motor import Config, Resultado, limite_tiempo, slippage
+from core.graph.catalogo import CATALOGO
 from core.graph.esquema import Grafo
 from core.optimize.espacio import Indice
 from core.trials.registro import Registro
@@ -156,11 +162,29 @@ def simulaciones_azar(cfg: ConfigSignificacion, n_efectiva: int) -> int:
     return int(min(cfg.azar_tope, max(cfg.azar_simulaciones, ceil(cfg.azar_resolucion / alfa))))
 
 
-def _estratos(m: Mercado) -> np.ndarray:
-    """Trimestre y hora del bróker de cada barra base."""
+# Nodos de una regla de calendario puro (ADR-0055): filtros de reloj y su lógica.
+CALENDARIO = frozenset({"filtro.calendario", "filtro.horario", "filtro.dia_semana",
+                        "logica.y", "logica.o", "logica.no"})  # fmt: skip
+FILTROS_DE_RELOJ = frozenset({"filtro.calendario", "filtro.horario", "filtro.dia_semana"})
+EJECUCION = frozenset({"orden", "salida", "riesgo", "gestion", "guardian"})
+
+
+def de_calendario(g: Grafo) -> bool:
+    """Sus entradas solo dependen del reloj: todos los nodos que no ejecutan son filtros de hora,
+    día o mes, o su lógica (y, o, no)."""
+    senales = [n for n in g.nodos if CATALOGO.obtener(n.tipo).categoria not in EJECUCION]
+    return (
+        bool(senales)
+        and all(n.tipo in CALENDARIO for n in senales)
+        and any(n.tipo in FILTROS_DE_RELOJ for n in senales)
+    )
+
+
+def _estratos(m: Mercado, con_hora: bool = True) -> np.ndarray:
+    """Trimestre y hora del bróker de cada barra base (solo trimestre, sin la hora)."""
     b = m.base
     mes = b.dia.astype("datetime64[D]").astype("datetime64[M]").astype(np.int64)
-    estr: np.ndarray = (mes // 3) * 24 + b.hora_broker // 60
+    estr: np.ndarray = (mes // 3) * 24 + (b.hora_broker // 60 if con_hora else 0)
     return estr
 
 
@@ -175,6 +199,7 @@ class ResultadoAzar:
     p: float
     percentil: float
     pasa: bool
+    con_hora: bool = True  # sin la hora en una regla de calendario (ADR-0055)
 
 
 def azar(
@@ -189,12 +214,14 @@ def azar(
     if not len(pos):
         return ResultadoAzar(0, 0.0, np.array([]), s, n_efectiva, alfa, 1.0, 0.0, False)
 
-    # Las barras base candidatas de cada estrato (la última no da para salir).
-    estr = _estratos(m)[: m.base.n - 1]
+    # Las barras base candidatas de cada estrato (la última no da para salir). En una regla de
+    # calendario la hora es la regla: solo el trimestre (ADR-0055).
+    con_hora = not de_calendario(g)
+    estr = _estratos(m, con_hora)[: m.base.n - 1]
     orden_k = np.argsort(estr, kind="stable")
     codigos, inicios = np.unique(estr[orden_k], return_index=True)
     fines = np.r_[inicios[1:], len(orden_k)]
-    est_pos = _estratos(m)[pos.k]
+    est_pos = _estratos(m, con_hora)[pos.k]
     grupos_pos = [(c, np.flatnonzero(est_pos == c)) for c in np.unique(est_pos)]
 
     rng = np.random.default_rng([semilla, 8])
@@ -245,6 +272,7 @@ def azar(
         p=p,
         percentil=float(np.mean(medias < real)) * 100,
         pasa=p <= alfa,
+        con_hora=con_hora,
     )
 
 
@@ -305,6 +333,7 @@ class ResultadoBeta:
     diferencia_oos: float | None = None
     hora: int | None = None
     referencia: np.ndarray = field(default_factory=lambda: np.array([]))
+    referencia_tipo: str = "diaria"  # o «todas_las_barras» en una regla de calendario (ADR-0055)
 
 
 def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> ResultadoBeta:
@@ -340,11 +369,18 @@ def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> Result
         ctx.registro.registrar_varias(pruebas)
         return ResultadoBeta(True, False, "sin_operaciones", media, reparto, t_espejo)
 
-    # Referencia: cada día, la primera barra base a la hora mediana de las entradas reales.
+    # Referencia: cada día, la primera barra base a la hora mediana de las entradas reales. En una
+    # regla de calendario puro, la apertura de cada barra de la estrategia (ADR-0055).
     b = m.base
-    hora = int(np.median(b.hora_broker[pos.k] // 60))
-    cand = np.flatnonzero(b.hora_broker[: b.n - 1] // 60 == hora)
-    k_ref = cand[np.r_[True, b.dia[cand][1:] != b.dia[cand][:-1]]] if len(cand) else cand
+    calendario = de_calendario(g)
+    hora: int | None = None
+    if calendario:
+        k_ref = np.unique(m.i0[m.i0 < b.n - 1])
+    else:
+        hora = int(np.median(b.hora_broker[pos.k] // 60))
+        cand = np.flatnonzero(b.hora_broker[: b.n - 1] // 60 == hora)
+        k_ref = cand[np.r_[True, b.dia[cand][1:] != b.dia[cand][:-1]]] if len(cand) else cand
+    tipo_ref = "todas_las_barras" if calendario else "diaria"
     sentido = 1.0 if lg == {"largo"} else -1.0
     n_ref = len(k_ref)
     con_stop = np.isfinite(pos.dist_stop)
@@ -389,7 +425,7 @@ def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> Result
             "azar",
             None,
             metricas={"n": n_ref, "media_r": float(ref.mean()) if n_ref else None, "t": t},
-            extra={"beta.referencia": "diaria", "beta.hora": hora},
+            extra={"beta.referencia": tipo_ref, "beta.hora": -1 if hora is None else hora},
         )
     )
     ctx.registro.registrar_varias(pruebas)
@@ -405,6 +441,7 @@ def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> Result
         diferencia_oos=dif_oos,
         hora=hora,
         referencia=ref,
+        referencia_tipo=tipo_ref,
     )
 
 

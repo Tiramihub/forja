@@ -378,6 +378,30 @@ def _horario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas
     return {"senal": (minuto >= desde) | (minuto < hasta)}
 
 
+@evaluador("filtro.calendario")
+def _calendario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Campos del reloj del bróker. «siguiente»: la apertura más el periodo en ese reloj, la misma
+    cuenta que hace el EA con la hora del servidor (no se convierte otra vez desde UTC)."""
+    local = m.calendario.broker(m.barra.ts)
+    if p["barra"] == "siguiente":
+        local = local + m.paso_ns
+    campo = p["campo"]
+    if campo == "hora":
+        v = (local % DIA_NS) // (3600 * 10**9)
+    elif campo == "dia_semana":
+        v = (local // DIA_NS + 3) % 7  # 1970-01-01 fue jueves
+    else:
+        fecha = local.astype("datetime64[ns]")
+        if campo == "mes":
+            v = fecha.astype("datetime64[M]").astype(np.int64) % 12 + 1
+        else:
+            v = (fecha.astype("datetime64[D]") - fecha.astype("datetime64[M]")).astype(np.int64) + 1
+    desde, hasta = int(p["desde"]), int(p["hasta"])
+    if desde <= hasta:
+        return {"senal": (v >= desde) & (v <= hasta)}
+    return {"senal": (v >= desde) | (v <= hasta)}
+
+
 @evaluador("filtro.dia_semana")
 def _dia_semana(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """El día del bróker de la barra se sabe en su apertura: no mira el futuro."""

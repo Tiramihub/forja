@@ -87,6 +87,7 @@ def _orden(nombre: str, desc: str) -> TipoNodo:
 EXPORTABLES = frozenset(
     {
         "datos.otro_timeframe",
+        "filtro.calendario",
         "filtro.dia_semana",
         "filtro.horario",
         "filtro.regimen",
@@ -464,6 +465,26 @@ def _nodos() -> list[TipoNodo]:
             descripcion=(
                 "Cierto si el día del bróker de la barra no está excluido. Sus días son las "
                 "exclusiones del Auto-Pro (ADR-0019)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="filtro.calendario",
+            categoria="filtro",
+            salidas={"senal": P.SENAL},
+            params={
+                "campo": _opcion(("hora", "dia_semana", "mes", "dia_mes"), "hora"),
+                "desde": _int(0, 31, 0, "Hora 0-23, día 0-6 (0 = lunes), mes 1-12 o día 1-31"),
+                "hasta": _int(0, 31, 23, "Incluido; si es menor que «desde», da la vuelta"),
+                "barra": _opcion(("esta", "siguiente"), "esta"),
+            },
+            descripcion=(
+                "Cierto si la hora, el día de la semana, el mes o el día del mes del bróker cae en "
+                "[desde, hasta] (con los dos extremos). Con «siguiente», mira la barra que abre al "
+                "cerrar esta (su apertura más el periodo, por calendario): se sabe antes de que "
+                "abra, así que no mira el futuro, y sirve para entrar justo en esa barra (plan de "
+                "la fase 9)."
             ),
         )
     )

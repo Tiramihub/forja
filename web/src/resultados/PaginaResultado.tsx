@@ -7,6 +7,7 @@ import { TIPOS_TRABAJO, versionDe } from "../lienzo/Trabajos";
 import { NOMBRE_TIPO, tipoDeCarpeta, useCarpeta, type Carpeta, type TipoResultado } from "./datos";
 import { Marco } from "./Marco";
 import { PantallaBacktest } from "./PantallaBacktest";
+import { ListaCampanas, PantallaCampana } from "./PantallaCampana";
 import { PantallaPortafolio, PantallaPropFirm, PantallaVigilancia } from "./PantallaCartera";
 import { PantallaEstres } from "./PantallaEstres";
 import { PantallaGenoma } from "./PantallaGenoma";
@@ -38,6 +39,7 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   vigilancia: PantallaVigilancia,
   genoma: PantallaGenoma,
   multiregimen: PantallaMultiRegimen,
+  campana: PantallaCampana,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */
@@ -78,6 +80,7 @@ function ListaResultados() {
         })}
         {lista.data && !hechos.length && <li className="paleta-nota">Aún no hay resultados.</li>}
       </ul>
+      <ListaCampanas />
       <p className="editor-pie-aviso">
         Resultados sobre datos pasados.
       </p>

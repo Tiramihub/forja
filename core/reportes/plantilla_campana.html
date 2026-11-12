@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaña {{ d.huella[:16] }}</title>
+<style>
+  :root { --fondo:#16171a; --panel:#1f2125; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8;
+          --lima:#c4ff1b; --rojo:#ff5c5c; --ambar:#f3d37a; --azul:#4c8dff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; color:var(--suave); font-size:12.5px; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); }
+  main { padding:8px 24px 32px; overflow-x:auto; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { padding:6px 10px; border:1px solid var(--borde); text-align:right; }
+  th { color:var(--suave); font-weight:500; }
+  td.t, th.t { text-align:left; }
+  .si { color:var(--lima); } .no { color:var(--suave); }
+  .robusto { background:rgba(196,255,27,.22); } .moderado { background:rgba(76,141,255,.22); }
+  .fragil { background:rgba(243,211,122,.22); } .rechazado { background:rgba(255,92,92,.18); }
+  .barra { display:inline-block; height:10px; background:var(--azul); border-radius:2px; }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  @media print { body { background:#fff !important; color:#000 !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campaña de radiografías</h1>
+  <p>{{ d.activos|length }} activos · {{ d.tfs|join(", ") }} · descubrimiento {{ (100 * d.reparto)|round|int }} % y confirmación {{ (100 - 100 * d.reparto)|round|int }} % del tramo anterior al corte · huella {{ d.huella[:16] }}</p>
+</header>
+<div class="aviso">Resultados sobre datos pasados. El holdout no se ha abierto: cada candidata se examina aparte.</div>
+<main>
+  <h2>Embudo</h2>
+  {% set tope = [d.embudo.mirados, 1]|max %}
+  <table>
+    {% for k, nombre in etapas %}
+    <tr><td class="t">{{ nombre }}</td><td>{{ d.embudo[k] }}</td>
+      <td class="t"><span class="barra" style="width:{{ [2, (300 * d.embudo[k] / tope)|round|int]|max if d.embudo[k] else 0 }}px"></span></td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Hipótesis</h2>
+  {% if d.hipotesis %}
+  <table>
+    <tr><th class="t">Activo</th><th class="t">TF</th><th class="t">Patrón</th><th class="t">Lado</th>
+        <th>Ventaja (desc.)</th><th>q (desc.)</th><th>Ventaja (conf.)</th><th>q (conf.)</th>
+        <th>Bruto por operación</th><th>Coste</th><th class="t">Confirmada</th><th class="t">Cubre coste</th><th class="t">Validación</th></tr>
+    {% for h in d.hipotesis %}
+    <tr><td class="t">{{ h.simbolo }}</td><td class="t">{{ h.tf }}</td><td class="t">{{ h.seccion }} · {{ h.patron }}</td>
+        <td class="t">{{ "largo" if h.direccion > 0 else "corto" }}</td>
+        <td>{{ h.descubrimiento.ventaja|pct }}</td><td>{{ h.descubrimiento.q|num }}</td>
+        <td>{{ h.confirmacion.ventaja|pct }}</td><td>{{ h.confirmacion.q|num }}</td>
+        <td>{{ h.confirmacion.bruto|pct }}</td><td>{{ h.confirmacion.coste|pct }}</td>
+        <td class="t {{ 'si' if h.confirmada else 'no' }}">{{ "sí" if h.confirmada else "no" }}</td>
+        <td class="t {{ 'si' if h.cubre_coste else 'no' }}">{{ "sí" if h.cubre_coste else "no" }}</td>
+        {% if h.validacion %}{% set v = h.validacion %}
+        <td class="t {{ v.veredicto or '' }}">{% if v.veredicto %}<a style="color:inherit" href="../{{ v.carpeta }}/reporte.html">{{ nombres[v.veredicto] }}</a>{% else %}error{% endif %}</td>
+        {% else %}<td class="t no">—</td>{% endif %}</tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="nota">Ningún patrón pasó la corrección de toda la campaña y la estabilidad en tercios: no hay hipótesis que confirmar.</p>
+  {% endif %}
+
+  {% if d.coherentes %}
+  <h2>El mismo patrón en varios activos</h2>
+  <table>
+    <tr><th class="t">TF</th><th class="t">Patrón</th><th class="t">Lado</th><th class="t">Activos</th></tr>
+    {% for g in d.coherentes %}
+    <tr><td class="t">{{ g.tf }}</td><td class="t">{{ g.seccion }} · {{ g.patron }}</td><td class="t">{{ "largo" if g.direccion > 0 else "corto" }}</td><td class="t">{{ g.activos|join(", ") }}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="nota">Como información: esos activos están correlacionados, así que coincidir no suma significación.</p>
+  {% endif %}
+
+  {% if d.avisos %}<h2>Avisos</h2><ul>{% for a in d.avisos %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+  <p class="nota">Cada patrón mirado cuenta en el registro de pruebas, en la familia de la campaña; cada estrategia validada hereda esa familia, así que su Deflated Sharpe cuenta toda la búsqueda.</p>
+</main>
+</body>
+</html>
