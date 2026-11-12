@@ -1,6 +1,6 @@
 # Plan de la fase 8: los pendientes de v1
 
-**Estado:** aprobado (2026-11-12), con todas las propuestas.
+**Estado:** aprobado (2026-11-12), con todas las propuestas; cerrado el mismo día (ver el cierre al final).
 
 Forja v1 está cerrada (`docs/cierre-v1.md`). Esta fase recoge los dos pendientes que necesitan
 código y un plan: el **calendario de noticias** (pendiente desde la fase 5) y **Pattern Scalp**
@@ -184,5 +184,31 @@ primero las noticias y después Pattern Scalp; y las sesiones y la revisión com
   registro. En XAUUSD H1, hasta el corte del holdout (124 723 barras): 51,6 % de aciertos, Brier
   0,2507 y un camino peor que no proyectar nada: **no mejora al azar** y se dibuja solo como
   referencia. En el replay, una línea discontinua «proyección» después de la vela visible.
+
+## Cierre de la fase 8 (2026-11-12)
+
+| Criterio | Estado |
+|---|---|
+| Calendario en el almacén, desde MT5 o CSV propio, con manifiesto y huella | Hecho |
+| Pausa por noticias en el motor y en el EA, con lookahead, plantilla y paridad real (ref. 44) | Hecho |
+| La regla de noticias de las prop firms se comprueba contra el calendario | Hecho |
+| Pattern Scalp en el motor y en el EA, con golden, lookahead y paridad real (ref. 45) | Hecho |
+| Proyección medida en el Quant Lab y dibujada en el replay, sin entrar en el motor | Hecho |
+
+**Revisión de cierre:** 7 hallazgos. Corregidos 5: una exportación fallida borraba el CSV del
+EA (ahora se restaura el anterior); la caché de la ventana no veía un calendario nuevo; el aviso
+de cobertura solo llegaba al backtest (ahora también a la validación) y la documentación prometía
+comprobaciones que el código no hacía; el replay recalculaba la proyección en cada petición.
+Documentados 2 en el ADR-0053: los eventos sin hora concreta no pausan, y en los índices las
+monedas del motor salen de la ficha, que puede no coincidir con las que da el bróker.
+
+**Baterías:** Python 1362 en verde (1 omitida: la calibración completa, solo a mano); API 15;
+web 115; ruff, formato y mypy limpios. MT5, una a una: 114 pruebas (compilación de las 45
+referencias, golden de los nodos, modelos y paridad real) en verde; dos cayeron la primera vez
+porque el terminal se cerró sin exportar las barras (el actualizador de MT5 seguía pendiente) y
+pasaron al repetirlas.
+
+**Queda para Adrián:** aceptar la actualización de MT5 (build 6316), que mientras está pendiente
+cierra el terminal de vez en cuando; y lo de siempre: MT4, Docker, Oracle y Telegram.
 
 Resultados sobre datos pasados.
