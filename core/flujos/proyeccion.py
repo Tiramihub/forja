@@ -56,7 +56,9 @@ def proyeccion(
     p = {"patron": 20, "vecinos": 30, "horizonte": 5, "memoria": 2000, "peso_markov": 0.5}
     p |= {k: v for k, v in (params or {}).items() if k in PARAMS and v is not None}
     m, ficha, ds, corte, avisos = mercado_hasta_corte(simbolo, tf, almacen, registro, dataset_id)
-    medida = medir(m.barra.c, **p)
+    medida = medir(m.barra.c, patron=int(p["patron"]), vecinos=int(p["vecinos"]),
+                   horizonte=int(p["horizonte"]), memoria=int(p["memoria"]),
+                   peso_markov=float(p["peso_markov"]))  # fmt: skip
     g = grafo_de(p, tf)
     clave = {"simbolo": simbolo, "tf": tf, "dataset": ds, "params": p}
     carpeta, rel = _carpeta(almacen, "proyeccion", clave)

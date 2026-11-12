@@ -159,8 +159,10 @@ def _proyeccion(grafo: Grafo | None, m: Mercado, i: int, f: int) -> dict[str, An
 
     q = {k: p.valor for k, p in nodo.params.items()}
     defecto = CATALOGO.obtener("ia.pattern_scalp").params
-    v = {k: q.get(k, defecto[k].por_defecto) for k in ("patron", "vecinos", "horizonte",
-                                                        "memoria", "peso_markov")}  # fmt: skip
+    v: dict[str, Any] = {
+        k: q.get(k, defecto[k].por_defecto)
+        for k in ("patron", "vecinos", "horizonte", "memoria", "peso_markov")
+    }
     _, _, camino = pattern_scalp(m.barra.c, int(v["patron"]), int(v["vecinos"]),
                                  int(v["horizonte"]), int(v["memoria"]),
                                  float(v["peso_markov"]))  # fmt: skip
