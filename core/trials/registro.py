@@ -521,6 +521,22 @@ class Registro:
                 ) from e
             return AperturaHoldout(int(cursor.lastrowid or 0), previas)
 
+    def apertura_sin_veredicto(self, simbolo: str, hash_logica: str) -> AperturaHoldout | None:
+        """La apertura de esa estrategia en el activo que quedó sin veredicto (un examen que se
+        cortó a medias), para completarla en vez de abrir otra; o `None`."""
+        fila = self._con.execute(
+            "SELECT id FROM apertura_holdout WHERE simbolo = ? AND hash_logica = ? "
+            "AND veredicto IS NULL",
+            (simbolo, hash_logica),
+        ).fetchone()
+        if fila is None:
+            return None
+        previas = self._con.execute(
+            "SELECT count(*) FROM apertura_holdout WHERE simbolo = ? AND id < ?",
+            (simbolo, fila["id"]),
+        ).fetchone()[0]
+        return AperturaHoldout(int(fila["id"]), int(previas))
+
     def cerrar_holdout(self, apertura_id: int, veredicto: str) -> None:
         with self._transaccion() as con:
             con.execute(

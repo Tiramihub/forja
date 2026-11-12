@@ -96,6 +96,30 @@ def test_una_regla_propia_y_su_examen(almacen: Almacen, tmp_path: Path) -> None:
             examen_binario(r.carpeta, almacen=almacen, registro=reg)
 
 
+def test_el_examen_con_ruta_relativa_y_a_medias(
+    almacen: Almacen, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Con la carpeta relativa al directorio de trabajo, el examen no puede fallar después de abrir
+    el holdout; y si una apertura de la misma regla quedó sin veredicto (el examen se cortó), se
+    completa esa misma en vez de abrir otra."""
+    ruta = _regla(tmp_path, "rachas:tras 3 barras al alza", "corto")
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        r = binaria_regla(ruta, "EURUSD", "M15", almacen=almacen, registro=reg, vencimiento=1)
+        from core.graph.hash import hash_familia, hash_logica
+        from core.graph.migrar import cargar_fichero
+
+        g = cargar_fichero(r.carpeta / "estrategia.json")
+        reg.abrir_holdout("EURUSD", "M15", hash_logica(g), familia=hash_familia(g))  # a medias
+        monkeypatch.chdir(almacen.raiz)
+        ex = examen_binario(r.carpeta.relative_to(almacen.raiz), almacen=almacen, registro=reg)
+        assert ex.datos["examen"]["veredicto"] == "superado"
+        assert ex.datos["examen"]["aperturas"] == 1
+        assert reg.aperturas("EURUSD") == 1
+        assert [a["veredicto"] for a in reg.aperturas_de("EURUSD")] == ["superado"]
+        with pytest.raises(HoldoutYaAbierto):
+            examen_binario(r.carpeta, almacen=almacen, registro=reg)
+
+
 def test_sin_ventaja_no_se_gasta_el_holdout(almacen: Almacen, tmp_path: Path) -> None:
     ruta = _regla(tmp_path, "rachas:tras 3 barras al alza", "corto")
     with Registro(almacen.raiz / "forja.sqlite") as reg:
