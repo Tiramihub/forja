@@ -1079,7 +1079,8 @@ validación se calibra con estrategias de verdad conocida.
 ## 15. Plan por fases
 
 Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
-**Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. Al final
+**Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. **Cambio (ADR-0054):** una
+décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1195,6 +1196,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Regla de noticias de las prop firms comprobada contra el calendario
 - [x] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
 - [x] Sus «velas del futuro» como proyección medida en el Quant Lab
+
+### Fase 9: del hallazgo a la estrategia (ADR-0054)
+
+- [ ] Campaña de radiografías sobre los activos del almacén, reanudable
+- [ ] Descubrimiento y confirmación en tramos separados, con Benjamini-Hochberg sobre toda la campaña
+- [ ] Hipótesis confirmadas que cubren costes, convertidas en estrategias mínimas sin optimizar
+- [ ] Nodo `filtro.calendario` con lookahead, plantilla MQL y paridad real
+- [ ] Validación de esas estrategias e informe con el embudo, en la CLI y en la web
+- [ ] Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

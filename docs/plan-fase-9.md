@@ -1,6 +1,6 @@
 # Plan de la fase 9: del hallazgo a la estrategia
 
-**Estado:** propuesta (2026-11-12), pendiente de la revisión de Adrián.
+**Estado:** aprobado (2026-11-12), con todas las propuestas.
 
 Forja tiene todas las piezas para buscar una ventaja: la radiografía de mercado (14 secciones, con
 Benjamini-Hochberg y estabilidad en tercios), el Quant Lab, «Recrear como EA», la validación
@@ -171,5 +171,14 @@ puede ser una fase posterior, cuando haya patrones confirmados).
    CLI y el informe HTML.
 8. **Sesiones.** Propuesta: como siempre, una sesión por bloque del orden de trabajo, con la
    revisión al cierre.
+
+## Respuestas aprobadas (2026-11-12)
+
+Todas las propuestas: los 37 activos del almacén; H1 y H4; 60 % de descubrimiento y 40 % de
+confirmación, por tiempo; ventaja en la confirmación ≥ 1,5 × el coste; la campaña no abre el
+holdout (cada candidata se examina cuando Adrián lo diga); salida por tiempo al horizonte medido y
+stop de 2 ATR; una página web sencilla; y las sesiones y la revisión como siempre.
+
+## Avance
 
 Resultados sobre datos pasados.
