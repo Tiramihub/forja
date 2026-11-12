@@ -84,9 +84,9 @@ def medir(
     n = len(c)
     t = np.flatnonzero(np.isfinite(prob[: max(0, n - horizonte)]))
     if len(t) == 0:
-        return MedidaProyeccion(0, float("nan"), 1.0, float("nan"), 0.25, float("nan"),
-                                float("nan"), [], False,
-                                ["No hay barras con proyección: hace falta más historia."])  # fmt: skip
+        nada = ["No hay barras con proyección: hace falta más historia."]
+        nan = float("nan")
+        return MedidaProyeccion(0, nan, 1.0, nan, 0.25, nan, nan, [], False, nada)
     p = prob[t]
     real = c[t + horizonte] > c[t]
     total = _tramo("todo", p, real)

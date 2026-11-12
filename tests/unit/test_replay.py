@@ -194,7 +194,8 @@ def test_los_datos_leidos_una_vez_dan_lo_mismo(tmp_path: Path) -> None:
 
 
 def test_la_proyeccion_de_pattern_scalp_llega_a_la_pantalla(tmp_path: Path) -> None:
-    """Fase 8, §5: con un Pattern Scalp en el grafo, las velas traen su camino medio; sin él, nada."""
+    """Fase 8, §5: con un Pattern Scalp en el grafo, las velas traen su camino medio; sin él,
+    nada."""
     from core.graph.migrar import cargar_fichero
 
     alm = _almacen(tmp_path)
