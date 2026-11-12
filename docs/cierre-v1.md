@@ -26,8 +26,8 @@ Todos marcados en `docs/spec.md` salvo uno, el MQL4. Lo que cada fase dejó escr
 | Fase | Criterio | Estado |
 |---|---|---|
 | 3 | Generador MQL4 | Generado y con sus instantáneas, **sin compilar ni medir**: no hay MT4 en el PC |
-| 5 | Guardian: hora de noticias | **Pendiente**: necesita un calendario de noticias que Forja no tiene |
-| 5 | Indicadores reconstruidos: Pattern Scalp | **Pendiente**: el plan de la fase 5 lo pasó a la 7, y el plan aprobado de la fase 7 no lo incluyó |
+| 5 | Guardian: hora de noticias | **Hecho en la fase 8**: calendario de MT5 y `guardian.pausa_noticias`, con paridad real (ref. 44) |
+| 5 | Indicadores reconstruidos: Pattern Scalp | **Hecho en la fase 8**: `ia.pattern_scalp`, con golden y paridad real (ref. 45) |
 | 5 | Market Cipher | Hecho como aproximación, con su nombre honesto |
 | 7 | Paper trading en Oracle | Hecho en el PC (ADR-0052); Oracle, cuando exista la cuenta |
 | 7 | Docker Compose | Escrito y comprobado sin Docker; **la imagen no se ha construido** (no hay Docker en el PC) |
