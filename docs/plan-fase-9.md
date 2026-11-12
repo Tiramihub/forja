@@ -114,7 +114,7 @@ puede ser una fase posterior, cuando haya patrones confirmados).
 - **Lo que hay que saber:** la validación mira todo el tramo anterior al corte, también la parte
   de descubrimiento. Por eso la confirmación del paso 3 es la prueba limpia, y la validación añade
   costes reales, walk-forward, Monte Carlo, multiactivo y beta. El holdout sigue sin tocar.
-- **Candidatas al examen:** las que salen «aprobado» o «robusto». La campaña se para ahí.
+- **Candidatas al examen:** las que salen «robusto» o «moderado» (las que pasan todas las capas). La campaña se para ahí.
 
 ## 7. El informe y la web
 

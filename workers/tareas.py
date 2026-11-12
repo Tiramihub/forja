@@ -32,6 +32,7 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "inversa": ("estrategia",),
     "mercado": (),
     "escaner": (),
+    "campana": (),
     "propfirm": ("estrategia",),
     "genoma": ("estrategia",),
     "multiregimen": (),
@@ -59,6 +60,7 @@ TAREAS: dict[str, Tarea] = {
     "inversa": Tarea("workers.tareas:inversa", pesada=True),
     "mercado": Tarea("workers.tareas:mercado", pesada=False),
     "escaner": Tarea("workers.tareas:escaner", pesada=True),
+    "campana": Tarea("workers.tareas:campana", pesada=True),
     "propfirm": Tarea("workers.tareas:propfirm", pesada=False),
     "genoma": Tarea("workers.tareas:genoma", pesada=True),
     "multiregimen": Tarea("workers.tareas:multiregimen", pesada=True),
@@ -361,6 +363,13 @@ def escaner(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
     r = lanzar_escaner(analizar("escaner", opciones), progreso)
     best = [f["familia"] for f in r.datos["familias"] if f["marca"] == "best"]
     return {"carpeta": _relativa(r.carpeta), "best": best[0] if best else None, "avisos": r.avisos}
+
+
+def campana(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.campana import lanzar_campana
+
+    r = lanzar_campana(analizar("campana", opciones), progreso)
+    return {"carpeta": _relativa(r.carpeta), "embudo": r.datos["embudo"], "avisos": r.avisos}
 
 
 def propfirm(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:

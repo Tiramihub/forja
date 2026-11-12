@@ -82,6 +82,20 @@ def mercado_hasta_corte(
     simbolo: str, tf: str, almacen: Almacen, registro: Registro, dataset_id: str | None = None
 ) -> tuple[Mercado, FichaSimbolo, str, str, list[str]]:
     """El mercado de un símbolo hasta el corte de su holdout, con su ficha y su dataset."""
+    ms, ficha, ds_id, corte, avisos = mercados_hasta_corte(
+        simbolo, [tf], almacen, registro, dataset_id
+    )
+    return ms[0], ficha, ds_id, corte, avisos
+
+
+def mercados_hasta_corte(
+    simbolo: str,
+    tfs: list[str],
+    almacen: Almacen,
+    registro: Registro,
+    dataset_id: str | None = None,
+) -> tuple[list[Mercado], FichaSimbolo, str, str, list[str]]:
+    """Como `mercado_hasta_corte`, en varias temporalidades leyendo los datos una sola vez."""
     ficha = fichas_ejemplo().get(simbolo)
     if ficha is None:
         raise ErrorBacktest(f"no hay ficha de símbolo para {simbolo}")
@@ -93,16 +107,13 @@ def mercado_hasta_corte(
     tabla = recortar(tabla, int(ts[0]), a_ns(corte), TF_NS[tf_base])
     if tabla.num_rows == 0:
         raise ErrorBacktest("no hay barras antes del corte del holdout")
-    m = construir(
-        tabla,
-        tf_base,
-        tf,
-        ficha,
-        conversion=serie_conversion(almacen, ficha),
-        dataset_id=ds.dataset_id,
-    )
+    conversion = serie_conversion(almacen, ficha)
+    ms = [
+        construir(tabla, tf_base, tf, ficha, conversion=conversion, dataset_id=ds.dataset_id)
+        for tf in tfs
+    ]
     avisos = [f"Datos hasta el corte del holdout de {simbolo} ({corte}): lo de después no se mira."]
-    return m, ficha, ds.dataset_id, corte, avisos
+    return ms, ficha, ds.dataset_id, corte, avisos
 
 
 def coste_ida_vuelta(m: Mercado, ficha: FichaSimbolo, senal: np.ndarray) -> float:

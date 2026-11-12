@@ -38,7 +38,7 @@ from workers.cola import ESTADOS_FINALES, Cancelado, Cola, ErrorPeticion, Tarea,
 
 REMOTAS = frozenset({
     "optimizar", "autopro", "validar", "validar-lote", "estres", "inversa", "escaner", "genoma",
-    "multiregimen", "papel",
+    "multiregimen", "papel", "campana",
 })  # fmt: skip
 CAMPOS = ("id", "tipo", "opciones", "estado", "creado", "empezado", "terminado", "avance",
           "resultado", "error")  # fmt: skip

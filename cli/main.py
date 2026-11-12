@@ -9,6 +9,7 @@ import core
 from cli import (
     autopro,
     backtest,
+    campana,
     datos,
     estres,
     exportar,
@@ -78,6 +79,7 @@ def construir_parser() -> argparse.ArgumentParser:
     quantlab.registrar(sub)
     propfirm.registrar(sub)
     proyeccion.registrar(sub)
+    campana.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
