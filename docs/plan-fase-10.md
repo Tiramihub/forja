@@ -204,9 +204,23 @@ bróker de binarias liquida a esa cotización. No se lleva al examen.
 **AUDNZD M5 es la que vale la pena mirar.** Entra con el spread normal (2,5 pb) y fuera de la
 ventana del rollover acierta el 59,7 % en 3615 contratos: no depende de esa hora. Es una reversión
 de muy corto plazo en un cruce que se mueve en rango, que la campaña spot no podía pagar (el
-spread se come el movimiento) y que la binaria, con el pago fijo, sí aprovecha. Le falta su examen
-del holdout (`forja binaria --examen`), que gasta la única apertura del holdout de AUDNZD: la
-decide Adrián.
+spread se come el movimiento) y que la binaria, con el pago fijo, sí aprovecha.
+
+**Su examen del holdout (Adrián lo aprobó): superado.** `forja binaria` (carpeta
+`binaria-2f77c70bc8f57540`) repite antes del corte lo de la campaña: 60,5 % en 4426 contratos
+(p ≈ 1e-11). En el holdout de AUDNZD (desde el 2022-11-13) acierta el **61,0 % en 1424 contratos**
+frente al 55,6 % exigido (la tasa base es el 50,0 %), p ≈ 1,7e-5, con un rendimiento esperado de
++9,8 % por contrato. Es la primera apertura del holdout de AUDNZD.
+
+El primer intento se cortó por un fallo de Forja: con la carpeta en ruta relativa, el examen abría
+el holdout y caía al anotar la prueba, antes de medir nada visible. La apertura quedó sin veredicto.
+Arreglado: ahora todo lo que puede fallar va antes de abrir, y una apertura de la misma regla sin
+veredicto se completa (es la misma medida, determinista) en vez de contar como otra. El veredicto
+está en esa única apertura.
+
+Lo que el examen no dice: la medida es sobre el precio medio de Dukascopy, y cada bróker de
+binarias liquida a su propia cotización y con su pago. Antes de operarla, conviene comprobar el
+pago real del bróker para AUDNZD a 15 minutos y que su cotización siga a la del mercado.
 
 ## La campaña spot sobre el precio medio (patrones v2)
 
@@ -248,14 +262,16 @@ Hoy hay que verlo a mano.
 
 **Revisión de cierre:** 1 hallazgo, corregido: los contratos de 3 y 5 barras podían solaparse y la
 prueba binomial los contaba como independientes (ver «Avance»). La campaña se relanzó antes de
-anotar nada en el registro.
+anotar nada en el registro. Después, en el examen de AUDNZD, salió el de la ruta relativa (ver
+arriba), también corregido y con su prueba.
 
 **Baterías:** Python 1410 en verde (1 omitida: la calibración completa, solo a mano); web 119 pruebas, eslint (sin errores; el aviso de `PantallaCartera` viene
 de la fase 6a) y tsc limpios; ruff, formato y mypy limpios. MT5 no hace falta: ni el generador ni
 los nodos cambian, y el único cambio del motor (guardar el estado de `filtro.regimen` en la memoria
 del mercado) lo cubren las pruebas golden de la batería.
 
-**Queda para Adrián:** decidir si AUDNZD M5 va al examen del holdout; lo de siempre: aceptar la
+**Queda para Adrián:** comprobar el pago y la cotización de su bróker para AUDNZD antes de operar
+la regla; lo de siempre: aceptar la
 actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
 
 Resultados sobre datos pasados.
