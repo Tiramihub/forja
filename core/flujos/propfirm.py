@@ -104,6 +104,36 @@ def _fin_de_semana(ops: Any) -> int:
     return n
 
 
+def operaciones_en_noticias(ops: Any, ficha: Any, minutos: int) -> list[dict[str, Any]] | None:
+    """Las operaciones abiertas o cerradas a menos de `minutos` de una noticia de alta importancia
+    de las monedas del símbolo (fase 8), con su evento. None si no hay calendario."""
+    from core.data import calendario as cal
+
+    tabla, _ = cal.activo()
+    if tabla is None:
+        return None
+    imp = tabla.column("importancia").to_numpy()
+    mon = np.asarray(tabla.column("moneda").to_pylist(), dtype=object)
+    sel = (imp >= 3) & np.isin(mon, list(cal.monedas_de(ficha)))
+    ev = tabla.column("ts").to_numpy()[sel]
+    nombres = np.asarray(tabla.column("nombre").to_pylist(), dtype=object)[sel]
+    orden = np.argsort(ev, kind="stable")
+    ev, nombres = ev[orden], nombres[orden]
+    margen = minutos * 60 * 10**9
+    out = []
+    for o in ops.to_pylist() if ops.num_rows else []:
+        for cuando, momento in (("entrada", o["entrada_ts"]), ("salida", o["salida_ts"])):
+            if o["motivo"] == "fin_datos" and cuando == "salida":
+                continue  # el final de los datos no es una salida de verdad
+            k = int(np.searchsorted(ev, momento - margen, side="left"))
+            if k < len(ev) and ev[k] <= momento + margen:
+                fila = {"orden": o["orden"], cuando: ts_a_iso(int(momento))}
+                fila |= {"evento": str(nombres[k]), "hora_evento": ts_a_iso(int(ev[k]))}
+                out.append(fila)
+                break
+    return out
+
+
 def _dias(grafo: Grafo, m: Any, cfg: Config, desde_ns: int) -> tuple[Dias, Any]:
     r = ejecutar(grafo, m, cfg)
     ts = m.barra.ts
@@ -167,6 +197,19 @@ def estudio_prop(
     )
     confirmado.factor_riesgo = elegido.factor_riesgo
     fds = _fin_de_semana(r_base.operaciones)
+    en_noticias: list[dict[str, Any]] | None = None
+    if perfil.noticias:
+        en_noticias = operaciones_en_noticias(r_base.operaciones, ficha, perfil.noticias_minutos)
+        if en_noticias is None:
+            avisos.append("La regla de noticias no se comprueba: falta el calendario "
+                          "(forja datos calendario).")  # fmt: skip
+        elif en_noticias:
+            avisos.append(
+                f"{len(en_noticias)} operaciones se abren o se cierran a menos de "
+                f"{perfil.noticias_minutos} minutos de una noticia de alta importancia: el "
+                "challenge las cuenta como incumplimiento (guardian.pausa_noticias con cerrar = si "
+                "las evita)."
+            )
     if perfil.fin_de_semana and fds:
         avisos.append(
             f"{fds} operaciones siguen abiertas el fin de semana: el EA debe cerrarlas antes "
@@ -220,6 +263,7 @@ def estudio_prop(
         "ajuste": [asdict(s) for s in sims],
         "confirmado": asdict(confirmado),
         "fin_de_semana": fds,
+        "noticias": en_noticias,
         "avisos": avisos,
         "nota": "Resultados sobre datos pasados.",
     }

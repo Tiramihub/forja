@@ -48,6 +48,8 @@ Todos marcados en `docs/spec.md` salvo uno, el MQL4. Lo que cada fase dejó escr
 6. **Calendario de noticias**: para la regla de la hora de noticias del Guardian y la de las
    prop firms (pregunta 6 del plan de la fase 6).
 
+Los puntos 5 y 6 quedan hechos en la **fase 8** (`docs/plan-fase-8.md`, ADR-0053).
+
 ## Cómo arrancar
 
 ```

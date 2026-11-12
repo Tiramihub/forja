@@ -381,6 +381,28 @@ def _puerta_confianza(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -
     return {"senal": np.asarray(e["senal"], bool) & ok}
 
 
+@evaluador("ia.pattern_scalp")
+def _pattern_scalp(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Pattern Scalp (plan de la fase 8, §4): vecinos por Pearson solo con desenlace conocido,
+    bayes y Markov (`core/indicators/patrones.py`). En caché por mercado: es caro."""
+    import json
+
+    from core.indicators.patrones import pattern_scalp
+
+    x = np.asarray(e["serie"], np.float64)
+    claves = ("patron", "vecinos", "horizonte", "memoria", "peso_markov")
+    clave = "pattern:" + json.dumps([float(p[k]) for k in claves] + [hash(x.tobytes())])
+    if clave not in m.memo:
+        prob, sim, _ = pattern_scalp(x, int(p["patron"]), int(p["vecinos"]), int(p["horizonte"]),
+                                     int(p["memoria"]), float(p["peso_markov"]))  # fmt: skip
+        m.memo[clave] = (prob, sim)
+    prob, sim = m.memo[clave]
+    u = float(p["umbral"])
+    limpio = np.nan_to_num(prob, nan=0.5)
+    return {"probabilidad": prob, "similitud": sim, "senal_largo": limpio >= u,
+            "senal_corto": limpio <= 1.0 - u}  # fmt: skip
+
+
 @evaluador("ia.smart_router")
 def _smart_router(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     """La señal de la sub-estrategia del régimen de cada barra (ADR-0045): el clasificador de 7

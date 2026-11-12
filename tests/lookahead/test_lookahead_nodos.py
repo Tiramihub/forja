@@ -104,6 +104,10 @@ def _entradas(tipo: str, m: Mercado) -> dict[str, np.ndarray]:
     return e
 
 
+# Los que con sus valores por defecto no llegan a dar nada con estos datos: unos a su medida.
+A_MEDIDA = {
+    "ia.pattern_scalp": {"memoria": 100, "patron": 8, "vecinos": 10, "horizonte": 3},
+}
 SERIES = sorted(t for t in EVALUADORES if not t.startswith("fuente."))
 FUENTES = sorted(t for t in EVALUADORES if t.startswith("fuente."))
 
@@ -113,6 +117,7 @@ FUENTES = sorted(t for t in EVALUADORES if t.startswith("fuente."))
 def test_lookahead_nodo(tipo: str, tf: str) -> None:
     completo_m = _mercado(tf)
     params = _params_por_defecto(tipo) if not tipo.startswith("fuente.") else {}
+    params |= A_MEDIDA.get(tipo, {})
     completo = EVALUADORES[tipo](completo_m, _entradas(tipo, completo_m), params)
     for corte_barra in (40, 200, completo_m.barra.n - 3):
         k = int(completo_m.i1[corte_barra])  # base (sin fin de semana) hasta esa barra

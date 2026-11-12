@@ -1,0 +1,121 @@
+{
+  "schema_version": "1.1",
+  "id": "familia-pattern-scalp",
+  "nombre": "Familia: Pattern Scalp (reconstrucción)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "ps",
+      "tipo": "ia.pattern_scalp",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "patron": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "vecinos": {
+          "valor": 30,
+          "optimizable": false
+        },
+        "horizonte": {
+          "valor": 5,
+          "optimizable": false
+        },
+        "memoria": {
+          "valor": 500,
+          "optimizable": false
+        },
+        "peso_markov": {
+          "valor": 0.5,
+          "optimizable": false
+        },
+        "umbral": {
+          "valor": 0.6,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rapida",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20
+        }
+      }
+    },
+    {
+      "id": "lenta",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 50
+        }
+      }
+    },
+    {
+      "id": "cruce",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "rapida",
+        "b": "lenta"
+      }
+    },
+    {
+      "id": "entra",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce",
+        "b": "ps.senal_largo"
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "entra"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "distancia": {
+          "valor": 15.0
+        },
+        "unidad": {
+          "valor": "precio"
+        }
+      }
+    }
+  ]
+}

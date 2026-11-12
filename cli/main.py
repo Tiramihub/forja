@@ -20,6 +20,7 @@ from cli import (
     paridad,
     portafolio,
     propfirm,
+    proyeccion,
     quantlab,
     validar,
     vigilar,
@@ -76,6 +77,7 @@ def construir_parser() -> argparse.ArgumentParser:
     paridad.registrar(sub)
     quantlab.registrar(sub)
     propfirm.registrar(sub)
+    proyeccion.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)

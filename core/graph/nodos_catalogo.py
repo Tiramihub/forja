@@ -16,6 +16,7 @@ EXPORTABLES = frozenset(
         "ia.enjambre",
         "ia.puerta_confianza",
         "ia.smart_router",
+        "ia.pattern_scalp",
         "ia.qlearning",
         "ia.lstm",
         "estructura.fvg",
@@ -362,6 +363,46 @@ def _nodos() -> list[TipoNodo]:
                 "Smart Router (ADR-0045): en cada barra, la señal de la sub-estrategia conectada "
                 "al régimen de esa barra (el clasificador de 7 estados). Sin sub-estrategia para "
                 "ese estado, no hay señal."
+            ),
+        ),
+        TipoNodo(
+            tipo="ia.pattern_scalp",
+            categoria="ia",
+            entradas={"serie": P.SERIE},
+            salidas={
+                "probabilidad": P.SERIE,
+                "similitud": P.SERIE,
+                "senal_largo": P.SENAL,
+                "senal_corto": P.SENAL,
+            },
+            params={
+                "patron": _int(5, 100, 20, "Retornos del patrón (L)"),
+                "vecinos": _int(5, 200, 30, "Tramos parecidos que se miran (K)"),
+                "horizonte": _int(1, 50, 5, "Barras del desenlace (H)"),
+                "memoria": _int(100, 5000, 2000, "Barras del pasado donde se buscan"),
+                "peso_markov": EspecParam(
+                    tipo="float",
+                    min=0.0,
+                    max=1.0,
+                    por_defecto=0.5,
+                    descripcion="Peso de la parte de Markov (0: solo vecinos)",
+                ),
+                "umbral": EspecParam(
+                    tipo="float",
+                    min=0.51,
+                    max=0.99,
+                    por_defecto=0.6,
+                    descripcion="Probabilidad para la señal",
+                ),
+            },
+            descripcion=(
+                "Pattern Scalp (reconstrucción; plan de la fase 8, ADR-0053): busca en la memoria "
+                "los «vecinos» tramos más parecidos al actual (correlación de Pearson de los "
+                "últimos «patron» retornos), solo entre los que ya conocen su desenlace, y da la "
+                "probabilidad de subir en «horizonte» barras (bayes con prior Beta(1, 1), "
+                "combinada con una cadena de Markov). Señal de largo por encima de «umbral» y de "
+                "corto por debajo de 1 − umbral. Sus «velas del futuro» son una proyección del "
+                "Quant Lab: nunca entran en el motor."
             ),
         ),
         # --- indicadores calculados ---------------------------------------------------------

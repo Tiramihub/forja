@@ -59,3 +59,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0050](0050-hmm-propio-con-memoria-finita.md) | El clasificador HMM, propio y con memoria finita |
 | [0051](0051-genomelab-familia-madre.md) | GenomeLab cuenta en la familia de la base y sus ganadores la heredan |
 | [0052](0052-operacion-en-local-y-redis-sin-rq.md) | La operación de la fase 7b: papel en el PC, interruptor por fichero y Redis sin RQ |
+| [0053](0053-fase-8-noticias-y-pattern-scalp.md) | La fase 8: calendario de noticias y Pattern Scalp |

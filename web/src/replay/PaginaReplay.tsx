@@ -5,6 +5,7 @@ import {
   createChart,
   createSeriesMarkers,
   LineSeries,
+  LineStyle,
   type IChartApi,
   type ISeriesApi,
   type ISeriesMarkersPluginApi,
@@ -29,6 +30,7 @@ import {
   indiceDe,
   isoDe,
   ordenesHasta,
+  puntosProyeccion,
   puedeCerrar,
   VELOCIDADES,
   type Accion,
@@ -78,6 +80,7 @@ function GraficoReplay({
   const g = useRef<IChartApi | null>(null);
   const velas = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const lineas = useRef<ISeriesApi<"Line">[]>([]);
+  const proyeccion = useRef<ISeriesApi<"Line"> | null>(null);
   const marcas = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const dibujado = useRef(-1);
   const tema = useTemaDocumento();
@@ -108,6 +111,17 @@ function GraficoReplay({
         l.precio ? 0 : 1,
       ),
     );
+    // Las «velas del futuro» de Pattern Scalp: discontinuas, como proyección, nunca como velas.
+    proyeccion.current = v.proyeccion
+      ? grafico.addSeries(LineSeries, {
+          color: "#9a8cff",
+          lineWidth: 2,
+          lineStyle: LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false,
+          title: "proyección",
+        })
+      : null;
     g.current = grafico;
     dibujado.current = -1;
     return () => {
@@ -116,6 +130,7 @@ function GraficoReplay({
       velas.current = null;
       marcas.current = null;
       lineas.current = [];
+      proyeccion.current = null;
     };
   }, [v]);
 
@@ -165,6 +180,9 @@ function GraficoReplay({
       g.current?.timeScale().scrollToRealTime();
     }
     dibujado.current = pos;
+    proyeccion.current?.setData(
+      puntosProyeccion(v, pos).map((q) => ({ time: q.time as UTCTimestamp, value: q.value })),
+    );
   }, [v, pos]);
 
   useEffect(() => {

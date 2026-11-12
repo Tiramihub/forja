@@ -54,6 +54,12 @@ class PerfilProp(_Modelo):
         default=False, description="Prohibido mantener posiciones el fin de semana"
     )
     noticias: bool = Field(default=False, description="Prohibido operar alrededor de las noticias")
+    noticias_minutos: int = Field(
+        default=2,
+        ge=0,
+        le=240,
+        description="Minutos antes y después de cada noticia de alta importancia",
+    )
     apalancamiento: float = Field(default=100.0, gt=0)
     tarifa: float = Field(default=0.0, ge=0, description="Precio de cada intento")
     reparto_pct: float = Field(
@@ -246,7 +252,7 @@ def simular(
             "La regla del fin de semana no se simula: se comprueba sobre las operaciones."
         )
     if perfil.noticias:
-        avisos.append("La regla de noticias no se simula (necesita el calendario de noticias).")
+        avisos.append("La regla de noticias no se simula: se comprueba sobre las operaciones.")
     return ResultadoSim(
         simulaciones=simulaciones,
         factor_riesgo=factor_riesgo,

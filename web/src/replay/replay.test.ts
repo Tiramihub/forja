@@ -8,8 +8,10 @@ import {
   isoDe,
   ordenesHasta,
   puedeCerrar,
+  puntosProyeccion,
   type OrdenManual,
   type SesionReplay,
+  type VelasReplay,
 } from "./replay";
 
 const T = [1420070400, 1420074000, 1420077600, 1420081200]; // 2015-01-01 00:00..03:00 UTC
@@ -90,5 +92,26 @@ describe("rebobinar", () => {
     const os = [o(T[0] as number), o(T[2] as number)];
     expect(ordenesHasta(os, T[0] as number)).toEqual([os[0]]);
     expect(ordenesHasta(os, T[3] as number)).toEqual(os);
+  });
+});
+
+describe("proyección de Pattern Scalp", () => {
+  it("sale de la vela visible y avanza una barra por paso, con el camino medio", () => {
+    const v = {
+      t: [1000, 4600, 8200],
+      c: [100, 101, 102],
+      proyeccion: {
+        nodo: "ps",
+        horizonte: 2,
+        camino: [null, [0.01, -0.02], null],
+        aviso: "",
+      },
+    } as unknown as VelasReplay;
+    const p = puntosProyeccion(v, 1);
+    expect(p.map((x) => x.time)).toEqual([4600, 8200, 11800]);
+    expect(p[0]?.value).toBe(101);
+    expect(p[1]?.value).toBeCloseTo(101 * Math.exp(0.01));
+    expect(puntosProyeccion(v, 0)).toEqual([]);
+    expect(puntosProyeccion({ ...v, proyeccion: null }, 1)).toEqual([]);
   });
 });

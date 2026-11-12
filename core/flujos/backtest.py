@@ -132,7 +132,13 @@ def serie_conversion(
 
 
 def params_de(grafo: Grafo) -> dict[str, Any]:
-    return {f"{n.id}.{k}": p.valor for n in grafo.nodos for k, p in n.params.items()}
+    d: dict[str, Any] = {f"{n.id}.{k}": p.valor for n in grafo.nodos for k, p in n.params.items()}
+    if any(n.tipo == "guardian.pausa_noticias" for n in grafo.nodos):
+        # El calendario es una entrada más (fase 8): su huella entra en la identidad de la prueba.
+        from core.data.calendario import huella_activa
+
+        d["calendario.sha"] = huella_activa()
+    return d
 
 
 def params_cuenta(c: Config) -> dict[str, float]:
@@ -215,6 +221,10 @@ def backtest(
         avisos.append("Modelo intrabarra a resolución M15 con «stop primero» (ADR-0008).")
     avisar(progreso, "motor", 2, 4)
     resultado = ejecutar(grafo, m, config)
+    from core.engine.noticias import aviso_cobertura
+
+    if aviso := aviso_cobertura(grafo, int(m.barra.ts[0])):
+        avisos.append(aviso)
     avisar(progreso, "metricas", 3, 4)
     metricas = calcular(
         resultado.operaciones,

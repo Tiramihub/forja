@@ -223,6 +223,43 @@ def listar(_: argparse.Namespace) -> int:
     return 0
 
 
+def calendario(args: argparse.Namespace) -> int:
+    """El calendario de noticias (plan de la fase 8, §1): exportado del de MT5 o de un CSV propio.
+    Se guarda en el almacén y se escribe el CSV que lee el EA en el tester."""
+    from core.data import calendario as cal
+
+    raiz = raiz_almacen()
+    try:
+        if args.csv:
+            tabla = cal.importar_propio(Path(args.csv).read_text(encoding="utf-8"))
+            fuente = f"csv propio: {Path(args.csv).name}"
+        else:
+            from core.mql.tester import ErrorTerminal, exportar_calendario
+
+            try:
+                ruta = exportar_calendario(args.dias)
+            except ErrorTerminal as e:
+                print(f"error: {e}", file=sys.stderr)
+                return 1
+            tabla = cal.importar_mt5(ruta.read_text(encoding="ascii", errors="replace"),
+                                     args.zona_servidor)  # fmt: skip
+            fuente = f"MT5 ({args.zona_servidor})"
+        man = cal.guardar(raiz, tabla, fuente)
+    except (cal.ErrorCalendario, OSError, ValueError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    if args.csv and not args.sin_ea:
+        try:
+            from core.vivo.interruptor import carpeta_comun
+
+            cal.escribir_para_ea(tabla, carpeta_comun() / "calendario.csv", args.zona_servidor)
+        except (OSError, KeyError) as e:
+            print(f"aviso: no se escribió el CSV del EA (sin MT5 en este equipo): {e}")
+    print(f"  {man['eventos']} eventos ({man['alta']} de importancia alta), {man['desde'][:10]} a "
+          f"{man['hasta'][:10]}; monedas: {', '.join(man['monedas'][:12])}")  # fmt: skip
+    return 0
+
+
 def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p = sub.add_parser("datos", help="importar y revisar datos")
     s = p.add_subparsers(dest="accion", required=True)
@@ -267,3 +304,9 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     c.add_argument("dataset_id")
     c.set_defaults(func=calidad)
     s.add_parser("listar", help="lista los datasets del almacén").set_defaults(func=listar)
+    k = s.add_parser("calendario", help="calendario de noticias: del de MT5 o de un CSV propio")
+    k.add_argument("--dias", type=int, default=7300, help="días hacia atrás (exportando de MT5)")
+    k.add_argument("--csv", help="un CSV propio: fecha_utc,moneda,importancia,nombre")
+    k.add_argument("--zona-servidor", default="eet", help="eet (MetaQuotes-Demo) o ny+7")
+    k.add_argument("--sin-ea", action="store_true", help="no escribir el CSV del EA en MT5")
+    k.set_defaults(func=calendario)

@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-45-pattern-scalp",
+  "nombre": "Referencia 45: Pattern Scalp (reconstrucción, fase 8)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "ps",
+      "tipo": "ia.pattern_scalp",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "memoria": {
+          "valor": 500
+        },
+        "umbral": {
+          "valor": 0.62
+        }
+      }
+    },
+    {
+      "id": "compra",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "ps.senal_largo"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "riesgo_compra",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_compra",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "tiempo_compra",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "compra"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 5
+        }
+      }
+    },
+    {
+      "id": "venta",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "ps.senal_corto"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "riesgo_venta",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "stop_venta",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        }
+      }
+    },
+    {
+      "id": "tiempo_venta",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "venta"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 5
+        }
+      }
+    }
+  ]
+}

@@ -244,6 +244,48 @@ def ejecutar(
     )
 
 
+def exportar_calendario(dias: int = 7300, simbolo: str = "EURUSD") -> Path:
+    """Vuelca el calendario económico de MT5 con `exportar_calendario.mq5` (plan de la fase 8,
+    §1) y devuelve el CSV. El terminal tiene que conectar: el calendario solo existe en línea."""
+    terminal = carpeta_terminal()
+    destino = terminal / "MQL5" / "Scripts" / "Forja"
+    destino.mkdir(parents=True, exist_ok=True)
+    raiz = Path(__file__).resolve().parents[2] / "mql" / "export_scripts"
+    fuente = raiz / "exportar_calendario.mq5"
+    texto = (
+        fuente.read_text(encoding="utf-8")
+        .replace("input int InpDias = 7300;", f"input int InpDias = {int(dias)};")
+        .replace("#property script_show_inputs\n", "")
+    )
+    mq5 = destino / fuente.name
+    mq5.write_text(texto, encoding="utf-16")
+    log = destino / "compilacion_calendario.log"
+    log.unlink(missing_ok=True)
+    editor = str(mt5() / "MetaEditor64.exe")
+    subprocess.run([editor, f"/compile:{mq5}", f"/log:{log}"], check=False, timeout=300)
+    if not log.exists() or " 0 error" not in log.read_bytes().decode("utf-16", errors="ignore"):
+        raise ErrorTerminal("no compila el script del calendario")
+    ini = terminal / "forja_calendario.ini"
+    ini.write_text(
+        seccion_cuenta(_cuenta_o_error(terminal))
+        + f"[StartUp]\nScript=Forja\\exportar_calendario\nSymbol={simbolo}\nPeriod=H1\n"
+        + "ShutdownTerminal=1\n",
+        encoding="utf-16",
+    )
+    salida = terminal.parent / "Common" / "Files" / "Forja" / "calendario.csv"
+    # El CSV de ahora lo leen los EAs y el tester: se aparta y, si el terminal falla, vuelve.
+    anterior = salida.with_suffix(".csv.anterior")
+    if salida.exists():
+        salida.replace(anterior)
+    _lanzar(terminal, ini)
+    if not salida.exists():
+        if anterior.exists():
+            anterior.replace(salida)
+        raise _no_escribio(terminal, "el calendario")
+    anterior.unlink(missing_ok=True)
+    return salida
+
+
 def exportar_barras(simbolo: str, tf: str, barras: int) -> Path:
     """Vuelca las barras del bróker con `exportar_datos.mq5`, y devuelve el CSV."""
     terminal = carpeta_terminal()

@@ -1,0 +1,182 @@
+{# Pausa por noticias (plan de la fase 8, seccion 2; ADR-0053). La incluye guardian.j2 si alguna
+   orden lleva guardian.pausa_noticias. Igual en MQL5 y MQL4; solo MQL5 tiene el calendario en
+   linea (en vivo). Las cuentas son las de core/engine/noticias.py: no abre si la apertura de la
+   barra cae en [evento - antes, evento + despues). #}
+{% set noticias = ea.ordenes | selectattr("noticias") | list %}
+{% if noticias %}
+//+------------------------------------------------------------------+
+//| Pausa por noticias: los eventos del calendario (hora del         |
+//| servidor, moneda, importancia). En el tester, del CSV que deja   |
+//| Forja en la carpeta comun (el mismo que usa el motor); en vivo,  |
+//| ademas, del calendario de MT5 si responde.                       |
+//+------------------------------------------------------------------+
+datetime g_not_t[];
+int      g_not_imp[];
+string   g_not_mon[];
+datetime g_not_cargado = 0;
+int      g_not_imp_min = 3;
+bool     g_not_todas = false;
+
+void GuardianAnotarNoticia(const datetime t, const string moneda, const int importancia)
+  {
+   int n = ArraySize(g_not_t);
+   ArrayResize(g_not_t, n + 1, 4096);
+   ArrayResize(g_not_imp, n + 1, 4096);
+   ArrayResize(g_not_mon, n + 1, 4096);
+   g_not_t[n] = t;
+   g_not_mon[n] = moneda;
+   g_not_imp[n] = importancia;
+  }
+
+// Solo las monedas del simbolo (o todas, si alguna orden las pide) y la importancia minima de
+// todas las ordenes: el resto no hace falta tenerlo en memoria.
+bool GuardianNoticiaUtil(const string moneda, const int importancia)
+  {
+   if(importancia < g_not_imp_min)
+      return false;
+   if(g_not_todas)
+      return true;
+   return moneda == SymbolInfoString(_Symbol, SYMBOL_CURRENCY_BASE)
+          || moneda == SymbolInfoString(_Symbol, SYMBOL_CURRENCY_PROFIT);
+  }
+
+void GuardianCargarNoticias()
+  {
+   g_not_imp_min = 3;
+   g_not_todas = false;
+{% for o in noticias %}
+   g_not_imp_min = MathMin(g_not_imp_min, {{ o.noticias.p["importancia"] }} == "baja" ? 1 : ({{ o.noticias.p["importancia"] }} == "media" ? 2 : 3));
+   if({{ o.noticias.p["monedas"] }} == "todas")
+      g_not_todas = true;
+{% endfor %}
+   ArrayResize(g_not_t, 0);
+   ArrayResize(g_not_imp, 0);
+   ArrayResize(g_not_mon, 0);
+   int f = FileOpen("Forja\\calendario.csv", FILE_READ | FILE_TXT | FILE_ANSI | FILE_COMMON);
+   if(f != INVALID_HANDLE)
+     {
+      while(!FileIsEnding(f))
+        {
+         string lin = FileReadString(f);
+         if(StringLen(lin) == 0 || StringGetCharacter(lin, 0) == '#' || StringFind(lin, "time_servidor") == 0)
+            continue;
+         string c[];
+         if(StringSplit(lin, ',', c) < 3)
+            continue;
+         int imp = (int)StringToInteger(c[2]);
+         if(GuardianNoticiaUtil(c[1], imp))
+            GuardianAnotarNoticia((datetime)StringToInteger(c[0]), c[1], imp);
+        }
+      FileClose(f);
+     }
+   else
+      Print("Forja: no hay calendario de noticias (Forja\\calendario.csv): la pausa por noticias no actua");
+{% if not mql4 %}
+   if(!MQLInfoInteger(MQL_TESTER))
+     {
+      MqlCalendarValue v[];
+      int k = CalendarValueHistory(v, TimeTradeServer() - 86400, TimeTradeServer() + 8 * 86400, NULL, NULL);
+      for(int i = 0; i < k; i++)
+        {
+         MqlCalendarEvent ev;
+         MqlCalendarCountry pais;
+         if(!CalendarEventById(v[i].event_id, ev) || !CalendarCountryById(ev.country_id, pais))
+            continue;
+         if(ev.time_mode == CALENDAR_TIMEMODE_DATETIME && GuardianNoticiaUtil(pais.currency, (int)ev.importance))
+            GuardianAnotarNoticia(v[i].time, pais.currency, (int)ev.importance);
+        }
+     }
+{% endif %}
+   // Por hora, para buscar de forma binaria (el CSV y el calendario pueden venir desordenados).
+   int n = ArraySize(g_not_t);
+   double orden[][2];
+   ArrayResize(orden, n);
+   for(int i = 0; i < n; i++)
+     {
+      orden[i][0] = (double)g_not_t[i];
+      orden[i][1] = (double)i;
+     }
+   ArraySort(orden);
+   datetime t2[];
+   int imp2[];
+   string mon2[];
+   ArrayResize(t2, n);
+   ArrayResize(imp2, n);
+   ArrayResize(mon2, n);
+   for(int i = 0; i < n; i++)
+     {
+      int j = (int)orden[i][1];
+      t2[i] = g_not_t[j];
+      imp2[i] = g_not_imp[j];
+      mon2[i] = g_not_mon[j];
+     }
+   ArrayCopy(g_not_t, t2);
+   ArrayCopy(g_not_imp, imp2);
+   ArrayCopy(g_not_mon, mon2);
+   g_not_cargado = TimeCurrent();
+  }
+
+// El primer evento con hora mayor que t.
+int GuardianNoticiaDespues(const datetime t)
+  {
+   int a = 0, b = ArraySize(g_not_t);
+   while(a < b)
+     {
+      int m = (a + b) / 2;
+      if(g_not_t[m] <= t)
+         a = m + 1;
+      else
+         b = m;
+     }
+   return a;
+  }
+
+//+------------------------------------------------------------------+
+//| Si la apertura de la barra de ahora cae en la ventana de algun   |
+//| evento de la orden: evento en (t - despues, t + antes].          |
+//+------------------------------------------------------------------+
+bool GuardianNoticias(const int orden)
+  {
+{% if not mql4 %}
+   if(!MQLInfoInteger(MQL_TESTER) && TimeCurrent() - g_not_cargado > 6 * 3600)
+      GuardianCargarNoticias();  // en vivo, el calendario se refresca cada pocas horas
+{% endif %}
+   datetime t = iTime(_Symbol, FORJA_TF, 0);
+{% for o in noticias %}
+   if(orden == {{ o.indice }})
+     {
+      int imp_min = {{ o.noticias.p["importancia"] }} == "baja" ? 1 : ({{ o.noticias.p["importancia"] }} == "media" ? 2 : 3);
+      bool todas = {{ o.noticias.p["monedas"] }} == "todas";
+      string base = SymbolInfoString(_Symbol, SYMBOL_CURRENCY_BASE);
+      string beneficio = SymbolInfoString(_Symbol, SYMBOL_CURRENCY_PROFIT);
+      for(int i = GuardianNoticiaDespues(t - {{ o.noticias.p["minutos_despues"] }} * 60); i < ArraySize(g_not_t); i++)
+        {
+         if(g_not_t[i] > t + {{ o.noticias.p["minutos_antes"] }} * 60)
+            break;
+         if(g_not_imp[i] >= imp_min && (todas || g_not_mon[i] == base || g_not_mon[i] == beneficio))
+            return true;
+        }
+     }
+{% endfor %}
+   return false;
+  }
+
+//+------------------------------------------------------------------+
+//| Con cerrar = si, al abrir una barra dentro de la ventana cierra   |
+//| lo abierto de esa orden, como la senal contraria del motor.      |
+//+------------------------------------------------------------------+
+void GuardianCerrarPorNoticias()
+  {
+{% for o in noticias %}
+   if({{ o.noticias.p["cerrar"] }} == "si" && GuardianNoticias({{ o.indice }}))
+     {
+      for(int i = 0; i < ArraySize(reg); i++)
+        {
+         if(reg[i].orden == {{ o.indice }} && reg[i].abierta && !reg[i].borrar)
+            CerrarPosicion(i, "noticias");
+        }
+     }
+{% endfor %}
+  }
+
+{% endif %}

@@ -287,6 +287,10 @@ def validar_en_almacen(
         avisos.append(aviso_borde(borde))
     if cfg.reducida:
         avisos.append("Configuración reducida: sirve para probar, no para un veredicto de verdad.")
+    from core.engine.noticias import aviso_cobertura
+
+    if aviso := aviso_cobertura(elegido, int(tabla.column("ts")[0].as_py())):
+        avisos.append(aviso)
     return Validacion(carpeta, inf, avisos)
 
 

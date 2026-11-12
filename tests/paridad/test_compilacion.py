@@ -60,6 +60,8 @@ CUBIERTAS = [
     "41_prop_firm",
     "42_kill_switch",
     "43_regimen_hmm",
+    "44_pausa_noticias",
+    "45_pattern_scalp",
 ]
 
 

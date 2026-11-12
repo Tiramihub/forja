@@ -1,0 +1,176 @@
+{# Pattern Scalp (plan de la fase 8, seccion 4; ADR-0053): lo mismo que core/indicators/patrones.py,
+   operacion a operacion y en el mismo orden. El indice 0 es la ultima barra cerrada.
+   El valor de una barra cerrada no cambia: se calcula una vez (todo al arrancar y, despues, solo
+   las barras nuevas) y lo anterior se desplaza. #}
+{% macro globales(n) %}
+double   ps_p_{{ n.id }}[];
+double   ps_s_{{ n.id }}[];
+datetime ps_t_{{ n.id }} = 0;
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: Pattern Scalp (vecinos por Pearson con desenlace conocido, bayes y Markov)
+   {
+    int L = {{ n.p["patron"] }}, K = {{ n.p["vecinos"] }}, H = {{ n.p["horizonte"] }}, M = {{ n.p["memoria"] }};
+    double peso = {{ n.p["peso_markov"] }}, u = {{ n.p["umbral"] }};
+    int P = FORJA_PROFUNDIDAD;
+    datetime t0 = iTime(_Symbol, FORJA_TF, 1);
+    int nuevos = P;
+    if(ArraySize(ps_p_{{ n.id }}) != P)
+      {
+       ArrayResize(ps_p_{{ n.id }}, P);
+       ArrayResize(ps_s_{{ n.id }}, P);
+      }
+    else
+       if(ps_t_{{ n.id }} != 0)
+         {
+          int k = iBarShift(_Symbol, FORJA_TF, ps_t_{{ n.id }}, true);
+          if(k >= 1)
+             nuevos = MathMin(k - 1, P);
+         }
+    for(int i = P - 1; i >= nuevos && nuevos > 0; i--)
+      {
+       ps_p_{{ n.id }}[i] = ps_p_{{ n.id }}[i - nuevos];
+       ps_s_{{ n.id }}[i] = ps_s_{{ n.id }}[i - nuevos];
+      }
+    if(nuevos > 0)
+      {
+       // Retornos (el indice crece hacia el pasado) y su estado de Markov.
+       double r[];
+       int est[];
+       ArrayResize(r, P);
+       ArrayResize(est, P);
+       for(int k = 0; k < P; k++)
+         {
+          r[k] = EMPTY_VALUE;
+          est[k] = -1;
+          if(k + 1 < P && Valido({{ n.e["serie"] }}[k]) && Valido({{ n.e["serie"] }}[k + 1])
+             && {{ n.e["serie"] }}[k] > 0.0 && {{ n.e["serie"] }}[k + 1] > 0.0)
+            {
+             r[k] = MathLog({{ n.e["serie"] }}[k] / {{ n.e["serie"] }}[k + 1]);
+             est[k] = r[k] > 0.0 ? 2 : (r[k] < 0.0 ? 0 : 1);
+            }
+         }
+       // El patron que termina en cada barra, centrado y con norma 1 (de lo mas viejo a lo mas nuevo).
+       double w[];
+       bool ok[];
+       ArrayResize(w, P * L);
+       ArrayResize(ok, P);
+       for(int k = 0; k < P; k++)
+         {
+          ok[k] = false;
+          if(k + L > P)
+             continue;
+          double s = 0.0;
+          bool bien = true;
+          for(int q = 0; q < L; q++)
+            {
+             double v = r[k + L - 1 - q];
+             if(v == EMPTY_VALUE)
+               {
+                bien = false;
+                break;
+               }
+             s += v;
+            }
+          if(!bien)
+             continue;
+          double media = s / L;
+          double ss = 0.0;
+          for(int q = 0; q < L; q++)
+            {
+             double d = r[k + L - 1 - q] - media;
+             ss += d * d;
+            }
+          if(ss <= 0.0)
+             continue;
+          double norma = MathSqrt(ss);
+          for(int q = 0; q < L; q++)
+             w[k * L + q] = (r[k + L - 1 - q] - media) / norma;
+          ok[k] = true;
+         }
+       double mejor_c[];
+       int mejor_k[];
+       ArrayResize(mejor_c, K);
+       ArrayResize(mejor_k, K);
+       for(int i = 0; i < nuevos; i++)
+         {
+          ps_p_{{ n.id }}[i] = EMPTY_VALUE;
+          ps_s_{{ n.id }}[i] = EMPTY_VALUE;
+          if(!ok[i])
+             continue;
+          for(int b = 0; b < K; b++)
+            {
+             mejor_c[b] = -DBL_MAX;
+             mejor_k[b] = INT_MAX;
+            }
+          int validos = 0;
+          // Los candidatos, del mas viejo al mas nuevo (como el motor): j = t - (c - i).
+          for(int c = i + M; c >= i + H; c--)
+            {
+             if(c >= P || !ok[c] || !Valido({{ n.e["serie"] }}[c]) || !Valido({{ n.e["serie"] }}[c - H]))
+                continue;
+             validos++;
+             double cc = 0.0;
+             for(int q = 0; q < L; q++)
+                cc += w[i * L + q] * w[c * L + q];
+             if(cc > mejor_c[K - 1] || (cc == mejor_c[K - 1] && c < mejor_k[K - 1]))
+               {
+                int p = K - 1;
+                while(p > 0 && (cc > mejor_c[p - 1] || (cc == mejor_c[p - 1] && c < mejor_k[p - 1])))
+                  {
+                   mejor_c[p] = mejor_c[p - 1];
+                   mejor_k[p] = mejor_k[p - 1];
+                   p--;
+                  }
+                mejor_c[p] = cc;
+                mejor_k[p] = c;
+               }
+            }
+          if(validos < K)
+             continue;
+          int subidas = 0;
+          double suma_c = 0.0;
+          for(int b = 0; b < K; b++)
+            {
+             if({{ n.e["serie"] }}[mejor_k[b] - H] > {{ n.e["serie"] }}[mejor_k[b]])
+                subidas++;
+             suma_c += mejor_c[b];
+            }
+          double p_vec = (subidas + 1.0) / (K + 2.0);
+          int actual = est[i];
+          double c0 = 0.0, c1 = 0.0, c2 = 0.0;
+          for(int e = i + M - 1; e >= i; e--)
+            {
+             if(e + 1 >= P)
+                continue;
+             if(est[e + 1] == actual && est[e] >= 0)
+               {
+                if(est[e] == 0)
+                   c0 += 1.0;
+                else
+                   if(est[e] == 1)
+                      c1 += 1.0;
+                   else
+                      c2 += 1.0;
+               }
+            }
+          double p_mk = (c2 + 1.0) / (c0 + c1 + c2 + 3.0);
+          ps_p_{{ n.id }}[i] = peso * p_mk + (1.0 - peso) * p_vec;
+          ps_s_{{ n.id }}[i] = suma_c / K;
+         }
+      }
+    ps_t_{{ n.id }} = t0;
+    for(int i = 0; i < P; i++)
+      {
+       double pr = ps_p_{{ n.id }}[i];
+       {{ n.salidas["probabilidad"] }}[i] = pr;
+       {{ n.salidas["similitud"] }}[i] = ps_s_{{ n.id }}[i];
+       {{ n.salidas["senal_largo"] }}[i] = pr != EMPTY_VALUE && pr >= u ? 1.0 : 0.0;
+       {{ n.salidas["senal_corto"] }}[i] = pr != EMPTY_VALUE && pr <= 1.0 - u ? 1.0 : 0.0;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

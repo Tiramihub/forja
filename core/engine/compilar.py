@@ -366,6 +366,17 @@ def compilar(
                     spread_de_entrada(m), float(q["multiplo"]), int(q["barras"]),
                     float(q["max_puntos"]),
                 )  # fmt: skip
+            elif nombre == "guardian.pausa_noticias":
+                from core.engine.noticias import SinCalendario, ventana
+
+                try:
+                    en_ventana = ventana(m, q)
+                except SinCalendario as sin:
+                    raise ErrorCompilacion(str(sin)) from sin
+                g_bloqueo[i] |= en_ventana
+                if q["cerrar"] == "si":  # sale en la apertura de la primera barra de la ventana
+                    o_int[i, nu.I_CONTRARIA] = 1
+                    co_senal[i] |= en_ventana
             elif nombre == "guardian.anomalias":
                 g_bloqueo[i] |= anomalias(m, q)
             elif nombre == "riesgo.lote_fijo":
