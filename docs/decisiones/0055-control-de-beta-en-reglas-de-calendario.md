@@ -1,4 +1,4 @@
-# ADR-0055: el control de beta en las reglas de calendario
+# ADR-0055: el control de beta y la sensibilidad en las reglas de calendario
 
 **Fecha:** 2026-11-12. **Estado:** aceptada (Adrián, durante la fase 9). Concreta ADR-0005.
 
@@ -27,8 +27,13 @@
 **Consecuencias.**
 - Comprar a una hora en una serie que sube igual en todas las horas sigue rechazado por deriva
   (lo comprueba la calibración); una hora con un sesgo propio pasa el control.
-- **Queda abierto (para Adrián):** la sensibilidad (ADR-0004) mueve también las coordenadas de
-  calendario un ±20 %. La hora 14 pasa a ser las 11 o las 17, que es otra hipótesis, así que una
-  regla de una sola hora o de un solo día sale «frágil» aunque su efecto sea real. No se ha
-  cambiado: aflojar una regla de validación es una decisión suya. Con esas coordenadas fijas (y
-  el stop y todo lo demás moviéndose), la hora plantada de la calibración sale «moderado».
+
+**Añadido (Adrián, 2026-11-12): la sensibilidad.**
+- La sensibilidad (ADR-0004) movía también las coordenadas de calendario un ±20 %: la hora 14
+  pasaba a ser las 11 o las 17, que es otra hipótesis, y una regla de una sola hora o de un solo
+  día salía «frágil» aunque su efecto fuera real.
+- **Decisión:** las coordenadas de `filtro.calendario` (`desde` y `hasta`) no se mueven. Son
+  etiquetas: otra hora es otra hipótesis, que ya cuenta en la N y en Benjamini-Hochberg. El stop y
+  cualquier otro parámetro numérico se siguen moviendo ±5, ±10 y ±20 %.
+- Con eso, la hora plantada de la calibración sale «moderado» (el único motivo es que no hay
+  activos relacionados con los que probarla).

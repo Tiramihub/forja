@@ -603,6 +603,8 @@ qué.
    - Se mide el % de variantes que siguen pasando el embudo.
    - **Cambio (ADR-0004):** el veredicto Robusto exige que pase el **±20 %**, y se añaden
      200 combinaciones aleatorias dentro de ±20 %.
+   - **Cambio (ADR-0055):** las coordenadas de `filtro.calendario` (hora, día, mes) no se
+     mueven: otra hora es otra hipótesis, no una variante de la misma.
 5. **Monte Carlo**, en seis familias:
    1. Reordenar operaciones: no cambia el beneficio final, solo informa del drawdown y de
       las rachas posibles.
