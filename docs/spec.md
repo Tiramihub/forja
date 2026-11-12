@@ -1204,12 +1204,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 9: del hallazgo a la estrategia (ADR-0054)
 
-- [ ] Campaña de radiografías sobre los activos del almacén, reanudable
-- [ ] Descubrimiento y confirmación en tramos separados, con Benjamini-Hochberg sobre toda la campaña
-- [ ] Hipótesis confirmadas que cubren costes, convertidas en estrategias mínimas sin optimizar
-- [ ] Nodo `filtro.calendario` con lookahead, plantilla MQL y paridad real
-- [ ] Validación de esas estrategias e informe con el embudo, en la CLI y en la web
-- [ ] Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas
+- [x] Campaña de radiografías sobre los activos del almacén, reanudable
+- [x] Descubrimiento y confirmación en tramos separados, con Benjamini-Hochberg sobre toda la campaña
+- [x] Hipótesis confirmadas que cubren costes, convertidas en estrategias mínimas sin optimizar
+- [x] Nodo `filtro.calendario` con lookahead, plantilla MQL y paridad real
+- [x] Validación de esas estrategias e informe con el embudo, en la CLI y en la web
+- [x] Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

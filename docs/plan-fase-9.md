@@ -202,11 +202,86 @@ stop de 2 ATR; una página web sencilla; y las sesiones y la revisión como siem
   cubra costes; con una hora plantada al alza y otra a la baja, las encuentra y confirma en las
   series que las tienen y en ninguna otra; con una reversión tras una racha, además su estrategia
   pasa la validación completa («moderado»).
-- **Choque con el control de beta (ADR-0005), pendiente de Adrián.** La validación compara cada
-  estrategia de un solo lado con «entrar todos los días a la misma hora del mismo lado», y las
-  entradas al azar se estratifican por hora. En un patrón de calendario (hora, día, mes, sesión)
-  esa comparación es la propia estrategia: nunca le gana, y sale «deriva del activo» por
-  construcción. Lo confirma la calibración: la hora plantada se encuentra y se confirma, pero su
-  estrategia se rechaza solo por eso. Afecta a 51 de los 73 patrones en H1.
+- **Choque con el control de beta (ADR-0005), resuelto con el ADR-0055.** La validación comparaba
+  cada estrategia de un solo lado con «entrar todos los días a la misma hora del mismo lado», y el
+  azar se estratificaba por hora. En un patrón de calendario esa comparación es la propia
+  estrategia y salía «deriva del activo» por construcción (51 de los 73 patrones en H1). Adrián
+  eligió un ADR nuevo: en las reglas de **calendario puro**, la referencia es entrar en cada barra
+  del mismo lado y el azar se estratifica solo por trimestre. La calibración lo comprueba en los
+  dos sentidos: la hora plantada pasa el control y una deriva plantada sigue rechazada.
+- **Queda abierto (para Adrián): la sensibilidad en las reglas de calendario.** La sensibilidad
+  (ADR-0004) mueve también la hora un ±20 % (las 14 pasan a ser las 11 o las 17, otra hipótesis),
+  así que una regla de una sola hora o de un solo día sale «frágil» aunque su efecto sea real. Se
+  le preguntó; la pregunta se cortó al cerrarse la sesión y no hubo respuesta, así que **no se ha
+  tocado**: aflojar una regla de validación es decisión suya. Con esas coordenadas fijas (y el stop
+  y lo demás moviéndose), la hora plantada sale «moderado». Está en el ADR-0055.
+- **Coste del corto al salir.** La primera campaña de verdad dio 13 hipótesis que cubrían el
+  coste, y 11 eran cortos en la última hora antes del cierre diario del bróker (23:00 en H1, 20:00
+  en H4), sobre todo en cruces del CHF y el NZD: el bid cae porque el spread se dispara, no porque
+  baje el precio. El filtro cobraba el spread de la **entrada**; un corto paga el de la **salida**.
+  Ahora el coste depende del lado y es la media, no la mediana (NZDCHF 23:00: 5,9 pb brutos frente
+  a 18,6 pb de spread al salir). El arreglo endurece el filtro, así que no favorece a nada de lo
+  ya visto. La confirmación se repitió con la misma prueba sobre los mismos datos (el registro no
+  suma: misma clave); la anterior queda guardada como `confirmacion.antes-del-coste-al-salir.json`.
+- **La web:** «Campañas» en Resultados (también las lanzadas desde el CLI), la pantalla de la
+  campaña con el embudo, las hipótesis, los grupos coherentes y «Abrir en el lienzo» (guarda la
+  estrategia en el proyecto «Campañas»), y la pestaña «Campaña» en Datos para lanzarla.
+- **BTC y ETH** no entran: sus datos de Binance no traen ask ni spread, y la campaña no tiene un
+  spread fijo. Quedan avisados en el informe.
+
+## La campaña de verdad (2026-11-12)
+
+`uv run forja campana --procesos 4` sobre los 37 activos del almacén en H1 y H4, hasta el corte del
+holdout de cada uno (35 con datos válidos), en unos 9 minutos más el descubrimiento.
+
+| Etapa | Cuántos |
+|---|---|
+| Patrones mirados | 4330 |
+| Significativos tras Benjamini-Hochberg (toda la campaña) | 485 |
+| Hipótesis (significativas y estables en tercios) | 450 |
+| Confirmadas en el tramo siguiente | 260 |
+| Cubren 1,5 veces el coste | 3 |
+| Validadas | 3 |
+| **Candidatas al examen** | **0** |
+
+- Las tres que cubrían el coste (EURUSD H4 corto a las 12:00, USDJPY H1 largo tras 5 barras a la
+  baja, USDJPY H4 corto a las 04:00) caen en el embudo de la validación por el rendimiento fuera de
+  muestra: Sharpe 0,11, 0,42 y −0,43 frente al 0,5 que pide. No llegaron al control de beta.
+- **Lo que sí hay, sin cubrir costes:** 260 efectos confirmados en datos que no se usaron para
+  encontrarlos. Los que se confirman en más activos son de reversión a una barra en el forex en H1:
+  tras una barra al alza, corto (24 activos); tras 3 barras a la baja, largo (15); tras una
+  estrella fugaz, largo (16); tras un martillo, corto (15). Les siguen los cortos de la hora del
+  rollover (23:00 en 15 activos, la sesión de cierre en 14, H4 20:00 en 12), que son el spread y no
+  el precio. Los de reversión son más pequeños que el spread y pueden ser en parte el rebote del
+  bid entre barras: con costes no se pueden operar tal cual. Son el material de una fase posterior
+  (combinarlos, mantenerlos más barras u operar donde el spread es menor), siempre con la misma
+  disciplina.
+- Todo cuenta en el registro: 4330 pruebas de selección en la familia de la campaña, que heredan
+  las tres estrategias validadas.
+
+## Cierre de la fase 9 (2026-11-12)
+
+| Criterio | Estado |
+|---|---|
+| Campaña de radiografías sobre los activos del almacén, reanudable | Hecho |
+| Descubrimiento y confirmación separados, con Benjamini-Hochberg sobre toda la campaña | Hecho |
+| Hipótesis confirmadas que cubren costes, convertidas en estrategias mínimas sin optimizar | Hecho |
+| `filtro.calendario` con lookahead, plantilla MQL, golden y paridad real (ref. 46) | Hecho |
+| Validación de esas estrategias e informe con el embudo, en la CLI y en la web | Hecho |
+| Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas | Hecho |
+
+**Revisión de cierre:** 5 hallazgos, todos corregidos. Una validación que fallaba quedaba guardada
+y no se reintentaba; el filtro de costes cobraba a los cortos el spread de la entrada (ver arriba);
+el descubrimiento convertía cualquier excepción en un aviso (ahora solo los errores de datos);
+código muerto; y las etiquetas del embudo copiadas en la CLI y el informe.
+
+**Baterías:** Python 1393 en verde (1 omitida: la calibración completa, solo a mano); web 117;
+ruff, formato y mypy limpios. MT5, una a una: 117 pruebas (compilación de las 46 referencias,
+golden de los nodos con la familia nueva, modelos y paridad real) en verde; una cayó la primera vez
+porque el terminal se cerró sin exportar las barras (el actualizador de MT5 sigue pendiente) y pasó
+al repetirla.
+
+**Queda para Adrián:** la sensibilidad en las reglas de calendario (arriba); y lo de siempre:
+aceptar la actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
 
 Resultados sobre datos pasados.
