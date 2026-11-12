@@ -1239,6 +1239,73 @@
   },
   {
    "categoria": "guardian",
+   "descripcion": "Guardian por noticias (plan de la fase 8, ADR-0053): no abre si la apertura de la barra siguiente cae entre «minutos_antes» de un evento económico y «minutos_despues» de él; con «cerrar», sale de lo abierto ahí mismo. Usa la hora programada del calendario de MT5 (forja datos calendario), que se publica con antelación, nunca el dato. Límite: el calendario no separa los eventos añadidos sin aviso, y con «cerrar» el backtest los esquiva aunque en vivo no se vieran venir.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "cerrar": {
+     "descripcion": "Cerrar lo abierto al entrar en la ventana",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "no",
+      "si"
+     ],
+     "por_defecto": "no",
+     "tipo": "opcion"
+    },
+    "importancia": {
+     "descripcion": "Importancia mínima del evento",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "alta",
+      "media",
+      "baja"
+     ],
+     "por_defecto": "alta",
+     "tipo": "opcion"
+    },
+    "minutos_antes": {
+     "descripcion": "Minutos antes del evento sin abrir",
+     "max": 1440,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    },
+    "minutos_despues": {
+     "descripcion": "Minutos después del evento sin abrir",
+     "max": 1440,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    },
+    "monedas": {
+     "descripcion": "Las monedas del símbolo (base y beneficio) o todas",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "del_simbolo",
+      "todas"
+     ],
+     "por_defecto": "del_simbolo",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.pausa_noticias",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
    "descripcion": "Guardian: tras «perdidas» operaciones seguidas en pérdida de su orden, no abre nada nuevo durante «barras» barras de la estrategia (contando la del cierre). Lo que ya está abierto sigue con sus salidas. Es parte de la estrategia: el backtest y la suite lo incluyen.",
    "entradas": {
     "orden": "orden"
@@ -1817,6 +1884,76 @@
     "senal": "senal"
    },
    "tipo": "ia.lstm",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "ia",
+   "descripcion": "Pattern Scalp (reconstrucción; plan de la fase 8, ADR-0053): busca en la memoria los «vecinos» tramos más parecidos al actual (correlación de Pearson de los últimos «patron» retornos), solo entre los que ya conocen su desenlace, y da la probabilidad de subir en «horizonte» barras (bayes con prior Beta(1, 1), combinada con una cadena de Markov). Señal de largo por encima de «umbral» y de corto por debajo de 1 − umbral. Sus «velas del futuro» son una proyección del Quant Lab: nunca entran en el motor.",
+   "entradas": {
+    "serie": "serie"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "horizonte": {
+     "descripcion": "Barras del desenlace (H)",
+     "max": 50,
+     "min": 1,
+     "opciones": null,
+     "por_defecto": 5,
+     "tipo": "int"
+    },
+    "memoria": {
+     "descripcion": "Barras del pasado donde se buscan",
+     "max": 5000,
+     "min": 100,
+     "opciones": null,
+     "por_defecto": 2000,
+     "tipo": "int"
+    },
+    "patron": {
+     "descripcion": "Retornos del patrón (L)",
+     "max": 100,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 20,
+     "tipo": "int"
+    },
+    "peso_markov": {
+     "descripcion": "Peso de la parte de Markov (0: solo vecinos)",
+     "max": 1.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.5,
+     "tipo": "float"
+    },
+    "umbral": {
+     "descripcion": "Probabilidad para la señal",
+     "max": 0.99,
+     "min": 0.51,
+     "opciones": null,
+     "por_defecto": 0.6,
+     "tipo": "float"
+    },
+    "vecinos": {
+     "descripcion": "Tramos parecidos que se miran (K)",
+     "max": 200,
+     "min": 5,
+     "opciones": null,
+     "por_defecto": 30,
+     "tipo": "int"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "probabilidad": "serie",
+    "senal_corto": "senal",
+    "senal_largo": "senal",
+    "similitud": "serie"
+   },
+   "tipo": "ia.pattern_scalp",
    "variante_confirmada": null
   },
   {
