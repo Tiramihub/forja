@@ -6,8 +6,9 @@
   contrato; un empate exacto es una pérdida.
 - **Punto de equilibrio:** 1 / (1 + pago). Con el 80 %, acertar el 55,6 % de las veces.
 - **Rendimiento esperado** por unidad apostada: acierto × pago − (1 − acierto).
-- **Cuenta cada encendido** de la señal, no cada barra en que sigue encendida: dos contratos de una
-  misma racha no son independientes.
+- **Cuenta cada encendido** de la señal, no cada barra en que sigue encendida, y **sin solapes**:
+  no abre otro contrato hasta que vence el anterior (como quien opera uno a la vez). Dos contratos
+  que se pisan no son independientes, y la prueba binomial los trataría como si lo fueran.
 - **Prueba:** binomial a una cola frente al mayor de el punto de equilibrio y la **tasa base** (el
   acierto de entrar en todas las barras del tramo del mismo lado y vencimiento): ganar por la
   deriva del activo no es una ventaja (la idea del ADR-0005).
@@ -17,6 +18,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 import numpy as np
+from numba import njit
 from scipy import stats
 
 from core.engine.mercado import Mercado
@@ -41,6 +43,27 @@ def encendidos(senal: np.ndarray) -> np.ndarray:
     return out
 
 
+@njit(cache=True)
+def _sin_solapes(idx: np.ndarray, vencimiento: int) -> np.ndarray:  # pragma: no cover (numba)
+    out = np.zeros(len(idx), np.bool_)
+    libre = -1
+    for i in range(len(idx)):
+        if idx[i] >= libre:
+            out[i] = True
+            libre = idx[i] + vencimiento
+    return out
+
+
+def contratos(senal: np.ndarray, valido: np.ndarray, vencimiento: int) -> np.ndarray:
+    """Las barras *t* en que se abre un contrato: encendidos de la señal, válidos, y cada uno
+    después de que venza el anterior (el de *t* vence al cierre de *t + N*; el siguiente puede
+    salir del cierre de *t + N*)."""
+    cand = np.flatnonzero(encendidos(senal) & valido)
+    out = np.zeros(len(senal), bool)
+    out[cand[_sin_solapes(cand.astype(np.int64), int(vencimiento))]] = True
+    return out
+
+
 @dataclass
 class Resultados:
     """Por barra *t*: si un contrato de vencimiento *N* abierto tras su cierre gana en largo o en
@@ -50,6 +73,7 @@ class Resultados:
     gana_corto: np.ndarray
     valido: np.ndarray
     fin: np.ndarray  # índice de la barra de vencimiento (t + N), recortado al final
+    vencimiento: int = 1
 
 
 def resultados(m: Mercado, vencimiento: int) -> Resultados:
@@ -61,7 +85,8 @@ def resultados(m: Mercado, vencimiento: int) -> Resultados:
     entrada = np.r_[mo[1:], np.nan]  # la apertura de t + 1
     valido = (t + vencimiento < n) & np.isfinite(entrada)
     salida = mc[fin]
-    return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin)
+    return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin,
+                      vencimiento)  # fmt: skip
 
 
 @dataclass
@@ -91,7 +116,7 @@ def medir(
     gana = r.gana_largo if direccion > 0 else r.gana_corto
     todos = tramo & r.valido
     base = float(gana[todos].mean()) if todos.any() else float("nan")
-    sel = encendidos(senal) & todos
+    sel = contratos(senal, todos, r.vencimiento)
     n = int(sel.sum())
     exigido = max(equilibrio(pago), base if np.isfinite(base) else 0.0)
     if n < MIN_CONTRATOS:

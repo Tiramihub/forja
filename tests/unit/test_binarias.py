@@ -39,6 +39,18 @@ def test_cuenta_cada_encendido() -> None:
     assert encendidos(s).nonzero()[0].tolist() == [1, 4, 6]
 
 
+def test_sin_solapes() -> None:
+    """Un contrato a 3 barras abierto tras la barra 0 vence al cierre de la 3: el siguiente puede
+    salir de esa barra, no antes."""
+    from core.binarias import contratos
+
+    s = np.array([1, 0, 1, 0, 1, 0, 1, 0, 0, 0], bool)
+    v = np.ones(10, bool)
+    assert contratos(s, v, 1).nonzero()[0].tolist() == [0, 2, 4, 6]
+    assert contratos(s, v, 3).nonzero()[0].tolist() == [0, 4]
+    assert contratos(s, v, 5).nonzero()[0].tolist() == [0, 6]
+
+
 def test_medida_a_mano() -> None:
     n = 400
     gana = np.zeros(n, bool)

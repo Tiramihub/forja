@@ -53,6 +53,7 @@ from core.quantlab.herramientas import normalizar
 from core.trials.registro import Prueba, Registro
 
 TFS = ("M5", "M15")
+CONTRATO = "2"  # 2: sin contratos solapados (revisión de la fase 10); entra en la huella
 # Lo que suelen ofrecer los brókers de binarias: los pares de forex y el oro (respuesta 4).
 DIVISAS = ("AUD", "CAD", "CHF", "EUR", "GBP", "JPY", "NZD", "USD")
 ERRORES_DE_DATOS = (ErrorBacktest, ErrorMercado, OSError)
@@ -160,6 +161,7 @@ def campana_binaria(
     h = sha256_canonico(
         {
             "modo": "binaria",
+            "contrato": CONTRATO,
             "activos": activos,
             "tfs": tfs,
             "vencimientos": list(vencimientos),
