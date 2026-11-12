@@ -692,16 +692,19 @@ def crear_app(
 
     @app.get("/api/campanas")
     def lista_campanas() -> list[dict[str, Any]]:
-        """Las campañas del almacén, de la más reciente a la más antigua, con su embudo."""
+        """Las campañas del almacén (spot y binarias), de la más reciente a la más antigua, con
+        su embudo."""
         out = []
         base = raiz / "resultados"
-        for f in sorted(base.glob("campana-*/campana.json"), key=lambda p: -p.stat().st_mtime):
+        ficheros = [*base.glob("campana-*/campana.json"), *base.glob("binarias-*/binarias.json")]
+        for f in sorted(ficheros, key=lambda p: -p.stat().st_mtime):
             try:
                 d = json.loads(f.read_text(encoding="utf-8"))
             except OSError, json.JSONDecodeError:
                 continue
             out.append({
                 "carpeta": f.parent.relative_to(raiz).as_posix(),
+                "modo": d.get("modo", "spot"),
                 "huella": d.get("huella", "")[:16],
                 "activos": len(d.get("activos", [])),
                 "tfs": d.get("tfs", []),
@@ -715,7 +718,10 @@ def crear_app(
         """La estrategia de una hipótesis, guardada como nueva en el proyecto «Campañas» (que se
         crea si no está), para abrirla en el lienzo."""
         carpeta = ruta_resultado(pet.carpeta)
-        datos = json.loads((carpeta / "campana.json").read_text(encoding="utf-8"))
+        fichero = "binarias.json" if carpeta.name.startswith("binarias-") else "campana.json"
+        if not (carpeta / fichero).is_file():
+            raise HTTPException(404, "no es una campaña")
+        datos = json.loads((carpeta / fichero).read_text(encoding="utf-8"))
         h = next((x for x in datos.get("hipotesis", []) if x.get("id") == pet.id), None)
         if h is None or not h.get("estrategia"):
             raise HTTPException(404, "esa hipótesis no tiene estrategia")
@@ -725,6 +731,8 @@ def crear_app(
             raise HTTPException(422, {"errores": [x.__dict__ for x in e.errores]}) from e
         lado = "largo" if h["direccion"] > 0 else "corto"
         nombre = f"{h['simbolo']} {h['tf']} · {h['patron']} ({lado})"
+        if "vencimiento" in h:  # binaria
+            nombre = f"{nombre} · binaria a {h['vencimiento']} barras"
         with proyectos() as pr:
             p = next((x for x in pr.proyectos() if x.nombre == "Campañas"), None)
             if p is None:

@@ -335,3 +335,16 @@ def test_la_sensibilidad_no_mueve_las_coordenadas_de_calendario() -> None:
     claves = {q.clave for q in parametros(grafo(p, "largo", "H1"))}
     assert "stop.multiplo" in claves
     assert not any(c.startswith("senal.") for c in claves)
+
+
+def test_juntar_dos_patrones_es_la_y_de_sus_senales() -> None:
+    """Las parejas de la campaña binaria (fase 10) se abren en el lienzo como un solo grafo."""
+    from core.campana.patrones import juntar
+
+    pats = {p.clave: p for p in patrones("H1")}
+    a, b = pats["rachas:tras 3 barras al alza"], pats["velas:doji (cuerpo < 10 %)"]
+    j = juntar([a, b])
+    m = _mercado(_serie(200, 3))
+    s = medir.senales(m, [a, b, j])
+    assert (s[j.clave] == (s[a.clave] & s[b.clave])).all() and s[j.clave].any()
+    assert grafo(j, "corto", "H1").id == "campana-rachas-velas-corto"

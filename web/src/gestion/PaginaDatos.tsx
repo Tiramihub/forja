@@ -302,15 +302,17 @@ function PanelCampana() {
     queryKey: ["trabajos", "campana"],
     queryFn: () => api.trabajos(),
     refetchInterval: (q) =>
-      (q.state.data ?? []).some((t) => t.tipo === "campana" && !ESTADOS_FINALES.includes(t.estado))
+      (q.state.data ?? []).some(
+        (t) => (t.tipo === "campana" || t.tipo === "binarias") && !ESTADOS_FINALES.includes(t.estado),
+      )
         ? 3000
         : false,
   });
-  const suyos = (lista.data ?? []).filter((t) => t.tipo === "campana");
-  const lanzar = async () => {
+  const suyos = (lista.data ?? []).filter((t) => t.tipo === "campana" || t.tipo === "binarias");
+  const lanzar = async (tipo: "campana" | "binarias") => {
     setError(null);
     try {
-      await api.lanzar({ tipo: "campana", opciones: {} });
+      await api.lanzar({ tipo, opciones: {} });
       await cliente.invalidateQueries({ queryKey: ["trabajos", "campana"] });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -324,14 +326,21 @@ function PanelCampana() {
         para encontrarlas, mira si cubren costes y valida sus estrategias. No abre el holdout.
         Relanzarla sigue por donde iba.
       </p>
-      <button type="button" className="herramienta" onClick={() => void lanzar()}>
+      <button type="button" className="herramienta" onClick={() => void lanzar("campana")}>
         Lanzar la campaña
       </button>
+      <button type="button" className="herramienta" onClick={() => void lanzar("binarias")}>
+        Lanzar la campaña binaria
+      </button>
+      <p className="gestion-suave">
+        La binaria mide los patrones como opciones binarias en M5 y M15 (vencimientos de 1, 3 y 5
+        barras, pago del 80 %) sobre el forex y el oro. Forja no ejecuta contratos.
+      </p>
       {error && <Aviso nivel="error">{error}</Aviso>}
       <ul>
         {suyos.slice(0, 3).map((t) => (
           <li key={t.id}>
-            Campaña · {t.estado}
+            {t.tipo === "binarias" ? "Campaña binaria" : "Campaña"} · {t.estado}
             {t.estado === "hecho" && typeof t.resultado?.carpeta === "string" && (
               <>
                 {" · "}

@@ -7,6 +7,7 @@ import { TIPOS_TRABAJO, versionDe } from "../lienzo/Trabajos";
 import { NOMBRE_TIPO, tipoDeCarpeta, useCarpeta, type Carpeta, type TipoResultado } from "./datos";
 import { Marco } from "./Marco";
 import { PantallaBacktest } from "./PantallaBacktest";
+import { PantallaBinaria, PantallaBinarias } from "./PantallaBinarias";
 import { ListaCampanas, PantallaCampana } from "./PantallaCampana";
 import { PantallaPortafolio, PantallaPropFirm, PantallaVigilancia } from "./PantallaCartera";
 import { PantallaEstres } from "./PantallaEstres";
@@ -40,6 +41,8 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   genoma: PantallaGenoma,
   multiregimen: PantallaMultiRegimen,
   campana: PantallaCampana,
+  binarias: PantallaBinarias,
+  binaria: PantallaBinaria,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */

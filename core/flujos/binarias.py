@@ -27,7 +27,7 @@ import core
 from core.binarias import PAGO, VENCIMIENTOS, MedidaBinaria, equilibrio, medir, resultados
 from core.binarias import campana as cb
 from core.campana import medir as cm
-from core.campana.patrones import VERSION, patrones
+from core.campana.patrones import VERSION, grafo, juntar, patrones
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo
@@ -280,6 +280,17 @@ def campana_binaria(
         conf = _confirmar(hipotesis, desc, almacen, registro, familia, corta, rel, pago, reparto)
         _escribir(carpeta, "confirmacion.json", _limpio(conf))
         conf = _leer(ruta_conf)
+    # La regla de cada confirmada, para abrirla en el lienzo o medirla con `forja binaria`.
+    (carpeta / "estrategias").mkdir(exist_ok=True)
+    for x in conf["hipotesis"]:
+        if x["confirmada"]:
+            pats = {p.clave: p for p in patrones(x["tf"])}
+            lado = "largo" if x["direccion"] > 0 else "corto"
+            g = grafo(juntar([pats[c] for c in x["claves"]]), lado, x["tf"], simbolo=x["simbolo"])
+            x["estrategia"] = f"estrategias/{x['id']}.json"
+            (carpeta / x["estrategia"]).write_text(
+                g.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8"
+            )
     datos = _informe(h, activos, tfs, vencimientos, pago, reparto, desc, solas, pares, conf, avisos)
     _escribir(carpeta, "binarias.json", _limpio(datos))
     from core.reportes.binarias import generar_binarias

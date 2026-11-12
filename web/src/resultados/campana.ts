@@ -41,6 +41,7 @@ export interface DatosCampana {
 
 export interface ResumenCampana {
   carpeta: string;
+  modo?: string;
   huella: string;
   activos: number;
   tfs: string[];

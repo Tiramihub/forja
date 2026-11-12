@@ -23,6 +23,7 @@ export const TIPOS_TRABAJO: Record<string, string> = {
   vigilar: "Watchdog",
   genoma: "GenomeLab",
   multiregimen: "Multi-régimen",
+  binaria: "Binaria (1 barra, 80 %)",
 };
 
 /** Los que tienen su propio bloque en el panel: no salen en la fila de botones. */

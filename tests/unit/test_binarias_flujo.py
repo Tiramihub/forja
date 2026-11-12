@@ -57,6 +57,22 @@ def test_la_campana_binaria_encuentra_lo_plantado_y_se_reanuda(almacen: Almacen)
         r2 = campana_binaria(almacen=almacen, registro=reg, tfs=["M15"], vencimientos=(1, 3))
         assert _n_pruebas(reg) == n  # relanzarla no suma nada
     assert r2.datos == r.datos
+    # La API la lista con las demás campañas y abre la regla de una confirmada en el lienzo.
+    from fastapi.testclient import TestClient
+
+    from api.app import crear_app
+    from workers.tareas import TAREAS
+
+    h = next(x for x in r.datos["hipotesis"] if x["confirmada"])
+    assert (r.carpeta / h["estrategia"]).exists()
+    with TestClient(crear_app(almacen.raiz, TAREAS)) as c:
+        lista = c.get("/api/campanas").json()
+        assert [x["modo"] for x in lista] == ["binaria"]
+        uno = c.post(
+            "/api/campanas/estrategia", json={"carpeta": lista[0]["carpeta"], "id": h["id"]}
+        )
+        assert uno.status_code == 201, uno.text
+        assert "binaria a" in uno.json()["estrategia"]["nombre"]
 
 
 def _regla(tmp_path: Path, clave: str, lado: str) -> Path:
