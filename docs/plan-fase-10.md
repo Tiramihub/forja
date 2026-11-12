@@ -1,0 +1,141 @@
+# Plan de la fase 10: opciones binarias, medidas sin artefactos
+
+**Estado:** propuesta (2026-11-12), pendiente de la revisión de Adrián.
+
+## Por qué esta fase
+
+La campaña de la fase 9 dejó dos lecciones:
+
+1. **Hay efectos reales, pero el spread se los come.** 260 efectos se confirmaron en datos que no
+   se usaron para encontrarlos, y solo 3 cubrían el coste (ninguno pasó la validación). Los que se
+   repiten en más activos son de reversión a una barra en H1: tras una barra al alza, corto (24
+   activos); tras 3 barras a la baja, largo (15); tras una estrella fugaz, largo (16).
+2. **Medir sobre el bid mete artefactos.** Los efectos con más acierto (61-63 %) son el rollover:
+   cortos a la hora del cierre diario, largos a la siguiente y el «sábado» (la barra del lunes tras
+   el fin de semana). El bid cae porque el spread se dispara, no porque baje el precio. Nada de eso
+   existe en un contrato que se liquida al precio medio.
+
+Una **opción binaria** no paga spread: paga un porcentaje fijo si acierta la dirección al
+vencimiento y pierde lo apostado si falla. Con un pago del 80 %, el punto de equilibrio es acertar
+el 1 / 1,8 = **55,6 %** de las veces. Los efectos de reversión confirmados aciertan de media entre
+el 52 % y el 55 % (medido en el bid de la fase 9): cerca, pero por debajo. Hace falta medirlos bien
+(sobre el precio medio, con vencimientos cortos) y ver si combinar dos los sube por encima.
+
+Es lo que Adrián opera a diario: Forja puede pasar sus reglas y las suyas propias por el mismo
+filtro que usa con los bots.
+
+**Lo que no entra:** ejecutar contratos o conectarse a un bróker de binarias (Forja solo mide), y
+cualquier promesa: el resultado es un acierto sobre datos pasados frente a un punto de equilibrio.
+
+## Qué queda hecho al cerrar la fase
+
+1. **Medición sobre el precio medio** (bid + ask) / 2 en la radiografía y en la campaña: quita el
+   rollover y el rebote del bid. La campaña gana una versión 2 de sus patrones; la de la fase 9 se
+   queda como está.
+2. **El contrato binario:** dirección, vencimiento (N barras) y pago. Entra en la apertura de
+   *t + 1* (señal al cierre de *t*, como siempre) y se liquida al cierre de *t + N* sobre el precio
+   medio. Su medida: el acierto frente al punto de equilibrio, con una prueba binomial a una cola, y
+   el rendimiento esperado por contrato (acierto × pago − fallo).
+3. **La campaña binaria:** los mismos patrones como grafos, el mismo descubrimiento (60 %) y la
+   misma confirmación (40 %), con Benjamini-Hochberg sobre todo, pero con la medida del contrato y
+   para varios vencimientos.
+4. **Combinaciones de dos:** los patrones confirmados del mismo activo y temporalidad, de dos en dos
+   (Y lógica), medidos con la misma disciplina. Cada combinación cuenta en la N.
+5. **Evaluar una regla propia:** cualquier grafo del lienzo (una regla de Adrián) se mide como
+   contrato binario, con su tramo de confirmación y su examen del holdout aparte, como los bots.
+6. **Informe y web:** el embudo binario, el acierto de cada contrato frente al punto de equilibrio,
+   y en el Quant Lab un modo «binaria» para cualquier señal.
+
+## Lo que ya hay y se reutiliza
+
+- La campaña entera (`core/campana`, `core/flujos/campana.py`): patrones como grafos, tramos,
+  corrección global, registro, reanudación, informe y web.
+- El Quant Lab (`core/quantlab`): estudio de una señal, permutación por hora, Šidák y tramos.
+- El registro, el holdout por activo y su examen.
+
+## 1. El precio medio
+
+- `retorno_siguiente` y la radiografía pasan a medir sobre el medio: (bid + ask) / 2 en cada
+  apertura y cierre. Los datos ya traen el ask (Dukascopy); sin ask, no se mide (como hoy en el
+  motor).
+- Versión 2 de los patrones de la campaña: es otra campaña, con su huella, y lo que mire suma a la
+  N, como debe.
+
+## 2. El contrato (`core/binarias/`)
+
+- **Acierto:** el precio medio al cierre de *t + N* frente al de la apertura de *t + 1*, en la
+  dirección del contrato. Un empate exacto se cuenta como pérdida (pregunta 3).
+- **Punto de equilibrio:** 1 / (1 + pago).
+- **Prueba:** binomial a una cola frente al punto de equilibrio (no frente al 50 %). Los contratos
+  de una misma racha no son independientes: como en el Quant Lab, cuenta cada encendido de la señal
+  y no cada barra en que sigue encendida.
+- **Rendimiento esperado** por unidad apostada: acierto × pago − (1 − acierto).
+- **Tasa base:** el acierto de entrar en todas las barras del mismo lado y vencimiento, para no
+  tomar la deriva por ventaja (la idea del ADR-0005, adaptada).
+
+## 3. La campaña binaria
+
+- Los patrones de la campaña (versión 2), en las temporalidades y vencimientos de la pregunta 2.
+- **Descubrimiento:** acierto en el primer 60 %, Benjamini-Hochberg sobre todos los patrones,
+  vencimientos, activos y temporalidades, y estabilidad en tercios.
+- **Confirmación:** una vez por hipótesis, en el 40 % siguiente; se queda si el acierto supera el
+  punto de equilibrio con q < 0,05.
+- **Sin estrategia MQL:** un contrato binario no es un EA. El resultado es la regla (el grafo), su
+  acierto y su rendimiento esperado; se puede abrir en el lienzo.
+
+## 4. Combinaciones de dos
+
+- Solo entre patrones **confirmados** del mismo activo y temporalidad, con el mismo vencimiento y
+  dirección, de dos en dos. Con 260 confirmados salen unas pocas centenas de parejas.
+- Se descubren y confirman igual (la pareja nueva necesita su propia confirmación) y suman a la N.
+
+## 5. Una regla propia
+
+- `forja binaria <estrategia.json> --data EURUSD --tf M5 --vencimiento 3 --pago 0.8`: la señal de
+  la orden del grafo, medida como contrato en el tramo anterior al corte (descubrimiento y
+  confirmación) y anotada en el registro. El examen del holdout, aparte y una sola vez por activo.
+
+## 6. Informe y web
+
+- La pantalla de la campaña muestra el modo (spot o binaria) y, en binaria, el acierto frente al
+  punto de equilibrio y el rendimiento esperado.
+- En el Quant Lab, un modo «binaria» con vencimiento y pago.
+
+## 7. Pruebas
+
+- **Calibración:** sobre paseos aleatorios, ningún contrato confirmado por encima del punto de
+  equilibrio; con un efecto plantado de acierto conocido (por ejemplo, el 60 %), lo encuentra.
+- **El precio medio:** una serie con el spread disparado a una hora no da ningún patrón en esa hora
+  (con el bid sí lo daba: es el caso del rollover).
+- **El contrato:** acierto, empates, punto de equilibrio y rendimiento esperado con casos a mano;
+  sin lookahead (el vencimiento nunca mira más allá de *t + N*).
+- **Combinaciones:** solo entre confirmados, y cada una suma a la N.
+- Determinismo y reanudación, como en la fase 9.
+
+## Orden de trabajo
+
+1. El precio medio en la radiografía y la campaña (paso 1), con su prueba del rollover.
+2. El contrato binario y su calibración (paso 2).
+3. La campaña binaria y las combinaciones (pasos 3 y 4).
+4. La regla propia y el modo binaria del Quant Lab (paso 5 y parte del 6).
+5. La campaña binaria de verdad, con su resultado en este documento.
+6. La web.
+7. Cierre con revisión y fusión en `main`.
+
+## Preguntas antes de escribir código
+
+1. **El pago.** Propuesta: **80 %** por defecto (punto de equilibrio del 55,6 %), configurable. ¿Qué
+   pago te da tu bróker en los activos que operas?
+2. **Temporalidades y vencimientos.** Propuesta: **M5 y M15**, con vencimientos de **1, 3 y 5
+   barras** (de 5 minutos a 75 minutos). ¿Con qué vencimientos operas tú?
+3. **Empates** (el precio de vencimiento igual al de entrada). Propuesta: cuentan como **pérdida**
+   (lo más prudente); hay brókers que devuelven lo apostado.
+4. **Activos.** Propuesta: los **28 pares de forex y el oro**, que son los que suelen ofrecer los
+   brókers de binarias; los índices, solo si los operas.
+5. **La campaña spot.** Propuesta: relanzarla también con el precio medio (versión 2), para ver qué
+   queda sin el rollover.
+6. **ADR.** Esto amplía el alcance de §1 y §16 (Forja es una plataforma de bots de MetaTrader): un
+   ADR nuevo lo dice, y que Forja **mide** contratos binarios pero nunca los ejecuta.
+7. **Sesiones.** Como siempre, con la revisión al cierre.
+
+Resultados sobre datos pasados.
