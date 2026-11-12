@@ -191,3 +191,19 @@ def test_los_datos_leidos_una_vez_dan_lo_mismo(tmp_path: Path) -> None:
         b = simular(alm, reg, "XAUUSD", "H1", INICIO, int(m.barra.ts[200]), orden, datos=d)
     assert d.corte == corte and int(d.tabla.column("ts").to_numpy()[-1]) < corte
     assert a.resultado.operaciones.equals(b.resultado.operaciones)
+
+
+def test_la_proyeccion_de_pattern_scalp_llega_a_la_pantalla(tmp_path: Path) -> None:
+    """Fase 8, §5: con un Pattern Scalp en el grafo, las velas traen su camino medio; sin él, nada."""
+    from core.graph.migrar import cargar_fichero
+
+    alm = _almacen(tmp_path)
+    g = cargar_fichero(REF / "45_pattern_scalp.json")
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        m, _ = mercado_replay(alm, reg, "XAUUSD", "H1", INICIO, FIN)
+        v = velas(alm, reg, "XAUUSD", "H1", int(m.barra.ts[1000]), barras=200, grafo=g)
+        sin = velas(alm, reg, "XAUUSD", "H1", int(m.barra.ts[1000]), barras=200)
+    p = v["proyeccion"]
+    assert p["nodo"] == "ps" and p["horizonte"] == 5 and len(p["camino"]) == 200
+    assert all(c is not None and len(c) == 5 for c in p["camino"])
+    assert sin["proyeccion"] is None

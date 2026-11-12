@@ -1194,7 +1194,7 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Pausa por noticias del Guardian, en el motor y en el EA, con paridad real
 - [x] Regla de noticias de las prop firms comprobada contra el calendario
 - [x] Pattern Scalp (reconstrucción) en el motor y en el EA, con golden y paridad real
-- [ ] Sus «velas del futuro» como proyección medida en el Quant Lab
+- [x] Sus «velas del futuro» como proyección medida en el Quant Lab
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

@@ -25,6 +25,9 @@ export interface VelasReplay {
   corte_holdout: string;
   primera: string;
   fin_de_datos: boolean;
+  /** Las «velas del futuro» de Pattern Scalp (fase 8): por barra, el camino medio de sus vecinos
+   * en las H siguientes, en retorno log acumulado. Una proyección medida, no una predicción. */
+  proyeccion?: { nodo: string; horizonte: number; camino: (number[] | null)[]; aviso: string } | null;
 }
 
 export type Accion = "compra" | "venta" | "cerrar";
@@ -181,6 +184,20 @@ export function cerradas(s: SesionReplay | undefined): OperacionReplay[] {
  * se borran. */
 export function ordenesHasta(ordenes: OrdenManual[], t: number): OrdenManual[] {
   return ordenes.filter((o) => Date.parse(o.ts) / 1000 <= t);
+}
+
+/** Los puntos de la proyección desde la vela `pos`: la vela misma y las H siguientes, a la
+ * distancia de una barra, con el precio del camino medio. Sin camino en esa vela, ninguno. */
+export function puntosProyeccion(v: VelasReplay, pos: number): { time: number; value: number }[] {
+  const camino = v.proyeccion?.camino[pos];
+  const t = v.t[pos];
+  const c = v.c[pos];
+  if (!camino || t === undefined || c === undefined) return [];
+  const paso = pos > 0 ? t - (v.t[pos - 1] as number) : (v.t[1] ?? t + 3600) - t;
+  return [
+    { time: t, value: c },
+    ...camino.map((r, h) => ({ time: t + (h + 1) * paso, value: c * Math.exp(r) })),
+  ];
 }
 
 /** Las velas por segundo de cada velocidad del play. */

@@ -84,3 +84,50 @@ def test_ve_un_patron_plantado() -> None:
     forma[2:] = (r[:-2] < r[1:-1]) & (r[1:-1] < r[2:])  # la forma termina en la barra t
     ok = np.isfinite(prob)
     assert np.mean(prob[forma & ok]) > np.mean(prob[~forma & ok]) + 0.15
+
+
+def test_la_proyeccion_se_mide_y_no_se_regala() -> None:
+    """Fase 8, §5: en un paseo aleatorio la proyección no mejora al azar; con una forma plantada,
+    la dirección acierta más que el 50 % en las dos mitades."""
+    from core.quantlab.proyeccion import medir
+
+    azar = medir(_serie(5000, 5), patron=20, vecinos=30, horizonte=5, memoria=1000)
+    assert not azar.mejora_al_azar and azar.n > 3000
+    assert abs(azar.acierto - 0.5) < 0.03 and azar.brier_azar == 0.25
+
+    rng = np.random.default_rng(6)
+    r = rng.normal(0, 0.01, 6000)
+    for i in range(3, len(r)):
+        if r[i - 3] < r[i - 2] < r[i - 1]:
+            r[i] = abs(r[i]) + 0.01
+    x = 100 * np.exp(np.cumsum(r))
+    plantada = medir(x, patron=3, vecinos=30, horizonte=1, memoria=2000, peso_markov=0.0)
+    assert plantada.acierto > 0.55 and plantada.p < 0.05
+    assert all(m.acierto > 0.5 for m in plantada.mitades)
+    assert medir(x[:30]).n == 0
+
+
+def test_el_flujo_de_la_proyeccion_queda_en_el_registro(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from core.data.almacen import Almacen
+    from core.flujos.proyeccion import proyeccion
+    from core.trials.registro import Registro
+    from core.validate.sinteticas import serie_sintetica
+
+    Almacen(tmp_path).escribir({("XAUUSD", "H1"): serie_sintetica(dias=200, semilla=8)},
+                               fuente="dukascopy")  # fmt: skip
+    with Registro(tmp_path / "forja.sqlite") as reg:
+        r = proyeccion("XAUUSD", "H1", almacen=Almacen(tmp_path), registro=reg,
+                       params={"memoria": 500})  # fmt: skip
+        assert reg.contar(r.datos["medida"] and _familia(r.datos["params"])) == 1
+    guardado = json.loads((r.carpeta / "proyeccion.json").read_text(encoding="utf-8"))
+    assert guardado["params"]["memoria"] == 500 and "referencia" in guardado["nota"]
+    assert guardado["medida"]["n"] > 1000
+
+
+def _familia(params: dict) -> str:  # type: ignore[type-arg]
+    from core.flujos.proyeccion import grafo_de
+    from core.graph.hash import hash_familia
+
+    return hash_familia(grafo_de(params, "H1"))

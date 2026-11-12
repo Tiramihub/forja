@@ -146,6 +146,34 @@ def _sobre_el_precio(v: np.ndarray, c: np.ndarray, t: TipoPuerto) -> bool:
     return bool(np.median(np.abs(v[ok] - c[ok]) / np.abs(c[ok])) < 0.1)
 
 
+def _proyeccion(grafo: Grafo | None, m: Mercado, i: int, f: int) -> dict[str, Any] | None:
+    """Las «velas del futuro» del primer Pattern Scalp del grafo (plan de la fase 8, §5): en cada
+    barra, el camino medio de sus vecinos en las H siguientes, en retorno log acumulado. Solo
+    usa el pasado de esa barra; la pantalla lo dibuja como proyección, nunca como velas."""
+    if grafo is None:
+        return None
+    nodo = next((n for n in grafo.nodos if n.tipo == "ia.pattern_scalp"), None)
+    if nodo is None:
+        return None
+    from core.indicators.patrones import pattern_scalp
+
+    q = {k: p.valor for k, p in nodo.params.items()}
+    defecto = CATALOGO.obtener("ia.pattern_scalp").params
+    v = {k: q.get(k, defecto[k].por_defecto) for k in ("patron", "vecinos", "horizonte",
+                                                        "memoria", "peso_markov")}  # fmt: skip
+    _, _, camino = pattern_scalp(m.barra.c, int(v["patron"]), int(v["vecinos"]),
+                                 int(v["horizonte"]), int(v["memoria"]),
+                                 float(v["peso_markov"]))  # fmt: skip
+    trozo = camino[i:f]
+    return {
+        "nodo": nodo.id, "horizonte": int(v["horizonte"]),
+        "camino": [None if not np.isfinite(fila).all() else [float(x) for x in fila]
+                   for fila in trozo],
+        "aviso": "Proyección de Pattern Scalp: una referencia medida en el Quant Lab "
+                 "(forja proyeccion), no una predicción.",
+    }  # fmt: skip
+
+
 def velas(
     almacen: Almacen,
     registro: Registro,
@@ -192,6 +220,7 @@ def velas(
         # En segundos: un ns de 2015 no cabe exacto en un número de JavaScript.
         "t": (b.ts[i:f] // 10**9).tolist(), "o": b.o[i:f].tolist(), "h": b.h[i:f].tolist(),
         "l": b.lo[i:f].tolist(), "c": b.c[i:f].tolist(), "lineas": lineas,
+        "proyeccion": _proyeccion(grafo, m, i, f),
         "punto": m.ficha.punto, "corte_holdout": ts_a_iso(corte),
         "primera": ts_a_iso(int(b.ts[0])), "fin_de_datos": f >= b.n,
     }  # fmt: skip

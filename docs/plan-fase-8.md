@@ -177,5 +177,10 @@ primero las noticias y después Pattern Scalp; y las sesiones y la revisión com
   de bajadas no es un patrón para él). En el EA, cada barra cerrada se calcula una vez (todo al
   arrancar, luego solo la nueva). **Golden contra MT5 y paridad real de la referencia 45 en verde a
   la primera**; su reporte sintético la rechaza en las dos series, como debe.
+- **Proyección** (paso 5): `core/quantlab/proyeccion.py` la mide (dirección frente al 50 %,
+  Brier frente a 0,25 y error del camino frente a no proyectar) y `forja proyeccion` la anota en el
+  registro. En XAUUSD H1, hasta el corte del holdout (124 723 barras): 51,6 % de aciertos, Brier
+  0,2507 y un camino peor que no proyectar nada: **no mejora al azar** y se dibuja solo como
+  referencia. En el replay, una línea discontinua «proyección» después de la vela visible.
 
 Resultados sobre datos pasados.
