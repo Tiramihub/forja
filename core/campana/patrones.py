@@ -24,7 +24,9 @@ from core.graph.esquema import Grafo
 from core.graph.migrar import cargar
 from core.regime.clasificador import ESTADOS
 
-VERSION = "1"  # entra en la huella de la campaña: si cambian los patrones, es otra campaña
+# Entra en la huella de la campaña: si cambian los patrones, es otra campaña.
+# 2: retornos sobre el precio medio (ADR-0056).
+VERSION = "2"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 SECCIONES = (

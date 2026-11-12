@@ -140,9 +140,9 @@ def test_la_confirmacion_es_a_una_cola_y_cuenta_el_coste() -> None:
     assert a_favor.cubre_coste and not en_contra.cubre_coste
 
 
-def test_el_corto_paga_el_spread_de_la_salida() -> None:
+def test_el_coste_cuenta_el_spread_de_la_salida() -> None:
     """Como en el cierre diario del bróker: el spread se dispara al abrir las 00:00, justo donde
-    recompra un corto de las 23:00. Un largo de esa hora no lo paga."""
+    sale una operación de las 23:00. Lo paga (medio spread al salir), sea larga o corta."""
     tabla = _serie(300, 9)
     f = fichas_ejemplo()["EURUSD"]
     ts = tabla.column("ts").to_numpy()
@@ -152,10 +152,40 @@ def test_el_corto_paga_el_spread_de_la_salida() -> None:
         cols[k] = np.where(cero, cols[k] + 0.002, cols[k])
     m = _mercado(pa.table(cols, schema=tabla.schema))
     p = next(x for x in patrones("H1") if x.clave == "hora:23:00")
-    sen = medir.senales(m, [p])[p.clave]
-    largo = medir.coste_por_operacion(m, f, sen, +1)
-    corto = medir.coste_por_operacion(m, f, sen, -1)
-    assert corto > 10 * largo and corto > 0.0015
+    otra = next(x for x in patrones("H1") if x.clave == "hora:12:00")
+    sen = medir.senales(m, [p, otra])
+    a_las_23 = medir.coste_por_operacion(m, f, sen[p.clave], +1)
+    assert a_las_23 == medir.coste_por_operacion(m, f, sen[p.clave], -1)
+    # Medio spread de 0,002 sobre un precio de 1,1: unos 0,0008 más que a cualquier otra hora.
+    assert a_las_23 - medir.coste_por_operacion(m, f, sen[otra.clave], +1) > 0.0007
+
+
+def test_el_precio_medio_no_ve_el_rollover() -> None:
+    """El spread se abre por los dos lados a las 23:00 y se cierra a las 00:00: el bid cae y sube
+    sin que el precio se mueva. Sobre el bid era un patrón; sobre el medio no hay nada."""
+    tabla = _serie(600, 10)
+    f = fichas_ejemplo()["EURUSD"]
+    ts = tabla.column("ts").to_numpy()
+    hora = (Calendario(f.zona_sesion, f.cierre_diario).broker(ts) // HORA) % 24
+    cols = {k: tabla.column(k).to_numpy().copy() for k in tabla.column_names}
+    w = 0.0004
+    cols["close"] = np.where(hora == 23, cols["close"] - w, cols["close"])
+    cols["ask_close"] = np.where(hora == 23, cols["ask_close"] + w, cols["ask_close"])
+    cols["open"] = np.where(hora == 0, cols["open"] - w, cols["open"])
+    cols["ask_open"] = np.where(hora == 0, cols["ask_open"] + w, cols["ask_open"])
+    for lado in ("", "ask_"):
+        o, c = cols[f"{lado}open"], cols[f"{lado}close"]
+        cols[f"{lado}high"] = np.maximum(cols[f"{lado}high"], np.maximum(o, c))
+        cols[f"{lado}low"] = np.minimum(cols[f"{lado}low"], np.minimum(o, c))
+    m = _mercado(pa.table(cols, schema=tabla.schema))
+    t = medir.tramos(m)
+    pats = [x for x in patrones("H1") if x.clave in ("hora:22:00", "hora:23:00")]
+    filas = {x.patron: x for x in medir.descubrir(m, pats, t, medir.senales(m, pats))}
+    assert filas["22:00"].p > 0.01 and filas["23:00"].p > 0.01  # nada sobre el medio
+    b = m.barra  # y sobre el bid sí: la barra de las 23:00 cae siempre
+    bid = (b.c - b.o) / b.o
+    h23 = (b.hora_broker // 60) == 23
+    assert bid[h23].mean() < -w / 2 / 1.1
 
 
 CLAVES = ["hora:14:00", "dia_semana:martes", "rachas:tras 3 barras al alza",
