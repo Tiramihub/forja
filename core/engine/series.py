@@ -454,8 +454,10 @@ def _regimen(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas
     """El clasificador de 7 estados sobre las barras de la estrategia (bid): solo el pasado."""
     from core.regime.clasificador import ESTADOS, clasificar
 
-    b = m.barra
-    estado = clasificar(b.h, b.lo, b.c).estado
+    if "regimen:estado" not in m.memo:  # una vez por mercado: los 7 estados salen de la misma serie
+        b = m.barra
+        m.memo["regimen:estado"] = clasificar(b.h, b.lo, b.c).estado
+    estado = m.memo["regimen:estado"]
     permitidos = [k for k, nombre in enumerate(ESTADOS) if p[nombre] == "operar"]
     return {
         "senal": np.isin(estado, permitidos),
