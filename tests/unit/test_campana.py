@@ -252,3 +252,31 @@ def test_las_reglas_de_calendario_puro() -> None:
     for clave in ("rachas:tras 3 barras al alza", "regimenes:choque", "senales:RSI < 30"):
         assert not de_calendario(grafo(pats[clave], "largo", "H1"))
     assert not de_calendario(grafo_familia("sesgo_sesion"))  # hora y una EMA: no es calendario
+
+
+def test_la_api_lista_las_campanas_y_abre_una_candidata(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+
+    from api.app import crear_app
+    from workers.tareas import TAREAS
+
+    raiz = tmp_path / "almacen"
+    a = _almacen(raiz)
+    with Registro(raiz / "forja.sqlite") as reg:
+        r = campana(almacen=a, registro=reg, tfs=["H1"], validador=_validador("moderado"))
+    h = next(x for x in r.datos["hipotesis"] if x.get("estrategia"))
+    with TestClient(crear_app(raiz, TAREAS)) as c:
+        lista = c.get("/api/campanas").json()
+        assert len(lista) == 1 and lista[0]["embudo"] == r.datos["embudo"]
+        carpeta = lista[0]["carpeta"]
+        assert carpeta.startswith("resultados/campana-")
+        uno = c.post("/api/campanas/estrategia", json={"carpeta": carpeta, "id": h["id"]})
+        assert uno.status_code == 201, uno.text
+        otra = c.post("/api/campanas/estrategia", json={"carpeta": carpeta, "id": h["id"]})
+        assert otra.json()["estrategia"]["id"] == uno.json()["estrategia"]["id"]  # sin duplicar
+        assert (
+            c.post("/api/campanas/estrategia", json={"carpeta": carpeta, "id": "nada"}).status_code
+            == 404
+        )
+        fuera = c.post("/api/campanas/estrategia", json={"carpeta": "../x", "id": h["id"]})
+        assert fuera.status_code == 404

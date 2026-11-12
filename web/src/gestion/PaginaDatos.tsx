@@ -294,6 +294,57 @@ function PanelRegimen({ simbolo }: { simbolo: string }) {
   );
 }
 
+/** La campaña (plan de la fase 9): la radiografía de todo el almacén, confirmada y validada. */
+function PanelCampana() {
+  const cliente = useQueryClient();
+  const [error, setError] = useState<string | null>(null);
+  const lista = useQuery({
+    queryKey: ["trabajos", "campana"],
+    queryFn: () => api.trabajos(),
+    refetchInterval: (q) =>
+      (q.state.data ?? []).some((t) => t.tipo === "campana" && !ESTADOS_FINALES.includes(t.estado))
+        ? 3000
+        : false,
+  });
+  const suyos = (lista.data ?? []).filter((t) => t.tipo === "campana");
+  const lanzar = async () => {
+    setError(null);
+    try {
+      await api.lanzar({ tipo: "campana", opciones: {} });
+      await cliente.invalidateQueries({ queryKey: ["trabajos", "campana"] });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+  return (
+    <section className="panel">
+      <h3 className="panel-titulo">Campaña sobre todo el almacén</h3>
+      <p className="gestion-suave">
+        Busca ineficiencias en todos los activos (H1 y H4), las confirma en datos que no se usaron
+        para encontrarlas, mira si cubren costes y valida sus estrategias. No abre el holdout.
+        Relanzarla sigue por donde iba.
+      </p>
+      <button type="button" className="herramienta" onClick={() => void lanzar()}>
+        Lanzar la campaña
+      </button>
+      {error && <Aviso nivel="error">{error}</Aviso>}
+      <ul>
+        {suyos.slice(0, 3).map((t) => (
+          <li key={t.id}>
+            Campaña · {t.estado}
+            {t.estado === "hecho" && typeof t.resultado?.carpeta === "string" && (
+              <>
+                {" · "}
+                <a href={`/resultados?ruta=${encodeURIComponent(t.resultado.carpeta)}`}>Ver</a>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** La radiografía del activo (análisis de mercado): un trabajo en la cola y su resultado. */
 function PanelRadiografia({ simbolo }: { simbolo: string }) {
   const cliente = useQueryClient();
@@ -683,6 +734,7 @@ export function PaginaDatos() {
         pestanas={[
           { id: "almacen", titulo: "Almacén", contenido: <Almacen /> },
           { id: "descargas", titulo: "Descargar", contenido: <Descargas /> },
+          { id: "campana", titulo: "Campaña", contenido: <PanelCampana /> },
         ]}
       />
       <Pie />
