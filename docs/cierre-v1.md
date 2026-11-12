@@ -9,7 +9,7 @@ a uno (§17, punto 2) y deja por escrito lo que queda fuera de v1 y por qué.
 | Batería | Qué cubre | Resultado |
 |---|---|---|
 | `uv run pytest` | Todo lo que corre sin red, sin MT5 y sin IA | 1328 en verde |
-| `uv run pytest -m mt5` | Compilación con MetaEditor, golden de los nodos en MT5 y paridad real de las referencias | 56 en verde; el resto (golden, modelos y paridad de las 43) **por repetir**: el actualizador de MT5 se arrancó a mitad y bloqueó el tester |
+| `uv run pytest -m mt5` | Compilación con MetaEditor, golden de los nodos en MT5 y paridad real de las referencias | Todas en verde (113), salvo las 2 de la demo, que se lanzan a mano. El actualizador de MT5 (`liveupdate`) se arranca solo y bloquea el tester mientras dura: las de golden, modelos y paridad se pasaron de una en una, esperando a que acabara |
 | `uv run pytest -m red` | Descargas de Dukascopy y Binance de verdad | 11 en verde |
 | Web (`npm test`) | Vitest de la interfaz | 114 en verde |
 | Lint y tipos | `ruff check`, `ruff format --check`, `mypy core` | Sin errores |
