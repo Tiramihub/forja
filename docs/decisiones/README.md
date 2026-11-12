@@ -62,3 +62,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0053](0053-fase-8-noticias-y-pattern-scalp.md) | La fase 8: calendario de noticias y Pattern Scalp |
 | [0054](0054-fase-9-del-hallazgo-a-la-estrategia.md) | La fase 9: del hallazgo a la estrategia |
 | [0055](0055-control-de-beta-en-reglas-de-calendario.md) | El control de beta y la sensibilidad en las reglas de calendario |
+| [0056](0056-fase-10-opciones-binarias.md) | La fase 10: opciones binarias, medidas sobre el precio medio |

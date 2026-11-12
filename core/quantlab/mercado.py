@@ -118,7 +118,10 @@ def analizar(m: Mercado, regimen: np.ndarray | None = None) -> dict[str, Any]:
     b = m.barra
     n = b.n
     o, h, lo, c = b.o, b.h, b.lo, b.c
-    propia = (c - o) / o  # el retorno de la barra, de apertura a cierre
+    # El retorno de la barra, de apertura a cierre, sobre el precio medio (ADR-0056): con el bid,
+    # el spread que se dispara en el rollover parecía un movimiento del precio.
+    mo, mc = b.mo(), b.mc()
+    propia = (mc - mo) / mo
     siguiente = np.r_[propia[1:], np.nan]  # el de la barra siguiente
     tercio = np.minimum((np.arange(n) * 3) // max(n, 1), 2)
     hora = (np.asarray(b.hora_broker) // 60).astype(int)

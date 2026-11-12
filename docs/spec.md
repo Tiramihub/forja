@@ -1087,7 +1087,8 @@ validación se calibra con estrategias de verdad conocida.
 
 Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
 **Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. **Cambio (ADR-0054):** una
-décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. Al final
+décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. **Cambio
+(ADR-0056):** una undécima, la 10, que mide opciones binarias sobre el precio medio. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1213,6 +1214,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Validación de esas estrategias e informe con el embudo, en la CLI y en la web
 - [x] Calibración: sobre paseos aleatorios, como mucho un 5 % de hipótesis confirmadas
 
+### Fase 10: opciones binarias, medidas sin artefactos (ADR-0056)
+
+- [x] Radiografía y campaña medidas sobre el precio medio (sin el rollover ni el rebote del bid)
+- [x] El contrato binario: acierto frente al punto de equilibrio y rendimiento esperado
+- [x] Campaña binaria con descubrimiento, confirmación y Benjamini-Hochberg, y combinaciones de dos
+- [x] `forja binaria` para medir una regla propia, con su examen del holdout aparte
+- [x] Calibración: sobre paseos aleatorios, ningún contrato confirmado por encima del equilibrio
+- [x] Informe y web
+
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 
 Se deja fuera a propósito todo lo que promete conocer el futuro. Los mayores riesgos
@@ -1227,6 +1237,8 @@ técnicos son la paridad con MetaTrader y el sesgo de selección.
   (ADR-0017 y ADR-0018).
 - Funciones para ocultar a una prop firm que se opera la misma estrategia (ADR-0020).
 - Señales, copytrading o cualquier promesa de rentabilidad.
+- **Cambio (ADR-0056):** ejecutar opciones binarias o conectarse a un bróker de binarias. Forja
+  solo las mide.
 - Ejecución directa en brokers fuera de MetaTrader (posible en el futuro, no en v1).
 
 ### Riesgos

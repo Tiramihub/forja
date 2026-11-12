@@ -32,11 +32,15 @@ export function ListaCampanas() {
         {lista.data.map((c) => (
           <li key={c.carpeta}>
             <Link to={`/resultados?ruta=${encodeURIComponent(c.carpeta)}`}>
-              <b>Campaña {c.huella}</b>
+              <b>
+                {c.modo === "binaria" ? "Campaña binaria" : "Campaña"} {c.huella}
+              </b>
             </Link>
             <span>
-              {c.activos} activos · {c.tfs.join(", ")} · {c.embudo.candidatas ?? 0} candidatas de{" "}
-              {c.embudo.mirados ?? 0} patrones
+              {c.activos} activos · {c.tfs.join(", ")} ·{" "}
+              {c.modo === "binaria"
+                ? `${c.embudo.confirmadas ?? 0} confirmados de ${c.embudo.mirados ?? 0} contratos`
+                : `${c.embudo.candidatas ?? 0} candidatas de ${c.embudo.mirados ?? 0} patrones`}
             </span>
             <span className="cifras resultado-fecha">
               {c.actualizada.slice(0, 16).replace("T", " ")}

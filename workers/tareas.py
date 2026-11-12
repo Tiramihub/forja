@@ -33,6 +33,8 @@ POSICIONALES: dict[str, tuple[str, ...]] = {
     "mercado": (),
     "escaner": (),
     "campana": (),
+    "binarias": (),
+    "binaria": ("estrategia",),
     "propfirm": ("estrategia",),
     "genoma": ("estrategia",),
     "multiregimen": (),
@@ -61,6 +63,8 @@ TAREAS: dict[str, Tarea] = {
     "mercado": Tarea("workers.tareas:mercado", pesada=False),
     "escaner": Tarea("workers.tareas:escaner", pesada=True),
     "campana": Tarea("workers.tareas:campana", pesada=True),
+    "binarias": Tarea("workers.tareas:binarias", pesada=True),
+    "binaria": Tarea("workers.tareas:binaria", pesada=False),
     "propfirm": Tarea("workers.tareas:propfirm", pesada=False),
     "genoma": Tarea("workers.tareas:genoma", pesada=True),
     "multiregimen": Tarea("workers.tareas:multiregimen", pesada=True),
@@ -370,6 +374,20 @@ def campana(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
 
     r = lanzar_campana(analizar("campana", opciones), progreso)
     return {"carpeta": _relativa(r.carpeta), "embudo": r.datos["embudo"], "avisos": r.avisos}
+
+
+def binarias(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.binarias import lanzar_binarias
+
+    r = lanzar_binarias(analizar("binarias", opciones), progreso)
+    return {"carpeta": _relativa(r.carpeta), "embudo": r.datos["embudo"], "avisos": r.avisos}
+
+
+def binaria(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:
+    from cli.binarias import lanzar_binaria
+
+    r = lanzar_binaria(analizar("binaria", opciones), progreso)
+    return {"carpeta": _relativa(r.carpeta), "avisos": r.avisos}
 
 
 def propfirm(opciones: dict[str, Any], progreso: Progreso) -> dict[str, Any]:

@@ -50,8 +50,11 @@ def tramos(m: Mercado, reparto: float = REPARTO) -> Tramos:
 
 
 def retorno_siguiente(m: Mercado) -> np.ndarray:
+    """El retorno de la barra *t + 1*, de su apertura a su cierre, sobre el **precio medio**
+    (ADR-0056): con el bid, el spread que se dispara en el rollover parecía un movimiento."""
     b = m.barra
-    propia = (b.c - b.o) / b.o
+    mo, mc = b.mo(), b.mc()
+    propia = (mc - mo) / mo
     r: np.ndarray = np.r_[propia[1:], np.nan]
     return r
 
@@ -166,23 +169,24 @@ def confirmar(
 def coste_por_operacion(
     m: Mercado, ficha: FichaSimbolo, senal: np.ndarray, direccion: int
 ) -> float:
-    """Lo que cuesta cada operación frente al retorno medido (el del bid de la barra *t + 1*), como
-    fracción del precio: el spread que paga el lado y la comisión de ida y vuelta.
+    """Lo que cuesta cada operación frente al retorno medido (el del precio medio de la barra
+    *t + 1*), como fracción del precio: medio spread al entrar (en la apertura de *t + 1*), medio
+    al salir (en la de *t + 2*) y la comisión de ida y vuelta. Igual para los dos lados: frente al
+    medio, el largo compra medio spread por encima y vende medio por debajo, y el corto al revés.
 
-    - **Largo:** compra al ask de la apertura de *t + 1*: el spread al entrar.
-    - **Corto:** vende al bid y recompra al ask al cierre de *t + 1*: el spread **al salir**. Justo
-      antes del cierre diario del bróker el spread se dispara, y con el de la entrada un corto en
-      esa hora parecía cubrir costes (lo destapó la primera campaña de verdad).
-
-    Media, no mediana: los picos de spread se pagan."""
+    Justo antes del cierre diario del bróker el spread se dispara: la salida lo paga (lo destapó la
+    primera campaña de verdad). Media, no mediana: los picos se pagan. `direccion` queda por si un
+    día el coste depende del lado (swap)."""
     b = m.base
     t = np.flatnonzero(np.asarray(senal, bool))
     t = t[t + 1 < m.barra.n]
     if len(t) == 0:
         return float("nan")
-    k = np.minimum(m.i1[t] if direccion > 0 else m.i1[t + 1], b.n - 1)
-    precio = b.o[k]
-    spread = float(np.mean((b.ao[k] - b.o[k]) / precio))
+    ke = np.minimum(m.i1[t], b.n - 1)
+    ks = np.minimum(m.i1[t + 1], b.n - 1)
+    precio = b.o[ke]
+    spread = float(np.mean((b.ao[ke] - b.o[ke]) / (2 * b.o[ke])
+                           + (b.ao[ks] - b.o[ks]) / (2 * b.o[ks])))  # fmt: skip
     if ficha.comision_modo == "pct_nominal_ida_vuelta":
         comision = ficha.comision / 100.0
     elif ficha.comision_modo == "por_lote_ida_vuelta":

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaña binaria {{ d.huella[:16] }}</title>
+<style>
+  :root { --fondo:#16171a; --borde:#2c2f35; --texto:#e7e9ec; --suave:#9aa0a8; --lima:#c4ff1b;
+          --ambar:#f3d37a; --azul:#4c8dff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fondo); color:var(--texto);
+         font:14px/1.45 -apple-system, "Segoe UI", Inter, Roboto, sans-serif; }
+  header { padding:18px 24px; border-bottom:1px solid var(--borde); }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; color:var(--suave); font-size:12.5px; }
+  .aviso { margin:12px 24px 0; padding:10px 14px; border-radius:8px; background:#2a2410;
+           border:1px solid #5a4a12; color:var(--ambar); }
+  main { padding:8px 24px 32px; overflow-x:auto; }
+  h2 { font-size:15px; color:var(--lima); margin:20px 0 8px; font-weight:600; }
+  table { border-collapse:collapse; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  th, td { padding:6px 10px; border:1px solid var(--borde); text-align:right; }
+  th { color:var(--suave); font-weight:500; }
+  td.t, th.t { text-align:left; }
+  .si { color:var(--lima); } .no { color:var(--suave); }
+  .nota { color:var(--suave); font-size:12.5px; max-width:980px; }
+  @media print { body { background:#fff !important; color:#000 !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Campaña binaria</h1>
+  <p>{{ d.activos|length }} activos · {{ d.tfs|join(", ") }} · vencimientos {{ d.vencimientos|join(", ") }} barras · pago {{ (100 * d.pago)|round|int }} % (equilibrio {{ "%.1f"|format(100 * d.equilibrio) }} %) · huella {{ d.huella[:16] }}</p>
+</header>
+<div class="aviso">Resultados sobre datos pasados, medidos sobre el precio medio de Dukascopy: cada bróker liquida a su precio. Forja mide los contratos; no los ejecuta.</div>
+<main>
+  <h2>Embudo</h2>
+  <table>
+    {% for k, nombre in etapas %}<tr><td class="t">{{ nombre }}</td><td>{{ d.embudo[k] }}</td></tr>{% endfor %}
+  </table>
+  <h2>Hipótesis</h2>
+  {% if d.hipotesis %}
+  <table>
+    <tr><th class="t">Activo</th><th class="t">TF</th><th class="t">Patrón</th><th class="t">Lado</th><th>Vence</th>
+        <th>Acierto (desc.)</th><th>Acierto (conf.)</th><th>Exigido</th><th>q (conf.)</th><th>Rendimiento</th><th>Contratos</th><th class="t">Confirmada</th></tr>
+    {% for h in d.hipotesis %}
+    <tr><td class="t">{{ h.simbolo }}</td><td class="t">{{ h.tf }}</td><td class="t">{{ h.seccion }} · {{ h.patron }}</td>
+        <td class="t">{{ "largo" if h.direccion > 0 else "corto" }}</td><td>{{ h.vencimiento }}</td>
+        <td>{{ "%.1f %%"|format(100 * h.descubrimiento.acierto) }}</td>
+        <td>{{ "%.1f %%"|format(100 * h.confirmacion.acierto) if h.confirmacion.acierto is not none else "—" }}</td>
+        <td>{{ "%.1f %%"|format(100 * h.confirmacion.exigido) }}</td>
+        <td>{{ h.confirmacion.q|num }}</td>
+        <td>{{ h.confirmacion.rendimiento|pct }}</td><td>{{ h.confirmacion.n }}</td>
+        <td class="t {{ 'si' if h.confirmada else 'no' }}">{{ "sí" if h.confirmada else "no" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="nota">Ningún contrato superó lo exigido tras la corrección de toda la campaña y la estabilidad en tercios.</p>
+  {% endif %}
+  {% if d.avisos %}<h2>Avisos</h2><ul>{% for a in d.avisos %}<li>{{ a }}</li>{% endfor %}</ul>{% endif %}
+  <p class="nota">Lo exigido es el mayor de el punto de equilibrio y el acierto de entrar en todas las barras del mismo lado y vencimiento. Un empate cuenta como pérdida. Cada contrato mirado cuenta en el registro de pruebas.</p>
+</main>
+</body>
+</html>

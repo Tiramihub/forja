@@ -24,7 +24,9 @@ from core.graph.esquema import Grafo
 from core.graph.migrar import cargar
 from core.regime.clasificador import ESTADOS
 
-VERSION = "1"  # entra en la huella de la campaña: si cambian los patrones, es otra campaña
+# Entra en la huella de la campaña: si cambian los patrones, es otra campaña.
+# 2: retornos sobre el precio medio (ADR-0056).
+VERSION = "2"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
 SECCIONES = (
@@ -215,6 +217,37 @@ def patrones(tf: str = "H1") -> list[PatronCampana]:
     return p
 
 
+def juntar(pats: list[PatronCampana]) -> PatronCampana:
+    """Varios patrones a la vez (Y): los nodos de cada uno con su prefijo, y su `senal` final la de
+    todos. Las parejas de la campaña binaria (fase 10) se abren así en el lienzo."""
+    if len(pats) == 1:
+        return pats[0]
+    nodos: list[dict[str, Any]] = []
+    finales = []
+    for k, p in enumerate(pats):
+        pre = f"p{k + 1}_"
+        ids = {n["id"] for n in p.nodos}
+
+        def ren(ref: str, pre: str = pre, ids: set[str] = ids) -> str:
+            base = ref.partition(".")[0]
+            return pre + ref if base in ids else ref
+
+        for n in p.nodos:
+            nuevo = {**n, "id": pre + n["id"]}
+            if "entradas" in n:
+                nuevo["entradas"] = {k2: ren(v) for k2, v in n["entradas"].items()}
+            nodos.append(nuevo)
+        finales.append(pre + "senal")
+    previo = finales[0]
+    for k, f in enumerate(finales[1:], 1):
+        nombre = "senal" if k == len(finales) - 1 else f"y{k}"
+        nodos.append(_y(nombre, previo, f))
+        previo = nombre
+    return PatronCampana(
+        " + ".join(p.seccion for p in pats), " + ".join(p.nombre for p in pats), tuple(nodos)
+    )
+
+
 def grafo(
     pat: PatronCampana,
     lado: str,
@@ -238,7 +271,7 @@ def grafo(
     ]
     datos: dict[str, Any] = {
         "schema_version": "1.1",
-        "id": f"campana-{pat.seccion}-{lado}",
+        "id": f"campana-{pat.seccion.replace(' + ', '-')}-{lado}",
         "nombre": f"Campaña: {pat.nombre} ({lado})",
         "timeframe": tf,
         "nodos": nodos,
