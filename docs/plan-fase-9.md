@@ -181,4 +181,32 @@ stop de 2 ATR; una página web sencilla; y las sesiones y la revisión como siem
 
 ## Avance
 
+- **`filtro.calendario`** (paso 2): hora, día de la semana, mes o día del mes del bróker, de esta
+  barra o de la siguiente (su apertura más el periodo, la misma cuenta que hace el EA con la hora
+  del servidor). Lookahead, plantilla MQL, golden contra MT5 y la referencia **46** con
+  compilación y paridad real en verde a la primera.
+- **Los patrones como grafos** (`core/campana/patrones.py`): 73 en H1 y 55 en H4. La campaña mide
+  el retorno de la barra siguiente donde la señal del grafo es cierta, y la estrategia entra en esa
+  barra: lo medido y lo operado salen del mismo grafo. **Fuera:** los gaps (se saben en la apertura
+  de la barra que miden: con la entrada en *t + 1* no se pueden operar) y las divergencias del RSI
+  (el catálogo no tiene el mínimo móvil de una serie).
+- **Salida de las plantillas:** se mantiene la posición mientras la barra siguiente siga en el
+  grupo y sale en la primera que no lo está. Con la salida fija a una barra, en un grupo de barras
+  seguidas (todo un martes) el motor no puede volver a entrar en la misma apertura en que sale y
+  operaba la mitad de lo medido (lo destapó la prueba de las plantillas). En un grupo de una barra
+  es la salida por tiempo a una barra de la respuesta 6; en uno largo, paga un solo coste.
+- **Candidatas:** «robusto» o «moderado», los veredictos que pasan todas las capas.
+- **La N:** cada patrón mirado es una prueba de selección en la familia de la campaña, y cada
+  estrategia enlaza su familia con ella (ADR-0051): su Deflated Sharpe cuenta toda la búsqueda.
+- **Calibración** (paso 4, en verde): con 20 paseos aleatorios, ninguna hipótesis confirmada que
+  cubra costes; con una hora plantada al alza y otra a la baja, las encuentra y confirma en las
+  series que las tienen y en ninguna otra; con una reversión tras una racha, además su estrategia
+  pasa la validación completa («moderado»).
+- **Choque con el control de beta (ADR-0005), pendiente de Adrián.** La validación compara cada
+  estrategia de un solo lado con «entrar todos los días a la misma hora del mismo lado», y las
+  entradas al azar se estratifican por hora. En un patrón de calendario (hora, día, mes, sesión)
+  esa comparación es la propia estrategia: nunca le gana, y sale «deriva del activo» por
+  construcción. Lo confirma la calibración: la hora plantada se encuentra y se confirma, pero su
+  estrategia se rechaza solo por eso. Afecta a 51 de los 73 patrones en H1.
+
 Resultados sobre datos pasados.
