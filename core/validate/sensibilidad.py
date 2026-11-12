@@ -1,7 +1,9 @@
 """Capa 4 de la suite (§9, ADR-0004): sensibilidad de parámetros.
 
 - **Qué se mueve.** Cada parámetro optimizable, o todos los numéricos (menos el riesgo) si no
-  hay optimizables.
+  hay optimizables. **Cambio (ADR-0055):** nunca las coordenadas de `filtro.calendario` (la hora,
+  el día o el mes): son etiquetas, no medidas. Mover las 14 un 20 % da las 11 o las 17, que es otra
+  hipótesis (y ya cuenta en la N), no una variante de la misma.
 - **Uno a uno** a ±5, ±10 y ±20 %.
 - **Al azar, todos a la vez:** 200 combinaciones dentro de ±10 % y otras 200 dentro de ±20 %.
 - **Redondeo.** Cada valor se lleva a la rejilla del parámetro (`min + k·paso`, o entero). Si
@@ -25,6 +27,9 @@ from core.optimize.espacio import DECIMALES, Indice, Valor
 from core.validate.config import ConfigSensibilidad, Umbrales
 from core.validate.contexto import Contexto
 from core.validate.embudo import embudo
+
+# Coordenadas de calendario: no se mueven (ADR-0055).
+ETIQUETAS = frozenset({("filtro.calendario", "desde"), ("filtro.calendario", "hasta")})
 
 
 @dataclass(frozen=True)
@@ -65,6 +70,8 @@ def parametros(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[Parametro]:
         for nombre, p in n.params.items():
             e = tipo.params[nombre]
             if not isinstance(p, ParamNumerico) or e.tipo == "opcion":
+                continue
+            if (n.tipo, nombre) in ETIQUETAS:
                 continue
             minimo = p.min if p.min is not None else (e.min if e.min is not None else -math.inf)
             maximo = p.max if p.max is not None else (e.max if e.max is not None else math.inf)

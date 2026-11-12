@@ -209,12 +209,12 @@ stop de 2 ATR; una página web sencilla; y las sesiones y la revisión como siem
   eligió un ADR nuevo: en las reglas de **calendario puro**, la referencia es entrar en cada barra
   del mismo lado y el azar se estratifica solo por trimestre. La calibración lo comprueba en los
   dos sentidos: la hora plantada pasa el control y una deriva plantada sigue rechazada.
-- **Queda abierto (para Adrián): la sensibilidad en las reglas de calendario.** La sensibilidad
-  (ADR-0004) mueve también la hora un ±20 % (las 14 pasan a ser las 11 o las 17, otra hipótesis),
-  así que una regla de una sola hora o de un solo día sale «frágil» aunque su efecto sea real. Se
-  le preguntó; la pregunta se cortó al cerrarse la sesión y no hubo respuesta, así que **no se ha
-  tocado**: aflojar una regla de validación es decisión suya. Con esas coordenadas fijas (y el stop
-  y lo demás moviéndose), la hora plantada sale «moderado». Está en el ADR-0055.
+- **La sensibilidad en las reglas de calendario, resuelta después del cierre (ADR-0055).** Movía
+  también la hora un ±20 % (las 14 pasaban a ser las 11 o las 17, otra hipótesis), así que una regla
+  de una sola hora o de un solo día salía «frágil» aunque su efecto fuera real. Adrián decidió dejar
+  fijas las coordenadas de `filtro.calendario`; el stop y lo demás se siguen moviendo. La hora
+  plantada de la calibración sale ahora «moderado». No cambia la campaña de verdad: sus tres
+  validadas cayeron en el embudo, antes de la sensibilidad.
 - **Coste del corto al salir.** La primera campaña de verdad dio 13 hipótesis que cubrían el
   coste, y 11 eran cortos en la última hora antes del cierre diario del bróker (23:00 en H1, 20:00
   en H4), sobre todo en cruces del CHF y el NZD: el bid cae porque el spread se dispara, no porque
@@ -281,7 +281,7 @@ golden de los nodos con la familia nueva, modelos y paridad real) en verde; una 
 porque el terminal se cerró sin exportar las barras (el actualizador de MT5 sigue pendiente) y pasó
 al repetirla.
 
-**Queda para Adrián:** la sensibilidad en las reglas de calendario (arriba); y lo de siempre:
-aceptar la actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
+**Queda para Adrián:** lo de siempre: aceptar la actualización de MT5 (build 6316), MT4, Docker,
+Oracle y Telegram.
 
 Resultados sobre datos pasados.

@@ -295,3 +295,13 @@ def test_una_validacion_que_falla_se_reintenta(tmp_path: Path) -> None:
         } == {"sin memoria"}
         r2 = campana(almacen=a, registro=reg, tfs=["H1"], validador=_validador("robusto"))
     assert r2.datos["embudo"]["candidatas"] == r2.datos["embudo"]["validadas"] > 0
+
+
+def test_la_sensibilidad_no_mueve_las_coordenadas_de_calendario() -> None:
+    """ADR-0055: otra hora es otra hipótesis. El stop sí se mueve."""
+    from core.validate.sensibilidad import parametros
+
+    p = next(x for x in patrones("H1") if x.clave == "hora:14:00")
+    claves = {q.clave for q in parametros(grafo(p, "largo", "H1"))}
+    assert "stop.multiplo" in claves
+    assert not any(c.startswith("senal.") for c in claves)
