@@ -158,10 +158,58 @@
       }
     },
     {
+      "id": "o1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "hora_sig",
+        "b": "dia_sig"
+      }
+    },
+    {
+      "id": "o2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "mes_esta",
+        "b": "mes_sig"
+      }
+    },
+    {
+      "id": "o3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "dmes_esta",
+        "b": "dmes_sig"
+      }
+    },
+    {
+      "id": "o4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "o1",
+        "b": "o2"
+      }
+    },
+    {
+      "id": "o5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "o3",
+        "b": "o4"
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y",
+        "b": "o5"
+      }
+    },
+    {
       "id": "compra",
       "tipo": "orden.mercado",
       "entradas": {
-        "senal": "y"
+        "senal": "senal"
       },
       "params": {
         "direccion": {
