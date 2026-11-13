@@ -1,0 +1,24 @@
+# Fondeo
+
+Material para operar cuentas fondeadas con Forja (fases 6 y 12, ADR-0058).
+
+- [`empresas.json`](empresas.json): catálogo de empresas de fondeo de forex/CFD que permiten EA
+  (45 a 2026-11-13), con la plataforma, si tienen MT5, su política de EA, las condiciones, la oferta
+  vista y las fuentes. Solo 9 están verificadas en la web de la propia empresa; el resto, en
+  comparadores. Las reglas y las ofertas cambian: comprueba antes de comprar.
+- [`perfil-generico-2-fases.json`](perfil-generico-2-fases.json): el perfil de challenge que usa
+  `forja fondeo` mientras no esté el de tu empresa (no es de ninguna).
+- [`ideas-de-ventaja.md`](ideas-de-ventaja.md): hipótesis de ventaja para un challenge, ordenadas.
+- [`bancos-de-estrategias.md`](bancos-de-estrategias.md): dónde buscar reglas candidatas, y qué pasa
+  con la biblioteca de StratOS.
+
+## Lo más importante del catálogo
+
+- **«Permite EA» casi nunca es sin condiciones.** FundedNext solo en cuentas de menos de 50 000;
+  The5ers pide el código fuente propio y aprobación previa por escrito; FXIFY aprueba cada EA y no
+  los deja en financiación instantánea; FTMO limita a 2000 peticiones al servidor por día; Alpha
+  Capital, For Traders y FTUK solo permiten EA de gestión de riesgo (según Propvator).
+- **Un EA de Forja es código propio** (se genera desde tu grafo), que es lo que piden las más
+  estrictas.
+- **Sin MT5 no sirve:** Lark Funding, ThinkCapital, Ment Funding y Nordic Funder no tienen MT5.
+- **Las ofertas son del 2026-11-13** (códigos de Prop Firm Match y Propvator) y caducan.
