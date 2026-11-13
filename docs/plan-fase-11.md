@@ -1,6 +1,6 @@
 # Plan de la fase 11: de la medida al bróker
 
-**Estado:** borrador, para que lo revise Adrián.
+**Estado:** aprobado (2026-11-12), con todas las propuestas.
 
 ## Por qué esta fase
 
@@ -164,5 +164,12 @@ una medida, no una garantía.
    ADR nuevo lo dice, y repite que Forja no opera ni se conecta a ningún bróker de binarias. Leer un
    fichero que exportas tú no es conectarse.
 6. **Sesiones.** Como siempre, con la revisión al cierre.
+
+## Respuestas aprobadas (2026-11-12)
+
+Todas las propuestas: el umbral de 2 veces la mediana de la misma hora; quitar los contratos
+anómalos en la campaña binaria v3; la prueba de Wald (55,6 % frente a 60 %, 5 % y 20 %, tope de
+800); ADR-0057; y las sesiones de siempre. Del bróker no hay todavía un ejemplo: se hace el CSV
+genérico con el mapa de columnas aparte, y cuando Adrián pase unas filas se añade su mapa.
 
 Resultados sobre datos pasados.

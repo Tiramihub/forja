@@ -1088,7 +1088,9 @@ validación se calibra con estrategias de verdad conocida.
 Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
 **Cambio (ADR-0053):** una novena, la 8, con los pendientes de v1. **Cambio (ADR-0054):** una
 décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. **Cambio
-(ADR-0056):** una undécima, la 10, que mide opciones binarias sobre el precio medio. Al final
+(ADR-0056):** una undécima, la 10, que mide opciones binarias sobre el precio medio.
+**Cambio (ADR-0057):** una duodécima, la 11, que vigila la cotización, sigue las reglas hacia
+delante y las compara con el bróker. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1223,6 +1225,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Calibración: sobre paseos aleatorios, ningún contrato confirmado por encima del equilibrio
 - [x] Informe y web
 
+### Fase 11: de la medida al bróker (ADR-0057)
+
+- [ ] Vigilancia de la cotización: barras con el spread anómalo, contratos sospechosos y la medida sin ellas
+- [ ] Sensibilidad al pago: pago de equilibrio y pago mínimo con la prueba
+- [ ] Seguimiento hacia delante con la prueba secuencial de Wald, y AUDNZD M5 en marcha
+- [ ] Comparación con el historial que exporta Adrián de su bróker
+- [ ] Campaña binaria v3 sin los contratos de barras anómalas, con su calibración
+- [ ] Informe y web
+
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 
 Se deja fuera a propósito todo lo que promete conocer el futuro. Los mayores riesgos
@@ -1238,7 +1249,8 @@ técnicos son la paridad con MetaTrader y el sesgo de selección.
 - Funciones para ocultar a una prop firm que se opera la misma estrategia (ADR-0020).
 - Señales, copytrading o cualquier promesa de rentabilidad.
 - **Cambio (ADR-0056):** ejecutar opciones binarias o conectarse a un bróker de binarias. Forja
-  solo las mide.
+  solo las mide. **Cambio (ADR-0057):** leer el historial que Adrián exporta de su bróker no es
+  conectarse; Forja tampoco avisa de señales en vivo.
 - Ejecución directa en brokers fuera de MetaTrader (posible en el futuro, no en v1).
 
 ### Riesgos
