@@ -160,4 +160,26 @@ Todas las propuestas. De la empresa de fondeo no hay todavía reglas: se usa el 
 2 fases (que no es de ninguna empresa) y se cambia en cuanto Adrián pase las suyas. Tampoco hay
 todavía un EA propio que pasar por `forja fondeo`.
 
+## Avance
+
+- **Perfil genérico de 2 fases** en `docs/fondeo/perfil-generico-2-fases.json` (no es de ninguna
+  empresa: 100 000, 8 % y 5 %, 5 % diario, 10 % total fijo, 4 días mínimos, tarifa de referencia
+  de 500).
+- **`forja fondeo`** (`core/flujos/fondeo.py`): un grafo o un .mq5 → validación completa → estudio
+  prop firm de la combinación elegida en su tramo de prueba → criterio de fondeo. Sin una validación
+  robusta o moderada no simula el challenge. Con `--rapida` la validación es la reducida y el
+  resultado solo orienta (nunca sale apta). No abre el holdout.
+- **Campaña spot v3**: el retorno a 1, 3 y 6 barras y D1. A más de una barra, los retornos de barras
+  seguidas se pisan; el grupo y el resto se toman sin solapes (como los contratos de la fase 10),
+  porque si no la t de Welch los contaría como independientes. La calibración lo comprueba: sobre
+  paseos aleatorios, con los tres horizontes, no se confirma de más. Y un sesgo pequeño repartido
+  en seis horas se confirma a 6 barras cubriendo el coste. La estrategia de un horizonte de varias
+  barras sale con `salida.tiempo`; la de una barra conserva el mismo grafo (y la misma identidad)
+  que en la fase 9.
+- **Cartera para el challenge** (`forja cartera-fondeo`): de 2 a 4 validaciones robustas o
+  moderadas con correlación diaria por debajo de 0,3, juntadas por días del bróker. Lo peor de cada
+  día se suma como si coincidiera (lo prudente). Cada cartera evaluada queda en el registro.
+- **Web:** las pantallas de fondeo y de cartera, su lista («Cuentas fondeadas») y el horizonte de
+  cada patrón en la tabla de la campaña.
+
 Resultados sobre datos pasados.

@@ -131,7 +131,7 @@ def fondeo(
 ) -> ResultadoFondeo:
     cfg = config or ConfigValidacion()
     origen = Path(estrategia)
-    ruta = grafo_de(origen, almacen.raiz / "resultados" / "fondeo-importados")
+    ruta = grafo_de(origen, almacen.raiz / "fondeo" / "importados")  # fuera de resultados/
     v = validar_en_almacen(
         ruta, simbolo, tf, almacen=almacen, registro=registro, config=cfg, semilla=semilla,
         procesos=procesos, fichas=fichas,
