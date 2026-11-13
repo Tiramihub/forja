@@ -18,6 +18,7 @@ from typing import Any
 import numpy as np
 from scipy import stats
 
+from core.binarias.cotizacion import SOSPECHOSA, contrato_anomalo
 from core.campana.patrones import PatronCampana, grafo
 from core.data.ficha import FichaSimbolo
 from core.engine.compilar import Cache, evaluar_series
@@ -132,6 +133,10 @@ class Confirmado:
     q: float = 1.0
     confirmada: bool = False
     cubre_coste: bool = False
+    # Fase 11 (ADR-0057): la parte de sus barras cuyo retorno (la barra siguiente) entra o sale en
+    # una barra de spread anómalo. En spot solo se marca: el spread ya se paga como coste.
+    anomalos: float = 0.0
+    sospechosa: bool = False
 
     def a_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -163,6 +168,8 @@ def confirmar(
     c = Confirmado(int(g.sum()), float(a.mean()), float(b.mean()), float(a.mean() - b.mean()), p,
                    coste, bruto)  # fmt: skip
     c.cubre_coste = bool(bruto >= margen * coste)
+    c.anomalos = float(contrato_anomalo(m, 1)[g].mean())
+    c.sospechosa = c.anomalos > SOSPECHOSA
     return c
 
 

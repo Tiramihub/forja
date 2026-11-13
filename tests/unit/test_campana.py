@@ -158,6 +158,16 @@ def test_el_coste_cuenta_el_spread_de_la_salida() -> None:
     assert a_las_23 == medir.coste_por_operacion(m, f, sen[p.clave], -1)
     # Medio spread de 0,002 sobre un precio de 1,1: unos 0,0008 más que a cualquier otra hora.
     assert a_las_23 - medir.coste_por_operacion(m, f, sen[otra.clave], +1) > 0.0007
+    # Fase 11: en spot la confirmación solo marca el patrón cuyo retorno medido (la barra de las
+    # 00:00) cae en las barras del pico; el de las 23:00 sale al abrir las 00:00, y eso ya lo
+    # cobra el coste.
+    t = medir.tramos(m, 0.6)
+    cero_p = next(x for x in patrones("H1") if x.clave == "hora:00:00")
+    s0 = medir.senales(m, [cero_p])[cero_p.clave]
+    c00 = medir.confirmar(m, f, t, s0, +1)
+    c23 = medir.confirmar(m, f, t, sen[p.clave], +1)
+    assert c00.sospechosa and c00.anomalos > 0.9
+    assert not c23.sospechosa and c23.anomalos == 0.0
 
 
 def test_el_precio_medio_no_ve_el_rollover() -> None:
