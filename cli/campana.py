@@ -10,6 +10,7 @@ import sys
 
 from cli.config import raiz_almacen
 from cli.quantlab import ERRORES
+from core.campana import medir
 from core.data.almacen import Almacen
 from core.flujos.campana import TFS, ResultadoCampana, campana
 from core.progreso import Progreso
@@ -28,6 +29,7 @@ def lanzar_campana(args: argparse.Namespace, progreso: Progreso | None = None) -
             validar=not args.sin_validar,
             procesos=args.procesos,
             progreso=progreso,
+            horizontes=tuple(getattr(args, "horizontes", None) or medir.HORIZONTES),
         )
 
 
@@ -55,7 +57,9 @@ def _campana(args: argparse.Namespace) -> int:
 def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p = sub.add_parser("campana", help="busca ineficiencias en todo el almacén y las valida")
     p.add_argument("--activos", nargs="*", help="símbolos (por defecto, todos los del almacén)")
-    p.add_argument("--tf", nargs="*", help="temporalidades (por defecto, H1 y H4)")
+    p.add_argument("--tf", nargs="*", help="temporalidades (por defecto, H1, H4 y D1)")
+    p.add_argument("--horizontes", nargs="*", type=int,
+                   help="barras de cada medida (por defecto, 1 3 6)")  # fmt: skip
     p.add_argument("--procesos", type=int, default=1, help="procesos de cada validación")
     p.add_argument("--sin-validar", action="store_true", dest="sin_validar",
                    help="se para antes de validar las estrategias")  # fmt: skip

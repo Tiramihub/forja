@@ -132,3 +132,54 @@ def test_la_cadena_es_determinista(semilla: int) -> None:
     assert [(k, f.a_dict(), c.a_dict()) for k, f, c in a] == [
         (k, f.a_dict(), c.a_dict()) for k, f, c in b
     ]
+
+
+def _campana_h(
+    tablas: list[pa.Table], horizontes: tuple[int, ...]
+) -> list[tuple[int, medir.Descubierto, medir.Confirmado]]:
+    """La cadena con varios horizontes (fase 12): cada patrón a cada horizonte, corregido todo a
+    la vez, y cada hipótesis confirmada a su horizonte."""
+    pats = patrones("H1")
+    filas: list[tuple[int, Any, medir.Descubierto]] = []
+    for k, t in enumerate(tablas):
+        m = construir(_antes_del_holdout(t), "H1", "H1", FICHA)
+        sen = medir.senales(m, pats)
+        for h in horizontes:
+            filas += [(k, m, f) for f in medir.descubrir(m, pats, medir.tramos(m, horizonte=h),
+                                                          sen, h)]  # fmt: skip
+    medir.corregir([f for *_, f in filas])
+    out = []
+    for k, m, f in filas:
+        if f.hipotesis:
+            p = next(x for x in pats if x.clave == f"{f.seccion}:{f.patron}")
+            sen = medir.senales(m, [p])[p.clave]
+            tr = medir.tramos(m, horizonte=f.horizonte)
+            d = 1 if f.ventaja > 0 else -1
+            out.append((k, f, medir.confirmar(m, FICHA, tr, sen, d, horizonte=f.horizonte)))
+    medir.corregir_confirmaciones([c for *_, c in out])
+    return out
+
+
+def test_con_horizontes_sin_nada_que_encontrar_casi_nada_se_confirma() -> None:
+    """Los retornos a 3 y 6 barras se pisan: sin quitar los solapes, la t de Welch los contaría
+    como independientes y se confirmaría de más."""
+    hip = _campana_h([_serie(300 + k) for k in range(SERIES)], (1, 3, 6))
+    n = len(hip)
+    confirmadas = sum(c.confirmada for *_, c in hip)
+    if n:
+        tope = 0.05 + 3 * math.sqrt(0.05 * 0.95 / n)
+        assert confirmadas / n <= tope, (confirmadas, n)
+    assert sum(c.confirmada and c.cubre_coste for *_, c in hip) <= 1
+
+
+def test_un_efecto_de_varias_barras_se_ve_a_seis_y_no_a_una() -> None:
+    """Un sesgo pequeño en seis horas seguidas (de 10:00 a 15:00): a 6 barras, la de las 10:00
+    lo suma entero (seis veces lo que ve a una) y se confirma cubriendo el coste."""
+    sesgo = {h: 0.0002 for h in range(10, 16)} | {h: -0.0002 for h in range(2, 8)}
+    hip = _campana_h([_serie(400 + k, sesgo) for k in range(4)], (1, 6))
+    por_h = {(k, f.horizonte): (f, c) for k, f, c in hip if f.patron == "10:00"}
+    seis = [por_h[(k, 6)] for k in range(4) if (k, 6) in por_h]
+    assert len(seis) >= 3 and all(c.confirmada and c.cubre_coste for _, c in seis)
+    for k in range(4):
+        if (k, 1) in por_h and (k, 6) in por_h:
+            assert por_h[(k, 6)][1].bruto > 3 * por_h[(k, 1)][1].bruto

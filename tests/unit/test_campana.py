@@ -358,3 +358,34 @@ def test_juntar_dos_patrones_es_la_y_de_sus_senales() -> None:
     s = medir.senales(m, [a, b, j])
     assert (s[j.clave] == (s[a.clave] & s[b.clave])).all() and s[j.clave].any()
     assert grafo(j, "corto", "H1").id == "campana-rachas-velas-corto"
+
+
+def test_el_retorno_a_varias_barras_y_sin_solapes() -> None:
+    """Fase 12: de la apertura de t + 1 al cierre de t + N, sin mirar más allá; y la selección sin
+    solapes elige cada barra al menos N después de la anterior."""
+    t = _serie(60, 4)
+    m = _mercado(t)
+    b = m.barra
+    r3 = medir.retorno_a(m, 3)
+    k = 100
+    assert r3[k] == pytest.approx((b.mc()[k + 3] - b.mo()[k + 1]) / b.mo()[k + 1])
+    assert np.isnan(r3[-3:]).all() and np.isfinite(r3[-4])
+    assert np.allclose(medir.retorno_siguiente(m)[:-1], medir.retorno_a(m, 1)[:-1])
+    s = np.zeros(20, bool)
+    s[[0, 1, 2, 5, 6, 9, 15]] = True
+    assert medir.sin_solapes(s, 3).nonzero()[0].tolist() == [0, 5, 9, 15]
+    assert (medir.sin_solapes(s, 1) == s).all()
+    tr = medir.tramos(m, 0.6, 6)
+    idx = np.flatnonzero(tr.descubrimiento)
+    assert (b.ts[idx + 6] < tr.frontera_ns).all()  # ningún retorno a 6 barras cruza la frontera
+
+
+def test_la_plantilla_a_varias_barras_sale_por_tiempo_y_exporta() -> None:
+    from core.mql.generador import generar
+
+    p = next(x for x in patrones("H1") if x.clave == "hora:10:00")
+    g = grafo(p, "largo", "H1", horizonte=6)
+    tiempo = next(n for n in g.nodos if n.tipo == "salida.tiempo")
+    assert int(tiempo.params["barras"].valor) == 6  # type: ignore[union-attr]
+    assert not any(n.tipo == "salida.senal_contraria" for n in g.nodos)
+    assert "OnTick" in generar(g)
