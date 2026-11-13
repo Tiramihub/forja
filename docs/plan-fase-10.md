@@ -265,7 +265,7 @@ prueba binomial los contaba como independientes (ver «Avance»). La campaña se
 anotar nada en el registro. Después, en el examen de AUDNZD, salió el de la ruta relativa (ver
 arriba), también corregido y con su prueba.
 
-**Baterías:** Python 1410 en verde (1 omitida: la calibración completa, solo a mano); web 119 pruebas, eslint (sin errores; el aviso de `PantallaCartera` viene
+**Baterías:** Python 1411 en verde (con la prueba del examen a medias) (1 omitida: la calibración completa, solo a mano); web 119 pruebas, eslint (sin errores; el aviso de `PantallaCartera` viene
 de la fase 6a) y tsc limpios; ruff, formato y mypy limpios. MT5 no hace falta: ni el generador ni
 los nodos cambian, y el único cambio del motor (guardar el estado de `filtro.regimen` en la memoria
 del mercado) lo cubren las pruebas golden de la batería.
