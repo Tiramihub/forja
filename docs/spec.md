@@ -1242,12 +1242,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 12: de la ventaja a la cuenta fondeada (ADR-0058)
 
-- [ ] Perfil del challenge (el genérico de 2 fases mientras no esté el de la empresa)
-- [ ] Criterio de fondeo y `forja fondeo` para cualquier estrategia o EA
-- [ ] Campaña spot v3: horizontes de 1, 3 y 6 barras en H1, H4 y D1, con su calibración
-- [ ] Cartera para el challenge: de 2 a 4 estrategias poco correlacionadas como una sola cuenta
-- [ ] Informe y web
-- [ ] Demo de lo que salga apto (solo con el permiso de Adrián)
+- [x] Perfil del challenge (el genérico de 2 fases mientras no esté el de la empresa)
+- [x] Criterio de fondeo y `forja fondeo` para cualquier estrategia o EA
+- [x] Campaña spot v3: horizontes de 1, 3 y 6 barras en H1, H4 y D1, con su calibración
+- [x] Cartera para el challenge: de 2 a 4 estrategias poco correlacionadas como una sola cuenta
+- [x] Informe y web
+- [ ] Demo de lo que salga apto (solo con el permiso de Adrián). **Sin nada apto todavía.**
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

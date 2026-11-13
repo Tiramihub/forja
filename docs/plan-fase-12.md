@@ -215,4 +215,31 @@ patrones, públicos y fáciles de medir, no dejan dinero después del spread. Pa
 hace falta otra fuente de ventaja (una idea propia, otra información) y pasarla por `forja fondeo`
 antes de pagar un challenge.
 
+## Cierre de la fase 12 (2026-11-13)
+
+| Criterio | Estado |
+|---|---|
+| Perfil del challenge (el genérico de 2 fases mientras no esté el de la empresa) | Hecho |
+| Criterio de fondeo y `forja fondeo` para cualquier estrategia o EA | Hecho |
+| Campaña spot v3: horizontes de 1, 3 y 6 barras en H1, H4 y D1, con su calibración | Hecho |
+| Cartera para el challenge: de 2 a 4 estrategias poco correlacionadas como una sola cuenta | Hecho |
+| Informe y web | Hecho |
+| Demo de lo que salga apto | Pendiente: no ha salido nada apto |
+
+**Revisión de cierre:** 2 hallazgos, corregidos.
+1. El criterio de fondeo daba «no apta» justo en el límite del 15 %: 0,10 + 0,05 suma
+   0,15000000000000002 en coma flotante. Ahora redondea antes de comparar (lo destapó su prueba).
+2. Los EA que importa `forja fondeo` se guardaban dentro de `resultados/`, donde parecerían un
+   resultado. Ahora van a `fondeo/importados/`.
+
+**Baterías:** Python 1448 en verde (1 omitida: la calibración completa, solo a mano); web 123
+pruebas, eslint (sin errores) y tsc limpios; ruff, formato y mypy limpios. MT5 no hace falta: no hay
+nodos nuevos ni cambios en el generador (la plantilla de varias barras usa `salida.tiempo`, que ya
+tenía su plantilla MQL y su golden; su prueba comprueba que se genera).
+
+**Queda para Adrián:**
+- Las reglas de su empresa de fondeo, para cambiar el perfil genérico por el suyo.
+- Una idea o un EA propio que pasar por `forja fondeo` (un .mq5 vale tal cual).
+- Lo de siempre: aceptar la actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
+
 Resultados sobre datos pasados.
