@@ -11,11 +11,14 @@
 
 **Decisión.**
 - Se añade la **fase 11** a §15.
-- **Barra anómala:** la que tiene un spread más de 2 veces la mediana del de la misma hora en los
-  20 días anteriores (solo mira hacia atrás). La campaña binaria (contrato versión 3) no cuenta los
-  contratos que entran o vencen en una barra anómala. `forja binaria` da la medida con y sin esos
-  contratos, y marca como sospechosa la regla con más del 20 % de contratos afectados. La campaña
-  spot solo los marca.
+- **Barra anómala:** la que tiene un spread más de 2 veces la mediana de las medianas diarias del
+  spread en los 20 días anteriores (solo mira hacia atrás). **Cambio al implementarla** (aprobado
+  por Adrián): el plan decía «la mediana de la misma hora», pero el rollover pasa cada día a esa
+  hora y se compararía consigo mismo, así que nunca saldría anómalo. Con la referencia diaria se
+  marcan entre el 1 % y el 6 % de las barras, casi todas en el rollover y en las noticias.
+- La campaña binaria (contrato versión 3) no cuenta los contratos que entran o vencen en una barra
+  anómala. `forja binaria` da la medida con y sin esos contratos, y marca como sospechosa la regla
+  con más del 20 % de contratos afectados. La campaña spot solo los marca.
 - **Seguimiento hacia delante:** una regla binaria se congela en la fecha de su última barra y se
   mide solo con los datos posteriores. El veredicto lo da una prueba secuencial de Wald fijada al
   congelar: el punto de equilibrio frente al 60 %, con un 5 % de falsos positivos, un 20 % de

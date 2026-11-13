@@ -90,6 +90,12 @@ def test_una_regla_propia_y_su_examen(almacen: Almacen, tmp_path: Path) -> None:
         assert _n_pruebas(reg) == antes + 1
         todo = r.datos["medidas"]["todo"]
         assert todo["acierto"] > todo["exigido"] > 0.55 and todo["p"] < 1e-6
+        # Fase 11: la medida sin barras de spread anómalo (aquí no hay) y la sensibilidad al pago.
+        c = r.datos["cotizacion"]
+        assert c["anomalos"] == 0.0 and not c["sospechosa"]
+        assert c["medidas"]["todo"]["n"] == todo["n"]
+        s = r.datos["sensibilidad_pago"]
+        assert s["minimo"] is not None and s["equilibrio"] < s["minimo"] <= 0.8
         ex = examen_binario(r.carpeta, almacen=almacen, registro=reg)
         assert ex.datos["examen"]["veredicto"] == "superado"
         with pytest.raises(HoldoutYaAbierto):

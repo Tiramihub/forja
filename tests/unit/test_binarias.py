@@ -108,3 +108,27 @@ def test_no_mira_mas_alla_del_vencimiento() -> None:
     r2 = resultados(_mercado(pa.table(cols, schema=t.schema)), 3)
     antes = np.arange(m.barra.n) + 3 < k
     assert (r.gana_largo[antes] == r2.gana_largo[antes]).all()
+
+
+def test_sensibilidad_al_pago_a_mano() -> None:
+    """Con 610 aciertos en 1000: el pago de equilibrio es 0,39 / 0,61; el mínimo con prueba es el
+    primero (de un punto en un punto) cuyo equilibrio deja p < 0,05."""
+    from scipy import stats
+
+    from core.binarias import pago_de_equilibrio, sensibilidad_al_pago
+
+    assert pago_de_equilibrio(0.61) == pytest.approx(0.39 / 0.61)
+    s = sensibilidad_al_pago(610, 1000, 0.5)
+    assert s["equilibrio"] == pytest.approx(0.39 / 0.61)
+    esperado = next(
+        q / 100
+        for q in range(50, 101)
+        if stats.binomtest(610, 1000, 1 / (1 + q / 100), alternative="greater").pvalue < 0.05
+    )
+    assert s["minimo"] == esperado and 0.39 / 0.61 < esperado < 0.8
+    fila = next(f for f in s["tabla"] if f["pago"] == 0.8)
+    assert fila["rendimiento"] == pytest.approx(0.61 * 0.8 - 0.39)
+    # Si la tasa base ya es mayor que el acierto, ningún pago lo arregla.
+    assert sensibilidad_al_pago(610, 1000, 0.62)["minimo"] is None
+    # Con pocos contratos no hay prueba.
+    assert sensibilidad_al_pago(20, 25, 0.5)["minimo"] is None

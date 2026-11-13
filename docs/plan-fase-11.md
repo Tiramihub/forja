@@ -44,9 +44,13 @@ una medida, no una garantía.
 
 ## 1. Vigilancia de la cotización (`core/binarias/cotizacion.py`)
 
-- **Barra anómala:** su spread supera *k* veces la mediana del spread de la misma hora en los 20
-  días anteriores (causal: solo mira hacia atrás). Propuesta: *k* = 2 (pregunta 1). Comparar con la
-  misma hora y no con todo el día evita marcar como anómala cada noche asiática.
+- **Barra anómala:** su spread supera *k* veces la mediana de las medianas diarias del spread en los
+  20 días anteriores (causal: solo mira hacia atrás), con *k* = 2 (pregunta 1). **Cambio al
+  implementarla** (aprobado por Adrián): el plan comparaba con la misma hora de otros días, pero el
+  rollover pasa cada día a la misma hora y se compararía consigo mismo; la prueba lo destapó. Con
+  datos reales, la referencia diaria marca entre el 1 % y el 6 % de las barras (AUDJPY M15 4,4 %,
+  AUDNZD M5 3,4 %, EURUSD M5 5,7 %, XAUUSD M15 1,1 %), casi todas en la hora 0 del servidor (el
+  rollover) y en las de noticias.
 - **Contrato sospechoso:** más del 20 % de sus contratos entran o vencen en una barra anómala. La
   campaña y `forja binaria` dan las dos medidas, con y sin esos contratos.
 - **En la campaña binaria** (versión 3 del contrato): los contratos que tocan una barra anómala no
@@ -167,7 +171,8 @@ una medida, no una garantía.
 
 ## Respuestas aprobadas (2026-11-12)
 
-Todas las propuestas: el umbral de 2 veces la mediana de la misma hora; quitar los contratos
+Todas las propuestas: el umbral de 2 veces la mediana (de la misma hora en la propuesta; al
+implementarla pasó a la mediana diaria, ver §1); quitar los contratos
 anómalos en la campaña binaria v3; la prueba de Wald (55,6 % frente a 60 %, 5 % y 20 %, tope de
 800); ADR-0057; y las sesiones de siempre. Del bróker no hay todavía un ejemplo: se hace el CSV
 genérico con el mapa de columnas aparte, y cuando Adrián pase unas filas se añade su mapa.

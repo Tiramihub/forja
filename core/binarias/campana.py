@@ -10,6 +10,8 @@ está en `core/flujos/binarias.py`.
 - **Parejas:** dos hipótesis del mismo mercado, vencimiento y dirección, juntas (Y). Se forman solo
   con hipótesis del descubrimiento, así que su confirmación sigue siendo limpia.
 - **Confirmación:** una medida por hipótesis (sola o pareja) en el tramo siguiente.
+- **Cotización (contrato 3, fase 11):** no cuentan los contratos que entran o vencen en una barra de
+  spread anómalo (`core/binarias/cotizacion.py`).
 """
 
 from dataclasses import asdict, dataclass, field
@@ -63,7 +65,7 @@ def descubrir(
 ) -> list[FilaBinaria]:
     out: list[FilaBinaria] = []
     for v in vencimientos:
-        r = resultados(m, v)
+        r = resultados(m, v, sin_anomalas=True)
         tramo = _desc(m, t, v)
         for p in pats:
             for d in (1, -1):
@@ -99,7 +101,7 @@ def parejas(
         if len(h.claves) == 1:
             grupos.setdefault((h.vencimiento, h.direccion), []).append(h)
     for (v, d), lista in sorted(grupos.items()):
-        r = resultados(m, v)
+        r = resultados(m, v, sin_anomalas=True)
         tramo = _desc(m, t, v)
         for a, b in combinations(sorted(lista, key=lambda x: x.claves[0]), 2):
             s = sen[a.claves[0]] & sen[b.claves[0]]
@@ -123,7 +125,7 @@ def confirmar(
     m: Mercado, fila: FilaBinaria, t: Tramos, sen: dict[str, np.ndarray], pago: float
 ) -> MedidaBinaria:
     """La medida única de una hipótesis en el tramo de confirmación."""
-    r = resultados(m, fila.vencimiento)
+    r = resultados(m, fila.vencimiento, sin_anomalas=True)
     return medir(r, senal_de(fila, sen), fila.direccion, pago, _conf(m, t, fila.vencimiento))
 
 

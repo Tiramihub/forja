@@ -107,6 +107,21 @@ def _binaria(args: argparse.Namespace) -> int:
                 f"  {tramo}: {_pct(x['acierto'])} en {x['n']} contratos frente a "
                 f"{_pct(x['exigido'])} (p {x['p']:.3g}, rendimiento {_pct(x['rendimiento'])})"
             )
+        if c := d.get("cotizacion"):
+            x = c["medidas"]["todo"]
+            marca = (
+                "sospechosa: depende de la cotización" if c["sospechosa"] else "no depende de ellas"
+            )
+            print(
+                f"  barras de spread anómalo: {_pct(c['anomalos'])} de los contratos ({marca}); "
+                f"sin ellas, {_pct(x['acierto'])} en {x['n']} contratos (p {x['p']:.3g})"
+            )
+        if s := d.get("sensibilidad_pago"):
+            minimo = _pct(s["minimo"]) if s["minimo"] is not None else "ninguno"
+            print(
+                f"  pago: equilibrio con el {_pct(s['equilibrio'])}; el mínimo con el que sigue "
+                f"superando la prueba, {minimo}"
+            )
     print(f"  resultado: {r.carpeta / 'binaria.json'}")
     print("  Resultados sobre datos pasados.")
     return 0

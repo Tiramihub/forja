@@ -74,9 +74,14 @@ class Resultados:
     valido: np.ndarray
     fin: np.ndarray  # índice de la barra de vencimiento (t + N), recortado al final
     vencimiento: int = 1
+    anomalo: np.ndarray | None = None  # entra o vence en una barra de spread anómalo (fase 11)
 
 
-def resultados(m: Mercado, vencimiento: int) -> Resultados:
+def resultados(m: Mercado, vencimiento: int, *, sin_anomalas: bool = False) -> Resultados:
+    """Con `sin_anomalas`, los contratos que entran o vencen en una barra de spread anómalo no son
+    válidos (la campaña binaria desde el contrato 3, ADR-0057)."""
+    from core.binarias.cotizacion import contrato_anomalo
+
     b = m.barra
     n = b.n
     mo, mc = b.mo(), b.mc()
@@ -85,8 +90,11 @@ def resultados(m: Mercado, vencimiento: int) -> Resultados:
     entrada = np.r_[mo[1:], np.nan]  # la apertura de t + 1
     valido = (t + vencimiento < n) & np.isfinite(entrada)
     salida = mc[fin]
+    anomalo = contrato_anomalo(m, vencimiento) & valido
+    if sin_anomalas:
+        valido = valido & ~anomalo
     return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin,
-                      vencimiento)  # fmt: skip
+                      vencimiento, anomalo)  # fmt: skip
 
 
 @dataclass
@@ -127,6 +135,39 @@ def medir(
     p = float(stats.binomtest(k, n, exigido, alternative="greater").pvalue)
     acierto = k / n
     return MedidaBinaria(n, k, acierto, base, exigido, p, rendimiento(acierto, pago))
+
+
+def pago_de_equilibrio(acierto: float) -> float:
+    """El pago con el que un acierto dado queda justo en el equilibrio: (1 − acierto) / acierto."""
+    return (1.0 - acierto) / acierto if acierto > 0 else float("inf")
+
+
+PAGOS = tuple(round(0.70 + 0.02 * i, 2) for i in range(12))  # del 70 % al 92 %
+
+
+def sensibilidad_al_pago(aciertos: int, n: int, base: float, alfa: float = 0.05) -> dict[str, Any]:
+    """Con los contratos ya medidos (no es una prueba nueva): el pago de equilibrio, el menor pago
+    (en pasos de un punto, del 50 % al 100 %) con el que la prueba frente a lo exigido sigue dando
+    p < `alfa`, y la tabla de `PAGOS`."""
+
+    def p_de(pago: float) -> float:
+        exigido = max(equilibrio(pago), base if np.isfinite(base) else 0.0)
+        if n < MIN_CONTRATOS or exigido >= 1.0:
+            return 1.0
+        return float(stats.binomtest(aciertos, n, exigido, alternative="greater").pvalue)
+
+    acierto = aciertos / n if n else float("nan")
+    minimo = next((q / 100 for q in range(50, 101) if p_de(q / 100) < alfa), None)
+    tabla = [
+        {"pago": q, "equilibrio": equilibrio(q), "p": p_de(q),
+         "rendimiento": rendimiento(acierto, q) if n else float("nan")}
+        for q in PAGOS
+    ]  # fmt: skip
+    return {
+        "equilibrio": pago_de_equilibrio(acierto) if n else float("nan"),
+        "minimo": minimo,
+        "tabla": tabla,
+    }
 
 
 def tramo_de_contratos(m: Mercado, tramo_t: np.ndarray, frontera_ns: int | None, antes: bool,
