@@ -303,6 +303,8 @@ def examinar_en_almacen(
     fichas: dict[str, FichaSimbolo] | None = None,
 ) -> Examen:
     """El examen de la combinación que eligió una validación (su carpeta de resultados)."""
+    carpeta = Path(carpeta).resolve()
+    manifiesto = f"{carpeta.relative_to(almacen.raiz.resolve()).as_posix()}/manifest.json"
     datos = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))
     elegido = cargar((carpeta / "estrategia.json").read_text(encoding="utf-8"))
     if hash_logica(elegido) != datos["estrategia"]["hash_logica_elegida"]:
@@ -340,7 +342,7 @@ def examinar_en_almacen(
         config=cfg,
         dataset_id=ds.dataset_id,
         motor=motor,
-        manifiesto_ruta=f"{carpeta.relative_to(almacen.raiz).as_posix()}/manifest.json",
+        manifiesto_ruta=manifiesto,
         # La misma conversión que tuvo la validación, aunque luego haya otro dataset del par.
         conversion=serie_conversion(
             almacen, ficha, dataset_id=(datos.get("conversion") or {}).get("dataset_id")

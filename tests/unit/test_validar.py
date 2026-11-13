@@ -74,6 +74,46 @@ def test_validar_y_examen(tmp_path: Path) -> None:
             examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
 
 
+def test_un_examen_cortado_no_gasta_el_holdout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Si el backtest del examen falla, el holdout sigue sin abrir; y si una apertura de la misma
+    combinación quedó sin veredicto (un examen cortado), se completa esa en vez de abrir otra.
+    La carpeta puede venir relativa al directorio de trabajo."""
+    import core.validate.examen as ex_mod
+    from core.graph.hash import hash_familia, hash_logica
+    from core.graph.migrar import cargar_fichero
+
+    almacen = almacen_con(tmp_path, con_ventaja())
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        v = validar_en_almacen(
+            e.ventaja(), "SINT", "H1", almacen=almacen, registro=reg, config=CFG_EXAMEN,
+            fichas=FICHAS,
+        )  # fmt: skip
+        assert v.veredicto in ("moderado", "robusto"), v.informe.explicacion
+        original = ex_mod.ejecutar
+
+        def roto(*a: Any, **k: Any) -> Any:
+            raise RuntimeError("el motor se cayó")
+
+        monkeypatch.setattr(ex_mod, "ejecutar", roto)
+        with pytest.raises(RuntimeError):
+            examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
+        assert reg.aperturas("SINT") == 0
+        monkeypatch.setattr(ex_mod, "ejecutar", original)
+
+        g = cargar_fichero(v.carpeta / "estrategia.json")
+        reg.abrir_holdout("SINT", "H1", hash_logica(g), familia=hash_familia(g))  # a medias
+        monkeypatch.chdir(almacen.raiz)
+        ex = examinar_en_almacen(
+            v.carpeta.relative_to(almacen.raiz), almacen=almacen, registro=reg, fichas=FICHAS
+        )
+        assert ex.resultado.aperturas == 1 and reg.aperturas("SINT") == 1
+        assert [a["veredicto"] for a in reg.aperturas_de("SINT")] == [ex.resultado.veredicto]
+        with pytest.raises(HoldoutYaAbierto):
+            examinar_en_almacen(v.carpeta, almacen=almacen, registro=reg, fichas=FICHAS)
+
+
 def _empalme(antes: Any, despues: Any, corte: int) -> Any:
     """`antes` hasta el corte y `despues` desde él, reescalada para que empalme."""
     ts = antes.column("ts").to_numpy()
