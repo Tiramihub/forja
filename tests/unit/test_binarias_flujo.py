@@ -100,6 +100,10 @@ def test_una_regla_propia_y_su_examen(almacen: Almacen, tmp_path: Path) -> None:
         assert ex.datos["examen"]["veredicto"] == "superado"
         with pytest.raises(HoldoutYaAbierto):
             examen_binario(r.carpeta, almacen=almacen, registro=reg)
+        n = _n_pruebas(reg)
+        otra = binaria_regla(ruta, "EURUSD", "M15", almacen=almacen, registro=reg, vencimiento=1)
+        assert otra.datos["examen"] == ex.datos["examen"]  # medirla otra vez no lo borra
+        assert _n_pruebas(reg) == n  # ni suma otra prueba
 
 
 def test_el_examen_con_ruta_relativa_y_a_medias(

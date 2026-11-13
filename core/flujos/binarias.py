@@ -542,6 +542,9 @@ def binaria_regla(
             "avisos": avisos,
         }
     )
+    previo = carpeta / "binaria.json"
+    if previo.exists() and (examen := json.loads(previo.read_text(encoding="utf-8")).get("examen")):
+        datos["examen"] = examen  # medirla otra vez no borra su examen del holdout
     _escribir(carpeta, "binaria.json", datos)
     return ResultadoBinarias(carpeta, datos, avisos)
 
