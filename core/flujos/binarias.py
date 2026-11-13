@@ -524,6 +524,9 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
     supera lo exigido (p < 0,05 en todo el tramo). Superado si en el holdout también."""
     from core.graph.migrar import cargar_fichero
 
+    # Todo lo que puede fallar va antes de abrir el holdout: una apertura sin veredicto se gasta.
+    carpeta = Path(carpeta).resolve()
+    manifiesto = (carpeta.relative_to(almacen.raiz.resolve()) / "binaria.json").as_posix()
     datos = json.loads((carpeta / "binaria.json").read_text(encoding="utf-8"))
     todo = datos["medidas"]["todo"]
     if not (todo["p"] is not None and todo["p"] < 0.05):
@@ -548,8 +551,12 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
     ts = m.barra.ts
     if int(ts[-1]) + TF_NS[tf] <= corte:
         raise ExamenBinarioNoPermitido("los datos no llegan al holdout")
-    apertura = registro.abrir_holdout(s, tf, hash_logica(g), familia=hash_familia(g))
     senal, d = senal_y_direccion(g, m)
+    # Un examen de esta misma regla que se cortó antes del veredicto se completa sobre su apertura
+    # (es la misma medida, determinista): no cuenta como otra.
+    apertura = registro.apertura_sin_veredicto(s, hash_logica(g)) or registro.abrir_holdout(
+        s, tf, hash_logica(g), familia=hash_familia(g)
+    )
     r = resultados(m, v)
     tramo = (ts >= corte) & r.valido
     x = medir(r, senal, d, pago, tramo)
@@ -571,7 +578,7 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
             costes_hash=costes_de(ficha, Config()).hash,
             semilla=0,
             metricas=_limpio({"n": x.n, "acierto": x.acierto, "p": x.p}),
-            manifiesto_ruta=(carpeta.relative_to(almacen.raiz) / "binaria.json").as_posix(),
+            manifiesto_ruta=manifiesto,
         )
     )
     registro.cerrar_holdout(apertura.id, veredicto)
