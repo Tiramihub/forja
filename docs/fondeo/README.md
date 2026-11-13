@@ -12,6 +12,8 @@ Material para operar cuentas fondeadas con Forja (fases 6 y 12, ADR-0058).
   High Stakes, FundedNext Stellar 2-Step 25K y FXIFY Two Phase Standard), leídos el 2026-11-13, con
   sus fuentes y lo que el modelo aproxima.
 - [`ideas-de-ventaja.md`](ideas-de-ventaja.md): hipótesis de ventaja para un challenge, ordenadas.
+- [`codebase/`](codebase/README.md): 15 EA de la MQL5 Code Base leídos; 4 reconstruidos como grafos
+  y medidos con el perfil de FTMO 2-Step (ninguno pasa la validación), y por qué no los otros 11.
 - [`bancos-de-estrategias.md`](bancos-de-estrategias.md): dónde buscar reglas candidatas, y qué pasa
   con la biblioteca de StratOS.
 
