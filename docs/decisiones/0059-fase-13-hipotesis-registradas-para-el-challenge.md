@@ -21,8 +21,10 @@
   a la hora de Nueva York + 7 (el de casi todos los brókers de fondeo), las 9:30 de Nueva York son
   siempre las 16:30 del servidor, también con el horario de verano.
 - **Campo nuevo `habil_mes` en `filtro.calendario`:** el n-ésimo día hábil del mes del bróker, desde
-  el principio (1, 2, ...) o desde el final (-1 es el último). Día hábil: un día del bróker con
-  barras de lunes a viernes.
+  el principio (1, 2, ...) o desde el final (-1 es el último). Día hábil: de lunes a viernes
+  según el calendario (los festivos cuentan): contar desde el final con los días que tienen barras
+  exigiría saber si mañana es festivo, que es mirar el futuro. Un rango que cruza el cambio de mes
+  (de -1 a 3) es la ventana del último día hábil al tercero del mes siguiente.
 - **Datos nuevos:** USA30.IDX (el Dow) y GBR.IDX (el FTSE) de Dukascopy, con sus fichas.
 
 **Consecuencias.**
