@@ -1,0 +1,199 @@
+{
+  "schema_version": "1.1",
+  "id": "codebase-78293-ruptura-londres",
+  "nombre": "Ruptura de Londres (Code Base 78293)",
+  "timeframe": "M15",
+  "nodos": [
+    {
+      "id": "rango",
+      "tipo": "nivel.rango_sesion",
+      "params": {
+        "desde_hora": {
+          "valor": 0
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 7
+        },
+        "hasta_minuto": {
+          "valor": 0
+        }
+      }
+    },
+    {
+      "id": "ventana",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 7
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 11
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "broker"
+        }
+      }
+    },
+    {
+      "id": "cero",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 0.0
+        }
+      }
+    },
+    {
+      "id": "listo",
+      "tipo": "logica.comparar",
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      },
+      "entradas": {
+        "a": "rango.rango",
+        "b": "cero.valor"
+      }
+    },
+    {
+      "id": "puede",
+      "tipo": "logica.y",
+      "params": {},
+      "entradas": {
+        "a": "ventana",
+        "b": "listo"
+      }
+    },
+    {
+      "id": "una_vez",
+      "tipo": "logica.primera_vez_dia",
+      "params": {},
+      "entradas": {
+        "senal": "puede"
+      }
+    },
+    {
+      "id": "cierre",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 20
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 24
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "broker"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.stop",
+      "params": {
+        "direccion": {
+          "valor": "ambos"
+        },
+        "max_posiciones": {
+          "valor": 1
+        },
+        "cancelar": {
+          "valor": "barras"
+        },
+        "expiracion_barras": {
+          "valor": 16
+        },
+        "oco_ambiguo": {
+          "valor": "descartar"
+        },
+        "colocacion": {
+          "valor": "senal"
+        }
+      },
+      "entradas": {
+        "senal": "una_vez",
+        "nivel_largo": "rango.maximo",
+        "nivel_corto": "rango.minimo"
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "params": {
+        "multiplo": {
+          "valor": 2.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "objetivo",
+      "tipo": "salida.objetivo_r",
+      "params": {
+        "multiplo": {
+          "valor": 1.5
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "salida",
+      "tipo": "salida.senal_contraria",
+      "params": {},
+      "entradas": {
+        "orden": "orden",
+        "senal": "cierre"
+      }
+    },
+    {
+      "id": "fin",
+      "tipo": "salida.tiempo",
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        },
+        "barras": {
+          "valor": 1
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    }
+  ]
+}

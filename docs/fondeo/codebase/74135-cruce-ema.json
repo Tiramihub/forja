@@ -1,0 +1,158 @@
+{
+  "schema_version": "1.1",
+  "id": "codebase-74135-cruce-ema",
+  "nombre": "Cruce de EMA 9/21 (Code Base 74135)",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rapida",
+      "tipo": "indicador.ema",
+      "params": {
+        "periodo": {
+          "valor": 9
+        }
+      },
+      "entradas": {
+        "serie": "precio.close"
+      }
+    },
+    {
+      "id": "lenta",
+      "tipo": "indicador.ema",
+      "params": {
+        "periodo": {
+          "valor": 21
+        }
+      },
+      "entradas": {
+        "serie": "precio.close"
+      }
+    },
+    {
+      "id": "sube",
+      "tipo": "logica.cruza_arriba",
+      "params": {},
+      "entradas": {
+        "a": "rapida.valor",
+        "b": "lenta.valor"
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.cruza_abajo",
+      "params": {},
+      "entradas": {
+        "a": "rapida.valor",
+        "b": "lenta.valor"
+      }
+    },
+    {
+      "id": "largo",
+      "tipo": "orden.mercado",
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      },
+      "entradas": {
+        "senal": "sube"
+      }
+    },
+    {
+      "id": "riesgo_l",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "largo"
+      }
+    },
+    {
+      "id": "stop_l",
+      "tipo": "salida.stop_fijo",
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      },
+      "entradas": {
+        "orden": "largo"
+      }
+    },
+    {
+      "id": "objetivo_l",
+      "tipo": "salida.objetivo_fijo",
+      "params": {
+        "distancia": {
+          "valor": 600
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      },
+      "entradas": {
+        "orden": "largo"
+      }
+    },
+    {
+      "id": "corto",
+      "tipo": "orden.mercado",
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      },
+      "entradas": {
+        "senal": "baja"
+      }
+    },
+    {
+      "id": "riesgo_c",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "corto"
+      }
+    },
+    {
+      "id": "stop_c",
+      "tipo": "salida.stop_fijo",
+      "params": {
+        "distancia": {
+          "valor": 300
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      },
+      "entradas": {
+        "orden": "corto"
+      }
+    },
+    {
+      "id": "objetivo_c",
+      "tipo": "salida.objetivo_fijo",
+      "params": {
+        "distancia": {
+          "valor": 600
+        },
+        "unidad": {
+          "valor": "puntos"
+        }
+      },
+      "entradas": {
+        "orden": "corto"
+      }
+    }
+  ]
+}
