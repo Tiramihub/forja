@@ -182,4 +182,37 @@ todavía un EA propio que pasar por `forja fondeo`.
 - **Web:** las pantallas de fondeo y de cartera, su lista («Cuentas fondeadas») y el horizonte de
   cada patrón en la tabla de la campaña.
 
+## La campaña spot v3 de verdad (2026-11-13)
+
+`forja campana --procesos 4` (huella `0049f4c71bebef57`, 42 min): 37 activos (BTCUSDT y ETHUSDT no
+entran: tienen barras sin ask ni spread), H1, H4 y D1, horizontes de 1, 3 y 6 barras.
+
+| Etapa | Fase 10 (1 barra, H1 y H4) | Fase 12 (v3) |
+|---|---|---|
+| Patrones mirados | 4330 | 17 071 |
+| Significativos (Benjamini-Hochberg global) | 389 | 550 |
+| Hipótesis | 367 | 527 |
+| Confirmadas | 144 | 200 |
+| Cubren 1,5 veces el coste | 4 | **10** |
+| Candidatas (robusta o moderada) | 0 | **0** |
+
+- **El horizonte ayuda, pero no basta.** Las que cubren el coste pasan de 4 a 10, y la mitad son a
+  3 barras. Las 200 confirmadas: 103 en H1 a 1 barra, 57 en H1 a 3, 17 en H1 a 6 y 23 en H4 a 1.
+  **D1 no confirma nada.**
+- **Las 10 caen en la validación completa,** casi todas por el rendimiento fuera de muestra (una
+  también por la deriva del activo y otra por los costes). Son efectos de hora: cortos en EURUSD
+  entre las 09:00 y las 12:00 del servidor (la mañana europea) y en USDJPY a las 04:00 y 05:00 (la
+  sesión asiática), y el largo de USDJPY tras 5 barras a la baja. Ninguna sale sospechosa por la
+  cotización.
+- **Sin candidatas no hay cartera ni demo:** `forja cartera-fondeo` necesita al menos dos
+  validaciones robustas o moderadas, y la demo, algo apto.
+
+**Lo que dice, sin rodeos:** con los patrones de la campaña (calendario, horas, rachas, velas,
+momentum, señales clásicas), los datos de Dukascopy y los costes de un bróker normal, no hay una
+ventaja spot que sobreviva a la validación completa, ni a 1, ni a 3, ni a 6 barras, ni en D1. No es
+que Forja no busque bien: la calibración comprueba que encuentra lo que se planta. Es que esos
+patrones, públicos y fáciles de medir, no dejan dinero después del spread. Para una cuenta fondeada
+hace falta otra fuente de ventaja (una idea propia, otra información) y pasarla por `forja fondeo`
+antes de pagar un challenge.
+
 Resultados sobre datos pasados.

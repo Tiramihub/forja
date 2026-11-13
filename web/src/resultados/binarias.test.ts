@@ -3,7 +3,7 @@ import { NOMBRE_TIPO, tipoDeCarpeta } from "./datos";
 import { acierto, ETAPAS_BINARIAS } from "./PantallaBinarias";
 import { avance, textoEstado } from "./PantallaSeguimiento";
 import { romper, textoPerfil } from "./PantallaFondeo";
-import { patronConHorizonte } from "./PantallaCampana";
+import { lista, patronConHorizonte } from "./PantallaCampana";
 
 describe("binarias", () => {
   it("distingue la campaña binaria de una regla", () => {
@@ -43,6 +43,8 @@ describe("fondeo (fase 12)", () => {
       "hora · 10:00 · a 6 barras",
     );
     expect(patronConHorizonte({ seccion: "hora", patron: "10:00" })).toBe("hora · 10:00");
+    expect(lista(["H1", "H4", "D1"])).toBe("H1, H4 y D1");
+    expect(lista(["H1"])).toBe("H1");
   });
   it("suma las reglas rotas y resume el perfil", () => {
     const s = {

@@ -40,7 +40,14 @@ export interface DatosCampana {
   margen_coste: number;
   embudo: Record<string, number>;
   hipotesis: Hipotesis[];
-  coherentes: { tf: string; seccion: string; patron: string; direccion: number; activos: string[] }[];
+  coherentes: {
+    tf: string;
+    seccion: string;
+    patron: string;
+    horizonte?: number;
+    direccion: number;
+    activos: string[];
+  }[];
   avisos: string[];
 }
 
