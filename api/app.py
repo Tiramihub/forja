@@ -713,6 +713,35 @@ def crear_app(
             })  # fmt: skip
         return out
 
+    @app.get("/api/binarias/seguimientos")
+    def lista_seguimientos() -> list[dict[str, Any]]:
+        """Los seguimientos hacia delante y los historiales del bróker (fase 11), del más
+        reciente al más antiguo."""
+        out = []
+        base = raiz / "resultados"
+        ficheros = [
+            *base.glob("seguimiento-*/seguimiento.json"),
+            *base.glob("broker-*/broker.json"),
+        ]
+        for f in sorted(ficheros, key=lambda p: -p.stat().st_mtime):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except OSError, json.JSONDecodeError:
+                continue
+            fila: dict[str, Any] = {
+                "carpeta": f.parent.relative_to(raiz).as_posix(),
+                "modo": d.get("modo", ""),
+                "actualizada": ts_a_iso(int(f.stat().st_mtime * 10**9)),
+            }
+            if d.get("modo") == "seguimiento":
+                fila |= {k: d.get(k) for k in ("simbolo", "tf", "vencimiento", "direccion",
+                                               "congelado", "estado")}  # fmt: skip
+            else:
+                fila |= {"operaciones": d.get("operaciones"), "fichero": d.get("fichero"),
+                         "acierto": d.get("acierto")}  # fmt: skip
+            out.append(fila)
+        return out
+
     @app.post("/api/campanas/estrategia", status_code=201)
     def estrategia_de_campana(pet: PeticionCampana) -> dict[str, Any]:
         """La estrategia de una hipótesis, guardada como nueva en el proyecto «Campañas» (que se

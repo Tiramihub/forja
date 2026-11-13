@@ -167,6 +167,14 @@ export function PantallaCampana({ carpeta }: { carpeta: Carpeta }) {
               numerica: true,
               celda: (h) => pct(h.confirmacion.coste, 4),
             },
+            {
+              clave: "s",
+              titulo: "Cotización",
+              celda: (h) =>
+                h.confirmacion.sospechosa
+                  ? `sospechosa (${pct(h.confirmacion.anomalos, 0)} en barras de spread anómalo)`
+                  : "",
+            },
             { clave: "v", titulo: "Validación", celda: (h) => <Validacion h={h} /> },
             {
               clave: "x",

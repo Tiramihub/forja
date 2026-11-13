@@ -148,3 +148,20 @@ def test_la_cli(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any) ->
     salida = capsys.readouterr().out
     assert "EURUSD M15" in salida and "superado" in salida and "datos pasados" in salida
     assert np.isfinite(len(salida))
+
+
+def test_la_api_los_lista(tmp_path: Path) -> None:
+    from fastapi.testclient import TestClient
+
+    from api.app import crear_app
+    from workers.tareas import TAREAS
+
+    a, ruta, _ = _preparar(tmp_path, "EURUSD", efecto=True)
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        b = binaria_regla(ruta, "EURUSD", "M15", almacen=a, registro=reg, vencimiento=1)
+        s = nuevo_seguimiento(b.carpeta, almacen=a, registro=reg)
+    with TestClient(crear_app(a.raiz, TAREAS)) as c:
+        [fila] = c.get("/api/binarias/seguimientos").json()
+    assert fila["modo"] == "seguimiento" and fila["simbolo"] == "EURUSD"
+    assert fila["carpeta"] == s.carpeta.relative_to(a.raiz).as_posix()
+    assert fila["estado"]["veredicto"] == "en_curso"
