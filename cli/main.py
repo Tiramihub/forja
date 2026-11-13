@@ -10,6 +10,7 @@ from cli import (
     autopro,
     backtest,
     binarias,
+    broker,
     campana,
     datos,
     estres,
@@ -84,6 +85,7 @@ def construir_parser() -> argparse.ArgumentParser:
     campana.registrar(sub)
     binarias.registrar(sub)
     seguimiento.registrar(sub)
+    broker.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
