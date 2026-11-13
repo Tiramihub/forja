@@ -14,6 +14,10 @@ Pasos, cada uno con su fichero en `resultados/campana-<huella>/` (si se corta, s
    búsqueda.
 5. **Validación** (`validaciones/`), con la suite completa. Las «robusto» o «moderado» quedan como
    candidatas al examen. La campaña nunca abre el holdout.
+
+**Fase 12 (ADR-0058):** cada patrón se mide a varios horizontes (1, 3 y 6 barras por defecto) y en
+H1, H4 y D1. Un patrón a un horizonte es una prueba más (su clave lleva `@N`), y su estrategia sale
+por tiempo al final del horizonte.
 """
 
 import json
@@ -39,7 +43,8 @@ from core.graph.hash import hash_familia
 from core.progreso import Progreso, avisar
 from core.trials.registro import Prueba, Registro
 
-TFS = ("H1", "H4")
+TFS = ("H1", "H4", "D1")
+MEDIDA = "3"  # 3: horizontes de varias barras y D1 (fase 12); entra en la huella
 CANDIDATAS = ("robusto", "moderado")
 
 
@@ -64,9 +69,10 @@ def huella(
     reparto: float,
     margen: float,
     stop_atr: float,
+    horizontes: tuple[int, ...] = (1,),
 ) -> tuple[str, dict[str, str]]:
     datasets = {s: elegir_dataset(almacen, s, None).dataset_id for s in activos}
-    clave = {
+    clave: dict[str, object] = {
         "activos": sorted(activos),
         "tfs": list(tfs),
         "datasets": datasets,
@@ -76,6 +82,8 @@ def huella(
         "patrones": VERSION,
         "motor": core.MOTOR_VERSION,
     }
+    if tuple(horizontes) != (1,):  # las campañas de un horizonte conservan su huella
+        clave |= {"horizontes": list(horizontes), "medida": MEDIDA}
     return sha256_canonico(clave), datasets
 
 
@@ -90,6 +98,12 @@ def _hash_patron(simbolo: str, tf: str, clave: str) -> str:
     return sha256_canonico({"campana.patron": clave, "simbolo": simbolo, "tf": tf})
 
 
+def clave_de(seccion: str, patron: str, horizonte: int = 1) -> str:
+    """La clave de un patrón a un horizonte: la de la fase 9 para una barra, con `@N` si no."""
+    base = f"{seccion}:{patron}"
+    return base if horizonte == 1 else f"{base}@{horizonte}"
+
+
 def _descubrir_activo(
     simbolo: str,
     tfs: list[str],
@@ -97,6 +111,7 @@ def _descubrir_activo(
     registro: Registro,
     dataset_id: str,
     reparto: float,
+    horizontes: tuple[int, ...] = (1,),
 ) -> list[dict[str, Any]]:
     ms, _, ds_id, corte, _ = mercados_hasta_corte(simbolo, tfs, almacen, registro, dataset_id)
     out = []
@@ -104,7 +119,9 @@ def _descubrir_activo(
         pats = patrones(m.tf)
         t = medir.tramos(m, reparto)
         sen = medir.senales(m, pats)
-        filas = medir.descubrir(m, pats, t, sen)
+        filas = []
+        for h in horizontes:
+            filas += medir.descubrir(m, pats, medir.tramos(m, reparto, h), sen, h)
         idx = np.flatnonzero(t.descubrimiento)
         out.append(
             {
@@ -127,7 +144,7 @@ def _pruebas_descubrimiento(
 ) -> list[Prueba]:
     return [
         Prueba(
-            hash_logica=_hash_patron(d["simbolo"], d["tf"], f"{f['seccion']}:{f['patron']}"),
+            hash_logica=_hash_patron(d["simbolo"], d["tf"], _clave_fila(f)),
             hash_familia=familia,
             dataset_id=d["dataset_id"],
             simbolo=d["simbolo"],
@@ -136,7 +153,7 @@ def _pruebas_descubrimiento(
             desde=d["desde"],
             hasta=d["frontera"],
             tipo="quantlab",
-            params={"campana.patron": f"{f['seccion']}:{f['patron']}", "campana": huella_corta},
+            params={"campana.patron": _clave_fila(f), "campana": huella_corta},
             costes_hash=costes,
             semilla=0,
             metricas=_limpio({"p": f["p"], "ventaja": f["ventaja"], "n": f["n"]}),
@@ -144,6 +161,10 @@ def _pruebas_descubrimiento(
         )
         for f in d["filas"]
     ]
+
+
+def _clave_fila(f: dict[str, Any]) -> str:
+    return clave_de(f["seccion"], f["patron"], int(f.get("horizonte", 1)))
 
 
 def campana(
@@ -160,11 +181,14 @@ def campana(
     config_validacion: Any = None,
     progreso: Progreso | None = None,
     validador: Callable[..., Any] | None = None,
+    horizontes: tuple[int, ...] = medir.HORIZONTES,
 ) -> ResultadoCampana:
     """La campaña entera. `validador` sustituye a `validar_en_almacen` (las pruebas)."""
     activos = sorted(activos or activos_del_almacen(almacen))
     tfs = list(tfs or TFS)
-    h, datasets = huella(almacen, activos, tfs, reparto=reparto, margen=margen, stop_atr=stop_atr)
+    horizontes = tuple(sorted(set(horizontes)))
+    h, datasets = huella(almacen, activos, tfs, reparto=reparto, margen=margen, stop_atr=stop_atr,
+                         horizontes=horizontes)  # fmt: skip
     corta = h[:16]
     rel = Path("resultados") / f"campana-{corta}"
     carpeta = almacen.raiz / rel
@@ -181,7 +205,8 @@ def campana(
         hechos = [_leer(r) for r in rutas]
         if any(x is None for x in hechos):
             try:
-                nuevos = _descubrir_activo(s, tfs, almacen, registro, datasets[s], reparto)
+                nuevos = _descubrir_activo(s, tfs, almacen, registro, datasets[s], reparto,
+                                           horizontes)  # fmt: skip
             except (ErrorBacktest, ErrorMercado, OSError) as e:  # datos, no fallos del código
                 avisos.append(f"{s}: no se pudo descubrir ({e}).")
                 continue
@@ -197,7 +222,7 @@ def campana(
         for f in d["filas"]:
             filas.append((d, medir.Descubierto(**{k: f[k] for k in (
                 "seccion", "patron", "n", "media", "base", "ventaja", "acierto", "p", "estable"
-            )})))  # fmt: skip
+            )}, horizonte=int(f.get("horizonte", 1)))))  # fmt: skip
     medir.corregir([f for _, f in filas])
     fichas = fichas_ejemplo()
     pruebas: list[Prueba] = []
@@ -227,7 +252,8 @@ def campana(
             continue
         p = pats[(c["tf"], f"{c['seccion']}:{c['patron']}")]
         lado = "largo" if c["direccion"] > 0 else "corto"
-        g = grafo(p, lado, c["tf"], stop_atr=stop_atr, simbolo=c["simbolo"])
+        g = grafo(p, lado, c["tf"], stop_atr=stop_atr, simbolo=c["simbolo"],
+                  horizonte=int(c.get("horizonte", 1)))  # fmt: skip
         c["estrategia"] = f"estrategias/{c['id']}.json"
         (carpeta / c["estrategia"]).write_text(
             g.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8"
@@ -243,6 +269,7 @@ def campana(
             c["validacion"] = hecha
 
     datos = _informe(h, activos, tfs, reparto, margen, stop_atr, descubiertos, filas, conf, avisos)
+    datos["horizontes"] = list(horizontes)
     _escribir(carpeta, "campana.json", _limpio(datos))
     from core.reportes.campana import generar_campana
 
@@ -277,12 +304,13 @@ def _confirmar(
         for d, f in lista:
             m = por_tf[d["tf"]]
             clave = f"{f.seccion}:{f.patron}"
+            clave_h = clave_de(f.seccion, f.patron, f.horizonte)
             direccion = 1 if f.ventaja > 0 else -1
-            t = medir.tramos(m, reparto)
+            t = medir.tramos(m, reparto, f.horizonte)
             pat = next(p for p in patrones(m.tf) if p.clave == clave)
             registro.registrar(
                 Prueba(
-                    hash_logica=_hash_patron(s, m.tf, clave),
+                    hash_logica=_hash_patron(s, m.tf, clave_h),
                     hash_familia=familia,
                     dataset_id=ds_id,
                     simbolo=s,
@@ -292,22 +320,23 @@ def _confirmar(
                     hasta=ts_a_iso(int(m.barra.ts[-1])),
                     tipo="quantlab",
                     cuenta_seleccion=False,  # confirma una selección ya contada
-                    params={"campana.patron": clave, "campana": corta, "direccion": direccion},
+                    params={"campana.patron": clave_h, "campana": corta, "direccion": direccion},
                     costes_hash=costes,
                     semilla=0,
                     manifiesto_ruta=(rel / "campana.json").as_posix(),
                 )
             )
             sen = medir.senales(m, [pat])[clave]
-            c = medir.confirmar(m, ficha, t, sen, direccion, margen)
+            c = medir.confirmar(m, ficha, t, sen, direccion, margen, f.horizonte)
             medidas.append(c)
             filas.append(
                 {
-                    "id": sha256_canonico({"s": s, "tf": m.tf, "p": clave, "d": direccion})[:12],
+                    "id": sha256_canonico({"s": s, "tf": m.tf, "p": clave_h, "d": direccion})[:12],
                     "simbolo": s,
                     "tf": m.tf,
                     "seccion": f.seccion,
                     "patron": f.patron,
+                    "horizonte": f.horizonte,
                     "direccion": direccion,
                     "descubrimiento": f.a_dict(),
                     "corte": corte,
@@ -369,13 +398,20 @@ def _informe(
         "candidatas": sum(bool(c["validacion"].get("candidata")) for c in validadas),
     }
     # Coherencia entre activos: el mismo patrón, temporalidad y signo en varios activos.
-    grupos: dict[tuple[str, str, str, int], list[str]] = {}
+    grupos: dict[tuple[str, str, str, int, int], list[str]] = {}
     for d, f in filas:
         if f.hipotesis:
-            k = (d["tf"], f.seccion, f.patron, 1 if f.ventaja > 0 else -1)
+            k = (d["tf"], f.seccion, f.patron, 1 if f.ventaja > 0 else -1, f.horizonte)
             grupos.setdefault(k, []).append(d["simbolo"])
     coherentes = [
-        {"tf": k[0], "seccion": k[1], "patron": k[2], "direccion": k[3], "activos": sorted(v)}
+        {
+            "tf": k[0],
+            "seccion": k[1],
+            "patron": k[2],
+            "direccion": k[3],
+            "horizonte": k[4],
+            "activos": sorted(v),
+        }
         for k, v in sorted(grupos.items(), key=lambda kv: (-len(kv[1]), kv[0]))
         if len(v) > 1
     ]

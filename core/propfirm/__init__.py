@@ -114,6 +114,40 @@ def dias_de(equity: np.ndarray, dia: np.ndarray, operado: np.ndarray, capital: f
     return Dias(np.array(cierre), np.array(minimo), np.array(maximo), np.array(op), capital)
 
 
+def ids_de_dias(dia: np.ndarray) -> np.ndarray:
+    """El día del bróker de cada día de `dias_de`, en el mismo orden."""
+    d = np.asarray(dia)
+    if len(d) == 0:
+        return d
+    out: np.ndarray = d[np.r_[0, np.flatnonzero(np.diff(d)) + 1]]
+    return out
+
+
+def juntar_dias(partes: list[tuple[np.ndarray, Dias]]) -> tuple[np.ndarray, Dias]:
+    """Varias estrategias en la misma cuenta (plan de la fase 12, §3), en los días que tienen
+    todas. Lo que mueve cada día al cierre se suma; lo peor y lo mejor del día también, como si
+    coincidieran: es lo prudente (el mínimo real de la suma nunca es peor que la suma de los
+    mínimos). Cada parte va como fracción de la equity de su cuenta, con el mismo capital."""
+    if not partes:
+        raise ValueError("no hay estrategias que juntar")
+    comunes = partes[0][0]
+    for ids, _ in partes[1:]:
+        comunes = np.intersect1d(comunes, ids)
+    if len(comunes) == 0:
+        raise ValueError("las estrategias no tienen días en común")
+    cierre = np.zeros(len(comunes))
+    minimo = np.zeros(len(comunes))
+    maximo = np.zeros(len(comunes))
+    operado = np.zeros(len(comunes), bool)
+    for ids, d in partes:
+        k = np.searchsorted(ids, comunes)
+        cierre += d.cierre[k]
+        minimo += d.minimo[k]
+        maximo += d.maximo[k]
+        operado |= d.operado[k]
+    return comunes, Dias(cierre, minimo, maximo, operado, partes[0][1].capital)
+
+
 @dataclass
 class ResultadoSim:
     simulaciones: int

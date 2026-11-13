@@ -921,6 +921,10 @@ saltarse la validación.
 - Inyecta las reglas en el EA como límites del Guardian.
 - **Coste esperado por pase:** cuántos intentos necesita de media y cuánto suman sus
   tarifas frente al primer pago esperado.
+- **Cambio (ADR-0058):** **criterio de fondeo** («apta»: validación robusta o moderada, al menos
+  un 40 % de pasar, como mucho un 15 % de romper una regla de pérdida y coste por pase menor que
+  el primer pago), **cartera** de 2 a 4 estrategias poco correlacionadas simulada como una sola
+  cuenta, y `forja fondeo` para cualquier estrategia o EA.
 
 ### Portafolio
 
@@ -1090,7 +1094,9 @@ Son ocho fases, y cada una se cierra solo cuando se cumplen todos sus criterios.
 décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. **Cambio
 (ADR-0056):** una undécima, la 10, que mide opciones binarias sobre el precio medio.
 **Cambio (ADR-0057):** una duodécima, la 11, que vigila la cotización, sigue las reglas hacia
-delante y las compara con el bróker. Al final
+delante y las compara con el bróker. **Cambio (ADR-0058):** una decimotercera, la 12, que
+busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada. Al
+final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1233,6 +1239,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Comparación con el historial que exporta Adrián de su bróker
 - [x] Campaña binaria v3 sin los contratos de barras anómalas, con su calibración
 - [x] Informe y web
+
+### Fase 12: de la ventaja a la cuenta fondeada (ADR-0058)
+
+- [x] Perfil del challenge (el genérico de 2 fases mientras no esté el de la empresa)
+- [x] Criterio de fondeo y `forja fondeo` para cualquier estrategia o EA
+- [x] Campaña spot v3: horizontes de 1, 3 y 6 barras en H1, H4 y D1, con su calibración
+- [x] Cartera para el challenge: de 2 a 4 estrategias poco correlacionadas como una sola cuenta
+- [x] Informe y web
+- [ ] Demo de lo que salga apto (solo con el permiso de Adrián). **Sin nada apto todavía.**
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

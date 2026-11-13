@@ -6,6 +6,8 @@ export interface Hipotesis {
   tf: string;
   seccion: string;
   patron: string;
+  /** Fase 12: las barras del retorno medido (1 si no lo dice). */
+  horizonte?: number;
   direccion: number;
   descubrimiento: { ventaja: number | null; q: number; n: number };
   confirmacion: {
@@ -38,7 +40,14 @@ export interface DatosCampana {
   margen_coste: number;
   embudo: Record<string, number>;
   hipotesis: Hipotesis[];
-  coherentes: { tf: string; seccion: string; patron: string; direccion: number; activos: string[] }[];
+  coherentes: {
+    tf: string;
+    seccion: string;
+    patron: string;
+    horizonte?: number;
+    direccion: number;
+    activos: string[];
+  }[];
   avisos: string[];
 }
 

@@ -15,6 +15,17 @@ import { pct, valorP } from "./quantlab";
 import "./estres.css";
 
 /** En `/resultados`: las campañas del almacén, también las lanzadas desde el CLI. */
+/** «H1, H4 y D1». */
+export function lista(xs: string[]): string {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs.at(-1)}`;
+}
+
+/** El patrón con su horizonte, si es de más de una barra (fase 12). */
+export function patronConHorizonte(h: { seccion: string; patron: string; horizonte?: number }) {
+  const n = h.horizonte ?? 1;
+  return `${h.seccion} · ${h.patron}${n > 1 ? ` · a ${n} barras` : ""}`;
+}
+
 export function ListaCampanas() {
   const lista = useQuery({
     queryKey: ["campanas"],
@@ -108,7 +119,7 @@ export function PantallaCampana({ carpeta }: { carpeta: Carpeta }) {
   return (
     <>
       <Aviso nivel={candidatas ? "info" : "advertencia"} titulo={`Campaña ${d.huella.slice(0, 16)}`}>
-        {d.activos.length} activos en {d.tfs.join(" y ")}: {e.mirados} patrones mirados,{" "}
+        {d.activos.length} activos en {lista(d.tfs)}: {e.mirados} patrones mirados,{" "}
         {e.confirmadas} hipótesis confirmadas, {e.cubren_coste} cubren el coste y {candidatas}{" "}
         {candidatas === 1 ? "candidata" : "candidatas"} al examen. El holdout no se ha abierto.
       </Aviso>
@@ -141,7 +152,7 @@ export function PantallaCampana({ carpeta }: { carpeta: Carpeta }) {
         <Tabla
           columnas={[
             { clave: "a", titulo: "Activo", celda: (h: Hipotesis) => `${h.simbolo} ${h.tf}` },
-            { clave: "p", titulo: "Patrón", celda: (h) => `${h.seccion} · ${h.patron}` },
+            { clave: "p", titulo: "Patrón", celda: (h) => patronConHorizonte(h) },
             { clave: "l", titulo: "Lado", celda: (h) => lado(h) },
             {
               clave: "vd",
@@ -194,7 +205,7 @@ export function PantallaCampana({ carpeta }: { carpeta: Carpeta }) {
                 clave: "p",
                 titulo: "Patrón",
                 celda: (g: DatosCampana["coherentes"][number]) =>
-                  `${g.tf} · ${g.seccion} · ${g.patron}`,
+                  `${g.tf} · ${patronConHorizonte(g)}`,
               },
               { clave: "l", titulo: "Lado", celda: (g) => lado(g) },
               { clave: "a", titulo: "Activos", celda: (g) => g.activos.join(", ") },

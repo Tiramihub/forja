@@ -255,24 +255,38 @@ def grafo(
     *,
     stop_atr: float = 2.0,
     simbolo: str | None = None,
+    horizonte: int = 1,
 ) -> Grafo:
     """La estrategia mínima de un patrón: entra en la barra siguiente a la señal, en la dirección
     de la ventaja, y la mantiene mientras la barra siguiente siga en el grupo; sale en la apertura
     de la primera que no lo está. Es la salida por tiempo al horizonte medido (una barra), renovada
     mientras dura el grupo: así opera cada barra que mide la radiografía, y en un grupo de barras
     seguidas (todo un martes) paga un solo coste. Stop de `stop_atr` ATR (regla G09) y 0,01 lotes.
-    Los parámetros van congelados: nada que optimizar."""
-    nodos = [dict(n) for n in pat.nodos] + [
-        _n("fuera", "logica.no", {"a": "senal"}),
+    Los parámetros van congelados: nada que optimizar.
+
+    Con `horizonte` > 1 (fase 12) sale por tiempo, `horizonte` barras después de entrar, como el
+    retorno medido."""
+    base = [
         _n("orden", "orden.mercado", {"senal": "senal"}, direccion=lado),
         _n("riesgo", "riesgo.lote_fijo", {"orden": "orden"}, lotes=0.01),
         _n("stop", "salida.stop_atr", {"orden": "orden"}, multiplo=stop_atr),
-        _n("salida", "salida.senal_contraria", {"orden": "orden", "senal": "fuera"}),
     ]
+    if horizonte > 1:
+        cola = [*base, _n("salida", "salida.tiempo", {"orden": "orden"}, modo="barras",
+                          barras=horizonte)]  # fmt: skip
+    else:  # el mismo orden de nodos que en la fase 9: la misma estrategia, la misma identidad
+        cola = [
+            _n("fuera", "logica.no", {"a": "senal"}),
+            *base,
+            _n("salida", "salida.senal_contraria", {"orden": "orden", "senal": "fuera"}),
+        ]
+    nodos = [dict(n) for n in pat.nodos] + cola
+    sufijo = f"-h{horizonte}" if horizonte > 1 else ""
+    texto = f"{lado}, a {horizonte} barras" if horizonte > 1 else lado
     datos: dict[str, Any] = {
         "schema_version": "1.1",
-        "id": f"campana-{pat.seccion.replace(' + ', '-')}-{lado}",
-        "nombre": f"Campaña: {pat.nombre} ({lado})",
+        "id": f"campana-{pat.seccion.replace(' + ', '-')}-{lado}{sufijo}",
+        "nombre": f"Campaña: {pat.nombre} ({texto})",
         "timeframe": tf,
         "nodos": nodos,
     }

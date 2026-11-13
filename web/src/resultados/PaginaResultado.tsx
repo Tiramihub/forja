@@ -10,6 +10,7 @@ import { PantallaBacktest } from "./PantallaBacktest";
 import { PantallaBinaria, PantallaBinarias } from "./PantallaBinarias";
 import { ListaCampanas, PantallaCampana } from "./PantallaCampana";
 import { ListaSeguimientos, PantallaBroker, PantallaSeguimiento } from "./PantallaSeguimiento";
+import { ListaFondeo, PantallaCarteraFondeo, PantallaFondeo } from "./PantallaFondeo";
 import { PantallaPortafolio, PantallaPropFirm, PantallaVigilancia } from "./PantallaCartera";
 import { PantallaEstres } from "./PantallaEstres";
 import { PantallaGenoma } from "./PantallaGenoma";
@@ -46,6 +47,8 @@ const PANTALLAS: Record<TipoResultado, (p: { carpeta: Carpeta }) => JSX.Element>
   binaria: PantallaBinaria,
   seguimiento: PantallaSeguimiento,
   broker: PantallaBroker,
+  fondeo: PantallaFondeo,
+  cartera_fondeo: PantallaCarteraFondeo,
 };
 
 /** `/resultados`: los últimos trabajos con resultado. */
@@ -88,6 +91,7 @@ function ListaResultados() {
       </ul>
       <ListaCampanas />
       <ListaSeguimientos />
+      <ListaFondeo />
       <p className="editor-pie-aviso">
         Resultados sobre datos pasados.
       </p>
