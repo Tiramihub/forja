@@ -106,7 +106,8 @@ export function PantallaBinarias({ carpeta }: { carpeta: Carpeta }) {
         {d.activos.length} activos en {d.tfs.join(" y ")}, vencimientos de{" "}
         {d.vencimientos.join(", ")} barras, pago del {Math.round(100 * d.pago)} % (equilibrio{" "}
         {acierto(d.equilibrio)}): {e.mirados} contratos mirados, {e.confirmadas} confirmados y{" "}
-        {e.rentables} con rendimiento esperado positivo. Medido sobre el precio medio de Dukascopy:
+        {e.rentables} con rendimiento esperado positivo. Medido sobre el precio medio de Dukascopy,
+        sin los contratos que entran o vencen en una barra de spread anómalo (desde el contrato 3):
         cada bróker liquida a su precio. Forja no ejecuta contratos.
       </Aviso>
       {d.avisos.map((a) => (
@@ -188,11 +189,31 @@ interface DatosBinaria {
   direccion: number;
   corte: string;
   medidas: Record<Tramo, MedidaBinaria>;
+  /** Fase 11: la medida sin los contratos de barras de spread anómalo, y el pago. */
+  cotizacion?: {
+    anomalos: number;
+    sospechosa: boolean;
+    umbral: number;
+    dias: number;
+    medidas: Record<Tramo, MedidaBinaria>;
+  };
+  sensibilidad_pago?: {
+    equilibrio: number | null;
+    minimo: number | null;
+    tabla: FilaPago[];
+  };
   pruebas_familia: number;
   examen?: { veredicto: string; medida: MedidaBinaria; aperturas: number };
 }
 
 type Tramo = "descubrimiento" | "confirmacion" | "todo";
+
+interface FilaPago {
+  pago: number;
+  equilibrio: number;
+  p: number;
+  rendimiento: number | null;
+}
 
 const TRAMOS: [Tramo, string][] = [
   ["descubrimiento", "Primer 60 %"],
@@ -237,6 +258,46 @@ export function PantallaBinaria({ carpeta }: { carpeta: Carpeta }) {
           exigido es el mayor de ella y el punto de equilibrio. Un empate cuenta como pérdida.
         </p>
       </Panel>
+      {d.cotizacion && (
+        <Panel titulo="La cotización">
+          <Aviso nivel={d.cotizacion.sospechosa ? "advertencia" : "info"}>
+            {pct(d.cotizacion.anomalos, 1)} de sus contratos entran o vencen en una barra con el
+            spread más de {d.cotizacion.umbral} veces lo normal (la mediana de los{" "}
+            {d.cotizacion.dias} días anteriores).{" "}
+            {d.cotizacion.sospechosa
+              ? "Es sospechosa: puede depender de la cotización y no del mercado."
+              : "No depende de esas barras."}{" "}
+            Sin ellas acierta el {acierto(d.cotizacion.medidas.todo.acierto)} en{" "}
+            {d.cotizacion.medidas.todo.n} contratos (p {valorP(d.cotizacion.medidas.todo.p)}).
+          </Aviso>
+        </Panel>
+      )}
+      {d.sensibilidad_pago && (
+        <Panel titulo="El pago">
+          <p>
+            Con su acierto, el pago de equilibrio es el {pct(d.sensibilidad_pago.equilibrio, 1)}. El
+            mínimo con el que sigue superando la prueba (p &lt; 0,05) es{" "}
+            {d.sensibilidad_pago.minimo === null
+              ? "ninguno"
+              : `el ${pct(d.sensibilidad_pago.minimo, 0)}`}
+            : compáralo con lo que paga tu bróker en ese activo y vencimiento.
+          </p>
+          <Tabla
+            columnas={[
+              { clave: "g", titulo: "Pago", numerica: true, celda: (f: FilaPago) => pct(f.pago, 0) },
+              { clave: "e", titulo: "Equilibrio", numerica: true, celda: (f) => acierto(f.equilibrio) },
+              { clave: "p", titulo: "p", numerica: true, celda: (f) => valorP(f.p) },
+              {
+                clave: "r",
+                titulo: "Rendimiento",
+                numerica: true,
+                celda: (f) => pct(f.rendimiento, 1, true),
+              },
+            ]}
+            filas={d.sensibilidad_pago.tabla}
+          />
+        </Panel>
+      )}
       {d.examen ? (
         <Panel titulo="Examen del holdout">
           <p>

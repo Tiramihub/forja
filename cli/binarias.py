@@ -95,18 +95,33 @@ def _binaria(args: argparse.Namespace) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
     d = r.datos
+    if not args.examen:
+        for tramo, x in d["medidas"].items():
+            print(
+                f"  {tramo}: {_pct(x['acierto'])} en {x['n']} contratos frente a "
+                f"{_pct(x['exigido'])} (p {x['p']:.3g}, rendimiento {_pct(x['rendimiento'])})"
+            )
+        if c := d.get("cotizacion"):
+            x = c["medidas"]["todo"]
+            marca = (
+                "sospechosa: depende de la cotización" if c["sospechosa"] else "no depende de ellas"
+            )
+            print(
+                f"  barras de spread anómalo: {_pct(c['anomalos'])} de los contratos ({marca}); "
+                f"sin ellas, {_pct(x['acierto'])} en {x['n']} contratos (p {x['p']:.3g})"
+            )
+        if s := d.get("sensibilidad_pago"):
+            minimo = _pct(s["minimo"]) if s["minimo"] is not None else "ninguno"
+            print(
+                f"  pago: equilibrio con el {_pct(s['equilibrio'])}; el mínimo con el que sigue "
+                f"superando la prueba, {minimo}"
+            )
     if "examen" in d:
         x = d["examen"]["medida"]
         print(
             f"  holdout: {d['examen']['veredicto']} ({_pct(x['acierto'])} en {x['n']} contratos "
             f"frente a {_pct(x['exigido'])})"
         )
-    else:
-        for tramo, x in d["medidas"].items():
-            print(
-                f"  {tramo}: {_pct(x['acierto'])} en {x['n']} contratos frente a "
-                f"{_pct(x['exigido'])} (p {x['p']:.3g}, rendimiento {_pct(x['rendimiento'])})"
-            )
     print(f"  resultado: {r.carpeta / 'binaria.json'}")
     print("  Resultados sobre datos pasados.")
     return 0

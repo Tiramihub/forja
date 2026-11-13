@@ -24,8 +24,20 @@ from typing import Any
 import numpy as np
 
 import core
-from core.binarias import PAGO, VENCIMIENTOS, MedidaBinaria, equilibrio, medir, resultados
+from core.binarias import (
+    PAGO,
+    VENCIMIENTOS,
+    MedidaBinaria,
+    contratos,
+    equilibrio,
+    medir,
+    resultados,
+    sensibilidad_al_pago,
+)
 from core.binarias import campana as cb
+from core.binarias.cotizacion import DIAS as DIAS_SPREAD
+from core.binarias.cotizacion import SOSPECHOSA
+from core.binarias.cotizacion import UMBRAL as UMBRAL_SPREAD
 from core.campana import medir as cm
 from core.campana.patrones import VERSION, grafo, juntar, patrones
 from core.canonico import sha256_canonico
@@ -53,7 +65,9 @@ from core.quantlab.herramientas import normalizar
 from core.trials.registro import Prueba, Registro
 
 TFS = ("M5", "M15")
-CONTRATO = "2"  # 2: sin contratos solapados (revisión de la fase 10); entra en la huella
+# 2: sin contratos solapados (revisión de la fase 10). 3: sin los que entran o vencen en una barra
+# de spread anómalo (fase 11, ADR-0057). Entra en la huella.
+CONTRATO = "3"
 # Lo que suelen ofrecer los brókers de binarias: los pares de forex y el oro (respuesta 4).
 DIVISAS = ("AUD", "CAD", "CHF", "EUR", "GBP", "JPY", "NZD", "USD")
 ERRORES_DE_DATOS = (ErrorBacktest, ErrorMercado, OSError)
@@ -461,6 +475,21 @@ def binaria_regla(
         "todo": r.valido.copy(),
     }
     medidas = {k: medir(r, senal, d, pago, v).a_dict() for k, v in tramos.items()}
+    # La misma medida sin los contratos que entran o vencen en una barra de spread anómalo
+    # (fase 11): si cambia mucho, la regla depende de la cotización y no del mercado.
+    r_limpio = resultados(m, vencimiento, sin_anomalas=True)
+    limpias = {k: medir(r_limpio, senal, d, pago, v).a_dict() for k, v in tramos.items()}
+    sel = contratos(senal, r.valido, vencimiento)
+    anomalos = float(r.anomalo[sel].mean()) if r.anomalo is not None and sel.any() else 0.0
+    cotizacion = {
+        "anomalos": anomalos,
+        "sospechosa": anomalos > SOSPECHOSA,
+        "umbral": UMBRAL_SPREAD,
+        "dias": DIAS_SPREAD,
+        "medidas": limpias,
+    }
+    todo_m = medidas["todo"]
+    sens = sensibilidad_al_pago(todo_m["aciertos"], todo_m["n"], todo_m["base"])
     clave = {
         "estrategia": hash_logica(g),
         "simbolo": simbolo,
@@ -507,10 +536,15 @@ def binaria_regla(
             "corte": corte,
             "frontera": ts_a_iso(t.frontera_ns),
             "medidas": medidas,
+            "cotizacion": cotizacion,
+            "sensibilidad_pago": sens,
             "pruebas_familia": registro.contar(hash_familia(g)),
             "avisos": avisos,
         }
     )
+    previo = carpeta / "binaria.json"
+    if previo.exists() and (examen := json.loads(previo.read_text(encoding="utf-8")).get("examen")):
+        datos["examen"] = examen  # medirla otra vez no borra su examen del holdout
     _escribir(carpeta, "binaria.json", datos)
     return ResultadoBinarias(carpeta, datos, avisos)
 

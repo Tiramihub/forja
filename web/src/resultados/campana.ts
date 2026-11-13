@@ -14,6 +14,9 @@ export interface Hipotesis {
     bruto: number | null;
     coste: number | null;
     n: number;
+    /** Fase 11: la parte de sus barras con el spread anómalo (solo se marca). */
+    anomalos?: number;
+    sospechosa?: boolean;
   };
   confirmada: boolean;
   cubre_coste: boolean;
