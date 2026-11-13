@@ -1,6 +1,6 @@
 # Plan de la fase 13: ventajas para el challenge, registradas de antemano
 
-**Estado:** borrador, para que lo revise Adrián.
+**Estado:** aprobado (2026-11-13), con todas las propuestas.
 
 ## Por qué esta fase
 
@@ -130,5 +130,17 @@ la primera medida.
 7. **ADR.** El nodo nuevo, el campo nuevo y el método (hipótesis registradas de antemano) van en un
    ADR nuevo (0059).
 8. **Sesiones.** Como siempre, con la revisión al cierre.
+
+## Respuestas aprobadas (2026-11-13)
+
+Todas las propuestas: las cinco ideas y ninguna más; descargar USA30.IDX y GBR.IDX; el campo
+`habil_mes`; los márgenes de la tabla; examen y demo solo con permiso; el perfil genérico; ADR-0059.
+
+**Un ajuste al implementarlo:** el nodo `nivel.rango_sesion` va en la hora del bróker, no con reloj
+elegible. En MQL los nodos horarios solo se exportan en la hora del servidor (el generador rechaza
+otros relojes para no divergir de MT5). Con el servidor a la hora de Nueva York + 7, las franjas
+de las fichas se escriben en esa hora: 9:30 de Nueva York son las 16:30; 9:00 de Madrid son las
+10:00 (salvo las semanas en que Europa y EE. UU. cambian de horario en fechas distintas); 0:00-7:00
+de Londres son las 2:00-9:00.
 
 Resultados sobre datos pasados.
