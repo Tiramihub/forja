@@ -1,6 +1,6 @@
 # Plan de la fase 12: de la ventaja a la cuenta fondeada
 
-**Estado:** borrador, para que lo revise Adrián.
+**Estado:** aprobado (2026-11-13), con todas las propuestas.
 
 ## Por qué esta fase
 
@@ -153,5 +153,11 @@ saber de antemano qué no funciona antes de pagar un challenge.
 7. **ADR.** La campaña v3 y el criterio de fondeo amplían §12 (prop firm) y §15: un ADR nuevo lo
    dice.
 8. **Sesiones.** Como siempre, con la revisión al cierre.
+
+## Respuestas aprobadas (2026-11-13)
+
+Todas las propuestas. De la empresa de fondeo no hay todavía reglas: se usa el perfil genérico de
+2 fases (que no es de ninguna empresa) y se cambia en cuanto Adrián pase las suyas. Tampoco hay
+todavía un EA propio que pasar por `forja fondeo`.
 
 Resultados sobre datos pasados.
