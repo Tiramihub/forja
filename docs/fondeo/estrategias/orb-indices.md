@@ -12,8 +12,9 @@ posteriores con ventanas de 5 a 60 minutos.
   los índices de EE. UU. (9:30-10:00 de Nueva York); de 10:00 a 10:30 en los europeos (9:00-9:30
   de Madrid).
 - **Entrada:** órdenes stop en los dos extremos a la vez (OCO: la que salta cancela la otra), desde
-  el cierre de la franja hasta el cierre de contado (23:00 en EE. UU.; 18:30 en Europa). Una
-  posición como mucho; las órdenes se cancelan al final del día.
+  el cierre de la franja hasta el cierre de contado (23:00 en EE. UU.; 18:30 en Europa). **Un
+  intento al día** (así lo decía el plan aprobado): las órdenes se ponen una vez y viven hasta que
+  salta una o acaba el día; tras un stop no se vuelve a entrar.
 - **Stop:** 2 ATR(14) del M5 desde la entrada.
 - **Salida:** al final del día del bróker (o en el stop).
 
@@ -31,3 +32,10 @@ optimizar con el minuto de «hasta», así que el margen queda en 30, 45 o 60 mi
 grafos: `orb-indices-eeuu.json` y `orb-indices-europa.json`. Las órdenes se pueden poner desde las
 17:00 (EE. UU.) o las 10:15 (Europa); mientras la franja no ha cerrado, no hay niveles y no se pone
 ninguna.
+
+**Corrección tras la primera medida (2026-11-13).** El plan aprobado decía «un intento al día», pero
+esta ficha decía «una posición como mucho» y el primer grafo volvía a poner las órdenes OCO después
+de cada stop: hasta 2 o 3 entradas al día (de 450 a 850 al año), que es otra estrategia. Esa primera
+medida salió rechazada en los cinco activos y queda en el registro (cuenta en la N). El grafo
+corregido pone las órdenes una sola vez al día (`logica.primera_vez_dia`) y se vuelve a medir. No es
+una variante buscada tras ver resultados: es la regla del plan, mal montada la primera vez.

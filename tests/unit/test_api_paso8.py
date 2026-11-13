@@ -15,7 +15,10 @@ from tests.unit.test_backtest_cli import entorno  # noqa: F401  (fixture)
 def test_biblioteca_y_usar_una_plantilla(tmp_path: Path) -> None:
     with TestClient(crear_app(tmp_path / "almacen")) as c:
         lista = c.get("/api/biblioteca").json()
-        assert len(lista) == 5 + len(list(REFERENCIA.glob("*.json")))
+        from core.blueprint.plantillas import FONDEO
+
+        fondeo = [f for f in FONDEO.glob("*.json") if f.stem != "resultados"]
+        assert len(lista) == 5 + len(list(REFERENCIA.glob("*.json"))) + len(fondeo)
         base = {x["id"]: x for x in lista if x["origen"] == "base"}
         assert set(base) == {"base-cruce_medias", "base-ruptura_donchian",
                              "base-reversion_rsi_bollinger", "base-supertrend",

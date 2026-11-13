@@ -48,6 +48,45 @@
       }
     },
     {
+      "id": "cero",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 0.0
+        }
+      }
+    },
+    {
+      "id": "listo",
+      "tipo": "logica.comparar",
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      },
+      "entradas": {
+        "a": "rango.rango",
+        "b": "cero.valor"
+      }
+    },
+    {
+      "id": "puede",
+      "tipo": "logica.y",
+      "params": {},
+      "entradas": {
+        "a": "ventana",
+        "b": "listo"
+      }
+    },
+    {
+      "id": "una_vez",
+      "tipo": "logica.primera_vez_dia",
+      "params": {},
+      "entradas": {
+        "senal": "puede"
+      }
+    },
+    {
       "id": "orden",
       "tipo": "orden.stop",
       "params": {
@@ -71,7 +110,7 @@
         }
       },
       "entradas": {
-        "senal": "ventana",
+        "senal": "una_vez",
         "nivel_largo": "rango.maximo",
         "nivel_corto": "rango.minimo"
       }

@@ -46,7 +46,13 @@ def orb(id_: str, nombre: str, desde: tuple[int, int], hasta_h: int, hasta_m: di
           hasta_minuto=hasta_m),
         n("ventana", "filtro.horario", desde_hora=vh, desde_minuto=vm, hasta_hora=fh,
           hasta_minuto=fm, reloj="broker"),
-        n("orden", "orden.stop", {"senal": "ventana", "nivel_largo": "rango.maximo",
+        # Un intento al día (plan de la fase 13): las órdenes se ponen una sola vez, la primera
+        # barra de la ventana con el rango ya formado, y viven hasta que salta una o acaba el día.
+        n("cero", "matematica.constante", valor=0.0),
+        n("listo", "logica.comparar", {"a": "rango.rango", "b": "cero.valor"}, operador=">"),
+        n("puede", "logica.y", {"a": "ventana", "b": "listo"}),
+        n("una_vez", "logica.primera_vez_dia", {"senal": "puede"}),
+        n("orden", "orden.stop", {"senal": "una_vez", "nivel_largo": "rango.maximo",
                                   "nivel_corto": "rango.minimo"},
           direccion="ambos", max_posiciones=1, cancelar="fin_dia", expiracion_barras=1,
           oco_ambiguo="descartar", colocacion="senal"),

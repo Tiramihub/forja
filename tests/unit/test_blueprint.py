@@ -93,9 +93,13 @@ def test_lista_de_control() -> None:
 
 def test_biblioteca() -> None:
     ps = plantillas()
+    from core.blueprint.plantillas import FONDEO
+
+    fondeo = [f for f in FONDEO.glob("*.json") if f.stem != "resultados"]
     assert (
-        len(ps) == 5 + len(list(REFERENCIA.glob("*.json")))
+        len(ps) == 5 + len(list(REFERENCIA.glob("*.json"))) + len(fondeo)
         and [p.origen for p in ps].count("base") == 5
+        and [p.origen for p in ps].count("fondeo") == len(fondeo) == 6
     )
     assert {p.id for p in ps if p.origen == "base"} == {f"base-{k}" for k in BASE}
     assert plantilla("base-supertrend").perfil == "tendencia"
@@ -123,6 +127,8 @@ def test_cada_plantilla_trae_su_reporte_al_dia() -> None:
     from core.blueprint.plantillas import reporte
 
     for p in plantillas():
+        if p.origen == "fondeo":  # su reporte es la medida real de la fase 13, no el sintético
+            continue
         r = reporte(p.id)
         assert r is not None, f"falta el reporte de {p.id}"
         assert r["hash_completo"] == hash_completo(p.grafo), f"el reporte de {p.id} es viejo"

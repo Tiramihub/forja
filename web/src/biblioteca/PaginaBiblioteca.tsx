@@ -191,6 +191,7 @@ export function PaginaBiblioteca() {
             <option value="">Todas</option>
             <option value="base">Plantillas base</option>
             <option value="referencia">Referencias de la paridad</option>
+            <option value="fondeo">Fase 13 (fondeo)</option>
           </select>
           <select
             className="prop-campo"

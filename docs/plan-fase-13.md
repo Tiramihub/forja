@@ -143,4 +143,85 @@ de las fichas se escriben en esa hora: 9:30 de Nueva York son las 16:30; 9:00 de
 10:00 (salvo las semanas en que Europa y EE. UU. cambian de horario en fechas distintas); 0:00-7:00
 de Londres son las 2:00-9:00.
 
+## Avance
+
+- **Registro previo:** las cinco fichas, en un commit antes de la primera medida
+  (`docs/fondeo/estrategias/`, commit 941a89e). Los ajustes al montarlas (el stop por ATR en la ORB,
+  porque Forja no tiene stop a un nivel; los márgenes de la franja; el día hábil por calendario)
+  quedaron escritos en las fichas, también antes de medir.
+- **`nivel.rango_sesion`** y el campo **`habil_mes`**: prueba de lookahead, casos a mano (las 9:30 de
+  Nueva York en invierno y en verano, días sin franja, un mes que empieza en domingo y acaba en
+  lunes), plantillas MQL5, golden medido en MT5 (familia `fase13`) y **paridad real** en el Strategy
+  Tester con la referencia 47 (rango asiático con OCO y día hábil), todo a la primera. La referencia
+  47 destapó un caso que faltaba en `habil_mes` (de 4 a -4, el centro del mes), añadido con su
+  prueba.
+- **Datos nuevos:** USA30.IDX (2013-09 a hoy, holdout desde 2024-03-29) y GBR.IDX (2011-09 a hoy).
+- **Calibración:** las seis estrategias, con su misma estructura, sobre un paseo aleatorio salen «no
+  apta».
+- **Biblioteca:** las seis (la ORB va en dos grafos) con el origen «Fase 13 (fondeo)», su idea, su
+  fuente y su resultado (`resultados.json`). No entran en la cantera del multi-régimen: son de un
+  activo y una sesión.
+
+## La medida de verdad (2026-11-13)
+
+`forja fondeo` con la validación completa y el perfil genérico de 2 fases, en las 20 parejas de
+estrategia y activo:
+
+| Estrategia | Activos | Veredicto | Por qué cae |
+|---|---|---|---|
+| ORB en EE. UU. | USA30.IDX, NQ, ES | rechazada | Sharpe fuera de muestra de -1,14, 0,33 y 0,26 (mínimo 0,5) |
+| ORB en Europa | GDAXI, EUS.IDX | rechazada | GDAXI: profit factor con costes 1,04 (mínimo 1,2); EUS.IDX: Sharpe -1,63 |
+| RSI(2) | ES, NQ, USA30.IDX, GDAXI, EUS.IDX, FRA.IDX, CHE.IDX | rechazada | Sharpe fuera de muestra de -0,75 a 0,34; pocas operaciones (54 en ES en diez años); deriva del activo |
+| Rango asiático en el oro | XAUUSD | rechazada | Profit factor 0,14: la cuenta se pierde en 2003-2004 (1000 operaciones en dos años, con datos de oro muy escasos) |
+| Deriva nocturna | ES, NQ, USA30.IDX | rechazada | Sharpe fuera de muestra de -1,09, -0,37 y -1,28: el swap de los índices (-5,5 % anual) se come la deriva |
+| Cambio de mes | ES, NQ, USA30.IDX, GDAXI | rechazada | Sharpe fuera de muestra de -0,45 a 0,28; pocas operaciones; deriva del activo |
+
+**Ninguna es robusta ni moderada**, así que no hay cartera que probar (`forja cartera-fondeo` necesita
+al menos dos) ni nada que llevar al examen del holdout o a la demo. Los holdouts de esos activos
+siguen sin abrir.
+
+**La corrección de la ORB.** La primera medida de la ORB se hizo con un grafo que volvía a poner las
+órdenes OCO tras cada stop (de 2 a 3 entradas al día), cuando el plan aprobado decía «un intento al
+día». Se corrigió (`logica.primera_vez_dia`: las órdenes se ponen una vez al día) y se volvió a
+medir: también rechazada en los cinco activos, ahora con una operación al día. Las dos medidas
+quedan en el registro y cuentan en la N. No es una variante buscada tras ver resultados: es la regla
+del plan, mal montada la primera vez (lo destapó revisar por qué el oro y la ORB perdían tanto).
+
+**Lo que dice, sin rodeos:** cinco reglas clásicas de la literatura, en los índices y el oro, con
+datos de Dukascopy, los costes de un bróker normal (incluido el swap) y la validación completa: ninguna
+sobrevive fuera de muestra. Algunas se quedan cerca (la ORB en NQ y ES, el RSI(2) en FRA.IDX, el
+cambio de mes en ES y GDAXI, con Sharpe de 0,26 a 0,34), pero ninguna llega al mínimo. Es lo que
+predice la idea de que las anomalías publicadas se degradan cuando se conocen y se operan. Junto con
+las campañas de las fases 9, 10 y 12, Forja ya ha descartado lo fácil: lo que quede tiene que salir de
+una idea con información que no sea pública, o de una estrategia propia que Adrián ya opere y quiera
+pasar por `forja fondeo`.
+
+## Cierre de la fase 13 (2026-11-13)
+
+| Criterio | Estado |
+|---|---|
+| Las cinco fichas escritas y en un commit antes de la primera medida | Hecho |
+| Nodo `nivel.rango_sesion` y campo `habil_mes`, con lookahead, plantilla MQL, golden y paridad | Hecho |
+| USA30.IDX y GBR.IDX en el almacén, con sus fichas | Hecho |
+| Las cinco por `forja fondeo` y las robustas o moderadas por `forja cartera-fondeo` | Hecho (ninguna robusta ni moderada: sin cartera) |
+| Las cinco en la biblioteca, con su ficha y su resultado | Hecho |
+| Examen y demo de lo que salga apto | No aplica: nada apto |
+
+**Revisión de cierre:** 3 hallazgos, corregidos.
+1. La ORB no hacía «un intento al día», como decía el plan: volvía a entrar tras cada stop. Corregido
+   y medida otra vez (ver arriba).
+2. `habil_mes` no daba ningún día con «desde» positivo y «hasta» negativo (el centro del mes). Lo
+   destapó la referencia 47; añadido en el motor y en la plantilla, con su prueba y su paridad.
+3. `np.busday_count` con un incremento sin unidad daba un aviso que será error en NumPy: ahora con
+   unidades explícitas.
+
+**Baterías:** Python 1465 en verde (1 omitida: la calibración completa, solo a mano); web 123 pruebas, eslint sin errores y tsc limpio; ruff, formato y mypy
+limpios. MT5, una a una: golden de las familias `fase13` y `calendario`, compilación y paridad real de
+las referencias 46 y 47, en verde.
+
+**Queda para Adrián:**
+- Las reglas de su empresa de fondeo (el perfil sigue siendo el genérico).
+- Una estrategia o un EA propio que pasar por `forja fondeo`, o una idea con información propia.
+- Lo de siempre: aceptar la actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
+
 Resultados sobre datos pasados.

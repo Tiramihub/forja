@@ -1256,12 +1256,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 13: hipótesis registradas de antemano para el challenge (ADR-0059)
 
-- [ ] Las cinco fichas escritas y en un commit antes de la primera medida
-- [ ] Nodo `nivel.rango_sesion` y campo `habil_mes`, con lookahead, plantilla MQL, golden y paridad
-- [ ] USA30.IDX y GBR.IDX en el almacén, con sus fichas
-- [ ] Las cinco estrategias por `forja fondeo` y las robustas o moderadas por `forja cartera-fondeo`
-- [ ] Las cinco en la biblioteca, con su ficha y su resultado
-- [ ] Examen y demo de lo que salga apto (solo con el permiso de Adrián)
+- [x] Las cinco fichas escritas y en un commit antes de la primera medida
+- [x] Nodo `nivel.rango_sesion` y campo `habil_mes`, con lookahead, plantilla MQL, golden y paridad
+- [x] USA30.IDX y GBR.IDX en el almacén, con sus fichas
+- [x] Las cinco estrategias por `forja fondeo` y las robustas o moderadas por `forja cartera-fondeo`
+- [x] Las cinco en la biblioteca, con su ficha y su resultado
+- [ ] Examen y demo de lo que salga apto (solo con el permiso de Adrián). **Nada apto.**
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

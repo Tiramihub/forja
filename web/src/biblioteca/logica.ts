@@ -74,7 +74,7 @@ export function cambiarModo(bp: Blueprint, modo: Blueprint["modo"]): Blueprint {
 }
 
 export interface FiltroBiblioteca {
-  origen: "" | "base" | "referencia";
+  origen: "" | "base" | "referencia" | "fondeo";
   perfil: "" | "tendencia" | "reversion";
   compatibles: boolean;
   /** Solo las que no van contra el régimen del activo. */
