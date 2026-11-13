@@ -93,8 +93,8 @@ def examen(
     if fin <= corte:
         raise ExamenNoPermitido("los datos no llegan al holdout")
 
-    apertura = registro.abrir_holdout(simbolo, tf, hash_logica(grafo), familia=hash_familia(grafo))
-    aperturas = apertura.previas + 1
+    # El backtest va antes de abrir el holdout: si falla, no queda una apertura sin veredicto (y
+    # hasta que se registra la apertura no se enseña ni se guarda nada de lo medido).
     c = motor or Config()
     m = construir(tabla, tf_base, tf, ficha, conversion=conversion)
     r = ejecutar(grafo, m, c)
@@ -102,6 +102,12 @@ def examen(
     ej = Ejecucion(r.operaciones, dias, rd, ficha.clase, m.calendario)
     h = metricas_tramo(ej, corte, fin)
     fam = familia(registro, hash_familia(grafo), raiz, cfg.significacion.correlacion_grupo)
+    # Un examen de esta misma combinación que se cortó antes del veredicto se completa sobre su
+    # apertura (la misma medida, determinista): no cuenta como otra.
+    apertura = registro.apertura_sin_veredicto(
+        simbolo, hash_logica(grafo)
+    ) or registro.abrir_holdout(simbolo, tf, hash_logica(grafo), familia=hash_familia(grafo))
+    aperturas = apertura.previas + 1
     dsr = dsr_de(rd, fam, cfg.significacion.dsr_min, extra=aperturas)
 
     def criterio(clave: str, nombre: str, ok: bool, texto: str) -> Capa:
