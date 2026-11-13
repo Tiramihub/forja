@@ -77,7 +77,7 @@ export interface PlantillaResumen {
   id: string;
   nombre: string;
   descripcion: string;
-  origen: "base" | "referencia";
+  origen: "base" | "referencia" | "fondeo";
   perfil: string;
   timeframe: string;
   simbolo: string | null;

@@ -59,11 +59,11 @@
 //--- parametros de la estrategia
 input string compra_direccion = "largo"; // compra.direccion: largo|corto
 input string fin_mes_barra = "siguiente"; // fin_mes.barra: esta|siguiente
-input string fin_mes_campo = "dia_mes"; // fin_mes.campo: hora|dia_semana|mes|dia_mes
+input string fin_mes_campo = "dia_mes"; // fin_mes.campo: hora|dia_semana|mes|dia_mes|habil_mes
 input int fin_mes_desde = 26; // fin_mes.desde: fijo
 input int fin_mes_hasta = 31; // fin_mes.hasta: fijo
 input string hora_barra = "siguiente"; // hora.barra: esta|siguiente
-input string hora_campo = "hora"; // hora.campo: hora|dia_semana|mes|dia_mes
+input string hora_campo = "hora"; // hora.campo: hora|dia_semana|mes|dia_mes|habil_mes
 input int hora_desde = 14; // hora.desde: fijo
 input int hora_hasta = 14; // hora.hasta: fijo
 input double riesgo_compra_lotes = 0.01; // riesgo_compra.lotes: fijo
@@ -78,7 +78,7 @@ input int tiempo_venta_barras = 1; // tiempo_venta.barras: fijo
 input string tiempo_venta_modo = "barras"; // tiempo_venta.modo: barras|fin_dia
 input string venta_direccion = "corto"; // venta.direccion: largo|corto
 input string viernes_barra = "siguiente"; // viernes.barra: esta|siguiente
-input string viernes_campo = "dia_semana"; // viernes.campo: hora|dia_semana|mes|dia_mes
+input string viernes_campo = "dia_semana"; // viernes.campo: hora|dia_semana|mes|dia_mes|habil_mes
 input int viernes_desde = 4; // viernes.desde: fijo
 input int viernes_hasta = 4; // viernes.hasta: fijo
 //--- operativa
@@ -626,18 +626,53 @@ bool CalcularSeries()
          t += PeriodSeconds(FORJA_TF);
       MqlDateTime d;
       TimeToStruct(t, d);
-      int v = 0;
-      if(fin_mes_campo == "hora")
-         v = d.hour;
-      else if(fin_mes_campo == "dia_semana")
-         v = (d.day_of_week + 6) % 7;
-      else if(fin_mes_campo == "mes")
-         v = d.mon;
-      else
-         v = d.day;
       int desde = fin_mes_desde;
       int hasta = fin_mes_hasta;
-      bool dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+      bool dentro = false;
+      if(fin_mes_campo == "habil_mes")
+        {
+         // el n-esimo dia de lunes a viernes del mes por calendario (los festivos cuentan),
+         // desde el principio (1, 2...) o desde el final (-1, -2...)
+         static const int largo_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+         int dias_mes = largo_mes[d.mon - 1];
+         if(d.mon == 2 && ((d.year % 4 == 0 && d.year % 100 != 0) || d.year % 400 == 0))
+            dias_mes = 29;
+         int dow1 = ((d.day_of_week - (d.day - 1)) % 7 + 7) % 7; // dia de la semana del dia 1 (0 = domingo)
+         int pos = 0, neg = 0;
+         for(int k = 1; k <= dias_mes; k++)
+           {
+            int dow = (dow1 + k - 1) % 7;
+            if(dow < 1 || dow > 5)
+               continue;
+            if(k <= d.day)
+               pos++;
+            if(k >= d.day)
+               neg--;
+           }
+         bool habil = d.day_of_week >= 1 && d.day_of_week <= 5;
+         if(desde > 0 && hasta > 0)
+            dentro = desde <= hasta ? (pos >= desde && pos <= hasta) : (pos >= desde || pos <= hasta);
+         else if(desde < 0 && hasta < 0)
+            dentro = desde <= hasta ? (neg >= desde && neg <= hasta) : (neg >= desde || neg <= hasta);
+         else if(desde < 0 && hasta > 0)
+            dentro = neg >= desde || pos <= hasta;
+         else if(desde > 0 && hasta < 0)
+            dentro = pos >= desde && neg <= hasta;
+         dentro = habil && dentro;
+        }
+      else
+        {
+         int v = 0;
+         if(fin_mes_campo == "hora")
+            v = d.hour;
+         else if(fin_mes_campo == "dia_semana")
+            v = (d.day_of_week + 6) % 7;
+         else if(fin_mes_campo == "mes")
+            v = d.mon;
+         else
+            v = d.day;
+         dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+        }
       s_fin_mes_senal[i] = dentro ? 1.0 : 0.0;
      }
    // hora: campo hora_campo del reloj del servidor en [desde, hasta], barra hora_barra
@@ -648,18 +683,53 @@ bool CalcularSeries()
          t += PeriodSeconds(FORJA_TF);
       MqlDateTime d;
       TimeToStruct(t, d);
-      int v = 0;
-      if(hora_campo == "hora")
-         v = d.hour;
-      else if(hora_campo == "dia_semana")
-         v = (d.day_of_week + 6) % 7;
-      else if(hora_campo == "mes")
-         v = d.mon;
-      else
-         v = d.day;
       int desde = hora_desde;
       int hasta = hora_hasta;
-      bool dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+      bool dentro = false;
+      if(hora_campo == "habil_mes")
+        {
+         // el n-esimo dia de lunes a viernes del mes por calendario (los festivos cuentan),
+         // desde el principio (1, 2...) o desde el final (-1, -2...)
+         static const int largo_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+         int dias_mes = largo_mes[d.mon - 1];
+         if(d.mon == 2 && ((d.year % 4 == 0 && d.year % 100 != 0) || d.year % 400 == 0))
+            dias_mes = 29;
+         int dow1 = ((d.day_of_week - (d.day - 1)) % 7 + 7) % 7; // dia de la semana del dia 1 (0 = domingo)
+         int pos = 0, neg = 0;
+         for(int k = 1; k <= dias_mes; k++)
+           {
+            int dow = (dow1 + k - 1) % 7;
+            if(dow < 1 || dow > 5)
+               continue;
+            if(k <= d.day)
+               pos++;
+            if(k >= d.day)
+               neg--;
+           }
+         bool habil = d.day_of_week >= 1 && d.day_of_week <= 5;
+         if(desde > 0 && hasta > 0)
+            dentro = desde <= hasta ? (pos >= desde && pos <= hasta) : (pos >= desde || pos <= hasta);
+         else if(desde < 0 && hasta < 0)
+            dentro = desde <= hasta ? (neg >= desde && neg <= hasta) : (neg >= desde || neg <= hasta);
+         else if(desde < 0 && hasta > 0)
+            dentro = neg >= desde || pos <= hasta;
+         else if(desde > 0 && hasta < 0)
+            dentro = pos >= desde && neg <= hasta;
+         dentro = habil && dentro;
+        }
+      else
+        {
+         int v = 0;
+         if(hora_campo == "hora")
+            v = d.hour;
+         else if(hora_campo == "dia_semana")
+            v = (d.day_of_week + 6) % 7;
+         else if(hora_campo == "mes")
+            v = d.mon;
+         else
+            v = d.day;
+         dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+        }
       s_hora_senal[i] = dentro ? 1.0 : 0.0;
      }
    // viernes: campo viernes_campo del reloj del servidor en [desde, hasta], barra viernes_barra
@@ -670,18 +740,53 @@ bool CalcularSeries()
          t += PeriodSeconds(FORJA_TF);
       MqlDateTime d;
       TimeToStruct(t, d);
-      int v = 0;
-      if(viernes_campo == "hora")
-         v = d.hour;
-      else if(viernes_campo == "dia_semana")
-         v = (d.day_of_week + 6) % 7;
-      else if(viernes_campo == "mes")
-         v = d.mon;
-      else
-         v = d.day;
       int desde = viernes_desde;
       int hasta = viernes_hasta;
-      bool dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+      bool dentro = false;
+      if(viernes_campo == "habil_mes")
+        {
+         // el n-esimo dia de lunes a viernes del mes por calendario (los festivos cuentan),
+         // desde el principio (1, 2...) o desde el final (-1, -2...)
+         static const int largo_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+         int dias_mes = largo_mes[d.mon - 1];
+         if(d.mon == 2 && ((d.year % 4 == 0 && d.year % 100 != 0) || d.year % 400 == 0))
+            dias_mes = 29;
+         int dow1 = ((d.day_of_week - (d.day - 1)) % 7 + 7) % 7; // dia de la semana del dia 1 (0 = domingo)
+         int pos = 0, neg = 0;
+         for(int k = 1; k <= dias_mes; k++)
+           {
+            int dow = (dow1 + k - 1) % 7;
+            if(dow < 1 || dow > 5)
+               continue;
+            if(k <= d.day)
+               pos++;
+            if(k >= d.day)
+               neg--;
+           }
+         bool habil = d.day_of_week >= 1 && d.day_of_week <= 5;
+         if(desde > 0 && hasta > 0)
+            dentro = desde <= hasta ? (pos >= desde && pos <= hasta) : (pos >= desde || pos <= hasta);
+         else if(desde < 0 && hasta < 0)
+            dentro = desde <= hasta ? (neg >= desde && neg <= hasta) : (neg >= desde || neg <= hasta);
+         else if(desde < 0 && hasta > 0)
+            dentro = neg >= desde || pos <= hasta;
+         else if(desde > 0 && hasta < 0)
+            dentro = pos >= desde && neg <= hasta;
+         dentro = habil && dentro;
+        }
+      else
+        {
+         int v = 0;
+         if(viernes_campo == "hora")
+            v = d.hour;
+         else if(viernes_campo == "dia_semana")
+            v = (d.day_of_week + 6) % 7;
+         else if(viernes_campo == "mes")
+            v = d.mon;
+         else
+            v = d.day;
+         dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+        }
       s_viernes_senal[i] = dentro ? 1.0 : 0.0;
      }
    // corto_si: a y b

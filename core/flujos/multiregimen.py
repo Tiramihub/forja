@@ -54,7 +54,8 @@ def cantera_biblioteca() -> dict[str, Grafo]:
     """Las plantillas de la biblioteca que sirven de candidatas."""
     from core.blueprint.plantillas import plantillas
 
-    return {p.id: p.grafo for p in plantillas() if apta(p.grafo) is None}
+    # Las de fondeo (fase 13) son de un activo, una sesión y una temporalidad: no son cantera.
+    return {p.id: p.grafo for p in plantillas() if p.origen != "fondeo" and apta(p.grafo) is None}
 
 
 def multiregimen(

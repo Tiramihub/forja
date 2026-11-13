@@ -65,3 +65,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0056](0056-fase-10-opciones-binarias.md) | La fase 10: opciones binarias, medidas sobre el precio medio |
 | [0057](0057-fase-11-de-la-medida-al-broker.md) | La fase 11: de la medida al bróker (cotización, seguimiento y bróker) |
 | [0058](0058-fase-12-de-la-ventaja-a-la-cuenta-fondeada.md) | La fase 12: de la ventaja a la cuenta fondeada |
+| [0059](0059-fase-13-hipotesis-registradas-para-el-challenge.md) | La fase 13: hipótesis registradas de antemano para el challenge |

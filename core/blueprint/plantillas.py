@@ -24,6 +24,7 @@ from core.graph.salud import Estilo
 
 RAIZ = Path(__file__).resolve().parents[2]
 REFERENCIA = RAIZ / "tests" / "paridad" / "estrategias"
+FONDEO = RAIZ / "docs" / "fondeo" / "estrategias"  # las registradas de la fase 13
 REPORTES = Path(__file__).resolve().parent / "reportes"
 
 Riesgo = Literal["bajo", "medio", "alto"]
@@ -57,14 +58,14 @@ class Plantilla:
     id: str
     nombre: str
     descripcion: str
-    origen: Literal["base", "referencia"]
+    origen: Literal["base", "referencia", "fondeo"]
     perfil: str
     grafo: Grafo
     blueprint: Blueprint | None = None
 
 
 def plantillas() -> list[Plantilla]:
-    """Las 5 base y las de referencia, en ese orden."""
+    """Las 5 base, las de referencia y las de fondeo de la fase 13, en ese orden."""
     salida = []
     for clave, bp in BASE.items():
         g = a_grafo(bp)
@@ -83,7 +84,34 @@ def plantillas() -> list[Plantilla]:
                 g,
             )
         )
+    for f in sorted(FONDEO.glob("*.json")):
+        if f.stem == "resultados":
+            continue
+        g = cargar_fichero(f)
+        salida.append(Plantilla(f"fondeo-{f.stem}", g.nombre, descripcion_fondeo(f.stem),
+                                "fondeo", perfil_de(g)[0], g))  # fmt: skip
     return salida
+
+
+def descripcion_fondeo(nombre: str) -> str:
+    """La idea de su ficha (`docs/fondeo/estrategias/<ficha>.md`) y, si ya se midió, su resultado
+    (`resultados.json`, que escribe el cierre de la fase 13)."""
+    ficha = nombre.removesuffix("-eeuu").removesuffix("-europa")
+    texto = (FONDEO / f"{ficha}.md").read_text(encoding="utf-8") if (
+        FONDEO / f"{ficha}.md").is_file() else ""  # fmt: skip
+    idea = ""
+    for parrafo in texto.split("\n\n"):
+        if parrafo.startswith("**Idea y fuente:**"):
+            idea = " ".join(parrafo.removeprefix("**Idea y fuente:**").split())
+            idea = idea[:1].upper() + idea[1:]
+            break
+    descripcion = f"Registrada de antemano para el challenge (fase 13). {idea}".strip()
+    resultados = FONDEO / "resultados.json"
+    if resultados.is_file():
+        r = json.loads(resultados.read_text(encoding="utf-8")).get(nombre)
+        if r:
+            descripcion += f" Resultado: {r}"
+    return descripcion
 
 
 def plantilla(id_: str) -> Plantilla:

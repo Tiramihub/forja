@@ -35,7 +35,13 @@ TIMEFRAMES = {
 EXTRA = {"logica.cruza_arriba": 1, "logica.cruza_abajo": 1}
 # Los que miran atrás dentro del día del bróker: necesitan un día entero de barras.
 MIRAN_EL_DIA = frozenset(
-    {"logica.primera_vez_dia", "nivel.dia", "nivel.rango_dias", "indicador.vwap_sesion"}
+    {
+        "logica.primera_vez_dia",
+        "nivel.dia",
+        "nivel.rango_dias",
+        "nivel.rango_sesion",
+        "indicador.vwap_sesion",
+    }
 )
 # Los que miran atrás un número de barras que es un input: la profundidad se calcula al iniciar.
 _CALENTAMIENTO_REGIMEN = ConfigRegimen().calentamiento()
@@ -108,6 +114,7 @@ NATIVOS = frozenset(
 PRECIOS_PROPIOS = {
     "nivel.dia": ("high", "low"),
     "nivel.rango_dias": ("high", "low"),
+    "nivel.rango_sesion": ("high", "low"),
     "nivel.maximo_n": ("high",),
     "nivel.minimo_n": ("low",),
     "indicador.supertrend": ("high", "low", "close"),

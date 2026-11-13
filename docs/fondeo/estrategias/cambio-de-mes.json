@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.1",
+  "id": "fase13-cambio-de-mes",
+  "nombre": "Cambio de mes (fase 13)",
+  "timeframe": "D1",
+  "nodos": [
+    {
+      "id": "penultimo",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "habil_mes"
+        },
+        "desde": {
+          "valor": -2
+        },
+        "hasta": {
+          "valor": -2
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "fin_ventana",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "habil_mes"
+        },
+        "desde": {
+          "valor": 3,
+          "min": 2,
+          "max": 4,
+          "paso": 1,
+          "optimizable": true
+        },
+        "hasta": {
+          "valor": 5
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      },
+      "entradas": {
+        "senal": "penultimo"
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "salida",
+      "tipo": "salida.senal_contraria",
+      "params": {},
+      "entradas": {
+        "orden": "orden",
+        "senal": "fin_ventana"
+      }
+    }
+  ]
+}

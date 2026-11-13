@@ -1,0 +1,36 @@
+{% macro globales(n) %}
+{% endmacro %}
+{% macro iniciar(n) %}
+{% endmacro %}
+{% macro calcular(n) %}
+   // {{ n.id }}: maximo, minimo y rango de las barras que abren en [desde, hasta) del dia del broker
+   {
+    int desde = {{ n.p["desde_hora"] }} * 60 + {{ n.p["desde_minuto"] }};
+    int hasta = {{ n.p["hasta_hora"] }} * 60 + {{ n.p["hasta_minuto"] }};
+    int paso = PeriodSeconds(FORJA_TF) / 60;
+    for(int i = 0; i < FORJA_PROFUNDIDAD; i++)
+      {
+       double alto = EMPTY_VALUE, bajo = EMPTY_VALUE;
+       int abre = (int)(((long)t_barra[i] % 86400) / 60);
+       // la franja ya cerro al cierre de la barra i (sin mirar el futuro)
+       if(desde < hasta && abre + paso >= hasta)
+         {
+          long dia = DiaDe(t_barra[i]);
+          for(int j = i; j < FORJA_PROFUNDIDAD && DiaDe(t_barra[j]) == dia; j++)
+            {
+             int m = (int)(((long)t_barra[j] % 86400) / 60);
+             if(m >= desde && m < hasta)
+               {
+                alto = Valido(alto) ? MathMax(alto, s_precio_high[j]) : s_precio_high[j];
+                bajo = Valido(bajo) ? MathMin(bajo, s_precio_low[j]) : s_precio_low[j];
+               }
+            }
+         }
+       {{ n.salidas["maximo"] }}[i] = alto;
+       {{ n.salidas["minimo"] }}[i] = bajo;
+       {{ n.salidas["rango"] }}[i] = (Valido(alto) && Valido(bajo)) ? alto - bajo : EMPTY_VALUE;
+      }
+   }
+{% endmacro %}
+{% macro liberar(n) %}
+{% endmacro %}

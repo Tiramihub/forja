@@ -390,7 +390,7 @@
   },
   {
    "categoria": "filtro",
-   "descripcion": "Cierto si la hora, el día de la semana, el mes o el día del mes del bróker cae en [desde, hasta] (con los dos extremos). Con «siguiente», mira la barra que abre al cerrar esta (su apertura más el periodo, por calendario): se sabe antes de que abra, así que no mira el futuro, y sirve para entrar justo en esa barra (plan de la fase 9).",
+   "descripcion": "Cierto si la hora, el día de la semana, el mes o el día del mes del bróker cae en [desde, hasta] (con los dos extremos). Con «siguiente», mira la barra que abre al cerrar esta (su apertura más el periodo, por calendario): se sabe antes de que abra, así que no mira el futuro, y sirve para entrar justo en esa barra (plan de la fase 9). «habil_mes» (fase 13): el n-ésimo día de lunes a viernes del mes por calendario (los festivos cuentan), desde el principio (1, 2...) o desde el final (-1 es el último); de -1 a 3 es la ventana del cambio de mes y de 4 a -4, el centro del mes.",
    "entradas": {},
    "entradas_opcionales": {},
    "es_stop": false,
@@ -415,15 +415,16 @@
       "hora",
       "dia_semana",
       "mes",
-      "dia_mes"
+      "dia_mes",
+      "habil_mes"
      ],
      "por_defecto": "hora",
      "tipo": "opcion"
     },
     "desde": {
-     "descripcion": "Hora 0-23, día 0-6 (0 = lunes), mes 1-12 o día 1-31",
+     "descripcion": "Hora 0-23, día 0-6 (0 = lunes), mes 1-12, día 1-31 o día hábil (1, 2... desde el principio del mes; -1, -2... desde el final)",
      "max": 31,
-     "min": 0,
+     "min": -23,
      "opciones": null,
      "por_defecto": 0,
      "tipo": "int"
@@ -431,7 +432,7 @@
     "hasta": {
      "descripcion": "Incluido; si es menor que «desde», da la vuelta",
      "max": 31,
-     "min": 0,
+     "min": -23,
      "opciones": null,
      "por_defecto": 23,
      "tipo": "int"
@@ -4183,6 +4184,68 @@
     "rango_hoy": "serie"
    },
    "tipo": "nivel.rango_dias",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "nivel",
+   "descripcion": "Máximo, mínimo y rango de las barras que abren en la franja [desde, hasta) del día del bróker, en la hora del servidor (plan de la fase 13). Vacío hasta que cierra la última barra de la franja (no mira el futuro) y fijo después, hasta el final del día. La franja no cruza la medianoche: «desde» menor que «hasta».",
+   "entradas": {},
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "desde_hora": {
+     "descripcion": "",
+     "max": 23,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 9,
+     "tipo": "int"
+    },
+    "desde_minuto": {
+     "descripcion": "",
+     "max": 59,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "hasta_hora": {
+     "descripcion": "",
+     "max": 24,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 10,
+     "tipo": "int"
+    },
+    "hasta_minuto": {
+     "descripcion": "",
+     "max": 59,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "precio": {
+     "descripcion": "Precio de las barras: bid (como ve MT5) o medio",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "bid",
+      "medio"
+     ],
+     "por_defecto": "bid",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {
+    "maximo": "precio",
+    "minimo": "precio",
+    "rango": "serie"
+   },
+   "tipo": "nivel.rango_sesion",
    "variante_confirmada": null
   },
   {

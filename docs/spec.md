@@ -367,6 +367,10 @@ de 3 estados, Market Cipher, TDI, WaveTrend, TTM Squeeze, Supertrend con triple 
 dashboard multitemporal y Pattern Scalp. Cada nodo nuevo llega con su prueba de
 lookahead y su plantilla MQL.
 
+**Cambio (ADR-0059):** nivel `rango_sesion` (máximo, mínimo y rango de una franja horaria del día
+del bróker, fijos desde que la franja cierra) y el campo `habil_mes` del filtro de calendario (el
+n-ésimo día hábil del mes, desde el principio o desde el final).
+
 ### Reglas para los indicadores
 
 - Cada indicador reproduce la fórmula exacta de MetaTrader, comprobada contra valores
@@ -1095,8 +1099,9 @@ décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. 
 (ADR-0056):** una undécima, la 10, que mide opciones binarias sobre el precio medio.
 **Cambio (ADR-0057):** una duodécima, la 11, que vigila la cotización, sigue las reglas hacia
 delante y las compara con el bróker. **Cambio (ADR-0058):** una decimotercera, la 12, que
-busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada. Al
-final
+busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada.
+**Cambio (ADR-0059):** una decimocuarta, la 13, que mide cinco hipótesis registradas de antemano
+contra el challenge. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1248,6 +1253,15 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Cartera para el challenge: de 2 a 4 estrategias poco correlacionadas como una sola cuenta
 - [x] Informe y web
 - [ ] Demo de lo que salga apto (solo con el permiso de Adrián). **Sin nada apto todavía.**
+
+### Fase 13: hipótesis registradas de antemano para el challenge (ADR-0059)
+
+- [x] Las cinco fichas escritas y en un commit antes de la primera medida
+- [x] Nodo `nivel.rango_sesion` y campo `habil_mes`, con lookahead, plantilla MQL, golden y paridad
+- [x] USA30.IDX y GBR.IDX en el almacén, con sus fichas
+- [x] Las cinco estrategias por `forja fondeo` y las robustas o moderadas por `forja cartera-fondeo`
+- [x] Las cinco en la biblioteca, con su ficha y su resultado
+- [ ] Examen y demo de lo que salga apto (solo con el permiso de Adrián). **Nada apto.**
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

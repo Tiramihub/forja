@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.1",
+  "id": "fase13-rsi2-indices",
+  "nombre": "RSI(2) en índices (fase 13)",
+  "timeframe": "D1",
+  "nodos": [
+    {
+      "id": "media200",
+      "tipo": "indicador.sma",
+      "params": {
+        "periodo": {
+          "valor": 200
+        }
+      },
+      "entradas": {
+        "serie": "precio.close"
+      }
+    },
+    {
+      "id": "media5",
+      "tipo": "indicador.sma",
+      "params": {
+        "periodo": {
+          "valor": 5
+        }
+      },
+      "entradas": {
+        "serie": "precio.close"
+      }
+    },
+    {
+      "id": "rsi",
+      "tipo": "indicador.rsi",
+      "params": {
+        "periodo": {
+          "valor": 2
+        }
+      },
+      "entradas": {
+        "serie": "precio.close"
+      }
+    },
+    {
+      "id": "umbral",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 10.0,
+          "min": 5.0,
+          "max": 15.0,
+          "paso": 5.0,
+          "optimizable": true
+        }
+      }
+    },
+    {
+      "id": "tendencia",
+      "tipo": "logica.comparar",
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      },
+      "entradas": {
+        "a": "precio.close",
+        "b": "media200.valor"
+      }
+    },
+    {
+      "id": "sobreventa",
+      "tipo": "logica.comparar",
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      },
+      "entradas": {
+        "a": "rsi.valor",
+        "b": "umbral.valor"
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "params": {},
+      "entradas": {
+        "a": "tendencia",
+        "b": "sobreventa"
+      }
+    },
+    {
+      "id": "recupera",
+      "tipo": "logica.comparar",
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      },
+      "entradas": {
+        "a": "precio.close",
+        "b": "media5.valor"
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      },
+      "entradas": {
+        "senal": "senal"
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "params": {
+        "multiplo": {
+          "valor": 3.0
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "salida",
+      "tipo": "salida.senal_contraria",
+      "params": {},
+      "entradas": {
+        "orden": "orden",
+        "senal": "recupera"
+      }
+    },
+    {
+      "id": "diez_dias",
+      "tipo": "salida.tiempo",
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 10
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    }
+  ]
+}
