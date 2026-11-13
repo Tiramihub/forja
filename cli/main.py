@@ -24,6 +24,7 @@ from cli import (
     propfirm,
     proyeccion,
     quantlab,
+    seguimiento,
     validar,
     vigilar,
     web,
@@ -82,6 +83,7 @@ def construir_parser() -> argparse.ArgumentParser:
     proyeccion.registrar(sub)
     campana.registrar(sub)
     binarias.registrar(sub)
+    seguimiento.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
