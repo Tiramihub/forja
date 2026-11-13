@@ -137,6 +137,7 @@ EXPORTABLES = frozenset(
         "nivel.maximo_n",
         "nivel.minimo_n",
         "nivel.rango_dias",
+        "nivel.rango_sesion",
         "orden.limite",
         "orden.mercado",
         "orden.stop",
@@ -296,6 +297,26 @@ def _nodos() -> list[TipoNodo]:
                 "precio": _precio(),
             },
             descripcion="Máximo, mínimo y rango de un día del bróker, sobre la serie base.",
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="nivel.rango_sesion",
+            categoria="nivel",
+            salidas={"maximo": P.PRECIO, "minimo": P.PRECIO, "rango": P.SERIE},
+            params={
+                "desde_hora": _int(0, 23, 9),
+                "desde_minuto": _int(0, 59, 0),
+                "hasta_hora": _int(0, 24, 10),
+                "hasta_minuto": _int(0, 59, 0),
+                "precio": _precio(),
+            },
+            descripcion=(
+                "Máximo, mínimo y rango de las barras que abren en la franja [desde, hasta) del "
+                "día del bróker, en la hora del servidor (plan de la fase 13). Vacío hasta que "
+                "cierra la última barra de la franja (no mira el futuro) y fijo después, hasta el "
+                "final del día. La franja no cruza la medianoche: «desde» menor que «hasta»."
+            ),
         )
     )
     n.append(
@@ -474,9 +495,15 @@ def _nodos() -> list[TipoNodo]:
             categoria="filtro",
             salidas={"senal": P.SENAL},
             params={
-                "campo": _opcion(("hora", "dia_semana", "mes", "dia_mes"), "hora"),
-                "desde": _int(0, 31, 0, "Hora 0-23, día 0-6 (0 = lunes), mes 1-12 o día 1-31"),
-                "hasta": _int(0, 31, 23, "Incluido; si es menor que «desde», da la vuelta"),
+                "campo": _opcion(("hora", "dia_semana", "mes", "dia_mes", "habil_mes"), "hora"),
+                "desde": _int(
+                    -23,
+                    31,
+                    0,
+                    "Hora 0-23, día 0-6 (0 = lunes), mes 1-12, día 1-31 o día hábil (1, 2... desde "
+                    "el principio del mes; -1, -2... desde el final)",
+                ),
+                "hasta": _int(-23, 31, 23, "Incluido; si es menor que «desde», da la vuelta"),
                 "barra": _opcion(("esta", "siguiente"), "esta"),
             },
             descripcion=(
@@ -484,7 +511,10 @@ def _nodos() -> list[TipoNodo]:
                 "[desde, hasta] (con los dos extremos). Con «siguiente», mira la barra que abre al "
                 "cerrar esta (su apertura más el periodo, por calendario): se sabe antes de que "
                 "abra, así que no mira el futuro, y sirve para entrar justo en esa barra (plan de "
-                "la fase 9)."
+                "la fase 9). «habil_mes» (fase 13): el n-ésimo día de lunes a viernes del mes por "
+                "calendario (los festivos cuentan), desde el principio (1, 2...) o desde el final "
+                "(-1 es el último); de -1 a 3 es la ventana del cambio de mes y de 4 a -4, el "
+                "centro del mes."
             ),
         )
     )

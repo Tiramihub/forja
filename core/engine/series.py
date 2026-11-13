@@ -242,6 +242,36 @@ def _nivel_dia(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salid
     return {"maximo": alto, "minimo": bajo, "rango": alto - bajo}
 
 
+@evaluador("nivel.rango_sesion")
+def _rango_sesion(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
+    """Las barras de la estrategia que abren en [desde, hasta) de su día del bróker; el valor de
+    una barra existe si cierra en o después de «hasta» en ese mismo día (la franja ya cerró)."""
+    _, h, lo, _ = ohlc(m, p["precio"])
+    local = m.calendario.broker(m.barra.ts)
+    abre = (local % DIA_NS) // (60 * 10**9)
+    cierra = abre + m.paso_ns // (60 * 10**9)
+    desde = int(p["desde_hora"]) * 60 + int(p["desde_minuto"])
+    hasta = int(p["hasta_hora"]) * 60 + int(p["hasta_minuto"])
+    n = len(h)
+    alto = np.full(n, np.nan)
+    bajo = np.full(n, np.nan)
+    if desde >= hasta or n == 0:
+        return {"maximo": alto, "minimo": bajo, "rango": alto - bajo}
+    dentro = (abre >= desde) & (abre < hasta)
+    dia = m.barra.dia
+    inicio = np.flatnonzero(np.r_[True, dia[1:] != dia[:-1]])
+    fin = np.r_[inicio[1:], n]
+    hm = np.where(dentro, h, -np.inf)
+    lm = np.where(dentro, lo, np.inf)
+    for a, b in zip(inicio, fin, strict=True):
+        alto[a:b] = np.maximum.accumulate(hm[a:b])
+        bajo[a:b] = np.minimum.accumulate(lm[a:b])
+    listo = (cierra >= hasta) & np.isfinite(alto) & np.isfinite(bajo)
+    alto = np.where(listo, alto, np.nan)
+    bajo = np.where(listo, bajo, np.nan)
+    return {"maximo": alto, "minimo": bajo, "rango": alto - bajo}
+
+
 @evaluador("nivel.rango_dias")
 def _rango_dias(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salidas:
     hoy = _nivel_dia(m, e, {"cual": "en_curso", "precio": p["precio"]})["rango"]
@@ -386,6 +416,9 @@ def _calendario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sali
     if p["barra"] == "siguiente":
         local = local + m.paso_ns
     campo = p["campo"]
+    desde, hasta = int(p["desde"]), int(p["hasta"])
+    if campo == "habil_mes":
+        return {"senal": _en_habil_mes(local, desde, hasta)}
     if campo == "hora":
         v = (local % DIA_NS) // (3600 * 10**9)
     elif campo == "dia_semana":
@@ -396,10 +429,39 @@ def _calendario(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Sali
             v = fecha.astype("datetime64[M]").astype(np.int64) % 12 + 1
         else:
             v = (fecha.astype("datetime64[D]") - fecha.astype("datetime64[M]")).astype(np.int64) + 1
-    desde, hasta = int(p["desde"]), int(p["hasta"])
     if desde <= hasta:
         return {"senal": (v >= desde) & (v <= hasta)}
     return {"senal": (v >= desde) | (v <= hasta)}
+
+
+def _en_habil_mes(local: np.ndarray, desde: int, hasta: int) -> np.ndarray:
+    """Si el día (del reloj del bróker) es un día de lunes a viernes cuyo número en el mes, desde
+    el principio (1, 2...) o desde el final (-1, -2...), cae en [desde, hasta]. Por calendario:
+    los festivos cuentan, así que no hace falta saber si mañana hay barras."""
+    dias = local.astype("datetime64[ns]").astype("datetime64[D]")
+    mes = dias.astype("datetime64[M]")
+    habil = np.is_busday(dias)
+    un_dia, un_mes = np.timedelta64(1, "D"), np.timedelta64(1, "M")
+    pos = np.busday_count(mes.astype("datetime64[D]"), dias + un_dia)
+    neg = -np.busday_count(dias, (mes + un_mes).astype("datetime64[D]"))
+
+    def en(lado: str, a: int, b: int) -> np.ndarray:
+        v = pos if lado == "pos" else neg
+        out: np.ndarray = (v >= a) & (v <= b)
+        return out
+
+    if desde > 0 and hasta > 0:
+        dentro = en("pos", desde, hasta) if desde <= hasta else (pos >= desde) | (pos <= hasta)
+    elif desde < 0 and hasta < 0:
+        dentro = en("neg", desde, hasta) if desde <= hasta else (neg >= desde) | (neg <= hasta)
+    elif desde < 0 < hasta:  # cruza el cambio de mes: del desde-ésimo por el final al hasta-ésimo
+        dentro = (neg >= desde) | (pos <= hasta)
+    elif hasta < 0 < desde:  # el centro del mes: del desde-ésimo al hasta-ésimo por el final
+        dentro = (pos >= desde) & (neg <= hasta)
+    else:
+        dentro = np.zeros(len(local), bool)  # el 0 no es un día hábil
+    out: np.ndarray = habil & dentro
+    return out
 
 
 @evaluador("filtro.dia_semana")

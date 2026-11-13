@@ -24,3 +24,10 @@ posteriores con ventanas de 5 a 60 minutos.
 
 **Ajuste respecto al plan:** el plan decía «stop en el otro extremo del rango». Forja no tiene un
 stop a un nivel de precio, así que va por ATR (registrado aquí, antes de medir).
+
+**Ajuste al montar el grafo (2026-11-13, antes de medir):** el final de la franja solo se puede
+optimizar con el minuto de «hasta», así que el margen queda en 30, 45 o 60 minutos en EE. UU.
+(16:30 → 17:00, 17:15 o 17:30) y en 15, 30 o 45 en Europa (10:00 → 10:15, 10:30 o 10:45). Dos
+grafos: `orb-indices-eeuu.json` y `orb-indices-europa.json`. Las órdenes se pueden poner desde las
+17:00 (EE. UU.) o las 10:15 (Europa); mientras la franja no ha cerrado, no hay niveles y no se pone
+ninguna.

@@ -11,18 +11,53 @@
          t += PeriodSeconds(FORJA_TF);
       MqlDateTime d;
       TimeToStruct(t, d);
-      int v = 0;
-      if({{ n.p["campo"] }} == "hora")
-         v = d.hour;
-      else if({{ n.p["campo"] }} == "dia_semana")
-         v = (d.day_of_week + 6) % 7;
-      else if({{ n.p["campo"] }} == "mes")
-         v = d.mon;
-      else
-         v = d.day;
       int desde = {{ n.p["desde"] }};
       int hasta = {{ n.p["hasta"] }};
-      bool dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+      bool dentro = false;
+      if({{ n.p["campo"] }} == "habil_mes")
+        {
+         // el n-esimo dia de lunes a viernes del mes por calendario (los festivos cuentan),
+         // desde el principio (1, 2...) o desde el final (-1, -2...)
+         static const int largo_mes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+         int dias_mes = largo_mes[d.mon - 1];
+         if(d.mon == 2 && ((d.year % 4 == 0 && d.year % 100 != 0) || d.year % 400 == 0))
+            dias_mes = 29;
+         int dow1 = ((d.day_of_week - (d.day - 1)) % 7 + 7) % 7; // dia de la semana del dia 1 (0 = domingo)
+         int pos = 0, neg = 0;
+         for(int k = 1; k <= dias_mes; k++)
+           {
+            int dow = (dow1 + k - 1) % 7;
+            if(dow < 1 || dow > 5)
+               continue;
+            if(k <= d.day)
+               pos++;
+            if(k >= d.day)
+               neg--;
+           }
+         bool habil = d.day_of_week >= 1 && d.day_of_week <= 5;
+         if(desde > 0 && hasta > 0)
+            dentro = desde <= hasta ? (pos >= desde && pos <= hasta) : (pos >= desde || pos <= hasta);
+         else if(desde < 0 && hasta < 0)
+            dentro = desde <= hasta ? (neg >= desde && neg <= hasta) : (neg >= desde || neg <= hasta);
+         else if(desde < 0 && hasta > 0)
+            dentro = neg >= desde || pos <= hasta;
+         else if(desde > 0 && hasta < 0)
+            dentro = pos >= desde && neg <= hasta;
+         dentro = habil && dentro;
+        }
+      else
+        {
+         int v = 0;
+         if({{ n.p["campo"] }} == "hora")
+            v = d.hour;
+         else if({{ n.p["campo"] }} == "dia_semana")
+            v = (d.day_of_week + 6) % 7;
+         else if({{ n.p["campo"] }} == "mes")
+            v = d.mon;
+         else
+            v = d.day;
+         dentro = desde <= hasta ? (v >= desde && v <= hasta) : (v >= desde || v <= hasta);
+        }
       {{ n.salidas["senal"] }}[i] = dentro ? 1.0 : 0.0;
      }
 {% endmacro %}

@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-47-rango-sesion",
+  "nombre": "Referencia 47: rango de sesión con OCO y día hábil (fase 13)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "asia",
+      "tipo": "nivel.rango_sesion",
+      "params": {
+        "desde_hora": {
+          "valor": 2
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 9
+        },
+        "hasta_minuto": {
+          "valor": 0
+        }
+      }
+    },
+    {
+      "id": "ventana",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 9
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 16
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "broker"
+        }
+      }
+    },
+    {
+      "id": "fuera_cambio",
+      "tipo": "filtro.calendario",
+      "params": {
+        "campo": {
+          "valor": "habil_mes"
+        },
+        "desde": {
+          "valor": 4
+        },
+        "hasta": {
+          "valor": -4
+        },
+        "barra": {
+          "valor": "esta"
+        }
+      }
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "params": {},
+      "entradas": {
+        "a": "ventana",
+        "b": "fuera_cambio"
+      }
+    },
+    {
+      "id": "ruptura",
+      "tipo": "orden.stop",
+      "params": {
+        "direccion": {
+          "valor": "ambos"
+        },
+        "max_posiciones": {
+          "valor": 1
+        },
+        "cancelar": {
+          "valor": "fin_dia"
+        },
+        "expiracion_barras": {
+          "valor": 1
+        },
+        "oco_ambiguo": {
+          "valor": "descartar"
+        },
+        "colocacion": {
+          "valor": "senal"
+        }
+      },
+      "entradas": {
+        "senal": "senal",
+        "nivel_largo": "asia.maximo",
+        "nivel_corto": "asia.minimo"
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      },
+      "entradas": {
+        "orden": "ruptura"
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "params": {
+        "multiplo": {
+          "valor": 1.5
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      },
+      "entradas": {
+        "orden": "ruptura"
+      }
+    },
+    {
+      "id": "fin",
+      "tipo": "salida.tiempo",
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        },
+        "barras": {
+          "valor": 1
+        }
+      },
+      "entradas": {
+        "orden": "ruptura"
+      }
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.1",
+  "id": "fase13-orb-eeuu",
+  "nombre": "ORB en índices de EE. UU. (fase 13)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "rango",
+      "tipo": "nivel.rango_sesion",
+      "params": {
+        "desde_hora": {
+          "valor": 16
+        },
+        "desde_minuto": {
+          "valor": 30
+        },
+        "hasta_hora": {
+          "valor": 17
+        },
+        "hasta_minuto": {
+          "valor": 0,
+          "min": 0,
+          "max": 30,
+          "paso": 15,
+          "optimizable": true
+        }
+      }
+    },
+    {
+      "id": "ventana",
+      "tipo": "filtro.horario",
+      "params": {
+        "desde_hora": {
+          "valor": 17
+        },
+        "desde_minuto": {
+          "valor": 0
+        },
+        "hasta_hora": {
+          "valor": 23
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "broker"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.stop",
+      "params": {
+        "direccion": {
+          "valor": "ambos"
+        },
+        "max_posiciones": {
+          "valor": 1
+        },
+        "cancelar": {
+          "valor": "fin_dia"
+        },
+        "expiracion_barras": {
+          "valor": 1
+        },
+        "oco_ambiguo": {
+          "valor": "descartar"
+        },
+        "colocacion": {
+          "valor": "senal"
+        }
+      },
+      "entradas": {
+        "senal": "ventana",
+        "nivel_largo": "rango.maximo",
+        "nivel_corto": "rango.minimo"
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.porcentaje",
+      "params": {
+        "riesgo_pct": {
+          "valor": 0.5
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "params": {
+        "multiplo": {
+          "valor": 2.0,
+          "min": 1.5,
+          "max": 3.0,
+          "paso": 0.5,
+          "optimizable": true
+        },
+        "periodo_atr": {
+          "valor": 14
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    },
+    {
+      "id": "fin",
+      "tipo": "salida.tiempo",
+      "params": {
+        "modo": {
+          "valor": "fin_dia"
+        },
+        "barras": {
+          "valor": 1
+        }
+      },
+      "entradas": {
+        "orden": "orden"
+      }
+    }
+  ]
+}
