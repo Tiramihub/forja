@@ -36,6 +36,7 @@ from scipy import stats
 from core.binarias import MIN_CONTRATOS, equilibrio
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
+from core.data.descargar import ErrorDescarga
 from core.flujos.quantlab import _escribir, _limpio
 
 OBLIGATORIAS = ("apertura", "activo", "direccion", "importe")
@@ -219,7 +220,8 @@ def referencias(
             if _minuto(datetime(d.year, d.month, d.day, tzinfo=UTC)) > cubierto
         )
         if dias and fuente is not None:
-            with contextlib.suppress(KeyError, ValueError, OSError):  # sin datos: sin referencia
+            # Sin datos o sin red: esas operaciones se quedan sin referencia (se cuentan).
+            with contextlib.suppress(KeyError, ValueError, OSError, ErrorDescarga):
                 tablas.append(fuente(activo, dias[0], dias[-1] + timedelta(days=1)))
         if not tablas:
             continue

@@ -165,3 +165,23 @@ def test_la_api_los_lista(tmp_path: Path) -> None:
     assert fila["modo"] == "seguimiento" and fila["simbolo"] == "EURUSD"
     assert fila["carpeta"] == s.carpeta.relative_to(a.raiz).as_posix()
     assert fila["estado"]["veredicto"] == "en_curso"
+
+
+def test_un_fallo_de_descarga_no_para_los_demas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    from core.data.descargar import ErrorDescarga
+
+    a, ruta, _ = _preparar(tmp_path, "EURUSD", efecto=True)
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        b = binaria_regla(ruta, "EURUSD", "M15", almacen=a, registro=reg, vencimiento=1)
+        nuevo_seguimiento(b.carpeta, almacen=a, registro=reg)
+    monkeypatch.setenv("FORJA_DATA_STORE", str(a.raiz))
+    import core.flujos.seguimiento as sg
+
+    def sin_red(simbolo: str, desde: date, hasta: date) -> pa.Table:
+        raise ErrorDescarga("sin red")
+
+    monkeypatch.setattr(sg, "fuente_dukascopy", lambda raiz: sin_red)
+    assert main(["seguimiento", "--hasta", "2030-01-01"]) == 1
+    assert "sin red" in capsys.readouterr().err

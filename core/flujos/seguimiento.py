@@ -129,7 +129,7 @@ def _anotar(registro: Registro, g: Any, datos: dict[str, Any], rel: Path, ficha:
         Prueba(
             hash_logica=hash_logica(g),
             hash_familia=hash_familia(g),
-            dataset_id=f"{PREFIJO}{rel.name[len(PREFIJO) :]}",
+            dataset_id=rel.name,  # los datos nuevos viven en la carpeta del seguimiento
             simbolo=datos["simbolo"],
             timeframe=datos["tf"],
             tramo="fresco",

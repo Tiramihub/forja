@@ -177,4 +177,31 @@ anómalos en la campaña binaria v3; la prueba de Wald (55,6 % frente a 60 %, 5 
 800); ADR-0057; y las sesiones de siempre. Del bróker no hay todavía un ejemplo: se hace el CSV
 genérico con el mapa de columnas aparte, y cuando Adrián pase unas filas se añade su mapa.
 
+## Avance
+
+- **Vigilancia de la cotización** (`core/binarias/cotizacion.py`): referencia diaria, causal (ver
+  el cambio en §1). La campaña binaria pasa al contrato 3 (sin los contratos de barras anómalas).
+  `forja binaria` da la medida con y sin ellas y la marca de sospechosa. En spot, la confirmación
+  solo marca. La prueba: un rollover asimétrico plantado crea un contrato falso con un 75 % de
+  acierto; sale marcado y, sin sus barras, no queda nada.
+- **Sensibilidad al pago:** el pago de equilibrio, el mínimo con prueba y la tabla del 70 % al
+  92 %, sobre los contratos ya medidos.
+- **AUDNZD M5, medida otra vez** con la vigilancia (sin pruebas nuevas en el registro: la misma
+  clave): el 14,2 % de sus contratos toca una barra de spread anómalo (no es sospechosa). Sin ellos
+  acierta el 59,9 % en 3801 contratos (p ≈ 4e-8). Su pago de equilibrio es el 65,2 % y **el mínimo
+  con el que sigue superando la prueba, el 69 %**. Medirla otra vez borraba su examen del holdout
+  del fichero (el registro lo guardaba): arreglado, con su prueba.
+- **Seguimiento hacia delante** (`forja seguimiento`): la prueba de Wald, calibrada por simulación.
+  Los días nuevos se guardan en la carpeta del seguimiento y no en el almacén: un trozo suelto
+  pasaría por el dataset más reciente del activo y lo tomarían todos los flujos. El tramo del
+  registro es «fresco», que ya existía para los datos nuevos (no hizo falta uno «adelante»).
+  **AUDNZD M5 congelada el 2026-11-06 (22:00 UTC) y en marcha:** con los datos del 9 al 12 de
+  noviembre lleva 6 contratos, 4 aciertos (en curso); 3 más quedaron fuera por spread anómalo.
+- **Comparación con el bróker** (`forja broker importar`): CSV con mapa de columnas
+  (`docs/broker/`), coma decimal, zona horaria, beneficio neto o bruto, OTC aparte. Tampoco entra
+  en el almacén como dataset (mismo motivo): se guarda en `data_store/broker/`. No va al registro
+  de pruebas: no mide una estrategia, describe tus operaciones.
+- **Web:** la cotización y el pago en la pantalla de la regla, las pantallas del seguimiento y del
+  bróker, su lista bajo las campañas y la marca de «sospechosa» en la tabla de la campaña spot.
+
 Resultados sobre datos pasados.

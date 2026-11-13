@@ -13,6 +13,7 @@ from typing import Any
 
 from cli.config import raiz_almacen
 from core.data.almacen import Almacen
+from core.data.descargar import DiscoInsuficiente, ErrorDescarga
 from core.flujos import seguimiento as sg
 from core.trials.registro import Registro
 
@@ -71,7 +72,8 @@ def _actualizar(args: argparse.Namespace) -> int:
                     fuente=sg.fuente_dukascopy(almacen.raiz),
                     hasta=hasta,
                 )
-            except (OSError, KeyError, ValueError) as e:
+            except (OSError, KeyError, ValueError, ErrorDescarga, DiscoInsuficiente) as e:
+                # Un fallo de la descarga no para los demás seguimientos.
                 print(f"error: {c.name}: {e}", file=sys.stderr)
                 fallos += 1
                 continue
