@@ -1227,12 +1227,12 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 11: de la medida al bróker (ADR-0057)
 
-- [ ] Vigilancia de la cotización: barras con el spread anómalo, contratos sospechosos y la medida sin ellas
-- [ ] Sensibilidad al pago: pago de equilibrio y pago mínimo con la prueba
-- [ ] Seguimiento hacia delante con la prueba secuencial de Wald, y AUDNZD M5 en marcha
-- [ ] Comparación con el historial que exporta Adrián de su bróker
-- [ ] Campaña binaria v3 sin los contratos de barras anómalas, con su calibración
-- [ ] Informe y web
+- [x] Vigilancia de la cotización: barras con el spread anómalo, contratos sospechosos y la medida sin ellas
+- [x] Sensibilidad al pago: pago de equilibrio y pago mínimo con la prueba
+- [x] Seguimiento hacia delante con la prueba secuencial de Wald, y AUDNZD M5 en marcha
+- [x] Comparación con el historial que exporta Adrián de su bróker
+- [x] Campaña binaria v3 sin los contratos de barras anómalas, con su calibración
+- [x] Informe y web
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

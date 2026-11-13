@@ -204,4 +204,61 @@ genérico con el mapa de columnas aparte, y cuando Adrián pase unas filas se a�
 - **Web:** la cotización y el pago en la pantalla de la regla, las pantallas del seguimiento y del
   bróker, su lista bajo las campañas y la marca de «sospechosa» en la tabla de la campaña spot.
 
+## La campaña binaria v3 de verdad (2026-11-13)
+
+`forja binarias` (huella `e43b2aba3a9152b9`, 48 min), igual que la de la fase 10 pero sin los
+contratos que entran o vencen en una barra de spread anómalo:
+
+| Etapa | Fase 10 (contrato 2) | Fase 11 (contrato 3) |
+|---|---|---|
+| Contratos mirados | 25 056 | 25 054 |
+| Hipótesis | 45 | 27 |
+| Parejas medidas / que son hipótesis | 6 / 6 | 3 / 3 |
+| Confirmadas | 2 | **1** |
+| Con rendimiento esperado positivo | 2 | 1 |
+
+- **AUDJPY jueves ya no se confirma.** Sin las barras del rollover, el «jueves» queda como
+  hipótesis del descubrimiento en AUDJPY y GBPJPY, pero no pasa la confirmación. Lo que se vio a
+  mano en la fase 10 ahora lo ve Forja sola.
+- **AUDNZD M5 sigue:** barra grande a la baja + RSI < 30, largo a 3 barras. Acierta el 59,8 % en
+  descubrimiento (2182 contratos) y el **60,0 % en confirmación (1619)**, frente al 55,6 %, con
+  q = 0,005 y un rendimiento esperado de +8,0 % por contrato.
+- Las 27 hipótesis siguen siendo de reversión en los cruces del AUD y el NZD (AUDNZD 10, NZDCAD 5,
+  AUDCAD 4, GBPNZD 4): el efecto es de esa familia de cruces, no de un solo par. Ninguna más se
+  confirma.
+- Hay 18 hipótesis menos al quitar las barras anómalas: casi la mitad de lo que encontraba la v2
+  dependía en parte de la cotización del rollover o de las noticias.
+
+## Cierre de la fase 11 (2026-11-13)
+
+| Criterio | Estado |
+|---|---|
+| Vigilancia de la cotización: barras anómalas, contratos sospechosos y la medida sin ellas | Hecho |
+| Sensibilidad al pago: pago de equilibrio y pago mínimo con la prueba | Hecho |
+| Seguimiento hacia delante con la prueba de Wald, y AUDNZD M5 en marcha | Hecho |
+| Comparación con el historial que exporta Adrián de su bróker | Hecho (falta su mapa real) |
+| Campaña binaria v3 sin los contratos de barras anómalas, con su calibración | Hecho |
+| Informe y web | Hecho |
+
+**Revisión de cierre:** 3 hallazgos, todos corregidos.
+1. La referencia de «la misma hora» no podía marcar el rollover (se compara consigo mismo). Lo
+   destapó la prueba y Adrián aprobó la referencia diaria.
+2. Medir otra vez una regla binaria borraba su examen del holdout del fichero.
+3. Un fallo de la descarga paraba `forja seguimiento` (y `forja broker`) con un error crudo en vez
+   de avisar y seguir.
+
+**Una limitación conocida:** el seguimiento fija lo exigido al congelar (el punto de equilibrio o la
+tasa base de antes, el mayor). Si en los meses siguientes el activo sube mucho, un largo podría
+ganar por la deriva. Con contratos de 15 minutos la deriva es despreciable (la tasa base de AUDNZD
+es el 50,0 %), pero conviene saberlo.
+
+**Baterías:** Python 1433 en verde (1 omitida: la calibración completa, solo a mano); web 121 pruebas, eslint (sin errores) y tsc limpios; ruff, formato y
+mypy limpios. MT5 no hace falta: no hay nodos nuevos ni cambios en el generador ni en el motor.
+
+**Queda para Adrián:**
+- Pasarme unas filas del historial de su bróker para dejar su mapa de columnas y la primera
+  comparación de verdad.
+- Lanzar `forja seguimiento` de vez en cuando (por ejemplo, cada semana) para que AUDNZD M5 avance.
+- Lo de siempre: aceptar la actualización de MT5 (build 6316), MT4, Docker, Oracle y Telegram.
+
 Resultados sobre datos pasados.
