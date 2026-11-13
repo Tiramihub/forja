@@ -15,6 +15,7 @@ from cli import (
     datos,
     estres,
     exportar,
+    fondeo,
     genoma,
     importar_ea,
     multiregimen,
@@ -86,6 +87,7 @@ def construir_parser() -> argparse.ArgumentParser:
     binarias.registrar(sub)
     seguimiento.registrar(sub)
     broker.registrar(sub)
+    fondeo.registrar(sub)
     genoma.registrar(sub)
     importar_ea.registrar(sub)
     multiregimen.registrar(sub)
