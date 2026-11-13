@@ -95,13 +95,7 @@ def _binaria(args: argparse.Namespace) -> int:
         print(f"error: {e}", file=sys.stderr)
         return 1
     d = r.datos
-    if "examen" in d:
-        x = d["examen"]["medida"]
-        print(
-            f"  holdout: {d['examen']['veredicto']} ({_pct(x['acierto'])} en {x['n']} contratos "
-            f"frente a {_pct(x['exigido'])})"
-        )
-    else:
+    if not args.examen:
         for tramo, x in d["medidas"].items():
             print(
                 f"  {tramo}: {_pct(x['acierto'])} en {x['n']} contratos frente a "
@@ -122,6 +116,12 @@ def _binaria(args: argparse.Namespace) -> int:
                 f"  pago: equilibrio con el {_pct(s['equilibrio'])}; el mínimo con el que sigue "
                 f"superando la prueba, {minimo}"
             )
+    if "examen" in d:
+        x = d["examen"]["medida"]
+        print(
+            f"  holdout: {d['examen']['veredicto']} ({_pct(x['acierto'])} en {x['n']} contratos "
+            f"frente a {_pct(x['exigido'])})"
+        )
     print(f"  resultado: {r.carpeta / 'binaria.json'}")
     print("  Resultados sobre datos pasados.")
     return 0
