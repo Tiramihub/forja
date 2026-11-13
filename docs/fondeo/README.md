@@ -8,6 +8,9 @@ Material para operar cuentas fondeadas con Forja (fases 6 y 12, ADR-0058).
   comparadores. Las reglas y las ofertas cambian: comprueba antes de comprar.
 - [`perfil-generico-2-fases.json`](perfil-generico-2-fases.json): el perfil de challenge que usa
   `forja fondeo` mientras no esté el de tu empresa (no es de ninguna).
+- [`perfiles/`](perfiles/README.md): perfiles de challenges reales (FTMO 2-Step y 1-Step, The5ers
+  High Stakes, FundedNext Stellar 2-Step 25K y FXIFY Two Phase Standard), leídos el 2026-11-13, con
+  sus fuentes y lo que el modelo aproxima.
 - [`ideas-de-ventaja.md`](ideas-de-ventaja.md): hipótesis de ventaja para un challenge, ordenadas.
 - [`bancos-de-estrategias.md`](bancos-de-estrategias.md): dónde buscar reglas candidatas, y qué pasa
   con la biblioteca de StratOS.
