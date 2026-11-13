@@ -23,7 +23,9 @@ export type TipoResultado =
   | "binarias"
   | "binaria"
   | "seguimiento"
-  | "broker";
+  | "broker"
+  | "fondeo"
+  | "cartera_fondeo";
 
 /** El tipo por el nombre de la carpeta, que pone el núcleo (`opt-…`, `validacion-…`…). */
 export function tipoDeCarpeta(ruta: string): TipoResultado {
@@ -48,6 +50,8 @@ export function tipoDeCarpeta(ruta: string): TipoResultado {
   if (nombre.startsWith("binaria-")) return "binaria";
   if (nombre.startsWith("seguimiento-")) return "seguimiento";
   if (nombre.startsWith("broker-")) return "broker";
+  if (nombre.startsWith("fondeo-")) return "fondeo";
+  if (nombre.startsWith("cartera-")) return "cartera_fondeo";
   return "backtest";
 }
 
@@ -73,6 +77,8 @@ export const NOMBRE_TIPO: Record<TipoResultado, string> = {
   binaria: "Binaria",
   seguimiento: "Seguimiento hacia delante",
   broker: "Historial del bróker",
+  fondeo: "Fondeo",
+  cartera_fondeo: "Cartera para el challenge",
 };
 
 export interface Manifiesto {

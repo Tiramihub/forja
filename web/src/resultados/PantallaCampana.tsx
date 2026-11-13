@@ -15,6 +15,12 @@ import { pct, valorP } from "./quantlab";
 import "./estres.css";
 
 /** En `/resultados`: las campañas del almacén, también las lanzadas desde el CLI. */
+/** El patrón con su horizonte, si es de más de una barra (fase 12). */
+export function patronConHorizonte(h: { seccion: string; patron: string; horizonte?: number }) {
+  const n = h.horizonte ?? 1;
+  return `${h.seccion} · ${h.patron}${n > 1 ? ` · a ${n} barras` : ""}`;
+}
+
 export function ListaCampanas() {
   const lista = useQuery({
     queryKey: ["campanas"],
@@ -141,7 +147,7 @@ export function PantallaCampana({ carpeta }: { carpeta: Carpeta }) {
         <Tabla
           columnas={[
             { clave: "a", titulo: "Activo", celda: (h: Hipotesis) => `${h.simbolo} ${h.tf}` },
-            { clave: "p", titulo: "Patrón", celda: (h) => `${h.seccion} · ${h.patron}` },
+            { clave: "p", titulo: "Patrón", celda: (h) => patronConHorizonte(h) },
             { clave: "l", titulo: "Lado", celda: (h) => lado(h) },
             {
               clave: "vd",

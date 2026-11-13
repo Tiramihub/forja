@@ -742,6 +742,32 @@ def crear_app(
             out.append(fila)
         return out
 
+    @app.get("/api/fondeo")
+    def lista_fondeo() -> list[dict[str, Any]]:
+        """Los estudios de fondeo y las carteras para el challenge (fase 12), del más reciente
+        al más antiguo."""
+        out = []
+        base = raiz / "resultados"
+        ficheros = [*base.glob("fondeo-*/fondeo.json"), *base.glob("cartera-*/cartera.json")]
+        for f in sorted(ficheros, key=lambda p: -p.stat().st_mtime):
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+            except OSError, json.JSONDecodeError:
+                continue
+            fila: dict[str, Any] = {
+                "carpeta": f.parent.relative_to(raiz).as_posix(),
+                "modo": d.get("modo", ""),
+                "perfil": (d.get("perfil") or {}).get("nombre"),
+                "actualizada": ts_a_iso(int(f.stat().st_mtime * 10**9)),
+            }
+            if d.get("modo") == "fondeo":
+                fila |= {"simbolo": d.get("simbolo"), "tf": d.get("tf"),
+                         "apta": (d.get("criterio") or {}).get("apta")}  # fmt: skip
+            else:
+                fila |= {"carteras": len(d.get("carteras", [])), "aptas": d.get("aptas", 0)}
+            out.append(fila)
+        return out
+
     @app.post("/api/campanas/estrategia", status_code=201)
     def estrategia_de_campana(pet: PeticionCampana) -> dict[str, Any]:
         """La estrategia de una hipótesis, guardada como nueva en el proyecto «Campañas» (que se

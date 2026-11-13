@@ -72,6 +72,14 @@ def test_con_ventaja_apta_y_sin_holdout(almacen: Almacen, tmp_path: Path) -> Non
     assert d["criterio"]["apta"], (d["criterio"], c)
     assert c["p_pasar"] >= 0.4 and c["factor_riesgo"] > 0
     assert (r.carpeta / "fondeo.json").exists()
+    from fastapi.testclient import TestClient
+
+    from api.app import crear_app
+    from workers.tareas import TAREAS
+
+    with TestClient(crear_app(almacen.raiz, TAREAS)) as cli:
+        [fila] = cli.get("/api/fondeo").json()
+    assert fila["modo"] == "fondeo" and fila["apta"] is True and fila["perfil"] == "genérico"
 
 
 def test_el_riesgo_disparado_rompe_la_diaria(almacen: Almacen, tmp_path: Path) -> None:
