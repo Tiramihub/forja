@@ -20,7 +20,8 @@ Busca en concreto:
 - Diferencias con MetaTrader 5 y con las «Reglas que nunca se rompen» de `CLAUDE.md`.
 - La alternativa más simple que logre lo mismo.
 
-Mismos límites que el auditor de hechos: solo lectura, sin tocar `D:\Cerebro`, sin sumar pruebas al
+Mismos límites que el auditor de hechos: solo lectura (ningún fichero dentro de `D:orja`, ni
+temporal), sin tocar `D:\Cerebro`, sin sumar pruebas al
 registro, sin abrir holdouts, sin operar, sin compilar ni ejecutar ficheros descargados.
 
 Entrega, por cada propuesta: `ACEPTAR`, `ACEPTAR CON CAMBIOS` (cuáles) o `RECHAZAR` (por qué), con
