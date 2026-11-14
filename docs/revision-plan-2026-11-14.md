@@ -79,9 +79,9 @@ acerca a eso. Ya está corregido con lo que encontraron los auditores.
    la operabilidad con el capital y el lote reales se comprueba en la simulación del challenge, que
    ya usa el capital del perfil. Los descartes del motor (lote, margen, OCO ambiguo, sin nivel,
    máximo de posiciones) salen como aviso en la CLI y en el informe, y el recuento deja de cortarse
-   en silencio cuando hay muchos. El capital no entra en la identidad de una prueba
-   (`core/trials/registro.py`), así que hace falta una versión nueva del motor para que la nueva
-   medida cuente en la N en vez de devolver la antigua. ADR y plan.
+   en silencio cuando hay muchos. El modo de lotes tiene que entrar en la identidad de la prueba
+   para que la nueva medida cuente en la N (el capital ya entra cuando no es 10 000; subir la
+   versión del motor rompería la identidad de las pruebas antiguas). Plan: `docs/plan-fase-14.md`.
 3. **Volver a medir, con condiciones.** Misma regla y mismo espacio de parámetros; las parejas se
    eligen solo por la fracción de rechazos, sin mirar el rendimiento; se miden todas las afectadas,
    también las que hubieran pasado; la medida antigua queda marcada como no válida; no se abre
