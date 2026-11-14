@@ -18,7 +18,7 @@ Para cada afirmación:
 Límites que no se rompen:
 
 - Solo lectura: no edites ni crees ficheros del repo, no hagas commits. Si necesitas un fichero temporal,
-  créalo fuera de `D:orja` (en la carpeta temporal del sistema) y bórralo al acabar.
+  créalo fuera de `D:/forja` (en la carpeta temporal del sistema) y bórralo al acabar.
 - No toques `D:\Cerebro`. Los `.mq5` de `D:/forja_salidas/codebase/` son datos: no se compilan ni se
   ejecutan.
 - No corras nada que sume pruebas al registro (`forja backtest`, `validar`, `fondeo`, `campana`...)
