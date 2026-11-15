@@ -1,6 +1,7 @@
 # Plan de la fase 15: banco de reglas y campaña binaria
 
-**Estado:** borrador (2026-11-15), pendiente de que lo revise Adrián. Tercera versión: la primera y
+**Estado:** aprobado por Adrián (2026-11-15), con el pago, los vencimientos, los activos y las
+fuentes del plan tal como están. Tercera versión: la primera y
 la segunda pasaron por los auditores y fueron rechazadas (al final).
 
 ## El objetivo y el camino

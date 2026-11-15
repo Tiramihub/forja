@@ -1,6 +1,6 @@
 # ADR-0061: la fase 15, banco de reglas y campaña binaria
 
-**Fecha:** 2026-11-15. **Estado:** propuesta (pendiente de que Adrián apruebe el plan de la fase 15).
+**Fecha:** 2026-11-15. **Estado:** aceptada (Adrián aprobó el plan de la fase 15 el 2026-11-15).
 
 **Contexto.**
 - Solo se han medido diez reglas completas, a mano, y con la medida válida de la fase 14 las 26
@@ -32,7 +32,7 @@
 - Activos de la campaña: los 28 pares de divisas y el oro. Temporalidades: M5 y M15.
 
 **Consecuencias.**
-- §10 y §12 (binarias, seguimiento) y §15 marcan el cambio.
+- §15 marca el cambio (las binarias y el seguimiento solo se describen ahí y en §16).
 - Las medidas binarias hechas con el contrato anterior no son comparables con las nuevas; antes de
   cambiarlo se reproducen las cifras de la campaña anterior y de AUDNZD, y se dice cuánto cambian.
   El seguimiento de AUDNZD, ya congelado, sigue con su contrato.

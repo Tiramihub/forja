@@ -1111,7 +1111,8 @@ delante y las compara con el bróker. **Cambio (ADR-0058):** una decimotercera, 
 busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada.
 **Cambio (ADR-0059):** una decimocuarta, la 13, que mide cinco hipótesis registradas de antemano
 contra el challenge. **Cambio (ADR-0060):** una decimoquinta, la 14, que arregla la medida antes de
-buscar a escala. Al final
+buscar a escala. **Cambio (ADR-0061):** una decimosexta, la 15, que reúne un banco de reglas
+públicas y lo mide como binarias con el contrato corregido. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1283,6 +1284,26 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] `docs/fondeo/diagnostico.md`, con el caso del oro
 - [x] Calibración con lotes exactos
 - [x] Tarea semanal del seguimiento de AUDNZD, con su primera ejecución comprobada
+
+### Fase 15: banco de reglas y campaña binaria (ADR-0061)
+
+**Cambio (ADR-0061):** el contrato binario pasa a la versión 4: la tasa base se calcula con las
+barras de las mismas horas en que entra la regla, un contrato no vale si cruza un hueco de datos,
+cada señal del banco se mide solo en su dirección y el examen del holdout excluye las barras de
+spread anómalo. El seguimiento admite otro nivel de error y otro tope.
+
+- [ ] Repositorios y PDF en `D:/forja_salidas/banco/`, con su inventario en `docs/banco/fuentes.json`
+- [ ] Una ficha y un fichero de revisión por regla del piloto, válidos contra su esquema
+- [ ] Muestra de 15 fichas revisada por Opus, con su informe
+- [ ] Generador de grafos de señal, con un caso conocido por familia
+- [ ] Recuento de montables y no montables por causa en `docs/banco/recuento.md`
+- [ ] Las cifras de la campaña anterior y de AUDNZD reproducidas con el contrato de hoy
+- [ ] Contrato versión 4 con sus pruebas, y cuánto cambia lo anterior
+- [ ] Registro previo del lote, con la matriz y su número de pruebas, en un commit anterior a la primera medida
+- [ ] Tiempos medidos con 20 reglas
+- [ ] Calibración: como mucho 1 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
+- [ ] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md`
+- [ ] Las candidatas, con su fecha de publicación y su tramo posterior, listas para el examen
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 
