@@ -1275,14 +1275,14 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 
 ### Fase 14: medida válida (ADR-0060)
 
-- [ ] Modo de lotes exactos en la validación; con lotes reales, paridad y golden sin regenerar
-- [ ] `lotes` en la identidad de la prueba solo cuando no es el de por defecto; `MOTOR_VERSION` sin cambiar
-- [ ] Descartes del motor por tipo y por episodio en `metricas.json`, en el informe y en la CLI
-- [ ] `forja fondeo`: ventaja con lotes exactos y operabilidad con lotes reales («no operable» por encima del 10 %)
-- [ ] Las 26 parejas de la fase 13 y de la Code Base medidas otra vez y los documentos antiguos marcados
-- [ ] `docs/fondeo/diagnostico.md`, con el caso del oro
-- [ ] Calibración con lotes exactos
-- [ ] Tarea semanal del seguimiento de AUDNZD, con su primera ejecución comprobada
+- [x] Modo de lotes exactos en la validación; con lotes reales, paridad y golden sin regenerar
+- [x] `lotes` en la identidad de la prueba solo cuando no es el de por defecto; `MOTOR_VERSION` sin cambiar
+- [x] Descartes del motor por tipo y por episodio en `metricas.json`, en el informe y en la CLI
+- [x] `forja fondeo`: ventaja con lotes exactos y operabilidad con lotes reales («no operable» por encima del 10 %)
+- [x] Las 26 parejas de la fase 13 y de la Code Base medidas otra vez y los documentos antiguos marcados
+- [x] `docs/fondeo/diagnostico.md`, con el caso del oro
+- [x] Calibración con lotes exactos
+- [x] Tarea semanal del seguimiento de AUDNZD, con su primera ejecución comprobada
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

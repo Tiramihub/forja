@@ -176,6 +176,37 @@ estrategia y activo:
 | Deriva nocturna | ES, NQ, USA30.IDX | rechazada | Sharpe fuera de muestra de -1,09, -0,37 y -1,28: el swap de los índices (-5,5 % anual) se come la deriva |
 | Cambio de mes | ES, NQ, USA30.IDX, GDAXI | rechazada | Sharpe fuera de muestra de -0,45 a 0,28; pocas operaciones; deriva del activo |
 
+**Medida no válida (fase 14, 2026-11-15).** Esta medida se hizo con lotes reales y una cuenta de 10 000, y en estas parejas perdió entradas por el lote mínimo: RSI(2) en NQ, USA30.IDX y GDAXI; cambio de mes en NQ, USA30.IDX y GDAXI; deriva nocturna en USA30.IDX; ORB de EE. UU. en USA30.IDX; y el rango asiático en el oro (los recuentos están en `docs/revision-plan-2026-11-14.md`). Esas filas quedan como «medida no válida». Las demás conservan su cifra, pero también se repitieron (abajo).
+
+### La medida repetida (fase 14, 2026-11-15)
+
+Las 20 parejas, con lotes exactos (`docs/plan-fase-14.md`, ADR-0060). El resumen por pareja está en [`docs/fondeo/diagnostico.md`](fondeo/diagnostico.md).
+
+| Estrategia | Activo | Operaciones | Sharpe de la prueba | Veredicto | Por qué cae |
+|---|---|---|---|---|---|
+| ORB en EE. UU. | USA30.IDX | 2602 | -1,10 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -1,10 (mínimo 0,5) |
+| ORB en EE. UU. | NQ | 2945 | 0,91 | rechazado | Riesgo: Drawdown máximo 70,2 % (máximo 35 %) |
+| ORB en EE. UU. | ES | 3009 | 0,27 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,27 (mínimo 0,5) |
+| ORB en Europa | GDAXI | 2609 | 0,88 | rechazado | Costes: Profit factor con costes 1,04 (mínimo 1,2) |
+| ORB en Europa | EUS.IDX | 2537 | -1,66 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -1,66 (mínimo 0,5) |
+| RSI(2) | ES | 54 | 0,80 | rechazado | Tamaño de muestra: 15 operaciones fuera de muestra (mínimo 30) y 54 en total (mínimo 100) |
+| RSI(2) | NQ | 50 | 0,28 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,28 (mínimo 0,5) |
+| RSI(2) | USA30.IDX | 49 | 0,10 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,10 (mínimo 0,5) |
+| RSI(2) | GDAXI | 103 | -0,03 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,03 (mínimo 0,5) |
+| RSI(2) | EUS.IDX | 83 | -0,36 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,36 (mínimo 0,5) |
+| RSI(2) | FRA.IDX | 124 | 0,30 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,30 (mínimo 0,5) |
+| RSI(2) | CHE.IDX | 90 | -0,47 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,47 (mínimo 0,5) |
+| Rango asiático en el oro | XAUUSD | 7530 | -1,63 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -1,63 (mínimo 0,5) |
+| Deriva nocturna | ES | 2185 | -1,05 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -1,05 (mínimo 0,5) |
+| Deriva nocturna | NQ | 2110 | -0,31 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,31 (mínimo 0,5) |
+| Deriva nocturna | USA30.IDX | 2079 | -1,28 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -1,28 (mínimo 0,5) |
+| Cambio de mes | ES | 144 | 0,35 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,35 (mínimo 0,5) |
+| Cambio de mes | NQ | 142 | 0,19 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,19 (mínimo 0,5) |
+| Cambio de mes | USA30.IDX | 125 | 0,27 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,27 (mínimo 0,5) |
+| Cambio de mes | GDAXI | 123 | -0,08 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,08 (mínimo 0,5) |
+
+Ninguna cambia de veredicto: las 20 siguen rechazadas. Ningún holdout abierto.
+
 **Ninguna es robusta ni moderada**, así que no hay cartera que probar (`forja cartera-fondeo` necesita
 al menos dos) ni nada que llevar al examen del holdout o a la demo. Los holdouts de esos activos
 siguen sin abrir.
