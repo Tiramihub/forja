@@ -1,7 +1,7 @@
 # Plan de la fase 14: medida válida
 
-**Estado:** borrador, pendiente de que lo revise Adrián (2026-11-14). Segunda versión, rehecha tras
-la auditoría (al final).
+**Estado:** aprobado (2026-11-14), con el 10 % como frontera de «no operable» y la tarea semanal
+del seguimiento. Segunda versión, rehecha tras la auditoría (al final).
 
 ## El objetivo y el camino
 

@@ -1,6 +1,6 @@
 # ADR-0060: la fase 14, medida válida
 
-**Fecha:** 2026-11-14. **Estado:** propuesta (pendiente de que Adrián apruebe el plan de la fase 14).
+**Fecha:** 2026-11-14. **Estado:** aceptada (plan de la fase 14, aprobado).
 
 **Contexto.**
 - La validación corre con 10 000 y lotes reales; el motor descarta sin avisar las órdenes cuyo lote
@@ -32,3 +32,15 @@
 - «Apta» pasa a significar dos cosas que se dicen por separado: tiene ventaja y se puede operar.
 - Las medidas antiguas con descartes por lote quedan marcadas como no válidas en sus documentos.
 - El banco de reglas y la búsqueda a escala son las fases 15 y 16, cada una con su plan y su ADR.
+
+**Límites conocidos** (de la auditoría de método del código, 2026-11-15).
+- Un episodio es una racha de reintentos de la misma orden en barras seguidas de la estrategia; si
+  la racha acaba abriendo, no cuenta como entrada perdida. Dos casos de borde quedan sin tratar:
+  una señal que salta una barra se parte en dos episodios, y dos órdenes pendientes tocadas en
+  orden inverso al de su colocación pueden contar un episodio de más.
+- El ajuste del riesgo del challenge elige el factor sin mirar la operabilidad; la operabilidad se
+  calcula después, con el factor confirmado. Un factor bajo puede salir «no operable» sin que se
+  haya probado otro que sí lo sea.
+- La huella de una campaña (`core/flujos/campana.py`) no incluye el modo de lotes: una campaña
+  reanudada después de este cambio podría mezclar validaciones con lotes reales y exactos. Se
+  resuelve al planificar la fase 15, antes de lanzar ninguna.

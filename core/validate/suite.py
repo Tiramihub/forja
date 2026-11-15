@@ -97,6 +97,8 @@ class Informe:
     multiactivo: ResultadoMultiactivo | None = None
     regimen: ResultadoRegimen | None = None
     cementerio: list[dict[str, Any]] = field(default_factory=list)
+    # Lo que descartó el motor al medir la combinación elegida en todo el tramo (fase 14).
+    descartes: dict[str, int] = field(default_factory=dict)
 
     def capa(self, clave: str) -> Capa:
         return next(c for c in self.capas if c.clave == clave)
@@ -314,7 +316,8 @@ def validar(
         idx: Indice = opt.elegida()
     else:
         idx = ctx.espacio.actual
-    is_, oos, total = ctx.tramos(ctx.ejecutar(idx, ctx.desde, ctx.fin))
+    ej_elegida = ctx.ejecutar(idx, ctx.desde, ctx.fin)
+    is_, oos, total = ctx.tramos(ej_elegida)
     if opt is None:  # una estrategia hecha a mano es una prueba de selección
         registro.registrar(ctx.prueba(grafo, "backtest", total, seleccion=True))
 
@@ -351,6 +354,7 @@ def validar(
         semilla=semilla,
         optimizacion=opt,
         cementerio=cementerio,
+        descartes=ej_elegida.descartes,
     )
 
     def cerrar() -> Informe:

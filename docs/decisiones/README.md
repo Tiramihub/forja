@@ -66,3 +66,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0057](0057-fase-11-de-la-medida-al-broker.md) | La fase 11: de la medida al bróker (cotización, seguimiento y bróker) |
 | [0058](0058-fase-12-de-la-ventaja-a-la-cuenta-fondeada.md) | La fase 12: de la ventaja a la cuenta fondeada |
 | [0059](0059-fase-13-hipotesis-registradas-para-el-challenge.md) | La fase 13: hipótesis registradas de antemano para el challenge |
+| [0060](0060-fase-14-medida-valida.md) | La fase 14: medida válida (lotes exactos en la validación, descartes a la vista, ventaja y operabilidad) |

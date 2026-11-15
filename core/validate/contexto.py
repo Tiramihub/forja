@@ -118,7 +118,7 @@ class Contexto:
     def ejecucion(self, m: Mercado, r: Resultado) -> Ejecucion:
         cal, capital = m.calendario, r.config.capital
         dias, rd = retornos_diarios(r.equity, r.equity_ts, cal, capital, m.barra.dia)
-        return Ejecucion(r.operaciones, dias, rd, self.ficha.clase, m.calendario)
+        return Ejecucion(r.operaciones, dias, rd, self.ficha.clase, m.calendario, r.descartes)
 
     def ejecutar_motor(
         self,

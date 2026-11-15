@@ -22,7 +22,7 @@ from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.mercado import SerieConversion, construir
 from core.engine.motor import Config, ejecutar
-from core.flujos.backtest import a_ns, costes_de, params_de
+from core.flujos.backtest import a_ns, costes_de, params_cuenta, params_de
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_familia, hash_logica
 from core.metrics.metricas import retornos_diarios
@@ -99,7 +99,7 @@ def examen(
     m = construir(tabla, tf_base, tf, ficha, conversion=conversion)
     r = ejecutar(grafo, m, c)
     dias, rd = retornos_diarios(r.equity, r.equity_ts, m.calendario, c.capital, m.barra.dia)
-    ej = Ejecucion(r.operaciones, dias, rd, ficha.clase, m.calendario)
+    ej = Ejecucion(r.operaciones, dias, rd, ficha.clase, m.calendario, r.descartes)
     h = metricas_tramo(ej, corte, fin)
     fam = familia(registro, hash_familia(grafo), raiz, cfg.significacion.correlacion_grupo)
     # Un examen de esta misma combinación que se cortó antes del veredicto se completa sobre su
@@ -171,7 +171,7 @@ def examen(
             hasta=ts_a_iso(fin),
             tipo="backtest",
             cuenta_seleccion=False,  # las aperturas ya suman a la N del examen
-            params=params_de(grafo),
+            params=params_de(grafo) | params_cuenta(c),
             costes_hash=costes_de(ficha, c).hash,
             semilla=c.semilla,
             metricas={

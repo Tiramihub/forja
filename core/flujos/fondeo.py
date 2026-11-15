@@ -45,6 +45,8 @@ MOTIVOS = {
     "coste": "el coste esperado por pase no queda por debajo del primer pago esperado",
     "fin_de_semana": "deja operaciones abiertas el fin de semana y el perfil lo prohíbe",
     "noticias": "opera alrededor de las noticias y el perfil lo prohíbe",
+    "operabilidad": "con el capital del perfil y los lotes de la ficha se pierde más del 10 % de "
+    "las entradas (lote mínimo o margen): no operable",
 }
 
 
@@ -66,8 +68,11 @@ def criterio(
     fin_de_semana: int,
     noticias: list[dict[str, Any]] | None,
     perfil: PerfilProp,
+    operabilidad: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Apta o no, y por qué (las claves de `MOTIVOS`, en orden)."""
+    """Apta o no, y por qué (las claves de `MOTIVOS`, en orden). Dos preguntas aparte (fase 14):
+    `ventaja` (la validación, con lotes exactos) y `operable` (el estudio prop, con el capital del
+    perfil y lotes reales; None si no se llegó a simular)."""
     motivos: list[str] = []
     if veredicto not in VEREDICTOS_VALIDOS:
         motivos.append("validacion")
@@ -88,8 +93,12 @@ def criterio(
         motivos.append("fin_de_semana")
     if perfil.noticias and noticias:
         motivos.append("noticias")
+    if operabilidad is not None and not operabilidad["operable"]:
+        motivos.append("operabilidad")
     return {
         "apta": not motivos,
+        "ventaja": veredicto in VEREDICTOS_VALIDOS,
+        "operable": None if operabilidad is None else bool(operabilidad["operable"]),
         "motivos": motivos,
         "explicacion": [MOTIVOS[m] for m in motivos],
         "minimos": {"p_pasar": P_PASAR_MIN, "p_romper": P_ROMPER_MAX},
@@ -149,7 +158,7 @@ def fondeo(
         avisos.append("La validación no la da por buena: no se simula el challenge.")
     pd = prop.datos if prop else {}
     crit = criterio(v.veredicto, cfg.reducida, pd.get("confirmado"), pd.get("fin_de_semana", 0),
-                    pd.get("noticias"), perfil)  # fmt: skip
+                    pd.get("noticias"), perfil, pd.get("operabilidad"))  # fmt: skip
     clave = {
         "grafo": hash_logica(elegido),
         "simbolo": simbolo,
@@ -172,6 +181,8 @@ def fondeo(
                 "carpeta": v.carpeta.relative_to(almacen.raiz).as_posix(),
                 "veredicto": v.veredicto,
                 "reducida": cfg.reducida,
+                "lotes": v.motor.lotes if v.motor else "reales",
+                "descartes": v.informe.descartes,
             },
             "prop": (
                 {
@@ -179,6 +190,7 @@ def fondeo(
                     "confirmado": pd["confirmado"],
                     "dias": pd["dias"],
                     "dias_operados": pd["dias_operados"],
+                    "operabilidad": pd["operabilidad"],
                     "fin_de_semana": pd["fin_de_semana"],
                     "noticias": len(pd["noticias"]) if pd.get("noticias") else 0,
                 }

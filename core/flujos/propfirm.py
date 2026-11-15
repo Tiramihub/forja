@@ -49,6 +49,37 @@ class ResultadoProp:
     avisos: list[str] = field(default_factory=list)
 
 
+# Más de esta fracción de entradas perdidas por lote mínimo o margen: no operable (plan de la
+# fase 14, §3; fijado antes de medir).
+OPERABLE_MAX = 0.10
+
+
+def entradas_abiertas(operaciones: Any) -> int:
+    """Las entradas que de verdad se abrieron: únicas por (orden, k_entrada). Cada cierre parcial
+    añade una fila a la tabla de operaciones, así que `num_rows` no son entradas."""
+    if operaciones.num_rows == 0:
+        return 0
+    cols = operaciones.select(["orden", "k_entrada"]).to_pydict()
+    return len(set(zip(cols["orden"], cols["k_entrada"], strict=True)))
+
+
+def operabilidad(descartes: dict[str, int], entradas: int) -> dict[str, Any]:
+    """¿Se puede operar con el capital del perfil y los lotes de la ficha? Los episodios de
+    rechazo por lote mínimo o por margen frente a todas las entradas que la regla quiso abrir."""
+    lote = int(descartes.get("episodios_lote", 0))
+    margen = int(descartes.get("episodios_margen", 0))
+    total = entradas + lote + margen
+    fraccion = (lote + margen) / total if total else 0.0
+    return {
+        "entradas": entradas,
+        "episodios_lote": lote,
+        "episodios_margen": margen,
+        "fraccion_perdida": fraccion,
+        "maximo": OPERABLE_MAX,
+        "operable": fraccion <= OPERABLE_MAX + 1e-12,
+    }
+
+
 def escalar_riesgo(grafo: Grafo, factor: float) -> Grafo:
     """El grafo con el riesgo de cada orden multiplicado por `factor` (el lote, el %, el importe;
     en el Kelly, el inicial, el piso y los topes), sin pasar del máximo del parámetro ni del de su
@@ -189,13 +220,23 @@ def estudio_prop(
         raise ValueError("la estrategia opera menos de 10 días en el tramo: no hay qué simular")
     sims = ajustar(dias_base, perfil, factores, simulaciones=simulaciones, semilla=semilla)
     elegido = mejor(sims)
-    confirmado = simular(
-        _dias(escalar_riesgo(grafo, elegido.factor_riesgo), m, cfg, desde_ns)[0],
-        perfil,
-        simulaciones=simulaciones,
-        semilla=semilla,
-    )
+    dias_conf, r_conf = _dias(escalar_riesgo(grafo, elegido.factor_riesgo), m, cfg, desde_ns)
+    confirmado = simular(dias_conf, perfil, simulaciones=simulaciones, semilla=semilla)
     confirmado.factor_riesgo = elegido.factor_riesgo
+    # Con el riesgo confirmado, el capital del perfil y los lotes reales de la ficha.
+    oper = operabilidad(r_conf.descartes, entradas_abiertas(r_conf.operaciones)) | {
+        "ficha": ficha.fuente_ficha
+    }
+    if oper["episodios_lote"] or oper["episodios_margen"]:
+        avisos.append(
+            f"Con {perfil.capital:g} de capital y los lotes de la ficha se pierden "
+            f"{oper['episodios_lote'] + oper['episodios_margen']} de "
+            f"{oper['entradas'] + oper['episodios_lote'] + oper['episodios_margen']} entradas "
+            f"({100 * oper['fraccion_perdida']:.1f} %) por lote mínimo o margen"
+            + ("." if oper["operable"] else f": más del {100 * OPERABLE_MAX:g} %, no operable.")
+        )
+    if ficha.fuente_ficha == "manual":
+        avisos.append("La operabilidad usa la ficha por clase, no la de la empresa de fondeo.")
     fds = _fin_de_semana(r_base.operaciones)
     en_noticias: list[dict[str, Any]] | None = None
     if perfil.noticias:
@@ -262,6 +303,7 @@ def estudio_prop(
         "base": asdict(next(s for s in sims if s.factor_riesgo == 1.0)),
         "ajuste": [asdict(s) for s in sims],
         "confirmado": asdict(confirmado),
+        "operabilidad": oper,
         "fin_de_semana": fds,
         "noticias": en_noticias,
         "avisos": avisos,

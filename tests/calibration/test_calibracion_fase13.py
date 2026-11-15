@@ -40,4 +40,5 @@ def test_sin_ventaja_no_es_apta(nombre: str, tmp_path: Path) -> None:
     with Registro(a.raiz / "forja.sqlite") as reg:
         r = fondeo(ruta, "XAUUSD", PERFIL, almacen=a, registro=reg, config=CFG, simulaciones=300)
         assert reg.aperturas("XAUUSD") == 0
+    assert r.datos["validacion"]["lotes"] == "exactos"
     assert not r.datos["criterio"]["apta"], r.datos["criterio"]

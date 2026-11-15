@@ -29,7 +29,7 @@ from core.data.almacen import Almacen
 from core.data.ficha import FichaSimbolo, fichas_ejemplo, hash_ficha
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
-from core.engine.motor import Config
+from core.engine.motor import Config, aviso_descartes
 from core.flujos.backtest import (
     ErrorBacktest,
     a_ns,
@@ -63,6 +63,7 @@ class Validacion:
     carpeta: Path
     informe: Informe
     avisos: list[str] = field(default_factory=list)
+    motor: Config | None = None  # el del motor con que se midió (lotes exactos o reales)
 
     @property
     def veredicto(self) -> str:
@@ -171,7 +172,9 @@ def validar_en_almacen(
             )
     fichas = fichas or fichas_ejemplo()
     cfg = config or ConfigValidacion()
-    motor = motor or Config()
+    # La validación mide con lotes exactos (fase 14, ADR-0060): la ventaja, con el riesgo pedido
+    # y sin perder entradas por el lote mínimo.
+    motor = motor or Config(lotes="exactos")
     grafo = estrategia if isinstance(estrategia, Grafo) else cargar_fichero(estrategia)
     tf = tf or grafo.timeframe
     ficha = _ficha(simbolo, fichas)
@@ -186,7 +189,7 @@ def validar_en_almacen(
             "simbolo": simbolo,
             "tf": tf,
             "config": cfg.model_dump(mode="json"),
-            "motor": asdict(motor),
+            "motor": _motor_clave(motor),
             "motor_version": core.MOTOR_VERSION,
             "ficha": hash_ficha(ficha),
             "semilla": semilla,
@@ -285,13 +288,24 @@ def validar_en_almacen(
     ]
     if borde:
         avisos.append(aviso_borde(borde))
+    if aviso := aviso_descartes(inf.descartes):
+        avisos.append(aviso)
     if cfg.reducida:
         avisos.append("Configuración reducida: sirve para probar, no para un veredicto de verdad.")
     from core.engine.noticias import aviso_cobertura
 
     if aviso := aviso_cobertura(elegido, int(tabla.column("ts")[0].as_py())):
         avisos.append(aviso)
-    return Validacion(carpeta, inf, avisos)
+    return Validacion(carpeta, inf, avisos, motor)
+
+
+def _motor_clave(motor: Config) -> dict[str, Any]:
+    """La configuración del motor en la identidad de la carpeta: con lotes reales, la de siempre
+    (el campo `lotes` no existía), para que una validación ya hecha así siga en su carpeta."""
+    d = asdict(motor)
+    if d["lotes"] == "reales":
+        del d["lotes"]
+    return d
 
 
 def examinar_en_almacen(
@@ -418,6 +432,7 @@ def resumen(inf: Informe) -> dict[str, Any]:
         "aviso": AVISO,
         "capas": [_plano(c) for c in inf.capas],
         "elegida": inf.elegida,
+        "descartes": inf.descartes,
         "tramos": {
             "entrenamiento": _plano(inf.entrenamiento),
             "prueba": _plano(inf.prueba),

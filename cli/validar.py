@@ -11,7 +11,6 @@ from cli.config import raiz_almacen
 from core.data.almacen import Almacen
 from core.engine.compilar import ErrorCompilacion
 from core.engine.mercado import ErrorMercado
-from core.engine.motor import Config
 from core.flujos.backtest import ErrorBacktest
 from core.flujos.lote import Lote, validar_lote
 from core.flujos.validar import Examen, Validacion, examinar_en_almacen, validar_en_almacen
@@ -60,7 +59,6 @@ def lanzar_validar(args: argparse.Namespace, progreso: Progreso | None = None) -
             almacen=almacen,
             registro=registro,
             config=_config(args.config, args.rapida),
-            motor=Config(),
             semilla=args.semilla,
             procesos=args.procesos or max(1, (os.cpu_count() or 2) // 2),
             dataset_id=args.dataset,
