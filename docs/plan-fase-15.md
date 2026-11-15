@@ -1,234 +1,310 @@
-# Plan de la fase 15: banco de reglas piloto
+# Plan de la fase 15: banco de reglas y campaña binaria
 
-**Estado:** borrador (2026-11-15). Falta la auditoría de los tres modelos, el diagnóstico de la fase
-14 y la revisión de Adrián.
+**Estado:** borrador (2026-11-15), pendiente de que lo revise Adrián. Tercera versión: la primera y
+la segunda pasaron por los auditores y fueron rechazadas (al final).
 
-## El objetivo
+## El objetivo y el camino
 
 Todas las estrategias rentables que se puedan encontrar, en todos los activos que se puedan operar,
 automatizadas, para cuentas fondeadas y para binarias, cuanto antes.
 
-Esta fase monta la cadena que convierte reglas publicadas en estrategias medidas, y la prueba de
-punta a punta con un lote piloto de hasta 100 reglas sobre los 39 activos del almacén, en spot y en
-binarias. Si la cadena funciona y deja reglas que medir, la fase 16 la escala.
+| Fase | Qué hace | Por qué en ese orden |
+|---|---|---|
+| **15 (este plan)** | El banco de reglas piloto y su **campaña binaria** | Una binaria solo necesita la señal de entrada: ni stop ni gestión. Es lo más rápido de medir, es lo que Adrián opera a diario y es donde salió la única regla confirmada (AUDNZD) |
+| **16** | La campaña **spot** del mismo banco, para cuentas fondeadas | Necesita decidir cómo se valida y se opera una cesta, y un nodo nuevo. Se planifica con el banco ya hecho |
+| **17** | Escala: más fuentes, más activos, los nodos que pida el banco | Solo si las dos anteriores dejan algo que escalar |
 
 ## Lo que hay que saber antes de aprobar
 
-**Qué se puede detectar.** Con unas 400 pruebas en el lote y los años que hay antes del holdout
-(unos 20 en divisas y oro, de 10 a 12 en índices), una regla tiene que rendir un Sharpe neto anual
-de 0,8 a 1,1 **en la cesta de su clase de activo** para confirmarse. La cuenta es aproximada (t =
-Sharpe por la raíz de los años); esta fase la mide con un control antes de buscar (§6). Medir la
-regla sobre toda la cesta de una clase, y no activo a activo, es lo que da más potencia: si una
-ventaja es real suele aparecer en varios activos parecidos, y la cesta la suma.
+**Qué puede ver esta fase.** La campaña mide del orden de 25 000 combinaciones, como la campaña
+binaria anterior. Con esa cantidad, el listón de cada una sube:
 
-**De dónde salen las reglas.** Lo que averiguó la investigación de fuentes (las notas están fuera del
-repositorio; lo esencial, aquí):
+| Contratos de la regla en el descubrimiento | Acierto mínimo para pasar |
+|---|---|
+| 500 | 65,8 % |
+| 2000 | 60,7 % |
+| 10 000 | 57,9 % |
 
-| Fuente | Se puede leer con un programa, sin cuenta | Reglas útiles de un activo (estimación) |
-|---|---|---|
-| Repositorios de GitHub con EA de MT4/MT5 y licencia abierta (MIT, GPL, Apache) | Sí: se clonan | De 150 a 250; hay que quitar rejillas y variantes repetidas |
-| `je-suis-tm/quant-trading` y `QuantConnect/Tutorials` (GitHub, Apache-2.0) | Sí | Unas 25 |
-| «151 Trading Strategies» (arXiv 1912.04492) | Sí, un PDF | De 10 a 15 de las 151 (el resto son opciones, renta fija o carteras) |
-| MQL5 Code Base | **No.** Sus condiciones prohíben el acceso automatizado, además del `robots.txt` | Queda fuera |
-| Quantpedia | Sus condiciones prohíben copiar el contenido | Queda fuera |
-| TradingView | Prohíbe el acceso automatizado | Queda fuera |
+El punto de equilibrio con un pago del 80 % es el 55,6 %. Una regla con un 58 % de aciertos y 2000
+contratos no se va a ver; AUDNZD (60,6 % con 2424) cabe por poco. La fase encuentra ventajas
+grandes o reglas muy frecuentes, y nada más.
 
-El scraping masivo que se puede hacer sin saltarse las condiciones de nadie es clonar repositorios
-con licencia. El piloto sale de las tres primeras filas.
+**Qué cabe esperar.** Las 26 parejas ya medidas en spot salen todas rechazadas con la medida válida
+(`docs/fondeo/diagnostico.md`). Para una regla pública, el auditor de método estima en un 10 % o
+menos la probabilidad de confirmarse en spot. En binarias el método ya encontró una regla, pero
+tampoco hay que contar con muchas. El valor de la fase es lo que confirme y dejar hecha la cadena
+que mide cualquier banco de reglas con la misma vara.
 
-**Lo que no entra:** dinero real; abrir un holdout o poner un EA en la demo sin el permiso de Adrián
-para cada caso; compilar o ejecutar código descargado; fuentes de pago o con cuenta; variantes de
-una regla después de ver su resultado; bajar el listón para que salgan más.
+**De dónde salen las reglas.** De lo que se puede leer con un programa sin cuenta y sin saltarse
+las condiciones de nadie:
+
+| Fuente | Reglas útiles de un activo (estimación) |
+|---|---|
+| Unos 30 repositorios de GitHub con EA de MT4/MT5 y licencia abierta (MIT, GPL, Apache), clonados | De 70 a 100 después de quitar rejillas y repetidas |
+| `je-suis-tm/quant-trading` y `QuantConnect/Tutorials` (GitHub, Apache-2.0) | Unas 25 |
+| «151 Trading Strategies» (arXiv 1912.04492, edición en español), un PDF | De 10 a 15 |
+
+Quedan fuera la Code Base de MQL5 (sus condiciones prohíben el acceso automatizado, aunque su
+`robots.txt` permita las páginas de cada EA), Quantpedia (prohíbe copiar) y TradingView (sus
+condiciones, sin leer). De cada fuente se toma la regla y se reescribe como ficha; no se copia
+código ni texto.
+
+**Lo que no entra:** dinero real; ejecutar binarias o conectarse a un bróker (Forja solo mide);
+abrir un holdout sin el permiso de Adrián para cada regla y activo; compilar o ejecutar código
+descargado; fuentes de pago o con cuenta; variantes de una regla después de ver su resultado; la
+campaña spot, los nodos nuevos, los índices, las criptos y la web.
 
 ## Qué queda hecho al cerrar la fase
 
-1. El **banco piloto**: hasta 100 reglas, cada una con su ficha, su fuente y su grafo, registradas
-   antes de medirse.
-2. La **campaña de reglas** en spot: cada regla sobre la cesta de cada clase de activo, con una
-   prueba formal y Benjamini-Hochberg sobre todo el lote.
-3. La **campaña binaria** de las reglas intradía del banco.
-4. Las confirmadas, por la validación completa y `forja fondeo`, y las confirmadas en binarias, en
-   seguimiento.
-5. El recuento de lo que no se pudo montar y por qué: decide los nodos de la fase 16.
-6. La medida de cuánto tarda y de cuánta potencia hay de verdad: decide si la fase 16 escala.
+1. El banco piloto: hasta 100 reglas con su ficha, su fuente y su revisión, registradas antes de
+   medirse.
+2. El recuento de lo que se puede montar con los nodos que hay y de lo que no, por causa.
+3. El contrato binario corregido (§4) y la campaña binaria del banco.
+4. Las candidatas que salgan, listas para el examen del holdout y el seguimiento.
 
 ## 1. Recolección
 
-- Se clonan los repositorios candidatos (la lista de 28 de la investigación, sin los que no tienen
-  licencia y sin los que anuncian rejillas o martingalas) en `D:/forja_salidas/banco/<repositorio>/`,
-  fuera del repositorio de Forja. Es dato no fiable: se lee, no se compila ni se ejecuta.
-- El PDF de «151 Trading Strategies» se baja una vez.
-- De cada fuente se guarda la URL, la licencia, la fecha de publicación (la del primer commit del
-  fichero o la del artículo) y el hash del fichero.
+- Se clonan unos 30 repositorios, uno a uno, en `D:/forja_salidas/banco/<repositorio>/`, fuera del
+  repositorio de Forja. Sin licencia a la vista, no se clona. La licencia se mira también en cada
+  fichero.
+- **Precauciones** (el código descargado es dato no fiable):
+  - `git clone --depth 1 --no-recurse-submodules -c core.symlinks=false`, con
+    `GIT_LFS_SKIP_SMUDGE=1`.
+  - Se borran los `.ex4`, `.ex5`, `.dll` y `.exe` al clonar.
+  - Nada de esa carpeta se copia a las carpetas de MetaTrader ni se abre en un editor que ejecute
+    tareas. No se compila ni se ejecuta. Python, si hace falta leerlos, con `-I`.
+  - El agente que lee las fuentes no tiene herramientas de escritura ni de terminal: lee y devuelve
+    la ficha, que se valida contra su esquema. Lo que diga un fichero descargado es dato, no una
+    instrucción.
+- De cada fuente se guarda la URL, la licencia, el hash del fichero y su **fecha de publicación**:
+  la más tardía entre el primer commit del fichero y la última vez que cambiaron sus parámetros.
 
 ## 2. De la fuente a la ficha
 
-Un modelo (Haiku o Sonnet, con la suscripción de Claude Code, por lotes) lee cada fuente y escribe
-una **ficha** con esquema fijo (`docs/banco/fichas/<id>.json`):
+Una ficha por regla (`docs/banco/fichas/<id>.json`), con esquema fijo:
 
-- familia (cruce de medias, ruptura de canal, ruptura de rango de sesión, reversión por oscilador,
-  seguimiento con filtro, patrón de velas, calendario, otra);
-- entrada, salida, stop, objetivo, filtros y parámetros **tal como los da la fuente**;
-- lados (largo, corto o los dos), temporalidad y clase de activo que dice la fuente;
-- fuente, licencia, fecha de publicación y hash;
-- `montable`: sí, o no y qué falta (el nodo o la regla del grafo que lo impide).
+- la **entrada** de cada lado, tal como la da la fuente: condición, indicadores y parámetros;
+- si la señal es un **evento** (un cruce) o un **estado** (el precio por encima de una media): un
+  estado se mide por su encendido, y la ficha lo dice;
+- la salida, el stop, el objetivo y los filtros (no se usan en esta fase; son para la 16);
+- temporalidad y clase de activo que dice la fuente, y la **zona horaria** de cualquier hora que
+  use;
+- cómo ejecuta la fuente: al cierre de la barra, dentro de ella o con una orden pendiente;
+- fuente, licencia, hash y fecha de publicación;
+- `montable_binaria` y `montable_spot`: sí, o no y qué falta.
+
+Quién hace qué:
+
+| Trabajo | Modelo |
+|---|---|
+| Clonar, anotar URL, licencia, hash y fechas, lanzar los lotes | Haiku |
+| Escribir la ficha leyendo el código | Sonnet |
+| Revisar cada ficha contra su fuente, con otra instrucción y una lista fija de errores | Otro agente Sonnet; una muestra de 15, además, por Opus |
+| Decidir si dos reglas son la misma, a qué familia va cada una, si una ambigua se monta y si hay una martingala escondida | El modelo principal; nunca un modelo pequeño solo |
 
 Reglas del paso:
 
-- **Quedan fuera** las rejillas, las martingalas, promediar a la baja, el arbitraje, lo que lee
-  ticks o el libro de órdenes, y las reglas sin stop (decisión 2 de Adrián, abajo). Se cuentan.
-- **Repetidas:** dos fichas con la misma lógica y los mismos parámetros son una. Con la misma lógica
-  y otros parámetros son la misma familia de pruebas (ADR-0027) y se queda **la primera publicada**;
-  la regla de desempate se aplica sin medir nada.
-- **Sin mejorar la regla:** si la fuente es ambigua, la ficha lo dice y no se monta. No se añade un
-  stop a una regla que no lo tiene.
-- **Revisión:** un segundo modelo compara **cada** ficha del piloto con su fuente (no una muestra) y
-  marca cualquier entrada, salida, filtro o parámetro cambiado. Una ficha marcada se corrige o se
-  retira antes del registro.
+- **Fuera:** rejillas, martingalas, promediar a la baja, arbitraje y lo que lee ticks o el libro de
+  órdenes. Se cuentan.
+- **Señal al cierre.** Forja decide al cierre de la barra y ejecuta en la apertura de la siguiente.
+  Una regla que entra dentro de la barra se monta con su condición evaluada al cierre y la ficha lo
+  marca como cambio. Si el cambio la desnaturaliza (un scalper de ticks), no se monta.
+- **Entradas con orden pendiente en un nivel** (comprar si el precio toca el máximo del rango):
+  evaluadas al cierre son otra apuesta. En esta fase se marcan «no equivalente» y no se miden.
+- **Indicadores que repintan:** no se montan.
+- **Parámetros:** los que trae el código por defecto. Los ficheros `.set` no se usan.
+- **Temporalidad:** la campaña mide en M5 y M15. Una regla escrita para una de las dos se mide en
+  esa. Una regla sin temporalidad se mide en las dos. Las de otras temporalidades no se miden en
+  esta fase y se cuentan.
+- **Repetidas:** misma lógica y mismos parámetros, una sola ficha. Misma lógica con otros
+  parámetros: se queda la de fecha de publicación más antigua y las otras se anotan como variantes
+  no medidas.
+- **Ambigua:** no se monta. No se completa una regla con lo que «seguramente quería decir».
+- **La revisión** deja un fichero por ficha (`docs/banco/revision/<id>.json`) con cada discrepancia
+  y cómo se resolvió. Errores que se comprueban siempre: zona horaria, ejecución dentro de la barra,
+  repintado, parámetros por defecto frente a `.set`, un lado frente a los dos, evento frente a
+  estado, y periodos o desplazamientos de barra mal leídos.
 
-## 3. De la ficha al grafo
+## 3. De la ficha al grafo de señal
 
-Un generador determinista (`core/banco/`), una función por familia, convierte la ficha en un grafo
-que pasa las reglas del grafo (G00-G16). La IA escribe fichas; no escribe grafos ni MQL.
+Un generador determinista (`core/banco/`), una función por familia, convierte la entrada de cada
+lado de una ficha en un grafo con una sola orden de ese lado. La IA escribe fichas; no escribe
+grafos.
 
-- El riesgo es el mismo en todas: 0,5 % por operación.
-- Un nodo nuevo, `salida.stop_nivel` (stop en un precio: el otro lado de un rango o un extremo
-  reciente), con su prueba de lookahead, su plantilla MQL, su golden y su paridad. Es el que más
-  reglas bloqueó hasta ahora (tres de las nueve medidas). Los demás nodos que falten (el precio de
-  apertura de una sesión, el trailing por porcentaje) se cuentan y se deciden en la fase 16.
-- **Registro previo:** las fichas, los grafos con su hash, la versión de la instrucción del modelo
-  y la matriz de pruebas van en un commit **antes** de la primera medida. Mínimo para medir: 50
-  reglas montables. Si no se llega, la fase lo dice y se cierra con el recuento.
+- Solo con los nodos que hay. Lo que no se pueda montar se cuenta por la pieza que falta: ese
+  recuento decide los nodos de las fases 16 y 17.
+- Cada familia del generador lleva una prueba con un caso conocido: una ficha de ejemplo y el grafo
+  exacto que debe salir.
+- Mínimo para medir: 50 reglas con entrada montable. Si no se llega, la fase se cierra con el
+  recuento.
 
-## 4. La campaña de reglas en spot
+## 4. El contrato binario, corregido
 
-**La unidad de prueba** es una regla sobre la cesta de una clase de activo: divisas (28), índices
-(8), metal (el oro) y cripto (2). Cada regla se mide en las cuatro clases, diga lo que diga su
-fuente: unas 400 pruebas con 100 reglas.
+La auditoría encontró cuatro cosas en el método actual que hay que arreglar antes de usarlo con
+reglas. Son un cambio del contrato (versión 4) y van en el ADR de la fase:
 
-**La medida.** Un backtest por regla y activo, con costes y lotes exactos, sobre todo el tramo
-anterior al holdout, en la temporalidad de la ficha. No se optimiza nada, así que no hace falta
-partir el tramo en descubrimiento y confirmación: sería tirar la mitad de los datos. Cada backtest
-va al registro.
+1. **La tasa base, por hora.** Hoy lo exigido es el mayor entre el punto de equilibrio y el acierto
+   de entrar en **cualquier** barra del mismo lado. Una regla que solo entra en la apertura de una
+   sesión puede superarlo con la deriva de esa hora. La tasa base pasa a calcularse con las barras
+   de las mismas horas del servidor en que entra la regla, en su proporción.
+2. **Sin huecos.** Un contrato solo vale si entre su entrada y su vencimiento no falta ninguna
+   barra. Hoy un contrato abierto el viernes puede liquidarse el domingo.
+3. **Solo en su dirección.** La campaña actual mide cada señal en los dos sentidos. Una señal de
+   compra del banco se mide como compra; su inversa no es una regla publicada.
+4. **El examen, igual que la campaña.** El examen del holdout binario no quita los contratos de
+   barras con spread anómalo, y la campaña y el seguimiento sí. Se iguala.
 
-**La prueba formal** (una por regla y clase):
-
-- La serie diaria de la cesta es la media, entre los activos de la clase, del retorno diario de la
-  regla en cada uno.
-- Se le quita lo que explica estar comprado o vendido en la clase: una regresión de esa serie sobre
-  el retorno diario medio de los activos de la clase. Lo que queda es el **alfa** diario. Una regla
-  de un solo lado que solo cobra la deriva del activo se queda sin alfa (es el propósito de
-  ADR-0005, aplicado a la cesta).
-- La hipótesis es que el alfa es mayor que cero. El p-valor sale de la t del alfa con errores
-  estándar robustos a la autocorrelación (Newey-West), a una cola.
-- **Benjamini-Hochberg con q < 0,025 sobre todas las pruebas del lote.** La otra mitad del 0,05 es
-  para las binarias (§5). El número de pruebas queda fijado en el registro previo.
-- **Después de publicada:** una regla confirmada tiene que tener además alfa positivo en el tramo
-  posterior a su fecha de publicación, cuando ese tramo tiene al menos tres años. Lo que funcionaba
-  solo hasta que se publicó no cuenta.
-
-**Lo que sigue para las confirmadas**, en este orden:
-
-1. El desglose por activo de la cesta (descriptivo, sin más pruebas).
-2. La validación completa y `forja fondeo` de la regla en **todos** los activos de la clase, con los
-   cinco perfiles reales. La validación no optimiza: los parámetros son los de la fuente. Aquí entra
-   el control de beta de ADR-0005 y ADR-0055 tal como está, antes de cualquier veredicto.
-3. `forja cartera-fondeo` con las que salgan robustas o moderadas y operables.
-4. El examen del holdout y la demo, con el permiso de Adrián para cada estrategia y activo.
+Antes de tocar nada se reproducen, con el contrato de hoy, las cifras de la campaña anterior
+(25 054 pruebas, 27 hipótesis y 1 confirmada) y la medida de AUDNZD, para saber que el cambio no
+rompe lo que había. Después se dice cuánto cambian con el contrato nuevo.
 
 ## 5. La campaña binaria
 
-- Solo las reglas **intradía** (temporalidad de H1 o menor). Una regla diaria no tiene un horizonte
-  de minutos.
-- Cada lado por separado (un contrato binario es de un lado), en la temporalidad de la ficha.
-- **Vencimiento**, fijado antes de medir: el de la salida por tiempo de la ficha si la tiene; si no,
-  3 barras.
-- Cada **encendido** de la señal es un contrato, sin solapes, sobre el precio medio y sin las barras
-  de spread anómalo (ADR-0056 y ADR-0057).
-- La prueba, por regla, lado y clase: el acierto frente al **mayor** entre el punto de equilibrio
-  del pago (80 %) y la tasa base del mismo lado, con los contratos agrupados por día para no contar
-  como independientes los de pares que se mueven juntos. Benjamini-Hochberg con q < 0,025 sobre
-  todas las pruebas binarias del lote.
-- Las confirmadas pasan a `forja seguimiento`, como AUDNZD. Forja las mide; no las ejecuta.
+- **Qué se mide:** cada regla, por lado, en cada activo, en M5 o M15 según su ficha, con
+  vencimientos de 1, 3 y 5 barras. Sin combinaciones de dos reglas.
+- **Activos:** los 28 pares de divisas y el oro, que son los que el método binario ya mide. Los
+  índices nunca pasaron por él y las criptos no tienen precio de compra en los datos.
+- **El contrato:** cada encendido de la señal, sin solapes, sobre el precio medio; entra en la
+  apertura de la barra siguiente y se liquida al cierre de la del vencimiento. Sin los contratos de
+  barras con spread anómalo.
+- **La matriz, fijada antes de medir.** Para cada combinación se cuentan, solo con las señales y
+  sin mirar ningún resultado, los contratos que tendría en el descubrimiento. Las que no llegan a
+  1500 salen. El número de pruebas queda escrito en el registro previo.
+- **Descubrimiento y confirmación.** El tramo anterior al holdout se parte en descubrimiento (60 %)
+  y confirmación (40 %). En el descubrimiento pasa lo que supera lo exigido con la prueba binomial
+  y Benjamini-Hochberg (q < 0,05) sobre toda la campaña, y además es estable en tercios. Lo que
+  pasa se registra como hipótesis **antes** de mirar la confirmación, se mide ahí una sola vez y se
+  corrige otra vez entre las hipótesis.
+- **La fecha de publicación manda.** Si una regla se publicó después de que empiece el tramo de
+  confirmación de un activo, su autor pudo afinarla con esos datos: esa confirmación se marca
+  «contaminada» y no cuenta. La regla solo es candidata en ese activo si el tramo posterior a su
+  fecha tiene 300 contratos o más con un acierto por encima de lo exigido. Si no los tiene, lo
+  único que la puede respaldar es el seguimiento.
+- **Registro previo:** las fichas, sus revisiones, los grafos con su hash, la instrucción de cada
+  agente, las decisiones sobre reglas repetidas y ambiguas y la matriz de pruebas van en un commit
+  **antes** de la primera medida.
+- Todo va al registro de pruebas. La campaña se puede parar y reanudar.
 
-## 6. Calibración y potencia (antes de medir el banco)
+**Las candidatas no son resultados.** Con una o dos confirmadas, que una sea falsa es un riesgo
+real. El camino de cada una:
 
-- **Falsos positivos:** el mismo lote de pruebas, pero con reglas de entrada al azar (el nodo
-  `filtro.azar`, con la misma frecuencia, los mismos lados y las mismas salidas que las reglas del
-  banco) sobre los **datos reales**, que conservan la volatilidad agrupada y la correlación entre
-  activos. La campaña no debe confirmar ninguna, y los p-valores no deben salir más pequeños de lo
-  que tocaría por azar. Se comprueba con costes y sin ellos.
-- **Potencia:** sobre esas series sin ventaja se inyecta un alfa diario conocido (el de un Sharpe de
-  0,5, 1 y 1,5) y se mide cuántas veces la campaña lo confirma. Ese es el número que dice qué se
-  puede esperar del lote, y va en el informe antes de abrir los resultados del banco.
-- **Tiempos:** el coste real por backtest con 20 reglas, antes de lanzar el lote entero.
+1. **El examen del holdout,** con el permiso de Adrián, una vez. Con varias candidatas, el umbral
+   de cada examen se divide entre el número de candidatas examinadas.
+2. **El seguimiento hacia delante** con la prueba de Wald, como AUDNZD. Cinco seguimientos nuevos
+   como mucho, elegidos por el orden de su confirmación (el orden queda fijado antes de congelar
+   ninguno), cada uno con la quinta parte del nivel de error y un tope de 1500 contratos. No se
+   congela una regla que, a su ritmo de contratos, tardaría más de 24 meses en decidirse.
+
+## 6. Calibración y tiempos, antes de medir el banco
+
+1. **Tiempos:** cuánto tarda una regla en un activo, medido con 20 reglas. Con eso se fija el
+   tamaño del lote y el de la calibración.
+2. **Sin ventaja no se confirma nada.** La matriz del banco con señales al azar que entran con la
+   misma frecuencia por hora que cada regla, sobre los datos reales, con 20 semillas. Como mucho
+   una de las 20 pasadas puede confirmar algo. Estas pruebas van marcadas como calibración y no
+   cuentan en la N de ninguna familia. Si los tiempos no dan para la matriz entera, se usa una
+   muestra de ella fijada antes de correr.
+3. **Con ventaja, cuánto se confirma.** Se planta en los precios un sesgo a una hora fija (una
+   función nueva: la calibración que hay planta una reversión tras una racha) que da aciertos del
+   55, 58, 60 y 65 %, y se mide cuántas veces la cadena entera lo confirma con los contratos reales
+   de la matriz. Esa tabla va en el informe antes de abrir los resultados del banco.
 
 ## 7. Lo que hay que programar
 
-Por orden de dependencia (el inventario del código está hecho):
+Por orden; lo que no depende de las fichas va en paralelo con la recolección.
 
-1. Un backtest registrado y ligero: un grafo, un activo, lotes exactos, hasta el corte del holdout,
-   sin reportes.
-2. El lote de regla por activo: paralelo por activo y reanudable.
-3. La cesta por clase, el alfa con Newey-West y Benjamini-Hochberg sobre el lote.
-4. El esquema de la ficha, el generador por familia y el registro previo.
-5. `salida.stop_nivel`.
-6. Binarias: partir en lados y la prueba agrupada por día.
-7. La calibración y el control de potencia.
-8. El modo de lotes en la huella de la campaña de patrones (el límite que dejó ADR-0060).
-9. Informe y web: el embudo del banco (fuentes, fichas, montables, medidas, confirmadas, aptas).
+1. La reproducción de la campaña anterior y de AUDNZD como prueba de regresión.
+2. El contrato versión 4: tasa base por hora, sin huecos, una dirección, y el examen sin barras
+   anómalas.
+3. El esquema de la ficha y el de la revisión, con su validador.
+4. El generador de grafos de señal por familia, con su caso conocido.
+5. La campaña binaria sobre grafos: la matriz con el recuento previo, la fecha de publicación y la
+   marca de contaminada. Reutiliza la partición, las dos correcciones, la estabilidad y el registro
+   previo de hipótesis que ya existen.
+6. El lote reanudable y en paralelo por activo.
+7. El seguimiento con nivel de error y tope configurables.
+8. La calibración: las señales al azar por hora, la ventaja plantada a una hora y las pruebas
+   marcadas como calibración.
+9. El informe: el embudo (fuentes, fichas, montables, matriz, hipótesis, confirmadas, candidatas) y
+   el recuento de lo no montable.
 
 ## Criterios de cierre (para §15)
 
-- [ ] Repositorios y PDF descargados fuera del repositorio, con URL, licencia, fecha y hash
-- [ ] Fichas del piloto escritas y revisadas todas contra su fuente por un segundo modelo
-- [ ] `salida.stop_nivel` con lookahead, plantilla MQL, golden y paridad
-- [ ] Generador de grafos por familia; al menos 50 reglas montables, o el recuento de por qué no
-- [ ] Registro previo del lote (fichas, grafos, instrucción y matriz de pruebas) en un commit anterior a la primera medida
-- [ ] Calibración sin confirmaciones y control de potencia con su tabla
-- [ ] Campaña de reglas en spot: backtests registrados, cestas, alfa y Benjamini-Hochberg
-- [ ] Campaña binaria de las reglas intradía
-- [ ] Confirmadas en spot por `forja fondeo` con los cinco perfiles y por `forja cartera-fondeo`
-- [ ] Confirmadas en binarias en seguimiento
-- [ ] Informe del embudo, con el recuento de lo no montable por causa
-- [ ] El modo de lotes en la huella de la campaña de patrones
+- [ ] Repositorios y PDF en `D:/forja_salidas/banco/`, con su inventario en `docs/banco/fuentes.json`
+- [ ] Una ficha y un fichero de revisión por regla del piloto, válidos contra su esquema
+- [ ] Muestra de 15 fichas revisada por Opus, con su informe
+- [ ] Generador de grafos de señal, con un caso conocido por familia
+- [ ] Recuento de montables y no montables por causa en `docs/banco/recuento.md`
+- [ ] Las cifras de la campaña anterior y de AUDNZD reproducidas con el contrato de hoy
+- [ ] Contrato versión 4 con sus pruebas, y cuánto cambia lo anterior
+- [ ] Registro previo del lote, con la matriz y su número de pruebas, en un commit anterior a la primera medida
+- [ ] Tiempos medidos con 20 reglas
+- [ ] Calibración: como mucho 1 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
+- [ ] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md`
+- [ ] Las candidatas, con su fecha de publicación y su tramo posterior, listas para el examen
 
-El examen del holdout y la demo de lo que salga apto no cierran la fase: dependen del permiso de
-Adrián y van aparte.
+El examen del holdout y el seguimiento de las candidatas dependen del permiso de Adrián y no
+cierran la fase.
+
+## Lo que queda fijado para la fase 16 (spot)
+
+- La prueba confirmatoria, en la clase de activo de la fuente; las otras clases, como réplica
+  descriptiva. El oro y las criptos no forman cesta.
+- La referencia no es el retorno de la clase sino la misma regla con las entradas repartidas por
+  hora y trimestre (ADR-0005 y ADR-0055).
+- Una regla confirmada en una cesta rinde poco en cada activo y la validación activo a activo la
+  tumbaría: hay que decidir, con su ADR, cómo se valida y se opera una cesta como una sola cuenta, y
+  qué pasa con el holdout, que hoy es por activo.
+- Un stop en pips no se traslada de un par a un índice sin cambiar la regla: la traducción entre
+  clases es una transformación registrada o no se hace.
+- El p-valor, por remuestreo en bloques; la calibración, plantando el efecto en los precios.
+- Fuera las reglas diarias de un solo lado en índices y las que tienen un stop de pocos
+  diferenciales (lo que enseñó el diagnóstico de la fase 14).
+- El nodo `salida.stop_nivel` y las entradas con orden pendiente en un nivel.
 
 ## Decisiones que son de Adrián
 
-1. **Las fuentes:** el piloto sale de repositorios de GitHub con licencia, de `quant-trading` y
-   `QuantConnect/Tutorials`, y del PDF de «151 Trading Strategies». La Code Base de MQL5, Quantpedia
-   y TradingView quedan fuera por sus condiciones.
-2. **Reglas sin stop, rejillas y martingalas:** fuera. Las empresas de fondeo suelen prohibir la
-   martingala, y una regla sin stop no se puede dimensionar por riesgo.
-3. **Cupo de la suscripción:** escribir y revisar unas 100 fichas con Haiku y Sonnet.
-4. **La empresa de fondeo:** con cuál se va a operar, para traer las fichas de sus símbolos. Sin
-   ellas la operabilidad se calcula con las fichas por clase.
-5. **Cripto:** el plan mide las reglas también en BTC y ETH, que ya están en el almacén.
+1. **El pago y los vencimientos de su bróker de binarias.** El plan usa un pago del 80 % y
+   vencimientos de 1, 3 y 5 barras en M5 y M15 (de 5 a 75 minutos), los de la campaña anterior. Si
+   su bróker paga otra cosa o no ofrece esos vencimientos, cambia lo que se mide.
+2. **Los activos:** los 28 pares de divisas y el oro. Si quiere índices o criptos en binarias, van
+   después, con su propia calibración.
+3. **Las fuentes:** repositorios de GitHub con licencia y el PDF. La Code Base de MQL5, Quantpedia
+   y TradingView, fuera.
+4. **Rejillas y martingalas:** fuera. Las reglas sin stop sí entran, porque una binaria no lo usa.
+5. **Cupo de la suscripción:** escribir y revisar unas 100 fichas con Sonnet, y una muestra con
+   Opus.
 
-## Lo que cambia con el diagnóstico de la fase 14
+## Auditoría (2026-11-15)
 
-Las 26 parejas, medidas otra vez con lotes exactos (`docs/fondeo/diagnostico.md`), salen todas
-rechazadas, ahora sin entradas perdidas. Lo que enseña para ordenar el banco:
+**Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los
+tres auditores.
 
-- **Las reglas diarias mueren por muestra y por deriva.** El RSI(2), el cambio de mes y el lunes
-  con IBS tienen de 50 a 140 operaciones y no le ganan a estar comprado en el índice. Una regla
-  diaria de un solo lado sobre índices es la peor candidata: en el banco van las últimas.
-- **Las rupturas del oro mueren por coste.** El rango asiático, la ruptura de Londres y la falsa
-  ruptura pierden la cuenta entera: miles de operaciones con un stop corto frente al diferencial.
-  Una regla intradía con stop de pocos diferenciales no es viable; la ficha guarda la relación
-  entre el stop y el diferencial típico del activo para verlo antes de medir.
-- **Lo más cerca fueron las rupturas de rango de sesión en índices,** y no estuvieron cerca: en NQ
-  y en GDAXI el tramo de prueba da un Sharpe de 0,9, pero el de entrenamiento es negativo o casi
-  cero y el profit factor del total es de 0,94 y 1,04. Es ruido entre tramos, no una ventaja.
-- **Ninguna de las nueve reglas tiene un profit factor total por encima de 1,05 con una muestra
-  grande.** El piloto no debe esperar que las reglas más conocidas pasen: su valor está en medir
-  muchas familias distintas con la misma vara y en la prueba por cesta.
+- **Hechos (Haiku):** las cifras de las fuentes eran estimaciones; TradingView, sin comprobar; diez
+  estrategias medidas, no nueve; la potencia en índices era peor de lo escrito.
+- **Método (Sonnet):** quien publicó la regla ya la optimizó, así que sí hace falta un tramo de
+  confirmación; la cesta y la validación por activo eran incompatibles; regresar sobre el retorno
+  de la clase no controla la deriva; el diseño por cesta no habría encontrado AUDNZD.
+- **Diseño (Opus):** partir la fase y empezar por las binarias; el plan tomaba por Adrián el pago,
+  los vencimientos y los activos; faltaban el fichero de revisión por ficha y las precauciones al
+  clonar.
 
-## Auditoría
+**Segunda versión** (banco y campaña binaria «sin cambios» respecto al método anterior): rechazada
+por el auditor de método.
 
-Pendiente.
+- **Método (Sonnet):** el método no se podía reutilizar sin cambios. La tasa base no vale para
+  reglas con hora; la confirmación no descuenta el afinado de una regla publicada después de su
+  frontera; con 25 000 pruebas solo se ven aciertos del 61 % con 2000 contratos; la campaña medía
+  cada señal en los dos sentidos; el examen no excluía las barras anómalas; los contratos podían
+  cruzar un hueco; el método solo cubre 29 activos; repartir el nivel de error entre cinco
+  seguimientos no cabía en el tope de 800 contratos.
+- **Hechos (Haiku):** la calibración binaria que hay planta una reversión tras una racha, no un
+  sesgo a una hora; el seguimiento no admite hoy otro nivel de error; `filtro.azar` no reparte por
+  hora; de los repositorios salen de 70 a 100 reglas, no de 150 a 250.
+
+Esta tercera versión incorpora las dos vueltas y **no ha pasado una tercera**.
+
+**Sin comprobar todavía:** las condiciones de uso de TradingView y de arXiv, la licencia fichero a
+fichero de cada repositorio (se mira al clonar) y los tiempos de la campaña.
 
 Resultados sobre datos pasados.
