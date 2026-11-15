@@ -5,7 +5,7 @@ entrada y los retornos diarios por su día del bróker. Así los dos tramos se m
 prueba arrastra los indicadores ya calentados con datos anteriores (pasados, no futuros).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -21,6 +21,7 @@ class Ejecucion:
     retornos: np.ndarray  # retornos diarios de la cuenta
     clase: str
     calendario: Calendario
+    descartes: dict[str, int] = field(default_factory=dict)  # los del motor (fase 14)
 
 
 @dataclass(frozen=True)

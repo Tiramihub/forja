@@ -213,6 +213,8 @@ def test_validar_y_examen_por_cli(
     datos = json.loads((carpeta / "informe.json").read_text(encoding="utf-8"))
     # Con --rapida (o rechazada) no se gasta el holdout.
     assert datos["config"]["reducida"]
+    # `forja validar` mide con lotes exactos por defecto (fase 14, ADR-0060).
+    assert datos["motor"]["lotes"] == "exactos"
     assert main(["examen", str(carpeta)]) == 1
     assert "holdout" in capsys.readouterr().err
     assert main(["examen", str(entorno)]) == 2

@@ -23,6 +23,14 @@ from core.graph.esquema import Grafo
 _DIAS = {"lunes": 0, "martes": 1, "miercoles": 2, "jueves": 3, "viernes": 4}
 
 ModoSlippage = Literal["spread", "fijo", "aleatorio", "atr"]
+# Lotes (plan de la fase 14, ADR-0060). «reales»: el mínimo y el paso de la ficha, como el bróker.
+# «exactos»: sin redondeo ni mínimo, para que la validación mida la ventaja con el riesgo pedido
+# y no pierda entradas; el margen y el lote máximo siguen aplicándose.
+ModoLotes = Literal["reales", "exactos"]
+LOTE_EXACTO = 1e-9  # el mínimo y el paso con lotes exactos
+# Lo que el motor descarta y hay que enseñar: el nombre de cada evento que cuenta.
+DESCARTES = (nu.RECHAZO_LOTE, nu.RECHAZO_MARGEN, nu.OCO_AMBIGUO, nu.SIN_NIVEL, nu.MAX_POS,
+             nu.CANCELADA)  # fmt: skip
 # El valor de cada modo si no se dice otro: el de `spread` es el de por defecto de la cuenta
 # (ADR-0034); los demás, el de siempre.
 SLIPPAGE_VALOR: dict[str, float] = {"spread": 0.25, "fijo": 1.0, "aleatorio": 1.0, "atr": 1.0}
@@ -52,6 +60,7 @@ class Config:
     # Paridad con el tester (ADR-0030): llena en el nivel aunque haya gap y respeta las sesiones
     # de la ficha. Un backtest no lo usa: el gap es un coste real, y el motor se queda con él.
     como_tester: bool = False
+    lotes: ModoLotes = "reales"
 
 
 @dataclass
@@ -64,6 +73,9 @@ class Resultado:
     plan: Plan
     sin_costes: bool
     extra: dict[str, Any] = field(default_factory=dict)
+    # Cuántas veces descartó el motor una orden, por tipo, y los episodios de rechazo por lote y
+    # por margen. No se corta aunque la tabla de eventos se llene.
+    descartes: dict[str, int] = field(default_factory=dict)
 
 
 def _calendario_base(m: Mercado) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -230,9 +242,9 @@ def ejecutar_plan(plan: Plan, m: Mercado, config: Config | None = None) -> Resul
             c.stop_out_pct,
             f.contrato,
             f.punto,
-            f.lote_min,
+            LOTE_EXACTO if c.lotes == "exactos" else f.lote_min,
             f.lote_max,
-            f.lote_paso,
+            LOTE_EXACTO if c.lotes == "exactos" else f.lote_paso,
             f.stops_nivel_min_puntos,
             0 if c.sin_costes else com_modo,
             0.0 if c.sin_costes else f.comision * c.comision_mult,
@@ -262,7 +274,34 @@ def ejecutar_plan(plan: Plan, m: Mercado, config: Config | None = None) -> Resul
         config=c,
         plan=plan,
         sin_costes=c.sin_costes,
+        descartes=_descartes(ev),
     )
+
+
+def aviso_descartes(d: dict[str, int]) -> str | None:
+    """Lo que el motor descartó y cambia la medida, en una frase; None si no descartó nada de
+    eso. Las cancelaciones y el máximo de posiciones son el funcionamiento normal de una orden:
+    van en el recuento, no en el aviso."""
+    partes = []
+    if d.get("rechazo_lote_minimo"):
+        partes.append(f"{d['episodios_lote']} entradas por lote por debajo del mínimo "
+                      f"({d['rechazo_lote_minimo']} intentos)")  # fmt: skip
+    if d.get("rechazo_margen"):
+        partes.append(f"{d['episodios_margen']} entradas por falta de margen "
+                      f"({d['rechazo_margen']} intentos)")  # fmt: skip
+    if d.get("oco_ambiguo_descartado"):
+        partes.append(f"{d['oco_ambiguo_descartado']} OCO con los dos niveles tocados")
+    if d.get("orden_sin_nivel"):
+        partes.append(f"{d['orden_sin_nivel']} órdenes sin nivel")
+    return f"El motor descartó {', '.join(partes)}." if partes else None
+
+
+def _descartes(ev: np.ndarray) -> dict[str, int]:
+    cont = ev[ev.shape[0] - nu.N_CONT :, 3]
+    d = {nu.EVENTOS[c]: int(cont[c]) for c in DESCARTES}
+    d["episodios_lote"] = int(cont[nu.C_EPI_LOTE])
+    d["episodios_margen"] = int(cont[nu.C_EPI_MARGEN])
+    return d
 
 
 def _tabla_operaciones(ops: np.ndarray, m: Mercado, plan: Plan) -> Any:

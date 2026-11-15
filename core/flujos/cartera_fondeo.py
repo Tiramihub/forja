@@ -29,7 +29,7 @@ from core.data.almacen import Almacen
 from core.engine.motor import Config
 from core.flujos.backtest import a_ns, costes_de
 from core.flujos.fondeo import VEREDICTOS_VALIDOS, criterio
-from core.flujos.propfirm import FACTORES, _dias
+from core.flujos.propfirm import FACTORES, _dias, entradas_abiertas, operabilidad
 from core.flujos.quantlab import _escribir, _limpio, mercado_hasta_corte
 from core.graph.hash import hash_logica
 from core.graph.migrar import cargar_fichero
@@ -52,6 +52,7 @@ class Miembro:
     hash_logica: str
     ids: np.ndarray = field(repr=False)
     dias: Dias = field(repr=False)
+    operabilidad: dict[str, Any] = field(default_factory=dict)  # con el capital del perfil
 
 
 @dataclass
@@ -73,7 +74,7 @@ def miembro(
     desde = Particion.calcular(int(m.base.ts[0]), a_ns(corte)).corte_is
     cfg = Config(capital=perfil.capital, apalancamiento=perfil.apalancamiento,
                  operar_desde_ns=desde)  # fmt: skip
-    d, _ = _dias(g, m, cfg, desde)
+    d, r = _dias(g, m, cfg, desde)
     sel = m.barra.ts >= desde
     return Miembro(
         carpeta=carpeta.relative_to(almacen.raiz.resolve()).as_posix(),
@@ -84,6 +85,7 @@ def miembro(
         hash_logica=hash_logica(g),
         ids=ids_de_dias(m.barra.dia[sel]),
         dias=d,
+        operabilidad=operabilidad(r.descartes, entradas_abiertas(r.operaciones)),
     )
 
 
@@ -117,6 +119,15 @@ def cartera_fondeo(
             miembros.append(miembro(v, perfil, almacen=almacen, registro=registro))
         except (OSError, KeyError, ValueError) as e:
             avisos.append(f"{Path(v).name}: no entra ({e}).")
+    for x in miembros:
+        o = x.operabilidad
+        if o and not o["operable"]:
+            avisos.append(
+                f"{Path(x.carpeta).name} ({x.simbolo} {x.tf}) no es operable con "
+                f"{perfil.capital:g} de capital y los lotes de la ficha: se pierde el "
+                f"{100 * o['fraccion_perdida']:.1f} % de sus entradas por lote mínimo o margen. "
+                "Ninguna cartera con ella sale apta."
+            )
     validos = [x for x in miembros if x.veredicto in VEREDICTOS_VALIDOS]
     if len(validos) < len(miembros):
         avisos.append(f"{len(miembros) - len(validos)} validaciones no son robustas ni moderadas: "
@@ -151,13 +162,15 @@ def cartera_fondeo(
             sims = ajustar(d, perfil, factores, simulaciones=simulaciones, semilla=semilla)
             elegido = mejor(sims)
             conf = asdict(elegido)
-            crit = criterio("robusto", any(x.reducida for x in grupo), conf, 0, None, perfil)
+            oper = {"operable": all(x.operabilidad.get("operable", True) for x in grupo)}
+            crit = criterio("robusto", any(x.reducida for x in grupo), conf, 0, None, perfil, oper)
             nombre = sha256_canonico(sorted(x.hash_logica for x in grupo))
             carteras.append({
                 "miembros": [x.carpeta for x in grupo],
                 "activos": [f"{x.simbolo} {x.tf}" for x in grupo],
                 "dias": d.n,
                 "confirmado": conf,
+                "operabilidad": [x.operabilidad for x in grupo],
                 "criterio": crit,
             })  # fmt: skip
             pruebas.append(
@@ -199,6 +212,7 @@ def cartera_fondeo(
                     "veredicto": x.veredicto,
                     "dias": x.dias.n,
                     "dias_operados": int(x.dias.operado.sum()),
+                    "operabilidad": x.operabilidad,
                 }
                 for x in miembros
             ],

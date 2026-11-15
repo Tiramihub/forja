@@ -490,7 +490,12 @@ backtest, en un núcleo.
 - **Comisión y swap:** comisión por lote; swap diario con triple swap configurable; todo
   convertido a la divisa de la cuenta.
 - **Reglas del broker:** lote mínimo, máximo y paso; nivel mínimo de stops; margen,
-  apalancamiento y stop out.
+  apalancamiento y stop out. **Cambio (ADR-0060):** el motor tiene dos modos de lotes. Con lotes
+  **reales** (por defecto: el backtest, la paridad, el EA y la simulación del challenge) aplica el
+  mínimo y el paso de la ficha. Con lotes **exactos** (la validación) no redondea ni tiene mínimo,
+  para medir la ventaja con el riesgo pedido; el margen y el lote máximo siguen aplicándose. Todo
+  lo que el motor descarta (lote, margen, OCO ambiguo, orden sin nivel, máximo de posiciones,
+  cancelada) se cuenta y se enseña; los rechazos por lote y por margen, además, por episodio.
 - **Órdenes pendientes:** límite y stop con expiración, canceladas si cambia la condición,
   según el grafo.
 
@@ -929,6 +934,10 @@ saltarse la validación.
   un 40 % de pasar, como mucho un 15 % de romper una regla de pérdida y coste por pase menor que
   el primer pago), **cartera** de 2 a 4 estrategias poco correlacionadas simulada como una sola
   cuenta, y `forja fondeo` para cualquier estrategia o EA.
+- **Cambio (ADR-0060):** `forja fondeo` contesta dos preguntas por separado. **Ventaja:** la
+  validación, con lotes exactos. **Operabilidad:** la simulación, con el capital del perfil y los
+  lotes reales de la ficha; si se pierde más del 10 % de las entradas por lote mínimo o por margen,
+  la estrategia es «no operable con este capital y esta ficha» y no es apta.
 
 ### Portafolio
 
@@ -1101,7 +1110,8 @@ décima, la 9, que busca ventajas a partir de los hallazgos de la radiografía. 
 delante y las compara con el bróker. **Cambio (ADR-0058):** una decimotercera, la 12, que
 busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada.
 **Cambio (ADR-0059):** una decimocuarta, la 13, que mide cinco hipótesis registradas de antemano
-contra el challenge. Al final
+contra el challenge. **Cambio (ADR-0060):** una decimoquinta, la 14, que arregla la medida antes de
+buscar a escala. Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1262,6 +1272,17 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] Las cinco estrategias por `forja fondeo` y las robustas o moderadas por `forja cartera-fondeo`
 - [x] Las cinco en la biblioteca, con su ficha y su resultado
 - [ ] Examen y demo de lo que salga apto (solo con el permiso de Adrián). **Nada apto.**
+
+### Fase 14: medida válida (ADR-0060)
+
+- [x] Modo de lotes exactos en la validación; con lotes reales, paridad y golden sin regenerar
+- [x] `lotes` en la identidad de la prueba solo cuando no es el de por defecto; `MOTOR_VERSION` sin cambiar
+- [x] Descartes del motor por tipo y por episodio en `metricas.json`, en el informe y en la CLI
+- [x] `forja fondeo`: ventaja con lotes exactos y operabilidad con lotes reales («no operable» por encima del 10 %)
+- [x] Las 26 parejas de la fase 13 y de la Code Base medidas otra vez y los documentos antiguos marcados
+- [x] `docs/fondeo/diagnostico.md`, con el caso del oro
+- [x] Calibración con lotes exactos
+- [x] Tarea semanal del seguimiento de AUDNZD, con su primera ejecución comprobada
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

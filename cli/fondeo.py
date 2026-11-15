@@ -41,7 +41,7 @@ def _fondeo(args: argparse.Namespace) -> int:
     d = r.datos
     c = d["criterio"]
     print(f"  {d['simbolo']} {d['tf']} · perfil «{d['perfil']['nombre']}»")
-    print(f"  validación: {d['validacion']['veredicto']}")
+    print(f"  ventaja (validación con lotes exactos): {d['validacion']['veredicto']}")
     if d["prop"]:
         x = d["prop"]["confirmado"]
         print(
@@ -52,6 +52,12 @@ def _fondeo(args: argparse.Namespace) -> int:
         coste = x.get("coste_por_pase")
         coste_txt = "—" if coste is None else f"{coste:.0f}"
         print(f"  coste esperado por pase {coste_txt}; primer pago esperado {x['pago_medio']:.0f}")
+        o = d["prop"]["operabilidad"]
+        print(
+            f"  operabilidad (capital del perfil, lotes reales): "
+            f"{'operable' if o['operable'] else 'NO operable'}; se pierde el "
+            f"{_pct(o['fraccion_perdida'])} de las entradas por lote mínimo o margen"
+        )
     print(f"  {'APTA' if c['apta'] else 'no apta'}" + (": " + "; ".join(c["explicacion"])
                                                         if c["explicacion"] else ""))  # fmt: skip
     for aviso in d["avisos"][:6]:

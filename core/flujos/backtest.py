@@ -22,7 +22,7 @@ from core.data.ficha import FichaSimbolo, fichas_ejemplo, hash_ficha
 from core.data.formato import ts_a_iso
 from core.data.remuestreo import TF_NS
 from core.engine.mercado import SerieConversion, construir
-from core.engine.motor import Config, Resultado, ejecutar
+from core.engine.motor import Config, Resultado, aviso_descartes, ejecutar
 from core.graph.esquema import Grafo
 from core.graph.hash import hash_completo, hash_familia, hash_logica
 from core.graph.migrar import cargar_fichero
@@ -141,13 +141,13 @@ def params_de(grafo: Grafo) -> dict[str, Any]:
     return d
 
 
-def params_cuenta(c: Config) -> dict[str, float]:
+def params_cuenta(c: Config) -> dict[str, Any]:
     """Lo que cambia el resultado sin ser ni parámetro del grafo ni coste: entra en la identidad
     de la prueba cuando no es el de por defecto (así no cambia la de las pruebas de siempre)."""
     base = Config()
     return {
         f"motor.{k}": getattr(c, k)
-        for k in ("capital", "apalancamiento", "stop_out_pct")
+        for k in ("capital", "apalancamiento", "stop_out_pct", "lotes")
         if getattr(c, k) != getattr(base, k)
     }
 
@@ -235,6 +235,9 @@ def backtest(
         calendario=m.calendario,
         ts_base=m.base.ts,
     )
+    metricas["descartes"] = resultado.descartes
+    if aviso := aviso_descartes(resultado.descartes):
+        avisos.append(aviso)
     costes = costes_de(ficha, config)
     periodo_desde, periodo_hasta = ts_a_iso(int(m.barra.ts[0])), ts_a_iso(int(m.barra.ts[-1]))
     params = params_de(grafo) | params_cuenta(config)

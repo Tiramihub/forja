@@ -2,6 +2,8 @@
 cada día); dos estrategias sin correlación dan menos drawdown juntas que solas; solo entran las de
 correlación baja y validadas; cada cartera evaluada suma a la N."""
 
+import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -110,3 +112,29 @@ def test_la_cli(
                  "--simulaciones", "200"]) == 0  # fmt: skip
     salida = capsys.readouterr().out
     assert "2 estrategias, 1 carteras" in salida and "datos pasados" in salida
+
+
+def test_un_miembro_no_operable_con_el_capital_del_perfil_hunde_la_cartera(
+    validaciones: tuple[Almacen, list[Path]],
+) -> None:
+    """Se copia la validación de XAUUSD y sus cortos piden 0,002 lotes (mínimo de la ficha: 0,01):
+    con lotes reales pierde la mitad de sus entradas. La cartera la avisa y no sale apta."""
+    a, carpetas = validaciones
+    copia = carpetas[0].parent / "validacion-no-operable"
+    if copia.exists():
+        shutil.rmtree(copia)
+    shutil.copytree(carpetas[0], copia)
+    g = json.loads((copia / "estrategia.json").read_text(encoding="utf-8"))
+    cortos = next(n for n in g["nodos"] if n["id"] == "riesgo_corto")
+    cortos["params"]["lotes"] = {"valor": 0.002}
+    (copia / "estrategia.json").write_text(json.dumps(g), encoding="utf-8")
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        r = cartera_fondeo([copia, carpetas[1]], PERFIL, almacen=a, registro=reg,
+                           simulaciones=200, factores=[1.0])  # fmt: skip
+    miembros = {m["carpeta"]: m["operabilidad"] for m in r.datos["miembros"]}
+    assert miembros[f"resultados/{copia.name}"]["operable"] is False
+    assert miembros[f"resultados/{carpetas[1].name}"]["operable"] is True
+    assert any("no es operable" in x for x in r.avisos)
+    assert len(r.datos["carteras"]) == 1
+    crit = r.datos["carteras"][0]["criterio"]
+    assert not crit["apta"] and "operabilidad" in crit["motivos"] and crit["operable"] is False

@@ -60,6 +60,14 @@ SIN_CASILLA = 9
 GUARDIAN = 10
 PAPEL_ENTRADA = 11  # Self-Healer en coma (ADR-0044): la entrada va en papel
 PAPEL_CIERRE = 12  # y su cierre, con el bruto en papel
+# Contadores (plan de la fase 14, §2): las últimas N_CONT filas de la tabla de eventos no son
+# eventos. La fila `código` cuenta cada evento de ese código, quepa o no en la tabla; las dos
+# últimas, los episodios de rechazo por lote y por margen (una señal que se reintenta barra tras
+# barra es un solo episodio).
+N_COD = 13
+C_EPI_LOTE = N_COD
+C_EPI_MARGEN = N_COD + 1
+N_CONT = N_COD + 2
 EVENTOS = {
     RECHAZO_LOTE: "rechazo_lote_minimo",
     RECHAZO_MARGEN: "rechazo_margen",
@@ -272,7 +280,9 @@ def simular_lote(
 
 @njit(cache=True)
 def _evento(ev: np.ndarray, n_ev: int, k: int, codigo: int, orden: int, valor: float) -> int:
-    if n_ev < ev.shape[0]:
+    cap = ev.shape[0] - N_CONT
+    ev[cap + codigo, 3] += 1.0  # el contador no se corta aunque la tabla se llene
+    if n_ev < cap:
         ev[n_ev, 0] = k
         ev[n_ev, 1] = codigo
         ev[n_ev, 2] = orden
@@ -683,8 +693,11 @@ def simular(
                 cap_t += 2
     ops = np.zeros((cap_t, 19))
     n_ops = 0
-    ev = np.zeros((2 * n + 16, 4))
+    ev = np.zeros((2 * n + 16 + N_CONT, 4))
     n_ev = 0
+    cont0 = 2 * n + 16  # la primera fila de los contadores
+    # La barra de la señal del último rechazo de cada orden, por lote [0] y por margen [1].
+    rech_j = np.full((2, n_ord), -2, np.int64)
     equity = np.zeros(n)
     balance = capital
     margen_usado = 0.0
@@ -1094,6 +1107,9 @@ def simular(
             lotes = np.floor(lotes / lote_paso + 1e-9) * lote_paso
             if lotes < lote_min - 1e-12:
                 n_ev = _evento(ev, n_ev, k, RECHAZO_LOTE, o, lotes)
+                if j_sen != rech_j[0, o] and j_sen != rech_j[0, o] + 1:
+                    ev[cont0 + C_EPI_LOTE, 3] += 1.0
+                rech_j[0, o] = j_sen
                 continue
             lotes = min(lotes, lote_max)
             req = lotes * contrato * entrada * conv[k] / apal
@@ -1102,6 +1118,9 @@ def simular(
                 req = 0.0
             elif margen_usado + req > eq_actual:
                 n_ev = _evento(ev, n_ev, k, RECHAZO_MARGEN, o, req)
+                if j_sen != rech_j[1, o] and j_sen != rech_j[1, o] + 1:
+                    ev[cont0 + C_EPI_MARGEN, 3] += 1.0
+                rech_j[1, o] = j_sen
                 continue
             p = -1
             for pp in range(min(p_hi + 1, cap_p)):
@@ -1124,6 +1143,13 @@ def simular(
                 prop_estado[5] += 1.0
                 prop_estado[6] = dia_num[k]
             p_papel[p] = en_papel
+            # Un episodio de rechazo que acaba abriéndose en un reintento (la misma señal o la
+            # barra siguiente) no es una entrada perdida: se recupera. Solo cambia contadores.
+            # La entrada en papel del Self-Healer también cierra el episodio: no se perdió.
+            for x in range(2):
+                if j_sen == rech_j[x, o] or j_sen == rech_j[x, o] + 1:
+                    ev[cont0 + C_EPI_LOTE + x, 3] -= 1.0
+                    rech_j[x, o] = -2
             if en_papel:
                 n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)
             p_sl[p] = sl

@@ -37,6 +37,8 @@ registro de pruebas. Ningún holdout se abrió.
 
 ## Resultados (2026-11-13)
 
+Esta medida se hizo con lotes reales y una cuenta de 10 000. Las filas de `78343-lunes-ibs` en GBR.IDX (sin operaciones: todas las entradas perdidas por el lote mínimo) y de `78293-ruptura-londres` en XAUUSD (2184 rechazos por lote mínimo, según `docs/revision-plan-2026-11-14.md`) quedan como **medida no válida**. La variante `78343-lunes-ibs-riesgo1` ya no hace falta con lotes exactos: fue un apaño del lote mínimo. Su grafo se queda en la carpeta como registro.
+
 | Grafo | Activo | Veredicto | Por qué cae |
 |---|---|---|---|
 | `78343-lunes-ibs` | ES | rechazada | 28 operaciones fuera de muestra (mínimo 30) y 108 en total; no le gana a entrar a la misma hora cada día del mismo lado (t = 1,68, hace falta 2): lo que gana es la deriva del índice |
@@ -59,5 +61,20 @@ el índice. Las dos rupturas del oro coinciden con lo que ya mostró la fase 13 
 Si se quiere seguir por aquí, lo único que falta por medir con sentido es la ORB de Crabel (78259),
 y necesita un nodo nuevo (el precio de apertura de una sesión), con su plan, sus pruebas y su
 plantilla MQL.
+
+## Medida repetida (fase 14, 2026-11-15)
+
+Las seis parejas, con lotes exactos (`docs/plan-fase-14.md`, ADR-0060). Detalle en [`docs/fondeo/diagnostico.md`](../diagnostico.md).
+
+| Grafo | Activo | Operaciones | Sharpe de la prueba | Veredicto | Por qué cae |
+|---|---|---|---|---|---|
+| `78343-lunes-ibs` | ES | 108 | 0,57 | rechazado | Tamaño de muestra: 28 operaciones fuera de muestra (mínimo 30) y 108 en total (mínimo 100) |
+| `78343-lunes-ibs` | GBR.IDX | 104 | -0,29 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -0,29 (mínimo 0,5) |
+| `78293-ruptura-londres` | XAUUSD | 4710 | -2,59 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -2,59 (mínimo 0,5) |
+| `68082-falsa-ruptura` | XAUUSD | 12122 | -4,97 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -4,97 (mínimo 0,5) |
+| `68082-falsa-ruptura` | ES | 8729 | -4,44 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba -4,44 (mínimo 0,5) |
+| `74135-cruce-ema` | EURUSD | 4663 | 0,13 | rechazado | Rendimiento fuera de muestra: Sharpe del tramo de prueba 0,13 (mínimo 0,5) |
+
+Las seis siguen rechazadas. Solo la falsa ruptura en el oro tiene descartes por lote (876 episodios). Ningún holdout abierto.
 
 Resultados sobre datos pasados.

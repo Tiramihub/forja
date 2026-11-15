@@ -1,7 +1,7 @@
 # Plan de la fase 14: medida válida
 
-**Estado:** borrador, pendiente de que lo revise Adrián (2026-11-14). Segunda versión, rehecha tras
-la auditoría (al final).
+**Estado:** cerrada (2026-11-15). Aprobado el 2026-11-14, con el 10 % como frontera de «no
+operable» y la tarea semanal del seguimiento. Segunda versión, rehecha tras la auditoría (al final).
 
 ## El objetivo y el camino
 
@@ -197,6 +197,18 @@ Para la fase 15 (se pueden contestar ya o al planificarla):
 5. **Cupo de la suscripción:** escribir cientos de fichas con un modelo gasta parte del plan de
    Claude Code.
 6. **Criptos:** solo si la empresa de fondeo o el bróker de binarias las ofrecen.
+
+## Avance
+
+- Los lotes exactos y los contadores de descartes están en el motor. La batería pasa con 1491 pruebas, con golden, instantáneas MQL y paridad con lotes reales sin regenerar.
+- `forja validar`, `forja fondeo`, la validación por lotes y la cartera miden la ventaja con lotes exactos y la operabilidad con lotes reales.
+- Una auditoría de método del código encontró seis fallos (el más grave, que `forja validar` seguía con lotes reales). Se corrigieron antes de medir.
+- Las 26 parejas se repitieron y las 26 salen rechazadas. Ninguna perdió entradas por el lote
+  mínimo salvo la falsa ruptura en el oro, donde la cuenta llega a cero (876 entradas después de
+  eso). Por margen se perdieron 3 entradas en la ORB de Europa en GDAXI y 1 en la deriva nocturna
+  en ES.
+- El diagnóstico está en `docs/fondeo/diagnostico.md` y el caso del oro en `docs/fondeo/diagnostico-oro.md`.
+- La tarea semanal `forja-seguimiento-audnzd` está creada. Su primera ejecución dejó el seguimiento en 8 contratos y 6 aciertos, en curso.
 
 ## Auditoría (2026-11-14)
 
