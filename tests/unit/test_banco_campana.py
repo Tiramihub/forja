@@ -553,3 +553,24 @@ def test_la_cli(entorno: dict[str, Any], tmp_path: Path, monkeypatch: pytest.Mon
     salida = capsys.readouterr().out
     assert "Resultados sobre datos pasados." in salida
     assert main([*base, "medir", *comun, "--matriz", str(tmp_path / "no.json")]) == 1
+
+
+def test_la_temporalidad_la_pone_la_campana_no_el_grafo(
+    entorno: dict[str, Any], tmp_path: Path
+) -> None:
+    """Un grafo con `timeframe` M5 (el de las fichas sin temporalidad) se mide en la del mercado."""
+    p = next(x for x in patrones("M15") if x.clave == "rachas:tras 3 barras al alza")
+    g5 = grafo(p, "corto", "M5")
+    (tmp_path / "g.json").write_text(g5.model_dump_json(exclude_none=True), encoding="utf-8")
+    indice = tmp_path / "i.json"
+    indice.write_text(json.dumps({"reglas": [{
+        "id": "x.corto", "ficha_id": "x", "lado": "corto", "grafo": "g.json",
+        "hash": hash_logica(g5), "temporalidades": ["M15"],
+        "fecha_publicacion": "2015-06-01T00:00:00+00:00"}]}), encoding="utf-8")  # fmt: skip
+    [r] = bc.cargar_indice(indice, tmp_path)
+    m = _mercado(entorno["almacen"], "EURUSD")
+    esperada = bc.SenalesDeGrafos(
+        bc.cargar_indice(entorno["indice"], entorno["raiz"]), entorno["raiz"]
+    ).senal(next(x for x in bc.cargar_indice(entorno["indice"], entorno["raiz"])
+                 if x.id == "r.sube3.corto"), m)  # fmt: skip
+    assert (bc.SenalesDeGrafos([r], tmp_path).senal(r, m) == esperada).all()
