@@ -1,12 +1,11 @@
 # Plan del objetivo 1 M: de retos de 5.000 a 1.000.000 de capital fondeado en un año
 
-**Estado:** borrador, segunda versión (2026-11-16), pendiente de que lo apruebe Adrián junto con
-ADR-0062. La primera versión pasó por dos auditores y no se aprobó; esta incorpora sus
+**Estado:** aprobado por Adrián (2026-11-16), junto con ADR-0062. Segunda versión. La primera versión pasó por dos auditores y no se aprobó; esta incorpora sus
 correcciones (al final) y **no ha pasado una segunda vuelta**. Lo escribió el modelo que coordina
 (Fable 5.2) en su último día, para que lo ejecuten Opus, Sonnet y Haiku sin él.
 
-> **Hasta que Adrián apruebe este documento y ADR-0062, lo único que se ejecuta es §8** (cerrar la
-> fase 15).
+> **Orden:** primero se cierra la fase 15 (§8). Después, la fase 16, con su plan
+> (`docs/plan-fase-16.md`) aprobado antes de programar. Una fase a la vez.
 
 ## 1. El objetivo, con su definición
 

@@ -922,7 +922,9 @@ saltarse la validación.
   de consistencia (ningún día por encima del X % del beneficio), restricciones de noticias
   y fin de semana, apalancamiento.
 - No se incluyen reglas de empresas reales precargadas, porque cambian; el usuario las
-  copia de la web de la empresa.
+  copia de la web de la empresa. **Cambio (ADR-0062):** para el objetivo 1 M, un agente las lee
+  de la página oficial (solo lectura, sin cuenta), cada cifra con su URL y su fecha, y las guarda
+  en un `PerfilEmpresa`; si los términos de la web lo prohíben, las copia Adrián.
 - **Simulación:** probabilidad de pasar el challenge, de violar una regla y tiempo esperado
   hasta el objetivo, con bootstrap por días.
 - **Ajuste:** busca el riesgo por operación que maximiza la probabilidad de pasar sin
@@ -1112,7 +1114,9 @@ busca ventajas spot que paguen el coste y las mide contra las reglas de una cuen
 **Cambio (ADR-0059):** una decimocuarta, la 13, que mide cinco hipótesis registradas de antemano
 contra el challenge. **Cambio (ADR-0060):** una decimoquinta, la 14, que arregla la medida antes de
 buscar a escala. **Cambio (ADR-0061):** una decimosexta, la 15, que reúne un banco de reglas
-públicas y lo mide como binarias con el contrato corregido. Al final
+públicas y lo mide como binarias con el contrato corregido. **Cambio (ADR-0062):** cuatro más, de
+la 16 a la 19, hacia el objetivo de 1.000.000 $ de capital fondeado (`docs/plan-objetivo-1m.md`).
+Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1304,6 +1308,27 @@ spread anómalo. El seguimiento admite otro nivel de error y otro tope.
 - [ ] Calibración: como mucho 1 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
 - [ ] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md`
 - [ ] Las candidatas, con su fecha de publicación y su tramo posterior, listas para el examen
+
+### Fase 16: preparación del objetivo 1 M (ADR-0062)
+
+- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con la prueba que valida todos los perfiles y la de que la huella de los actuales no cambia
+- [ ] Las reglas reales de las empresas, cada cifra con su URL y su fecha, en `docs/fondeo/empresas/` y `docs/fondeo/empresas.md`
+- [ ] Puerta P0: lo que cada empresa permite (varias cuentas iguales, varias empresas, EA, país y cobro), decidida por Adrián
+- [ ] La escalera de referencia, pasada otra vez con los topes reales
+- [ ] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
+
+### Fase 17: campaña spot con reglas generadas (ADR-0062)
+
+Sus criterios se fijan en su plan. Sustituye a la campaña spot del banco que ADR-0061 dejaba para
+la fase 16. Termina en la puerta P1 (y, si hace falta, P1b).
+
+### Fase 18: escalera y reto (ADR-0062)
+
+Solo si la fase 17 cumple P1. `forja escalera`, el riesgo por fase y la cartera, con su ADR.
+
+### Fase 19: operación (ADR-0062)
+
+Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

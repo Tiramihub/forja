@@ -1,7 +1,7 @@
 # ADR-0062: el objetivo 1 M de capital fondeado y las fases 16 a 19
 
-**Fecha:** 2026-11-16. **Estado:** propuesta (pendiente de que Adrián apruebe
-`docs/plan-objetivo-1m.md`).
+**Fecha:** 2026-11-16. **Estado:** aceptada (Adrián aprobó `docs/plan-objetivo-1m.md` el
+2026-11-16).
 
 **Contexto.**
 - Adrián fija un objetivo nuevo para Forja, que se añade a lo que hay y no cancela nada: llegar a
@@ -13,7 +13,7 @@
 - La fase 15 enseñó que leer reglas públicas rinde poco (24 fichas montables de 235 ficheros) y que
   ninguna puede confirmarse en el histórico por su fecha de publicación.
 
-**Decisión (si se aprueba).**
+**Decisión.**
 - Se añaden a §15 cuatro fases, una a la vez, cada una con su plan aprobado antes de programar:
   - **16, preparación:** el modelo de datos de una empresa (`PerfilEmpresa`, aparte de
     `PerfilProp`, que no se toca), las reglas reales de las empresas leídas de sus webs oficiales,
@@ -33,8 +33,7 @@
 - Las puertas P0, P1, P1b y P2 del plan son parte de la decisión: sin P1 no hay fase 18.
 
 **Consecuencias.**
-- §12 y §15 marcan el cambio cuando se apruebe; hasta entonces solo se ejecuta el cierre de la
-  fase 15.
+- §12 y §15 marcan el cambio. La fase 16 empieza cuando se cierre la 15.
 - Lo aplazado de la fase 15 (la Strategy Library de QuantConnect y el PDF de las 151 estrategias)
   deja de tener fase asignada: se retoma solo si la fase 17 pide más reglas.
 - Si el 2027-02-28 no hay ninguna estrategia que cumpla P1, el objetivo de un año se replantea con
