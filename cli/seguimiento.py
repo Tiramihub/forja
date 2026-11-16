@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from cli.config import raiz_almacen
+from core.binarias.seguimiento import ALFA, TOPE
 from core.data.almacen import Almacen
 from core.data.descargar import DiscoInsuficiente, ErrorDescarga
 from core.flujos import seguimiento as sg
@@ -44,7 +45,10 @@ def _nuevo(args: argparse.Namespace) -> int:
     almacen = Almacen(raiz_almacen())
     try:
         with Registro(almacen.raiz / "forja.sqlite") as registro:
-            r = sg.nuevo_seguimiento(Path(args.carpeta), almacen=almacen, registro=registro)
+            r = sg.nuevo_seguimiento(
+                Path(args.carpeta), almacen=almacen, registro=registro, alfa=args.alfa,
+                tope=args.tope,
+            )  # fmt: skip
     except (sg.SeguimientoYaExiste, OSError, KeyError, ValueError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -91,4 +95,6 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("accion", nargs="?", choices=["nuevo"], help="nuevo: congela una regla")
     p.add_argument("carpeta", nargs="?", help="con nuevo: la carpeta binaria-… de la regla")
     p.add_argument("--hasta", help="AAAA-MM-DD exclusivo; por defecto, hoy")
+    p.add_argument("--alfa", type=float, default=ALFA, help="con nuevo: nivel de error (0,05)")
+    p.add_argument("--tope", type=int, default=TOPE, help="con nuevo: contratos como mucho (800)")
     p.set_defaults(func=_despachar)
