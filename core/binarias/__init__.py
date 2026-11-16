@@ -87,6 +87,7 @@ class Resultados:
     vencimiento: int = 1
     anomalo: np.ndarray | None = None  # entra o vence en una barra de spread anómalo (fase 11)
     huecos: np.ndarray | None = None  # contrato 4: cruza un hueco (le falta alguna barra)
+    sin_anomalas: bool = False  # `valido` ya no incluye los contratos de barras anómalas
 
 
 def hay_hueco(ts: np.ndarray, paso_ns: int, vencimiento: int) -> np.ndarray:
@@ -143,7 +144,7 @@ def resultados(
         m, vencimiento, sin_anomalas=sin_anomalas, sin_huecos=sin_huecos
     )
     return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin,
-                      vencimiento, anomalo, huecos)  # fmt: skip
+                      vencimiento, anomalo, huecos, sin_anomalas)  # fmt: skip
 
 
 @dataclass
@@ -188,11 +189,33 @@ def medir(
 
 @dataclass
 class MedidaV4(MedidaBinaria):
-    """La medida del contrato 4: la `base` es la ponderada por hora y `huecos` cuenta los contratos
-    (encendidos del tramo) que se descartaron por cruzar un hueco."""
+    """La medida del contrato 4. La `base` es la ponderada por celdas (hora × signo de la barra de
+    la señal); `base_hora` es la antigua, solo por hora, para ver cuánto de lo exigido es reversión
+    de una barra; `huecos` cuenta los contratos (encendidos del tramo) descartados por un hueco."""
 
     huecos: int = 0
     contrato: str = CONTRATO_4
+    base_hora: float = float("nan")
+
+
+@dataclass
+class Estratos:
+    """Con qué se estratifica la tasa base del contrato 4: la hora del servidor de la barra de
+    entrada (*t + 1*) y el signo de la barra de la señal (*t*, de su apertura a su cierre, en el
+    precio medio: -1 baja, 0 plana, +1 sube)."""
+
+    hora: np.ndarray
+    signo: np.ndarray
+
+    @classmethod
+    def solo_hora(cls, hora: np.ndarray) -> Estratos:
+        """Sin estratificar por el signo (todas planas): la base antigua. Para pruebas."""
+        return cls(np.asarray(hora, np.int64), np.zeros(len(hora), np.int8))
+
+    def celdas(self, direccion: int) -> np.ndarray:
+        """Por barra: hora × 3 + (0 la barra cerró en contra de la apuesta, 1 plana, 2 a favor)."""
+        out: np.ndarray = self.hora * 3 + (direccion * self.signo.astype(np.int64) + 1)
+        return out
 
 
 def hora_de_entrada(m: Mercado) -> np.ndarray:
@@ -203,19 +226,35 @@ def hora_de_entrada(m: Mercado) -> np.ndarray:
     return out
 
 
-def _base_por_hora(gana: np.ndarray, todos: np.ndarray, sel: np.ndarray, hora: np.ndarray) -> float:
-    """El acierto de entrar en todas las barras del tramo, hora a hora, ponderado por la parte de
-    los contratos de la regla (`sel`) que entra a cada hora. Las horas sin barras para la base se
+def estratos(m: Mercado) -> Estratos:
+    b = m.barra
+    return Estratos(hora_de_entrada(m), np.sign(b.mc() - b.mo()).astype(np.int8))
+
+
+def _base_por_celdas(
+    gana: np.ndarray, todos: np.ndarray, sel: np.ndarray, celda: np.ndarray, n_celdas: int
+) -> float:
+    """El acierto de entrar en todas las barras del tramo, celda a celda, ponderado por la parte de
+    los contratos de la regla (`sel`) que entra en cada celda. Las celdas sin barras para la base se
     dejan fuera y el reparto se renormaliza."""
-    horas = 24
-    en_base = hora[todos]
-    n_base = np.bincount(en_base, minlength=horas)
-    ganados = np.bincount(en_base, weights=gana[todos], minlength=horas)
-    peso = np.bincount(hora[sel], minlength=horas).astype(float)
+    en_base = celda[todos]
+    n_base = np.bincount(en_base, minlength=n_celdas)
+    ganados = np.bincount(en_base, weights=gana[todos], minlength=n_celdas)
+    peso = np.bincount(celda[sel], minlength=n_celdas).astype(float)
     ok = (peso > 0) & (n_base > 0)
     if not ok.any():
         return float("nan")
     return float((peso[ok] * ganados[ok] / n_base[ok]).sum() / peso[ok].sum())
+
+
+def exigir_contrato_4(r: Resultados) -> None:
+    """Los resultados del contrato 4 tienen que venir sin huecos y sin barras anómalas: si no, la
+    medida saldría etiquetada «4» con la validez del 3."""
+    if r.huecos is None or not r.sin_anomalas:
+        raise ValueError(
+            "los resultados no son los del contrato 4 (sin huecos y sin barras anómalas): "
+            "usa resultados_de(m, v, '4')"
+        )
 
 
 def medir_v4(
@@ -224,28 +263,34 @@ def medir_v4(
     direccion: int,
     pago: float,
     tramo: np.ndarray,
-    hora: np.ndarray,
+    est: Estratos,
 ) -> MedidaV4:
     """El contrato 4 en un tramo, en una sola dirección. `r` tiene que venir de
-    `resultados(..., sin_huecos=True)` y `hora` de `hora_de_entrada`. Lo exigido es el mayor entre
-    el punto de equilibrio y la tasa base de las horas en que entra la regla."""
+    `resultados_de(m, v, "4")` (se comprueba) y `est` de `estratos(m)`. Lo exigido es el mayor entre
+    el punto de equilibrio y la tasa base de las celdas (hora de entrada × signo de la barra de la
+    señal frente a la apuesta) en que entra la regla: apostar contra la barra anterior no es una
+    ventaja si ya acierta por eso (el control del ADR-0005, una barra)."""
+    exigir_contrato_4(r)
     gana = r.gana_largo if direccion > 0 else r.gana_corto
     todos = tramo & r.valido
     sel = contratos(senal, todos, r.vencimiento)
     n = int(sel.sum())
     huecos = int((encendidos(senal) & tramo & r.huecos).sum()) if r.huecos is not None else 0
     if n:
-        base = _base_por_hora(gana, todos, sel, hora)
+        base = _base_por_celdas(gana, todos, sel, est.celdas(direccion), 72)
+        base_hora = _base_por_celdas(gana, todos, sel, est.hora, 24)
     else:
-        base = float(gana[todos].mean()) if todos.any() else float("nan")
+        base = base_hora = float(gana[todos].mean()) if todos.any() else float("nan")
     exigido = max(equilibrio(pago), base if np.isfinite(base) else 0.0)
     k = int(gana[sel].sum())
     acierto = k / n if n else float("nan")
     if n < MIN_CONTRATOS:
         return MedidaV4(n, k, acierto, base, exigido, 1.0,
-                        rendimiento(acierto, pago) if n else float("nan"), 1.0, huecos)  # fmt: skip
+                        rendimiento(acierto, pago) if n else float("nan"), 1.0, huecos,
+                        CONTRATO_4, base_hora)  # fmt: skip
     p = float(stats.binomtest(k, n, exigido, alternative="greater").pvalue)
-    return MedidaV4(n, k, acierto, base, exigido, p, rendimiento(acierto, pago), 1.0, huecos)
+    return MedidaV4(n, k, acierto, base, exigido, p, rendimiento(acierto, pago), 1.0, huecos,
+                    CONTRATO_4, base_hora)  # fmt: skip
 
 
 def resultados_de(m: Mercado, vencimiento: int, contrato: str) -> Resultados:
@@ -264,7 +309,7 @@ def medir_de(m: Mercado, r: Resultados, senal: np.ndarray, direccion: int, pago:
     if contrato == CONTRATO_3:
         return medir(r, senal, direccion, pago, tramo)
     if contrato == CONTRATO_4:
-        return medir_v4(r, senal, direccion, pago, tramo, hora_de_entrada(m))
+        return medir_v4(r, senal, direccion, pago, tramo, estratos(m))
     raise ValueError(f"contrato binario desconocido: {contrato!r}")
 
 
@@ -314,9 +359,11 @@ def tramo_de_contratos(m: Mercado, tramo_t: np.ndarray, frontera_ns: int | None,
 
 
 def estable(r: Resultados, senal: np.ndarray, direccion: int, pago: float,
-            tramo: np.ndarray, hora: np.ndarray | None = None) -> bool:  # fmt: skip
+            tramo: np.ndarray, hora: Estratos | None = None) -> bool:  # fmt: skip
     """El acierto supera lo exigido en cada tercio del tramo (como la radiografía). Con `hora`, la
-    medida es la del contrato 4."""
+    medida es la del contrato 4 (y `r` tiene que ser la del contrato 4)."""
+    if hora is not None:
+        exigir_contrato_4(r)
     idx = np.flatnonzero(tramo)
     if len(idx) < 3:
         return False

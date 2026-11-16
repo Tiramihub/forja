@@ -607,11 +607,16 @@ def medida_examen(
     return medir_de(m, r, senal, direccion, pago, tramo, contrato)
 
 
-def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> ResultadoBinarias:
+def examen_binario(
+    carpeta: Path, *, almacen: Almacen, registro: Registro, n_candidatas: int = 1
+) -> ResultadoBinarias:
     """El holdout de la regla, una sola vez por activo (ADR-0003): solo si antes del corte ya
-    supera lo exigido (p < 0,05 en todo el tramo). Superado si en el holdout también."""
+    supera lo exigido (p < 0,05 en todo el tramo). Superado si en el holdout también, con el umbral
+    dividido entre `n_candidatas`, las candidatas examinadas (por defecto 1: 0,05)."""
     from core.graph.migrar import cargar_fichero
 
+    if n_candidatas < 1:
+        raise ExamenBinarioNoPermitido("el número de candidatas examinadas es de al menos 1")
     # Todo lo que puede fallar va antes de abrir el holdout: una apertura sin veredicto se gasta.
     carpeta = Path(carpeta).resolve()
     manifiesto = (carpeta.relative_to(almacen.raiz.resolve()) / "binaria.json").as_posix()
@@ -647,7 +652,8 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
         s, tf, hash_logica(g), familia=hash_familia(g)
     )
     x = medida_examen(m, senal, d, v, pago, corte, contrato)
-    supera = x.p < 0.05
+    umbral = 0.05 / n_candidatas
+    supera = x.p < umbral
     veredicto = "superado" if supera else "rechazado"
     registro.registrar(
         Prueba(
@@ -672,7 +678,13 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
     )
     registro.cerrar_holdout(apertura.id, veredicto)
     datos["examen"] = _limpio(
-        {"veredicto": veredicto, "medida": x.a_dict(), "aperturas": apertura.previas + 1}
+        {
+            "veredicto": veredicto,
+            "medida": x.a_dict(),
+            "aperturas": apertura.previas + 1,
+            "n_candidatas": n_candidatas,
+            "umbral": umbral,
+        }
     )
     _escribir(carpeta, "binaria.json", datos)
     return ResultadoBinarias(carpeta, datos, [])

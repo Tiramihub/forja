@@ -75,7 +75,10 @@ def lanzar_binaria(args: argparse.Namespace, progreso: Progreso | None = None) -
     almacen = Almacen(raiz_almacen())
     with Registro(almacen.raiz / "forja.sqlite") as registro:
         if args.examen:
-            return examen_binario(Path(args.examen), almacen=almacen, registro=registro)
+            return examen_binario(
+                Path(args.examen), almacen=almacen, registro=registro,
+                n_candidatas=args.candidatas,
+            )  # fmt: skip
         return binaria_regla(
             Path(args.estrategia),
             args.data.upper(),
@@ -146,6 +149,12 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--vencimiento", type=int, default=1, help="en barras")
     p.add_argument("--pago", type=float, default=PAGO, help="lo que paga un acierto (0,8 = 80 %%)")
     p.add_argument("--examen", help="carpeta de una medida: abre su holdout, una vez")
+    p.add_argument(
+        "--candidatas",
+        type=int,
+        default=1,
+        help="con --examen: candidatas examinadas; el umbral 0,05 se divide entre ellas",
+    )
     p.add_argument(
         "--contrato",
         choices=["3", "4"],

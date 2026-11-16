@@ -25,7 +25,7 @@ from core.binarias import (
     CONTRATO_4,
     MedidaBinaria,
     estable,
-    hora_de_entrada,
+    estratos,
     medir,
     medir_v4,
     resultados,
@@ -80,7 +80,7 @@ def descubrir(
     (su inversa no es una regla publicada)."""
     out: list[FilaBinaria] = []
     v4 = contrato == CONTRATO_4
-    hora = hora_de_entrada(m) if v4 else None
+    hora = estratos(m) if v4 else None
     for v in vencimientos:
         r = resultados(m, v, sin_anomalas=True, sin_huecos=v4)
         tramo = _desc(m, t, v)
@@ -116,7 +116,7 @@ def parejas(
     descubrimiento."""
     out: list[FilaBinaria] = []
     v4 = contrato == CONTRATO_4
-    hora = hora_de_entrada(m) if v4 else None
+    hora = estratos(m) if v4 else None
     grupos: dict[tuple[int, int], list[FilaBinaria]] = {}
     for h in hipotesis:
         if len(h.claves) == 1:
@@ -155,7 +155,7 @@ def confirmar(
     tramo = _conf(m, t, fila.vencimiento)
     if contrato == CONTRATO_4:
         r = resultados(m, fila.vencimiento, sin_anomalas=True, sin_huecos=True)
-        return medir_v4(r, senal_de(fila, sen), fila.direccion, pago, tramo, hora_de_entrada(m))
+        return medir_v4(r, senal_de(fila, sen), fila.direccion, pago, tramo, estratos(m))
     r = resultados(m, fila.vencimiento, sin_anomalas=True)
     return medir(r, senal_de(fila, sen), fila.direccion, pago, tramo)
 

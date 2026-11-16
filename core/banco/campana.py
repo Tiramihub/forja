@@ -31,11 +31,12 @@ import numpy as np
 
 from core.binarias import (
     CONTRATO_4,
+    Estratos,
     MedidaV4,
     Resultados,
     contratos,
     estable,
-    hora_de_entrada,
+    estratos,
     medir_v4,
     resultados_de,
     tramo_de_contratos,
@@ -230,7 +231,7 @@ class Activo:
     _tramos: dict[str, Tramos] = field(default_factory=dict)
     _senales: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
     _resultados: dict[tuple[str, int], Resultados] = field(default_factory=dict)
-    _horas: dict[str, np.ndarray] = field(default_factory=dict)
+    _horas: dict[str, Estratos] = field(default_factory=dict)
 
     def tramos(self, tf: str) -> Tramos:
         if tf not in self._tramos:
@@ -247,9 +248,9 @@ class Activo:
             self._resultados[(tf, v)] = resultados_de(self.mercados[tf], v, CONTRATO)
         return self._resultados[(tf, v)]
 
-    def hora(self, tf: str) -> np.ndarray:
+    def hora(self, tf: str) -> Estratos:
         if tf not in self._horas:
-            self._horas[tf] = hora_de_entrada(self.mercados[tf])
+            self._horas[tf] = estratos(self.mercados[tf])
         return self._horas[tf]
 
     def tramo_descubrimiento(self, tf: str, v: int) -> np.ndarray:
@@ -383,15 +384,33 @@ def confirmar_activo(
 
 
 def es_candidata(
-    contaminada: bool, posterior: dict[str, Any] | None, confirmada: bool = False
+    contaminada: bool,
+    posterior: dict[str, Any] | None,
+    confirmada: bool = False,
+    confirmacion: dict[str, Any] | None = None,
+    umbral: float | None = None,
 ) -> bool:
-    """Sin contaminar, la candidata es la confirmada. Contaminada, solo si el tramo posterior a la
-    publicación tiene `MIN_POSTERIOR` contratos o más con acierto por encima de lo exigido."""
+    """Sin contaminar, la candidata es la confirmada. Contaminada, las tres a la vez: (a) el tramo
+    posterior a la publicación tiene `MIN_POSTERIOR` contratos o más; (b) su binomial a una cola
+    frente a lo exigido da p < `umbral` (Bonferroni: alfa entre las contaminadas con tramo posterior
+    medible); (c) la confirmación contaminada no la contradice: su acierto supera lo exigido."""
     if not contaminada:
         return confirmada
-    if not posterior or posterior.get("acierto") is None or posterior.get("exigido") is None:
+    if not posterior or umbral is None or not confirmacion:
         return False
-    return bool(posterior["n"] >= MIN_POSTERIOR and posterior["acierto"] > posterior["exigido"])
+    if posterior.get("acierto") is None or posterior.get("p") is None:
+        return False
+    if confirmacion.get("acierto") is None or confirmacion.get("exigido") is None:
+        return False
+    return bool(
+        posterior["n"] >= MIN_POSTERIOR
+        and posterior["p"] < umbral
+        and confirmacion["acierto"] > confirmacion["exigido"]
+    )
+
+
+def _medible(posterior: dict[str, Any] | None) -> bool:
+    return bool(posterior and posterior["n"] >= MIN_POSTERIOR and posterior.get("p") is not None)
 
 
 def resolver(
@@ -400,31 +419,45 @@ def resolver(
     reglas: dict[str, Regla],
     alfa: float = ALFA,
 ) -> list[dict[str, Any]]:
-    """Une cada hipótesis con su confirmación, corrige las confirmaciones entre las hipótesis
-    (Benjamini-Hochberg, todas, también las contaminadas) y da el estado de cada una:
+    """Une cada hipótesis con su confirmación y da el estado de cada una:
 
-    - `confirmada`: sin contaminar y q < alfa (candidata);
-    - `no_confirmada`: sin contaminar y q >= alfa;
-    - `contaminada`: confirmación contaminada, pero su tramo posterior la hace candidata;
-    - `solo_seguimiento`: contaminada y sin tramo posterior que la respalde."""
+    - Las **no contaminadas** se corrigen entre ellas (Benjamini-Hochberg): `confirmada` si
+      q < alfa (candidata), `no_confirmada` si no. Las contaminadas no entran en esa corrección:
+      no cuentan y no aflojan el umbral de las limpias.
+    - Las **contaminadas** son candidatas solo con el tramo posterior a su fecha (`es_candidata`):
+      `contaminada` si lo son, `solo_seguimiento` si no. El umbral es alfa entre `m`, las
+      contaminadas con tramo posterior medible de toda la campaña."""
     por_clave = {(c["regla"], c["simbolo"], c["tf"], c["vencimiento"]): c for c in confirmaciones}
-    uni = []
-    for h in hipotesis:
-        c = por_clave[(h["regla"], h["simbolo"], h["tf"], h["vencimiento"])]
-        uni.append((h, c))
-    if uni:
-        q = benjamini_hochberg(np.array([c["confirmacion"]["p"] for _, c in uni], dtype=float))
-    else:
-        q = np.array([])
+    uni = [(h, por_clave[(h["regla"], h["simbolo"], h["tf"], h["vencimiento"])]) for h in hipotesis]
+    limpias = [c for _, c in uni if not c["contaminada"]]
+    if limpias:
+        q = benjamini_hochberg(np.array([c["confirmacion"]["p"] for c in limpias], dtype=float))
+        for c, qq in zip(limpias, q, strict=True):
+            c["confirmacion"]["q"] = float(qq)
+    m = sum(1 for _, c in uni if c["contaminada"] and _medible(c["posterior"]))
+    umbral = alfa / m if m else None
     out = []
-    for (h, c), qq in zip(uni, q, strict=True):
+    for h, c in uni:
         r = reglas[h["regla"]]
-        c["confirmacion"]["q"] = float(qq)
-        confirmada = bool(qq < alfa)
-        cand = es_candidata(c["contaminada"], c["posterior"], confirmada)
+        candidatura = None
         if c["contaminada"]:
+            c["confirmacion"]["q"] = None  # no cuenta: ni se corrige ni confirma
+            cand = es_candidata(True, c["posterior"], False, c["confirmacion"], umbral)
+            post = c["posterior"] or {}
+            candidatura = {
+                "posterior_p": post.get("p"),
+                "m": m,
+                "umbral": umbral,
+                "tramo_medible": _medible(c["posterior"]),
+                "la_confirmacion_no_contradice": bool(
+                    c["confirmacion"].get("acierto") is not None
+                    and c["confirmacion"]["acierto"] > c["confirmacion"]["exigido"]
+                ),
+            }
             estado = "contaminada" if cand else "solo_seguimiento"
         else:
+            confirmada = bool(c["confirmacion"]["q"] < alfa)
+            cand = es_candidata(False, None, confirmada)
             estado = "confirmada" if confirmada else "no_confirmada"
         out.append(
             {
@@ -442,6 +475,7 @@ def resolver(
                 "confirmacion": c["confirmacion"],
                 "contaminada": c["contaminada"],
                 "posterior": c["posterior"],
+                "candidatura": candidatura,
                 "estado": estado,
                 "candidata": bool(cand),
             }

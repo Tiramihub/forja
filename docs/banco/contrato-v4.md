@@ -9,6 +9,7 @@ holdout.
 |---|---|
 | Tasa base por hora: se calcula solo con las barras cuya entrada cae en las mismas horas del servidor que las de la regla, ponderadas por la parte de sus contratos de cada hora (mismo lado). Lo exigido sigue siendo el mayor entre el equilibrio y esa base | `core/binarias/__init__.py`: `medir_v4`, `hora_de_entrada` |
 | Sin huecos: el contrato solo vale si desde la barra de la señal (*t*) hasta la de vencimiento (*t+N*) las marcas de tiempo van seguidas a la distancia de la temporalidad (cuenta también el salto de la señal a la entrada: una señal del viernes que entra el domingo es una señal de 48 horas). Los descartados se cuentan (`huecos`) | `hay_hueco`, `resultados(..., sin_huecos=True)` |
+| Tasa base también por el signo de la barra de la señal (control de reversión de una barra, tipo ADR-0005): la barra *t* cerró a favor, en contra o plana respecto al lado del contrato; la base pondera por los contratos de la regla en cada celda hora × signo. `base_hora` guarda la antigua (solo por hora) | `Estratos`, `estratos`, `medir_v4` |
 | Una dirección: `cb.descubrir(..., direcciones=(1,))` mide solo ese lado; `medir_v4` ya mide un lado | `core/binarias/campana.py` |
 | El examen del holdout quita los contratos de barras anómalas (y los huecos), como la campaña | `medida_examen` en `core/flujos/binarias.py` |
 
@@ -24,6 +25,12 @@ mismo que antes (ver abajo). `nuevo_seguimiento` se niega a congelar una regla m
 mezclan dos medidas en una misma prueba de Wald. El bloqueo es provisional: se habilita cuando haya candidatas del banco, y entonces se decide lo
 exigido de la prueba de Wald.
 
+**Sobre la versión.** La tasa base por signo se añadió al contrato 4 después de escribir lo anterior:
+la versión sigue siendo «4» porque aún no se ha medido nada del banco con él. Las cifras de la
+campaña entera de abajo son de la versión anterior del 4 (solo por hora, continuidad de *t+1* a
+*t+N*) y no se repiten; con la base por signo lo exigido sube en más filas. Además, `medir_v4` y
+`estable` rechazan resultados que no vengan de `resultados_de(m, v, "4")`.
+
 ## Cuánto cambian las cifras anteriores
 
 ### AUDNZD M5 (descubrimiento y confirmación, sin holdout)
@@ -32,12 +39,14 @@ Misma regla, largo a 3 barras, pago del 80 %:
 
 | Tramo | Contrato 3 | Contrato 4 |
 |---|---|---|
-| Descubrimiento | 1305 / 2182 = 59,81 %, base 49,71 %, p 3,31e-5 | 1303 / 2178 = 59,83 %, base 49,70 %, p 3,13e-5 (40 descartados por hueco) |
-| Confirmación | 971 / 1619 = 59,98 %, base 49,95 %, p 1,81e-4 | 971 / 1618 = 60,01 %, base 49,92 %, p 1,62e-4 (73 descartados por hueco) |
+| Descubrimiento | 1305 / 2182 = 59,81 %, base 49,71 %, p 3,31e-5 | 1303 / 2178 = 59,83 %, base 53,25 % (solo por hora 49,70 %), p 3,13e-5 (40 descartados por hueco) |
+| Confirmación | 971 / 1619 = 59,98 %, base 49,95 %, p 1,81e-4 | 971 / 1618 = 60,01 %, base 51,55 % (solo por hora 49,92 %), p 1,62e-4 (73 descartados por hueco) |
 
-Unos pocos contratos menos por tramo (4 y 1) y nada más. La regla no entra a una hora concreta, así que la tasa base
-por hora casi coincide con la global (49,7 % frente a 49,7 %): lo exigido sigue siendo el equilibrio
-(55,6 %). AUDNZD no cambia.
+Unos pocos contratos menos por tramo (4 y 1). La base nueva (por hora y por signo de la barra de la
+señal) es de 53,3 % en el descubrimiento y 51,6 % en la confirmación, frente a 49,7 % y 49,9 % de la
+base solo por hora: de 3,5 y 1,6 puntos, es lo que AUDNZD «compra» por apostar al alza tras una barra
+grande a la baja (reversión de una barra). Lo exigido sigue siendo el equilibrio (55,6 %): la base
+no lo supera, así que AUDNZD no cambia (p 3,1e-5 y 1,6e-4).
 
 ### La campaña entera con el contrato 4
 

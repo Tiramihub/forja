@@ -295,16 +295,80 @@ def test_la_fecha_de_publicacion_marca_la_confirmacion_contaminada(
     assert e["contaminadas"] == sum(h["contaminada"] for h in r.datos["hipotesis"]) >= 1
 
 
-def test_candidata_solo_con_300_contratos_posteriores_por_encima_de_lo_exigido() -> None:
+def test_candidata_contaminada_con_las_tres_condiciones() -> None:
     from core.banco.campana import MIN_POSTERIOR, es_candidata
 
     assert MIN_POSTERIOR == 300
-    ok = {"n": 300, "acierto": 0.61, "exigido": 0.6}
-    assert es_candidata(True, ok) and not es_candidata(True, {**ok, "n": 299})
-    assert not es_candidata(True, {**ok, "acierto": 0.6})  # justo en lo exigido: no
-    assert not es_candidata(True, None)
+    post = {"n": 300, "acierto": 0.62, "exigido": 0.6, "p": 0.001}
+    conf = {"acierto": 0.61, "exigido": 0.6}
+    u = 0.05 / 4
+    assert es_candidata(True, post, False, conf, u)
+    assert not es_candidata(True, {**post, "n": 299}, False, conf, u)  # (a) tramo corto
+    assert not es_candidata(True, {**post, "p": 0.0125}, False, conf, u)  # (b) justo en el umbral
+    assert not es_candidata(True, {**post, "p": 0.2}, False, conf, u)  # acierto > exigido sin p
+    assert not es_candidata(True, post, False, {**conf, "acierto": 0.6}, u)  # (c) la contradice
+    assert not es_candidata(True, post, False, None, u)
+    assert not es_candidata(True, None, False, conf, u) and not es_candidata(
+        True, post, False, conf, None
+    )
     assert es_candidata(False, None, confirmada=True)  # sin contaminar: la confirmación manda
-    assert not es_candidata(False, ok, confirmada=False)
+    assert not es_candidata(False, post, confirmada=False)
+
+
+def _h(
+    regla: str, p_conf: float, contaminada: bool, post_p: float | None = None
+) -> tuple[dict, dict]:
+    hip = {"regla": regla, "simbolo": "EURUSD", "tf": "M15", "vencimiento": 1,
+           "medida": {"n": 2000}}  # fmt: skip
+    post = None
+    if contaminada:
+        post = {"n": 400 if post_p is not None else 10, "acierto": 0.62, "exigido": 0.58,
+                "p": post_p}  # fmt: skip
+    conf = {"regla": regla, "simbolo": "EURUSD", "tf": "M15", "vencimiento": 1,
+            "confirmacion": {"p": p_conf, "acierto": 0.6, "exigido": 0.57},
+            "contaminada": contaminada, "frontera": "2016-01-01T00:00:00Z",
+            "posterior": post}  # fmt: skip
+    return hip, conf
+
+
+def test_la_correccion_de_la_confirmacion_es_solo_entre_las_limpias() -> None:
+    from core.banco.campana import Regla, resolver
+
+    pares = [_h("a", 0.02, False), _h("b", 0.03, False)]
+    # Cuatro contaminadas con p muy pequeñas que, si entraran, aflojarían el umbral de las limpias.
+    pares += [_h(f"c{i}", 1e-9, True, post_p=1e-6) for i in range(4)]
+    reglas = {
+        h["regla"]: Regla(
+            h["regla"], h["regla"], "largo", None, "0" * 64, ("M15",), "2020-01-01T00:00:00Z", 0
+        )
+        for h, _ in pares
+    }
+    out = resolver([h for h, _ in pares], [c for _, c in pares], reglas)
+    por = {o["regla"]: o for o in out}
+    # BH entre solo a y b: q(b) = 0,03 · 2 / 2 y q(a) = mín(0,02 · 2 / 1, q(b)) (con las otras
+    # saldrían q mucho menores).
+    assert por["a"]["confirmacion"]["q"] == pytest.approx(0.03)
+    assert por["b"]["confirmacion"]["q"] == pytest.approx(0.03)
+    assert por["a"]["estado"] == por["b"]["estado"] == "confirmada"
+    for i in range(4):
+        c = por[f"c{i}"]
+        assert c["confirmacion"]["q"] is None and c["estado"] == "contaminada" and c["candidata"]
+        assert c["candidatura"]["m"] == 4 and c["candidatura"]["umbral"] == pytest.approx(0.0125)
+        assert c["candidatura"]["posterior_p"] == 1e-6
+
+
+def test_bonferroni_de_las_contaminadas_con_tramo_posterior_medible() -> None:
+    from core.banco.campana import Regla, resolver
+
+    # m = 2 (solo dos tienen tramo posterior medible): umbral 0,025; p = 0,03 no pasa, 0,01 sí.
+    pares = [_h("x", 0.5, True, 0.01), _h("y", 0.5, True, 0.03), _h("z", 0.5, True, None)]
+    reglas = {h["regla"]: Regla(h["regla"], h["regla"], "largo", None, "0" * 64, ("M15",),
+                                "2020-01-01T00:00:00Z", 0) for h, _ in pares}  # fmt: skip
+    por = {o["regla"]: o for o in resolver([h for h, _ in pares], [c for _, c in pares], reglas)}
+    assert por["x"]["estado"] == "contaminada" and por["x"]["candidatura"]["m"] == 2
+    assert por["y"]["estado"] == "solo_seguimiento" and por["z"]["estado"] == "solo_seguimiento"
+    assert por["z"]["candidatura"]["tramo_medible"] is False
+    assert por["y"]["candidatura"]["umbral"] == pytest.approx(0.025)
 
 
 def test_la_publicacion_posterior_al_corte_no_tiene_tramo_posterior(
