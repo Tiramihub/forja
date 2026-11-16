@@ -104,22 +104,19 @@ def hay_hueco(ts: np.ndarray, paso_ns: int, vencimiento: int) -> np.ndarray:
     return out
 
 
-def resultados(
+def validez(
     m: Mercado, vencimiento: int, *, sin_anomalas: bool = False, sin_huecos: bool = False
-) -> Resultados:
-    """Con `sin_anomalas`, los contratos que entran o vencen en una barra de spread anómalo no son
-    válidos (la campaña binaria desde el contrato 3, ADR-0057). Con `sin_huecos` (contrato 4), los
-    que cruzan un hueco tampoco: `huecos` marca los que se descartan por eso."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """Por barra *t*, si un contrato se puede abrir tras su cierre (existe *t + N* y hay precio de
+    entrada), si es anómalo y, con `sin_huecos`, si cruza un hueco. **No mira ningún resultado**:
+    sirve para contar los contratos de una señal antes de medir nada."""
     from core.binarias.cotizacion import contrato_anomalo
 
     b = m.barra
     n = b.n
-    mo, mc = b.mo(), b.mc()
     t = np.arange(n)
-    fin = np.minimum(t + vencimiento, n - 1)
-    entrada = np.r_[mo[1:], np.nan]  # la apertura de t + 1
+    entrada = np.r_[b.mo()[1:], np.nan]  # la apertura de t + 1
     valido = (t + vencimiento < n) & np.isfinite(entrada)
-    salida = mc[fin]
     anomalo = contrato_anomalo(m, vencimiento) & valido
     huecos = None
     if sin_huecos:
@@ -127,6 +124,24 @@ def resultados(
         valido = valido & ~huecos
     if sin_anomalas:
         valido = valido & ~anomalo
+    return valido, anomalo, huecos
+
+
+def resultados(
+    m: Mercado, vencimiento: int, *, sin_anomalas: bool = False, sin_huecos: bool = False
+) -> Resultados:
+    """Con `sin_anomalas`, los contratos que entran o vencen en una barra de spread anómalo no son
+    válidos (la campaña binaria desde el contrato 3, ADR-0057). Con `sin_huecos` (contrato 4), los
+    que cruzan un hueco tampoco: `huecos` marca los que se descartan por eso."""
+    b = m.barra
+    n = b.n
+    mo, mc = b.mo(), b.mc()
+    fin = np.minimum(np.arange(n) + vencimiento, n - 1)
+    entrada = np.r_[mo[1:], np.nan]
+    salida = mc[fin]
+    valido, anomalo, huecos = validez(
+        m, vencimiento, sin_anomalas=sin_anomalas, sin_huecos=sin_huecos
+    )
     return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin,
                       vencimiento, anomalo, huecos)  # fmt: skip
 

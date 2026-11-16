@@ -9,6 +9,7 @@ import core
 from cli import (
     autopro,
     backtest,
+    banco_campana,
     binarias,
     broker,
     campana,
@@ -86,6 +87,7 @@ def construir_parser() -> argparse.ArgumentParser:
     proyeccion.registrar(sub)
     campana.registrar(sub)
     binarias.registrar(sub)
+    banco_campana.registrar(sub)
     seguimiento.registrar(sub)
     broker.registrar(sub)
     fondeo.registrar(sub)
