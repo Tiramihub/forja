@@ -276,6 +276,20 @@ cierran la fase.
 5. **Cupo de la suscripción:** escribir y revisar unas 100 fichas con Sonnet, y una muestra con
    Opus.
 
+## Precisiones al implementar (2026-11-15)
+
+- **Clonado:** `--filter=blob:none` en vez de `--depth 1`, porque las fechas de publicación salen
+  del historial. Las demás precauciones no cambian.
+- **Fecha de publicación:** la del último commit que tocó el fichero. Es más tardía que la del plan
+  (el último cambio de parámetros), así que marca «contaminada» de más, nunca de menos.
+- **Ficha y generador:** la entrada de cada lado se escribe como un árbol de condición con
+  vocabulario fijo (operadores y operandos), y el generador lo traduce pieza a pieza. «Una función
+  por familia» pasa a ser una por tipo de pieza, con su caso conocido; lo no montable se cuenta por
+  la pieza que falta.
+- **Quién lee las fuentes:** un lanzador (`scripts/banco_fichas.py`) mete el fichero en el mensaje
+  y llama a Claude Code sin ninguna herramienta, desde una carpeta vacía. La respuesta se valida
+  contra el esquema y el hash, la URL y las fechas se toman del inventario, no del modelo.
+
 ## Auditoría (2026-11-15)
 
 **Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los
