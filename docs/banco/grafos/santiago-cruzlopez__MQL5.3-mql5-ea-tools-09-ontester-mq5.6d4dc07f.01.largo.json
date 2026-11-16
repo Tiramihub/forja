@@ -1,0 +1,124 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-0fbe8e9be0e8de76",
+  "nombre": "Banco: Pendiente de SMA(14) en dos barras seguidas (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "sma1",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "sma1.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace2",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "sma1.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace1.valor",
+        "b": "hace2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "sma1.valor",
+        "b": "hace1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2025-04-16T11:59:03-04:00\", \"ficha_id\": \"santiago-cruzlopez__MQL5.3-mql5-ea-tools-09-ontester-mq5.6d4dc07f.01\", \"fuente\": {\"repo_id\": \"santiago-cruzlopez__MQL5\", \"ruta\": \"3_MQL5_EA_Tools/09_OnTester.mq5\", \"sha256\": \"6d4dc07f10c508cf7360d6fc261802b7ad688ee258a9e173eb7beb3f2dcb169f\", \"url\": \"https://github.com/santiago-cruzlopez/MQL5\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-0511db176b913811",
+  "nombre": "Banco: Reversión en banda de Bollinger 2.5 con RSI extremo (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "bollinger1",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "desviaciones": {
+          "valor": 2.5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "bollinger1.inferior",
+        "b": "precio.close"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rsi1",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 30.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "bollinger1.inferior",
+        "b": "hace1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cmp4.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y3.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2022-08-20T19:00:35+06:00\", \"ficha_id\": \"iamshakibulislam__gbp-usd-forex-trading-mean-rever.pattern-trader-mq4.96cc9a7e.01\", \"fuente\": {\"repo_id\": \"iamshakibulislam__gbp-usd-forex-trading-mean-reversion-bot\", \"ruta\": \"pattern_trader.mq4\", \"sha256\": \"96cc9a7ea05aef1e9fb2333f9f82f6a9354747ea22ac37564fd62be41dbab0a6\", \"url\": \"https://github.com/iamshakibulislam/gbp-usd-forex-trading-mean-reversion-bot\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

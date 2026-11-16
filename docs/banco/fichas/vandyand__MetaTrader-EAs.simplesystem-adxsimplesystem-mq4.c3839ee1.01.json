@@ -1,288 +1,289 @@
 {
-  "nombre": "Contra el movimiento desde la hora de inicio con dirección DI",
-  "descripcion": "En el primer tick de la hora de inicio (9, hora del servidor) cierra la operación anterior de su magic number. Después compara la apertura de la barra actual con la apertura de la barra con índice igual a StartHour. Compra si la apertura actual es menor y +DI(48) supera a -DI(48). Vende si es mayor y -DI supera a +DI. El filtro de media (cierre anterior bajo/sobre la SMA 100) viene desactivado por defecto.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "57-62",
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "57",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": "57",
-          "tipo": "precio",
-          "campo": "apertura",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "resta",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "precio",
-            "campo": "apertura",
-            "desplazamiento": 9,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "constante",
-            "valor": 0,
-            "unidad": "puntos"
-          }
-        }
-      },
-      {
-        "fuente_lineas": "28-29,62",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 48
-          },
-          "salida": "mas_di",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 48
-          },
-          "salida": "menos_di",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      }
-    ]
-  },
-  "entrada_corta": {
-    "fuente_lineas": "72-77",
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "72",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "72",
-          "tipo": "precio",
-          "campo": "apertura",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "suma",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "precio",
-            "campo": "apertura",
-            "desplazamiento": 9,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "constante",
-            "valor": 0,
-            "unidad": "puntos"
-          }
-        }
-      },
-      {
-        "fuente_lineas": "28-29,77",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 48
-          },
-          "salida": "menos_di",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 48
-          },
-          "salida": "mas_di",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      }
-    ]
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "39-55",
-    "descripcion": "Al primer tick de la hora de inicio se cierra la operación abierta anterior con este magic number, antes de evaluar la nueva entrada.",
-    "parametros": {
-      "StartHour": 9
-    }
-  },
-  "stop": {
-    "fuente_lineas": "14,64,79",
-    "descripcion": "40 puntos (StopLoss*Point) desde el Bid, en ambos lados",
-    "parametros": {
-      "StopLoss": 40
-    }
-  },
-  "objetivo": {
-    "fuente_lineas": "13,64,79",
-    "descripcion": "40 puntos (TakeProfit*Point) desde el Bid en compras y desde el Ask en ventas",
-    "parametros": {
-      "TakeProfit": 40
-    }
-  },
-  "filtros": [
-    {
-      "fuente_lineas": "11,31-35,90-93",
-      "descripcion": "Solo opera en el primer tick de la hora del servidor igual a StartHour (9); fuera de esa hora se rearma el disparador",
-      "parametros": {
-        "StartHour": 9
-      }
+ "nombre": "Contra el movimiento desde la hora de inicio con dirección DI",
+ "descripcion": "En el primer tick de la hora de inicio (9, hora del servidor) cierra la operación anterior de su magic number. Después compara la apertura de la barra actual con la apertura de la barra con índice igual a StartHour. Compra si la apertura actual es menor y +DI(48) supera a -DI(48). Vende si es mayor y -DI supera a +DI. El filtro de media (cierre anterior bajo/sobre la SMA 100) viene desactivado por defecto.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "57-62",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "57",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "57",
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
     },
-    {
-      "fuente_lineas": "16-17,27,60,75",
-      "descripcion": "Filtro de media opcional, desactivado por defecto: compra si Close[1] < SMA(100) desplazada 1, vende si Close[1] > esa SMA",
-      "parametros": {
-        "UseMAFilter": false,
-        "MA_Period": 100
-      }
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "desconocida",
-  "simbolos": [],
-  "zona_horaria": "servidor",
-  "ejecucion": "dentro_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "11,57,72",
-      "nombre": "StartHour",
-      "valor": 9,
-      "nota": "hora del servidor; también se usa como índice de barra en Open[StartHour]"
-    },
-    {
-      "fuente_lineas": "12",
-      "nombre": "MinPipLimit",
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
       "valor": 0,
-      "nota": "se multiplica por Point, es decir, puntos"
-    },
-    {
-      "fuente_lineas": "13",
-      "nombre": "TakeProfit",
-      "valor": 40,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "14",
-      "nombre": "StopLoss",
-      "valor": 40,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "15",
-      "nombre": "Lots",
-      "valor": 1,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "16",
-      "nombre": "UseMAFilter",
-      "valor": false,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "17,27",
-      "nombre": "MA_Period",
-      "valor": 100,
-      "nota": "SMA sobre cierre, desplazamiento 1"
-    },
-    {
-      "fuente_lineas": "18",
-      "nombre": "ADX_Period",
-      "valor": 48,
-      "nota": ""
+      "unidad": "puntos"
+     }
     }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "+DI y -DI se leen con desplazamiento 0, la barra en formación, y pueden cambiar durante la barra"
-  },
-  "cambios": [
-    "Decide en el primer tick de la hora, con la barra en formación: Open[0] y el ADX con desplazamiento 0 son de la barra abierta. Para evaluarla al cierre habría que usar la barra recién cerrada.",
-    "El árbol conserva los índices literales del código (0 y 9), que son los de la barra en formación."
-  ],
-  "ambiguedades": [
-    "Línea 57 y 72: Open[StartHour] es la apertura de la barra con índice 9 (9 barras atrás), no la apertura de la hora 9. Solo coincide con la intención si el gráfico es H1 y no hay huecos. La temporalidad es la del gráfico y no está fijada.",
-    "Línea 31: Hour() es la hora del servidor, pero el primer tick de esa hora puede caer en una barra que no abre a las 9:00 según la temporalidad del gráfico.",
-    "Línea 48: el cierre previo usa el ticket encontrado por magic number; en el árbol no se modela, solo se describe en la salida."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Aclarar la temporalidad y el significado de Open[StartHour], y resolver el uso de la barra en formación (ADX y apertura con desplazamiento 0).",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Las mismas ambigüedades y el uso de datos de la barra en formación.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "vandyand__MetaTrader-EAs.simplesystem-adxsimplesystem-mq4.c3839ee1.01",
-  "fuente": {
-    "repo_id": "vandyand__MetaTrader-EAs",
-    "ruta": "SimpleSystem/ADXSimpleSystem.mq4",
-    "url": "https://github.com/vandyand/MetaTrader-EAs",
-    "licencia": "MIT",
-    "sha256": "c3839ee1ac7d1fb0f7ef2f35222d8ae35d76359662d19017c3f2fe5d52da0140",
-    "primer_commit": "2018-05-12T21:48:38-04:00",
-    "ultimo_commit": "2018-05-12T21:48:38-04:00",
-    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
-    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
-    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-16T02:51:33-04:00"
+   },
+   {
+    "fuente_lineas": "28-29,62",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 48
+     },
+     "salida": "mas_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 48
+     },
+     "salida": "menos_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "72-77",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "72",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "72",
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "suma",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "puntos"
+     }
+    }
+   },
+   {
+    "fuente_lineas": "28-29,77",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 48
+     },
+     "salida": "menos_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 48
+     },
+     "salida": "mas_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "39-55",
+  "descripcion": "Al primer tick de la hora de inicio se cierra la operación abierta anterior con este magic number, antes de evaluar la nueva entrada.",
+  "parametros": {
+   "StartHour": 9
   }
+ },
+ "stop": {
+  "fuente_lineas": "14,64,79",
+  "descripcion": "40 puntos (StopLoss*Point) desde el Bid, en ambos lados",
+  "parametros": {
+   "StopLoss": 40
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "13,64,79",
+  "descripcion": "40 puntos (TakeProfit*Point) desde el Bid en compras y desde el Ask en ventas",
+  "parametros": {
+   "TakeProfit": 40
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "11,31-35,90-93",
+   "descripcion": "Solo opera en el primer tick de la hora del servidor igual a StartHour (9); fuera de esa hora se rearma el disparador",
+   "parametros": {
+    "StartHour": 9
+   }
+  },
+  {
+   "fuente_lineas": "16-17,27,60,75",
+   "descripcion": "Filtro de media opcional, desactivado por defecto: compra si Close[1] < SMA(100) desplazada 1, vende si Close[1] > esa SMA",
+   "parametros": {
+    "UseMAFilter": false,
+    "MA_Period": 100
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "11,57,72",
+   "nombre": "StartHour",
+   "valor": 9,
+   "nota": "hora del servidor; también se usa como índice de barra en Open[StartHour]"
+  },
+  {
+   "fuente_lineas": "12",
+   "nombre": "MinPipLimit",
+   "valor": 0,
+   "nota": "se multiplica por Point, es decir, puntos"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "TakeProfit",
+   "valor": 40,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "14",
+   "nombre": "StopLoss",
+   "valor": 40,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "UseMAFilter",
+   "valor": false,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "17,27",
+   "nombre": "MA_Period",
+   "valor": 100,
+   "nota": "SMA sobre cierre, desplazamiento 1"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "ADX_Period",
+   "valor": 48,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "+DI y -DI se leen con desplazamiento 0, la barra en formación, y pueden cambiar durante la barra"
+ },
+ "cambios": [
+  "Decide en el primer tick de la hora, con la barra en formación: Open[0] y el ADX con desplazamiento 0 son de la barra abierta. Para evaluarla al cierre habría que usar la barra recién cerrada.",
+  "El árbol conserva los índices literales del código (0 y 9), que son los de la barra en formación."
+ ],
+ "ambiguedades": [
+  "Línea 57 y 72: Open[StartHour] es la apertura de la barra con índice 9 (9 barras atrás), no la apertura de la hora 9. Solo coincide con la intención si el gráfico es H1 y no hay huecos. La temporalidad es la del gráfico y no está fijada.",
+  "Línea 31: Hour() es la hora del servidor, pero el primer tick de esa hora puede caer en una barra que no abre a las 9:00 según la temporalidad del gráfico.",
+  "Línea 48: el cierre previo usa el ticket encontrado por magic number; en el árbol no se modela, solo se describe en la salida."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Aclarar la temporalidad y el significado de Open[StartHour], y resolver el uso de la barra en formación (ADX y apertura con desplazamiento 0).",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Las mismas ambigüedades y el uso de datos de la barra en formación.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.simplesystem-adxsimplesystem-mq4.c3839ee1.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "SimpleSystem/ADXSimpleSystem.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "c3839ee1ac7d1fb0f7ef2f35222d8ae35d76359662d19017c3f2fe5d52da0140",
+  "primer_commit": "2018-05-12T21:48:38-04:00",
+  "ultimo_commit": "2018-05-12T21:48:38-04:00",
+  "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:51:33-04:00"
+ }
 }

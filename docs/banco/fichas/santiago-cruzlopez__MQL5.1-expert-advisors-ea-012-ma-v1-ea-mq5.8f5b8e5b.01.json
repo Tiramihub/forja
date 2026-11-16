@@ -1,182 +1,183 @@
 {
-  "nombre": "Cruce de dos SMA (14/21)",
-  "descripcion": "Compra cuando la SMA rápida de 14 pasa de estar por debajo o igual a estar por encima de la SMA lenta de 21, y vende en el cruce contrario. El EA lo evalúa en cada tick con la barra en formación y la anterior, y solo abre una operación por lado y por barra.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "106",
-    "op": "cruza_arriba",
-    "a": {
-      "fuente_lineas": "48,87",
-      "tipo": "indicador",
-      "nombre": "sma",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 14
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "55,93",
-      "tipo": "indicador",
-      "nombre": "sma",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 21
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
+ "nombre": "Cruce de dos SMA (14/21)",
+ "descripcion": "Compra cuando la SMA rápida de 14 pasa de estar por debajo o igual a estar por encima de la SMA lenta de 21, y vende en el cruce contrario. El EA lo evalúa en cada tick con la barra en formación y la anterior, y solo abre una operación por lado y por barra.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "106",
+  "op": "cruza_arriba",
+  "a": {
+   "fuente_lineas": "48,87",
+   "tipo": "indicador",
+   "nombre": "sma",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
   },
-  "entrada_corta": {
-    "fuente_lineas": "116",
-    "op": "cruza_abajo",
-    "a": {
-      "fuente_lineas": "48,87",
-      "tipo": "indicador",
-      "nombre": "sma",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 14
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "55,93",
-      "tipo": "indicador",
-      "nombre": "sma",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 21
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
-  },
-  "tipo_senal": "evento",
-  "salida": null,
-  "stop": {
-    "fuente_lineas": "16,110,120",
-    "descripcion": "Stop loss fijo de 150 puntos desde el precio de entrada (ask en compras, bid en ventas).",
-    "parametros": {
-      "Stop_Loss": 150
-    }
-  },
-  "objetivo": {
-    "fuente_lineas": "17,111,121",
-    "descripcion": "Take profit fijo de 250 puntos desde el precio de entrada.",
-    "parametros": {
-      "Take_Profit": 250
-    }
-  },
-  "filtros": [
-    {
-      "fuente_lineas": "106,108,116,118",
-      "descripcion": "Solo una entrada por lado y por barra, controlada con la hora de apertura de la barra actual.",
-      "parametros": {}
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "cualquiera",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "dentro_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "18,48",
-      "nombre": "MA_FastPeriod",
-      "valor": 14,
-      "nota": "SMA rápida sobre cierre"
-    },
-    {
-      "fuente_lineas": "19,55",
-      "nombre": "MA_SlowPeriod",
-      "valor": 21,
-      "nota": "SMA lenta sobre cierre"
-    },
-    {
-      "fuente_lineas": "16",
-      "nombre": "Stop_Loss",
-      "valor": 150,
-      "nota": "puntos"
-    },
-    {
-      "fuente_lineas": "17",
-      "nombre": "Take_Profit",
-      "valor": 250,
-      "nota": "puntos"
-    },
-    {
-      "fuente_lineas": "15",
-      "nombre": "LotSize",
-      "valor": 0.01,
-      "nota": "lote fijo"
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "La señal usa la barra en formación (índice 0), cuyo valor cambia durante la barra. Un cruce puede darse en un tick y deshacerse antes del cierre."
-  },
-  "cambios": [
-    "El EA decide en cada tick con la barra 0 en formación y la 1 recién cerrada; se evalúa al cierre de la barra, con la barra cerrada como desplazamiento 0 y la anterior como 1.",
-    "El árbol usa esos desplazamientos ya trasladados a barra cerrada; el código usa 0 y 1 sobre la barra en formación."
-  ],
-  "ambiguedades": [],
-  "montable_binaria": {
-    "propuesta": "duda",
-    "falta": "Confirmar que evaluar el cruce al cierre de la barra es aceptable, porque el original lo detecta dentro de la barra y puede repintar.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "duda",
-    "falta": "Lo mismo: el cruce original se detecta con la barra en formación y puede repintar. Hay que evaluarlo al cierre.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-012-ma-v1-ea-mq5.8f5b8e5b.01",
-  "fuente": {
-    "repo_id": "santiago-cruzlopez__MQL5",
-    "ruta": "1_Expert_Advisors_EA/012_MA_V1_EA.mq5",
-    "url": "https://github.com/santiago-cruzlopez/MQL5",
-    "licencia": "MIT",
-    "sha256": "8f5b8e5b3a093c9006ce9dca5cccf1aa6b96199f5f885418811ef40dcfa1518e",
-    "primer_commit": "2025-01-16T21:23:30-05:00",
-    "ultimo_commit": "2025-04-16T11:54:33-04:00",
-    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
-    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
-    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:23:01-04:00"
+  "b": {
+   "fuente_lineas": "55,93",
+   "tipo": "indicador",
+   "nombre": "sma",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 21
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
   }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "116",
+  "op": "cruza_abajo",
+  "a": {
+   "fuente_lineas": "48,87",
+   "tipo": "indicador",
+   "nombre": "sma",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "55,93",
+   "tipo": "indicador",
+   "nombre": "sma",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 21
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  }
+ },
+ "tipo_senal": "evento",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "16,110,120",
+  "descripcion": "Stop loss fijo de 150 puntos desde el precio de entrada (ask en compras, bid en ventas).",
+  "parametros": {
+   "Stop_Loss": 150
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "17,111,121",
+  "descripcion": "Take profit fijo de 250 puntos desde el precio de entrada.",
+  "parametros": {
+   "Take_Profit": 250
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "106,108,116,118",
+   "descripcion": "Solo una entrada por lado y por barra, controlada con la hora de apertura de la barra actual.",
+   "parametros": {}
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "18,48",
+   "nombre": "MA_FastPeriod",
+   "valor": 14,
+   "nota": "SMA rápida sobre cierre"
+  },
+  {
+   "fuente_lineas": "19,55",
+   "nombre": "MA_SlowPeriod",
+   "valor": 21,
+   "nota": "SMA lenta sobre cierre"
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "Stop_Loss",
+   "valor": 150,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "Take_Profit",
+   "valor": 250,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "LotSize",
+   "valor": 0.01,
+   "nota": "lote fijo"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "La señal usa la barra en formación (índice 0), cuyo valor cambia durante la barra. Un cruce puede darse en un tick y deshacerse antes del cierre."
+ },
+ "cambios": [
+  "El EA decide en cada tick con la barra 0 en formación y la 1 recién cerrada; se evalúa al cierre de la barra, con la barra cerrada como desplazamiento 0 y la anterior como 1.",
+  "El árbol usa esos desplazamientos ya trasladados a barra cerrada; el código usa 0 y 1 sobre la barra en formación."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Confirmar que evaluar el cruce al cierre de la barra es aceptable, porque el original lo detecta dentro de la barra y puede repintar.",
+  "decision": "si",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Lo mismo: el cruce original se detecta con la barra en formación y puede repintar. Hay que evaluarlo al cierre.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-012-ma-v1-ea-mq5.8f5b8e5b.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "1_Expert_Advisors_EA/012_MA_V1_EA.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "8f5b8e5b3a093c9006ce9dca5cccf1aa6b96199f5f885418811ef40dcfa1518e",
+  "primer_commit": "2025-01-16T21:23:30-05:00",
+  "ultimo_commit": "2025-04-16T11:54:33-04:00",
+  "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:23:01-04:00"
+ }
 }

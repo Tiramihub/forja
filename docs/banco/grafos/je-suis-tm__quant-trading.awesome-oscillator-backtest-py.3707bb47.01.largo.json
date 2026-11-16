@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-e84bdd7b839863dc",
+  "nombre": "Banco: Cruce de EMA(5) y EMA(34) sobre el cierre (MACD de la fuente) (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "ema1",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "ema2",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 34,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "ema1.valor",
+        "b": "ema2.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cruce1.evento"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2019-03-13T14:49:21Z\", \"ficha_id\": \"je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.01\", \"fuente\": {\"repo_id\": \"je-suis-tm__quant-trading\", \"ruta\": \"Awesome Oscillator backtest.py\", \"sha256\": \"3707bb476f939d57e8d437b889130075f9091f0b0bb0ed141fe4c8dbf79254bb\", \"url\": \"https://github.com/je-suis-tm/quant-trading\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

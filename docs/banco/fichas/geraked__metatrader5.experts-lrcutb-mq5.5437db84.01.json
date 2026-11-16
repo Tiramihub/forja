@@ -1,457 +1,458 @@
 {
-  "nombre": "Velas de regresión lineal con alertas UT Bot",
-  "descripcion": "En la apertura de cada barra nueva compra si la vela de regresión lineal recién cerrada es alcista (cierre sobre su apertura y sobre su línea de señal) y el UT Bot dio señal alcista en alguna de las tres últimas barras cerradas. La venta es simétrica con señales bajistas. Solo abre si no hay posiciones del EA, porque la rejilla está activa.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "84-94",
-    "op": "y",
+ "nombre": "Velas de regresión lineal con alertas UT Bot",
+ "descripcion": "En la apertura de cada barra nueva compra si la vela de regresión lineal recién cerrada es alcista (cierre sobre su apertura y sobre su línea de señal) y el UT Bot dio señal alcista en alguna de las tres últimas barras cerradas. La venta es simétrica con señales bajistas. Solo abre si no hay posiciones del EA, porque la rejilla está activa.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "84-94",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "85",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "211",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "cierre (buffer 3)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "210",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "apertura (buffer 0)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "85",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "211",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "cierre (buffer 3)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "212",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "señal (buffer 5)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "87-94,217",
+    "op": "o",
     "args": [
-      {
-        "fuente_lineas": "85",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "211",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "cierre (buffer 3)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "210",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "apertura (buffer 0)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "alcista (buffer 0)",
+       "desplazamiento": 0,
+       "temporalidad": null
       },
-      {
-        "fuente_lineas": "85",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "211",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "cierre (buffer 3)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "212",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "señal (buffer 5)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      },
-      {
-        "fuente_lineas": "87-94,217",
-        "op": "o",
-        "args": [
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "alcista (buffer 0)",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          },
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "alcista (buffer 0)",
-              "desplazamiento": 1,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          },
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "alcista (buffer 0)",
-              "desplazamiento": 2,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
       }
+     },
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "alcista (buffer 0)",
+       "desplazamiento": 1,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
+      }
+     },
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "alcista (buffer 0)",
+       "desplazamiento": 2,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
+      }
+     }
     ]
-  },
-  "entrada_corta": {
-    "fuente_lineas": "107-117",
-    "op": "y",
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "107-117",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "108",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "211",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "cierre (buffer 3)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "210",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "apertura (buffer 0)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "108",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "211",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "cierre (buffer 3)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "212",
+     "tipo": "indicador",
+     "nombre": "LinearRegressionCandles",
+     "en_catalogo": false,
+     "parametros": {
+      "LrLen": 11,
+      "LrSmaLen": 7
+     },
+     "salida": "señal (buffer 5)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "110-117,218",
+    "op": "o",
     "args": [
-      {
-        "fuente_lineas": "108",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": "211",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "cierre (buffer 3)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "210",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "apertura (buffer 0)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "bajista (buffer 1)",
+       "desplazamiento": 0,
+       "temporalidad": null
       },
-      {
-        "fuente_lineas": "108",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": "211",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "cierre (buffer 3)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "212",
-          "tipo": "indicador",
-          "nombre": "LinearRegressionCandles",
-          "en_catalogo": false,
-          "parametros": {
-            "LrLen": 11,
-            "LrSmaLen": 7
-          },
-          "salida": "señal (buffer 5)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      },
-      {
-        "fuente_lineas": "110-117,218",
-        "op": "o",
-        "args": [
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "bajista (buffer 1)",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          },
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "bajista (buffer 1)",
-              "desplazamiento": 1,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          },
-          {
-            "fuente_lineas": null,
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": null,
-              "tipo": "indicador",
-              "nombre": "UTBot",
-              "en_catalogo": false,
-              "parametros": {
-                "UtbAtrCoef": 2,
-                "UtbAtrLen": 1
-              },
-              "salida": "bajista (buffer 1)",
-              "desplazamiento": 2,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 0,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
       }
+     },
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "bajista (buffer 1)",
+       "desplazamiento": 1,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
+      }
+     },
+     {
+      "fuente_lineas": null,
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "UTBot",
+       "en_catalogo": false,
+       "parametros": {
+        "UtbAtrCoef": 2,
+        "UtbAtrLen": 1
+       },
+       "salida": "bajista (buffer 1)",
+       "desplazamiento": 2,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 0,
+       "unidad": "ninguna"
+      }
+     }
     ]
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "130-140",
-    "descripcion": "Cierre opcional (desactivado por defecto) cuando la vela de regresión cambia de color, solo con beneficio; trailing stop al 50 %.",
-    "parametros": {
-      "CloseOrders": false,
-      "CloseOnProfit": true,
-      "TrailingStopLevel": 50
-    }
-  },
-  "stop": {
-    "fuente_lineas": "22-24,97,120",
-    "descripcion": "Stop en el swing de las últimas 10 barras más una desviación de 100 puntos (la función está en un include no disponible).",
-    "parametros": {
-      "SLType": "SL_SWING",
-      "SLLookback": 10,
-      "SLDev": 100
-    }
-  },
-  "objetivo": {
-    "fuente_lineas": "21,33,98",
-    "descripcion": "Distancia del stop multiplicada por 1.0, pero el objetivo se ignora por defecto.",
-    "parametros": {
-      "TPCoef": 1.0,
-      "IgnoreTP": true
-    }
-  },
-  "filtros": [
-    {
-      "fuente_lineas": "226-227",
-      "descripcion": "Solo opera si no hay posición del EA abierta (la rejilla está activa) y el nivel de margen es al menos 300 %.",
-      "parametros": {
-        "MarginLimit": 300,
-        "Grid": true
-      }
-    },
-    {
-      "fuente_lineas": "225",
-      "descripcion": "Límite de spread desactivado por defecto.",
-      "parametros": {
-        "SpreadLimit": -1
-      }
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "divisas",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "15",
-      "nombre": "LrLen",
-      "valor": 11,
-      "nota": "periodo LRC"
-    },
-    {
-      "fuente_lineas": "16",
-      "nombre": "LrSmaLen",
-      "valor": 7,
-      "nota": "periodo señal LRC"
-    },
-    {
-      "fuente_lineas": "17",
-      "nombre": "UtbAtrCoef",
-      "valor": 2,
-      "nota": "coeficiente ATR del UT Bot"
-    },
-    {
-      "fuente_lineas": "18",
-      "nombre": "UtbAtrLen",
-      "valor": 1,
-      "nota": "periodo ATR del UT Bot"
-    },
-    {
-      "fuente_lineas": "23",
-      "nombre": "SLLookback",
-      "valor": 10,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "24",
-      "nombre": "SLDev",
-      "valor": 100,
-      "nota": "puntos"
-    },
-    {
-      "fuente_lineas": "21",
-      "nombre": "TPCoef",
-      "valor": 1.0,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "39",
-      "nombre": "Grid",
-      "valor": true,
-      "nota": "rejilla activa"
-    },
-    {
-      "fuente_lineas": "40",
-      "nombre": "GridVolMult",
-      "valor": 1.2,
-      "nota": "multiplicador de volumen"
-    }
-  ],
-  "rejilla": {
-    "valor": "si",
-    "motivo": "Grid=true y ea.CheckForGrid() abre niveles adicionales (hasta 50)."
-  },
-  "martingala": {
-    "valor": "si",
-    "motivo": "GridVolMult=1.2 aumenta el volumen en cada nivel de la rejilla."
-  },
-  "promedia_a_la_baja": {
-    "valor": "duda",
-    "motivo": "La rejilla probablemente añade posiciones en contra, pero la lógica está en EAUtils.mqh, que no se incluye."
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "Los indicadores personalizados LinearRegressionCandles y UTBot no están disponibles; no se sabe si repintan."
-  },
-  "cambios": [
-    "La entrada usa Ask/Bid en la apertura de la barra siguiente; se evalúa con la barra recién cerrada.",
-    "Las señales del UT Bot se miran en las 3 últimas barras cerradas (índices 1 a 3 en MQL)."
-  ],
-  "ambiguedades": [
-    "Líneas 89 y 112: la señal del UT Bot se evalúa como valor distinto de cero; no se sabe si los buffers vacíos valen 0 o EMPTY_VALUE, y los indicadores no están disponibles.",
-    "Líneas 210-212: los buffers 0, 3 y 5 de LinearRegressionCandles se interpretan como apertura, cierre y señal sin ver el indicador.",
-    "Líneas 97 y 120: el stop depende de BuySL/SellSL en EAUtils.mqh, que no se incluye."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Resolver las ambigüedades de los buffers de LinearRegressionCandles y UTBot, y comprobar si repintan.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Hay rejilla y martingala, ambiguedades y los indicadores no son del catálogo.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "geraked__metatrader5.experts-lrcutb-mq5.5437db84.01",
-  "fuente": {
-    "repo_id": "geraked__metatrader5",
-    "ruta": "Experts/LRCUTB.mq5",
-    "url": "https://github.com/geraked/metatrader5",
-    "licencia": "MIT",
-    "sha256": "5437db84d1e112c8b14790718c44019e5d86819fa9fd78acf2dc23f8f6ba6682",
-    "primer_commit": "2023-10-31T13:35:19+03:30",
-    "ultimo_commit": "2024-02-17T16:17:47+03:30",
-    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
-    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
-    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:13:03-04:00"
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "130-140",
+  "descripcion": "Cierre opcional (desactivado por defecto) cuando la vela de regresión cambia de color, solo con beneficio; trailing stop al 50 %.",
+  "parametros": {
+   "CloseOrders": false,
+   "CloseOnProfit": true,
+   "TrailingStopLevel": 50
   }
+ },
+ "stop": {
+  "fuente_lineas": "22-24,97,120",
+  "descripcion": "Stop en el swing de las últimas 10 barras más una desviación de 100 puntos (la función está en un include no disponible).",
+  "parametros": {
+   "SLType": "SL_SWING",
+   "SLLookback": 10,
+   "SLDev": 100
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "21,33,98",
+  "descripcion": "Distancia del stop multiplicada por 1.0, pero el objetivo se ignora por defecto.",
+  "parametros": {
+   "TPCoef": 1.0,
+   "IgnoreTP": true
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "226-227",
+   "descripcion": "Solo opera si no hay posición del EA abierta (la rejilla está activa) y el nivel de margen es al menos 300 %.",
+   "parametros": {
+    "MarginLimit": 300,
+    "Grid": true
+   }
+  },
+  {
+   "fuente_lineas": "225",
+   "descripcion": "Límite de spread desactivado por defecto.",
+   "parametros": {
+    "SpreadLimit": -1
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "divisas",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "15",
+   "nombre": "LrLen",
+   "valor": 11,
+   "nota": "periodo LRC"
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "LrSmaLen",
+   "valor": 7,
+   "nota": "periodo señal LRC"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "UtbAtrCoef",
+   "valor": 2,
+   "nota": "coeficiente ATR del UT Bot"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "UtbAtrLen",
+   "valor": 1,
+   "nota": "periodo ATR del UT Bot"
+  },
+  {
+   "fuente_lineas": "23",
+   "nombre": "SLLookback",
+   "valor": 10,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "24",
+   "nombre": "SLDev",
+   "valor": 100,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "21",
+   "nombre": "TPCoef",
+   "valor": 1.0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "39",
+   "nombre": "Grid",
+   "valor": true,
+   "nota": "rejilla activa"
+  },
+  {
+   "fuente_lineas": "40",
+   "nombre": "GridVolMult",
+   "valor": 1.2,
+   "nota": "multiplicador de volumen"
+  }
+ ],
+ "rejilla": {
+  "valor": "si",
+  "motivo": "Grid=true y ea.CheckForGrid() abre niveles adicionales (hasta 50)."
+ },
+ "martingala": {
+  "valor": "si",
+  "motivo": "GridVolMult=1.2 aumenta el volumen en cada nivel de la rejilla."
+ },
+ "promedia_a_la_baja": {
+  "valor": "duda",
+  "motivo": "La rejilla probablemente añade posiciones en contra, pero la lógica está en EAUtils.mqh, que no se incluye."
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "Los indicadores personalizados LinearRegressionCandles y UTBot no están disponibles; no se sabe si repintan."
+ },
+ "cambios": [
+  "La entrada usa Ask/Bid en la apertura de la barra siguiente; se evalúa con la barra recién cerrada.",
+  "Las señales del UT Bot se miran en las 3 últimas barras cerradas (índices 1 a 3 en MQL)."
+ ],
+ "ambiguedades": [
+  "Líneas 89 y 112: la señal del UT Bot se evalúa como valor distinto de cero; no se sabe si los buffers vacíos valen 0 o EMPTY_VALUE, y los indicadores no están disponibles.",
+  "Líneas 210-212: los buffers 0, 3 y 5 de LinearRegressionCandles se interpretan como apertura, cierre y señal sin ver el indicador.",
+  "Líneas 97 y 120: el stop depende de BuySL/SellSL en EAUtils.mqh, que no se incluye."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Resolver las ambigüedades de los buffers de LinearRegressionCandles y UTBot, y comprobar si repintan.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Hay rejilla y martingala, ambiguedades y los indicadores no son del catálogo.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "geraked__metatrader5.experts-lrcutb-mq5.5437db84.01",
+ "fuente": {
+  "repo_id": "geraked__metatrader5",
+  "ruta": "Experts/LRCUTB.mq5",
+  "url": "https://github.com/geraked/metatrader5",
+  "licencia": "MIT",
+  "sha256": "5437db84d1e112c8b14790718c44019e5d86819fa9fd78acf2dc23f8f6ba6682",
+  "primer_commit": "2023-10-31T13:35:19+03:30",
+  "ultimo_commit": "2024-02-17T16:17:47+03:30",
+  "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+  "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+  "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:13:03-04:00"
+ }
 }

@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-4d45f28905c4d1be",
+  "nombre": "Banco: Cruce de dos SMA (14/21) (corto)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "sma1",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "sma2",
+      "tipo": "indicador.sma",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 21,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_abajo",
+      "entradas": {
+        "a": "sma1.valor",
+        "b": "sma2.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cruce1.evento"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2025-04-16T11:54:33-04:00\", \"ficha_id\": \"santiago-cruzlopez__MQL5.1-expert-advisors-ea-012-ma-v1-ea-mq5.8f5b8e5b.01\", \"fuente\": {\"repo_id\": \"santiago-cruzlopez__MQL5\", \"ruta\": \"1_Expert_Advisors_EA/012_MA_V1_EA.mq5\", \"sha256\": \"8f5b8e5b3a093c9006ce9dca5cccf1aa6b96199f5f885418811ef40dcfa1518e\", \"url\": \"https://github.com/santiago-cruzlopez/MQL5\"}, \"lado\": \"corto\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

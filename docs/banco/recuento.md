@@ -39,24 +39,26 @@ Sin regla, por motivo (clasificado por palabras clave del motivo que dio el mode
 
 | Concepto | Valor |
 |---|---|
-| Fichas con algún lado montado | 10 |
-| Reglas (lados montados) | 20 |
-|   largo | 10 |
-|   corto | 10 |
-|   en M5+M15 | 16 |
+| Fichas con algún lado montado | 15 |
+| Reglas (lados montados) | 29 |
+|   largo | 15 |
+|   corto | 14 |
+|   en M5+M15 | 25 |
 |   en M15 | 4 |
-| Fichas en duda (sin decidir, fuera pero contadas) | 7 |
+| Fichas en duda (sin decidir, fuera pero contadas) | 0 |
 
 ## No montables, por causa (la primera de cada ficha; excluyentes)
 
 | Causa | Fichas | Lados con árbol |
 |---|---|---|
-| ambiguedad | 118 | 76 |
+| ambiguedad | 114 | 69 |
 | marca:usa_ticks | 12 | 2 |
+| decision:no | 5 | 10 |
 | temporalidad:D1 | 4 | 6 |
 | marca:repinta | 2 | 2 |
 | marca:arbitraje | 1 | 0 |
 | orden_pendiente | 1 | 2 |
+| pieza_falta | 1 | 2 |
 | temporalidad:H1 | 1 | 2 |
 | temporalidad:H4 | 1 | 2 |
 | temporalidad:M1 | 1 | 2 |
@@ -67,16 +69,17 @@ Todas las causas de cada ficha (no excluyentes):
 
 | Causa | Fichas |
 |---|---|
-| ambiguedad | 132 |
-| propuesta:no | 124 |
+| ambiguedad | 128 |
+| propuesta:no | 101 |
 | sin_arbol | 90 |
+| decision:no | 34 |
 | orden_pendiente | 18 |
-| propuesta:duda | 17 |
 | marca:usa_ticks | 12 |
 | temporalidad:D1 | 11 |
 | marca:repinta | 5 |
 | temporalidad:M1 | 3 |
 | marca:arbitraje | 1 |
+| pieza_falta | 1 |
 | temporalidad:H1 | 1 |
 | temporalidad:H4 | 1 |
 | temporalidad:MN1 | 1 |
@@ -88,6 +91,8 @@ De las fichas que solo se quedan fuera por una pieza que falta (por lado):
 
 | Pieza | Lados | Fichas |
 |---|---|---|
+| maximo_n:serie distinta del maximo del precio | 1 | 1 |
+| minimo_n:serie distinta del minimo del precio | 1 | 1 |
 
 Lo que faltaría en todas las fichas con árbol y temporalidad medida, aunque hoy las bloquee otra causa (orienta los nodos de las fases 16 y 17):
 

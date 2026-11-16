@@ -1,135 +1,136 @@
 {
-  "nombre": "Cruce de EMA(5) y EMA(34) sobre el cierre (MACD de la fuente)",
-  "descripcion": "Se calculan dos medias exponenciales del cierre, una rápida de 5 y una lenta de 34. Se entra largo cuando la rápida pasa a estar por encima o igual de la lenta tras haber estado por debajo. La señal contraria (la rápida cae por debajo de la lenta) cierra la posición larga; la fuente no abre cortos reales, solo posiciones 0 o 1.",
-  "lados_fuente": "largo",
-  "entrada_larga": {
-    "fuente_lineas": "44-46",
-    "op": "cruza_arriba",
-    "a": {
-      "fuente_lineas": "36",
-      "tipo": "indicador",
-      "nombre": "ema",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 5
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "37",
-      "tipo": "indicador",
-      "nombre": "ema",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 34
-      },
-      "salida": "valor",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
+ "nombre": "Cruce de EMA(5) y EMA(34) sobre el cierre (MACD de la fuente)",
+ "descripcion": "Se calculan dos medias exponenciales del cierre, una rápida de 5 y una lenta de 34. Se entra largo cuando la rápida pasa a estar por encima o igual de la lenta tras haber estado por debajo. La señal contraria (la rápida cae por debajo de la lenta) cierra la posición larga; la fuente no abre cortos reales, solo posiciones 0 o 1.",
+ "lados_fuente": "largo",
+ "entrada_larga": {
+  "fuente_lineas": "44-46",
+  "op": "cruza_arriba",
+  "a": {
+   "fuente_lineas": "36",
+   "tipo": "indicador",
+   "nombre": "ema",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 5
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
   },
-  "entrada_corta": null,
-  "tipo_senal": "evento",
-  "salida": {
-    "fuente_lineas": "45-46,222-227",
-    "descripcion": "Se cierra la posición larga cuando la EMA(5) cruza por debajo de la EMA(34); el valor -1 de 'macd signals' es una salida, no un corto.",
-    "parametros": {
-      "ma1": 5,
-      "ma2": 34
-    }
-  },
-  "stop": null,
-  "objetivo": null,
-  "filtros": [],
-  "temporalidad": null,
-  "clase_activo": "desconocida",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "303",
-      "nombre": "ma1",
-      "valor": 5,
-      "nota": "periodo (span) de la EMA rápida"
-    },
-    {
-      "fuente_lineas": "304",
-      "nombre": "ma2",
-      "valor": 34,
-      "nota": "periodo (span) de la EMA lenta"
-    },
-    {
-      "fuente_lineas": "309",
-      "nombre": "ticker",
-      "valor": null,
-      "nota": "se pide por input(); la fuente no fija el símbolo"
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "cambios": [
-    "La fuente usa pandas ewm(span) con el ajuste por defecto (adjust=True), que difiere ligeramente de una EMA recursiva estándar en las primeras barras.",
-    "La condición de la fuente es rápida>=lenta; el cruce estándar exige rápida>lenta. Solo difiere en caso de igualdad exacta.",
-    "La posición se calcula a partir del índice ma1 (las primeras barras quedan a 0), de modo que puede dar una señal artificial al inicio de los datos."
-  ],
-  "ambiguedades": [
-    "El símbolo (ticker), las fechas y la temporalidad vienen de input() y de la descarga de Yahoo; la fuente no los fija (líneas 307-310)."
-  ],
-  "montable_binaria": {
-    "propuesta": "duda",
-    "falta": "Fijar símbolo y temporalidad, que la fuente pide por input().",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "duda",
-    "falta": "Fijar símbolo y temporalidad, que la fuente pide por input().",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.01",
-  "fuente": {
-    "repo_id": "je-suis-tm__quant-trading",
-    "ruta": "Awesome Oscillator backtest.py",
-    "url": "https://github.com/je-suis-tm/quant-trading",
-    "licencia": "Apache-2.0",
-    "sha256": "3707bb476f939d57e8d437b889130075f9091f0b0bb0ed141fe4c8dbf79254bb",
-    "primer_commit": "2018-04-21T02:56:57+08:00",
-    "ultimo_commit": "2019-03-13T14:49:21Z",
-    "fecha_publicacion": "2019-03-13T14:49:21Z",
-    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
-    "licencia_cabecera": null
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:17:33-04:00"
+  "b": {
+   "fuente_lineas": "37",
+   "tipo": "indicador",
+   "nombre": "ema",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 34
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
   }
+ },
+ "entrada_corta": null,
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "45-46,222-227",
+  "descripcion": "Se cierra la posición larga cuando la EMA(5) cruza por debajo de la EMA(34); el valor -1 de 'macd signals' es una salida, no un corto.",
+  "parametros": {
+   "ma1": 5,
+   "ma2": 34
+  }
+ },
+ "stop": null,
+ "objetivo": null,
+ "filtros": [],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "303",
+   "nombre": "ma1",
+   "valor": 5,
+   "nota": "periodo (span) de la EMA rápida"
+  },
+  {
+   "fuente_lineas": "304",
+   "nombre": "ma2",
+   "valor": 34,
+   "nota": "periodo (span) de la EMA lenta"
+  },
+  {
+   "fuente_lineas": "309",
+   "nombre": "ticker",
+   "valor": null,
+   "nota": "se pide por input(); la fuente no fija el símbolo"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "La fuente usa pandas ewm(span) con el ajuste por defecto (adjust=True), que difiere ligeramente de una EMA recursiva estándar en las primeras barras.",
+  "La condición de la fuente es rápida>=lenta; el cruce estándar exige rápida>lenta. Solo difiere en caso de igualdad exacta.",
+  "La posición se calcula a partir del índice ma1 (las primeras barras quedan a 0), de modo que puede dar una señal artificial al inicio de los datos."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [
+  "El símbolo (ticker), las fechas y la temporalidad vienen de input() y de la descarga de Yahoo; la fuente no los fija (líneas 307-310). → Una regla sin símbolo ni temporalidad se mide en M5 y M15 en todos los activos (regla del plan)."
+ ],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Fijar símbolo y temporalidad, que la fuente pide por input().",
+  "decision": "si",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Fijar símbolo y temporalidad, que la fuente pide por input().",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.01",
+ "fuente": {
+  "repo_id": "je-suis-tm__quant-trading",
+  "ruta": "Awesome Oscillator backtest.py",
+  "url": "https://github.com/je-suis-tm/quant-trading",
+  "licencia": "Apache-2.0",
+  "sha256": "3707bb476f939d57e8d437b889130075f9091f0b0bb0ed141fe4c8dbf79254bb",
+  "primer_commit": "2018-04-21T02:56:57+08:00",
+  "ultimo_commit": "2019-03-13T14:49:21Z",
+  "fecha_publicacion": "2019-03-13T14:49:21Z",
+  "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+  "licencia_cabecera": null
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:17:33-04:00"
+ }
 }

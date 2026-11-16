@@ -1,186 +1,187 @@
 {
-  "nombre": "Bandas de Bollinger 25/3: reversión a la media",
-  "descripcion": "Abre una compra cuando el precio medio entre Bid y Ask queda por debajo de la banda inferior de Bollinger (periodo 25, 3 desviaciones), y una venta cuando queda por encima de la banda superior. Solo entra si el EA no tiene ninguna orden abierta en el símbolo con su número mágico. Cierra la posición cuando el precio vuelve a cruzar la banda media.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "48",
-    "op": "menor",
-    "a": {
-      "fuente_lineas": "48",
-      "tipo": "precio",
-      "campo": "cierre",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "42",
-      "tipo": "indicador",
-      "nombre": "bollinger",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 25,
-        "desviaciones": 3
-      },
-      "salida": "inferior",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
+ "nombre": "Bandas de Bollinger 25/3: reversión a la media",
+ "descripcion": "Abre una compra cuando el precio medio entre Bid y Ask queda por debajo de la banda inferior de Bollinger (periodo 25, 3 desviaciones), y una venta cuando queda por encima de la banda superior. Solo entra si el EA no tiene ninguna orden abierta en el símbolo con su número mágico. Cierra la posición cuando el precio vuelve a cruzar la banda media.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "48",
+  "op": "menor",
+  "a": {
+   "fuente_lineas": "48",
+   "tipo": "precio",
+   "campo": "cierre",
+   "desplazamiento": 0,
+   "temporalidad": null
   },
-  "entrada_corta": {
-    "fuente_lineas": "51",
-    "op": "mayor",
-    "a": {
-      "fuente_lineas": "51",
-      "tipo": "precio",
-      "campo": "cierre",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "41",
-      "tipo": "indicador",
-      "nombre": "bollinger",
-      "en_catalogo": true,
-      "parametros": {
-        "periodo": 25,
-        "desviaciones": 3
-      },
-      "salida": "superior",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "55,89-95",
-    "descripcion": "Cierra la compra si el Bid supera la banda media y la venta si el Ask baja de la banda media.",
-    "parametros": {}
-  },
-  "stop": {
-    "fuente_lineas": "15,17,68,78",
-    "descripcion": "Stop loss fijo a 1000 puntos del precio de entrada, activable con UseSL.",
-    "parametros": {
-      "UseSL": true,
-      "StopLoss": 1000
-    }
-  },
-  "objetivo": null,
-  "filtros": [
-    {
-      "fuente_lineas": "48,51,100-106",
-      "descripcion": "Solo entra si no hay ninguna orden abierta del EA (mismo símbolo y número mágico).",
-      "parametros": {
-        "Magic": 3755
-      }
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "cualquiera",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "dentro_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "12",
-      "nombre": "BBPeriod",
-      "valor": 25,
-      "nota": "periodo de las bandas"
-    },
-    {
-      "fuente_lineas": "13",
-      "nombre": "BBStdDev",
-      "valor": 3,
-      "nota": "desviaciones de las bandas"
-    },
-    {
-      "fuente_lineas": "15",
-      "nombre": "UseSL",
-      "valor": true,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "17",
-      "nombre": "StopLoss",
-      "valor": 1000,
-      "nota": "en puntos"
-    },
-    {
-      "fuente_lineas": "20",
-      "nombre": "Lots",
-      "valor": 1,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "23",
-      "nombre": "Magic",
-      "valor": 3755,
-      "nota": ""
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "duda",
-    "motivo": "La señal compara el precio medio de Bid y Ask en cada tick con las bandas. En barras solo se podría aproximar con el cierre."
-  },
-  "repinta": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "cambios": [
-    "La decisión se toma en cada tick con las bandas de la barra en formación (shift 0). Hay que evaluarla al cierre de la barra con el cierre de la barra señal.",
-    "El precio medio (Bid+Ask)/2 se sustituye por el cierre de la barra, que es una aproximación.",
-    "La salida por cruce de la banda media usa Bid/Ask en cada tick."
-  ],
-  "ambiguedades": [
-    "Línea 40-42: iBands usa applied_price=1, que es PRICE_OPEN (no el cierre). El indicador bollinger del catálogo no permite elegir el precio aplicado, así que las bandas calculadas sobre aperturas no se pueden expresar.",
-    "Línea 40-42: shift 0 apunta a la barra en formación, no a la recién cerrada. Con bandas sobre aperturas, el valor de la barra actual depende de la apertura en curso.",
-    "Línea 48 y 51: el precio comparado es el medio entre Bid y Ask en vivo, que no es un campo de precio del vocabulario."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Falta fijar el precio aplicado de las bandas (apertura) y cómo evaluar el precio medio Bid/Ask al cierre de la barra.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Mismas dudas que en binarias: precio aplicado de las bandas y precio de entrada medido tick a tick.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandssimple-mq4.fd32cc39.01",
-  "fuente": {
-    "repo_id": "vandyand__MetaTrader-EAs",
-    "ruta": "BollingerBandsStrats/BollingerBandsSimple.mq4",
-    "url": "https://github.com/vandyand/MetaTrader-EAs",
-    "licencia": "MIT",
-    "sha256": "fd32cc396b9f37ff8dc4ddf6a2ff82f9762501ba1511db649d4124c451cde584",
-    "primer_commit": "2018-02-16T09:49:17-05:00",
-    "ultimo_commit": "2018-02-16T09:49:17-05:00",
-    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
-    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
-    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-16T02:43:31-04:00"
+  "b": {
+   "fuente_lineas": "42",
+   "tipo": "indicador",
+   "nombre": "bollinger",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 25,
+    "desviaciones": 3
+   },
+   "salida": "inferior",
+   "desplazamiento": 0,
+   "temporalidad": null
   }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "51",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "51",
+   "tipo": "precio",
+   "campo": "cierre",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "41",
+   "tipo": "indicador",
+   "nombre": "bollinger",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 25,
+    "desviaciones": 3
+   },
+   "salida": "superior",
+   "desplazamiento": 0,
+   "temporalidad": null
+  }
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "55,89-95",
+  "descripcion": "Cierra la compra si el Bid supera la banda media y la venta si el Ask baja de la banda media.",
+  "parametros": {}
+ },
+ "stop": {
+  "fuente_lineas": "15,17,68,78",
+  "descripcion": "Stop loss fijo a 1000 puntos del precio de entrada, activable con UseSL.",
+  "parametros": {
+   "UseSL": true,
+   "StopLoss": 1000
+  }
+ },
+ "objetivo": null,
+ "filtros": [
+  {
+   "fuente_lineas": "48,51,100-106",
+   "descripcion": "Solo entra si no hay ninguna orden abierta del EA (mismo símbolo y número mágico).",
+   "parametros": {
+    "Magic": 3755
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "12",
+   "nombre": "BBPeriod",
+   "valor": 25,
+   "nota": "periodo de las bandas"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "BBStdDev",
+   "valor": 3,
+   "nota": "desviaciones de las bandas"
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "UseSL",
+   "valor": true,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "StopLoss",
+   "valor": 1000,
+   "nota": "en puntos"
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "23",
+   "nombre": "Magic",
+   "valor": 3755,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "La señal compara el precio medio de Bid y Ask en cada tick con las bandas. En barras solo se podría aproximar con el cierre."
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "La decisión se toma en cada tick con las bandas de la barra en formación (shift 0). Hay que evaluarla al cierre de la barra con el cierre de la barra señal.",
+  "El precio medio (Bid+Ask)/2 se sustituye por el cierre de la barra, que es una aproximación.",
+  "La salida por cruce de la banda media usa Bid/Ask en cada tick."
+ ],
+ "ambiguedades": [
+  "Línea 40-42: iBands usa applied_price=1, que es PRICE_OPEN (no el cierre). El indicador bollinger del catálogo no permite elegir el precio aplicado, así que las bandas calculadas sobre aperturas no se pueden expresar.",
+  "Línea 40-42: shift 0 apunta a la barra en formación, no a la recién cerrada. Con bandas sobre aperturas, el valor de la barra actual depende de la apertura en curso.",
+  "Línea 48 y 51: el precio comparado es el medio entre Bid y Ask en vivo, que no es un campo de precio del vocabulario."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Falta fijar el precio aplicado de las bandas (apertura) y cómo evaluar el precio medio Bid/Ask al cierre de la barra.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Mismas dudas que en binarias: precio aplicado de las bandas y precio de entrada medido tick a tick.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandssimple-mq4.fd32cc39.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "BollingerBandsStrats/BollingerBandsSimple.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "fd32cc396b9f37ff8dc4ddf6a2ff82f9762501ba1511db649d4124c451cde584",
+  "primer_commit": "2018-02-16T09:49:17-05:00",
+  "ultimo_commit": "2018-02-16T09:49:17-05:00",
+  "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:43:31-04:00"
+ }
 }

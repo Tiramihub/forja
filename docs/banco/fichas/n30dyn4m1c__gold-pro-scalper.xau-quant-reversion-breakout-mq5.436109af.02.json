@@ -1,546 +1,547 @@
 {
-  "nombre": "Ruptura de Donchian con tendencia ADX y EMA",
-  "descripcion": "En cada barra nueva, si el ADX es al menos 30, la volatilidad no es baja y la diferencia entre DI+ y DI- es de al menos 5, compra cuando el precio supera el máximo de las últimas 30 barras cerradas y está sobre la EMA de 50 con DI+ dominante. Vende en el caso simétrico bajo el mínimo de 30 barras y bajo la EMA. Solo en la franja horaria, con spread acotado, fuera de noticias, y tras un enfriamiento de 10 barras desde el cierre de la última posición.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": null,
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "684,694",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "precio",
-          "campo": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "maximo_n",
-          "serie": {
-            "fuente_lineas": null,
-            "tipo": "precio",
-            "campo": "maximo",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "n": 30,
-          "desplazamiento": 0
-        }
-      },
-      {
-        "fuente_lineas": "691-694",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "resta",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "adx",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "mas_di",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "adx",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "menos_di",
-            "desplazamiento": 0,
-            "temporalidad": null
-          }
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 5,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "694",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "precio",
-          "campo": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "ema",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 50
-          },
-          "salida": "valor",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      },
-      {
-        "fuente_lineas": "688",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 14
-          },
-          "salida": "adx",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 30,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "300-308",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "cociente",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "atr",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "valor",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "atr",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 50
-            },
-            "salida": "valor",
-            "desplazamiento": 0,
-            "temporalidad": null
-          }
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 0.5,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "597",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": null,
-          "minuto": null,
-          "zona_horaria": "servidor"
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": 10,
-          "minuto": 0,
-          "zona_horaria": "servidor"
-        }
-      },
-      {
-        "fuente_lineas": "597",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": null,
-          "minuto": null,
-          "zona_horaria": "servidor"
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": 20,
-          "minuto": 0,
-          "zona_horaria": "servidor"
-        }
-      }
-    ]
-  },
-  "entrada_corta": {
-    "fuente_lineas": null,
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "685,701",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "precio",
-          "campo": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "minimo_n",
-          "serie": {
-            "fuente_lineas": null,
-            "tipo": "precio",
-            "campo": "minimo",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "n": 30,
-          "desplazamiento": 0
-        }
-      },
-      {
-        "fuente_lineas": "691-692,701",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "resta",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "adx",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "menos_di",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "adx",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "mas_di",
-            "desplazamiento": 0,
-            "temporalidad": null
-          }
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 5,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "701",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "precio",
-          "campo": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "ema",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 50
-          },
-          "salida": "valor",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      },
-      {
-        "fuente_lineas": "688",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "adx",
-          "en_catalogo": true,
-          "parametros": {
-            "periodo": 14
-          },
-          "salida": "adx",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 30,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "300-308",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "cociente",
-          "a": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "atr",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 14
-            },
-            "salida": "valor",
-            "desplazamiento": 0,
-            "temporalidad": null
-          },
-          "b": {
-            "fuente_lineas": null,
-            "tipo": "indicador",
-            "nombre": "atr",
-            "en_catalogo": true,
-            "parametros": {
-              "periodo": 50
-            },
-            "salida": "valor",
-            "desplazamiento": 0,
-            "temporalidad": null
-          }
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 0.5,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "597",
-        "op": "mayor_igual",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": null,
-          "minuto": null,
-          "zona_horaria": "servidor"
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": 10,
-          "minuto": 0,
-          "zona_horaria": "servidor"
-        }
-      },
-      {
-        "fuente_lineas": "597",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": null,
-          "minuto": null,
-          "zona_horaria": "servidor"
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "hora",
-          "hora": 20,
-          "minuto": 0,
-          "zona_horaria": "servidor"
-        }
-      }
-    ]
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "668-674",
-    "descripcion": "Sin salida por señal; solo stop, take profit duro y trailing por ATR (2,0x) actualizado en cada barra nueva.",
-    "parametros": {
-      "InpTBTrailingATR": 2.0
+ "nombre": "Ruptura de Donchian con tendencia ADX y EMA",
+ "descripcion": "En cada barra nueva, si el ADX es al menos 30, la volatilidad no es baja y la diferencia entre DI+ y DI- es de al menos 5, compra cuando el precio supera el máximo de las últimas 30 barras cerradas y está sobre la EMA de 50 con DI+ dominante. Vende en el caso simétrico bajo el mínimo de 30 barras y bajo la EMA. Solo en la franja horaria, con spread acotado, fuera de noticias, y tras un enfriamiento de 10 barras desde el cierre de la última posición.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": null,
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "684,694",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "maximo_n",
+     "serie": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "maximo",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "n": 30,
+     "desplazamiento": 0
     }
-  },
-  "stop": {
-    "fuente_lineas": "42,501",
-    "descripcion": "Stop fijo de 1000 puntos desde la entrada.",
-    "parametros": {
-      "InpTBSLPoints": 1000
-    }
-  },
-  "objetivo": {
-    "fuente_lineas": "43,502",
-    "descripcion": "Take profit duro de 2000 puntos.",
-    "parametros": {
-      "InpTBHardTPPoints": 2000
-    }
-  },
-  "filtros": [
-    {
-      "fuente_lineas": "661-682",
-      "descripcion": "Enfriamiento de 10 barras tras cerrarse una posición de esta regla.",
+   },
+   {
+    "fuente_lineas": "691-694",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
       "parametros": {
-        "InpCooldownBars": 10
-      }
-    },
-    {
-      "fuente_lineas": "598-599",
-      "descripcion": "Spread máximo de 50 puntos.",
+       "periodo": 14
+      },
+      "salida": "mas_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
       "parametros": {
-        "InpMaxSpreadPts": 50
-      }
+       "periodo": 14
+      },
+      "salida": "menos_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
     },
-    {
-      "fuente_lineas": "259-274",
-      "descripcion": "Sin noticias USD de alto impacto en 60 min antes y después.",
-      "parametros": {
-        "InpNewsMinsBefore": 60,
-        "InpNewsMinsAfter": 60
-      }
-    },
-    {
-      "fuente_lineas": "197-211",
-      "descripcion": "Límite de pérdida diaria que cierra todo.",
-      "parametros": {
-        "InpMaxDailyLossPct": 20
-      }
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 5,
+     "unidad": "ninguna"
     }
-  ],
-  "temporalidad": null,
-  "clase_activo": "metales",
-  "simbolos": [
-    "GOLD",
-    "XAUUSD"
-  ],
-  "zona_horaria": "servidor",
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "40,377-393",
-      "nombre": "InpDonchianPeriod",
-      "valor": 30,
-      "nota": "barras cerradas del canal (desde la barra 1)"
+   },
+   {
+    "fuente_lineas": "694",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
     },
-    {
-      "fuente_lineas": "41",
-      "nombre": "InpTBAdxThreshold",
-      "valor": 30,
-      "nota": "ADX mínimo"
-    },
-    {
-      "fuente_lineas": "45",
-      "nombre": "InpEMAPeriod",
-      "valor": 50,
-      "nota": "EMA de confirmación"
-    },
-    {
-      "fuente_lineas": "47",
-      "nombre": "InpMinDISpread",
-      "valor": 5.0,
-      "nota": "diferencia mínima entre DI+ y DI-"
-    },
-    {
-      "fuente_lineas": "71",
-      "nombre": "InpATRMinMultiple",
-      "valor": 0.5,
-      "nota": "ratio ATR14/ATR50 mínimo"
-    },
-    {
-      "fuente_lineas": "18",
-      "nombre": "InpStartHour",
-      "valor": 10,
-      "nota": "inicio ventana"
-    },
-    {
-      "fuente_lineas": "19",
-      "nombre": "InpEndHour",
-      "valor": 20,
-      "nota": "fin ventana exclusivo"
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
     }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "duda",
-    "motivo": "Compara ask y bid del primer tick de la barra nueva con el canal y la EMA, y filtra por spread de ese tick."
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "ADX, DI, EMA y ATR se leen de la barra en formación (índice 0) justo al abrir, no de la barra cerrada."
-  },
-  "cambios": [
-    "Decide en el primer tick de la barra nueva con ask/bid y los indicadores de la barra recién abierta; se evalúa con el cierre y los indicadores de la barra cerrada.",
-    "El canal Donchian cubre las 30 barras cerradas anteriores; se expresa como máximo/mínimo de 30 barras ending en la barra de señal.",
-    "El enfriamiento y los filtros de spread y noticias no se reproducen con barras."
-  ],
-  "ambiguedades": [],
-  "montable_binaria": {
-    "propuesta": "duda",
-    "falta": "Sustituir ask/bid y los indicadores de la barra en formación por los de la barra cerrada, y prescindir de spread, noticias y enfriamiento.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "duda",
-    "falta": "Lo mismo que en binaria, más la gestión de stop, trailing y enfriamiento.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "n30dyn4m1c__gold-pro-scalper.xau-quant-reversion-breakout-mq5.436109af.02",
-  "fuente": {
-    "repo_id": "n30dyn4m1c__gold-pro-scalper",
-    "ruta": "XAU_Quant_Reversion_Breakout.mq5",
-    "url": "https://github.com/n30dyn4m1c/gold-pro-scalper",
-    "licencia": "MIT",
-    "sha256": "436109aff176f6b9f978b6efce53a63637bc45f563d323cd834702bc830bc642",
-    "primer_commit": "2026-03-14T22:25:47+10:00",
-    "ultimo_commit": "2026-03-25T22:51:25+10:00",
-    "fecha_publicacion": "2026-03-25T22:51:25+10:00",
-    "repo_commit": "7794c91e6803d8ede4bec5ee36001dd46c5dade3",
-    "licencia_cabecera": "//|                                  Copyright 2026, Gemini Quant Lab |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:22:18-04:00"
+   },
+   {
+    "fuente_lineas": "688",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "adx",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 30,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "300-308",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "cociente",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "atr",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "atr",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 50
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 0.5,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "597",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 10,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    }
+   },
+   {
+    "fuente_lineas": "597",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 20,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": null,
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "685,701",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "minimo_n",
+     "serie": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "minimo",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "n": 30,
+     "desplazamiento": 0
+    }
+   },
+   {
+    "fuente_lineas": "691-692,701",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 14
+      },
+      "salida": "menos_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 14
+      },
+      "salida": "mas_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 5,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "701",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "688",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "adx",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 30,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "300-308",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "cociente",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "atr",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "atr",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 50
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 0.5,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "597",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 10,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    }
+   },
+   {
+    "fuente_lineas": "597",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 20,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    }
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "668-674",
+  "descripcion": "Sin salida por señal; solo stop, take profit duro y trailing por ATR (2,0x) actualizado en cada barra nueva.",
+  "parametros": {
+   "InpTBTrailingATR": 2.0
   }
+ },
+ "stop": {
+  "fuente_lineas": "42,501",
+  "descripcion": "Stop fijo de 1000 puntos desde la entrada.",
+  "parametros": {
+   "InpTBSLPoints": 1000
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "43,502",
+  "descripcion": "Take profit duro de 2000 puntos.",
+  "parametros": {
+   "InpTBHardTPPoints": 2000
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "661-682",
+   "descripcion": "Enfriamiento de 10 barras tras cerrarse una posición de esta regla.",
+   "parametros": {
+    "InpCooldownBars": 10
+   }
+  },
+  {
+   "fuente_lineas": "598-599",
+   "descripcion": "Spread máximo de 50 puntos.",
+   "parametros": {
+    "InpMaxSpreadPts": 50
+   }
+  },
+  {
+   "fuente_lineas": "259-274",
+   "descripcion": "Sin noticias USD de alto impacto en 60 min antes y después.",
+   "parametros": {
+    "InpNewsMinsBefore": 60,
+    "InpNewsMinsAfter": 60
+   }
+  },
+  {
+   "fuente_lineas": "197-211",
+   "descripcion": "Límite de pérdida diaria que cierra todo.",
+   "parametros": {
+    "InpMaxDailyLossPct": 20
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "metales",
+ "simbolos": [
+  "GOLD",
+  "XAUUSD"
+ ],
+ "zona_horaria": "servidor",
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "40,377-393",
+   "nombre": "InpDonchianPeriod",
+   "valor": 30,
+   "nota": "barras cerradas del canal (desde la barra 1)"
+  },
+  {
+   "fuente_lineas": "41",
+   "nombre": "InpTBAdxThreshold",
+   "valor": 30,
+   "nota": "ADX mínimo"
+  },
+  {
+   "fuente_lineas": "45",
+   "nombre": "InpEMAPeriod",
+   "valor": 50,
+   "nota": "EMA de confirmación"
+  },
+  {
+   "fuente_lineas": "47",
+   "nombre": "InpMinDISpread",
+   "valor": 5.0,
+   "nota": "diferencia mínima entre DI+ y DI-"
+  },
+  {
+   "fuente_lineas": "71",
+   "nombre": "InpATRMinMultiple",
+   "valor": 0.5,
+   "nota": "ratio ATR14/ATR50 mínimo"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "InpStartHour",
+   "valor": 10,
+   "nota": "inicio ventana"
+  },
+  {
+   "fuente_lineas": "19",
+   "nombre": "InpEndHour",
+   "valor": 20,
+   "nota": "fin ventana exclusivo"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "Compara ask y bid del primer tick de la barra nueva con el canal y la EMA, y filtra por spread de ese tick."
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "ADX, DI, EMA y ATR se leen de la barra en formación (índice 0) justo al abrir, no de la barra cerrada."
+ },
+ "cambios": [
+  "Decide en el primer tick de la barra nueva con ask/bid y los indicadores de la barra recién abierta; se evalúa con el cierre y los indicadores de la barra cerrada.",
+  "El canal Donchian cubre las 30 barras cerradas anteriores; se expresa como máximo/mínimo de 30 barras ending en la barra de señal.",
+  "El enfriamiento y los filtros de spread y noticias no se reproducen con barras."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Sustituir ask/bid y los indicadores de la barra en formación por los de la barra cerrada, y prescindir de spread, noticias y enfriamiento.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Lo mismo que en binaria, más la gestión de stop, trailing y enfriamiento.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "n30dyn4m1c__gold-pro-scalper.xau-quant-reversion-breakout-mq5.436109af.02",
+ "fuente": {
+  "repo_id": "n30dyn4m1c__gold-pro-scalper",
+  "ruta": "XAU_Quant_Reversion_Breakout.mq5",
+  "url": "https://github.com/n30dyn4m1c/gold-pro-scalper",
+  "licencia": "MIT",
+  "sha256": "436109aff176f6b9f978b6efce53a63637bc45f563d323cd834702bc830bc642",
+  "primer_commit": "2026-03-14T22:25:47+10:00",
+  "ultimo_commit": "2026-03-25T22:51:25+10:00",
+  "fecha_publicacion": "2026-03-25T22:51:25+10:00",
+  "repo_commit": "7794c91e6803d8ede4bec5ee36001dd46c5dade3",
+  "licencia_cabecera": "//|                                  Copyright 2026, Gemini Quant Lab |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:22:18-04:00"
+ }
 }

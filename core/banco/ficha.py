@@ -337,6 +337,7 @@ class FichaBase(_M):
     repinta: Marca
     cambios: list[str] = Field(default_factory=list)
     ambiguedades: list[str] = Field(default_factory=list)
+    ambiguedades_resueltas: list[str] = Field(default_factory=list)
     montable_binaria: Montable
     montable_spot: Montable
     aviso_inyeccion: str | None = None

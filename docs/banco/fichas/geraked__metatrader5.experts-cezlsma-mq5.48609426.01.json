@@ -1,281 +1,282 @@
 {
-  "nombre": "Chandelier Exit + ZLSMA sobre Heikin Ashi",
-  "descripcion": "En la apertura de cada barra nueva, con la barra recién cerrada, compra si el indicador Chandelier Exit da señal de compra (su buffer 0 es distinto de cero) y el cierre Heikin Ashi está por encima de la ZLSMA. Vende en el caso simétrico con el buffer 1 del Chandelier Exit y el cierre Heikin Ashi por debajo de la ZLSMA. Solo abre si no hay posiciones del EA, porque la rejilla está activada.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
+ "nombre": "Chandelier Exit + ZLSMA sobre Heikin Ashi",
+ "descripcion": "En la apertura de cada barra nueva, con la barra recién cerrada, compra si el indicador Chandelier Exit da señal de compra (su buffer 0 es distinto de cero) y el cierre Heikin Ashi está por encima de la ZLSMA. Vende en el caso simétrico con el buffer 1 del Chandelier Exit y el cierre Heikin Ashi por debajo de la ZLSMA. Solo abre si no hay posiciones del EA, porque la rejilla está activada.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "85",
+  "op": "y",
+  "args": [
+   {
     "fuente_lineas": "85",
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "85",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "85,152,194",
-          "tipo": "indicador",
-          "nombre": "ChandelierExit",
-          "en_catalogo": false,
-          "parametros": {
-            "CeAtrPeriod": 1,
-            "CeAtrMult": 0.75
-          },
-          "salida": "buffer 0 (compra)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 0,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "85",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "85,191",
-          "tipo": "indicador",
-          "nombre": "heikin_ashi",
-          "en_catalogo": true,
-          "parametros": {},
-          "salida": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "85,153,199",
-          "tipo": "indicador",
-          "nombre": "ZLSMA",
-          "en_catalogo": false,
-          "parametros": {
-            "periodo": 50,
-            "segundo_parametro_iCustom": true
-          },
-          "salida": "buffer 0",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      }
-    ]
-  },
-  "entrada_corta": {
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "85,152,194",
+     "tipo": "indicador",
+     "nombre": "ChandelierExit",
+     "en_catalogo": false,
+     "parametros": {
+      "CeAtrPeriod": 1,
+      "CeAtrMult": 0.75
+     },
+     "salida": "buffer 0 (compra)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 0,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "85",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "85,191",
+     "tipo": "indicador",
+     "nombre": "heikin_ashi",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "85,153,199",
+     "tipo": "indicador",
+     "nombre": "ZLSMA",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "segundo_parametro_iCustom": true
+     },
+     "salida": "buffer 0",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "100",
+  "op": "y",
+  "args": [
+   {
     "fuente_lineas": "100",
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": "100",
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": "100,152,195",
-          "tipo": "indicador",
-          "nombre": "ChandelierExit",
-          "en_catalogo": false,
-          "parametros": {
-            "CeAtrPeriod": 1,
-            "CeAtrMult": 0.75
-          },
-          "salida": "buffer 1 (venta)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "constante",
-          "valor": 0,
-          "unidad": "ninguna"
-        }
-      },
-      {
-        "fuente_lineas": "100",
-        "op": "menor",
-        "a": {
-          "fuente_lineas": "100,191",
-          "tipo": "indicador",
-          "nombre": "heikin_ashi",
-          "en_catalogo": true,
-          "parametros": {},
-          "salida": "cierre",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": "100,153,199",
-          "tipo": "indicador",
-          "nombre": "ZLSMA",
-          "en_catalogo": false,
-          "parametros": {
-            "periodo": 50,
-            "segundo_parametro_iCustom": true
-          },
-          "salida": "buffer 0",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      }
-    ]
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "114-123",
-    "descripcion": "Si el beneficio neto de las posiciones del EA es mayor o igual a 0, cierra las compras cuando el cierre Heikin Ashi cruza por debajo de la ZLSMA y las ventas cuando cruza por encima. También hay trailing stop y límite de drawdown (desactivado).",
-    "parametros": {
-      "CloseOrders": true,
-      "Trail": true,
-      "TrailingStopLevel": 50
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "100,152,195",
+     "tipo": "indicador",
+     "nombre": "ChandelierExit",
+     "en_catalogo": false,
+     "parametros": {
+      "CeAtrPeriod": 1,
+      "CeAtrMult": 0.75
+     },
+     "salida": "buffer 1 (venta)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 0,
+     "unidad": "ninguna"
     }
-  },
-  "stop": {
-    "fuente_lineas": "89,104,20,27",
-    "descripcion": "Nivel del Chandelier Exit desplazado 650 puntos, pero IgnoreSL es true, así que el stop probablemente no se envía al mercado.",
-    "parametros": {
-      "SLDev": 650,
-      "IgnoreSL": true
+   },
+   {
+    "fuente_lineas": "100",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "100,191",
+     "tipo": "indicador",
+     "nombre": "heikin_ashi",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "100,153,199",
+     "tipo": "indicador",
+     "nombre": "ZLSMA",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "segundo_parametro_iCustom": true
+     },
+     "salida": "buffer 0",
+     "desplazamiento": 0,
+     "temporalidad": null
     }
-  },
-  "objetivo": null,
-  "filtros": [
-    {
-      "fuente_lineas": "206",
-      "descripcion": "Límite de margen: no abre si el nivel de margen es inferior a 300 % con posiciones abiertas",
-      "parametros": {
-        "MarginLimit": 300
-      }
-    },
-    {
-      "fuente_lineas": "205",
-      "descripcion": "Límite de spread desactivado (-1)",
-      "parametros": {
-        "SpreadLimit": -1
-      }
-    },
-    {
-      "fuente_lineas": "39,141",
-      "descripcion": "Filtro de noticias desactivado por defecto",
-      "parametros": {
-        "News": false
-      }
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "divisas",
-  "simbolos": [
-    "AUDUSD"
-  ],
-  "zona_horaria": null,
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "15",
-      "nombre": "CeAtrPeriod",
-      "valor": 1,
-      "nota": "periodo ATR del Chandelier Exit"
-    },
-    {
-      "fuente_lineas": "16",
-      "nombre": "CeAtrMult",
-      "valor": 0.75,
-      "nota": "multiplicador ATR"
-    },
-    {
-      "fuente_lineas": "17",
-      "nombre": "ZlPeriod",
-      "valor": 50,
-      "nota": "periodo ZLSMA"
-    },
-    {
-      "fuente_lineas": "20",
-      "nombre": "SLDev",
-      "valor": 650,
-      "nota": "puntos"
-    },
-    {
-      "fuente_lineas": "22",
-      "nombre": "Reverse",
-      "valor": false,
-      "nota": "invierte la señal"
-    },
-    {
-      "fuente_lineas": "33",
-      "nombre": "Grid",
-      "valor": true,
-      "nota": "rejilla activada"
-    },
-    {
-      "fuente_lineas": "34",
-      "nombre": "GridVolMult",
-      "valor": 1.5,
-      "nota": "multiplicador de volumen de la rejilla"
-    },
-    {
-      "fuente_lineas": "36",
-      "nombre": "GridMaxLvl",
-      "valor": 50,
-      "nota": "niveles máximos"
-    }
-  ],
-  "rejilla": {
-    "valor": "si",
-    "motivo": "Grid=true y se llama a ea.CheckForGrid() con hasta 50 niveles."
-  },
-  "martingala": {
-    "valor": "si",
-    "motivo": "El multiplicador de volumen de la rejilla es 1,5, así que el volumen crece en cada nivel."
-  },
-  "promedia_a_la_baja": {
-    "valor": "duda",
-    "motivo": "La rejilla suele añadir posiciones en contra, pero su lógica está en EAUtils.mqh, que no se incluye."
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "Chandelier Exit y ZLSMA son indicadores personalizados cuyo código no se ve; podrían reescribir valores pasados."
-  },
-  "cambios": [
-    "La condición se evalúa en la apertura de la barra nueva con índices 1 (barra recién cerrada = desplazamiento 0); no hace falta cambio.",
-    "Hay que quitar la rejilla y el trailing para evaluar solo la primera entrada."
-  ],
-  "ambiguedades": [
-    "Líneas 85 y 100: el Chandelier Exit es un indicador personalizado cuyo código no se da; no se sabe qué valor tienen sus buffers 0 y 1 cuando no hay señal (el código solo compara con 0), así que 'distinto de cero' se aproxima con 'mayor que 0'.",
-    "Línea 153: el segundo parámetro de la ZLSMA (true) no está documentado y no se conoce su significado ni el cálculo exacto de la ZLSMA.",
-    "Línea 151: el Heikin Ashi usa el indicador Heiken_Ashi de los ejemplos de MT5; el buffer 3 se asume como cierre, sin verificarlo aquí."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Hay que definir el significado de los buffers del Chandelier Exit y el cálculo de la ZLSMA (ninguno está en el catálogo), y comprobar que no repintan.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Ambigüedades abiertas, posible repintado y rejilla con martingala (multiplicador 1,5).",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "geraked__metatrader5.experts-cezlsma-mq5.48609426.01",
-  "fuente": {
-    "repo_id": "geraked__metatrader5",
-    "ruta": "Experts/CEZLSMA.mq5",
-    "url": "https://github.com/geraked/metatrader5",
-    "licencia": "MIT",
-    "sha256": "486094267da717992e0426c967c463284552c0689348ae651494aa4c3b6a483a",
-    "primer_commit": "2023-08-23T23:50:00+04:30",
-    "ultimo_commit": "2024-02-17T16:17:47+03:30",
-    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
-    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
-    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:12:04-04:00"
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "114-123",
+  "descripcion": "Si el beneficio neto de las posiciones del EA es mayor o igual a 0, cierra las compras cuando el cierre Heikin Ashi cruza por debajo de la ZLSMA y las ventas cuando cruza por encima. También hay trailing stop y límite de drawdown (desactivado).",
+  "parametros": {
+   "CloseOrders": true,
+   "Trail": true,
+   "TrailingStopLevel": 50
   }
+ },
+ "stop": {
+  "fuente_lineas": "89,104,20,27",
+  "descripcion": "Nivel del Chandelier Exit desplazado 650 puntos, pero IgnoreSL es true, así que el stop probablemente no se envía al mercado.",
+  "parametros": {
+   "SLDev": 650,
+   "IgnoreSL": true
+  }
+ },
+ "objetivo": null,
+ "filtros": [
+  {
+   "fuente_lineas": "206",
+   "descripcion": "Límite de margen: no abre si el nivel de margen es inferior a 300 % con posiciones abiertas",
+   "parametros": {
+    "MarginLimit": 300
+   }
+  },
+  {
+   "fuente_lineas": "205",
+   "descripcion": "Límite de spread desactivado (-1)",
+   "parametros": {
+    "SpreadLimit": -1
+   }
+  },
+  {
+   "fuente_lineas": "39,141",
+   "descripcion": "Filtro de noticias desactivado por defecto",
+   "parametros": {
+    "News": false
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "divisas",
+ "simbolos": [
+  "AUDUSD"
+ ],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "15",
+   "nombre": "CeAtrPeriod",
+   "valor": 1,
+   "nota": "periodo ATR del Chandelier Exit"
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "CeAtrMult",
+   "valor": 0.75,
+   "nota": "multiplicador ATR"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "ZlPeriod",
+   "valor": 50,
+   "nota": "periodo ZLSMA"
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "SLDev",
+   "valor": 650,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "22",
+   "nombre": "Reverse",
+   "valor": false,
+   "nota": "invierte la señal"
+  },
+  {
+   "fuente_lineas": "33",
+   "nombre": "Grid",
+   "valor": true,
+   "nota": "rejilla activada"
+  },
+  {
+   "fuente_lineas": "34",
+   "nombre": "GridVolMult",
+   "valor": 1.5,
+   "nota": "multiplicador de volumen de la rejilla"
+  },
+  {
+   "fuente_lineas": "36",
+   "nombre": "GridMaxLvl",
+   "valor": 50,
+   "nota": "niveles máximos"
+  }
+ ],
+ "rejilla": {
+  "valor": "si",
+  "motivo": "Grid=true y se llama a ea.CheckForGrid() con hasta 50 niveles."
+ },
+ "martingala": {
+  "valor": "si",
+  "motivo": "El multiplicador de volumen de la rejilla es 1,5, así que el volumen crece en cada nivel."
+ },
+ "promedia_a_la_baja": {
+  "valor": "duda",
+  "motivo": "La rejilla suele añadir posiciones en contra, pero su lógica está en EAUtils.mqh, que no se incluye."
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "Chandelier Exit y ZLSMA son indicadores personalizados cuyo código no se ve; podrían reescribir valores pasados."
+ },
+ "cambios": [
+  "La condición se evalúa en la apertura de la barra nueva con índices 1 (barra recién cerrada = desplazamiento 0); no hace falta cambio.",
+  "Hay que quitar la rejilla y el trailing para evaluar solo la primera entrada."
+ ],
+ "ambiguedades": [
+  "Líneas 85 y 100: el Chandelier Exit es un indicador personalizado cuyo código no se da; no se sabe qué valor tienen sus buffers 0 y 1 cuando no hay señal (el código solo compara con 0), así que 'distinto de cero' se aproxima con 'mayor que 0'.",
+  "Línea 153: el segundo parámetro de la ZLSMA (true) no está documentado y no se conoce su significado ni el cálculo exacto de la ZLSMA.",
+  "Línea 151: el Heikin Ashi usa el indicador Heiken_Ashi de los ejemplos de MT5; el buffer 3 se asume como cierre, sin verificarlo aquí."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Hay que definir el significado de los buffers del Chandelier Exit y el cálculo de la ZLSMA (ninguno está en el catálogo), y comprobar que no repintan.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Ambigüedades abiertas, posible repintado y rejilla con martingala (multiplicador 1,5).",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "geraked__metatrader5.experts-cezlsma-mq5.48609426.01",
+ "fuente": {
+  "repo_id": "geraked__metatrader5",
+  "ruta": "Experts/CEZLSMA.mq5",
+  "url": "https://github.com/geraked/metatrader5",
+  "licencia": "MIT",
+  "sha256": "486094267da717992e0426c967c463284552c0689348ae651494aa4c3b6a483a",
+  "primer_commit": "2023-08-23T23:50:00+04:30",
+  "ultimo_commit": "2024-02-17T16:17:47+03:30",
+  "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+  "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+  "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:12:04-04:00"
+ }
 }

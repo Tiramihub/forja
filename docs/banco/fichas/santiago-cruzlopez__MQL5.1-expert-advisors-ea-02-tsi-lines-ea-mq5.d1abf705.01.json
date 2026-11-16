@@ -1,253 +1,254 @@
 {
-  "nombre": "Cruce de línea TSI con su línea de señal (indicador TSI_CD)",
-  "descripcion": "En cada barra nueva y sin posiciones abiertas, compra si la línea principal del indicador personalizado TSI_CD cruzó por encima de su línea de señal en la última barra cerrada. El lado corto, tal como está escrito, no es un cruce: vende mientras la línea principal está por encima de la de señal en las dos últimas barras cerradas. Esto parece un error, porque no es simétrico a la compra.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "129",
-    "op": "cruza_arriba",
+ "nombre": "Cruce de línea TSI con su línea de señal (indicador TSI_CD)",
+ "descripcion": "En cada barra nueva y sin posiciones abiertas, compra si la línea principal del indicador personalizado TSI_CD cruzó por encima de su línea de señal en la última barra cerrada. El lado corto, tal como está escrito, no es un cruce: vende mientras la línea principal está por encima de la de señal en las dos últimas barras cerradas. Esto parece un error, porque no es simétrico a la compra.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "129",
+  "op": "cruza_arriba",
+  "a": {
+   "fuente_lineas": "35,108,129",
+   "tipo": "indicador",
+   "nombre": "TSI_CD",
+   "en_catalogo": false,
+   "parametros": {
+    "ema1": 25,
+    "ema2": 13,
+    "sMAp": 10,
+    "MAmode": "ema"
+   },
+   "salida": "buffer 2 (linea principal)",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "35,108,129",
+   "tipo": "indicador",
+   "nombre": "TSI_CD",
+   "en_catalogo": false,
+   "parametros": {
+    "ema1": 25,
+    "ema2": 13,
+    "sMAp": 10,
+    "MAmode": "ema"
+   },
+   "salida": "buffer 3 (linea de senal)",
+   "desplazamiento": 0,
+   "temporalidad": null
+  }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "138",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": null,
+    "op": "mayor",
     "a": {
-      "fuente_lineas": "35,108,129",
-      "tipo": "indicador",
-      "nombre": "TSI_CD",
-      "en_catalogo": false,
-      "parametros": {
-        "ema1": 25,
-        "ema2": 13,
-        "sMAp": 10,
-        "MAmode": "ema"
-      },
-      "salida": "buffer 2 (linea principal)",
-      "desplazamiento": 0,
-      "temporalidad": null
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 2 (linea principal)",
+     "desplazamiento": 0,
+     "temporalidad": null
     },
     "b": {
-      "fuente_lineas": "35,108,129",
-      "tipo": "indicador",
-      "nombre": "TSI_CD",
-      "en_catalogo": false,
-      "parametros": {
-        "ema1": 25,
-        "ema2": 13,
-        "sMAp": 10,
-        "MAmode": "ema"
-      },
-      "salida": "buffer 3 (linea de senal)",
-      "desplazamiento": 0,
-      "temporalidad": null
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 3 (linea de senal)",
+     "desplazamiento": 0,
+     "temporalidad": null
     }
-  },
-  "entrada_corta": {
-    "fuente_lineas": "138",
-    "op": "y",
-    "args": [
-      {
-        "fuente_lineas": null,
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "TSI_CD",
-          "en_catalogo": false,
-          "parametros": {
-            "ema1": 25,
-            "ema2": 13,
-            "sMAp": 10,
-            "MAmode": "ema"
-          },
-          "salida": "buffer 2 (linea principal)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "TSI_CD",
-          "en_catalogo": false,
-          "parametros": {
-            "ema1": 25,
-            "ema2": 13,
-            "sMAp": 10,
-            "MAmode": "ema"
-          },
-          "salida": "buffer 3 (linea de senal)",
-          "desplazamiento": 0,
-          "temporalidad": null
-        }
-      },
-      {
-        "fuente_lineas": null,
-        "op": "mayor",
-        "a": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "TSI_CD",
-          "en_catalogo": false,
-          "parametros": {
-            "ema1": 25,
-            "ema2": 13,
-            "sMAp": 10,
-            "MAmode": "ema"
-          },
-          "salida": "buffer 2 (linea principal)",
-          "desplazamiento": 1,
-          "temporalidad": null
-        },
-        "b": {
-          "fuente_lineas": null,
-          "tipo": "indicador",
-          "nombre": "TSI_CD",
-          "en_catalogo": false,
-          "parametros": {
-            "ema1": 25,
-            "ema2": 13,
-            "sMAp": 10,
-            "MAmode": "ema"
-          },
-          "salida": "buffer 3 (linea de senal)",
-          "desplazamiento": 1,
-          "temporalidad": null
-        }
-      }
-    ]
-  },
-  "tipo_senal": "evento",
-  "salida": null,
-  "stop": {
-    "fuente_lineas": "11,45-52,151,178",
-    "descripcion": "Stop fijo de 46 pips (x10 en 3 o 5 dígitos). En venta se calcula desde el ask.",
-    "parametros": {
-      "Stoploss": 46
+   },
+   {
+    "fuente_lineas": null,
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 2 (linea principal)",
+     "desplazamiento": 1,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 3 (linea de senal)",
+     "desplazamiento": 1,
+     "temporalidad": null
     }
-  },
-  "objetivo": {
-    "fuente_lineas": "12,46-52,152,179",
-    "descripcion": "Take profit fijo de 140 pips (x10 en 3 o 5 dígitos).",
-    "parametros": {
-      "TakeProfit": 140
-    }
-  },
-  "filtros": [
-    {
-      "fuente_lineas": "115-120",
-      "descripcion": "Solo opera si no hay ninguna posición abierta (PositionsTotal > 0 en toda la cuenta, sin filtrar por símbolo ni magic).",
-      "parametros": {}
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "desconocida",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "11",
-      "nombre": "Stoploss",
-      "valor": 46,
-      "nota": "pips"
-    },
-    {
-      "fuente_lineas": "12",
-      "nombre": "TakeProfit",
-      "valor": 140,
-      "nota": "pips"
-    },
-    {
-      "fuente_lineas": "14",
-      "nombre": "Lotsize",
-      "valor": 0.05,
-      "nota": ""
-    },
-    {
-      "fuente_lineas": "19",
-      "nombre": "ema1",
-      "valor": 25,
-      "nota": "primer suavizado del TSI"
-    },
-    {
-      "fuente_lineas": "20",
-      "nombre": "ema2",
-      "valor": 13,
-      "nota": "segundo suavizado del TSI"
-    },
-    {
-      "fuente_lineas": "23",
-      "nombre": "sMAp",
-      "valor": 10,
-      "nota": "periodo de la línea de señal"
-    },
-    {
-      "fuente_lineas": "24",
-      "nombre": "MAmode",
-      "valor": "MODE_EMA",
-      "nota": "método de la media de la señal"
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "El indicador TSI_CD es personalizado y su código no está en el fichero, así que no se sabe si reescribe valores pasados."
-  },
-  "cambios": [
-    "La nueva barra se detecta por el número de barras en el primer tick; se evalúa con la barra recién cerrada (índice 1) y la anterior (índice 2).",
-    "El lado corto debería corregirse a un cruce a la baja si esa era la intención; hoy es un estado."
-  ],
-  "ambiguedades": [
-    "Líneas 138: la condición de venta (línea principal por encima de la señal en las barras 1 y 2) no es simétrica a la de compra y parece un error; no se sabe si debía ser un cruce a la baja.",
-    "Línea 101: la comprobación de SymbolInfoTick está invertida (alerta y sale cuando devuelve true), así que el EA nunca llega a operar tal como está escrito.",
-    "Línea 108: el segundo CopyBuffer no se compara con 0, así que con éxito devuelve 3 (verdadero) y el EA sale antes de operar.",
-    "Líneas 35,108: el indicador TSI_CD no está incluido y no se puede confirmar qué contienen los buffers 2 y 3 (se asumen línea principal y de señal) ni sus parámetros.",
-    "Líneas 195-198: el else del bloque de venta lanza una alerta cada vez que no hay venta, lo que sugiere un bloque mal anidado.",
-    "Líneas 38,55: tras un fallo de inicialización se devuelve 0 (INIT_SUCCEEDED) en vez de un error, así que el EA seguiría activo."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Resolver las ambigüedades: definir el lado corto, corregir las comprobaciones invertidas y disponer del código del indicador TSI_CD, que no está en el catálogo.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Lo mismo que en binaria, más confirmar que el indicador personalizado no repinta.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-02-tsi-lines-ea-mq5.d1abf705.01",
-  "fuente": {
-    "repo_id": "santiago-cruzlopez__MQL5",
-    "ruta": "1_Expert_Advisors_EA/02_TSI_Lines_EA.mq5",
-    "url": "https://github.com/santiago-cruzlopez/MQL5",
-    "licencia": "MIT",
-    "sha256": "d1abf7056f7431e9783bf0edec1226bfa5b0f3d56b1fc350fc0ba1486aafcf9c",
-    "primer_commit": "2024-11-14T11:00:08-05:00",
-    "ultimo_commit": "2025-04-16T11:54:33-04:00",
-    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
-    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
-    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:24:23-04:00"
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "11,45-52,151,178",
+  "descripcion": "Stop fijo de 46 pips (x10 en 3 o 5 dígitos). En venta se calcula desde el ask.",
+  "parametros": {
+   "Stoploss": 46
   }
+ },
+ "objetivo": {
+  "fuente_lineas": "12,46-52,152,179",
+  "descripcion": "Take profit fijo de 140 pips (x10 en 3 o 5 dígitos).",
+  "parametros": {
+   "TakeProfit": 140
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "115-120",
+   "descripcion": "Solo opera si no hay ninguna posición abierta (PositionsTotal > 0 en toda la cuenta, sin filtrar por símbolo ni magic).",
+   "parametros": {}
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "11",
+   "nombre": "Stoploss",
+   "valor": 46,
+   "nota": "pips"
+  },
+  {
+   "fuente_lineas": "12",
+   "nombre": "TakeProfit",
+   "valor": 140,
+   "nota": "pips"
+  },
+  {
+   "fuente_lineas": "14",
+   "nombre": "Lotsize",
+   "valor": 0.05,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "19",
+   "nombre": "ema1",
+   "valor": 25,
+   "nota": "primer suavizado del TSI"
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "ema2",
+   "valor": 13,
+   "nota": "segundo suavizado del TSI"
+  },
+  {
+   "fuente_lineas": "23",
+   "nombre": "sMAp",
+   "valor": 10,
+   "nota": "periodo de la línea de señal"
+  },
+  {
+   "fuente_lineas": "24",
+   "nombre": "MAmode",
+   "valor": "MODE_EMA",
+   "nota": "método de la media de la señal"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "El indicador TSI_CD es personalizado y su código no está en el fichero, así que no se sabe si reescribe valores pasados."
+ },
+ "cambios": [
+  "La nueva barra se detecta por el número de barras en el primer tick; se evalúa con la barra recién cerrada (índice 1) y la anterior (índice 2).",
+  "El lado corto debería corregirse a un cruce a la baja si esa era la intención; hoy es un estado."
+ ],
+ "ambiguedades": [
+  "Líneas 138: la condición de venta (línea principal por encima de la señal en las barras 1 y 2) no es simétrica a la de compra y parece un error; no se sabe si debía ser un cruce a la baja.",
+  "Línea 101: la comprobación de SymbolInfoTick está invertida (alerta y sale cuando devuelve true), así que el EA nunca llega a operar tal como está escrito.",
+  "Línea 108: el segundo CopyBuffer no se compara con 0, así que con éxito devuelve 3 (verdadero) y el EA sale antes de operar.",
+  "Líneas 35,108: el indicador TSI_CD no está incluido y no se puede confirmar qué contienen los buffers 2 y 3 (se asumen línea principal y de señal) ni sus parámetros.",
+  "Líneas 195-198: el else del bloque de venta lanza una alerta cada vez que no hay venta, lo que sugiere un bloque mal anidado.",
+  "Líneas 38,55: tras un fallo de inicialización se devuelve 0 (INIT_SUCCEEDED) en vez de un error, así que el EA seguiría activo."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Resolver las ambigüedades: definir el lado corto, corregir las comprobaciones invertidas y disponer del código del indicador TSI_CD, que no está en el catálogo.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Lo mismo que en binaria, más confirmar que el indicador personalizado no repinta.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-02-tsi-lines-ea-mq5.d1abf705.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "1_Expert_Advisors_EA/02_TSI_Lines_EA.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "d1abf7056f7431e9783bf0edec1226bfa5b0f3d56b1fc350fc0ba1486aafcf9c",
+  "primer_commit": "2024-11-14T11:00:08-05:00",
+  "ultimo_commit": "2025-04-16T11:54:33-04:00",
+  "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:24:23-04:00"
+ }
 }

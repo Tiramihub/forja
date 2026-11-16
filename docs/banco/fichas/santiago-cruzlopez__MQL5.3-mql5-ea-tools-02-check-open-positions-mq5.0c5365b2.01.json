@@ -1,111 +1,112 @@
 {
-  "nombre": "Vela previa alcista compra, vela previa bajista vende",
-  "descripcion": "En la primera tick de cada barra nueva se mira la barra recién cerrada. Si cierra por encima de su apertura, compra 0,01 lotes a mercado. El lado corto debería vender si cierra por debajo de su apertura, pero la orden de venta está fuera del bloque condicional y se ejecuta en cada barra nueva.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
-    "fuente_lineas": "47-54",
-    "op": "mayor",
-    "a": {
-      "fuente_lineas": "47",
-      "tipo": "precio",
-      "campo": "cierre",
-      "desplazamiento": 0,
-      "temporalidad": null
-    },
-    "b": {
-      "fuente_lineas": "48",
-      "tipo": "precio",
-      "campo": "apertura",
-      "desplazamiento": 0,
-      "temporalidad": null
-    }
+ "nombre": "Vela previa alcista compra, vela previa bajista vende",
+ "descripcion": "En la primera tick de cada barra nueva se mira la barra recién cerrada. Si cierra por encima de su apertura, compra 0,01 lotes a mercado. El lado corto debería vender si cierra por debajo de su apertura, pero la orden de venta está fuera del bloque condicional y se ejecuta en cada barra nueva.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "47-54",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "47",
+   "tipo": "precio",
+   "campo": "cierre",
+   "desplazamiento": 0,
+   "temporalidad": null
   },
-  "entrada_corta": null,
-  "tipo_senal": "estado",
-  "salida": null,
-  "stop": null,
-  "objetivo": null,
-  "filtros": [],
-  "temporalidad": null,
-  "clase_activo": "desconocida",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "cierre_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "17",
-      "nombre": "InpMagic",
-      "valor": 1234,
-      "nota": "número mágico de las órdenes"
-    },
-    {
-      "fuente_lineas": "53,59",
-      "nombre": "lote",
-      "valor": 0.01,
-      "nota": "fijo en el código, no es input"
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "duda",
-    "motivo": "Abre una posición nueva en cada barra que cumple la condición sin comprobar las posiciones abiertas (OpenBuy se calcula pero no se usa), así que puede acumular posiciones en la misma dirección."
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "repinta": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "cambios": [
-    "Decide en la primera tick de la barra nueva con la barra recién cerrada (iClose/iOpen shift 1 = desplazamiento 0 en la ficha); se evalúa al cierre de la barra.",
-    "No limita el número de posiciones abiertas: los comentarios sugieren añadir OpenBuy<1 / OpenSell<1, pero no está en el código."
-  ],
-  "ambiguedades": [
-    "Línea 56-59: la llave del if(Closex1<Openx1) se cierra vacía en la línea 59 y trade.Sell queda fuera del condicional, así que vende en cada barra nueva. No está claro si la regla corta es incondicional (lo que hace el código) o 'cierre < apertura' (lo que sugieren el if y el comentario), por lo que no se escribe entrada_corta."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Aclarar la regla del lado corto (venta incondicional por error de llaves o condición cierre<apertura).",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Aclarar la regla del lado corto y la acumulación de posiciones sin control.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "santiago-cruzlopez__MQL5.3-mql5-ea-tools-02-check-open-positions-mq5.0c5365b2.01",
-  "fuente": {
-    "repo_id": "santiago-cruzlopez__MQL5",
-    "ruta": "3_MQL5_EA_Tools/02_Check_Open_Positions.mq5",
-    "url": "https://github.com/santiago-cruzlopez/MQL5",
-    "licencia": "MIT",
-    "sha256": "0c5365b2971f01fafd091989cdd8d4e1987177d210844f10e06f468f40ff76bc",
-    "primer_commit": "2024-12-25T03:10:20-05:00",
-    "ultimo_commit": "2025-04-16T11:59:03-04:00",
-    "fecha_publicacion": "2025-04-16T11:59:03-04:00",
-    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
-    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-15T22:25:34-04:00"
+  "b": {
+   "fuente_lineas": "48",
+   "tipo": "precio",
+   "campo": "apertura",
+   "desplazamiento": 0,
+   "temporalidad": null
   }
+ },
+ "entrada_corta": null,
+ "tipo_senal": "estado",
+ "salida": null,
+ "stop": null,
+ "objetivo": null,
+ "filtros": [],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "17",
+   "nombre": "InpMagic",
+   "valor": 1234,
+   "nota": "número mágico de las órdenes"
+  },
+  {
+   "fuente_lineas": "53,59",
+   "nombre": "lote",
+   "valor": 0.01,
+   "nota": "fijo en el código, no es input"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "duda",
+  "motivo": "Abre una posición nueva en cada barra que cumple la condición sin comprobar las posiciones abiertas (OpenBuy se calcula pero no se usa), así que puede acumular posiciones en la misma dirección."
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Decide en la primera tick de la barra nueva con la barra recién cerrada (iClose/iOpen shift 1 = desplazamiento 0 en la ficha); se evalúa al cierre de la barra.",
+  "No limita el número de posiciones abiertas: los comentarios sugieren añadir OpenBuy<1 / OpenSell<1, pero no está en el código."
+ ],
+ "ambiguedades": [
+  "Línea 56-59: la llave del if(Closex1<Openx1) se cierra vacía en la línea 59 y trade.Sell queda fuera del condicional, así que vende en cada barra nueva. No está claro si la regla corta es incondicional (lo que hace el código) o 'cierre < apertura' (lo que sugieren el if y el comentario), por lo que no se escribe entrada_corta."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Aclarar la regla del lado corto (venta incondicional por error de llaves o condición cierre<apertura).",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Aclarar la regla del lado corto y la acumulación de posiciones sin control.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.3-mql5-ea-tools-02-check-open-positions-mq5.0c5365b2.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "3_MQL5_EA_Tools/02_Check_Open_Positions.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "0c5365b2971f01fafd091989cdd8d4e1987177d210844f10e06f468f40ff76bc",
+  "primer_commit": "2024-12-25T03:10:20-05:00",
+  "ultimo_commit": "2025-04-16T11:59:03-04:00",
+  "fecha_publicacion": "2025-04-16T11:59:03-04:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:25:34-04:00"
+ }
 }

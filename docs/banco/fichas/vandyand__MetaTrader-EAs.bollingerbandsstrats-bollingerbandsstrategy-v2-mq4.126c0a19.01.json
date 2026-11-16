@@ -1,378 +1,379 @@
 {
-  "nombre": "Bollinger 3σ con ADX: ruptura en tendencia, reversión en rango",
-  "descripcion": "Un solo modo de entrada, que depende del ADX. Con ADX por encima del nivel, compra si el precio actual supera la banda superior de Bollinger y vende si cae bajo la inferior (ruptura). Con ADX por debajo del nivel, hace lo contrario: compra bajo la banda inferior y vende sobre la superior (reversión). Solo entra si no hay ya una orden abierta de este EA con su magic y símbolo.",
-  "lados_fuente": "ambos",
-  "entrada_larga": {
+ "nombre": "Bollinger 3σ con ADX: ruptura en tendencia, reversión en rango",
+ "descripcion": "Un solo modo de entrada, que depende del ADX. Con ADX por encima del nivel, compra si el precio actual supera la banda superior de Bollinger y vende si cae bajo la inferior (ruptura). Con ADX por debajo del nivel, hace lo contrario: compra bajo la banda inferior y vende sobre la superior (reversión). Solo entra si no hay ya una orden abierta de este EA con su magic y símbolo.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "51",
+  "op": "o",
+  "args": [
+   {
     "fuente_lineas": "51",
-    "op": "o",
+    "op": "y",
     "args": [
-      {
-        "fuente_lineas": "51",
-        "op": "y",
-        "args": [
-          {
-            "fuente_lineas": "51",
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": "51",
-              "tipo": "precio",
-              "campo": "cierre",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": "41",
-              "tipo": "indicador",
-              "nombre": "bollinger",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25,
-                "desviaciones": 3.0
-              },
-              "salida": "superior",
-              "desplazamiento": 0,
-              "temporalidad": null
-            }
-          },
-          {
-            "fuente_lineas": "51",
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": "46",
-              "tipo": "indicador",
-              "nombre": "adx",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25
-              },
-              "salida": "adx",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 25,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+     {
+      "fuente_lineas": "51",
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": "51",
+       "tipo": "precio",
+       "campo": "cierre",
+       "desplazamiento": 0,
+       "temporalidad": null
       },
-      {
-        "fuente_lineas": "51",
-        "op": "y",
-        "args": [
-          {
-            "fuente_lineas": "51",
-            "op": "menor",
-            "a": {
-              "fuente_lineas": "51",
-              "tipo": "precio",
-              "campo": "cierre",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": "42",
-              "tipo": "indicador",
-              "nombre": "bollinger",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25,
-                "desviaciones": 3.0
-              },
-              "salida": "inferior",
-              "desplazamiento": 0,
-              "temporalidad": null
-            }
-          },
-          {
-            "fuente_lineas": "51",
-            "op": "menor",
-            "a": {
-              "fuente_lineas": "46",
-              "tipo": "indicador",
-              "nombre": "adx",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25
-              },
-              "salida": "adx",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 25,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+      "b": {
+       "fuente_lineas": "41",
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25,
+        "desviaciones": 3.0
+       },
+       "salida": "superior",
+       "desplazamiento": 0,
+       "temporalidad": null
       }
+     },
+     {
+      "fuente_lineas": "51",
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": "46",
+       "tipo": "indicador",
+       "nombre": "adx",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25
+       },
+       "salida": "adx",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 25,
+       "unidad": "ninguna"
+      }
+     }
     ]
-  },
-  "entrada_corta": {
+   },
+   {
+    "fuente_lineas": "51",
+    "op": "y",
+    "args": [
+     {
+      "fuente_lineas": "51",
+      "op": "menor",
+      "a": {
+       "fuente_lineas": "51",
+       "tipo": "precio",
+       "campo": "cierre",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": "42",
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25,
+        "desviaciones": 3.0
+       },
+       "salida": "inferior",
+       "desplazamiento": 0,
+       "temporalidad": null
+      }
+     },
+     {
+      "fuente_lineas": "51",
+      "op": "menor",
+      "a": {
+       "fuente_lineas": "46",
+       "tipo": "indicador",
+       "nombre": "adx",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25
+       },
+       "salida": "adx",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 25,
+       "unidad": "ninguna"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "54",
+  "op": "o",
+  "args": [
+   {
     "fuente_lineas": "54",
-    "op": "o",
+    "op": "y",
     "args": [
-      {
-        "fuente_lineas": "54",
-        "op": "y",
-        "args": [
-          {
-            "fuente_lineas": "54",
-            "op": "menor",
-            "a": {
-              "fuente_lineas": "54",
-              "tipo": "precio",
-              "campo": "cierre",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": "42",
-              "tipo": "indicador",
-              "nombre": "bollinger",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25,
-                "desviaciones": 3.0
-              },
-              "salida": "inferior",
-              "desplazamiento": 0,
-              "temporalidad": null
-            }
-          },
-          {
-            "fuente_lineas": "54",
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": "46",
-              "tipo": "indicador",
-              "nombre": "adx",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25
-              },
-              "salida": "adx",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 25,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+     {
+      "fuente_lineas": "54",
+      "op": "menor",
+      "a": {
+       "fuente_lineas": "54",
+       "tipo": "precio",
+       "campo": "cierre",
+       "desplazamiento": 0,
+       "temporalidad": null
       },
-      {
-        "fuente_lineas": "54",
-        "op": "y",
-        "args": [
-          {
-            "fuente_lineas": "54",
-            "op": "mayor",
-            "a": {
-              "fuente_lineas": "54",
-              "tipo": "precio",
-              "campo": "cierre",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": "41",
-              "tipo": "indicador",
-              "nombre": "bollinger",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25,
-                "desviaciones": 3.0
-              },
-              "salida": "superior",
-              "desplazamiento": 0,
-              "temporalidad": null
-            }
-          },
-          {
-            "fuente_lineas": "54",
-            "op": "menor",
-            "a": {
-              "fuente_lineas": "46",
-              "tipo": "indicador",
-              "nombre": "adx",
-              "en_catalogo": true,
-              "parametros": {
-                "periodo": 25
-              },
-              "salida": "adx",
-              "desplazamiento": 0,
-              "temporalidad": null
-            },
-            "b": {
-              "fuente_lineas": null,
-              "tipo": "constante",
-              "valor": 25,
-              "unidad": "ninguna"
-            }
-          }
-        ]
+      "b": {
+       "fuente_lineas": "42",
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25,
+        "desviaciones": 3.0
+       },
+       "salida": "inferior",
+       "desplazamiento": 0,
+       "temporalidad": null
       }
+     },
+     {
+      "fuente_lineas": "54",
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": "46",
+       "tipo": "indicador",
+       "nombre": "adx",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25
+       },
+       "salida": "adx",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 25,
+       "unidad": "ninguna"
+      }
+     }
     ]
-  },
-  "tipo_senal": "estado",
-  "salida": {
-    "fuente_lineas": "77-82,114-120",
-    "descripcion": "Cierra la posición si ADX < nivel y el precio cruza la media de Bollinger a favor (largo con Bid > media, corto con Ask < media), o si ADX > nivel y el precio está en contra de la media (largo con Ask < media, corto con Bid > media). El tipo de orden se lee con OrderSelect(0) y el cierre usa la variable ticket global.",
-    "parametros": {
-      "ADXLevel": 25
-    }
-  },
-  "stop": {
-    "fuente_lineas": "15,17,93,103",
-    "descripcion": "Stop loss fijo de 1000 puntos desde el precio de entrada, si UseSL es true.",
-    "parametros": {
-      "UseSL": true,
-      "StopLoss": 1000
-    }
-  },
-  "objetivo": null,
-  "filtros": [
-    {
-      "fuente_lineas": "51,54,125-131",
-      "descripcion": "Solo entra si no hay orden abierta de este EA (mismo símbolo y magic).",
-      "parametros": {
-        "Magic": 3755
+   },
+   {
+    "fuente_lineas": "54",
+    "op": "y",
+    "args": [
+     {
+      "fuente_lineas": "54",
+      "op": "mayor",
+      "a": {
+       "fuente_lineas": "54",
+       "tipo": "precio",
+       "campo": "cierre",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": "41",
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25,
+        "desviaciones": 3.0
+       },
+       "salida": "superior",
+       "desplazamiento": 0,
+       "temporalidad": null
       }
-    }
-  ],
-  "temporalidad": null,
-  "clase_activo": "cualquiera",
-  "simbolos": [],
-  "zona_horaria": null,
-  "ejecucion": "dentro_barra",
-  "parametros": [
-    {
-      "fuente_lineas": "12",
-      "nombre": "BBPeriod",
-      "valor": 25,
-      "nota": "periodo de Bollinger"
-    },
-    {
-      "fuente_lineas": "13",
-      "nombre": "BBStdDev",
-      "valor": 3,
-      "nota": "desviaciones de Bollinger"
-    },
-    {
-      "fuente_lineas": "18",
-      "nombre": "UseADX",
-      "valor": true,
-      "nota": "activa el modo ADX"
-    },
-    {
-      "fuente_lineas": "19",
-      "nombre": "ADXPeriod",
-      "valor": 25,
-      "nota": null
-    },
-    {
-      "fuente_lineas": "20",
-      "nombre": "ADXLevel",
-      "valor": 25,
-      "nota": null
-    },
-    {
-      "fuente_lineas": "15",
-      "nombre": "UseSL",
-      "valor": true,
-      "nota": null
-    },
-    {
-      "fuente_lineas": "17",
-      "nombre": "StopLoss",
-      "valor": 1000,
-      "nota": "puntos"
-    },
-    {
-      "fuente_lineas": "21",
-      "nombre": "Lots",
-      "valor": 1,
-      "nota": null
-    },
-    {
-      "fuente_lineas": "24",
-      "nombre": "Magic",
-      "valor": 3755,
-      "nota": null
-    }
-  ],
-  "rejilla": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "martingala": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "promedia_a_la_baja": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "arbitraje": {
-    "valor": "no",
-    "motivo": ""
-  },
-  "usa_ticks": {
-    "valor": "duda",
-    "motivo": "El precio de comparación es el punto medio entre Bid y Ask en el tick actual, no un precio de barra."
-  },
-  "repinta": {
-    "valor": "duda",
-    "motivo": "Bollinger y ADX se leen con shift 0, es decir, sobre la barra en formación, y su valor puede cambiar hasta el cierre."
-  },
-  "cambios": [
-    "Decide en cada tick con la barra en formación (shift 0); hay que evaluarlo al cierre de la barra con la barra recién cerrada.",
-    "El precio de entrada es el punto medio Bid/Ask del tick; hay que sustituirlo por el cierre de la barra."
-  ],
-  "ambiguedades": [
-    "Líneas 40-42: iBands usa PRICE_OPEN como precio aplicado (sexto argumento = 1) y shift 0 (barra en formación); el catálogo de Bollinger no tiene opción de precio aplicado.",
-    "Líneas 46-48: ADX con shift 0 sobre la barra en formación.",
-    "Línea 51 y 54: el precio comparado es (Bid+Ask)/2 en el tick actual, no un precio de barra; sustituirlo por el cierre es una aproximación que no dice el código.",
-    "Líneas 78-79: la salida depende de OrderType() tras OrderSelect(0,SELECT_BY_POS) sin comprobar el resultado, y puede leer una orden que no es la del EA."
-  ],
-  "montable_binaria": {
-    "propuesta": "no",
-    "falta": "Resolver el precio aplicado PRICE_OPEN de Bollinger, el uso de la barra en formación (shift 0) y el precio medio Bid/Ask del tick; hay ambigüedades.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "montable_spot": {
-    "propuesta": "no",
-    "falta": "Mismas ambigüedades y marcas de ticks y repintado en duda; la ejecución es dentro de la barra.",
-    "decision": null,
-    "decidido_por": null
-  },
-  "aviso_inyeccion": null,
-  "version_esquema": 1,
-  "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandsstrategy-v2-mq4.126c0a19.01",
-  "fuente": {
-    "repo_id": "vandyand__MetaTrader-EAs",
-    "ruta": "BollingerBandsStrats/BollingerBandsStrategy_v2.mq4",
-    "url": "https://github.com/vandyand/MetaTrader-EAs",
-    "licencia": "MIT",
-    "sha256": "126c0a19369d1ad99ff614f7c111957f64c0caeccf53bd43ddccf1f1938403b6",
-    "primer_commit": "2018-02-16T09:49:17-05:00",
-    "ultimo_commit": "2018-02-16T09:49:17-05:00",
-    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
-    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
-    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
-  },
-  "procedencia": {
-    "modelo": "claude-code:sonnet",
-    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
-    "fecha": "2026-11-16T02:44:27-04:00"
+     },
+     {
+      "fuente_lineas": "54",
+      "op": "menor",
+      "a": {
+       "fuente_lineas": "46",
+       "tipo": "indicador",
+       "nombre": "adx",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 25
+       },
+       "salida": "adx",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "constante",
+       "valor": 25,
+       "unidad": "ninguna"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "77-82,114-120",
+  "descripcion": "Cierra la posición si ADX < nivel y el precio cruza la media de Bollinger a favor (largo con Bid > media, corto con Ask < media), o si ADX > nivel y el precio está en contra de la media (largo con Ask < media, corto con Bid > media). El tipo de orden se lee con OrderSelect(0) y el cierre usa la variable ticket global.",
+  "parametros": {
+   "ADXLevel": 25
   }
+ },
+ "stop": {
+  "fuente_lineas": "15,17,93,103",
+  "descripcion": "Stop loss fijo de 1000 puntos desde el precio de entrada, si UseSL es true.",
+  "parametros": {
+   "UseSL": true,
+   "StopLoss": 1000
+  }
+ },
+ "objetivo": null,
+ "filtros": [
+  {
+   "fuente_lineas": "51,54,125-131",
+   "descripcion": "Solo entra si no hay orden abierta de este EA (mismo símbolo y magic).",
+   "parametros": {
+    "Magic": 3755
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "12",
+   "nombre": "BBPeriod",
+   "valor": 25,
+   "nota": "periodo de Bollinger"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "BBStdDev",
+   "valor": 3,
+   "nota": "desviaciones de Bollinger"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "UseADX",
+   "valor": true,
+   "nota": "activa el modo ADX"
+  },
+  {
+   "fuente_lineas": "19",
+   "nombre": "ADXPeriod",
+   "valor": 25,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "ADXLevel",
+   "valor": 25,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "UseSL",
+   "valor": true,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "StopLoss",
+   "valor": 1000,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "21",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "24",
+   "nombre": "Magic",
+   "valor": 3755,
+   "nota": null
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "El precio de comparación es el punto medio entre Bid y Ask en el tick actual, no un precio de barra."
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "Bollinger y ADX se leen con shift 0, es decir, sobre la barra en formación, y su valor puede cambiar hasta el cierre."
+ },
+ "cambios": [
+  "Decide en cada tick con la barra en formación (shift 0); hay que evaluarlo al cierre de la barra con la barra recién cerrada.",
+  "El precio de entrada es el punto medio Bid/Ask del tick; hay que sustituirlo por el cierre de la barra."
+ ],
+ "ambiguedades": [
+  "Líneas 40-42: iBands usa PRICE_OPEN como precio aplicado (sexto argumento = 1) y shift 0 (barra en formación); el catálogo de Bollinger no tiene opción de precio aplicado.",
+  "Líneas 46-48: ADX con shift 0 sobre la barra en formación.",
+  "Línea 51 y 54: el precio comparado es (Bid+Ask)/2 en el tick actual, no un precio de barra; sustituirlo por el cierre es una aproximación que no dice el código.",
+  "Líneas 78-79: la salida depende de OrderType() tras OrderSelect(0,SELECT_BY_POS) sin comprobar el resultado, y puede leer una orden que no es la del EA."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Resolver el precio aplicado PRICE_OPEN de Bollinger, el uso de la barra en formación (shift 0) y el precio medio Bid/Ask del tick; hay ambigüedades.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Mismas ambigüedades y marcas de ticks y repintado en duda; la ejecución es dentro de la barra.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandsstrategy-v2-mq4.126c0a19.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "BollingerBandsStrats/BollingerBandsStrategy_v2.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "126c0a19369d1ad99ff614f7c111957f64c0caeccf53bd43ddccf1f1938403b6",
+  "primer_commit": "2018-02-16T09:49:17-05:00",
+  "ultimo_commit": "2018-02-16T09:49:17-05:00",
+  "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:44:27-04:00"
+ }
 }
