@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-ac0ba032b27bfba6",
+  "nombre": "Banco: Vela Heiken Ashi verde/roja como tendencia (largo)",
+  "timeframe": "M15",
+  "nodos": [
+    {
+      "id": "heikin_ashi1",
+      "tipo": "indicador.heikin_ashi",
+      "entradas": {},
+      "params": {
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "heikin_ashi1.cierre",
+        "b": "heikin_ashi1.apertura"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cmp1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2026-09-20T15:26:14+05:00\", \"ficha_id\": \"NadirAliOfficial__heiken-ashi-trend-ea.heikenashitrendea-mq5.aa8975e2.01\", \"fuente\": {\"repo_id\": \"NadirAliOfficial__heiken-ashi-trend-ea\", \"ruta\": \"HeikenAshiTrendEA.mq5\", \"sha256\": \"aa8975e22e28726ea44387eb5c95342b0cd93d39310386346b6e1a01f4436c72\", \"url\": \"https://github.com/NadirAliOfficial/heiken-ashi-trend-ea\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

@@ -463,3 +463,32 @@ def test_la_tabla_del_catalogo_en_la_instruccion_esta_al_dia() -> None:
     texto = texto.replace("\r\n", "\n")
     bloque = texto.split("<!-- catalogo:inicio -->\n")[1].split("\n<!-- catalogo:fin -->")[0]
     assert bloque == tabla_catalogo()  # si falla: regenera el bloque con tabla_catalogo()
+
+
+def test_revision_solo_medibles(tmp_path: Path) -> None:
+    p = montar(
+        tmp_path, {"a.mq5": EA, "b.mq5": EA + b"//b", "c.mq5": EA + b"//c", "d.mq5": EA + b"//d"}
+    )
+    sin_arbol = ficha_modelo("sin arbol")
+    sin_arbol.update(entrada_larga=None, tipo_senal=None)
+    sin_arbol["montable_binaria"] = {"propuesta": "no", "falta": "no cabe"}
+    sin_arbol["montable_spot"] = {"propuesta": "no", "falta": "no cabe"}
+    pendiente = {**ficha_modelo("pendiente"), "ejecucion": "orden_pendiente"}
+    pendiente["montable_binaria"] = {"propuesta": "no", "falta": "orden pendiente"}
+    pendiente["montable_spot"] = {"propuesta": "no", "falta": "orden pendiente"}
+    ticks = {**ficha_modelo("ticks"), "usa_ticks": {"valor": "si", "motivo": "lee ticks"}}
+    ticks["montable_binaria"] = {"propuesta": "no", "falta": "ticks"}
+    ticks["montable_spot"] = {"propuesta": "no", "falta": "ticks"}
+    ambigua = {**ficha_modelo("ambigua"), "ambiguedades": ["periodo sin valor"]}
+    ambigua["montable_binaria"] = {"propuesta": "no", "falta": "ambigua"}
+    ambigua["montable_spot"] = {"propuesta": "no", "falta": "ambigua"}
+    for ruta, ficha in zip(
+        ("a.mq5", "b.mq5", "c.mq5", "d.mq5"), (sin_arbol, pendiente, ticks, ambigua), strict=True
+    ):
+        lanzar(p, Falso(respuesta(ficha)), "--ruta", ruta)
+    m = Falso(defecto=revision_modelo())
+    lanzar(p, m, "--revision", "--solo-medibles")
+    assert len(m.llamadas) == 1 and "periodo sin valor" in m.llamadas[0][1]
+    todas = Falso(defecto=revision_modelo())
+    lanzar(p, todas, "--revision")
+    assert len(todas.llamadas) == 3  # la ya revisada no se repite

@@ -478,6 +478,7 @@ class Contexto:
     procesos: int = 2
     simular: bool = False
     rehacer: bool = False
+    solo_medibles: bool = False  # en la revisión: sin bloqueo duro objetivo para binarias
     candidatos: Path | None = None  # por defecto, docs/banco/candidatos.json
     rutas: tuple[str, ...] = ()  # solo estas rutas (exactas) de los candidatos
     tope: int = TOPE_CARACTERES
@@ -680,6 +681,17 @@ def _pendientes_fichas(
     return out
 
 
+def es_medible(ficha: Ficha) -> bool:
+    """Sin bloqueo duro objetivo para binarias: con árbol de entrada, sin orden pendiente y sin
+    arbitraje, ticks ni repintado en `si`. Las ambiguas y las dudosas sí cuentan como medibles:
+    es lo que la revisión puede aclarar."""
+    if ficha.entrada_larga is None and ficha.entrada_corta is None:
+        return False
+    if ficha.ejecucion == "orden_pendiente":
+        return False
+    return not any(m.valor == "si" for m in (ficha.arbitraje, ficha.usa_ticks, ficha.repinta))
+
+
 def _pendientes_revision(ctx: Contexto, entradas: list[Entrada]) -> list[tuple[Ficha, Entrada]]:
     por_clave = {e.clave: e for e in entradas}
     out = []
@@ -692,6 +704,8 @@ def _pendientes_revision(ctx: Contexto, entradas: list[Entrada]) -> list[tuple[F
             ctx.salida(f"  ficha inválida en disco, se omite: {ruta.name}: {err}")
             continue
         if _filtrado(ctx, ficha.fuente.repo_id, ficha.fuente.ruta):
+            continue
+        if ctx.solo_medibles and not es_medible(ficha):
             continue
         if (ctx.dir_revision / f"{ficha.id}.json").is_file() and not ctx.rehacer:
             continue
@@ -761,6 +775,9 @@ def main(argv: list[str] | None = None, modelo: Modelo | None = None) -> int:
     p.add_argument("--limite", type=int, help="como mucho N trabajos pendientes")
     p.add_argument("--procesos", type=int, default=2, help="llamadas en paralelo (por defecto 2)")
     p.add_argument("--simular", action="store_true", help="no llama al modelo: cuenta y mide")
+    p.add_argument(
+        "--solo-medibles", action="store_true", help="revisión: sin bloqueo duro objetivo"
+    )
     p.add_argument("--rehacer", action="store_true", help="repite lo que ya está hecho")
     p.add_argument("--inventario", type=Path, default=DOCS_BANCO / "fuentes.json")
     p.add_argument("--clones", type=Path, default=CLONES)
@@ -786,6 +803,7 @@ def main(argv: list[str] | None = None, modelo: Modelo | None = None) -> int:
         procesos=a.procesos,
         simular=a.simular,
         rehacer=a.rehacer,
+        solo_medibles=a.solo_medibles,
         candidatos=a.candidatos,
         rutas=tuple(a.ruta),
         tope=a.tope,
