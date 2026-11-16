@@ -20,7 +20,17 @@ from typing import Any
 
 import numpy as np
 
-from core.binarias import MedidaBinaria, estable, medir, resultados, tramo_de_contratos
+from core.binarias import (
+    CONTRATO_3,
+    CONTRATO_4,
+    MedidaBinaria,
+    estable,
+    hora_de_entrada,
+    medir,
+    medir_v4,
+    resultados,
+    tramo_de_contratos,
+)
 from core.campana.medir import Tramos
 from core.campana.patrones import PatronCampana
 from core.engine.mercado import Mercado
@@ -62,17 +72,25 @@ def descubrir(
     sen: dict[str, np.ndarray],
     vencimientos: tuple[int, ...],
     pago: float,
+    direcciones: tuple[int, ...] = (1, -1),
+    contrato: str = CONTRATO_3,
 ) -> list[FilaBinaria]:
+    """Con el contrato 3 (por defecto) se miden los dos lados de cada señal. Con el 4, la tasa base
+    es por hora y no hay huecos; y `direcciones` deja medir solo el lado de la señal del banco
+    (su inversa no es una regla publicada)."""
     out: list[FilaBinaria] = []
+    v4 = contrato == CONTRATO_4
+    hora = hora_de_entrada(m) if v4 else None
     for v in vencimientos:
-        r = resultados(m, v, sin_anomalas=True)
+        r = resultados(m, v, sin_anomalas=True, sin_huecos=v4)
         tramo = _desc(m, t, v)
         for p in pats:
-            for d in (1, -1):
-                med = medir(r, sen[p.clave], d, pago, tramo)
+            for d in direcciones:
+                med = (medir_v4(r, sen[p.clave], d, pago, tramo, hora) if hora is not None
+                       else medir(r, sen[p.clave], d, pago, tramo))  # fmt: skip
                 if med.n == 0:
                     continue
-                fijo = estable(r, sen[p.clave], d, pago, tramo)
+                fijo = estable(r, sen[p.clave], d, pago, tramo, hora)
                 out.append(FilaBinaria(p.seccion, p.nombre, v, d, med, fijo, [p.clave]))
     return out
 
@@ -92,24 +110,28 @@ def parejas(
     t: Tramos,
     sen: dict[str, np.ndarray],
     pago: float,
+    contrato: str = CONTRATO_3,
 ) -> list[FilaBinaria]:
     """Las parejas de hipótesis (solas) del mismo vencimiento y dirección, medidas en el
     descubrimiento."""
     out: list[FilaBinaria] = []
+    v4 = contrato == CONTRATO_4
+    hora = hora_de_entrada(m) if v4 else None
     grupos: dict[tuple[int, int], list[FilaBinaria]] = {}
     for h in hipotesis:
         if len(h.claves) == 1:
             grupos.setdefault((h.vencimiento, h.direccion), []).append(h)
     for (v, d), lista in sorted(grupos.items()):
-        r = resultados(m, v, sin_anomalas=True)
+        r = resultados(m, v, sin_anomalas=True, sin_huecos=v4)
         tramo = _desc(m, t, v)
         for a, b in combinations(sorted(lista, key=lambda x: x.claves[0]), 2):
             s = sen[a.claves[0]] & sen[b.claves[0]]
-            med = medir(r, s, d, pago, tramo)
+            med = (medir_v4(r, s, d, pago, tramo, hora) if hora is not None
+                   else medir(r, s, d, pago, tramo))  # fmt: skip
             if med.n == 0:
                 continue
             out.append(FilaBinaria(f"{a.seccion}{SEP}{b.seccion}", f"{a.patron}{SEP}{b.patron}", v,
-                                   d, med, estable(r, s, d, pago, tramo),
+                                   d, med, estable(r, s, d, pago, tramo, hora),
                                    [a.claves[0], b.claves[0]]))  # fmt: skip
     return out
 
@@ -122,11 +144,20 @@ def senal_de(fila: FilaBinaria, sen: dict[str, np.ndarray]) -> np.ndarray:
 
 
 def confirmar(
-    m: Mercado, fila: FilaBinaria, t: Tramos, sen: dict[str, np.ndarray], pago: float
+    m: Mercado,
+    fila: FilaBinaria,
+    t: Tramos,
+    sen: dict[str, np.ndarray],
+    pago: float,
+    contrato: str = CONTRATO_3,
 ) -> MedidaBinaria:
-    """La medida única de una hipótesis en el tramo de confirmación."""
+    """La medida única de una hipótesis en el tramo de confirmación, con el contrato dado."""
+    tramo = _conf(m, t, fila.vencimiento)
+    if contrato == CONTRATO_4:
+        r = resultados(m, fila.vencimiento, sin_anomalas=True, sin_huecos=True)
+        return medir_v4(r, senal_de(fila, sen), fila.direccion, pago, tramo, hora_de_entrada(m))
     r = resultados(m, fila.vencimiento, sin_anomalas=True)
-    return medir(r, senal_de(fila, sen), fila.direccion, pago, _conf(m, t, fila.vencimiento))
+    return medir(r, senal_de(fila, sen), fila.direccion, pago, tramo)
 
 
 def corregir_confirmaciones(medidas: list[MedidaBinaria], alfa: float = ALFA) -> list[bool]:

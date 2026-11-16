@@ -12,6 +12,14 @@
 - **Prueba:** binomial a una cola frente al mayor de el punto de equilibrio y la **tasa base** (el
   acierto de entrar en todas las barras del tramo del mismo lado y vencimiento): ganar por la
   deriva del activo no es una ventaja (la idea del ADR-0005).
+
+**Contrato 4** (fase 15, ADR-0061; el 3 sigue igual y es el del seguimiento de AUDNZD):
+
+- la tasa base se calcula con las barras de las mismas horas del servidor (la de la barra de
+  entrada) en que entra la regla, ponderadas por la parte de sus contratos que entra a cada hora;
+- un contrato solo vale si entre la barra de entrada y la de vencimiento no falta ninguna barra;
+- se mide un solo lado por señal (la campaña del banco no mide la inversa);
+- el examen del holdout quita los contratos de barras de spread anómalo, como la campaña.
 """
 
 from dataclasses import asdict, dataclass
@@ -21,11 +29,14 @@ import numpy as np
 from numba import njit
 from scipy import stats
 
+from core.data.remuestreo import TF_NS
 from core.engine.mercado import Mercado
 
 PAGO = 0.8
 VENCIMIENTOS = (1, 3, 5)
 MIN_CONTRATOS = 30
+CONTRATO_3 = "3"
+CONTRATO_4 = "4"
 
 
 def equilibrio(pago: float) -> float:
@@ -75,11 +86,29 @@ class Resultados:
     fin: np.ndarray  # índice de la barra de vencimiento (t + N), recortado al final
     vencimiento: int = 1
     anomalo: np.ndarray | None = None  # entra o vence en una barra de spread anómalo (fase 11)
+    huecos: np.ndarray | None = None  # contrato 4: cruza un hueco (le falta alguna barra)
 
 
-def resultados(m: Mercado, vencimiento: int, *, sin_anomalas: bool = False) -> Resultados:
+def hay_hueco(ts: np.ndarray, paso_ns: int, vencimiento: int) -> np.ndarray:
+    """Por barra *t*: si al contrato abierto tras su cierre le falta alguna barra entre la de
+    entrada (*t + 1*) y la de vencimiento (*t + N*), es decir, si sus marcas de tiempo no van
+    seguidas a la distancia de la temporalidad. Un contrato de una sola barra no puede tener
+    hueco. Donde no existe *t + N* da falso (ya no es válido por eso)."""
+    ts = np.asarray(ts, np.int64)
+    n = len(ts)
+    out = np.zeros(n, bool)
+    if vencimiento > 1 and n > vencimiento:
+        t = np.arange(n - vencimiento)
+        out[t] = ts[t + vencimiento] - ts[t + 1] != (vencimiento - 1) * int(paso_ns)
+    return out
+
+
+def resultados(
+    m: Mercado, vencimiento: int, *, sin_anomalas: bool = False, sin_huecos: bool = False
+) -> Resultados:
     """Con `sin_anomalas`, los contratos que entran o vencen en una barra de spread anómalo no son
-    válidos (la campaña binaria desde el contrato 3, ADR-0057)."""
+    válidos (la campaña binaria desde el contrato 3, ADR-0057). Con `sin_huecos` (contrato 4), los
+    que cruzan un hueco tampoco: `huecos` marca los que se descartan por eso."""
     from core.binarias.cotizacion import contrato_anomalo
 
     b = m.barra
@@ -91,10 +120,14 @@ def resultados(m: Mercado, vencimiento: int, *, sin_anomalas: bool = False) -> R
     valido = (t + vencimiento < n) & np.isfinite(entrada)
     salida = mc[fin]
     anomalo = contrato_anomalo(m, vencimiento) & valido
+    huecos = None
+    if sin_huecos:
+        huecos = hay_hueco(b.ts, TF_NS[m.tf], vencimiento) & valido
+        valido = valido & ~huecos
     if sin_anomalas:
         valido = valido & ~anomalo
     return Resultados(valido & (salida > entrada), valido & (salida < entrada), valido, fin,
-                      vencimiento, anomalo)  # fmt: skip
+                      vencimiento, anomalo, huecos)  # fmt: skip
 
 
 @dataclass
@@ -135,6 +168,88 @@ def medir(
     p = float(stats.binomtest(k, n, exigido, alternative="greater").pvalue)
     acierto = k / n
     return MedidaBinaria(n, k, acierto, base, exigido, p, rendimiento(acierto, pago))
+
+
+@dataclass
+class MedidaV4(MedidaBinaria):
+    """La medida del contrato 4: la `base` es la ponderada por hora y `huecos` cuenta los contratos
+    (encendidos del tramo) que se descartaron por cruzar un hueco."""
+
+    huecos: int = 0
+    contrato: str = CONTRATO_4
+
+
+def hora_de_entrada(m: Mercado) -> np.ndarray:
+    """Por barra *t*: la hora del servidor (0 a 23) de la barra de entrada *t + 1*; -1 en la
+    última."""
+    h = m.barra.hora_broker // 60
+    out: np.ndarray = np.r_[h[1:], -1].astype(np.int64)
+    return out
+
+
+def _base_por_hora(gana: np.ndarray, todos: np.ndarray, sel: np.ndarray, hora: np.ndarray) -> float:
+    """El acierto de entrar en todas las barras del tramo, hora a hora, ponderado por la parte de
+    los contratos de la regla (`sel`) que entra a cada hora. Las horas sin barras para la base se
+    dejan fuera y el reparto se renormaliza."""
+    horas = 24
+    en_base = hora[todos]
+    n_base = np.bincount(en_base, minlength=horas)
+    ganados = np.bincount(en_base, weights=gana[todos], minlength=horas)
+    peso = np.bincount(hora[sel], minlength=horas).astype(float)
+    ok = (peso > 0) & (n_base > 0)
+    if not ok.any():
+        return float("nan")
+    return float((peso[ok] * ganados[ok] / n_base[ok]).sum() / peso[ok].sum())
+
+
+def medir_v4(
+    r: Resultados,
+    senal: np.ndarray,
+    direccion: int,
+    pago: float,
+    tramo: np.ndarray,
+    hora: np.ndarray,
+) -> MedidaV4:
+    """El contrato 4 en un tramo, en una sola dirección. `r` tiene que venir de
+    `resultados(..., sin_huecos=True)` y `hora` de `hora_de_entrada`. Lo exigido es el mayor entre
+    el punto de equilibrio y la tasa base de las horas en que entra la regla."""
+    gana = r.gana_largo if direccion > 0 else r.gana_corto
+    todos = tramo & r.valido
+    sel = contratos(senal, todos, r.vencimiento)
+    n = int(sel.sum())
+    huecos = int((encendidos(senal) & tramo & r.huecos).sum()) if r.huecos is not None else 0
+    if n:
+        base = _base_por_hora(gana, todos, sel, hora)
+    else:
+        base = float(gana[todos].mean()) if todos.any() else float("nan")
+    exigido = max(equilibrio(pago), base if np.isfinite(base) else 0.0)
+    k = int(gana[sel].sum())
+    acierto = k / n if n else float("nan")
+    if n < MIN_CONTRATOS:
+        return MedidaV4(n, k, acierto, base, exigido, 1.0,
+                        rendimiento(acierto, pago) if n else float("nan"), 1.0, huecos)  # fmt: skip
+    p = float(stats.binomtest(k, n, exigido, alternative="greater").pvalue)
+    return MedidaV4(n, k, acierto, base, exigido, p, rendimiento(acierto, pago), 1.0, huecos)
+
+
+def resultados_de(m: Mercado, vencimiento: int, contrato: str) -> Resultados:
+    """Los resultados con las reglas del contrato: el 3 como hoy en el examen y en `forja binaria`
+    (la exclusión de barras anómalas va aparte); el 4 sin barras anómalas y sin huecos."""
+    if contrato == CONTRATO_3:
+        return resultados(m, vencimiento)
+    if contrato == CONTRATO_4:
+        return resultados(m, vencimiento, sin_anomalas=True, sin_huecos=True)
+    raise ValueError(f"contrato binario desconocido: {contrato!r}")
+
+
+def medir_de(m: Mercado, r: Resultados, senal: np.ndarray, direccion: int, pago: float,
+             tramo: np.ndarray, contrato: str) -> MedidaBinaria:  # fmt: skip
+    """`medir` (contrato 3) o `medir_v4` (contrato 4) según el contrato."""
+    if contrato == CONTRATO_3:
+        return medir(r, senal, direccion, pago, tramo)
+    if contrato == CONTRATO_4:
+        return medir_v4(r, senal, direccion, pago, tramo, hora_de_entrada(m))
+    raise ValueError(f"contrato binario desconocido: {contrato!r}")
 
 
 def pago_de_equilibrio(acierto: float) -> float:
@@ -183,15 +298,17 @@ def tramo_de_contratos(m: Mercado, tramo_t: np.ndarray, frontera_ns: int | None,
 
 
 def estable(r: Resultados, senal: np.ndarray, direccion: int, pago: float,
-            tramo: np.ndarray) -> bool:  # fmt: skip
-    """El acierto supera lo exigido en cada tercio del tramo (como la radiografía)."""
+            tramo: np.ndarray, hora: np.ndarray | None = None) -> bool:  # fmt: skip
+    """El acierto supera lo exigido en cada tercio del tramo (como la radiografía). Con `hora`, la
+    medida es la del contrato 4."""
     idx = np.flatnonzero(tramo)
     if len(idx) < 3:
         return False
     for parte in np.array_split(idx, 3):
         sub = np.zeros_like(tramo)
         sub[parte] = True
-        mm = medir(r, senal, direccion, pago, sub)
+        mm = (medir(r, senal, direccion, pago, sub) if hora is None
+              else medir_v4(r, senal, direccion, pago, sub, hora))  # fmt: skip
         if not (mm.n and mm.acierto > mm.exigido):
             return False
     return True

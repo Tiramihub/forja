@@ -25,13 +25,18 @@ import numpy as np
 
 import core
 from core.binarias import (
+    CONTRATO_3,
+    CONTRATO_4,
     PAGO,
     VENCIMIENTOS,
     MedidaBinaria,
+    MedidaV4,
     contratos,
     equilibrio,
     medir,
+    medir_de,
     resultados,
+    resultados_de,
     sensibilidad_al_pago,
 )
 from core.binarias import campana as cb
@@ -98,7 +103,7 @@ def _fila(d: dict[str, Any]) -> cb.FilaBinaria:
         d["patron"],
         d["vencimiento"],
         d["direccion"],
-        MedidaBinaria(**d["medida"]),
+        (MedidaV4 if "contrato" in d["medida"] else MedidaBinaria)(**d["medida"]),
         d["estable"],
         list(d["claves"]),
         d.get("hipotesis", False),
@@ -168,14 +173,20 @@ def campana_binaria(
     pago: float = PAGO,
     reparto: float = cm.REPARTO,
     progreso: Progreso | None = None,
+    contrato: str = CONTRATO,
 ) -> ResultadoBinarias:
+    """La campaña de los patrones de la fase 9 como contratos. `contrato="4"` mide con el contrato
+    de la fase 15 (la versión entra en la huella y en las pruebas); los dos lados de cada patrón se
+    siguen midiendo, como en la campaña anterior, para poder compararlas."""
+    if contrato not in (CONTRATO_3, CONTRATO_4):
+        raise ErrorBacktest(f"contrato binario desconocido: {contrato!r}")
     activos = sorted(activos or activos_binarias(almacen))
     tfs = list(tfs or TFS)
     datasets = {s: elegir_dataset(almacen, s, None).dataset_id for s in activos}
     h = sha256_canonico(
         {
             "modo": "binaria",
-            "contrato": CONTRATO,
+            "contrato": contrato,
             "activos": activos,
             "tfs": tfs,
             "vencimientos": list(vencimientos),
@@ -209,7 +220,7 @@ def campana_binaria(
                 continue
             hecho = {"simbolo": s, "dataset_id": ds_id, "corte": corte, "tfs": {}}
             for tf, (m, t, sen) in mm.items():
-                filas = cb.descubrir(m, patrones(tf), t, sen, vencimientos, pago)
+                filas = cb.descubrir(m, patrones(tf), t, sen, vencimientos, pago, contrato=contrato)
                 idx = np.flatnonzero(t.descubrimiento)
                 hecho["tfs"][tf] = {
                     "desde": ts_a_iso(int(m.barra.ts[idx[0]])) if len(idx) else None,
@@ -264,7 +275,9 @@ def campana_binaria(
                 mm, _, _ = _mercados(s, tfs_con, almacen, registro, desc[s]["dataset_id"], reparto)
                 for tf, (m, t, sen) in mm.items():
                     hip = [f for ttf, f in suyas if ttf == tf]
-                    hecho["tfs"][tf] = [p.a_dict() for p in cb.parejas(m, hip, t, sen, pago)]
+                    hecho["tfs"][tf] = [
+                        p.a_dict() for p in cb.parejas(m, hip, t, sen, pago, contrato)
+                    ]
             _escribir(ruta.parent, ruta.name, _limpio(hecho))
             hecho = _leer(ruta)
         pares += [(s, tf, _fila(p)) for tf, lista in hecho["tfs"].items() for p in lista]
@@ -293,7 +306,9 @@ def campana_binaria(
     conf = _leer(ruta_conf)
     hipotesis = [(s, tf, f) for s, tf, f in solas + pares if f.hipotesis]
     if conf is None:
-        conf = _confirmar(hipotesis, desc, almacen, registro, familia, corta, rel, pago, reparto)
+        conf = _confirmar(
+            hipotesis, desc, almacen, registro, familia, corta, rel, pago, reparto, contrato
+        )
         _escribir(carpeta, "confirmacion.json", _limpio(conf))
         conf = _leer(ruta_conf)
     # La regla de cada confirmada, para abrirla en el lienzo o medirla con `forja binaria`.
@@ -307,7 +322,9 @@ def campana_binaria(
             (carpeta / x["estrategia"]).write_text(
                 g.model_dump_json(indent=2, exclude_none=True) + "\n", encoding="utf-8"
             )
-    datos = _informe(h, activos, tfs, vencimientos, pago, reparto, desc, solas, pares, conf, avisos)
+    datos = _informe(
+        h, contrato, activos, tfs, vencimientos, pago, reparto, desc, solas, pares, conf, avisos
+    )
     _escribir(carpeta, "binarias.json", _limpio(datos))
     from core.reportes.binarias import generar_binarias
 
@@ -326,6 +343,7 @@ def _confirmar(
     rel: Path,
     pago: float,
     reparto: float,
+    contrato: str = CONTRATO,
 ) -> dict[str, Any]:
     filas: list[dict[str, Any]] = []
     medidas: list[MedidaBinaria] = []
@@ -351,7 +369,7 @@ def _confirmar(
                     selecciona=False,
                 )
             )
-            x = cb.confirmar(m, f, t, sen, pago)
+            x = cb.confirmar(m, f, t, sen, pago, contrato)
             medidas.append(x)
             filas.append(
                 {
@@ -376,6 +394,7 @@ def _confirmar(
 
 def _informe(
     h: str,
+    contrato: str,
     activos: list[str],
     tfs: list[str],
     vencimientos: tuple[int, ...],
@@ -398,6 +417,7 @@ def _informe(
     }
     return {
         "modo": "binaria",
+        **({"contrato": contrato} if contrato != CONTRATO_3 else {}),
         "huella": h,
         "activos": activos,
         "tfs": tfs,
@@ -457,9 +477,16 @@ def binaria_regla(
     vencimiento: int = 1,
     pago: float = PAGO,
     reparto: float = cm.REPARTO,
+    contrato: str = CONTRATO_3,
 ) -> ResultadoBinarias:
-    """La regla como contrato, con los datos hasta el corte del holdout."""
+    """La regla como contrato, con los datos hasta el corte del holdout. Con `contrato="4"` (fase
+    15, ADR-0061): tasa base por hora, sin huecos y sin barras de spread anómalo; la versión entra
+    en la carpeta y en la identidad de la prueba, así que no se mezcla con la del contrato 3."""
     from core.graph.migrar import cargar_fichero
+
+    if contrato not in (CONTRATO_3, CONTRATO_4):
+        raise ErrorBacktest(f"contrato binario desconocido: {contrato!r}")
+    v4 = contrato == CONTRATO_4
 
     g = cargar_fichero(estrategia)
     tf = tf or g.timeframe
@@ -474,11 +501,18 @@ def binaria_regla(
         "confirmacion": tramo_de_contratos(m, t.confirmacion, t.frontera_ns, False, vencimiento),
         "todo": r.valido.copy(),
     }
-    medidas = {k: medir(r, senal, d, pago, v).a_dict() for k, v in tramos.items()}
-    # La misma medida sin los contratos que entran o vencen en una barra de spread anómalo
-    # (fase 11): si cambia mucho, la regla depende de la cotización y no del mercado.
-    r_limpio = resultados(m, vencimiento, sin_anomalas=True)
-    limpias = {k: medir(r_limpio, senal, d, pago, v).a_dict() for k, v in tramos.items()}
+    if v4:  # el contrato 4 ya quita las barras anómalas y los huecos: esa es su medida
+        r_v4 = resultados_de(m, vencimiento, contrato)
+        medidas = {
+            k: medir_de(m, r_v4, senal, d, pago, v, contrato).a_dict() for k, v in tramos.items()
+        }
+        limpias = medidas
+    else:
+        medidas = {k: medir(r, senal, d, pago, v).a_dict() for k, v in tramos.items()}
+        # La misma medida sin los contratos que entran o vencen en una barra de spread anómalo
+        # (fase 11): si cambia mucho, la regla depende de la cotización y no del mercado.
+        r_limpio = resultados(m, vencimiento, sin_anomalas=True)
+        limpias = {k: medir(r_limpio, senal, d, pago, v).a_dict() for k, v in tramos.items()}
     sel = contratos(senal, r.valido, vencimiento)
     anomalos = float(r.anomalo[sel].mean()) if r.anomalo is not None and sel.any() else 0.0
     cotizacion = {
@@ -498,7 +532,7 @@ def binaria_regla(
         "pago": pago,
         "dataset": ds_id,
         "corte": corte,
-    }
+    } | ({"contrato": contrato} if v4 else {})  # el 3 conserva su carpeta de siempre
     rel = Path("resultados") / f"binaria-{sha256_canonico(clave)[:16]}"
     carpeta = almacen.raiz / rel
     carpeta.mkdir(parents=True, exist_ok=True)
@@ -514,7 +548,9 @@ def binaria_regla(
             desde=ts_a_iso(int(m.barra.ts[0])),
             hasta=ts_a_iso(int(m.barra.ts[-1])),
             tipo="quantlab",
-            params=params_de(g) | {"binaria.vencimiento": vencimiento, "binaria.pago": pago},
+            params=params_de(g)
+            | {"binaria.vencimiento": vencimiento, "binaria.pago": pago}
+            | ({"binaria.contrato": contrato} if v4 else {}),
             costes_hash=costes_de(ficha, Config()).hash,
             semilla=0,
             metricas=_limpio({"n": todo["n"], "acierto": todo["acierto"], "p": todo["p"]}),
@@ -533,6 +569,7 @@ def binaria_regla(
             "pago": pago,
             "equilibrio": equilibrio(pago),
             "direccion": d,
+            **({"contrato": contrato} if v4 else {}),
             "corte": corte,
             "frontera": ts_a_iso(t.frontera_ns),
             "medidas": medidas,
@@ -553,6 +590,23 @@ class ExamenBinarioNoPermitido(ValueError):
     pass
 
 
+def medida_examen(
+    m: Mercado,
+    senal: np.ndarray,
+    direccion: int,
+    vencimiento: int,
+    pago: float,
+    corte_ns: int,
+    contrato: str = CONTRATO_3,
+) -> MedidaBinaria:
+    """La medida del tramo del examen (las barras desde el corte). Con el contrato 3, como hasta
+    ahora; con el 4, sin los contratos de barras de spread anómalo (como la campaña y el
+    seguimiento) ni los que cruzan un hueco, y con la tasa base por hora."""
+    r = resultados_de(m, vencimiento, contrato)
+    tramo = (m.barra.ts >= corte_ns) & r.valido
+    return medir_de(m, r, senal, direccion, pago, tramo, contrato)
+
+
 def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> ResultadoBinarias:
     """El holdout de la regla, una sola vez por activo (ADR-0003): solo si antes del corte ya
     supera lo exigido (p < 0,05 en todo el tramo). Superado si en el holdout también."""
@@ -569,6 +623,7 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
         )
     g = cargar_fichero(carpeta / "estrategia.json")
     s, tf, v, pago = datos["simbolo"], datos["tf"], datos["vencimiento"], datos["pago"]
+    contrato = datos.get("contrato", CONTRATO_3)
     ficha = fichas_ejemplo()[s]
     ds = elegir_dataset(almacen, s, None)
     tf_base = almacen.tf_base(ds, s)
@@ -591,9 +646,7 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
     apertura = registro.apertura_sin_veredicto(s, hash_logica(g)) or registro.abrir_holdout(
         s, tf, hash_logica(g), familia=hash_familia(g)
     )
-    r = resultados(m, v)
-    tramo = (ts >= corte) & r.valido
-    x = medir(r, senal, d, pago, tramo)
+    x = medida_examen(m, senal, d, v, pago, corte, contrato)
     supera = x.p < 0.05
     veredicto = "superado" if supera else "rechazado"
     registro.registrar(
@@ -608,7 +661,9 @@ def examen_binario(carpeta: Path, *, almacen: Almacen, registro: Registro) -> Re
             hasta=ts_a_iso(int(ts[-1])),
             tipo="quantlab",
             cuenta_seleccion=False,
-            params=params_de(g) | {"binaria.vencimiento": v, "binaria.pago": pago},
+            params=params_de(g)
+            | {"binaria.vencimiento": v, "binaria.pago": pago}
+            | ({"binaria.contrato": contrato} if contrato != CONTRATO_3 else {}),
             costes_hash=costes_de(ficha, Config()).hash,
             semilla=0,
             metricas=_limpio({"n": x.n, "acierto": x.acierto, "p": x.p}),
