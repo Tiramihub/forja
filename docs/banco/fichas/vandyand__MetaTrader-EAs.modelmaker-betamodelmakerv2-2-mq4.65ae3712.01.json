@@ -1,0 +1,142 @@
+{
+  "nombre": "Comparación de pares de series elegida por tabla (Model Maker V2-2)",
+  "descripcion": "EA de búsqueda de reglas. En cada barra nueva compara en cadena series precalculadas (precio de apertura, bandas de Bollinger 20/50 con 2 y 3 desviaciones, SMA, EMA y LWMA, todas sobre precio de apertura). Qué series se comparan lo decide un índice de una tabla de pares únicos, con un índice distinto para entrada larga, entrada corta, salida larga y salida corta. Abre largo si se cumple la condición larga y no la de salida larga, y corto con la lógica simétrica. Con los valores por defecto, los índices de entrada y de salida son iguales (fila 0, es decir precio > banda superior de Bollinger 20/2), así que la entrada y su negación se anulan.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "294-304,317-323",
+    "descripcion": "Cierra la posición larga cuando se cumple la condición de salida larga (cadena de comparaciones elegida por exit_long_itrtr) y la corta con exit_short_itrtr; con los valores por defecto coinciden con las de entrada.",
+    "parametros": {
+      "exit_long_itrtr": 0,
+      "exit_short_itrtr": 0
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "329-336",
+      "descripcion": "Solo opera si no hay ya una orden abierta con el magic y el símbolo del EA.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para la entrada larga"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para la entrada corta"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "fila de la tabla para la salida larga"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "fila de la tabla para la salida corta"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de series candidatas"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "series por cadena de comparación"
+    },
+    {
+      "fuente_lineas": "139",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": "tamaño de la posición"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Todos los indicadores se leen con shift 0 sobre la barra recién abierta (PRICE_OPEN); habría que fijar el desplazamiento exacto al evaluar al cierre de la barra.",
+    "Habría que sustituir la selección por índices por una regla concreta de comparaciones."
+  ],
+  "ambiguedades": [
+    "Líneas 283-303: la condición de entrada depende de los índices de tabla iterater, sell_iterater, exit_long_itrtr y exit_short_itrtr, que son parámetros de optimización y no una regla fija.",
+    "Con los valores por defecto (todos 0, fila 0 = serie 0 > serie 1, es decir Price > BB 20/2 superior) la entrada larga es A y no A, y la corta igual (líneas 306 y 310), así que nunca abre y no hay regla concreta que montar.",
+    "Línea 13 y 20: num_input_types=25 pero hay 27 variables definidas (índices 0-26). Las dos últimas, LWMA_25 y LWMA_5, no se usan con ese valor por defecto.",
+    "Líneas 161-167 y 224-232: shift 0 con PRICE_OPEN en la barra nueva no equivale a la barra cerrada del vocabulario, y el periodo de las bandas con timeframe 0 depende del gráfico."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Una regla concreta con índices de tabla fijos y distintos entre entrada y salida; con los valores por defecto la entrada es contradictoria y nunca se dispara.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Una regla concreta con índices de tabla fijos y distintos entre entrada y salida; con los valores por defecto la entrada es contradictoria y nunca se dispara.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-betamodelmakerv2-2-mq4.65ae3712.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/BetaModelMakerV2-2.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "65ae37128499dc432651fcc141d916deb1610f06550456d06becfc85430faa2c",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:48:14-04:00"
+  }
+}

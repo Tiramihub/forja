@@ -1,0 +1,167 @@
+{
+  "nombre": "Ruptura de swing con órdenes stop",
+  "descripcion": "En cada barra nueva, si no hay posición ni orden stop de ese lado, busca hacia atrás (hasta 200 barras) el último máximo o mínimo de swing de 5 barras a cada lado. Coloca una orden buy stop sobre el máximo y una sell stop bajo el mínimo, solo si el precio está al menos 100 puntos antes del nivel. Las órdenes caducan tras 100 barras y llevan SL y TP fijos en puntos.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "393-436,185-186,158-167",
+    "descripcion": "Trailing stop tras superar un beneficio mínimo en puntos (15 puntos de disparo, 10 de distancia por defecto en Forex), más TP y SL fijos. Cierra las órdenes pendientes fuera del horario o con los filtros activos.",
+    "parametros": {
+      "TslTriggerPointsInput": 15,
+      "TslPointsInput": 10
+    }
+  },
+  "stop": {
+    "fuente_lineas": "52,321,343",
+    "descripcion": "SL fijo en puntos desde el nivel de entrada (200 puntos en perfil Forex; en los demás perfiles, porcentaje del precio).",
+    "parametros": {
+      "SlPointsInput": 200
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "51,320,339",
+    "descripcion": "TP fijo en puntos desde el nivel de entrada (200 puntos en Forex; en los demás perfiles, porcentaje del precio).",
+    "parametros": {
+      "TppointsInput": 200
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "28-32,183-186",
+      "descripcion": "Franja horaria con hora de inicio y fin (por defecto inactiva, valor 0) sobre la hora del servidor.",
+      "parametros": {
+        "SHInput": 0,
+        "EHInput": 0
+      }
+    },
+    {
+      "fuente_lineas": "79-87,438-492",
+      "descripcion": "Filtro de noticias del calendario económico, activo por defecto: pausa la operativa 15 min antes y 15 min después de noticias con palabras clave en USD, GBP, EUR o JPY.",
+      "parametros": {
+        "NewsFilterOn": true,
+        "StopBeforeMin": 15,
+        "StartTradingMin": 15
+      }
+    },
+    {
+      "fuente_lineas": "95-100,494-516",
+      "descripcion": "Filtro de RSI extremo en H1 (20/80), desactivado por defecto.",
+      "parametros": {
+        "RSIFilterOn": false,
+        "RSI_MA": 14
+      }
+    },
+    {
+      "fuente_lineas": "104-109,518-541",
+      "descripcion": "Filtro de distancia de precio a la EMA(200) en H4 (3 %), desactivado por defecto.",
+      "parametros": {
+        "MAFilterOn": false,
+        "MA_Period": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "BarsN",
+      "valor": 5,
+      "nota": "barras a cada lado del swing"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "ExpirationBars",
+      "valor": 100,
+      "nota": "caducidad de la orden pendiente en barras"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "OrderDistPoints",
+      "valor": 100,
+      "nota": "distancia mínima en puntos entre el precio y el nivel de la orden"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Timeframe",
+      "valor": "PERIOD_CURRENT",
+      "nota": "temporalidad de búsqueda de swings"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "RiskPercent",
+      "valor": 3,
+      "nota": "riesgo por operación, solo dimensiona el lote"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada es una orden stop pendiente en el nivel del último swing; habría que convertirla en una condición evaluada al cierre de la barra (p. ej. cierre por encima del máximo del swing)."
+  ],
+  "ambiguedades": [
+    "La entrada depende de un bucle hacia atrás que busca el primer swing de 5 barras (hasta 200 barras) con una condición de máximo acumulado; no cabe en el vocabulario del árbol (líneas 258-295).",
+    "En findLow se usa iLowest con MODE_HIGH en lugar de MODE_LOW, lo que probablemente es un error y deja sin claridad el nivel real del mínimo (línea 285).",
+    "Los bucles de recuento de órdenes llaman a pos.SelectByIndex pero consultan ord, de modo que el recuento de órdenes pendientes no es fiable (líneas 228-233).",
+    "Las órdenes solo se colocan si el precio está a más de OrderDistPoints del nivel, y esa distancia cambia según el perfil; no se puede expresar como condición de barra cerrada (líneas 318,337)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente sobre un nivel de swing hallado con un bucle; no hay condición de cierre de barra expresable ni árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente sin árbol de entrada expresable, con ambigüedades en la detección del swing.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-08-hfs-ns92-ea-mq5.1998f37e.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/08_HFS_NS92_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "1998f37eed3f084687f574e773620410ff7559331402fe9f94070ba873b29536",
+    "primer_commit": "2024-12-22T21:04:09-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:25:14-04:00"
+  }
+}

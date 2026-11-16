@@ -1,0 +1,188 @@
+{
+  "nombre": "FVG con puntuación de calidad, confluencia de OB y sesgo EMA H1",
+  "descripcion": "Detecta huecos de valor justo (FVG) de tres velas en M15, con tamaño mínimo y edad entre 2 y 20 barras. Les da una puntuación de 0 a 100 según tamaño frente al ATR, cuerpo de la vela central, alineación con el sesgo H1 (EMA 50 frente a EMA 200), frescura y posición respecto a la EMA 50 H1, más un bono si hay un order block cercano. Si la puntuación llega a 50 y el hueco va a favor del sesgo, dentro de la franja horaria permitida, deja una orden limit cerca del borde del hueco (compra en el inferior, venta en el superior) con stop más allá del hueco y objetivo 1,5 veces el riesgo. El hueco se descarta si el precio pasa de su punto medio.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "785-844",
+    "descripcion": "Pasa el stop a break-even (+2 puntos) cuando el precio avanza 0,5 ATR a favor. Cierre opcional de todo a las 21:55 GMT, desactivado por defecto.",
+    "parametros": {
+      "CloseAtEOD": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "734-736,758-760",
+    "descripcion": "Más allá del borde del FVG por un buffer de 3,0 unidades de precio; la entrada queda 1,5 dentro del borde.",
+    "parametros": {
+      "FVGBuffer": 3.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "743,767",
+    "descripcion": "Con UseFixedRR, TP = entrada ± distancia al SL × 1,5; si no, ATR(14) × 2.",
+    "parametros": {
+      "UseFixedRR": true,
+      "RiskRewardRatio": 1.5,
+      "ATR_TP_Mult": 2.0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "173-189",
+      "descripcion": "Killzone en GMT: 7-10 londres, 12-21 solapamiento y NY; con KZ_PreferOverlap solo 12-16.",
+      "parametros": {
+        "KZ_LondonStart": 7,
+        "KZ_LondonEnd": 10,
+        "KZ_OverlapStart": 12,
+        "KZ_OverlapEnd": 16,
+        "KZ_NYEnd": 21
+      }
+    },
+    {
+      "fuente_lineas": "150-158,944",
+      "descripcion": "Sesgo H1: EMA 50 frente a EMA 200 del valor actual; el hueco debe ir en esa dirección.",
+      "parametros": {
+        "EMA_Fast": 50,
+        "EMA_Slow": 200
+      }
+    },
+    {
+      "fuente_lineas": "208-212,713",
+      "descripcion": "Límite de pérdida diaria de 5 $ y máximo 1 operación simultánea.",
+      "parametros": {
+        "DailyLossLimit": 5.0,
+        "MaxTrades": 1
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "metales",
+  "simbolos": [
+    "XAUUSD"
+  ],
+  "zona_horaria": "utc",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "16",
+      "nombre": "FVGTimeframe",
+      "valor": "PERIOD_M15",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "MinGapSize",
+      "valor": 25,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "MaxAgeBars",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "MinAgeBars",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "MinScoreFVG",
+      "valor": 50.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "31,505-509",
+      "nombre": "UseOBFilter",
+      "valor": true,
+      "nota": "solo suma bono, no es obligatorio"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "OB_ConfluenceBonus",
+      "valor": 20.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "HTF_Period",
+      "valor": "PERIOD_H1",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "UseKillzone",
+      "valor": true,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "Se ejecuta en cada tick y usa bid/ask actuales para marcar huecos y OB como mitigados y para validar distancias de la orden limit; no se reproduce solo con barras."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La orden limit en el borde del FVG no se evalúa al cierre de barra; habría que sustituirla por una condición de toque del precio.",
+    "El sesgo H1 usa el valor de la barra H1 en formación (shift 0)."
+  ],
+  "ambiguedades": [
+    "La entrada depende de una puntuación compuesta (tamaño, desplazamiento, sesgo, frescura, premium/discount, bono de OB) y de listas de zonas con estado entre ticks; no cabe en el vocabulario de condiciones (líneas 403-452, 457-527).",
+    "La detección de FVG y OB y su mitigación se recorre con bucles sobre barras previas y depende del precio actual (líneas 248-347, 530-559).",
+    "La entrada es una orden limit a un nivel calculado, no una condición evaluable al cierre de barra (líneas 710-780)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente con puntuación compuesta y zonas con estado, y no hay árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente con puntuación compuesta y zonas con estado, y no hay árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "foeed__FvgGold-EA.fvggold-mq5.3d86b07a.01",
+  "fuente": {
+    "repo_id": "foeed__FvgGold-EA",
+    "ruta": "FvgGold.mq5",
+    "url": "https://github.com/foeed/FvgGold-EA",
+    "licencia": "MIT",
+    "sha256": "3d86b07aab2cc1425a366d92a38771099f8c7ccf523793e69befc664e0a811c9",
+    "primer_commit": "2026-07-21T00:20:09+01:00",
+    "ultimo_commit": "2026-09-12T01:39:18+01:00",
+    "fecha_publicacion": "2026-09-12T01:39:18+01:00",
+    "repo_commit": "4fa57db95d8af5bbcf52849b8e2128776febe562",
+    "licencia_cabecera": "#property copyright \"FvgGold\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:01-04:00"
+  }
+}

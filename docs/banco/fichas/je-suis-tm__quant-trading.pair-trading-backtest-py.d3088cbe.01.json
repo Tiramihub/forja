@@ -1,0 +1,115 @@
+{
+  "nombre": "Pair trading por cointegración Engle-Granger (NVDA/AMD)",
+  "descripcion": "Sobre una ventana móvil de 250 cierres diarios se contrasta la cointegración de dos activos con Engle-Granger: regresión OLS, ADF sobre el residuo con p ≤ 0,05 y coeficiente de corrección de error negativo. Cuando la cointegración empieza, se fija el modelo y se normaliza el residuo del activo 2 respecto al activo 1 en un z-score, con bandas de ±1 desviación del residuo en torno al z inicial. Si z supera la banda superior se mantiene el activo 1 largo y el 2 corto, y al revés si cae bajo la inferior. Si la cointegración se rompe, se cierran las posiciones.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "133-143",
+    "descripcion": "Cierra ambas patas cuando la cointegración deja de cumplirse. El resto del tiempo la posición se mantiene según el signo de z respecto a las bandas.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "77-96,108,149",
+      "descripcion": "Solo se opera mientras el test de cointegración Engle-Granger (ADF con p ≤ 0,05 y coeficiente de ajuste negativo) sea válido en la ventana de 250 barras.",
+      "parametros": {
+        "bandwidth": 250,
+        "p_adf": 0.05
+      }
+    }
+  ],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "NVDA",
+    "AMD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "108",
+      "nombre": "bandwidth",
+      "valor": 250,
+      "nota": "Barras de la ventana del test de cointegración"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "umbral p-valor ADF",
+      "valor": 0.05,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "247",
+      "nombre": "capital0",
+      "valor": 20000,
+      "nota": "Capital inicial del backtest, no de la entrada"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "si",
+    "motivo": "Arbitraje estadístico entre dos activos cointegrados: una pata larga y la otra corta a la vez."
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de una regresión OLS móvil, un test ADF y un z-score con bandas calculadas en el momento en que empieza la cointegración, con estado entre barras (líneas 127-170). Nada de eso cabe en el vocabulario de condiciones.",
+    "Las bandas se fijan como z inicial ± desviación del residuo, no como ±1 sobre un z de media cero (líneas 162-163).",
+    "La regla opera un par de activos a la vez, con una pata larga y otra corta (líneas 167-181)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Regla de dos activos con cointegración móvil, ADF y estado entre barras; no se expresa con el vocabulario de condiciones.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Arbitraje estadístico entre dos símbolos con patas opuestas, y la entrada no se puede expresar en el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.pair-trading-backtest-py.d3088cbe.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Pair trading backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "d3088cbee0bc494513075d8f79ec4a9e940e17f432b9e2a86977f639a1e9d471",
+    "primer_commit": "2018-04-05T15:36:16+08:00",
+    "ultimo_commit": "2020-10-09T22:10:01+01:00",
+    "fecha_publicacion": "2020-10-09T22:10:01+01:00",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:01-04:00"
+  }
+}

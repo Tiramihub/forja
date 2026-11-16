@@ -1,0 +1,126 @@
+{
+  "nombre": "SFT: dos velas fuertes en la misma dirección con barrido de fractal",
+  "descripcion": "Dos velas consecutivas del mismo color, con al menos una de rango igual o mayor a 1,5 veces el rango medio de las últimas 10 velas, un barrido de fractal detectado y franja horaria de operación. Entra con una orden limit en el cierre de la última vela y tiene prioridad sobre las demás reglas.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "580-584,604-608",
+    "descripcion": "Fractal de la vela de hace dos barras más un colchón, con distancia mínima de 10 puntos",
+    "parametros": {
+      "distancia_minima_puntos": 10
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "585,609",
+    "descripcion": "2 veces el riesgo desde el precio de entrada",
+    "parametros": {
+      "ratio": 2
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "669-673,971-984",
+      "descripcion": "Filtro de spread máximo en puntos",
+      "parametros": {
+        "MaxSpreadPoints": 30
+      }
+    },
+    {
+      "fuente_lineas": "676-680,987-1026",
+      "descripcion": "Mercado abierto según sesiones del símbolo",
+      "parametros": {
+        "GMTOffset": 0
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "divisas",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "32",
+      "nombre": "MainTF",
+      "valor": "PERIOD_M15",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "569",
+      "nombre": "avgRange barras",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "573",
+      "nombre": "factor de rango",
+      "valor": 1.5,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El fractal de la barra 1 se compara con la barra 0 en formación (líneas 1061-1062, 1070-1071)"
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "El barrido (líneas 1077-1102) depende de un fractal calculado con la barra 1 y vecinas con desplazamiento -1 y -2 (barras futuras o inexistentes); el resultado no es fiable y no cabe en el vocabulario",
+    "El barrido se acepta en cualquier dirección, sin relación con el color de las velas (líneas 577, 601)",
+    "La franja horaria usa TimeCurrent en la apertura de la barra nueva (línea 1036)"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente, el fractal repinta y el barrido no se expresa con el vocabulario",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente, el fractal repinta y el barrido no se expresa con el vocabulario",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "carlosrod723__MQL5-Trading-Bot.mql5-experts-mytradingbot-mq5.01088bc7.03",
+  "fuente": {
+    "repo_id": "carlosrod723__MQL5-Trading-Bot",
+    "ruta": "MQL5/Experts/MyTradingBot.mq5",
+    "url": "https://github.com/carlosrod723/MQL5-Trading-Bot",
+    "licencia": "MIT",
+    "sha256": "01088bc7a6286e21ae83fd547f3f87b600c31f17f7091c1d9b112a3f36f75f4d",
+    "primer_commit": "2025-01-27T22:01:38-04:00",
+    "ultimo_commit": "2025-06-18T10:39:52-04:00",
+    "fecha_publicacion": "2025-06-18T10:39:52-04:00",
+    "repo_commit": "1234e3f000c1bcc3202eecdadb658ce86fda8961",
+    "licencia_cabecera": "#property copyright \"\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:47-04:00"
+  }
+}

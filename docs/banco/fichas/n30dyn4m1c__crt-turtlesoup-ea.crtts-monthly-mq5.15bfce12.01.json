@@ -1,0 +1,413 @@
+{
+  "nombre": "Turtle Soup mensual (barrida de mínimo/máximo con mecha larga)",
+  "descripcion": "Patrón de dos velas mensuales. Largo: una vela bajista seguida de una alcista que pierde el mínimo de la anterior, cierra por encima del cierre de la anterior y tiene una mecha inferior mayor que WickFactor veces su cuerpo. Corto: simétrico, con vela alcista seguida de bajista que supera el máximo anterior, cierra por debajo del cierre anterior y tiene una mecha superior larga. El EA solo lanza una alerta y no abre órdenes.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "69-83",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "72,83",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "69,83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "83",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "76-77,80,83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "69-86",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "71,86",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "70,86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "76,78,81,86",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "maximo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "MN1",
+  "clase_activo": "cualquiera",
+  "simbolos": [
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "USDCHF",
+    "AUDUSD",
+    "USDCAD",
+    "NZDUSD",
+    "EURJPY",
+    "EURGBP",
+    "EURCHF",
+    "EURCAD",
+    "EURAUD",
+    "EURNZD",
+    "GBPJPY",
+    "GBPCHF",
+    "GBPCAD",
+    "GBPAUD",
+    "GBPNZD",
+    "AUDCAD",
+    "AUDCHF",
+    "AUDJPY",
+    "AUDNZD",
+    "CADCHF",
+    "CADJPY",
+    "CHFJPY",
+    "NZDCAD",
+    "NZDCHF",
+    "NZDJPY",
+    "AUS200Cash",
+    "BRENTCash",
+    "CA60Cash",
+    "China50Cash",
+    "ChinaHCash",
+    "EU50Cash",
+    "FRA40Cash",
+    "GER40Cash",
+    "HK50Cash",
+    "IT40Cash",
+    "JP225Cash",
+    "NETH25Cash",
+    "NGASCash",
+    "OILCash",
+    "SA40Cash",
+    "SPAIN35Cash",
+    "SWI20Cash",
+    "Sing30Cash",
+    "UK100Cash",
+    "US100Cash",
+    "US2000Cash",
+    "US30Cash",
+    "US500Cash",
+    "GerMid50Cash",
+    "GerTech30Cash",
+    "TaiwanCash",
+    "BTCEUR",
+    "BTCGBP",
+    "BTCUSD",
+    "ETHEUR",
+    "ETHGBP",
+    "ETHUSD",
+    "GOLD",
+    "SILVER",
+    "XAUUSD",
+    "XAUEUR",
+    "XPDUSD",
+    "XPTUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "10",
+      "nombre": "TimeFrame",
+      "valor": "PERIOD_MN1",
+      "nota": "temporalidad de análisis"
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "WickFactor",
+      "valor": 2.0,
+      "nota": "la mecha debe superar este múltiplo del cuerpo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El EA solo emite una alerta y no opera; hay que asociar la entrada a la apertura de la barra siguiente a la señal.",
+    "Escanea unos 60 símbolos desde un temporizador de 30 s; cada símbolo se evalúa de forma independiente al cerrar su barra mensual."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "n30dyn4m1c__crt-turtlesoup-ea.crtts-monthly-mq5.15bfce12.01",
+  "fuente": {
+    "repo_id": "n30dyn4m1c__crt-turtlesoup-ea",
+    "ruta": "CRTTS_Monthly.mq5",
+    "url": "https://github.com/n30dyn4m1c/crt-turtlesoup-ea",
+    "licencia": "MIT",
+    "sha256": "15bfce12bb2489cf1cb5642def2d83c21348dbb58d14ce9215971a3a0d15fe6a",
+    "primer_commit": "2025-07-02T00:07:29+10:00",
+    "ultimo_commit": "2026-07-12T03:28:38Z",
+    "fecha_publicacion": "2026-07-12T03:28:38Z",
+    "repo_commit": "efdf310fec0a91478512fe0f31a994d220cf0bed",
+    "licencia_cabecera": "#property copyright \"Neo Malesa\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:21:20-04:00"
+  }
+}

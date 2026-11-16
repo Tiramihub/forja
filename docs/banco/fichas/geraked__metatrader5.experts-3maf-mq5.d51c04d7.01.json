@@ -1,0 +1,172 @@
+{
+  "nombre": "Tres medias con retroceso y fractal",
+  "descripcion": "En la apertura de cada barra nueva, compra si las tres medias están ordenadas en tendencia alcista (rápida > media > lenta), la barra recién cerrada tiene el mínimo por encima de la media lenta y por debajo de la rápida, y hay un fractal inferior confirmado en la barra anterior a la recién cerrada. El lado corto es el espejo, con fractal superior. Solo entra si la distancia al stop (media intermedia o lenta) es de al menos 100 puntos.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "29-32",
+    "descripcion": "Las órdenes se envían con SL y TP ignorados (IgnoreSL e IgnoreTP son true por defecto) y hay un trailing stop al 50 %. La gestión está en EAUtils, que no se ha incluido.",
+    "parametros": {
+      "IgnoreSL": true,
+      "IgnoreTP": true,
+      "Trail": true,
+      "TrailingStopLevel": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "78,98",
+    "descripcion": "En compra, la media de 350 si el mínimo de la barra cerrada está por encima de ella; si no, la media de 600. En venta es simétrico con el máximo.",
+    "parametros": {
+      "MA2Len": 350,
+      "MA3Len": 600
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "80,100",
+    "descripcion": "Distancia al stop multiplicada por 1.5, a partir del precio de entrada.",
+    "parametros": {
+      "TPCoef": 1.5
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "82,102",
+      "descripcion": "No entra si la distancia al stop es menor que 100 puntos.",
+      "parametros": {
+        "MinSL": 100
+      }
+    },
+    {
+      "fuente_lineas": "186-189",
+      "descripcion": "Solo entra si no hay posiciones abiertas, porque la rejilla está activa. Hay además límites de margen (300 %) y de spread (desactivado).",
+      "parametros": {
+        "MarginLimit": 300,
+        "SpreadLimit": -1,
+        "Grid": true
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "USDCAD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA1Len",
+      "valor": 60,
+      "nota": "periodo de la media rápida"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA2Len",
+      "valor": 350,
+      "nota": "periodo de la media intermedia"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "MA3Len",
+      "valor": 600,
+      "nota": "periodo de la media lenta"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "MaMethod",
+      "valor": "MODE_EMA",
+      "nota": "método de las tres medias"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "MaPrice",
+      "valor": "PRICE_CLOSE",
+      "nota": "precio aplicado"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "MinSL",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "TPCoef",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "invierte la señal en EAUtils"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto; CheckForGrid añade niveles con volumen multiplicado por 1.5 (líneas 36-39, 164)."
+  },
+  "martingala": {
+    "valor": "duda",
+    "motivo": "GridVolMult=1.5 aumenta el volumen en los niveles de la rejilla; la lógica está en EAUtils.mqh, que no se ve."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "Una rejilla con niveles adicionales probablemente promedia en contra, pero la lógica está en EAUtils.mqh, que no se ve."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa fractales de Williams. El de la barra 2 se lee con la barra 0 recién abierta, y los fractales pueden cambiar mientras se forman las barras posteriores."
+  },
+  "cambios": [
+    "Entra con Ask/Bid al abrir la barra nueva; se evalúa con la barra recién cerrada y se entra en la apertura siguiente."
+  ],
+  "ambiguedades": [
+    "Líneas 73 y 93: la condición de fractal es que el buffer 1 (inferior, en compra) o el 0 (superior, en venta) en la barra de índice 2 sea distinto de EMPTY_VALUE. El vocabulario no tiene una condición de presencia de fractal, así que no se puede escribir el árbol sin inventarla.",
+    "Línea 133-136: el periodo del gráfico no se fija (iMA con 0), por lo que la temporalidad queda sin determinar; el comentario habla de M15, pero ese dato no es código.",
+    "Líneas 74 y 94: el desplazamiento del fractal es 1 respecto a la barra de la señal, y el fractal puede cambiar al formarse barras posteriores; no se confirma que sea fiable."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la presencia de fractal en el árbol; resolver la duda de repintado de fractales.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Hay ambigüedades, repintado dudoso y rejilla con multiplicador de volumen en la gestión.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-3maf-mq5.d51c04d7.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/3MAF.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "d51c04d7e09df24e293100c4afb3f69681fb818adc7b14cc127ab8c70e5e6af0",
+    "primer_commit": "2023-08-23T23:50:00+04:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:11:26-04:00"
+  }
+}

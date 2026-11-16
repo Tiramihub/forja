@@ -1,0 +1,179 @@
+{
+  "nombre": "Captura de cuchillo con tres medias móviles",
+  "descripcion": "Mira las últimas 10 barras y busca la apertura más baja y la más alta. Vende si el máximo es más reciente que el mínimo, ambos extremos quedan en lados concretos de las medias de 10, 15 y 50, y el Bid cae bajo las medias de 15 y 10. La compra es la regla simétrica. Además exige una distancia mínima entre la media de 50 y las otras dos, y que no haya órdenes abiertas con su magic.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "112-128",
+    "descripcion": "Intenta cerrar la orden cuando el precio cruza la media de 50, con una condición mal agrupada por la precedencia de && y ||. Antes espera 3 segundos con Sleep.",
+    "parametros": {
+      "MA_big_period": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,92,104",
+    "descripcion": "StopLoss en puntos, 0 por defecto. Con 0 el stop queda en el precio de entrada, lo que puede ser inválido.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,92,104",
+    "descripcion": "TakeProfit en puntos, 0 por defecto.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "148-160",
+      "descripcion": "Solo opera si no hay ninguna orden abierta con este símbolo y este magic.",
+      "parametros": {
+        "Magic": 3755
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12,47",
+      "nombre": "Min_Pip_Range_btwn_MAs",
+      "valor": 10,
+      "nota": "distancia mínima entre la media grande y la media más cercana, calculada como range*10000"
+    },
+    {
+      "fuente_lineas": "13,89,101",
+      "nombre": "Pip_Call_Range",
+      "valor": 5,
+      "nota": "se multiplica por Point"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "MA_big_period",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_mid_period",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_small_period",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "PastRange_bars",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21,81-83",
+      "nombre": "UseKC",
+      "valor": false,
+      "nota": "con false el lote es 1"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "KCSize",
+      "valor": 0.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "Magic",
+      "valor": 3755,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en cada tick con Bid, Ask y la media de la barra en formación; habría que evaluarlo al cierre de la barra."
+  ],
+  "ambiguedades": [
+    "Las medias se buscan en barras variables (low_bar y high_bar, resultado de un bucle sobre las últimas 10 aperturas), lo que el vocabulario no puede expresar (líneas 55-63, 88-90, 100-102).",
+    "MA() pasa 'shift' como ma_shift de iMA y deja el shift de barra en 0, así que la semántica del desplazamiento es dudosa (línea 134).",
+    "low_price se inicializa en 10, lo que rompe el mínimo en símbolos con precio mayor que 10 (línea 55).",
+    "El umbral range*10000 supone cotizaciones de 4 decimales y no vale para otros símbolos (línea 47).",
+    "KCWinPct = TakeProfit/StopLoss divide entre cero con los valores por defecto (línea 65).",
+    "La condición de salida mezcla && y || sin paréntesis (línea 112).",
+    "El símbolo y la temporalidad no están fijados en el código."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Las medias en barras variables dependen de un bucle de máximo y mínimo. Con un desplazamiento dinámico y ambigüedades abiertas la entrada no se expresa en el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Igual que en binaria: la entrada no se expresa en el árbol y hay ambigüedades abiertas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.misc-aspiringknifecatcher-mq4.ae6a7371.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "Misc/AspiringKnifeCatcher.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "ae6a7371d7d0da7e6050de87284fd7ad7562a99f41e0472f7eeb998732158963",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:47:23-04:00"
+  }
+}

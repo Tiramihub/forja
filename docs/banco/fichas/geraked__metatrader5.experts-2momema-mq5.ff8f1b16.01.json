@@ -1,0 +1,339 @@
+{
+  "nombre": "Cruce del momentum rápido sobre 100 con tendencia lenta confirmada",
+  "descripcion": "Compra cuando el momentum rápido (10) cruza por encima de 100 en la última barra cerrada. Además, durante las 9 últimas barras cerradas el momentum lento (34) debe estar por encima de 100 y la EMA(10) por encima de la EMA(34). La venta es simétrica: cruce a la baja de 100 con momentum lento por debajo de 100 y EMA rápida por debajo de la lenta en las mismas 9 barras. Se evalúa una vez por barra nueva.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "70-75",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "70",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "70",
+          "tipo": "indicador",
+          "nombre": "momentum",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "72-73",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "72-73",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "momentum",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 34
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 9,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "72,74",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "72,74",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 10
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 34
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "n": 9,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "89-94",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "89",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "89",
+          "tipo": "indicador",
+          "nombre": "momentum",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "91-92",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "91-92",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "momentum",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 34
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 9,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "91,93",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "91,93",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 10
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 34
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "n": 9,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "21-23,78,97",
+    "descripcion": "Stop por swing (SL_SWING) con 10 barras de retroceso y desviación de 60 puntos; la función que lo calcula está en EAUtils.mqh, no incluido.",
+    "parametros": {
+      "SLType": "SL_SWING",
+      "SLLookback": 10,
+      "SLDev": 60,
+      "SLCoef": 1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,79,98",
+    "descripcion": "Take profit a una distancia igual a TPCoef (1.0) veces la distancia entrada-stop.",
+    "parametros": {
+      "TPCoef": 1.0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "162-168",
+      "descripcion": "Solo evalúa en la primera tick de cada barra nueva; no abre si ya hay posición (salvo MultipleOpenPos), ni si se supera el límite de margen o de spread (desactivado por defecto).",
+      "parametros": {
+        "MultipleOpenPos": false,
+        "MarginLimit": 300,
+        "SpreadLimit": -1
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "FastPeriod",
+      "valor": 10,
+      "nota": "periodo del momentum y la EMA rápidos"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "SlowPeriod",
+      "valor": 34,
+      "nota": "periodo del momentum y la EMA lentos"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "invierte la señal dentro de EAUtils, no visible"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "SLLookback",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "SLDev",
+      "valor": 60,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TPCoef",
+      "valor": 1.0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "duda",
+    "motivo": "Existe una opción Grid desactivada por defecto; su lógica está en EAUtils.mqh, que no se ve."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La función Ind(handle, shift) y Time(0) se definen en EAUtils.mqh, que no está disponible. Se asume que Ind(h,1) es la última barra cerrada (desplazamiento 0) y Ind(h,2) la anterior; no se puede comprobar (líneas 70, 73-74, 89, 92-93).",
+    "El cálculo del stop SL_SWING (BuySL/SellSL) está en un fichero no disponible (líneas 78, 97)."
+  ],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "Confirmar en EAUtils.mqh que Ind(h,1) es la barra recién cerrada y revisar el efecto de Reverse.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Hay ambigüedades pendientes y la opción Grid no se puede descartar sin ver EAUtils.mqh.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-2momema-mq5.ff8f1b16.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/2MOMEMA.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "ff8f1b16792f62f2aa0b3fa6e6ae6e7094e75545013043475643c63b060611e0",
+    "primer_commit": "2024-08-24T10:44:14+03:30",
+    "ultimo_commit": "2024-08-25T09:28:57+03:30",
+    "fecha_publicacion": "2024-08-25T09:28:57+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2024, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:11:05-04:00"
+  }
+}

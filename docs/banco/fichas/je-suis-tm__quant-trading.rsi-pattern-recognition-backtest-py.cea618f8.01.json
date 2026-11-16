@@ -1,0 +1,146 @@
+{
+  "nombre": "RSI sobrecompra/sobreventa 30/70",
+  "descripcion": "Contrarian sobre el RSI de 14 periodos calculado con media suavizada sobre el cierre. Se mantiene posición larga mientras el RSI está por debajo de 30 y corta mientras está por encima de 70. Entre 30 y 70 la posición es cero, y esa vuelta a cero es la salida implícita.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "86-87",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "60-71,84",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 30,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "86-87",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "60-71,84",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 70,
+      "unidad": "ninguna"
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "86-88",
+    "descripcion": "La posición vuelve a 0 cuando el RSI regresa a la franja 30-70; la columna signals es la diferencia de posiciones entre barras.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "FCAU"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "81,84",
+      "nombre": "n (periodo RSI)",
+      "valor": 14,
+      "nota": "signal_generation llama al método con n=14 fijo"
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "umbral inferior",
+      "valor": 30,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "umbral superior",
+      "valor": 70,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El RSI de la fuente usa una media suavizada inicializada con el primer valor de la serie, no con una SMA; puede diferir ligeramente del RSI del catálogo.",
+    "La fuente trabaja con posiciones (estado) y las señales son la diferencia de posiciones; en la montura se toma la entrada como la primera barra en que se cumple la condición."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.rsi-pattern-recognition-backtest-py.cea618f8.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "RSI Pattern Recognition backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "cea618f82e7488056fdcea9f76dfeee42e73b0b81669634d490954b7a13a0b5f",
+    "primer_commit": "2018-09-09T14:26:55+01:00",
+    "ultimo_commit": "2019-03-13T14:20:43Z",
+    "fecha_publicacion": "2019-03-13T14:20:43Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:19-04:00"
+  }
+}

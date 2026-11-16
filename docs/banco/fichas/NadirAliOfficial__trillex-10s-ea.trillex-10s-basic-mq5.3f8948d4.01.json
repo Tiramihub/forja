@@ -1,0 +1,498 @@
+{
+  "nombre": "Tendencia M1 con EMA 5/20/40 y PSAR, filtro M5 (modo normal)",
+  "descripcion": "Modo que solo se activa con InpUseInsaneMode=false. Al abrirse cada barra M1, mira la barra M1 recién cerrada. Compra si EMA5>EMA20>EMA40 y el PSAR está por debajo del cierre; vende en el caso simétrico. Exige la misma configuración en la última barra M5 cerrada. Solo abre si no hay posición y, si hay una contraria, la cierra.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "683-725,763-787",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "689",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "689",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 40
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "689",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sar",
+          "en_catalogo": true,
+          "parametros": {
+            "paso": 0.02,
+            "maximo": 0.2
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "703,720-725",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      },
+      {
+        "fuente_lineas": "703,720-725",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 40
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      },
+      {
+        "fuente_lineas": "703,720-725",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sar",
+          "en_catalogo": true,
+          "parametros": {
+            "paso": 0.02,
+            "maximo": 0.2
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "683-725,763-787",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "690",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "690",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 40
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "690",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sar",
+          "en_catalogo": true,
+          "parametros": {
+            "paso": 0.02,
+            "maximo": 0.2
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "704,720-725",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      },
+      {
+        "fuente_lineas": "704,720-725",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 40
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      },
+      {
+        "fuente_lineas": "704,720-725",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sar",
+          "en_catalogo": true,
+          "parametros": {
+            "paso": 0.02,
+            "maximo": 0.2
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "769-781",
+    "descripcion": "Cierra la posición abierta cuando aparece la señal contraria (InpCloseOnOppositeSignal=true).",
+    "parametros": {
+      "InpCloseOnOppositeSignal": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "58,211-224",
+    "descripcion": "Stop de seguridad de 200 puntos.",
+    "parametros": {
+      "InpStopLossPoints": 200
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "68,150-160",
+      "descripcion": "Spread máximo de 30 puntos; se evalúa en cada tick.",
+      "parametros": {
+        "InpMaxSpreadPoints": 30
+      }
+    },
+    {
+      "fuente_lineas": "14,336,769",
+      "descripcion": "Solo abre si no hay posición abierta en el símbolo.",
+      "parametros": {
+        "InpOnePositionPerSymbol": true
+      }
+    },
+    {
+      "fuente_lineas": "63-67,162-178",
+      "descripcion": "Filtro de sesión (desactivado por defecto, 00:00-23:59).",
+      "parametros": {
+        "InpUseSessionFilter": false
+      }
+    }
+  ],
+  "temporalidad": "M1",
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "InpFastEMA",
+      "valor": 5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "InpMidEMA",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "InpSlowEMA",
+      "valor": 40,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "InpSarStep",
+      "valor": 0.02,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "InpSarMaximum",
+      "valor": 0.2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "InpUseM5Filter",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "InpUse5SecFilter",
+      "valor": false,
+      "nota": "filtro con barras sintéticas de 5 s, desactivado"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "InpUse10SecFilter",
+      "valor": false,
+      "nota": "filtro con barras sintéticas de 10 s, desactivado"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "InpUseInsaneMode",
+      "valor": true,
+      "nota": "este modo solo corre con false"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Este modo solo se activa con InpUseInsaneMode=false; por defecto el EA corre el modo insano.",
+    "El lote es dinámico por escalones de balance y se divide en varias órdenes; irrelevante para la entrada."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "NadirAliOfficial__trillex-10s-ea.trillex-10s-basic-mq5.3f8948d4.01",
+  "fuente": {
+    "repo_id": "NadirAliOfficial__trillex-10s-ea",
+    "ruta": "TRILLEX_10S_BASIC.mq5",
+    "url": "https://github.com/NadirAliOfficial/trillex-10s-ea",
+    "licencia": "MIT",
+    "sha256": "3f8948d40d7ca037040ed885c932523f0c3f7e3714dd4057839790d9d46558b6",
+    "primer_commit": "2026-04-26T21:27:40+05:00",
+    "ultimo_commit": "2026-04-26T21:27:40+05:00",
+    "fecha_publicacion": "2026-04-26T21:27:40+05:00",
+    "repo_commit": "006b39d7ce9a8c278d79ea71c0f5d4877660f226",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:14:50-04:00"
+  }
+}

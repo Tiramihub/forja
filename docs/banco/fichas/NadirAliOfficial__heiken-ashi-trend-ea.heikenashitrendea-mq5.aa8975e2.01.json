@@ -1,0 +1,230 @@
+{
+  "nombre": "Vela Heiken Ashi verde/roja como tendencia",
+  "descripcion": "Al cerrarse una barra de M15, se calcula la serie Heiken Ashi y se mira la última vela cerrada. Si su cierre HA está por encima de su apertura HA (vela verde) se compra; si está por debajo (vela roja) se vende. Si ya hay una posición en la misma dirección no hace nada; si es contraria, la cierra y abre la opuesta. Las velas doji no dan señal.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "277",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "215,220-224",
+      "tipo": "indicador",
+      "nombre": "heikin_ashi",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "216,220-223",
+      "tipo": "indicador",
+      "nombre": "heikin_ashi",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "apertura",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "278",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "215,220-224",
+      "tipo": "indicador",
+      "nombre": "heikin_ashi",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "216,220-223",
+      "tipo": "indicador",
+      "nombre": "heikin_ashi",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "apertura",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "299-311,394-399",
+    "descripcion": "Cierra la posición propia cuando aparece una vela HA de color contrario (y abre la opuesta); también la cierra al alcanzar el límite diario de beneficio o pérdida.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "18-19,244-245",
+    "descripcion": "Stop loss fijo de 500 puntos desde el precio de entrada, activable por parámetro.",
+    "parametros": {
+      "UseStopLoss": true,
+      "StopLossPoints": 500
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20-21,246-247",
+    "descripcion": "Take profit fijo de 1000 puntos desde el precio de entrada, activable por parámetro.",
+    "parametros": {
+      "UseTakeProfit": true,
+      "TakeProfitPoints": 1000
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "28-29,66-82,282",
+      "descripcion": "Ventana horaria de trading en hora del servidor, de 00:00 a 23:59.",
+      "parametros": {
+        "StartTime": "00:00",
+        "StopTime": "23:59"
+      }
+    },
+    {
+      "fuente_lineas": "23-24,182-187,288",
+      "descripcion": "Filtro de spread máximo de 300 puntos.",
+      "parametros": {
+        "UseSpreadFilter": true,
+        "MaxSpreadPoints": 300
+      }
+    },
+    {
+      "fuente_lineas": "30-34,136-142,394-402",
+      "descripcion": "Parada diaria: tras +3% o -2% sobre el capital (equity) inicial del día, cierra la posición y no opera más ese día.",
+      "parametros": {
+        "DailyProfitPercent": 3.0,
+        "DailyLossPercent": 2.0,
+        "UseEquityForDaily": true
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "HA_Timeframe",
+      "valor": "PERIOD_M15",
+      "nota": "temporalidad de la señal"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "HA_LookbackBars",
+      "valor": 300,
+      "nota": "barras usadas para construir la serie HA"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "LotSize",
+      "valor": 0.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLossPoints",
+      "valor": 500,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "TakeProfitPoints",
+      "valor": 1000,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "MaxSpreadPoints",
+      "valor": 300,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "StartTime",
+      "valor": "00:00",
+      "nota": "hora del servidor"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "StopTime",
+      "valor": "23:59",
+      "nota": "hora del servidor"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "DailyProfitPercent",
+      "valor": 3.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "DailyLossPercent",
+      "valor": 2.0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se evalúa en el primer tick tras cerrarse la barra M15, con la última barra cerrada; equivale a cierre de barra.",
+    "La señal se consume aunque la ventana horaria, el spread o el límite diario la bloqueen: no se reintenta en esa barra."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "NadirAliOfficial__heiken-ashi-trend-ea.heikenashitrendea-mq5.aa8975e2.01",
+  "fuente": {
+    "repo_id": "NadirAliOfficial__heiken-ashi-trend-ea",
+    "ruta": "HeikenAshiTrendEA.mq5",
+    "url": "https://github.com/NadirAliOfficial/heiken-ashi-trend-ea",
+    "licencia": "MIT",
+    "sha256": "aa8975e22e28726ea44387eb5c95342b0cd93d39310386346b6e1a01f4436c72",
+    "primer_commit": "2026-09-20T15:26:14+05:00",
+    "ultimo_commit": "2026-09-20T15:26:14+05:00",
+    "fecha_publicacion": "2026-09-20T15:26:14+05:00",
+    "repo_commit": "4f18a98afaf5f29778ebcb04c2fc9ee7f8f63ff0",
+    "licencia_cabecera": "#property copyright \"NadirAliOfficial\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:14:26-04:00"
+  }
+}

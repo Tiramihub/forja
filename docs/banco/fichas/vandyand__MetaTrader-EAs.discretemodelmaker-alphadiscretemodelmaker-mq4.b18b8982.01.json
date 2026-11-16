@@ -1,0 +1,177 @@
+{
+  "nombre": "Comparación de aperturas pasadas elegida por tabla de índices",
+  "descripcion": "Al detectarse una barra nueva, el EA guarda las aperturas de las últimas 30 barras y comprueba que cada una sea estrictamente mayor que la siguiente, siguiendo el orden de índices de una fila de la tabla de combinaciones únicas. Esa fila la elige un parámetro de optimización, y hay otra fila para el lado corto. Según alg_vers, la fila larga entra en compra, la corta en venta, o una de ellas actúa como condición de salida. Con los valores por defecto (alg_vers = 0) no se ejecuta ningún algoritmo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "680-911",
+    "descripcion": "Según la versión: SL/TP fijos (10), cierre cuando deja de cumplirse la condición del lado (20), cierre por una condición independiente (30, 32, 33, 34) o por condiciones de salida propias (31).",
+    "parametros": {
+      "alg_vers": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "699-702,726",
+    "descripcion": "Stop loss fijo en puntos desde Bid o Ask, siempre en la versión 10 y solo con use_sl en las demás. Por defecto es 0.",
+    "parametros": {
+      "StopLoss": 0,
+      "use_sl": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "699-702",
+    "descripcion": "Take profit fijo en puntos, solo en la versión 10. Por defecto es 0.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "214-221,698-702",
+      "descripcion": "Solo abre si no hay otra orden abierta con el mismo símbolo y magic; en las versiones 10, 20, 30, 33 y 34 exige además que la condición del otro lado no se cumpla.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "21,196-205",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "Con 0 cae en el caso por defecto y no opera"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla para la condición larga"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla para la condición corta"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "Fila de salida larga (versión 31)"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "Fila de salida corta (versión 31)"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "Número de aperturas candidatas, Open[0..24]"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "Longitud de la cadena de comparaciones"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "use_sl",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "164",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Con alg_vers distinto de 0 la decisión se toma en el primer tick de la barra nueva usando Open[0], que es la apertura de la barra que se abre y no la de una barra cerrada; para evaluarla al cierre habría que desplazar todos los índices una barra."
+  ],
+  "ambiguedades": [
+    "Con alg_vers = 0 por defecto no se ejecuta ningún algoritmo y la regla no opera (líneas 196-205).",
+    "La regla depende de qué filas de la tabla de combinaciones elijan iterater, sell_iterater, exit_long_itrtr y exit_short_itrtr, que son parámetros de optimización. Con los valores por defecto la fila 0 sería Open[0] > Open[1], pero eso exige reproducir la construcción de la tabla (líneas 94-119) (líneas 686-696).",
+    "Open[0] en una barra nueva es la apertura de la barra en formación, y el vocabulario no permite desplazamientos negativos respecto a la barra de la señal (líneas 191-193).",
+    "Siete variantes de entrada y salida (alg_vers 10, 20, 30, 31, 32, 33, 34) comparten una sola lógica parametrizada, y varias usan el mismo bloque con significado invertido (líneas 680-911)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, las filas de la tabla y el desplazamiento de las aperturas; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, las filas de la tabla y el desplazamiento de las aperturas; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-alphadiscretemodelmaker-mq4.b18b8982.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/AlphaDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "b18b898217c7154332df330e6f8f7a5b3299aee7b9835e3827a655a8dfaf25a3",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:44:31-04:00"
+  }
+}

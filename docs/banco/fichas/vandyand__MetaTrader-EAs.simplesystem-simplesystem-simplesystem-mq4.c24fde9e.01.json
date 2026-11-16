@@ -1,0 +1,132 @@
+{
+  "nombre": "Dirección por apertura de hace StartHour barras a la hora de inicio",
+  "descripcion": "En el primer tick de la hora del servidor igual a StartHour (9) compara la apertura de la barra actual con la apertura de la barra situada StartHour posiciones atrás. Si la actual es menor, compra; en caso contrario (mayor o igual) vende. Siempre opera una dirección cuando llega esa hora, con SL y TP fijos de 40 pips.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "21,30-40",
+    "descripcion": "Intenta cerrar la operación anterior a la hora de inicio, pero el ticket se reinicia a 0 en cada tick, así que el cierre nunca apunta a la orden real. En la práctica solo salen SL y TP.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "13,47,53",
+    "descripcion": "40 pips fijos (StopLoss*Point*10) desde Bid en compra y desde Ask en venta",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "12,47,53",
+    "descripcion": "40 pips fijos (TakeProfit*Point*10) desde Bid en compra y desde Ask en venta",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "20,23-25,61-63",
+      "descripcion": "Solo opera en el primer tick de la hora igual a StartHour; se rearma al salir de esa hora",
+      "parametros": {
+        "StartHour": 9
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "hora del servidor y también índice de la barra usada en la comparación"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "pips (x10 puntos)"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "pips (x10 puntos)"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "La entrada depende del primer tick de la hora mediante una bandera estática, y se evalúa dentro de la barra en formación."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada se decide en el primer tick de la hora con Open[0] de la barra en formación; habría que evaluarla al cierre de la barra."
+  ],
+  "ambiguedades": [
+    "Línea 44: la temporalidad no está fijada (usa la del gráfico). Open[StartHour] son StartHour barras atrás, que solo equivalen a 9 horas si el gráfico es H1; el comentario sugiere H1 pero el código no lo dice.",
+    "Línea 23: Hour() es la hora del servidor y se evalúa en cualquier tick. En temporalidades menores de H1 la condición se cumple en el primer tick de la hora, no en la apertura de una barra, y no se puede fijar a qué barra se refiere.",
+    "Línea 44: Open[0] es la apertura de la barra en formación, que no se puede expresar como una barra cerrada con el vocabulario del árbol; no se escribe árbol para no inventar el desplazamiento.",
+    "Línea 36: 'res2 = false' es una asignación, no una comparación, y el ticket se reinicia a 0 en cada tick (línea 21); el cierre previo no funciona como se pretendía, aunque no afecta a la entrada."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar la temporalidad del gráfico y expresar Open[0] y la hora de entrada con barras cerradas; resolver las ambigüedades.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar la temporalidad, resolver las ambigüedades y definir la entrada en el cierre de la barra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.simplesystem-simplesystem-simplesystem-mq4.c24fde9e.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "SimpleSystem/SimpleSystem/SimpleSystem.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "c24fde9e11f4b7b0318319e775bc2dbfa72bff5dd7bd17b4217ecc25b733d4f0",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T07:32:38-04:00"
+  }
+}

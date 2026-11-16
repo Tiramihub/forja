@@ -1,0 +1,182 @@
+{
+  "nombre": "Reversión a la banda de Bollinger (apertura fuera de banda)",
+  "descripcion": "En la primera barra nueva, si no hay posición abierta del EA, compra cuando la apertura de la barra nueva está por debajo de la banda inferior de Bollinger (25, 3 desviaciones, calculada sobre precios de apertura) y vende cuando está por encima de la superior. Con el parámetro inside invertido se operaría al revés. Hay un filtro opcional de ADX que por defecto está desactivado. Cierra cuando la apertura cruza la media central de las bandas.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "97-100,136-142",
+    "descripcion": "Cierra la posición cuando la apertura de la nueva barra queda por encima (largo) o por debajo (corto) de la media central de las bandas; con inside=false la lógica se invierte.",
+    "parametros": {
+      "BBPeriod": 25,
+      "BBStdDev": 3
+    }
+  },
+  "stop": {
+    "fuente_lineas": "15,17,115,125",
+    "descripcion": "Stop loss fijo de 1000 puntos desde el precio de entrada, si UseSL es true.",
+    "parametros": {
+      "UseSL": true,
+      "StopLoss": 1000
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "19-21,37,59-87",
+      "descripcion": "Filtro ADX con periodo 25 sobre la barra en formación, seleccionado por ADXMethod. Por defecto es 0, es decir, sin filtro. Los métodos 1-3 comparan el ADX con un nivel o rango, y los 4-5 usan la dirección de +DI/-DI.",
+      "parametros": {
+        "ADXMethod": 0,
+        "ADXLevel": 25,
+        "ADXRange": 0,
+        "ADXPeriod": 25
+      }
+    },
+    {
+      "fuente_lineas": "90,93,147-153",
+      "descripcion": "Solo entra si no hay ya una orden abierta de este EA (símbolo y magic) en el símbolo.",
+      "parametros": {
+        "Magic": 3755
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "inside",
+      "valor": true,
+      "nota": "true: compra bajo la banda inferior y vende sobre la superior"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "BBPeriod",
+      "valor": 25,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "BBStdDev",
+      "valor": 3,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "UseSL",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "StopLoss",
+      "valor": 1000,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "ADXMethod",
+      "valor": 0,
+      "nota": "0 = sin filtro ADX"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "ADXLevel",
+      "valor": 25,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "ADXRange",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Magic",
+      "valor": 3755,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "ADXPeriod",
+      "valor": 25,
+      "nota": "igual a BBPeriod"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la barra nueva con la apertura de esa barra (Open[0]) y bandas en shift 0; hay que reformularla con barras cerradas, y con precios de apertura de la barra siguiente a la señal."
+  ],
+  "ambiguedades": [
+    "Líneas 53-55: iBands usa applied_price=1 (PRICE_OPEN) y shift 0, es decir, las bandas se calculan con precios de apertura e incluyen la apertura de la barra en formación; el indicador bollinger del catálogo no admite precio aplicado ni este desplazamiento.",
+    "Líneas 90 y 93: se compara Open[0], la apertura de la barra nueva (posterior a la barra de señal), con las bandas; el vocabulario no puede expresar un desplazamiento hacia delante de la barra de señal.",
+    "Líneas 57 y 97-99: la salida depende de OrderType() tras OrderSelect(0, SELECT_BY_POS), que puede seleccionar una orden de otro símbolo o magic, y de OrderClose con un ticket global; el comportamiento de salida no es fiable.",
+    "Líneas 59-61: el ADX se lee en shift 0 (barra en formación) con PRICE_OPEN; sin efecto con ADXMethod=0 por defecto."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Bandas de Bollinger sobre precios de apertura con shift 0 y comparación con la apertura de la barra siguiente: no expresable con el catálogo ni con el desplazamiento; hay que aclarar la formulación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria, más la salida basada en OrderSelect(0) y un ticket global poco fiable.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandssimpleopen-mq4.c49edb1c.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "BollingerBandsStrats/BollingerBandsSimpleOpen.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "c49edb1c1b126362d6923d964532da7dc101117320da246b6bc35be40bcf567e",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:43:53-04:00"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "nombre": "NNFX multipar D1: confirmación + baseline + volatilidad (señal ordinaria)",
+  "descripcion": "Sistema tipo No Nonsense Forex en 27 pares, ejecutado en una ventana de 23:40 a 00:00 hora del servidor, antes del cierre de la vela diaria. La señal ordinaria entra cuando el indicador de confirmación 1 (XaosExplore), la confirmación 2 (el mismo indicador con otra lectura), el precio frente a la baseline NonLagMA y el indicador de volumen/volatilidad coinciden en dirección. Además debe haberse invertido la baseline o C1 y el precio debe estar a menos de 1 ATR(14) de la baseline. El fichero añade modos de One Candle, Continuación y Pullback que se combinan en la misma variable de señal. Se abren dos órdenes mitad cada una, una con objetivo de 1 ATR y otra sin objetivo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "742-774,712-734",
+    "descripcion": "Cierra las posiciones largas cuando C1, la baseline o el indicador de salida TrendWave señalan -1, y las cortas cuando señalan +1. Con noticias próximas fuerza la salida en algunos casos.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "15,1760,1780,1809-1872",
+    "descripcion": "Stop a 1,5 ATR(14) del precio de entrada; luego break-even y trailing de 1,5 ATR en la segunda mitad.",
+    "parametros": {
+      "ATR_K": 1.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "1761-1763,1781-1783",
+    "descripcion": "Una de las dos órdenes lleva objetivo de 1 ATR(14); la otra no tiene objetivo y se gestiona con trailing.",
+    "parametros": {}
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "170-290,522-572,712-734",
+      "descripcion": "Filtro de noticias con fechas fijas escritas en el código (2019) por divisa: anula la señal si hay noticia hoy+1 o hoy+2 días.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "405,784",
+      "descripcion": "Ventana horaria: solo evalúa y opera entre las 23:40 y las 00:00 hora del servidor.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "D1",
+  "clase_activo": "divisas",
+  "simbolos": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY",
+    "USDCHF",
+    "USDCAD",
+    "AUDCAD",
+    "AUDCHF",
+    "AUDJPY",
+    "AUDNZD",
+    "AUDUSD",
+    "CADCHF",
+    "CADJPY",
+    "CHFJPY",
+    "EURAUD",
+    "EURCAD",
+    "EURGBP",
+    "EURJPY",
+    "EURNZD",
+    "GBPAUD",
+    "GBPCAD",
+    "GBPCHF",
+    "GBPJPY",
+    "GBPNZD",
+    "NZDCAD",
+    "NZDCHF",
+    "NZDJPY",
+    "NZDUSD"
+  ],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "14",
+      "nombre": "Period_A0",
+      "valor": "PERIOD_D1",
+      "nota": "temporalidad de los indicadores"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "ATR_K",
+      "valor": 1.5,
+      "nota": "multiplicador de ATR para stop y trailing"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "risk",
+      "valor": 0.02,
+      "nota": "riesgo por operación sobre balance"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Todos los indicadores se leen con shift 0, que es la vela diaria en formación a las 23:40, y no se sabe si sus valores se reescriben."
+  },
+  "cambios": [
+    "Decide con la vela D1 en formación (shift 0) a las 23:40; hay que evaluarla al cierre de la barra.",
+    "La gestión de riesgo reparte el lote entre pares correlacionados y abre dos órdenes con SL/TP distintos; la ficha solo mide la entrada."
+  ],
+  "ambiguedades": [
+    "Indicadores personalizados (259T-XaosExplore_PerkyMod, 167T-NonLagMA_v4, V203-volatility-indicator-2, T53-TrendWave_2) sin código ni catálogo; buffers y parámetros no verificables (líneas 433-461).",
+    "El indicador de volumen se lee con iCustom(NULL, PERIOD_CURRENT) y no con el símbolo y periodo del bucle, de modo que usa el símbolo del gráfico para los 27 pares; además v_azul[0] y v_azul[1] leen el mismo shift (líneas 453-455).",
+    "strategy_line_cross devuelve +1/-1 por comparación con el umbral 0,0023 y recurre a la barra previa si hay empate; es un estado con memoria no expresable con el vocabulario (líneas 486,1919-1935).",
+    "C2 usa el mismo indicador y buffer que C1 pero comparado con 1 (i2-1 frente a 0), lo que roza con C1; intención poco clara (líneas 441-443,494).",
+    "Hay cuatro modos de entrada (One Candle, Continuación, Pullback, Ordinaria) que escriben la misma variable señal, donde el último que se cumpla prevalece; Continuación usa un bucle hacia atrás de hasta 200 barras no expresable (líneas 578-694).",
+    "La comparación de ATR en Pullback usa iATR con shift 2 y en los demás shift 0 (líneas 663,670,684).",
+    "La hora usada es TimeCurrent (servidor); no se conoce el huso del bróker. Las condiciones de ventana 23:40 usan hour>=23 && min>=40."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Indicadores personalizados sin definición, shifts ambiguos y modos de entrada con bucle; hay que reescribir la regla con indicadores del catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria, más el reparto de riesgo entre pares y las dos órdenes con trailing.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "henriquepfeifer__NNFX-autotrader.nnfx-ea-trader-mq4.2c637a2d.01",
+  "fuente": {
+    "repo_id": "henriquepfeifer__NNFX-autotrader",
+    "ruta": "NNFX_EA_trader.mq4",
+    "url": "https://github.com/henriquepfeifer/NNFX-autotrader",
+    "licencia": "MIT",
+    "sha256": "2c637a2d4e5a7873b5c86ea1f691eb4cb6b245d3656ac121f1d6a09ba309d68e",
+    "primer_commit": "2022-03-07T22:08:36-03:00",
+    "ultimo_commit": "2022-03-07T22:08:36-03:00",
+    "fecha_publicacion": "2022-03-07T22:08:36-03:00",
+    "repo_commit": "80f3654521ce7a85f879c64aa40964e843a705c2",
+    "licencia_cabecera": "#property copyright \"Henrique.Pfeifer\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:17:22-04:00"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "nombre": "Smash Day a la contra con orden stop",
+  "descripcion": "En D1, al abrir una barra nueva, evalúa la barra recién cerrada. Para comprar, la barra debe cerrar por debajo del mínimo de la barra anterior y haber marcado un mínimo inferior al mínimo de las 4 barras previas (barra anterior incluida). Entonces coloca una orden buy stop sobre el máximo de la barra, o sobre el cierre más un colchón de 210 puntos si este nivel es mayor, con caducidad de 23 horas. El lado corto es el simétrico: cierre por encima del máximo anterior y máximo superior al de las 4 barras previas, con sell stop bajo el mínimo o bajo el cierre menos 210 puntos, el que sea menor.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "176-217",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "187,209",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "190-198,210",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 4,
+          "desplazamiento": 1
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "222-263",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "233,255",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "236-244,256",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "maximo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 4,
+          "desplazamiento": 1
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "26-27,272-285,310-316",
+    "descripcion": "Por defecto stop fijo de 2350 puntos desde el precio de la orden; el modo ATR (ATR(21) x 2.1) existe pero no es el predeterminado.",
+    "parametros": {
+      "slMode": "SLMODE_FIXED",
+      "slPoint": 2350,
+      "atrPeriod": 21,
+      "atrMult": 2.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "28,275-283",
+    "descripcion": "Take profit a 0.75 veces la distancia del stop (1762 puntos con el stop fijo por defecto).",
+    "parametros": {
+      "tpFactor": 0.75
+    }
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "18",
+      "nombre": "Timeframe",
+      "valor": "PERIOD_D1",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "lookback",
+      "valor": 4,
+      "nota": "barras previas a la barra de señal usadas para el mínimo o máximo"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "pendingDistance",
+      "valor": 210,
+      "nota": "puntos de colchón sobre el cierre (largo) o bajo el cierre (corto) para el precio de la orden"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "ExpirationHours",
+      "valor": 23,
+      "nota": "caducidad de la orden pendiente"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "slMode",
+      "valor": "SLMODE_FIXED",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "slPoint",
+      "valor": 2350,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "tpFactor",
+      "valor": 0.75,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "atrPeriod",
+      "valor": 21,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "atrMult",
+      "valor": 2.1,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "Lots",
+      "valor": 0.1,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada real es una orden stop en un nivel (máximo de la barra o cierre más 210 puntos; mínimo o cierre menos 210 puntos en cortos) con caducidad de 23 h; para evaluarla al cierre de la barra habría que entrar en la apertura siguiente, lo que cambia el precio de entrada.",
+    "El stop y el objetivo se calculan sobre el precio de la orden, no sobre el cierre."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente en un nivel de precio; hay que reformularla como entrada a mercado en la apertura siguiente.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente (buy stop o sell stop) y la ejecución no se reproduce con entrada al cierre de barra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "handiko__TradingStrategy-Public.price-action-and-chart-pattern-smash-day-smashday-.10138cfa.01",
+  "fuente": {
+    "repo_id": "handiko__TradingStrategy-Public",
+    "ruta": "Price Action and Chart Pattern/Smash Day/SmashDay.mq5",
+    "url": "https://github.com/handiko/TradingStrategy-Public",
+    "licencia": "GPL-3.0",
+    "sha256": "10138cfa43334fad4e391044ead3df2e79f953da01d77a30ffd75bae95fb7d4c",
+    "primer_commit": "2023-04-29T21:15:04+07:00",
+    "ultimo_commit": "2023-05-04T00:03:05+07:00",
+    "fecha_publicacion": "2023-05-04T00:03:05+07:00",
+    "repo_commit": "3a071af6c1abe190945dbc5be9fd548a418dce97",
+    "licencia_cabecera": "//|                                   Copyright 2023, Handiko Gesang |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:57-04:00"
+  }
+}

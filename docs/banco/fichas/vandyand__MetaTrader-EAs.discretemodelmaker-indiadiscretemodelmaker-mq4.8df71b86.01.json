@@ -1,0 +1,133 @@
+{
+  "nombre": "Comparación de aperturas desfasadas (modelo discreto India)",
+  "descripcion": "En la apertura de cada barra nueva se calculan dos booleanos: el de largo es verdadero si la apertura de la barra Long_Back_1 es mayor que la de la barra Long_Back_2, y el de corto se calcula igual con Short_Back_1 y Short_Back_2. Compra si solo el de largo es verdadero y vende si solo el de corto lo es. Si ambos coinciden, no abre y cierra la posición abierta. Los desfases son parámetros de optimización sin valor asignado en el código.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "96-99",
+    "descripcion": "Cierra la posición a mercado en una barra nueva cuando las dos condiciones coinciden (ambas verdaderas o ambas falsas), o en el primer paso tras la fecha de división entre backtest y forward.",
+    "parametros": {
+      "split_datetime": 0
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "70,84,88,109-116",
+      "descripcion": "Solo opera si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2, y no en el primer tick tras cargar el EA; solo una posición por símbolo y magic.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado (0 implícito); se espera que lo fije un optimizador"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado (0 implícito)"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado (0 implícito)"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado (0 implícito)"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "split_datetime",
+      "valor": 0,
+      "nota": "fecha de corte backtest/forward"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la barra nueva con Open[0] (apertura de la barra en formación); en la ficha equivale a evaluar al cierre de la barra anterior y entrar en la siguiente."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 no tienen valor por defecto (0 implícito); con 0 la regla nunca se activa, así que los desfases de las aperturas son desconocidos (líneas 25-28, 70, 76, 80).",
+    "Los índices de Open[] cuentan desde la barra en formación (0), por lo que el desplazamiento equivalente en la ficha depende de valores no definidos (líneas 76, 80).",
+    "La condición de salida y el cierre en el primer paso forward dependen de split_datetime=0 y de una comparación de mes y día que no es una fecha completa (líneas 62, 96)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar los cuatro desfases Long_Back_1/2 y Short_Back_1/2, que no tienen valor por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar los cuatro desfases; además la salida depende de la lógica de división forward.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-indiadiscretemodelmaker-mq4.8df71b86.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/IndiaDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "8df71b86a3111990e194858ae9e56c2a9b4c90b8bee289e30e85251dae8c1963",
+    "primer_commit": "2018-08-29T20:18:54-04:00",
+    "ultimo_commit": "2018-09-19T19:36:37-04:00",
+    "fecha_publicacion": "2018-09-19T19:36:37-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:46:36-04:00"
+  }
+}

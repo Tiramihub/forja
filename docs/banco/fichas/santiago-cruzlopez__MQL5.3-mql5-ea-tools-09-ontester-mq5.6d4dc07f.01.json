@@ -1,0 +1,239 @@
+{
+  "nombre": "Pendiente de SMA(14) en dos barras seguidas",
+  "descripcion": "Sin posición abierta en el símbolo, compra si la media móvil simple de 14 periodos sube en dos tramos consecutivos (barra actual sobre la anterior y esta sobre la anterior a ella). Vende si baja en los dos tramos. Se evalúa en cada tick con la barra en formación como índice 0.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "35",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "35",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "30-31,35",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "30-31,35",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 2,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "35",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "30-31,35",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "30-31,35",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "41",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "41",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "30-31,41",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "30-31,41",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 2,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "41",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "30-31,41",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "30-31,41",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "6,37,43",
+    "descripcion": "Stop loss fijo de 50 puntos desde el precio de entrada (Ask para compras, Bid para ventas).",
+    "parametros": {
+      "StopLoss": 50.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "7,38,44",
+    "descripcion": "Take profit fijo de 100 puntos desde el precio de entrada.",
+    "parametros": {
+      "TakeProfit": 100.0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "33",
+      "descripcion": "Solo opera si no hay posición abierta en el símbolo.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "6",
+      "nombre": "StopLoss",
+      "valor": 50.0,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "7",
+      "nombre": "TakeProfit",
+      "valor": 100.0,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "8",
+      "nombre": "MATimePeriod",
+      "valor": 14,
+      "nota": "periodo de la SMA"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa el valor de la SMA de la barra en formación (índice 0), que cambia con cada tick, así que la señal puede aparecer y desaparecer dentro de la barra."
+  },
+  "cambios": [
+    "Decide en cada tick con la barra en formación como índice 0; se evalúa al cierre de la barra, de modo que los índices 0, 1 y 2 pasan a ser la barra recién cerrada y las dos anteriores.",
+    "El código mezcla MQL4 y MQL5 (AccountBalance, Ask(), Bid(), objeto trade sin declarar ni incluir) y no compila tal cual; la lógica de entrada sí se lee con claridad.",
+    "Crea un manejador de iMA en cada tick sin liberarlo; es un defecto de implementación, no de la regla."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "Confirmar que la señal se evalúa con la barra cerrada, porque en origen usa la barra en formación (repinta dudoso).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "Lo mismo: hay que pasar la evaluación a cierre de barra y el código fuente no compila sin corregir las llamadas MQL4/MQL5.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.3-mql5-ea-tools-09-ontester-mq5.6d4dc07f.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "3_MQL5_EA_Tools/09_OnTester.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "6d4dc07f10c508cf7360d6fc261802b7ad688ee258a9e173eb7beb3f2dcb169f",
+    "primer_commit": "2025-02-19T22:46:37-05:00",
+    "ultimo_commit": "2025-04-16T11:59:03-04:00",
+    "fecha_publicacion": "2025-04-16T11:59:03-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:25:55-04:00"
+  }
+}

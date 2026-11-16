@@ -1,0 +1,164 @@
+{
+  "nombre": "Scalper de retroceso hacia la MA grande con tres medias",
+  "descripcion": "Entra en corto si, en las últimas 10 barras, el máximo de las aperturas fue anterior al mínimo, ese máximo estaba por debajo de la MA(50) y superaba las MA(15) y MA(10) en más de 5 puntos, el mínimo estaba por debajo de las MA(15) y MA(10), y el precio actual (Bid) queda por debajo de ambas medias. El lado largo es el espejo. Además exige que la distancia mínima entre la MA grande y las otras dos supere 10 pips y que no haya órdenes abiertas. Cierra cuando el precio cruza la MA(50).",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "89-105",
+    "descripcion": "Cierra la orden cuando el precio cruza la MA(50) respecto a la apertura de la barra anterior. La condición tiene un error de precedencia de operadores entre && y ||, así que la segunda rama se evalúa sin comprobar que haya órdenes.",
+    "parametros": {
+      "MA_big_period": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,69,81",
+    "descripcion": "StopLoss en puntos desde el precio de entrada; con el valor por defecto 0 el stop queda justo en el precio de entrada.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,69,81",
+    "descripcion": "TakeProfit en puntos; con el valor por defecto 0 el objetivo queda en el precio de entrada.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "67,79",
+      "descripcion": "Solo opera si no hay ninguna orden abierta (OrdersTotal()==0).",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12,42",
+      "nombre": "Min_Pip_Range_btwn_MAs",
+      "valor": 10,
+      "nota": "Se compara con la distancia multiplicada por 10000, lo que asume pares de 4 decimales"
+    },
+    {
+      "fuente_lineas": "13,66,78",
+      "nombre": "Pip_Call_Range",
+      "valor": 5,
+      "nota": "Se multiplica por Point, es decir, son puntos y no pips"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "MA_big_period",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_mid_period",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_small_period",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "PastRange_bars",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en cada tick con Bid y las medias de la barra en formación; habría que evaluarla al cierre de la barra.",
+    "La posición de las aperturas máxima y mínima y las medias evaluadas en esas barras no se expresan con el vocabulario del árbol."
+  ],
+  "ambiguedades": [
+    "Líneas 50-58 y 65-67, 77-79: un bucle busca el índice de la barra con la apertura mínima y máxima de las últimas 10 barras y compara sus posiciones (low_bar > high_bar); después evalúa las medias en esas barras variables. Esto no cabe en el vocabulario y no se aproxima.",
+    "Línea 111: MA(period, shift) pasa shift como ma_shift de iMA y deja el shift de lectura en 0. Es una media desplazada y no la media de la barra shift, así que el índice efectivo es dudoso.",
+    "Línea 50: low_price se inicia en 10, lo que solo funciona con precios inferiores a 10; con otros símbolos el mínimo nunca se actualiza.",
+    "Líneas 42,69,81: el filtro de distancia asume 4 decimales (range*10000) y el stop con StopLoss=0 coincide con el precio de entrada, por lo que el comportamiento por defecto es dudoso.",
+    "Línea 89: la precedencia de && y || hace que el cierre se evalúe sin la comprobación de OrdersTotal en la segunda rama."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada depende de un bucle que busca los índices del máximo y el mínimo y evalúa medias en barras variables; no se puede expresar con el vocabulario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Falta la regla de entrada expresable; además hay ambigüedades en el desplazamiento de las medias y en la gestión de stop y cierre.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.5minscalper-5minscalper-v3-mq4.45988b2a.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "5MinScalper/5MinScalper_v3.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "45988b2ad74f65b552e5471169a28656751d0040e2178ca51fde11603f3fc556",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:42:11-04:00"
+  }
+}

@@ -1,0 +1,186 @@
+{
+  "nombre": "Cruce del Oscilador Andean con confirmación de máximo/mínimo diario",
+  "descripcion": "Al abrir cada barra nueva, compra si la línea alcista del Oscilador Andean (periodo 50, señal 9) cruza por encima de su señal en la barra recién cerrada. Además exige que, retrocediendo, no haya otros cruces intermedios antes del último cruce de la alcista sobre la bajista, y que cerca de ese punto el máximo estuviera por debajo del mínimo diario con la alcista bajo la bajista. La venta es el espejo, con la línea bajista y el máximo diario.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "30-33,39,208-210",
+    "descripcion": "Trailing stop al 50% y rejilla con trailing al 20%; con IgnoreSL e IgnoreTP en true no se envían SL ni TP fijos a la orden. La lógica está en EAUtils, que no se ha incluido.",
+    "parametros": {
+      "TrailingStopLevel": 50,
+      "GridTrailingStopLevel": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20-22,30,109,147",
+    "descripcion": "Stop calculado por swing de las últimas 7 barras con desviación de 60 puntos (BuySL/SellSL, en EAUtils); por defecto se ignora al abrir.",
+    "parametros": {
+      "SLType": "SL_SWING",
+      "SLLookback": 7,
+      "SLDev": 60,
+      "IgnoreSL": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "19,31,110,148",
+    "descripcion": "Objetivo a 1,5 veces la distancia al stop; por defecto se ignora al abrir.",
+    "parametros": {
+      "TPCoef": 1.5,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "43,52-53,232-235",
+      "descripcion": "Límite de spread (desactivado por defecto), límite de margen del 300% con posiciones abiertas, y no abrir si ya hay posición abierta (rejilla activa). Noticias desactivadas.",
+      "parametros": {
+        "SpreadLimit": -1,
+        "MarginLimit": 300,
+        "News": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "AUDUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "AosPeriod",
+      "valor": 50,
+      "nota": "periodo del Oscilador Andean"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "AosSignalPeriod",
+      "valor": 9,
+      "nota": "periodo de la señal"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "AosNCheck",
+      "valor": 300,
+      "nota": "barras máximas de retroceso en el bucle del AOS"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "DhlNCheck",
+      "valor": 50,
+      "nota": "barras máximas del bucle del máximo/mínimo diario"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "invierte la señal"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "TPCoef",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "SLLookback",
+      "valor": 7,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "SLDev",
+      "valor": 60,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "rejilla activada"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "GridVolMult",
+      "valor": 1.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "GridMaxLvl",
+      "valor": 50,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto: ea.CheckForGrid añade posiciones en niveles, hasta 50."
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "GridVolMult=1.1 aumenta el volumen de cada nivel de la rejilla."
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "La rejilla añade posiciones en contra de la dirección para mejorar el precio medio."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Los indicadores personalizados AndeanOscillator y DailyHighLow no se incluyen; no se sabe si el valor diario pasado cambia al cerrar el día."
+  },
+  "cambios": [
+    "Sustituir el bucle de retroceso y el bucle de máximo/mínimo diario por condiciones expresables, o descartar la regla.",
+    "Desactivar la rejilla (Grid=false) para evaluar solo la primera entrada."
+  ],
+  "ambiguedades": [
+    "Líneas 85-97 y 124-135: bucle hacia atrás que busca el último cruce de la alcista sobre la bajista (o al revés) y aborta si hay otros cruces antes; no cabe en el vocabulario. Si el bucle no encuentra nada, j queda en 0 sin avisar.",
+    "Líneas 99-106 y 137-143: bucle de hasta 50 barras desde j buscando máximo bajo el mínimo diario (o mínimo sobre el máximo diario) con la alcista bajo la bajista (o al revés); depende de j y no cabe en el vocabulario.",
+    "El Oscilador Andean (líneas 66-70, 82, 120) y DailyHighLow (líneas 72-76) son indicadores personalizados fuera del catálogo; sus fórmulas no están en el fichero.",
+    "Las funciones BuySL, SellSL, High, Low, Ask, Bid y el comportamiento de ea.reverse están en EAUtils.mqh, no incluido; no se sabe cómo actúa Reverse."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar el bucle de retroceso y la comprobación diaria sin estado, y definir los indicadores AndeanOscillator y DailyHighLow.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, y además la rejilla con multiplicador de volumen y el promedio a la baja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-dhlaos-mq5.575a76a9.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/DHLAOS.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "575a76a9ea3cbabf1dff7c031af0254e8071bbdce2b998cfd9258910bde7acb9",
+    "primer_commit": "2023-09-11T14:14:10+04:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:12:28-04:00"
+  }
+}

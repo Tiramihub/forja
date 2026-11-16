@@ -1,0 +1,95 @@
+{
+  "nombre": "Long straddle con precios de call y put convergentes",
+  "descripcion": "Para cada strike que tiene call y put en el mismo vencimiento, se marca señal cuando la diferencia absoluta entre el precio de la call y el de la put es menor que un umbral (2 euros). La estrategia compra a la vez la call y la put del mismo strike (long straddle) en la primera fecha con señal. La fuente solo dibuja el diagrama de pago; no hay lógica de salida.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "indices",
+  "simbolos": [
+    "STOXX 50"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "270",
+      "nombre": "contractsize",
+      "valor": 10,
+      "nota": "Multiplicador del contrato; solo escala el precio spot para el gráfico"
+    },
+    {
+      "fuente_lineas": "278",
+      "nombre": "threshold",
+      "valor": 2,
+      "nota": "Diferencia máxima entre el precio de la call y el de la put para dar la señal"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La condición compara los precios de una opción call y una put (líneas 136-139), que no existen en el vocabulario de operandos (no son indicador ni precio del activo subyacente). Por eso no se puede expresar un árbol de entrada.",
+    "La estrategia es una posición de opciones (compra de call y put), no una entrada direccional sobre el subyacente. No se puede evaluar con barras del activo (líneas 28, 161-163).",
+    "La temporalidad de los datos no se indica; se leen de un Excel externo (líneas 285-293)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Datos de precios de opciones (call y put por strike) y un operando para ellos; la regla no es direccional.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Es una estrategia de opciones; no se puede ejecutar al contado.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.options-straddle-backtest-py.fe8c92ef.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Options Straddle backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "fe8c92ef0260f238df27515245a541aaee8d018151f89a11c3e53636b9b44a5c",
+    "primer_commit": "2018-07-07T03:16:48+08:00",
+    "ultimo_commit": "2019-08-29T17:49:50+01:00",
+    "fecha_publicacion": "2019-08-29T17:49:50+01:00",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:18:52-04:00"
+  }
+}

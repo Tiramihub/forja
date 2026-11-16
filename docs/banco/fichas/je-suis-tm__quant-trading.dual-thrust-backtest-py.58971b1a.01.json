@@ -1,0 +1,119 @@
+{
+  "nombre": "Dual Thrust: ruptura del rango de apertura",
+  "descripcion": "Cada día a las 03:00 fija un umbral superior y uno inferior alrededor del precio de esa hora. La distancia se calcula con el rango de los últimos 5 días, medido sobre las ventanas 03:00-12:00 (máximo de máximos menos mínimo de cierres, o máximo de cierres menos mínimo de mínimos, el mayor), ponderado por 0,5. Va largo si el precio supera el umbral superior y corto si cae bajo el inferior, invierte si cruza al otro umbral, y cierra todo a las 12:00.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "146-160",
+    "descripcion": "Cierra todas las posiciones a las 12:00 del día; no hay stop. También invierte la posición si el precio cruza al umbral contrario.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "127,157-158",
+      "descripcion": "Solo opera en la franja 03:00-12:00; los umbrales se fijan a las 03:00 y se anulan a las 12:00.",
+      "parametros": {
+        "hora_inicio": 3,
+        "hora_fin": 12
+      }
+    }
+  ],
+  "temporalidad": "M1",
+  "clase_activo": "divisas",
+  "simbolos": [
+    "GBPUSD"
+  ],
+  "zona_horaria": "desconocida",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "218",
+      "nombre": "rg",
+      "valor": 5,
+      "nota": "días del rango móvil"
+    },
+    {
+      "fuente_lineas": "219",
+      "nombre": "param",
+      "valor": 0.5,
+      "nota": "fracción del rango para el umbral"
+    },
+    {
+      "fuente_lineas": "224",
+      "nombre": "column",
+      "valor": "price",
+      "nota": "columna de precio medio del CSV"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El rango usado a las 03:00 se calcula con la ventana 03:00-12:00 del mismo día (rolling incluye el día actual), es decir, con datos futuros respecto al momento de fijar el umbral."
+  },
+  "cambios": [
+    "Calcular el rango solo con días ya cerrados, sin incluir el día en curso",
+    "Convertir la lógica de estado (cumsum, inversión) en una entrada evaluable al cierre de cada barra"
+  ],
+  "ambiguedades": [
+    "Líneas 83-85 y 128-129: el rango del día en curso se calcula con datos de 03:00 a 12:00 de ese mismo día, aunque el comentario habla de días previos; hay sesgo de anticipación",
+    "Líneas 66-72 y 83-85: agregación diaria personalizada (primer, último, máximo y mínimo de la ventana 03:00-12:00) que no cabe en el vocabulario del árbol",
+    "Líneas 133-152: señales con estado acumulado (cumsum) y reversión de posición, que no se expresan como condición simple",
+    "Zona horaria no definida en el código: los comentarios dicen EST (líneas 113, 154) pero los datos vienen de un CSV sin zona declarada",
+    "Línea 212: el fichero gbpusd.csv y su columna 'price' no están definidos en el código"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Eliminar el sesgo de anticipación del rango, expresar el rango de ventanas diarias y el estado de posición con el vocabulario, y fijar la zona horaria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: rango sin datos futuros, entrada expresable en el árbol y zona horaria conocida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.dual-thrust-backtest-py.58971b1a.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Dual Thrust backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "58971b1adc9416803338f973a9064b8cfc813f7b8929c2eb9a27a927c2657555",
+    "primer_commit": "2018-05-11T21:15:57+01:00",
+    "ultimo_commit": "2019-03-13T14:06:47Z",
+    "fecha_publicacion": "2019-03-13T14:06:47Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:17:49-04:00"
+  }
+}

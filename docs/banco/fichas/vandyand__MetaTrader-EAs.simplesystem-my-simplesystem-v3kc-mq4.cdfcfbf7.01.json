@@ -1,0 +1,174 @@
+{
+  "nombre": "Reversión a la hora de inicio contra la apertura de hace StartHour barras",
+  "descripcion": "En el primer tick de la hora del servidor igual a StartHour (9), sin posición abierta con el magic, compra si la apertura de la barra actual es menor que la apertura de la barra situada StartHour barras atrás (menos MinPipLimit puntos, por defecto 0). Vende si es mayor (más MinPipLimit). Hay un filtro opcional de media simple de 100 (desactivado por defecto) que compara el cierre de la barra anterior con la media. El lote sale de un cálculo tipo Kelly que con los valores por defecto da balance/(2000*Ask)*0.5.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "112,135",
+    "descripcion": "Cierre solo por TP o SL fijos puestos en la orden.",
+    "parametros": {
+      "TakeProfit": 40,
+      "StopLoss": 40
+    }
+  },
+  "stop": {
+    "fuente_lineas": "112,135",
+    "descripcion": "40 puntos de precio (StopLoss*Point) desde Bid en compra o Ask en venta.",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "112,135",
+    "descripcion": "40 puntos de precio (TakeProfit*Point) desde Bid en compra o Ask en venta.",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "72-77",
+      "descripcion": "Solo opera en la hora del servidor igual a StartHour y solo en el primer tick de esa hora.",
+      "parametros": {
+        "StartHour": 9
+      }
+    },
+    {
+      "fuente_lineas": "39,110,132",
+      "descripcion": "Opcional, desactivado por defecto: compra solo si Close[1] < SMA(100) con desplazamiento 1; vende solo si Close[1] > SMA(100).",
+      "parametros": {
+        "UseMAFilter": false,
+        "MA_Period": 100
+      }
+    },
+    {
+      "fuente_lineas": "110,132,358-370",
+      "descripcion": "No entra si ya hay una orden abierta o pendiente con el mismo símbolo y magic.",
+      "parametros": {
+        "Magic": 101999
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13,72,107",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "Hora del servidor y también índice de barra usado en Open[StartHour]"
+    },
+    {
+      "fuente_lineas": "14,107,129",
+      "nombre": "MinPipLimit",
+      "valor": 0,
+      "nota": "Se multiplica por Point"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "UseMAFilter",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19,39",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "iMA con método 0 (SMA), shift 1"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "UseKC",
+      "valor": true,
+      "nota": "Dimensionado del lote"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "KCSize",
+      "valor": 0.5,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Entra en el primer tick de la hora StartHour, dentro de la barra; hay que evaluarlo con una barra concreta y entrar en la siguiente apertura.",
+    "Open[0] es la apertura de la barra en formación, que no se corresponde con el desplazamiento 0 (barra cerrada) de la ficha."
+  ],
+  "ambiguedades": [
+    "Línea 107 y 129: Open[StartHour] es la apertura de la barra StartHour posiciones atrás, no la de hace StartHour horas. Solo coincide con la hora 9 si el gráfico es H1, y el código no fija la temporalidad (Period()).",
+    "Líneas 107 y 129: la comparación usa Open[0] de la barra en formación en el primer tick de la hora. Con gráficos menores de H1 esa barra no es la de las 9:00 en punto.",
+    "Línea 47: TakeProfit/StopLoss es una división entera, por lo que el tamaño de lote depende de ese detalle. No afecta a la señal."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar la temporalidad (H1 probablemente) y confirmar que Open[StartHour] es la apertura de hace 9 barras; expresar Open[0] como la barra de la señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria, y además el lote Kelly depende del balance.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.simplesystem-my-simplesystem-v3kc-mq4.cdfcfbf7.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "SimpleSystem/My_SimpleSystem_v3KC.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "cdfcfbf7847c105c5a485bac3d6e0b8b990911dabeaa8f642f0994d5c1f5231d",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:52:49-04:00"
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "nombre": "Entrada aleatoria por tick",
+  "descripcion": "En cada tick, con probabilidad aproximada del 1% y si no se supera el máximo de órdenes ni el tiempo mínimo desde la última operación, abre una posición de compra o venta elegida al azar con 50-149 puntos de stop y objetivo aleatorios. No hay indicador ni lógica de precio; es una demostración de notificaciones a Discord.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "184,187,188",
+    "descripcion": "Stop aleatorio de 50 a 149 puntos desde el precio de entrada",
+    "parametros": {
+      "base_puntos": 50,
+      "rango_aleatorio": 100
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "185,188",
+    "descripcion": "Objetivo aleatorio de 50 a 149 puntos desde el precio de entrada",
+    "parametros": {
+      "base_puntos": 50,
+      "rango_aleatorio": 100
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "126-129",
+      "descripcion": "Máximo de órdenes abiertas y tiempo mínimo entre operaciones",
+      "parametros": {
+        "MaxOpenTrades": 5,
+        "MinutesBeforeNext": 1
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28",
+      "nombre": "RandomSeed",
+      "valor": 42,
+      "nota": "semilla del generador aleatorio"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "LotSize",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "MaxOpenTrades",
+      "valor": 5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "MinutesBeforeNext",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La dirección y el momento de la entrada son aleatorios (MathRand, líneas 116 y 179); no hay condición de mercado expresable en el vocabulario."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "No hay regla de entrada determinista: dirección y momento son aleatorios.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "No hay regla de entrada determinista: dirección y momento son aleatorios.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.3-mql5-ea-tools-00-discord-notifications-mq5.262325fb.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "3_MQL5_EA_Tools/00_Discord_Notifications.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "262325fb0ba81eb37f3596f10e9c7cc6c5cc6f053df91caae2ae97290ef5f0f2",
+    "primer_commit": "2024-12-21T12:52:20-05:00",
+    "ultimo_commit": "2025-04-16T11:59:03-04:00",
+    "fecha_publicacion": "2025-04-16T11:59:03-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:25:22-04:00"
+  }
+}

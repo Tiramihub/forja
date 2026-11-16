@@ -1,0 +1,123 @@
+{
+  "nombre": "Comparación de apertura pasada con apertura actual (Juliett)",
+  "descripcion": "Al abrir cada barra nueva, compara la apertura de hace N barras (Long_Back_1) con la apertura de la barra nueva. Si la apertura pasada es mayor, abre largo; si es menor o igual, abre corto. Con Long_Back_2 igual a 1 se invierte el sentido. Solo opera si Long_Back_1 y Long_Back_2 son distintos, o si lo son Short_Back_1 y Short_Back_2. Cierra la posición cuando la señal contraria se activa.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "91-94",
+    "descripcion": "Cierra la posición abierta cuando la condición del lado contrario pasa a cumplirse en una barra nueva.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; es el número de barras hacia atrás de la comparación. Sin asignar vale 0 en MQL."
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado; 0 o 1 como interruptor de sentido (1 invierte). Sin asignar vale 0."
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; solo interviene en la condición de activación (línea 69), no en la señal."
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado; solo interviene en la condición de activación."
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": "Tamaño de lote"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": "Número mágico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la barra nueva comparando con Open[0], la apertura de la barra que acaba de abrir. Para evaluarla al cierre de la barra habría que usar la apertura de la barra siguiente, que el vocabulario no permite expresar."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 son extern sin valor asignado (líneas 24-27); con el valor implícito 0 la condición de la línea 69 nunca se cumple y la regla no opera. Faltan los valores para montarla.",
+    "La señal compara Open[Long_Back_1] con Open[0], la apertura de la barra en formación (líneas 75-81). Esa barra no tiene desplazamiento expresable en el vocabulario, que solo cuenta barras cerradas, y el desplazamiento depende de un parámetro sin valor.",
+    "El interruptor Long_Back_2==1 invierte ambos lados (líneas 83-86) y la activación exige Long_Back_1 != Long_Back_2 (línea 69). Short_Back_1 y Short_Back_2 no intervienen en la señal; su efecto es incierto."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores por defecto de Long_Back_1 y Long_Back_2, y una forma de expresar la apertura de la barra nueva (Open[0]) con barras cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Los mismos valores y la misma expresión de Open[0].",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.juliettdiscretemodelmaker-mq4.43289931.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "JuliettDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "43289931932b4b44d4448161025c6877f81a336c05dcee51529173594ad91c06",
+    "primer_commit": "2018-10-08T20:16:11-04:00",
+    "ultimo_commit": "2018-10-08T20:16:11-04:00",
+    "fecha_publicacion": "2018-10-08T20:16:11-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:47:00-04:00"
+  }
+}

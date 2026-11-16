@@ -1,0 +1,241 @@
+{
+  "nombre": "Cruce EMA 5/10 con RSI extremo",
+  "descripcion": "Compra cuando la EMA(5) cruza por encima de la EMA(10) en la barra recién cerrada y el RSI(10) de esa barra está por debajo de 15. Vende en el caso simétrico: la EMA(5) cruza por debajo de la EMA(10) y el RSI está por encima de 80. Se evalúa una vez, en la apertura de cada barra nueva.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "114",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "114,152-157",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "40-42,194",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "47-49,195",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "57,114",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "54,196",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 15,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "115",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "115,159-164",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "40-42,194",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "47-49,195",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "56,115",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "54,196",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 80,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "117-127,166-186",
+    "descripcion": "Stop en el swing low más cercano (compra) o swing high más cercano (venta), buscado de forma iterativa con ventana de 5 barras desde la barra 0.",
+    "parametros": {
+      "InpSwingPeriod": 5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "61,224",
+    "descripcion": "Take profit con ratio 1:1 respecto a la distancia entre el precio de entrada y el stop.",
+    "parametros": {
+      "InpTakeProfitRatio": 1.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "40-42",
+      "nombre": "InpFastMAPeriod",
+      "valor": 5,
+      "nota": "EMA rápida sobre cierre"
+    },
+    {
+      "fuente_lineas": "47-49",
+      "nombre": "InpSlowMAPeriod",
+      "valor": 10,
+      "nota": "EMA lenta sobre cierre"
+    },
+    {
+      "fuente_lineas": "54-55",
+      "nombre": "InpRSIPeriod",
+      "valor": 10,
+      "nota": "RSI sobre cierre"
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "InpRSIOverboughtLevel",
+      "valor": 80,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "InpRSIOversoldLevel",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "InpSwingPeriod",
+      "valor": 5,
+      "nota": "para el stop"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "InpTakeProfitRatio",
+      "valor": 1.0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-rsi-ma-cross-custom-rsi-ma-cross-c.964d84a8.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__230424_rsi_ma_cross_strategy_mt4",
+    "ruta": "Experts/Orchard/RSI MA Cross Custom/RSI MA Cross Custom.mq4",
+    "url": "https://github.com/OrchardForexTutorials/230424_rsi_ma_cross_strategy_mt4",
+    "licencia": "GPL-3.0",
+    "sha256": "964d84a8f1bd872985d825405ebea5ca2546c7bf6b287807a5677f35b5e20e6a",
+    "primer_commit": "2023-06-30T10:33:12+10:00",
+    "ultimo_commit": "2023-06-30T10:33:12+10:00",
+    "fecha_publicacion": "2023-06-30T10:33:12+10:00",
+    "repo_commit": "4d77268de901879e97f2705923f2d64eca056640",
+    "licencia_cabecera": "Copyright 2023, Novateq Pty Ltd"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:43-04:00"
+  }
+}

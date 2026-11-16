@@ -1,0 +1,503 @@
+{
+  "nombre": "Average Force + Andean Oscillator + MACD lento",
+  "descripcion": "En la apertura de cada barra nueva, comprueba tres cosas sobre la barra recién cerrada: el Andean Oscillator tiene la línea alcista por encima de la bajista, el Average Force pasa de negativo a positivo y el MACD (100/200) es positivo y está subiendo. El lado corto es el espejo. El parámetro Reverse está en true y el código de este fichero no muestra qué hace con la señal.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "110-114",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "111",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "111",
+          "tipo": "indicador",
+          "nombre": "AndeanOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 50,
+            "periodo_senal": 9
+          },
+          "salida": "bull",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "111",
+          "tipo": "indicador",
+          "nombre": "AndeanOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 50,
+            "periodo_senal": 9
+          },
+          "salida": "bear",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "112",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "AverageForce",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 20,
+                "suavizado": 9
+              },
+              "salida": null,
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "AverageForce",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 20,
+                "suavizado": 9
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "113-114",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "126-130",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "127",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "127",
+          "tipo": "indicador",
+          "nombre": "AndeanOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 50,
+            "periodo_senal": 9
+          },
+          "salida": "bull",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "127",
+          "tipo": "indicador",
+          "nombre": "AndeanOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 50,
+            "periodo_senal": 9
+          },
+          "salida": "bear",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "128",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "AverageForce",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 20,
+                "suavizado": 9
+              },
+              "salida": null,
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "AverageForce",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 20,
+                "suavizado": 9
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "129-130",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 100,
+                "lenta": 200,
+                "senal": 1
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "37-39,47-48,117,133",
+    "descripcion": "Stop en el swing de las últimas 7 barras más una desviación de 60 puntos (SL_SWING). Hay además un trailing stop al 50%.",
+    "parametros": {
+      "SLType": "SL_SWING",
+      "SLLookback": 7,
+      "SLDev": 60,
+      "TrailingStopLevel": 50
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "36,46,118,134",
+    "descripcion": "TP a 1 vez la distancia al SL desde la entrada, pero IgnoreTP=true por defecto, así que no se coloca.",
+    "parametros": {
+      "TPCoef": 1.0,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "196-202",
+      "descripcion": "Solo evalúa una vez por barra nueva. Límite de margen del 300 % si hay posiciones abiertas. Spread sin límite (-1). Con Grid activo, no abre si ya hay órdenes abiertas.",
+      "parametros": {
+        "MarginLimit": 300,
+        "SpreadLimit": -1,
+        "Grid": true
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "NZDCAD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28",
+      "nombre": "AfPeriod",
+      "valor": 20,
+      "nota": "Período de Average Force"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "AfSmooth",
+      "valor": 9,
+      "nota": "Suavizado de Average Force"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "AosPeriod",
+      "valor": 50,
+      "nota": "Período del Andean Oscillator"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "AosSignalPeriod",
+      "valor": 9,
+      "nota": "Período de señal del Andean Oscillator"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "MdFast",
+      "valor": 100,
+      "nota": "MACD rápida"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "MdSlow",
+      "valor": 200,
+      "nota": "MACD lenta"
+    },
+    {
+      "fuente_lineas": "40,146",
+      "nombre": "Reverse",
+      "valor": true,
+      "nota": "Invierte la señal; el efecto está en EAUtils.mqh, que no se ha incluido"
+    },
+    {
+      "fuente_lineas": "52-55",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "Rejilla activada con multiplicador de volumen 1.1 y 20 niveles máximo"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto; ea.CheckForGrid añade órdenes por niveles (hasta 20)."
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "GridVolMult=1.1 aumenta el volumen en cada nivel de la rejilla."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla probablemente añade posiciones en contra, pero esa lógica está en EAUtils.mqh, que no está disponible."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "AverageForce y AndeanOscillator son indicadores personalizados cuyo código no se ve; solo se leen barras cerradas."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Reverse=true por defecto (líneas 40, 146): el efecto de invertir la señal está en EAUtils.mqh, que no está disponible, así que no se sabe si las compras de BuySignal abren realmente ventas.",
+    "La función Ind() (EAUtils.mqh) no se ve: el buffer por defecto de AverageForce y de MACD (líneas 86, 104) se supone el 0, pero no está confirmado.",
+    "Los nombres de las salidas de AndeanOscillator ('bull', 'bear') se deducen del enum AOS_BI_BULL/BEAR (líneas 21-25); los indicadores personalizados no están disponibles."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Aclarar el efecto de Reverse, el buffer por defecto de Ind() y el cálculo de AverageForce y AndeanOscillator (indicadores personalizados fuera del catálogo).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Hay rejilla con multiplicador de volumen, además de las ambigüedades indicadas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-afaosmd-mq5.48598e28.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/AFAOSMD.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "48598e28d32217579814edb18ac4d8322f4c5392ba1f0e50cb48cfabfa81cd61",
+    "primer_commit": "2023-10-19T07:29:41+03:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:11:37-04:00"
+  }
+}

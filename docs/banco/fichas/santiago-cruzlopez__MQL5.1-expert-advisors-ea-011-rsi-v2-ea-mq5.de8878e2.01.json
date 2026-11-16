@@ -1,0 +1,184 @@
+{
+  "nombre": "RSI cruza niveles 30/70 (contrarreglas invertidas)",
+  "descripcion": "Con el RSI(21), abre una compra cuando el RSI baja de 30 (100 menos el nivel 70), pasando de estar en 30 o más a estar por debajo. Abre una venta cuando el RSI sube de 70, pasando de estar en 70 o menos a estar por encima. Solo opera si no hay posición del mismo lado con ese magic y solo una vez por barra y lado. Compra en el cruce a la baja y vende en el cruce al alza.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "98",
+    "op": "cruza_abajo",
+    "a": {
+      "fuente_lineas": "43,98",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 21
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "17,98",
+      "tipo": "constante",
+      "valor": 30,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "112",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "43,112",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 21
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "17,112",
+      "tipo": "constante",
+      "valor": 70,
+      "unidad": "ninguna"
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "20,101,115",
+    "descripcion": "Sin salida por señal por defecto; con Close_Signal activado, una señal cierra las posiciones del lado contrario. Por defecto solo salen por SL o TP.",
+    "parametros": {
+      "Close_Signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "18,102,116",
+    "descripcion": "Stop loss fijo de 200 puntos desde el precio de entrada (bid en compra, ask en venta)",
+    "parametros": {
+      "Stop_Loss": 200
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "19,103,117",
+    "descripcion": "Take profit fijo de 100 puntos desde el precio de entrada",
+    "parametros": {
+      "Take_Profit": 100
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "98,112,130-151",
+      "descripcion": "Una sola posición por lado con el magic del EA y una entrada por barra y lado",
+      "parametros": {
+        "EA_Magic": 250115
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "16,43",
+      "nombre": "RSI_Period",
+      "valor": 21,
+      "nota": "periodo del RSI sobre el cierre"
+    },
+    {
+      "fuente_lineas": "17,98,112",
+      "nombre": "RSI_Level",
+      "valor": 70,
+      "nota": "nivel de venta 70; el de compra es 100-70=30"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "Stop_Loss",
+      "valor": 200,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "Take_Profit",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "Close_Signal",
+      "valor": false,
+      "nota": "cerrar por señal contraria"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "LotSize",
+      "valor": 0.01,
+      "nota": "lote fijo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El EA decide en cada tick con el RSI de la barra en formación (índice 0) y la barra anterior cerrada (índice 1); se evalúa al cierre de la barra, usando la recién cerrada (desplazamiento 0) y la anterior (desplazamiento 1)",
+    "La entrada ocurre al ask/bid del tick; se pasa a la apertura de la barra siguiente"
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-011-rsi-v2-ea-mq5.de8878e2.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/011_RSI_V2_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "de8878e2e1ceb5999b1db96594f776e54b08cbb6f8a045bedcc7d3002a5f7a7c",
+    "primer_commit": "2025-01-16T17:56:49-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:23:05-04:00"
+  }
+}

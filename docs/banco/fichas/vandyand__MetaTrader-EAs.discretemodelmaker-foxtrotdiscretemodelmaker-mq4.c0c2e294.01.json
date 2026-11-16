@@ -1,0 +1,142 @@
+{
+  "nombre": "Comparación de aperturas de dos barras pasadas, con salida por tiempo",
+  "descripcion": "Al abrir cada barra nueva compara la apertura de la barra Long_Back_1 con la de la barra Long_Back_2 (condición larga) y la de Short_Back_1 con la de Short_Back_2 (condición corta). Compra si solo se cumple la larga y vende si solo se cumple la corta, siempre que no haya posición abierta con ese magic y símbolo. La posición se cierra tras Open_Bars barras o en el primer paso de forward. Los cuatro desplazamientos y Open_Bars se declaran como extern sin valor, por lo que dependen de quien ejecute el EA.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "96-112",
+    "descripcion": "Cierra a mercado cuando el contador de barras con orden abierta llega a Open_Bars, o en la primera pasada de forward (first_fore_pass).",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "74,88,92",
+      "descripcion": "Solo opera si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2, si no es la primera pasada y si no hay posición abierta con el magic y símbolo.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin asignar; en MQL4 vale 0 por omisión, pero está pensado para fijarse o optimizarse"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin asignar"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin asignar"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin asignar"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "Open_Bars",
+      "valor": null,
+      "nota": "extern sin asignar; número de barras que se mantiene la posición"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "split_datetime",
+      "valor": 0,
+      "nota": "fecha de corte backtest/forward; con 0 el primer tick activa el paso forward"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la barra nueva; se evalúa con aperturas ya conocidas, sin esperar a otro cierre.",
+    "Las barras Open[i] cuentan desde la barra en formación (0); hay que convertirlas al desplazamiento de la ficha, que cuenta desde la recién cerrada."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1, Short_Back_2 y Open_Bars no tienen valor asignado (líneas 28-32); con el 0 implícito la regla nunca opera, y sin valores no se puede escribir el árbol con desplazamientos concretos (líneas 80-86).",
+    "La salida depende de first_fore_pass y de la comparación de TimeMonth/TimeDay con split_datetime=0 (líneas 66-70, 104-109), cuyo comportamiento es confuso y ligado al probador.",
+    "El tipo de la posición se lee con OrderSelect(ticket) sobre un ticket que puede ser antiguo o inválido (líneas 100-101), por lo que la salida no está bien definida."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores concretos de los cuatro desplazamientos de apertura y de Open_Bars; con ellos la entrada sería una comparación simple de precios de apertura.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de los parámetros extern y una salida por tiempo bien definida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-foxtrotdiscretemodelmaker-mq4.c0c2e294.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/FoxtrotDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "c0c2e2945b35bdd32bca539dfd28d74fb7c73d677ff048e88853cd8b78344168",
+    "primer_commit": "2018-08-29T20:18:54-04:00",
+    "ultimo_commit": "2018-08-29T20:18:54-04:00",
+    "fecha_publicacion": "2018-08-29T20:18:54-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:46:08-04:00"
+  }
+}

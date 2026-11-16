@@ -1,0 +1,146 @@
+{
+  "nombre": "Cambio de signo de un indicador C1 externo (NNFX)",
+  "descripcion": "Marco genérico de backtest NNFX. Una vez por barra diaria, lee con la barra recién cerrada un indicador personalizado externo que el usuario indica por texto. En el modo por defecto, cruce de 2 líneas, compra si la línea del buffer 0 está en o sobre la del buffer 1, y vende si está por debajo. Entra cuando ese lado cambia respecto al anterior; si hay posición contraria, la cierra y se invierte.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "235-256",
+    "descripcion": "Cierra la posición abierta cuando llega una señal contraria (si ReopenOnOppositeSignal es true) y abre la contraria; también salen el stop y el objetivo.",
+    "parametros": {
+      "ReopenOnOppositeSignal": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "325-331,370-402",
+    "descripcion": "1.5 veces el ATR(14) de la barra recién cerrada, expresado en puntos; el lote se calcula para arriesgar el 2% de la cuenta.",
+    "parametros": {
+      "ATRPeriod": 14,
+      "StopLossPercent": 1.5,
+      "RiskPercent": 2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "325-331",
+    "descripcion": "1.0 veces el ATR(14) de la barra recién cerrada, en puntos.",
+    "parametros": {
+      "ATRPeriod": 14,
+      "TakeProfitPercent": 1.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "49",
+      "nombre": "IndicatorType",
+      "valor": "IND_2LineCross",
+      "nota": "Valor 0; otros modos: cruce de línea cero e histograma"
+    },
+    {
+      "fuente_lineas": "50,94-96",
+      "nombre": "IndicatorParams",
+      "valor": null,
+      "nota": "Texto vacío por defecto: lo debe dar el usuario (parámetros; ruta del indicador; buffers; valores). Con la ruta vacía el EA no arranca."
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "ATRPeriod",
+      "valor": 14,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "TakeProfitPercent",
+      "valor": 1.0,
+      "nota": "Múltiplo del ATR"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "StopLossPercent",
+      "valor": 1.5,
+      "nota": "Múltiplo del ATR"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "RiskPercent",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "ReopenOnOppositeSignal",
+      "valor": true,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Depende del indicador personalizado externo, que el código no fija."
+  },
+  "cambios": [
+    "La señal ya se evalúa una vez por barra diaria con la barra recién cerrada (shift 1), sin cambios necesarios."
+  ],
+  "ambiguedades": [
+    "El indicador C1 no está en el código: lo da el usuario en IndicatorParams (vacío por defecto, líneas 50 y 94-96), así que no se conocen ni el indicador, ni sus parámetros, ni los buffers (por defecto 0 y 1, líneas 73 y 423-424).",
+    "El modo de entrada (cruce de 2 líneas, cruce de cero o histograma) se elige por parámetro (línea 49) y cada uno daría una regla distinta con un indicador desconocido.",
+    "El primer lado detectado tras iniciar solo se memoriza y no entra (líneas 182-185): estado entre barras difícil de expresar con el vocabulario."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Falta saber qué indicador externo se usa, con sus parámetros y buffers; sin eso no hay árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Falta el indicador C1 concreto y sus parámetros; además el repintado depende de él.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "goncaloe__nnfx-backtest-c1.nnfx-backtest-c1-mq4.7ff1026d.01",
+  "fuente": {
+    "repo_id": "goncaloe__nnfx-backtest-c1",
+    "ruta": "NNFX_Backtest_C1.mq4",
+    "url": "https://github.com/goncaloe/nnfx-backtest-c1",
+    "licencia": "MIT",
+    "sha256": "7ff1026d3e5f732ff6939b62f3a3bd21275920acdb160c139575bfaffbe48821",
+    "primer_commit": "2021-10-05T13:51:01+01:00",
+    "ultimo_commit": "2021-10-05T13:51:01+01:00",
+    "fecha_publicacion": "2021-10-05T13:51:01+01:00",
+    "repo_commit": "8ea267a6d5cbc679502a7f01c4c92e944ed9a59e",
+    "licencia_cabecera": "#property copyright \"Copyright 2019, Gonçalo Esteves\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:05-04:00"
+  }
+}

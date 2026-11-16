@@ -1,0 +1,136 @@
+{
+  "nombre": "Comparación de aperturas con desfases externos",
+  "descripcion": "En la primera barra nueva (se ignora la primera pasada) y solo si Long_Back_1 y Long_Back_2 difieren, o Short_Back_1 y Short_Back_2 difieren, compara dos precios de apertura pasados para cada lado. Compra si se cumple la condición larga y no la corta; vende si se cumple la corta y no la larga. Sin posición abierta con su magic, abre a mercado sin stop ni objetivo. Cierra la posición cuando deja de cumplirse la condición de su lado.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "71-80",
+    "descripcion": "Cierra la compra cuando la condición larga deja de cumplirse y la venta cuando deja de cumplirse la corta, al comienzo de una barra nueva.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "49",
+      "descripcion": "Solo opera si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2, y no en la primera pasada tras cargar el EA.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "63,67,89-96",
+      "descripcion": "Solo una posición abierta por símbolo y magic.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; pensado para optimizarse. Índice de Open del lado largo."
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; pensado para optimizarse."
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; pensado para optimizarse."
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; pensado para optimizarse."
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva, con Open[0] ya conocido (apertura de la barra en formación). Habría que fijar los desplazamientos en barras cerradas."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 son extern int sin valor asignado (líneas 25-28). Quedan en 0 por defecto del lenguaje y la fuente espera que se optimicen, así que no hay valores de regla fiables.",
+    "Open[k] con k=0 es la apertura de la barra recién abierta, no de una barra cerrada, y no se puede expresar con desplazamiento >= 0 (líneas 55, 59).",
+    "Tras OrderSend fallido o sin posición, OrderSelect(ticket) usa un ticket posiblemente inválido y type puede quedar sin sentido (líneas 71-72). La lógica de cierre no es fiable."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores concretos de los cuatro desfases y definir si Open[0] cuenta como apertura de la barra de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores concretos de los cuatro desfases y definir si Open[0] cuenta como apertura de la barra de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-charliediscretemodelmaker-mq4.9802c0d0.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/CharlieDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "9802c0d04228963ce50f3c8a86002b4ebc36aca75dc0ae897859f8a74d783a09",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:44:51-04:00"
+  }
+}

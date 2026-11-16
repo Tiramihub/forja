@@ -1,0 +1,165 @@
+{
+  "nombre": "Retroceso hacia las medias con continuación lejos de la MA grande",
+  "descripcion": "Entrada simétrica en cada tick, solo si no hay órdenes abiertas y la distancia entre la MA de 50 y la más cercana de las otras dos supera un mínimo. Mira las últimas 10 barras y localiza la barra del mínimo y la del máximo. Vende si el máximo es más reciente que el mínimo, o sea, el precio subió hasta las medias corta y media y después se alejó de la MA grande. En ese caso el máximo quedó por debajo de la MA grande, el mínimo por debajo de las medias corta y media, y el Bid actual por debajo de ambas. Compra con la lógica espejo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "87-91",
+    "descripcion": "Cierra la última orden abierta cuando el Bid o el Ask es exactamente igual a la MA de 50 en la barra en formación.",
+    "parametros": {
+      "MA_big_period": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "70,81",
+    "descripcion": "Distancia StopLoss*Point desde el precio. Con el valor por defecto 0 el stop queda en el precio actual, lo que es dudoso.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "70,81",
+    "descripcion": "Distancia TakeProfit*Point desde el precio. Con el valor por defecto 0 el objetivo queda en el precio actual, lo que es dudoso.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "68,79",
+      "descripcion": "Solo opera si no hay ninguna orden abierta (OrdersTotal()==0).",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12,43",
+      "nombre": "Min_Pip_Range_btwn_MAs",
+      "valor": 10,
+      "nota": "Se compara con range*10000, lo que supone 4 decimales."
+    },
+    {
+      "fuente_lineas": "13,67,78",
+      "nombre": "Pip_Call_Range",
+      "valor": 5,
+      "nota": "Se multiplica por Point, no por el tamaño del pip."
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "MA_big_period",
+      "valor": 50,
+      "nota": "SMA sobre el cierre."
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_mid_period",
+      "valor": 15,
+      "nota": "SMA sobre el cierre."
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_small_period",
+      "valor": 10,
+      "nota": "SMA sobre el cierre."
+    },
+    {
+      "fuente_lineas": "17,56",
+      "nombre": "PastRange_bars",
+      "valor": 10,
+      "nota": "Barras 1 a 10."
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "Decide en cada tick con el Bid actual, y la salida exige igualdad exacta Bid/Ask == MA, que no se reproduce con barras."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa las MAs de la barra en formación (shift 0), que cambian durante la barra."
+  },
+  "cambios": [
+    "Entra dentro de la barra con el Bid actual; habría que evaluarla al cierre de la barra.",
+    "La salida por igualdad exacta con la MA de 50 no es evaluable con barras."
+  ],
+  "ambiguedades": [
+    "Líneas 56-59 y 66-68, 77-79: la lógica busca la barra del mínimo y la del máximo de las últimas 10 barras y luego evalúa las MAs en esas barras. Esa dependencia de la posición del extremo no se puede expresar con el vocabulario cerrado.",
+    "Línea 97: iMA recibe 'shift' en el parámetro ma_shift (desplazamiento horizontal) y deja shift=0, así que el valor de MA(periodo, barra) es dudoso. Con shift 0 en las líneas 27-29 es la MA de la barra en formación.",
+    "Líneas 51 y 53: el mínimo se inicializa en 10 y el máximo en 0, valores válidos solo para precios menores que 10 (no sirve para pares como USDJPY ni para índices).",
+    "Línea 43: range*10000 supone 4 decimales y no distingue el pip en pares de 5 decimales ni en JPY.",
+    "Líneas 70 y 81: con StopLoss=0 y TakeProfit=0, SL y TP quedan en el precio de entrada, y en la venta se calculan sobre el Ask y no sobre el Bid. El comportamiento real no está claro.",
+    "Líneas 87-88: la salida usa un ticket estático que puede ser 0 o negativo, y la comparación de igualdad exacta Bid/Ask == MA casi nunca se cumple."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La regla depende de la barra del extremo de las últimas 10 barras y de la MA evaluada en esa barra, y el uso de iMA con ma_shift es ambiguo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Misma razón que en binaria, más una gestión de SL/TP con valores por defecto dudosos y una salida por igualdad exacta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.5minscalper-5minscalper-mq4.96b76d79.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "5MinScalper/5MinScalper.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "96b76d7992a717d1e4a08affb02aff98da92d6a975af10398170610c399a2b3f",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:26:17-04:00"
+  }
+}

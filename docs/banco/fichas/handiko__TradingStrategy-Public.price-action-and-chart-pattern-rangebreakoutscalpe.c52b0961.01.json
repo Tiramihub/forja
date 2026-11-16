@@ -1,0 +1,315 @@
+{
+  "nombre": "Ruptura del rango de 35 barras con orden stop",
+  "descripcion": "Al abrir cada barra M15 se calcula el máximo y el mínimo de las 35 barras cerradas anteriores. Si el último cierre está en la mitad inferior de ese rango, se coloca una orden de compra stop en el máximo del rango. Si está en la mitad superior, se coloca una orden de venta stop en el mínimo. Cada orden caduca a las 2 horas y solo se coloca dentro de la franja horaria permitida.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "355-358",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "355",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "357",
+      "tipo": "suma",
+      "a": {
+        "fuente_lineas": "347-353",
+        "tipo": "minimo_n",
+        "serie": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "n": 35,
+        "desplazamiento": 0
+      },
+      "b": {
+        "fuente_lineas": "356-357",
+        "tipo": "producto",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "339-345",
+            "tipo": "maximo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 35,
+            "desplazamiento": 0
+          },
+          "b": {
+            "fuente_lineas": "347-353",
+            "tipo": "minimo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 35,
+            "desplazamiento": 0
+          }
+        }
+      }
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "399-402",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "399",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "401",
+      "tipo": "suma",
+      "a": {
+        "fuente_lineas": "391-397",
+        "tipo": "minimo_n",
+        "serie": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "n": 35,
+        "desplazamiento": 0
+      },
+      "b": {
+        "fuente_lineas": "400-401",
+        "tipo": "producto",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "383-389",
+            "tipo": "maximo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 35,
+            "desplazamiento": 0
+          },
+          "b": {
+            "fuente_lineas": "391-397",
+            "tipo": "minimo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 35,
+            "desplazamiento": 0
+          }
+        }
+      }
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "22-24,249-267,286,310",
+    "descripcion": "Stop loss fijo de 100 puntos desde el precio de entrada de la orden, con trailing de 10 puntos que se activa al ganar 15 puntos.",
+    "parametros": {
+      "StopLoss": 100,
+      "TraillingStop": 10,
+      "TraillingTrigger": 15
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "21,283,307",
+    "descripcion": "Take profit fijo de 260 puntos desde el precio de entrada de la orden.",
+    "parametros": {
+      "TakeProfit": 260
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "29-31,96-97,186-197",
+      "descripcion": "Filtro horario con hora del servidor. Se activa cuando un tick llega en el minuto 14:00 y se desactiva en el minuto 21:30. El estado se mantiene entre ticks y empieza en falso.",
+      "parametros": {
+        "useTimeFilter": true,
+        "StartTradingTime": 14,
+        "StopTradingTime": 21
+      }
+    },
+    {
+      "fuente_lineas": "280-281,304-305",
+      "descripcion": "La orden de compra stop solo se coloca si el ask no está por encima del nivel de entrada. La de venta solo si el bid no está por debajo del suyo.",
+      "parametros": {
+        "BufferDist": 0
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "Lookback",
+      "valor": 35,
+      "nota": "barras del rango"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "TakeProfit",
+      "valor": 260,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "StopLoss",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "TraillingStop",
+      "valor": 10,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "TraillingTrigger",
+      "valor": 15,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Timeframe",
+      "valor": "PERIOD_M15",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "ExpirationHours",
+      "valor": 2,
+      "nota": "caducidad de la orden pendiente"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "useTimeFilter",
+      "valor": true,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "StartTradingTime",
+      "valor": 14,
+      "nota": "hora del servidor"
+    },
+    {
+      "fuente_lineas": "31,97",
+      "nombre": "StopTradingTime",
+      "valor": 21,
+      "nota": "el código compara con 21:30"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "Lots",
+      "valor": 0.1,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada real es una orden stop en el máximo o el mínimo del rango de 35 barras. El árbol solo recoge la condición que decide qué orden se coloca.",
+    "Habría que reescribir la entrada como ruptura evaluada al cierre de la barra y no como orden pendiente.",
+    "El filtro horario por coincidencia exacta de minuto hay que cambiarlo por una franja de horas."
+  ],
+  "ambiguedades": [
+    "La ventana horaria depende de que llegue un tick exactamente en el minuto 14:00 y en el 21:30. El estado se mantiene entre ticks y el fin es 21:30 aunque el parámetro diga 21 (líneas 96-97, 186-197).",
+    "El árbol cubre solo la condición de colocación de la orden. La entrada efectiva es el toque del nivel de ruptura, que el vocabulario no expresa (líneas 275-318)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente en un nivel y el filtro horario es ambiguo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente en un nivel y el filtro horario es ambiguo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "handiko__TradingStrategy-Public.price-action-and-chart-pattern-rangebreakoutscalpe.c52b0961.01",
+  "fuente": {
+    "repo_id": "handiko__TradingStrategy-Public",
+    "ruta": "Price Action and Chart Pattern/RangeBreakoutScalper/RangeBreakoutScalper.mq5",
+    "url": "https://github.com/handiko/TradingStrategy-Public",
+    "licencia": "GPL-3.0",
+    "sha256": "c52b0961de6454bebdc4b79f557f8716b251c37d734b445ae6eec5f156c77b7c",
+    "primer_commit": "2023-05-08T02:07:54+07:00",
+    "ultimo_commit": "2023-05-08T17:33:22+07:00",
+    "fecha_publicacion": "2023-05-08T17:33:22+07:00",
+    "repo_commit": "3a071af6c1abe190945dbc5be9fd548a418dce97",
+    "licencia_cabecera": "//|                                   Copyright 2023, Handiko Gesang |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:33-04:00"
+  }
+}

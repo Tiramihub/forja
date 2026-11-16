@@ -1,0 +1,127 @@
+{
+  "nombre": "Regresión NOK/Brent con bandas de 2 sigma del residuo",
+  "descripcion": "Se ajusta una regresión lineal del precio NOK sobre el Brent con las últimas 50 observaciones anteriores a la barra actual. Si el R² supera 0,7, el modelo se da por válido y se calcula la desviación típica del residuo. Se compra si el cierre de NOK queda por encima del valor ajustado más 2 sigma y se vende si queda por debajo del valor ajustado menos 2 sigma. El modelo se recalibra tras cada cierre de posición.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "87-95",
+    "descripcion": "Cierra la posición si lleva más de 10 barras abiertas (contador mayor que 10).",
+    "parametros": {
+      "holding_threshold": 10
+    }
+  },
+  "stop": {
+    "fuente_lineas": "101-109",
+    "descripcion": "Cierre simétrico (stop y objetivo a la vez) cuando el precio se aleja 0,5 unidades de precio o más del precio de entrada, en cualquier sentido.",
+    "parametros": {
+      "stop": 0.5
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "125",
+      "descripcion": "El modelo solo es válido si el R² de la regresión supera el umbral.",
+      "parametros": {
+        "rsquared_threshold": 0.7
+      }
+    }
+  ],
+  "temporalidad": "D1",
+  "clase_activo": "divisas",
+  "simbolos": [
+    "NOKJPY",
+    "Brent"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "56",
+      "nombre": "holding_threshold",
+      "valor": 10,
+      "nota": "barras máximas de tenencia"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "stop",
+      "valor": 0.5,
+      "nota": "distancia simétrica al precio de entrada"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "rsquared_threshold",
+      "valor": 0.7,
+      "nota": "R² mínimo para validar el modelo"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "train_len",
+      "valor": 50,
+      "nota": "observaciones de la regresión"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de una regresión OLS móvil sobre otra serie (Brent), con R² y sigma del residuo, recalibrada con estado entre barras tras cada cierre. Nada de esto está en el vocabulario de condiciones (líneas 117-147, 151-175).",
+    "La temporalidad no se declara en el código; D1 se deduce solo de los comentarios sobre «días» (línea 47). Los datos vienen de un CSV externo cuyo contenido no se ve (línea 275)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Falta un operando de regresión lineal móvil entre dos series con banda de residuo, y la recalibración condicionada al estado de la posición.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Falta un operando de regresión lineal móvil entre dos series con banda de residuo, y la recalibración condicionada al estado de la posición.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.oil-money-project-oil-money-trading-backtest-py.056e97f1.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Oil Money project/Oil Money Trading backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "056e97f1bdeb9439980349129fd11deb2c7f1a3efb1c5d0dc67ac910df3fb919",
+    "primer_commit": "2018-12-21T17:49:22Z",
+    "ultimo_commit": "2019-08-17T20:31:03+01:00",
+    "fecha_publicacion": "2019-08-17T20:31:03+01:00",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:18:43-04:00"
+  }
+}

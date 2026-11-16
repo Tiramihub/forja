@@ -1,0 +1,145 @@
+{
+  "nombre": "Compra por hora del día",
+  "descripcion": "Abre una compra a mercado cuando la hora del servidor coincide con el parámetro de hora de entrada y no hay orden abierta de este EA en el símbolo. Cierra la posición cuando la hora del servidor coincide con el parámetro de hora de salida. No usa indicadores.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "32",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "32",
+      "tipo": "hora",
+      "hora": null,
+      "minuto": null,
+      "zona_horaria": "servidor"
+    },
+    "minimo": {
+      "fuente_lineas": "12,32",
+      "tipo": "hora",
+      "hora": 0,
+      "minuto": 0,
+      "zona_horaria": "servidor"
+    },
+    "maximo": {
+      "fuente_lineas": "12,32",
+      "tipo": "hora",
+      "hora": 0,
+      "minuto": 59,
+      "zona_horaria": "servidor"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "38-42",
+    "descripcion": "Cierra la orden al mercado cuando la hora del servidor es igual a exit_time (por defecto 0) y hay una orden abierta.",
+    "parametros": {
+      "exit_time": 0
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "32,128-135",
+      "descripcion": "Solo entra si no hay ninguna orden abierta con el mismo símbolo y magic number.",
+      "parametros": {
+        "magic": 200000
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12",
+      "nombre": "enter_time",
+      "valor": 0,
+      "nota": "hora del servidor (0-23) en la que se compra"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "exit_time",
+      "valor": 0,
+      "nota": "hora del servidor (0-23) en la que se cierra"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "lots",
+      "valor": 1,
+      "nota": "lote fijo"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "magic",
+      "valor": 200000,
+      "nota": "número mágico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en cada tick con Hour(); hay que evaluarla al cierre de la barra usando la hora de apertura de la barra de señal."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto enter_time y exit_time son ambos 0 (líneas 12-13): la condición de entrada y la de salida se cumplen en la misma hora, y la compra se abriría y se cerraría en el tick siguiente. Los valores útiles se fijan por optimización y no vienen en el código.",
+    "El fichero no fija temporalidad (usa la del gráfico), así que no se sabe a qué barra corresponde la hora de entrada y de salida (líneas 32, 38)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar valores distintos para enter_time y exit_time y la temporalidad; con los valores por defecto la regla es degenerada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar valores distintos para enter_time y exit_time y la temporalidad; con los valores por defecto la regla es degenerada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.misc-sharpepursuit-mq4.69e4810b.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "Misc/SharpePursuit.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "69e4810beaa7668b44cd21b9e2fe7519a42aba71a0d499d926a53a50e5b6cd7e",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:47:42-04:00"
+  }
+}

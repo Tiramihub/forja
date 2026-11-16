@@ -1,0 +1,132 @@
+{
+  "nombre": "Patrón cabeza y hombros (corto)",
+  "descripcion": "Función no llamada desde main que busca, con bucles hacia atrás sobre una ventana de 25 barras, un patrón de cabeza y hombros con nodos de cierre comparados por tolerancias absolutas de precio (0.2 multiplicado por 1.1). Entra corto al detectarlo y sale con una señal de compra cuando el RSI sube más de 4 desde la entrada o pasan más de 5 barras. Pese a los comentarios, el patrón se busca sobre el cierre, no sobre el RSI.",
+  "lados_fuente": "corto",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "188-191,298-305",
+    "descripcion": "Cierra cuando el RSI sube más de 4 puntos respecto al de entrada o tras más de 5 barras en posición.",
+    "parametros": {
+      "exit_rsi": 4,
+      "exit_days": 5
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "FCAU"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "157",
+      "nombre": "period",
+      "valor": 25,
+      "nota": "ventana de búsqueda"
+    },
+    {
+      "fuente_lineas": "163",
+      "nombre": "delta",
+      "valor": 0.2,
+      "nota": "tolerancia absoluta de precio"
+    },
+    {
+      "fuente_lineas": "168",
+      "nombre": "head",
+      "valor": 1.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "169",
+      "nombre": "shoulder",
+      "valor": 1.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "lag (periodo RSI)",
+      "valor": 14,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "190",
+      "nombre": "exit_rsi",
+      "valor": 4,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "191",
+      "nombre": "exit_days",
+      "valor": 5,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La detección usa bucles anidados que buscan hacia atrás nodos (máximo, mínimo cercano, hombros) y no cabe en el vocabulario de condiciones (líneas 203-289).",
+    "Las variables k, l, m pueden quedar sin definir o con valores de iteraciones previas si algún bucle no encuentra nodo (líneas 233-260); la lógica es incierta.",
+    "La tolerancia delta es un valor absoluto de precio (0.2), no relativo, y depende del activo (líneas 163, 224-283)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Patrón con bucles y estado entre nodos que no se puede expresar en el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Patrón con bucles y estado entre nodos que no se puede expresar en el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.rsi-pattern-recognition-backtest-py.cea618f8.02",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "RSI Pattern Recognition backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "cea618f82e7488056fdcea9f76dfeee42e73b0b81669634d490954b7a13a0b5f",
+    "primer_commit": "2018-09-09T14:26:55+01:00",
+    "ultimo_commit": "2019-03-13T14:20:43Z",
+    "fecha_publicacion": "2019-03-13T14:20:43Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:19-04:00"
+  }
+}

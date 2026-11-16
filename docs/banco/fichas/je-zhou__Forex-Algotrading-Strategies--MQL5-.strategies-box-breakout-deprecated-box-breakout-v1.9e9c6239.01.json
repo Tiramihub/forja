@@ -1,0 +1,195 @@
+{
+  "nombre": "Ruptura de la caja de la sesión asiática con órdenes stop",
+  "descripcion": "Se calcula el máximo y el mínimo de la franja 03:00-07:00 (hora del servidor). Cuando el reloj marca exactamente las 07:00 se colocan una orden stop de compra en el máximo de la caja y otra stop de venta en el mínimo. Cada una lleva como stop el extremo contrario de la caja y como objetivo 1,5 veces la altura de la caja. Las órdenes caducan a las 16:30 y todo se cierra a partir de las 19:55. Hay un filtro de tendencia opcional con dos medias SMA, desactivado por defecto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "191-197,265-267,320-375,428-440",
+    "descripcion": "Cierre de todas las posiciones a partir de las 19:55 y cancelación de las órdenes pendientes a las 16:30. El stop pasa a breakeven al alcanzar 0,8 veces el riesgo inicial.",
+    "parametros": {
+      "ClosePositionsHour": 19,
+      "ClosePositionsMinute": 55,
+      "StopTradingHour": 16,
+      "StopTradingMinute": 30,
+      "TslTriggerFactor": 0.8
+    }
+  },
+  "stop": {
+    "fuente_lineas": "248,276",
+    "descripcion": "Extremo contrario de la caja: el mínimo para compras y el máximo para ventas.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "253-259,291-295",
+    "descripcion": "Nivel de ruptura más la altura de la caja multiplicada por TpFactor, que vale 1,5. Si TpFactor es 0, se usan TpPoints puntos.",
+    "parametros": {
+      "TpFactor": 1.5,
+      "TpPoints": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "44-50,224-229,453-464",
+      "descripcion": "Filtro de tendencia opcional, desactivado por defecto. Compara una SMA(55) con una SMA(200) y deja un margen de 25 puntos para considerar el mercado lateral. Solo se permite el lado a favor de la tendencia.",
+      "parametros": {
+        "TradeWithTrend": false,
+        "FastTrendMaPeriod": 55,
+        "SlowTrendMaPeriod": 200,
+        "RangeBuffer": 25
+      }
+    },
+    {
+      "fuente_lineas": "233-239",
+      "descripcion": "Una sola orden de cada lado por día, controlada con los indicadores buyPlaced y sellPlaced.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "56",
+      "nombre": "RangeStartHour",
+      "valor": 3,
+      "nota": "inicio de la caja"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "RangeStartMinute",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "RangeEndHour",
+      "valor": 7,
+      "nota": "fin de la caja y momento de colocar las órdenes"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "RangeEndMinute",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "StopTradingHour",
+      "valor": 16,
+      "nota": "caducidad de las órdenes"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "StopTradingMinute",
+      "valor": 30,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "ClosePositionsHour",
+      "valor": 19,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "ClosePositionsMinute",
+      "valor": 55,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "RiskPercent",
+      "valor": 1,
+      "nota": "riesgo por operación en porcentaje del balance"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "TpFactor",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "TslTriggerFactor",
+      "valor": 0.8,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "TradeWithTrend",
+      "valor": false,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "El disparo exige TimeCurrent() igual a las 07:00:00 exactas en un tick, y la gestión del stop se evalúa tick a tick con bid y ask (líneas 390 y 338)."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Las órdenes stop se colocan en un nivel y esperan a que el precio lo toque: habría que reformularlas como ruptura evaluada al cierre de una barra.",
+    "La caja debe calcularse con las barras cerradas entre las 03:00 y las 07:00 y decidir en la primera barra tras las 07:00."
+  ],
+  "ambiguedades": [
+    "Línea 390: la orden solo se coloca si llega un tick con TimeCurrent exactamente igual a las 07:00:00. No se garantiza que ese tick exista, así que la regla depende de los ticks.",
+    "Líneas 115-122: el máximo y el mínimo de la caja usan iBarShift con la temporalidad del gráfico (Timeframe es PERIOD_CURRENT). No se puede fijar un periodo concreto y el resultado cambia con él.",
+    "Líneas 269 y 297: la entrada es una orden stop en el máximo o el mínimo de la caja, que no se expresa con el vocabulario de condiciones. Por eso no hay árbol de entrada.",
+    "Líneas 353 y 363: tslTrigger y sl no están declaradas en la rama de ventas, y el fichero mezcla funciones de MQL5 (CObject, MqlDateTime, StructToTime) con MQL4 (OrderSend, OrderSelect). Probablemente no compila tal cual.",
+    "Líneas 138-139: min se asigna con ClosePositionsHour, un error que solo afecta al dibujo de la caja."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente en los extremos de la caja, depende de un tick exacto a las 07:00:00 y el código tiene ambigüedades y errores de compilación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente, dependencia de ticks y ambigüedades sin resolver.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-zhou__Forex-Algotrading-Strategies--MQL5-.strategies-box-breakout-deprecated-box-breakout-v1.9e9c6239.01",
+  "fuente": {
+    "repo_id": "je-zhou__Forex-Algotrading-Strategies--MQL5-",
+    "ruta": "Strategies/Box Breakout/Deprecated/Box Breakout v1.1.mq4",
+    "url": "https://github.com/je-zhou/Forex-Algotrading-Strategies--MQL5-",
+    "licencia": "MIT",
+    "sha256": "9e9c62397c3e8d1c197723a48421a5d74a3e0dec5cf7f7cd7aaa24b1f86f1c30",
+    "primer_commit": "2024-03-21T00:22:10+11:00",
+    "ultimo_commit": "2025-06-20T22:02:48+10:00",
+    "fecha_publicacion": "2025-06-20T22:02:48+10:00",
+    "repo_commit": "839a661ef7b6c0e01963aacd2598491fd1613a7a",
+    "licencia_cabecera": "//|                                      Copyright 2024, Jerry Zhou. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:56-04:00"
+  }
+}

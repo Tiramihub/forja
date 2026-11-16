@@ -1,0 +1,153 @@
+{
+  "nombre": "Comparación en cadena de precio y medias/bandas, elegida por tabla de índices",
+  "descripcion": "Al abrir cada barra nueva, el EA construye una lista de 27 valores (precio de apertura, SMA/EMA/LWMA de 5 a 200 periodos y Bandas de Bollinger de 20 y 50 periodos con 2 y 3 desviaciones, todo sobre precio de apertura). Una tabla de combinaciones sin repetición, elegida por los parámetros iterater y sell_iterater, indica qué valores se comparan. Compra si la cadena de la fila de compra va en orden estrictamente decreciente, y vende si lo hace la de la fila de venta, siempre que no haya posición abierta.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "11-12,270,287,290,294-296",
+    "descripcion": "Solo SL y TP fijos por parámetro; la salida por condición está comentada en el código.",
+    "parametros": {
+      "StopLoss": 0,
+      "TakeProfit": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "11,287,290",
+    "descripcion": "StopLoss en puntos, por defecto 0; se calcula respecto a Bid/Ask como valor absoluto del precio, no se sabe qué significa con 0.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "12,287,290",
+    "descripcion": "TakeProfit en puntos, por defecto 0.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "286,289,302-309",
+      "descripcion": "No abre si ya hay una orden abierta con el mismo símbolo y número mágico.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla de combinaciones para compra"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla de combinaciones para venta"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de variables consideradas en la tabla (el array tiene 27)"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "longitud de la cadena de comparación"
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión usa Open[0] y medias sobre precio de apertura con shift 0 en la primera tick de la barra nueva; en el esquema de la ficha esa barra aún no está cerrada."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto (iterater=0, sell_iterater=0, num_comparers=2) la fila 0 de la tabla es (0,1), es decir, precio de apertura > SMA 200 tanto para compra como para venta. Ambas condiciones son siempre iguales y la condición de entrada exige que solo una sea cierta, por lo que con los valores por defecto nunca abre operaciones (líneas 271-291).",
+    "La regla real depende de parámetros que cambian la comparación elegida (tabla de combinaciones generada en OnInit, líneas 30-91, y consulta indirecta en 274-284); no cabe en el vocabulario del árbol como regla fija.",
+    "Las referencias a la barra 0 (Open[0], iMA con shift 0 y PRICE_OPEN) no se pueden expresar con desplazamiento 0 de barra cerrada (líneas 158-176,221-229).",
+    "StopLoss y TakeProfit por defecto 0 se pasan a OrderSend como precios Bid±0 (líneas 287,290), sin significado claro."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Con los valores por defecto nunca entra y la regla depende de una tabla de combinaciones parametrizada; haría falta fijar iterater y sell_iterater distintos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Igual que binaria: sin regla de entrada concreta con los valores por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-betamodelmaker-mq4.d577fe28.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/BetaModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "d577fe28c7cc3cea5d729acd7f8cac994abc8420f4d2bca68ed683e73a779b5a",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:47:47-04:00"
+  }
+}

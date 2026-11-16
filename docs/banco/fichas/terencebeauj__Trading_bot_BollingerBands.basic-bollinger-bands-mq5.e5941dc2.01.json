@@ -1,0 +1,354 @@
+{
+  "nombre": "Rebote en banda de Bollinger tras cierre fuera",
+  "descripcion": "Reversión a la media con Bollinger(20, 2.0). Compra si la vela anterior a la última cerrada abrió por encima de la banda inferior y cerró en ella o por debajo, y la última vela cerrada abrió en la banda inferior o por debajo y cerró por encima. La venta es simétrica con la banda superior. Al abrir en un sentido se cierran las posiciones del sentido contrario.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "143",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "143",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "143",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "143",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "143",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "144",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "144",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "144",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "144",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "144",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "146-159,188-202",
+    "descripcion": "Una señal contraria cierra las posiciones del sentido opuesto antes de abrir la nueva.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "31,33,35-36,160,203,229",
+    "descripcion": "SL opcional en puntos desde el bid/ask según my_sl_buy y my_sl_sell (0 = sin SL); estos inputs no tienen valor por defecto en el código. Trailing stop aparte con TrailStop=100 y TrailStep=50 puntos.",
+    "parametros": {
+      "TrailStop": 100,
+      "TrailStep": 50
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "32,34,161,204",
+    "descripcion": "TP opcional en puntos según my_tp_buy y my_tp_sell (0 = sin TP); estos inputs no tienen valor por defecto en el código.",
+    "parametros": {}
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "57",
+      "nombre": "periodo Bollinger",
+      "valor": 20,
+      "nota": "iBands con desplazamiento 0, PRICE_CLOSE"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "desviaciones Bollinger",
+      "valor": 2.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "TrailStop",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "TrailStep",
+      "valor": 50,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "my_volume",
+      "valor": null,
+      "nota": "input sin valor por defecto; con volumen 0 CTrade.Buy/Sell no abre nada"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "my_sl_buy",
+      "valor": null,
+      "nota": "input sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "my_tp_buy",
+      "valor": null,
+      "nota": "input sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "my_sl_sell",
+      "valor": null,
+      "nota": "input sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "my_tp_sell",
+      "valor": null,
+      "nota": "input sin valor por defecto"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El EA se ejecuta en cada tick, pero la señal solo usa las barras 1 y 2 ya cerradas y la puerta tradenow la deja actuar en el primer tick de la barra nueva; se evalúa al cierre de la barra y se entra en la apertura siguiente.",
+    "El indicador SAR (iSAR) se crea pero no interviene en la entrada.",
+    "El trailing stop actúa sobre cualquier posición abierta y no forma parte de la entrada."
+  ],
+  "ambiguedades": [
+    "Los inputs my_volume, my_sl_buy, my_tp_buy, my_sl_sell y my_tp_sell no tienen valor por defecto en el código (líneas 30-34). Sin volumen definido no se abre ninguna operación y SL/TP quedan sin fijar."
+  ],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "La lógica de entrada es clara y no depende de los inputs sin valor, pero hay que fijar volumen, SL y TP, que no tienen valor por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "Hay que fijar volumen, SL y TP, que no tienen valor por defecto, y decidir cómo tratar el trailing stop y el cierre por señal contraria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "terencebeauj__Trading_bot_BollingerBands.basic-bollinger-bands-mq5.e5941dc2.01",
+  "fuente": {
+    "repo_id": "terencebeauj__Trading_bot_BollingerBands",
+    "ruta": "Basic_Bollinger_Bands.mq5",
+    "url": "https://github.com/terencebeauj/Trading_bot_BollingerBands",
+    "licencia": "MIT",
+    "sha256": "e5941dc2e58bf5bf1a08e2418321323e1b2a0e52d257075ed9f45bc0b2215981",
+    "primer_commit": "2020-12-21T12:33:19-05:00",
+    "ultimo_commit": "2020-12-21T12:33:19-05:00",
+    "fecha_publicacion": "2020-12-21T12:33:19-05:00",
+    "repo_commit": "839fc5eac8595094a3cf9dcfb53664f281dbf225",
+    "licencia_cabecera": "#property copyright \"Terence Beaujour\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:42:57-04:00"
+  }
+}

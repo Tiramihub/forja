@@ -1,0 +1,156 @@
+{
+  "nombre": "Comparaciones configurables entre precio, medias y Bollinger",
+  "descripcion": "En la primera barra nueva, el EA compra si se cumplen todas las comparaciones 'A > B' configuradas, de 1 a 8 según num_condits. Cada A y B es uno de siete valores: apertura, SMA 100, SMA 25, SMA 5 o las tres bandas de Bollinger(20,2), todos calculados sobre precios de apertura. Con los valores por defecto (num_condits=0 y todos los índices a 0) nunca se cumple ninguna condición, así que el árbol de entrada depende de parámetros que el usuario debe fijar.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "48,185",
+    "descripcion": "Stop loss fijo de 100 puntos por debajo del Bid.",
+    "parametros": {
+      "StopLoss": 100
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "49,185",
+    "descripcion": "Take profit fijo de 100 puntos por encima del Bid.",
+    "parametros": {
+      "TakeProfit": 100
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "184,221-228,235-243",
+      "descripcion": "Solo abre si no hay ya una orden abierta de este símbolo y magic number. Evalúa solo en la primera tick de una barra nueva.",
+      "parametros": {
+        "Magic": 200
+      }
+    },
+    {
+      "fuente_lineas": "76-80,250-294",
+      "descripcion": "Comprobación de que los pares de índices no se repiten. Si no son únicos, no opera.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "num_condits",
+      "valor": 0,
+      "nota": "Número de comparaciones (1-8). Con 0 no hay entrada."
+    },
+    {
+      "fuente_lineas": "23-38",
+      "nombre": "firstVar..sixteenthVar",
+      "valor": 0,
+      "nota": "Índices 0-6 en la lista [apertura, SMA100, SMA25, SMA5, BB media, BB superior, BB inferior]; por defecto todos a 0."
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "StopLoss",
+      "valor": 100,
+      "nota": "En puntos"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "TakeProfit",
+      "valor": 100,
+      "nota": "En puntos"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "BBPeriod",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "BBStdDev",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "indexer",
+      "valor": null,
+      "nota": "Declarado sin valor y sin uso en la lógica."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en la primera tick de la barra nueva con índice 0 (barra en formación, precios de apertura); equivale a decidir con la apertura de la barra nueva."
+  ],
+  "ambiguedades": [
+    "La regla de entrada depende de num_condits y de 16 índices (líneas 20-38, 118-168) cuyo valor por defecto es 0: con ellos no hay entrada (num_condits=0), y la regla real no queda determinada por el código.",
+    "La comprobación all_pairs_unique (líneas 250-294) compara índices con <= y su efecto sobre qué configuraciones operan no es claro; con los valores por defecto con num_condits=0 pasa, pero cualquier configuración con valores repetidos puede ser rechazada.",
+    "Los indicadores se calculan con shift 0 sobre PRICE_OPEN de la barra en formación (líneas 92-98); no está claro si es intencional frente a la barra cerrada."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los índices de cada comparación; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los índices de cada comparación; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-marketmakertest-mq4.b9660acf.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/MarketMakerTest.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "b9660acf00850ea7637b546b071134ca2706e986176b8ae15c375020df921653",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:49:31-04:00"
+  }
+}

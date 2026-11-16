@@ -1,0 +1,158 @@
+{
+  "nombre": "Reversión a las 09:00 contra la apertura de hace StartHour barras",
+  "descripcion": "En el primer tick de la hora StartHour (9, hora del servidor) compara la apertura de la barra actual con la de hace StartHour barras, menos un margen MinPipLimit. Si la actual es menor, compra, con un filtro opcional de cierre anterior por debajo de la SMA(100). El lado corto solo se abre cuando ya hay una compra abierta: la cierra y vende si la apertura actual supera la de hace StartHour barras más el margen. Con la cuenta plana solo se compra.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "57-67,88-98",
+    "descripcion": "Cierra la posición contraria al invertirse en la hora de inicio; si no, salen el stop y el objetivo fijos.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "75,101",
+    "descripcion": "StopLoss (40) multiplicado por Point, medido desde Bid en compras y desde Ask en ventas.",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "75,101",
+    "descripcion": "TakeProfit (40) multiplicado por Point, medido desde Bid en compras y desde Ask en ventas.",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "28-30",
+      "descripcion": "Solo opera en el primer tick de la hora del servidor igual a StartHour (9).",
+      "parametros": {
+        "StartHour": 9
+      }
+    },
+    {
+      "fuente_lineas": "71,86",
+      "descripcion": "Filtro opcional, desactivado por defecto: compra solo si Close[1] < SMA(100) desplazada 1; vende solo si Close[1] > SMA(100).",
+      "parametros": {
+        "UseMAFilter": false,
+        "MA_Period": 100
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "hora del servidor y también índice de barra en Open[StartHour]"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "MinPipLimit",
+      "valor": 0,
+      "nota": "se multiplica por Point, no por pips"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "en múltiplos de Point"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "en múltiplos de Point"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "UseMAFilter",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17,26",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "SMA sobre cierre, shift 1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la hora con la apertura de la barra en formación (Open[0]); habría que decidir al cierre de la barra anterior."
+  ],
+  "ambiguedades": [
+    "Línea 68 y 83: Open[0] es la apertura de la barra en formación, que no se puede expresar con desplazamiento ≥ 0 sobre barras cerradas, así que no se escribe el árbol.",
+    "Línea 68 y 83: Open[StartHour] usa StartHour (9) como número de barras hacia atrás, no como horas. La distancia real depende de la temporalidad del gráfico, que el código no fija (Period()).",
+    "Líneas 57-108: el lado corto solo se ejecuta si hay una compra abierta (rama else de la condición !open_trade || trade_type==1). La entrada corta depende del estado de la posición, no de una condición de mercado independiente.",
+    "Líneas 68 y 83: MinPipLimit se multiplica por Point, no por pips; el valor en precio depende de los dígitos del símbolo, que la fuente no dice."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar Open[0] de la barra en formación, fijar la temporalidad y resolver que la venta depende de una compra abierta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria, y la reversión con cierre de la posición contraria no se reproduce con una entrada simple.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-mod-simplesystem-v5-0-mq4.cf4729f9.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/Mod_SimpleSystem v5.0.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "cf4729f92cafeef3a596cabf2416230ed073ede789f9ebb70bd5121f77a7b0e8",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:50:00-04:00"
+  }
+}

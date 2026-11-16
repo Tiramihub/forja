@@ -1,0 +1,123 @@
+{
+  "nombre": "Estrella fugaz (Shooting Star) corta en tendencia alcista",
+  "descripcion": "Vende tras una vela bajista con mecha inferior casi nula, cuerpo pequeño, mecha superior larga (al menos el doble del cuerpo) y dos cierres consecutivos al alza. Además exige que la vela siguiente tenga un máximo y un cierre no superiores a los de la estrella. Sale con un cierre que se aleja más de un 5 % del precio de entrada, o tras 7 barras.",
+  "lados_fuente": "corto",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "94-115",
+    "descripcion": "Cierra la posición cuando el cierre se aleja más de un 5 % del cierre de entrada (en cualquier sentido) o al cumplirse 7 barras de tenencia. La señal de salida se marca como +1.",
+    "parametros": {
+      "stop_threshold": 0.05,
+      "holding_period": 7
+    }
+  },
+  "stop": {
+    "fuente_lineas": "106-110",
+    "descripcion": "Stop y objetivo simétricos de ±5 % sobre el cierre de entrada, evaluados con el cierre de cada barra.",
+    "parametros": {
+      "stop_threshold": 0.05
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "VOD.L"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "74",
+      "nombre": "lower_bound",
+      "valor": 0.2,
+      "nota": "Mecha inferior máxima como fracción del cuerpo"
+    },
+    {
+      "fuente_lineas": "74",
+      "nombre": "body_size",
+      "valor": 0.5,
+      "nota": "Cuerpo máximo como fracción de la media del (Open-Close) de toda la serie"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "stop_threshold",
+      "valor": 0.05,
+      "nota": "Umbral de stop/objetivo en el cierre"
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "holding_period",
+      "valor": 7,
+      "nota": "Barras máximas de tenencia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "Las condiciones 7 y 8 usan shift(-1), es decir, datos de la barra siguiente, y la condición 3 usa la media de toda la serie. La señal se asigna a la barra de la estrella con información futura."
+  },
+  "cambios": [
+    "Las condiciones 7 y 8 (máximo y cierre de la vela siguiente) miran al futuro; habría que quitarlas o desplazar la señal una barra, lo que cambia la regla.",
+    "La condición 3 usa la media de (Open-Close) de todo el histórico; habría que sustituirla por una media móvil sin información futura."
+  ],
+  "ambiguedades": [
+    "Líneas 57-63: las condiciones 7 y 8 usan la barra siguiente (shift(-1)), que no se puede expresar con desplazamientos de barras cerradas. La entrada se marca en el cierre de la estrella (línea 98) pese a depender de la barra posterior.",
+    "Líneas 40-42: el límite del cuerpo usa np.mean sobre toda la serie descargada (media global con información futura), que no cabe en el vocabulario de operandos.",
+    "Línea 36-37: la condición de mecha inferior usa el Close como base de la mecha, no el mínimo del cuerpo; con Open>=Close la mecha inferior real sería Close-Low, pero el resultado depende de combinaciones que el árbol no puede reproducir sin las condiciones anteriores."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La regla depende de la barra siguiente y de una media global de toda la serie; no se puede expresar sin sesgo de anticipación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Misma razón: sesgo de anticipación en las condiciones 3, 7 y 8, y ninguna entrada expresable en el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.shooting-star-backtest-py.f04121e3.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Shooting Star backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "f04121e32836dccf088a75310bc7451ace0886709e734d33071860b4724236a8",
+    "primer_commit": "2021-11-05T19:31:34Z",
+    "ultimo_commit": "2021-11-05T19:31:34Z",
+    "fecha_publicacion": "2021-11-05T19:31:34Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:21-04:00"
+  }
+}

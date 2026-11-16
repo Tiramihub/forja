@@ -1,0 +1,357 @@
+{
+  "nombre": "Reversión a la media por Z-Score en oro",
+  "descripcion": "Al abrirse una barra nueva, calcula el Z-Score del precio respecto a la SMA(20) y la desviación típica(20) de la barra recién cerrada. Compra si el Z es menor que -2 y el precio está por encima de la SMA(50) de H1. Vende si el Z es mayor que +2 y el precio está por debajo de esa SMA. Solo opera sin posición abierta, dentro de una ventana horaria y con spread y noticias filtrados.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "443-456",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "450,452",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "desviacion",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -2.0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "326-335,452",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "443-456",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "450,454",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "desviacion",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 2.0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "326-335,454",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "404-434",
+    "descripcion": "Cierra cuando el Z vuelve a -0.5 (largos) o +0.5 (cortos), a los 30 minutos, por pérdida diaria, cierre de viernes o noticia roja inminente. Aplica además un trailing por ATR.",
+    "parametros": {
+      "InpExitZ": 0.5,
+      "InpMaxHoldMinutes": 30,
+      "InpTrailingATR": 2.0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "17,468-484,503-505",
+    "descripcion": "SL fijo de 800 puntos desde el precio de entrada, con trailing de 2 ATR actualizado en cada barra nueva.",
+    "parametros": {
+      "InpSLPoints": 800,
+      "InpTrailingATR": 2.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "18,504-506",
+    "descripcion": "TP duro de 1500 puntos como red de seguridad en el servidor.",
+    "parametros": {
+      "InpHardTPPoints": 1500
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "379",
+      "descripcion": "Ventana horaria del servidor de las 10 a las 20 (la 20 excluida).",
+      "parametros": {
+        "InpStartHour": 10,
+        "InpEndHour": 20
+      }
+    },
+    {
+      "fuente_lineas": "375-377",
+      "descripcion": "Spread máximo de 50 puntos y no mayor que el ATR en puntos.",
+      "parametros": {
+        "InpMaxSpreadPts": 50.0
+      }
+    },
+    {
+      "fuente_lineas": "178-193",
+      "descripcion": "Pausa 60 minutos antes y 60 después de noticias USD de alto impacto, según el calendario MQL5.",
+      "parametros": {
+        "InpNewsMinsBefore": 60,
+        "InpNewsMinsAfter": 60
+      }
+    },
+    {
+      "fuente_lineas": "314-321",
+      "descripcion": "Sin nuevas entradas en viernes desde las 20, sábado y domingo.",
+      "parametros": {
+        "InpFridayCloseHour": 20
+      }
+    },
+    {
+      "fuente_lineas": "127-141,222-231",
+      "descripcion": "Límite de pérdida diaria con tramos según el equity.",
+      "parametros": {
+        "InpMaxDailyLossPct": 20.0
+      }
+    },
+    {
+      "fuente_lineas": "439",
+      "descripcion": "Máximo de una posición abierta.",
+      "parametros": {
+        "InpMaxPositions": 1
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "metales",
+  "simbolos": [
+    "GOLD",
+    "XAUUSD"
+  ],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "14",
+      "nombre": "InpEntryZ",
+      "valor": 2.0,
+      "nota": "umbral del Z-Score"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "InpMAPeriod",
+      "valor": 20,
+      "nota": "periodo de la SMA y de la desviación típica"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "InpFilterPeriodH1",
+      "valor": 50,
+      "nota": "SMA de H1 usada como filtro de tendencia"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "InpStartHour",
+      "valor": 10,
+      "nota": "inicio de la ventana"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "InpEndHour",
+      "valor": 20,
+      "nota": "fin de la ventana, excluido"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "InpSLPoints",
+      "valor": 800,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "InpHardTPPoints",
+      "valor": 1500,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "InpExitZ",
+      "valor": 0.5,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "El Z de entrada usa el bid del primer tick de la barra nueva, no el cierre de la barra anterior. Las salidas por Z, el spread y las noticias se evalúan en cada tick."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada usa el bid actual en la apertura de la barra nueva. Hay que evaluarla con el cierre de la barra recién cerrada o con la apertura de la siguiente.",
+    "El filtro H1 compara con la SMA(50) de H1 en la barra 0, que está en formación. Hay que usar la barra H1 cerrada.",
+    "El detector de barra nueva solo se consulta cuando los filtros base se cumplen. Hay que evaluar la regla una vez por barra."
+  ],
+  "ambiguedades": [
+    "Línea 450: el Z usa el bid en vivo (primer tick de la barra, o más tarde si los filtros fallaron en ese tick) con la SMA/desviación de la barra cerrada. No equivale al cierre de la barra de la señal.",
+    "Líneas 443 y 340-351: IsNewBar solo se llama si baseFilters es true, así que la entrada puede dispararse en una barra que ya no es la recién abierta, cuando los filtros pasan a cumplirse.",
+    "Línea 330: la SMA(50) de H1 se lee en la barra 0 (en formación), no en una cerrada.",
+    "Línea 12: el símbolo es GOLD con respaldo XAUUSD; el periodo del gráfico no está fijado (el nombre del fichero sugiere M1)."
+  ],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "Aclarar el momento exacto de la decisión, el uso del bid en vivo y la barra H1 del filtro, para poder usar el cierre de la barra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Hay ambigüedades en la entrada. Además la salida por Z, el trailing y el cierre por tiempo se evalúan tick a tick.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "n30dyn4m1c__gold-pro-scalper.xau-quant-reversion-m1-everytick-mq5.d4fe7c39.01",
+  "fuente": {
+    "repo_id": "n30dyn4m1c__gold-pro-scalper",
+    "ruta": "XAU_Quant_Reversion_m1_EveryTick.mq5",
+    "url": "https://github.com/n30dyn4m1c/gold-pro-scalper",
+    "licencia": "MIT",
+    "sha256": "d4fe7c3924ae908ea9114f32b0dac7f2ce4595aea1c01610ef302c8052441ae5",
+    "primer_commit": "2026-03-27T14:44:13+10:00",
+    "ultimo_commit": "2026-06-10T15:20:41Z",
+    "fecha_publicacion": "2026-06-10T15:20:41Z",
+    "repo_commit": "7794c91e6803d8ede4bec5ee36001dd46c5dade3",
+    "licencia_cabecera": "//|                                     Copyright 2026, n30dyn4m1c  |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:22:17-04:00"
+  }
+}

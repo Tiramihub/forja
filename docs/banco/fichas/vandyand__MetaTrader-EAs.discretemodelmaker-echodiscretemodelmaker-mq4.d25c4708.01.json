@@ -1,0 +1,129 @@
+{
+  "nombre": "Comparación de aperturas pasadas, largo y corto, con salida por número de barras",
+  "descripcion": "En cada barra nueva compara la apertura de dos barras pasadas para el lado largo y la de otras dos para el corto. Compra si solo se cumple la condición larga (apertura de la barra Long_Back_1 mayor que la de Long_Back_2) y vende si solo se cumple la corta, siempre que no haya posición abierta con ese magic. La regla es un generador de modelos discretos: los cuatro desplazamientos y Open_Bars son parámetros sin valor asignado. La posición se cierra tras Open_Bars barras o al pasar de periodo de prueba a periodo real.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "92-108",
+    "descripcion": "Cierra al mercado cuando el contador de barras con posición abierta llega a Open_Bars (parámetro sin valor asignado), o en la primera pasada del periodo forward.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "70,84,88",
+      "descripcion": "Solo opera si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2, no en la primera pasada y sin posición abierta con el magic.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; MQL4 lo inicializa a 0, pero es un parámetro de optimización"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Open_Bars",
+      "valor": null,
+      "nota": "extern sin valor asignado; barras que se mantiene la posición"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La orden se envía en la primera barra nueva con Open[] indexado desde la barra en formación (Open[0]); al evaluar al cierre, el desplazamiento n del código equivale a n-1."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1, Short_Back_2 y Open_Bars son extern sin valor asignado (líneas 24-28); no hay valores por defecto útiles (0 haría que la regla nunca operase) y no se puede escribir el árbol sin ellos.",
+    "Open[Long_Back_1] y Open[Short_Back_1] con valor 0 serían la apertura de la barra en formación (líneas 76, 80), que no tiene equivalente en desplazamientos de barras cerradas.",
+    "El paso a periodo forward usa TimeMonth/TimeDay con split_datetime=0 (línea 62), lógica poco clara que fuerza el cierre de posiciones (líneas 100, 105)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2, Short_Back_1/2 y Open_Bars, que el código no fija.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de los parámetros sin asignar y aclarar la lógica de transición back/fore.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-echodiscretemodelmaker-mq4.d25c4708.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/EchoDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "d25c47080e956ddc04f29ff60bd799050fb16564345488f584a490c81d4aecd8",
+    "primer_commit": "2018-05-16T13:40:51-04:00",
+    "ultimo_commit": "2018-08-29T20:18:54-04:00",
+    "fecha_publicacion": "2018-08-29T20:18:54-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:45:27-04:00"
+  }
+}

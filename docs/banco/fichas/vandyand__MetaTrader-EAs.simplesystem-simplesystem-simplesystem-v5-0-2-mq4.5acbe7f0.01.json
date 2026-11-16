@@ -1,0 +1,196 @@
+{
+  "nombre": "Reversión a la apertura de las 9:00 respecto a N barras atrás",
+  "descripcion": "Una vez al día, en el primer tick de la hora configurada (9 por defecto, hora de servidor), cierra la posición anterior si sigue abierta. Después compara la apertura de la barra actual con la apertura de la barra situada tantas posiciones atrás como vale la hora de inicio. Compra si la apertura actual es menor y vende si es mayor, con un margen mínimo que por defecto es 0. Hay un filtro opcional de media móvil de 100 periodos, desactivado por defecto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "54",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "54",
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "54",
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "66",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "66",
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "66",
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "36-52",
+    "descripcion": "A la hora de inicio del día siguiente cierra la posición del EA si sigue abierta, antes de evaluar la nueva entrada.",
+    "parametros": {
+      "StartHour": 9
+    }
+  },
+  "stop": {
+    "fuente_lineas": "59,71",
+    "descripcion": "Stop fijo de StopLoss*Point (40 puntos por defecto) desde el Bid en compras y desde el Ask en ventas.",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "59,71",
+    "descripcion": "Objetivo fijo de TakeProfit*Point (40 puntos por defecto) desde el Bid en compras y desde el Ask en ventas.",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "28-30,83",
+      "descripcion": "Solo opera en el primer tick de la hora de servidor igual a StartHour (9).",
+      "parametros": {
+        "StartHour": 9
+      }
+    },
+    {
+      "fuente_lineas": "26,57,69",
+      "descripcion": "Filtro opcional de media móvil simple de 100 periodos sobre la barra cerrada: compra si Close[1] está por debajo de la media y vende si está por encima. Desactivado por defecto (UseMAFilter=false), por lo que no entra en el árbol.",
+      "parametros": {
+        "UseMAFilter": false,
+        "MA_Period": 100
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "Hora del servidor de la entrada y desplazamiento en barras de la apertura de referencia"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "MinPipLimit",
+      "valor": 0,
+      "nota": "Margen mínimo (multiplicado por Point) sobre la apertura de referencia"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "En puntos (Point)"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "En puntos (Point)"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "UseMAFilter",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17,26",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "Media simple (método 0), desplazamiento de barra 1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la hora de inicio con Open[0] (apertura de la barra en formación); hay que evaluarla al abrir esa barra, de modo que los desplazamientos 0 y 9 del árbol se cuentan sobre la barra en formación, no sobre la recién cerrada.",
+    "El cierre de la posición previa a la hora de inicio no forma parte de la entrada y hay que modelarlo como salida temporal.",
+    "Stop y objetivo se calculan desde Bid/Ask en puntos, no en pips."
+  ],
+  "ambiguedades": [
+    "Línea 54 y 66: Open[StartHour] usa el valor de la hora (9) como número de barras atrás en la temporalidad del gráfico, que la fuente no fija. Solo equivale a la apertura del día en H1, y en otras temporalidades la referencia cambia.",
+    "Línea 54 y 66: la comparación usa Open[0], la barra en formación, y no una barra cerrada, así que el desplazamiento depende de cómo se evalúe la señal.",
+    "Línea 57 y 69: el filtro de media (UseMAFilter) está desactivado por defecto y queda fuera del árbol; si se activa, su lógica es contraria a la tendencia.",
+    "La fuente no indica símbolo ni temporalidad."
+  ],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "Fijar la temporalidad (el código supone H1 sin decirlo) y confirmar cómo se traduce Open[0] y Open[9] al evaluar con la barra cerrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "Fijar la temporalidad y el símbolo, y modelar el cierre diario de la posición previa.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.simplesystem-simplesystem-simplesystem-v5-0-2-mq4.5acbe7f0.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "SimpleSystem/SimpleSystem/SimpleSystem v5.0.2.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "5acbe7f0e2d94ebcbe090a5c470f3c8acbbe396eaf8b5aba6c77b56275db00ba",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:53:19-04:00"
+  }
+}

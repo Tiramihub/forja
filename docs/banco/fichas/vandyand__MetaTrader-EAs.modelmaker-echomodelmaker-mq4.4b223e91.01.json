@@ -1,0 +1,163 @@
+{
+  "nombre": "Plantilla de comparación ordenada de variables (generador de modelos)",
+  "descripcion": "EA plantilla que, al abrir cada barra nueva, compara pares de series (precio de apertura, medias sobre aperturas, bandas de Bollinger y aperturas pasadas) tomadas de una tabla de combinaciones. Compra o vende cuando la combinación elegida por parámetro se cumple en un lado y no en el otro. Según la versión del algoritmo (alg_vers), cierra por condición inversa, por condiciones de salida propias o por SL/TP. La regla concreta depende de parámetros de optimización, no de valores fijos.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "294-303,768-999",
+    "descripcion": "Depende de alg_vers: SL/TP fijos (10), cierre por condición inversa (20, 33, 34), condición de salida independiente (30, 32), condiciones de salida propias de cada lado (31).",
+    "parametros": {
+      "alg_vers": 0,
+      "use_sl": false,
+      "StopLoss": 0,
+      "TakeProfit": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "17-18,813-814",
+    "descripcion": "Stop loss opcional en puntos (StopLoss, por defecto 0) según la versión y use_sl.",
+    "parametros": {
+      "use_sl": false,
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "19,787-790",
+    "descripcion": "Take profit en puntos solo en la versión 10 (por defecto 0).",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "154,312-319",
+      "descripcion": "Solo opera si no hay órdenes abiertas con el magic number 200.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,294-303",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "Ningún case coincide con 0; el EA solo emite el aviso 'No algs called!' y no opera"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla de combinaciones para la condición larga"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla para la condición corta"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "Fila para la salida larga (solo versión 31)"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "Fila para la salida corta (solo versión 31)"
+    },
+    {
+      "fuente_lineas": "23,261-290",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "Número de variables usadas en la tabla, aunque se rellenan 30"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "Número de series encadenadas en cada condición"
+    },
+    {
+      "fuente_lineas": "153",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se decide en la apertura de la barra nueva con medias calculadas sobre precios de apertura y shift 0 (barra en formación); habría que fijar el desplazamiento al evaluar al cierre."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto alg_vers=0 no coincide ningún case y no se genera ninguna entrada (líneas 294-303).",
+    "La condición de entrada se elige por los parámetros de optimización iterater y sell_iterater, que indexan una tabla generada en OnInit (líneas 83-108, 775-784); no hay una regla fija única.",
+    "Cada versión (10, 20, 30, 31, 32, 33, 34) tiene una lógica de entrada y salida distinta, algunas solo largas o solo cortas (líneas 768-999).",
+    "Las condiciones usan la barra en formación (Open[0] e iMA shift 0 con PRICE_OPEN) y aperturas pasadas Open[12], Open[24], Open[48] sin periodicidad fijada (líneas 180-192,269-279).",
+    "Las condiciones de salida inversa de versiones 20 y 31 usan el ticket de la última orden, incluso sin posición abierta (líneas 822-831,907-916)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, iterater y sell_iterater (y el resto de índices) para obtener una regla concreta; con los valores por defecto no opera.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers y las filas de la tabla; resolver las ambigüedades.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-echomodelmaker-mq4.4b223e91.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/EchoModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "4b223e91bc54ac74bc3020f306c598455224ff88d6ac454ad1c3af13f2cc8e88",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-03-24T11:50:44-04:00",
+    "fecha_publicacion": "2018-03-24T11:50:44-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:49:02-04:00"
+  }
+}

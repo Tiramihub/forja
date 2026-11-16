@@ -1,0 +1,136 @@
+{
+  "nombre": "Barra ignorada (juego de colores) con SMA10",
+  "descripcion": "Patrón de tres barras (control, ignorada, señal). Compra tras una barra roja pequeña dentro de una subida de máximos y mínimos, seguida de una barra verde en formación que abre en o bajo el cierre de la ignorada y cuyo precio actual supera el máximo de la ignorada. Vende con el patrón espejo. Exige que el tamaño de los cuerpos y rangos cumpla ciertas proporciones y que alguna de las tres barras esté cerca de la SMA(10). Opcionalmente filtra con la SMA(100).",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "73-82,422-454,478-545",
+    "descripcion": "Stop móvil que sigue al precio cuando hay beneficio (trailing por pasos sobre el margen); cierre opcional por inversión y por pérdida máxima, ambos desactivados por defecto. Líneas del fichero principal.",
+    "parametros": {
+      "TRAIL_PROFIT": true,
+      "TP_TRAIL_BUY_PERC": 0.025,
+      "TP_TRAIL_SELL_PERC": 0.02,
+      "TP_PERC": 0.05
+    }
+  },
+  "stop": {
+    "fuente_lineas": "123-125,148-150",
+    "descripcion": "Stop en el extremo de la barra ignorada más un colchón de 0,6 del punto ajustado (opcionalmente más ATR). Líneas de BarAnalysis.mqh.",
+    "parametros": {
+      "SL_BUFFER_POINT_PERC": 0.6,
+      "USE_SL_ON_BUY": true,
+      "USE_SL_ON_SELL": true,
+      "ADD_ATR_TO_SL": false
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "31-71",
+      "descripcion": "No opera desde las 20:00 (hora de servidor), con spread superior a 10, con operación reciente en las últimas 3 barras, con 6 o más operaciones en gran pérdida o sin margen disponible. Líneas de TradingConditions.mqh.",
+      "parametros": {
+        "TRADE_CUTOFF_TIME": "20:00",
+        "MAX_SPREAD": 10,
+        "TRADE_INTERVAL_BARS": 3,
+        "MAX_HEAVY_DD_DEALS": 6
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "52",
+      "nombre": "USE_IGNORED_BAR",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "MA_AWAY_PERC",
+      "valor": 0.0005,
+      "nota": "cercanía a la SMA"
+    },
+    {
+      "fuente_lineas": "62,158",
+      "nombre": "USE_LONG_MA_IB",
+      "valor": false,
+      "nota": "el comentario dice 200MA pero el código usa SMA 100 (línea 158 de BarAnalysis.mqh es de la SMA lenta, la 100 se crea en la línea 158 del fichero principal)"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "periodo SMA de operación",
+      "valor": 10,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "Con ALLOW_ADD_TO_LOSING_*_POSITION=true y MAX_LOSING_DEALS=2 añade posiciones mientras hay otras en pérdida."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "La condición usa ask/bid actuales y se evalúa en cada tick; no se reproduce con barras."
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "La barra de señal es la barra 0 en formación: su color, mínimo, máximo y la SMA(10) cambian durante la barra."
+  },
+  "cambios": [
+    "Pasar la decisión a la barra cerrada (desplazamientos 0,1,2 pasarían a 1,2,3) y sustituir ask/bid por el cierre; con ello la regla cambia."
+  ],
+  "ambiguedades": [
+    "Líneas 55-99 de BarAnalysis.mqh: la regla usa precio ask/bid actual y la barra 0 en formación; no hay equivalente exacto al cierre de barra.",
+    "Líneas 72 y 93 de BarAnalysis.mqh: comparación de cuerpos y rangos con valor absoluto y proporciones 0,40/0,50/0,60; el vocabulario no tiene valor absoluto.",
+    "Línea 62 del fichero principal y 158: el comentario habla de SMA 200 pero el código usa SMA 100."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Regla evaluada con la barra en formación y precios ask/bid; hay que reescribirla al cierre y expresar valores absolutos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, además de la promediación a la baja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "wait4signal__autumn-harvest.autumnharvest-mq5.d9a8e255.01",
+  "fuente": {
+    "repo_id": "wait4signal__autumn-harvest",
+    "ruta": "AutumnHarvest.mq5",
+    "url": "https://github.com/wait4signal/autumn-harvest",
+    "licencia": "GPL-3.0",
+    "sha256": "d9a8e25530b47b5dd25c6d9d6eb8485ac37ecc745f4cd668dd071b8f8fd41638",
+    "primer_commit": "2021-05-25T20:00:26+02:00",
+    "ultimo_commit": "2025-08-16T20:57:26+02:00",
+    "fecha_publicacion": "2025-08-16T20:57:26+02:00",
+    "repo_commit": "fd263ff6455694c2c3ad8e9cedab858778496c49",
+    "licencia_cabecera": "Copyright (C) 2021  Bheki Gabela"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T07:34:13-04:00"
+  }
+}

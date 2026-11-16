@@ -1,0 +1,233 @@
+{
+  "nombre": "Cruce de línea TSI con su señal (TSI_CD)",
+  "descripcion": "En la primera barra nueva y sin ninguna posición abierta, compra si la línea principal del indicador personalizado TSI_CD cruzó por encima de su línea de señal en la barra recién cerrada. Vende en el cruce contrario. Las líneas son los buffers 2 y 3 del indicador externo, que no se incluye en el fichero.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "216-225",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "94,179",
+      "tipo": "indicador",
+      "nombre": "TSI_CD",
+      "en_catalogo": false,
+      "parametros": {
+        "ema1": 25,
+        "ema2": 13,
+        "sMAp": 10,
+        "MAmode": "ema"
+      },
+      "salida": "buffer 2 (linea principal)",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "94,179",
+      "tipo": "indicador",
+      "nombre": "TSI_CD",
+      "en_catalogo": false,
+      "parametros": {
+        "ema1": 25,
+        "ema2": 13,
+        "sMAp": 10,
+        "MAmode": "ema"
+      },
+      "salida": "buffer 3 (linea de senal)",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "227-236",
+    "op": "cruza_abajo",
+    "a": {
+      "fuente_lineas": "94,179",
+      "tipo": "indicador",
+      "nombre": "TSI_CD",
+      "en_catalogo": false,
+      "parametros": {
+        "ema1": 25,
+        "ema2": 13,
+        "sMAp": 10,
+        "MAmode": "ema"
+      },
+      "salida": "buffer 2 (linea principal)",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "94,179",
+      "tipo": "indicador",
+      "nombre": "TSI_CD",
+      "en_catalogo": false,
+      "parametros": {
+        "ema1": 25,
+        "ema2": 13,
+        "sMAp": 10,
+        "MAmode": "ema"
+      },
+      "salida": "buffer 3 (linea de senal)",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "51-58,274-409",
+    "descripcion": "Sin salida por señal. Hay breakeven (a +20 pips mueve el SL a +5 pips) y trailing (desde +50 pips, a 20 pips del precio), además del SL y TP fijos.",
+    "parametros": {
+      "WhenToBreak": 20,
+      "BreakBy": 5,
+      "WhenToTrail": 50,
+      "TrailBy": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "23,111-120,186-194,257,267",
+    "descripcion": "SL fijo de 46 pips (x10 en símbolos de 3 o 5 decimales). Con UseATR_MM activo se usa el ATR por el multiplicador, pero por defecto está desactivado.",
+    "parametros": {
+      "Stoploss": 46
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24,112,257,267",
+    "descripcion": "TP fijo de 140 pips (x10 en símbolos de 3 o 5 decimales).",
+    "parametros": {
+      "TakeProfit": 140
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "199-236",
+      "descripcion": "Solo entra si no hay ninguna posición abierta (PositionsTotal()==0, sin filtrar por símbolo ni magic) y si están permitidos los lados (Buy/Sell).",
+      "parametros": {
+        "Buy": true,
+        "Sell": true
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "62",
+      "nombre": "ema1",
+      "valor": 25,
+      "nota": "primer suavizado de TSI_CD"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "ema2",
+      "valor": 13,
+      "nota": "segundo suavizado de TSI_CD"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "sMAp",
+      "valor": 10,
+      "nota": "periodo de la línea de señal"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "MAmode",
+      "valor": "MODE_EMA",
+      "nota": "método de la media de la señal"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "Stoploss",
+      "valor": 46,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "TakeProfit",
+      "valor": 140,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "UseMartingale",
+      "valor": true,
+      "nota": "afecta al lote, no a la entrada"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "Martingale_multiplier",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "Martingale_limit",
+      "valor": 4,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "UseMartingale=true por defecto: el lote se multiplica por 2 tras cada pérdida consecutiva, hasta 4 veces (líneas 34-37, 453-519)."
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El código de TSI_CD no está en el fichero, así que no se sabe si sus valores pasados cambian."
+  },
+  "cambios": [
+    "La condición del código usa desigualdades estrictas en la barra previa (m[2]<s[2]); el cruce del vocabulario usa <=. Diferencia mínima.",
+    "La entrada se decide en el primer tick de la barra nueva con las barras 1 y 2, que son la señal (desplazamiento 0) y la anterior (desplazamiento 1)."
+  ],
+  "ambiguedades": [
+    "Línea 94 y 179: TSI_CD es un indicador personalizado externo que no se incluye; no se puede verificar que los buffers 2 y 3 sean la línea principal y la de señal (solo lo sugieren los nombres de las variables TSI_mline y TSI_sline) ni cómo se calcula.",
+    "Línea 94: el orden de los parámetros pasados a iCustom (ema1, ema2, sMAp, MAmode) depende de la definición del indicador, que no se ve."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Falta el código de TSI_CD para confirmar los buffers y la definición del indicador, y para saber si repinta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Además de lo anterior, la martingala está activada por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-07-tsi-atr-ea-mq5.7b9d1e53.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/07_TSI_ATR_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "7b9d1e53dfa1dba09a95548e6b2d69f9a6b57de4b1b37d907bf4974934b5cc40",
+    "primer_commit": "2024-12-30T03:47:19-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:25:12-04:00"
+  }
+}

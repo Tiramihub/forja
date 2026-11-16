@@ -1,0 +1,290 @@
+{
+  "nombre": "Fractal M1 con filtro de RSI(2) diario",
+  "descripcion": "Opera con el fractal de M1 situado dos barras atrás y el RSI de periodo 2 del cierre diario anterior. Compra si hay fractal inferior y el RSI está entre 13 y 28. Vende si hay fractal superior y el RSI está entre 78 y 98. Solo abre si no hay restricción, si ninguna compra (o venta) abierta lleva ya más de 39 puntos de ganancia y si hay menos de 10 órdenes abiertas.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "52,61",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "52",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "38",
+          "tipo": "indicador",
+          "nombre": "fractales",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "abajo",
+          "desplazamiento": 2,
+          "temporalidad": "M1"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "61",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "39",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 2
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "D1"
+        },
+        "minimo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 13,
+          "unidad": "ninguna"
+        },
+        "maximo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 28,
+          "unidad": "ninguna"
+        },
+        "inclusivo": true
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "68,77",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "68",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "37",
+          "tipo": "indicador",
+          "nombre": "fractales",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "arriba",
+          "desplazamiento": 2,
+          "temporalidad": "M1"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "39",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 2
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "D1"
+        },
+        "minimo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 78,
+          "unidad": "ninguna"
+        },
+        "maximo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 98,
+          "unidad": "ninguna"
+        },
+        "inclusivo": true
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "56,72",
+    "descripcion": "Stop fijo de 769 puntos (BaseLoss * Point) desde el Bid en compras y desde el Ask en ventas.",
+    "parametros": {
+      "BaseLoss": 769.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "57,73",
+    "descripcion": "Objetivo fijo de 685 puntos (BasePrft * Point) desde el Ask en compras y desde el Bid en ventas.",
+    "parametros": {
+      "BasePrft": 685.0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "90-107",
+      "descripcion": "restricted(): no abre si hay una orden del símbolo con el mismo magic (derivado del día, la hora y el minuto actuales). Bloquea los viernes, pero esa comprobación está dentro del bucle de órdenes y solo se ejecuta si hay alguna orden abierta.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "112-141",
+      "descripcion": "betterBid/betterAsk: no abre una compra si alguna compra abierta está más de diff puntos en ganancia (en ventas, lo mismo con la venta). Ver también el límite de órdenes abiertas.",
+      "parametros": {
+        "diff": 39
+      }
+    },
+    {
+      "fuente_lineas": "58,74",
+      "descripcion": "Máximo de órdenes abiertas (OrdersTotal, de todos los símbolos).",
+      "parametros": {
+        "totl": 10
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "10",
+      "nombre": "BasePrft",
+      "valor": 685.0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "BaseLoss",
+      "valor": 769.0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "bars",
+      "valor": 2,
+      "nota": "periodo del RSI diario"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "bid1",
+      "valor": 13,
+      "nota": "RSI mínimo para comprar"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "bid2",
+      "valor": 28,
+      "nota": "RSI máximo para comprar"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "ask1",
+      "valor": 78,
+      "nota": "RSI mínimo para vender"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "ask2",
+      "valor": 98,
+      "nota": "RSI máximo para vender"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "diff",
+      "valor": 39,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "totl",
+      "valor": 10,
+      "nota": "máximo de órdenes"
+    },
+    {
+      "fuente_lineas": "14,44",
+      "nombre": "risk",
+      "valor": 1.0,
+      "nota": "lote = balance/100000*risk"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "FullAuto",
+      "valor": true,
+      "nota": "no es input; activa el lote automático"
+    }
+  ],
+  "rejilla": {
+    "valor": "duda",
+    "motivo": "Puede acumular hasta 10 órdenes en el mismo sentido, una por minuto como máximo, sin niveles de precio fijos."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "betterBid/betterAsk permiten añadir compras (o ventas) mientras las abiertas no superen diff puntos de ganancia, incluso en pérdida."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El fractal en la barra 2 de M1 necesita que las barras 1 y 0 no lo superen, y la barra 0 sigue en formación, así que puede desaparecer."
+  },
+  "cambios": [
+    "Decide en cada tick con la barra M1 en formación; hay que evaluarla al cierre de la barra.",
+    "El filtro de viernes y los límites de órdenes dependen de las posiciones abiertas, que una binaria no reproduce."
+  ],
+  "ambiguedades": [
+    "Línea 37-38: el fractal se lee en el desplazamiento 2 de la barra en formación (equivale a 1 en barras cerradas) y se compara con != 0. No está claro que coincida con la salida arriba/abajo del catálogo ni con el desplazamiento correcto al evaluar al cierre.",
+    "Líneas 90-107: el filtro de viernes está dentro del bucle de órdenes, así que sin órdenes abiertas no bloquea. No se puede saber si era la intención.",
+    "Líneas 41, 92: el magic depende del día, la hora y el minuto, por lo que la restricción solo evita abrir dos órdenes en el mismo minuto. Es lógica de gestión de órdenes que no se puede expresar en el árbol."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Resolver el desplazamiento del fractal y su carácter repintable, y la ambigüedad del filtro del viernes.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Promedia a la baja, ejecución dentro de la barra y las ambigüedades anteriores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "rockmeowstar__SIMPLE_BOT.simple-bot-mq4.a88d0cb7.01",
+  "fuente": {
+    "repo_id": "rockmeowstar__SIMPLE_BOT",
+    "ruta": "SIMPLE BOT.mq4",
+    "url": "https://github.com/rockmeowstar/SIMPLE_BOT",
+    "licencia": "GPL-3.0",
+    "sha256": "a88d0cb78e67da539dfe746d048c97edd480d508b3798f68d015d116bbbf31fb",
+    "primer_commit": "2020-03-31T20:45:00+03:00",
+    "ultimo_commit": "2022-07-14T10:47:28+03:00",
+    "fecha_publicacion": "2022-07-14T10:47:28+03:00",
+    "repo_commit": "63073ea13e805a20cf1e5c6ed41e17d3a84b96de",
+    "licencia_cabecera": "#property copyright \"Ivan Petrov\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:22:51-04:00"
+  }
+}

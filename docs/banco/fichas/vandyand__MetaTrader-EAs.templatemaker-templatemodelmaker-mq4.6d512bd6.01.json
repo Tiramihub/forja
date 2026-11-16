@@ -1,0 +1,170 @@
+{
+  "nombre": "Plantilla de búsqueda combinatoria de comparaciones entre medias, bandas y precios",
+  "descripcion": "EA de plantilla para optimización: en cada barra nueva calcula una lista de 30 variables (apertura actual, SMA, EMA, LWMA, bandas de Bollinger sobre apertura, aperturas pasadas) y elige por índices de entrada (iterater, sell_iterater, y los de salida) una fila de una tabla de combinaciones. La condición larga o corta es una cadena de desigualdades estrictas entre las variables de esa fila. La variante (alg_vers 10 a 34) decide si hay SL/TP, salida por condición inversa o solo largo/corto. Con los valores por defecto no se abre ninguna operación.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "327-336,803-1034",
+    "descripcion": "Depende de alg_vers: SL/TP fijos (10), cierre cuando deja de cumplirse la condición larga o corta (20), cierre por la condición de venta usada como salida (30, 32), condiciones de salida independientes (31) o cierre con !LongCond||ShortCond (33, 34).",
+    "parametros": {
+      "alg_vers": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "17-18,822,849",
+    "descripcion": "StopLoss en puntos solo en alg 10, o si use_sl es true en las demás variantes; por defecto 0 y use_sl false.",
+    "parametros": {
+      "StopLoss": 0,
+      "use_sl": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "19,822",
+    "descripcion": "TakeProfit en puntos, solo usado en alg 10; por defecto 0.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,327-336",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "con 0 el switch cae en default y no se llama a ninguna regla"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de unique_table para la condición larga"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de unique_table para la condición corta"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "solo alg 31"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "solo alg 31"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "cuántas de las 30 variables entran en la tabla"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "longitud de la cadena de desigualdades"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "use_sl",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Las variables usan shift 0 con PRICE_OPEN en la apertura de la barra nueva (barra en formación); habría que reexpresarlas con desplazamientos sobre barras cerradas.",
+    "Las variantes 20, 31, 33 y 34 cierran por condición, no por SL/TP."
+  ],
+  "ambiguedades": [
+    "Con alg_vers=0 por defecto el switch no ejecuta ninguna regla de entrada (líneas 327-336).",
+    "La condición depende de iterater y sell_iterater (ambos 0 por defecto), que son índices a una tabla generada en OnInit; con los valores por defecto ambas filas son la misma (variables[0] > variables[1], Price > SMA_25), por lo que larga y corta coinciden y las variantes que exigen LongCond y !ShortCond nunca abren (líneas 13-14,48-109,821-826).",
+    "Es una plantilla de optimización: la regla concreta no queda fijada en el código, y hay siete variantes de entrada/salida elegidas por parámetro.",
+    "Solo se rellenan 30 variables y num_input_types=25 usa únicamente las 25 primeras (líneas 263-292); si se cambia el parámetro, el árbol cambia."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "No hay regla de entrada fija con los valores por defecto: alg_vers=0 no ejecuta nada y los índices de la tabla deben elegirse.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "No hay regla de entrada fija con los valores por defecto; hay que fijar alg_vers y los índices de condición.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.templatemaker-templatemodelmaker-mq4.6d512bd6.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "TemplateMaker/TemplateModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "6d512bd68a2aaca3c6306e2ab38615a6b8432ae2c512d186f73ff16b3f98b8f6",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T07:33:02-04:00"
+  }
+}

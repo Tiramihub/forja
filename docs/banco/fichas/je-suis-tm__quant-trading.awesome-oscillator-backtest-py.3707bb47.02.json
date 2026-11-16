@@ -1,0 +1,105 @@
+{
+  "nombre": "Awesome Oscillator: saucer y medias con estado acumulado",
+  "descripcion": "Se calcula el oscilador como la media simple de 5 y la de 34 del precio medio (máximo+mínimo)/2. Genera señales con un patrón 'saucer' (tres velas con color alterno y el oscilador subiendo o bajando por un lado del cero) y con la posición de la media rápida frente a la lenta. Una suma acumulada de señales anula las repetidas, de modo que el resultado depende del estado de las barras anteriores.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "119-123",
+    "descripcion": "La señal -1 reduce la posición acumulada; la fuente la usa como cierre de la posición larga.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "59",
+      "nombre": "ventana_corta",
+      "valor": 5,
+      "nota": "media simple del precio medio"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "ventana_larga",
+      "valor": 34,
+      "nota": "media simple del precio medio"
+    },
+    {
+      "fuente_lineas": "309",
+      "nombre": "ticker",
+      "valor": null,
+      "nota": "se pide por input(); la fuente no fija el símbolo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La señal depende de una suma acumulada (cumsum) recalculada dentro del bucle: se anulan señales según el estado de barras anteriores, algo que el vocabulario no puede expresar (líneas 113-123).",
+    "Las condiciones de las medias se evalúan en cada barra y sobrescriben la señal del saucer de la misma barra, así que el saucer solo cuenta si no hay señal de medias en esa barra; el orden exacto no se puede reducir a una condición simple (líneas 84-123).",
+    "El signo es contrario al de los comentarios: el 'bearish saucer' pone señal 1 (compra) y el 'bullish saucer' pone -1 (líneas 79-102), por lo que no está claro cuál es el lado real del saucer.",
+    "No se sabe si la señal -1 es un corto o solo el cierre de un largo; el saucer solo toca los lados según la convención anterior (líneas 119-123, 221).",
+    "El símbolo, las fechas y la temporalidad vienen de input() (líneas 307-310)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La lógica con estado acumulado no cabe en el vocabulario de condiciones y el signo de las señales es ambiguo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La lógica con estado acumulado no cabe en el vocabulario de condiciones y el signo de las señales es ambiguo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.02",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Awesome Oscillator backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "3707bb476f939d57e8d437b889130075f9091f0b0bb0ed141fe4c8dbf79254bb",
+    "primer_commit": "2018-04-21T02:56:57+08:00",
+    "ultimo_commit": "2019-03-13T14:49:21Z",
+    "fecha_publicacion": "2019-03-13T14:49:21Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:17:33-04:00"
+  }
+}

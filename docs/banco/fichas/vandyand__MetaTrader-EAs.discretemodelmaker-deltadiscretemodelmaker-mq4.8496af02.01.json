@@ -1,0 +1,143 @@
+{
+  "nombre": "Comparación de aperturas de dos barras pasadas, salida por número de barras",
+  "descripcion": "En cada barra nueva compara la apertura de dos barras pasadas elegidas por parámetro para el lado largo y la de otras dos para el corto. Compra si solo se cumple la comparación larga y vende si solo se cumple la corta, siempre que no haya ya una orden con su magic. La posición se cierra tras un número fijo de barras (Open_Bars).",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "70-85",
+    "descripcion": "Cierra a mercado la orden cuando el contador de barras con orden abierta alcanza Open_Bars. El contador se incrementa en cada barra nueva y solo se evalúa dentro del bloque de nueva barra.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "48",
+      "descripcion": "Solo opera si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2, y no en la primera pasada tras cargar el EA.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "62,66,94-101",
+      "descripcion": "No abre si ya hay una orden abierta con el mismo símbolo y magic 200.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado (en MQL4 sería 0, pero el usuario debe fijarlo); índice de barra de la primera apertura del lado largo"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; índice de barra de la segunda apertura del lado largo"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; índice de barra de la primera apertura del lado corto"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; índice de barra de la segunda apertura del lado corto"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Open_Bars",
+      "valor": null,
+      "nota": "extern int sin valor asignado; barras que se mantiene la orden"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La lógica corre en el primer tick de la barra nueva; Open[k] equivale a desplazamiento k-1 respecto de la barra cerrada. Si algún índice fuera 0, usaría la apertura de la barra recién abierta, que no se expresa con desplazamiento ≥ 0."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1, Short_Back_2 y Open_Bars son extern sin valor por defecto asignado (líneas 23-27); sin ellos no se puede escribir el árbol de entrada ni la salida (líneas 54, 58, 77, 82).",
+    "Con el valor implícito 0 en todos los parámetros la condición de la línea 48 nunca se cumple y el EA no opera.",
+    "Si algún índice Back fuera 0, Open[0] sería la apertura de la barra en formación, no expresable como barra cerrada (líneas 54, 58).",
+    "La lectura de OrderSelect/OrderType en las líneas 74-75 se hace aunque no haya ticket válido; el comportamiento del cierre es incierto y el contador open_bars (líneas 70-72) depende de él."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2, Short_Back_1/2 y Open_Bars, que el código no define.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de los parámetros sin defecto; las ambigüedades impiden montar la regla.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-deltadiscretemodelmaker-mq4.8496af02.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/DeltaDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "8496af02941ae9b8aaf2f43eb1a6b34160075de23d411608c7a91db6b8c9f230",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:45:29-04:00"
+  }
+}

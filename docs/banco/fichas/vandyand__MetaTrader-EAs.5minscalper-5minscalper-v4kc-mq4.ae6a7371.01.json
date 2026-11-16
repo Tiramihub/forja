@@ -1,0 +1,180 @@
+{
+  "nombre": "Scalper de 3 medias con retroceso hacia la media grande",
+  "descripcion": "Con la distancia entre la media de 50 y la más cercana de las medias de 15 y 10 por encima de un mínimo, busca en las últimas 10 barras el máximo y el mínimo de las aperturas. Vende si el máximo es más reciente que el mínimo, el máximo quedó por debajo de la media grande y el Bid actual está por debajo de las medias media y pequeña. La compra es el espejo. Solo entra sin órdenes abiertas con su magic number.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "112-128",
+    "descripcion": "Cierra la orden cuando el precio cruza la media de 50 respecto a la apertura de la barra anterior. La condición mezcla && y || sin paréntesis y espera 3 segundos antes de cerrar.",
+    "parametros": {
+      "MA_big_period": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,92,104",
+    "descripcion": "Distancia en puntos desde el precio; por defecto vale 0, así que el stop queda en el precio de entrada.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,92,104",
+    "descripcion": "Distancia en puntos desde el precio; por defecto vale 0, así que el objetivo queda en el precio de entrada.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "148-160",
+      "descripcion": "Solo una orden abierta por símbolo y magic number",
+      "parametros": {
+        "Magic": 3755
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12,47",
+      "nombre": "Min_Pip_Range_btwn_MAs",
+      "valor": 10,
+      "nota": "se compara con rango*10000, que asume pares de 4 decimales"
+    },
+    {
+      "fuente_lineas": "13,89,101",
+      "nombre": "Pip_Call_Range",
+      "valor": 5,
+      "nota": "se multiplica por Point"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "MA_big_period",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_mid_period",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_small_period",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "PastRange_bars",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21,81-83",
+      "nombre": "UseKC",
+      "valor": false,
+      "nota": "con false el lote es 1"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "KCSize",
+      "valor": 0.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "Magic",
+      "valor": 3755,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Decide en cada tick con Bid y Ask actuales y con la barra 0 en formación."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Las medias se leen con la barra en formación (shift 0), cuyo valor cambia durante la barra."
+  },
+  "cambios": [
+    "Entra dentro de la barra con Bid/Ask; habría que evaluarla al cierre de la barra",
+    "Las medias usan la barra en formación; habría que usar la barra cerrada"
+  ],
+  "ambiguedades": [
+    "Líneas 55-63 y 88-90, 100-102: el máximo y el mínimo de las aperturas de las últimas 10 barras se buscan con un bucle, y las medias se leen en la barra de ese extremo (shift variable). Esto no cabe en el vocabulario de condiciones.",
+    "Línea 55: low_price se inicializa en 10, así que el mínimo solo se detecta si los precios son menores que 10 (no vale para la mayoría de símbolos).",
+    "Línea 134: iMA recibe el shift como ma_shift y el shift de barra siempre es 0, no es la lectura habitual de la barra pasada.",
+    "Línea 47: rango*10000 supone pares de 4 decimales; no sirve para JPY, metales ni índices.",
+    "Línea 65: TakeProfit/StopLoss con ambos valores en 0 es división entera por cero y detiene la ejecución en cada tick.",
+    "Líneas 92 y 104: con StopLoss y TakeProfit en 0 el stop y el objetivo quedan en el precio de entrada, y la orden puede ser rechazada.",
+    "Línea 112: la condición de cierre mezcla && y || sin paréntesis, así que su significado real es incierto."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La regla depende de un bucle con shift variable y de datos en la barra en formación; no se expresa con el vocabulario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria, y además la división por cero y el stop/objetivo en 0 con los valores por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.5minscalper-5minscalper-v4kc-mq4.ae6a7371.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "5MinScalper/5MinScalper_v4KC.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "ae6a7371d7d0da7e6050de87284fd7ad7562a99f41e0472f7eeb998732158963",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:43:06-04:00"
+  }
+}

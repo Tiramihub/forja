@@ -1,0 +1,429 @@
+{
+  "nombre": "Turtle Soup con barrida del mínimo/máximo previo y mecha larga",
+  "descripcion": "Patrón de dos barras sobre la última barra cerrada, comparada con la anterior. Largo: la barra es alcista, su mínimo barre por debajo del mínimo previo y cierra por encima de él, la mecha inferior mide al menos 3 veces el cuerpo y su máximo queda por debajo del 50% del rango previo. Corto: es el espejo, con barrida del máximo previo, cierre por debajo, mecha superior larga y mínimo por encima del 50% del rango previo. El fichero solo lanza alertas y no opera.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "51-59",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "54",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "55",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "55",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "34-37,56",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 3.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "40-43,57",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "61-69",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "64",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "65",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "65",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "34-37,66",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "maximo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 3.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "44-47,67",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "88,95",
+    "descripcion": "Objetivos de alerta: TP1 en el 50% del rango de la barra previa y TP2 en el extremo opuesto de esa barra (máximo previo en largo, mínimo previo en corto).",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "88,95",
+    "descripcion": "En el mínimo de la barra de señal (largo) o en su máximo (corto).",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "88,95",
+    "descripcion": "TP1 = punto medio del rango de la barra previa; TP2 = máximo previo (largo) o mínimo previo (corto).",
+    "parametros": {}
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "USDCHF",
+    "AUDUSD",
+    "USDCAD",
+    "NZDUSD",
+    "XAUUSD",
+    "GOLD",
+    "BTCUSD",
+    "ETHUSD",
+    "GER40Cash",
+    "US500Cash",
+    "US30Cash",
+    "US100Cash",
+    "UK100Cash"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "TimeFrame",
+      "valor": "PERIOD_CURRENT",
+      "nota": "usa el periodo del gráfico"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "Lookback",
+      "valor": 20,
+      "nota": "solo para la cantidad de datos copiados; no interviene en la regla"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "UseWickFilter",
+      "valor": true,
+      "nota": "activa el filtro de mecha"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "WickFactor",
+      "valor": 3.0,
+      "nota": "mecha mínima en múltiplos del cuerpo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El fichero solo emite alertas y no abre órdenes; la entrada se toma en la apertura de la barra siguiente a la señal.",
+    "Recorre una lista fija de unos 65 símbolos con un temporizador; hay que limitarlo al símbolo que se evalúe."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "n30dyn4m1c__crt-turtlesoup-ea.crt-ts-mq5.e2ba72a0.01",
+  "fuente": {
+    "repo_id": "n30dyn4m1c__crt-turtlesoup-ea",
+    "ruta": "crt-ts.mq5",
+    "url": "https://github.com/n30dyn4m1c/crt-turtlesoup-ea",
+    "licencia": "MIT",
+    "sha256": "e2ba72a07eaaea3270b53d158b38993ffb7a6cf081b41385ea82d82be8f4dc44",
+    "primer_commit": "2025-08-14T13:34:00+10:00",
+    "ultimo_commit": "2026-07-12T03:28:38Z",
+    "fecha_publicacion": "2026-07-12T03:28:38Z",
+    "repo_commit": "efdf310fec0a91478512fe0f31a994d220cf0bed",
+    "licencia_cabecera": "#property copyright \"Neo Malesa\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:21:42-04:00"
+  }
+}

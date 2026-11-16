@@ -1,0 +1,140 @@
+{
+  "nombre": "Comparación de variables por tabla (precio, SMA y Bollinger)",
+  "descripcion": "El EA construye una tabla de combinaciones de 25 variables: la apertura, 18 SMA sobre apertura (periodos 200, 150, 100, 50, 25 y 5, con desplazamientos 0, 10 y 20) y 6 bandas de Bollinger sobre apertura. Los parámetros iterater y sell_iterater eligen la fila de la tabla. Se compra si las variables de esa fila están en orden estrictamente decreciente y se vende con la fila de venta. Con los valores por defecto ambas filas son la misma (variables 0 y 1, es decir apertura > SMA200), así que LongCond y ShortCond siempre coinciden y la condición «una sí y la otra no» nunca se cumple.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "11-12,231,249,252",
+    "descripcion": "Distancia StopLoss en puntos, por defecto 0 (sin stop). TakeProfit se iguala a StopLoss en cada barra nueva.",
+    "parametros": {
+      "StopLoss": 0,
+      "TakeProfit": 0
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "248,251,264-271",
+      "descripcion": "Solo una posición a la vez, con el mismo símbolo y número mágico",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para el lado largo"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para el lado corto"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de variables comparables"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "variables por fila"
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "12,231",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": "se sobrescribe con StopLoss"
+    },
+    {
+      "fuente_lineas": "136",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se decide con la apertura de la barra nueva (Open[0] y SMA/Bollinger sobre apertura con desplazamiento 0, la barra en formación); hay que trasladarlo a la barra de la señal al evaluar."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto iterater = sell_iterater = 0, la fila de compra y la de venta son idénticas (apertura > SMA200, líneas 236-246), por lo que LongCond y ShortCond coinciden y la condición de entrada de las líneas 248 y 251 nunca se cumple: no hay entrada operativa.",
+    "La regla depende de los valores que el usuario dé a iterater, sell_iterater y num_comparers (líneas 13, 14, 19), y la tabla de combinaciones no se expresa con el vocabulario del árbol.",
+    "Las bandas de Bollinger se calculan con Symbol() y el periodo 0 (gráfico actual); las SMA usan Period(). La temporalidad no está fijada (líneas 158-181)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Con los valores por defecto la entrada nunca se dispara; haría falta fijar filas distintas para largo y corto y confirmar la regla concreta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Con los valores por defecto la entrada nunca se dispara; haría falta fijar filas distintas para largo y corto y confirmar la regla concreta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-new-model-maker-sltp-long-short-mq4.1eca5d83.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/New_Model_Maker_sltp_long_short.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "1eca5d830f4f125243eb99e92b23f8b51c341d8e6346d086cab58cfc9af58ad8",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:51:23-04:00"
+  }
+}

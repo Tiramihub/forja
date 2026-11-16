@@ -1,0 +1,237 @@
+{
+  "nombre": "Heikin-Ashi: dos velas HA bajistas con cuerpo creciente y sin mecha superior",
+  "descripcion": "Compra (solo lado largo) cuando la vela Heikin-Ashi cerrada es bajista (apertura HA por encima del cierre HA) y su apertura coincide con su máximo HA, es decir, no tiene mecha superior. Además, la vela anterior también debe ser bajista y el cuerpo de la actual debe ser mayor que el de la anterior. Se admiten hasta 3 compras acumuladas (parámetro stls). Las señales negativas del código no abren cortos: son la salida que cierra todos los largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "94-96",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "94",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "94",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "95",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "heikin_ashi",
+            "en_catalogo": true,
+            "parametros": {},
+            "salida": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "heikin_ashi",
+            "en_catalogo": true,
+            "parametros": {},
+            "salida": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "heikin_ashi",
+            "en_catalogo": true,
+            "parametros": {},
+            "salida": "apertura",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "heikin_ashi",
+            "en_catalogo": true,
+            "parametros": {},
+            "salida": "cierre",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "heikin_ashi",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "107-121",
+    "descripcion": "Cierra todos los largos cuando la vela HA es alcista, su apertura coincide con su mínimo HA y la vela anterior también es alcista. Si no hay posición, se ignora.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "88,103-104,405",
+      "descripcion": "Límite de compras acumuladas: la señal se anula si la suma de largos supera stls (3).",
+      "parametros": {
+        "stls": 3
+      }
+    }
+  ],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "NVDA"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "405",
+      "nombre": "stls",
+      "valor": 3,
+      "nota": "máximo de largos acumulados"
+    },
+    {
+      "fuente_lineas": "406",
+      "nombre": "ticker",
+      "valor": "NVDA",
+      "nota": "símbolo descargado de yfinance, datos diarios por defecto"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "Añade hasta 3 largos en velas HA bajistas consecutivas sin comprobar el precio de entrada; puede equivaler a promediar a la baja."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La señal se calcula con la barra diaria cerrada y el backtest ejecuta al cierre de esa misma barra; habría que entrar en la apertura de la siguiente.",
+    "La apertura HA es recursiva desde la primera barra descargada, así que su valor depende del inicio de los datos.",
+    "El valor absoluto del cuerpo se reescribe como apertura HA menos cierre HA porque ambas velas son bajistas por las otras condiciones.",
+    "La igualdad apertura HA = máximo HA se expresa como mayor_igual, porque el máximo HA nunca es menor que la apertura."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "Revisar si la acumulación de hasta 3 largos es promediar a la baja y comprobar la semilla de la apertura HA.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.heikin-ashi-backtest-py.bb50360b.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Heikin-Ashi backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "bb50360b83a8c1c3256e2d1a162b1b375af4882d1d32934db32d8e64fcf76f66",
+    "primer_commit": "2018-04-03T15:09:20+01:00",
+    "ultimo_commit": "2020-10-05T20:42:57+01:00",
+    "fecha_publicacion": "2020-10-05T20:42:57+01:00",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:18:00-04:00"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "nombre": "RSI sale de sobreventa/sobrecompra con filtro de SMA H1",
+  "descripcion": "Al abrirse cada barra nueva, compra si el RSI(21) calculado sobre precios de apertura cruza hacia abajo el nivel 30 (100 menos 70) y el ask está por encima de la SMA(21) de H1. Vende si el RSI cruza hacia arriba el nivel 70 y el bid está por debajo de esa SMA. Solo abre si no hay ya una posición del mismo lado con ese magic.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "21,164-170,189-195",
+    "descripcion": "Opcional (desactivada por defecto): al aparecer la señal contraria cierra las posiciones del lado opuesto. Aparte, SL y TP fijos.",
+    "parametros": {
+      "InpCLoseSignal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,172,197",
+    "descripcion": "200 puntos desde el bid (largo) o el ask (corto); 0 lo desactiva",
+    "parametros": {
+      "InpStopLoss": 200
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,173,198",
+    "descripcion": "100 puntos desde el bid (largo) o el ask (corto); 0 lo desactiva",
+    "parametros": {
+      "InpTakeProfit": 100
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "155-159,162,187",
+      "descripcion": "Solo una posición por lado con el magic number del EA (cntBuy==0 / cntSell==0)",
+      "parametros": {
+        "InpMagicnumber": 546812
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15,78",
+      "nombre": "InpRSIPeriod",
+      "valor": 21,
+      "nota": "RSI sobre PRICE_OPEN en la temporalidad del gráfico"
+    },
+    {
+      "fuente_lineas": "16,162,187",
+      "nombre": "InpRSILevel",
+      "valor": 70,
+      "nota": "Nivel superior; el inferior es 100-70=30"
+    },
+    {
+      "fuente_lineas": "17,85",
+      "nombre": "InpMAPeriod",
+      "valor": 21,
+      "nota": "SMA sobre PRICE_OPEN"
+    },
+    {
+      "fuente_lineas": "18,85",
+      "nombre": "InpMATimerframe",
+      "valor": "PERIOD_H1",
+      "nota": "Temporalidad de la media"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "InpStopLoss",
+      "valor": 200,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "InpTakeProfit",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "InpCLoseSignal",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "InpLotSize",
+      "valor": 0.01,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La señal usa bufferRSI[0], el RSI de la barra recién abierta (en formación, sobre su apertura), y bufferRSI[1], el de la barra cerrada; se evalúa en la apertura de la barra nueva, no al cierre de la señal",
+    "El filtro compara el ask/bid del tick de apertura con la SMA de la barra H1 en formación; habría que sustituirlo por precios de barra cerrada"
+  ],
+  "ambiguedades": [
+    "Línea 135/162/187: bufferRSI[0] es la barra en formación (desplazamiento -1 respecto a la barra cerrada), no expresable con desplazamiento >= 0",
+    "Línea 78 y 85: el RSI y la SMA se calculan sobre PRICE_OPEN y el catálogo no tiene parámetro de precio aplicado",
+    "Línea 143: bufferMA[0] es la SMA H1 de la barra H1 en formación; en gráficos distintos de H1 esa barra puede cambiar durante la barra del gráfico",
+    "Líneas 162 y 187: se compara el ask/bid del tick con la SMA, no un precio de barra",
+    "Línea 78: la temporalidad del gráfico (RSI) no está fijada por la fuente"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar el RSI de la barra en formación sobre apertura, el precio aplicado PRICE_OPEN y la comparación con ask/bid; fijar la temporalidad del gráfico",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: desplazamiento -1 del RSI, precio aplicado PRICE_OPEN y comparación con ask/bid",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-05-rsi-ma-ea-mq5.f2b0ef70.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/05_RSI_MA_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "f2b0ef705aa859b7de17fcc84b37ce3a2fdf72407e83cc73ac48f09d9b3833bf",
+    "primer_commit": "2024-12-05T07:31:40-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:24:45-04:00"
+  }
+}

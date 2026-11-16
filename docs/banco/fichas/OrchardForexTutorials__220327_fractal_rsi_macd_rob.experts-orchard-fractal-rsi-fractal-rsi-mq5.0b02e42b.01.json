@@ -1,0 +1,122 @@
+{
+  "nombre": "Ruptura de fractal con RSI a favor",
+  "descripcion": "Al abrirse cada barra nueva, el EA recuerda el último nivel de fractal alto y bajo confirmado, y esos niveles se conservan entre barras hasta que se usan. Compra si el cierre de la barra recién cerrada supera el fractal alto recordado y el RSI de esa barra está por encima del nivel de compra. Vende de forma simétrica con el fractal bajo y el RSI por debajo del nivel de venta. Tras abrir, el nivel usado se borra.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "117,121,125,129,141",
+    "descripcion": "Distancia entre el nivel del fractal y el extremo opuesto de la barra del fractal (mínimo para compras, máximo para ventas), aplicada desde el precio de entrada.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "143",
+    "descripcion": "Distancia del stop multiplicada por la razón TP/SL (1.5), aplicada desde el precio de entrada.",
+    "parametros": {
+      "InpTPSLRatio": 1.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "47",
+      "nombre": "InpRSIPeriod",
+      "valor": 10,
+      "nota": "periodo del RSI"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "InpRSIAppliedPrice",
+      "valor": "PRICE_CLOSE",
+      "nota": "precio aplicado del RSI"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "InpRSIBuyLevel",
+      "valor": 50,
+      "nota": "compra con RSI por encima"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "InpRSISellLevel",
+      "valor": 50,
+      "nota": "venta con RSI por debajo"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "InpTPSLRatio",
+      "valor": 1.5,
+      "nota": "razón TP/SL"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Los niveles de fractal se guardan en variables de miembro y persisten entre barras hasta que se usan (se ponen a 0 tras abrir). Es una regla con estado entre barras que no cabe en el vocabulario del árbol (líneas 63-66, 115-131).",
+    "El fractal se lee con desplazamiento 3 desde la apertura de la barra nueva (índice 0 = barra en formación), pero la clase CIndicatorFractal y su GetData están en el framework, que no se incluye; no se puede confirmar qué buffer devuelve (líneas 111-112).",
+    "El RSI se lee con GetData(0,1), pero la implementación de CIndicatorRSI no está en lo recibido; no se puede confirmar el buffer (línea 110).",
+    "La temporalidad (mTimeframe) y el volumen vienen del framework y de Default Inputs.mqh, que no se incluyen (líneas 55, 113)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La regla depende de un nivel de fractal recordado entre barras y consumido tras abrir; no se puede expresar con el vocabulario, y falta el código del framework.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La regla depende de un nivel de fractal recordado entre barras y consumido tras abrir; no se puede expresar con el vocabulario, y falta el código del framework.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__220327_fractal_rsi_macd_rob.experts-orchard-fractal-rsi-fractal-rsi-mq5.0b02e42b.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__220327_fractal_rsi_macd_robot",
+    "ruta": "Experts/Orchard/Fractal RSI/Fractal RSI.mq5",
+    "url": "https://github.com/OrchardForexTutorials/220327_fractal_rsi_macd_robot",
+    "licencia": "GPL-3.0",
+    "sha256": "0b02e42bc74ba98350d552fe79a9de255fde59f9a239ed8ff2503db6125e5c4f",
+    "primer_commit": "2022-03-25T19:08:08+11:00",
+    "ultimo_commit": "2022-03-25T19:08:08+11:00",
+    "fecha_publicacion": "2022-03-25T19:08:08+11:00",
+    "repo_commit": "233472b5a1ab5a045a5991a47c4e59341499b1fd",
+    "licencia_cabecera": "*\tCopyright 2022, Orchard Forex"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:26-04:00"
+  }
+}

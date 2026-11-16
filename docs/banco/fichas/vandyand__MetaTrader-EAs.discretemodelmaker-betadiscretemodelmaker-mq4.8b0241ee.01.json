@@ -1,0 +1,169 @@
+{
+  "nombre": "Comparación de aperturas por tabla de índices (modelo discreto)",
+  "descripcion": "El EA guarda las aperturas de las 30 últimas barras y, al abrir cada barra nueva, compara las que indica una fila de una tabla de combinaciones (elegida por los parámetros iterater y sell_iterater). La condición larga exige que las aperturas elegidas estén en orden estrictamente decreciente, y la corta usa otra fila con la misma comparación. Según alg_vers se abre una sola posición, con SL/TP fijos o cerrando por la condición contraria. Con los valores por defecto no ejecuta ningún algoritmo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "182-191,221-452",
+    "descripcion": "Depende de alg_vers: SL/TP fijos (10), cierre por condición inversa (20, 31, 33, 34) o condición de salida independiente (30, 32).",
+    "parametros": {
+      "alg_vers": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "28-29,240,267",
+    "descripcion": "Stop fijo en puntos (StopLoss, 0 por defecto) con use_sl=true, o siempre en la versión 10.",
+    "parametros": {
+      "StopLoss": 0,
+      "use_sl": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "30,240",
+    "descripcion": "Take profit fijo en puntos, solo en la versión 10 (0 por defecto).",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "22,182-191",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "ningún case lo cubre: no se llama a ningún algoritmo"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla única para la condición larga"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila para la condición corta"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "solo versión 31"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "solo versión 31"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "use_sl",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de variables comparables"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "número de variables por comparación"
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El EA decide en la apertura de la barra nueva con Open[0] (apertura de la barra recién abierta); habría que desplazar los índices para evaluar al cierre de la barra."
+  ],
+  "ambiguedades": [
+    "Con alg_vers=0 por defecto el switch cae en default y solo lanza una alerta: no hay regla de entrada con los valores por defecto (líneas 22, 182-191).",
+    "iterater y sell_iterater valen 0 por defecto, así que LongCond y ShortCond coinciden y la condición 'LongCond && !ShortCond' nunca se cumple (líneas 24-25, 239-243).",
+    "La regla real depende de filas de una tabla generada en OnInit y del algoritmo elegido en la optimización, no de una lógica fija; no se puede expresar como árbol (líneas 80-105, 227-237).",
+    "Solo se rellenan las aperturas Open[0..29] en variables; las variables 30-999 quedan a 0, pero num_input_types=25 no lo contradice (líneas 163,177-179)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, iterater y sell_iterater (y los de salida) a valores concretos; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers y las filas de la tabla; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-betadiscretemodelmaker-mq4.8b0241ee.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/BetaDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "8b0241ee71fc494451e7928fa5716de5ae2c0c1d0e671c1d2b7bb0086c7c3c1d",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:44:51-04:00"
+  }
+}
