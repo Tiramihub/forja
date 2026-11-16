@@ -17,7 +17,7 @@
 
 - la tasa base se calcula con las barras de las mismas horas del servidor (la de la barra de
   entrada) en que entra la regla, ponderadas por la parte de sus contratos que entra a cada hora;
-- un contrato solo vale si entre la barra de entrada y la de vencimiento no falta ninguna barra;
+- un contrato solo vale si entre la barra de la señal y la de vencimiento no falta ninguna barra;
 - se mide un solo lado por señal (la campaña del banco no mide la inversa);
 - el examen del holdout quita los contratos de barras de spread anómalo, como la campaña.
 """
@@ -90,16 +90,17 @@ class Resultados:
 
 
 def hay_hueco(ts: np.ndarray, paso_ns: int, vencimiento: int) -> np.ndarray:
-    """Por barra *t*: si al contrato abierto tras su cierre le falta alguna barra entre la de
-    entrada (*t + 1*) y la de vencimiento (*t + N*), es decir, si sus marcas de tiempo no van
-    seguidas a la distancia de la temporalidad. Un contrato de una sola barra no puede tener
-    hueco. Donde no existe *t + N* da falso (ya no es válido por eso)."""
+    """Por barra *t*: si al contrato le falta alguna barra entre la de la señal (*t*) y la de
+    vencimiento (*t + N*), es decir, si sus marcas de tiempo no van seguidas a la distancia de la
+    temporalidad. Cuenta también el salto de la señal a la entrada: una señal del viernes que entra
+    el domingo es una señal de 48 horas, no la regla. Donde no existe *t + N* da falso (ya no es
+    válido por eso)."""
     ts = np.asarray(ts, np.int64)
     n = len(ts)
     out = np.zeros(n, bool)
-    if vencimiento > 1 and n > vencimiento:
+    if vencimiento >= 1 and n > vencimiento:
         t = np.arange(n - vencimiento)
-        out[t] = ts[t + vencimiento] - ts[t + 1] != (vencimiento - 1) * int(paso_ns)
+        out[t] = ts[t + vencimiento] - ts[t] != vencimiento * int(paso_ns)
     return out
 
 

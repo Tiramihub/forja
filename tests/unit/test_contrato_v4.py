@@ -84,19 +84,11 @@ def test_la_hora_es_la_de_la_barra_de_entrada() -> None:
 def test_hay_hueco_a_mano() -> None:
     paso = 10
     ts = np.array([0, 10, 20, 30, 100, 110, 120, 130])  # falta de la 30 a la 100
-    # Un contrato abierto tras la barra t entra en t + 1 y vence en t + v.
-    assert not hay_hueco(ts, paso, 1).any()  # una sola barra: nada que falte
-    assert hay_hueco(ts, paso, 3).tolist() == [False, True, True, False, False, False, False, False]
-    assert hay_hueco(ts, paso, 2).tolist() == [
-        False,
-        False,
-        True,
-        False,
-        False,
-        False,
-        False,
-        False,
-    ]
+    # El contrato va de la barra de la señal t a la de vencimiento t + N (señal, entrada y salida).
+    f, v = False, True
+    assert hay_hueco(ts, paso, 1).tolist() == [f, f, f, v, f, f, f, f]
+    assert hay_hueco(ts, paso, 2).tolist() == [f, f, v, v, f, f, f, f]
+    assert hay_hueco(ts, paso, 3).tolist() == [f, v, v, v, f, f, f, f]
 
 
 def test_el_contrato_del_viernes_que_se_liquida_el_domingo_queda_fuera() -> None:
@@ -108,10 +100,13 @@ def test_el_contrato_del_viernes_que_se_liquida_el_domingo_queda_fuera() -> None
     assert ts[t + 3] - ts[t + 1] > 2 * TF_NS["H1"]  # cruza el fin de semana
     v3, v4 = resultados(m, 3), resultados(m, 3, sin_huecos=True)
     assert v3.valido[t] and not v4.valido[t]
-    # Solo cambian los contratos que cruzan un hueco: v - 1 por cada hueco.
+    # La señal de la última barra del viernes entra el domingo: tampoco vale (48 horas de señal).
+    t = int(viernes[1])
+    assert ts[t + 1] - ts[t] > TF_NS["H1"] and v3.valido[t] and not v4.valido[t]
+    # Solo cambian los contratos que cruzan un hueco: v por cada hueco.
     huecos = int((np.diff(ts) != TF_NS["H1"]).sum())
     assert huecos >= 3
-    assert int((v3.valido & ~v4.valido).sum()) == 2 * huecos
+    assert int((v3.valido & ~v4.valido).sum()) == 3 * huecos
     assert (v4.huecos == (v3.valido & ~v4.valido)).all()
     assert (v4.gana_largo == (v3.gana_largo & v4.valido)).all()
 

@@ -82,7 +82,8 @@ def nuevo_seguimiento(
     if b.get("contrato", "3") != "3":
         raise ValueError(
             "el seguimiento mide con el contrato 3: una regla medida con el contrato "
-            f"{b['contrato']} no se congela todavía (se mezclarían las dos medidas)"
+            f"{b['contrato']} no se congela todavía. Se habilita cuando haya candidatas del banco "
+            "y se decida entonces lo exigido de la prueba de Wald"
         )
     if not 0.0 < alfa < 1.0 or tope < 1:
         raise ValueError("el nivel de error va entre 0 y 1 y el tope es de al menos 1 contrato")

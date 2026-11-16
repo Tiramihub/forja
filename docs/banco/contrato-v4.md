@@ -8,7 +8,7 @@ holdout.
 | Cambio | Dónde |
 |---|---|
 | Tasa base por hora: se calcula solo con las barras cuya entrada cae en las mismas horas del servidor que las de la regla, ponderadas por la parte de sus contratos de cada hora (mismo lado). Lo exigido sigue siendo el mayor entre el equilibrio y esa base | `core/binarias/__init__.py`: `medir_v4`, `hora_de_entrada` |
-| Sin huecos: el contrato solo vale si entre la barra de entrada (*t+1*) y la de vencimiento (*t+N*) las marcas de tiempo van seguidas a la distancia de la temporalidad. Los descartados se cuentan (`huecos`) | `hay_hueco`, `resultados(..., sin_huecos=True)` |
+| Sin huecos: el contrato solo vale si desde la barra de la señal (*t*) hasta la de vencimiento (*t+N*) las marcas de tiempo van seguidas a la distancia de la temporalidad (cuenta también el salto de la señal a la entrada: una señal del viernes que entra el domingo es una señal de 48 horas). Los descartados se cuentan (`huecos`) | `hay_hueco`, `resultados(..., sin_huecos=True)` |
 | Una dirección: `cb.descubrir(..., direcciones=(1,))` mide solo ese lado; `medir_v4` ya mide un lado | `core/binarias/campana.py` |
 | El examen del holdout quita los contratos de barras anómalas (y los huecos), como la campaña | `medida_examen` en `core/flujos/binarias.py` |
 
@@ -21,7 +21,8 @@ mismas pruebas. La medida v4 es `MedidaV4` (añade `huecos` y `contrato`). CLI: 
 
 **El seguimiento sigue con el 3.** `forja seguimiento` no se ha tocado en su medida y da exactamente lo
 mismo que antes (ver abajo). `nuevo_seguimiento` se niega a congelar una regla medida con el 4: no se
-mezclan dos medidas en una misma prueba de Wald. Si hace falta, es una decisión aparte.
+mezclan dos medidas en una misma prueba de Wald. El bloqueo es provisional: se habilita cuando haya candidatas del banco, y entonces se decide lo
+exigido de la prueba de Wald.
 
 ## Cuánto cambian las cifras anteriores
 
@@ -31,14 +32,19 @@ Misma regla, largo a 3 barras, pago del 80 %:
 
 | Tramo | Contrato 3 | Contrato 4 |
 |---|---|---|
-| Descubrimiento | 1305 / 2182 = 59,81 %, base 49,71 %, p 3,31e-5 | 1305 / 2181 = 59,83 %, base 49,71 %, p 2,97e-5 (10 descartados por hueco) |
-| Confirmación | 971 / 1619 = 59,98 %, base 49,95 %, p 1,81e-4 | 971 / 1618 = 60,01 %, base 49,92 %, p 1,62e-4 (8 descartados por hueco) |
+| Descubrimiento | 1305 / 2182 = 59,81 %, base 49,71 %, p 3,31e-5 | 1303 / 2178 = 59,83 %, base 49,70 %, p 3,13e-5 (40 descartados por hueco) |
+| Confirmación | 971 / 1619 = 59,98 %, base 49,95 %, p 1,81e-4 | 971 / 1618 = 60,01 %, base 49,92 %, p 1,62e-4 (73 descartados por hueco) |
 
-Un contrato menos por tramo y nada más. La regla no entra a una hora concreta, así que la tasa base
+Unos pocos contratos menos por tramo (4 y 1) y nada más. La regla no entra a una hora concreta, así que la tasa base
 por hora casi coincide con la global (49,7 % frente a 49,7 %): lo exigido sigue siendo el equilibrio
 (55,6 %). AUDNZD no cambia.
 
 ### La campaña entera con el contrato 4
+
+**Aviso:** esta comparación se hizo con la continuidad de *t+1* a *t+N* (la primera versión del
+contrato 4, antes de contar también el salto de la señal a la entrada) y **no se repite**. Con la
+continuidad desde *t* se descartan algo más de contratos (en AUDNZD, 40 en vez de 10 en el
+descubrimiento); lo demás de esta sección es de aquella versión.
 
 Los patrones de la fase 9 sobre los mismos datos, midiendo todavía los dos lados (para poder
 compararla con la anterior; la «una dirección» es para las señales del banco). Huella
@@ -85,6 +91,3 @@ campo `actualizado`.
 
 - La campaña sobre grafos del banco y su matriz (otro trabajo).
 - No hay prueba del contrato 4 sobre el holdout real (a propósito).
-- La señal de entrada y la barra *t+1* se comprueban consecutivas solo entre *t+1* y *t+N*, como dice
-  el plan; si la barra de la señal y la de entrada no son consecutivas (señal el viernes, entrada el
-  domingo), el contrato vale.
