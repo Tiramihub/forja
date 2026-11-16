@@ -36,4 +36,6 @@
 - Las medidas binarias hechas con el contrato anterior no son comparables con las nuevas; antes de
   cambiarlo se reproducen las cifras de la campaña anterior y de AUDNZD, y se dice cuánto cambian.
   El seguimiento de AUDNZD, ya congelado, sigue con su contrato.
-- Si el banco no llega a 50 reglas montables, o la campaña no confirma nada, ese es el resultado.
+- Si la campaña no confirma nada, ese es el resultado.
+- **Cambio (Adrián, 2026-11-16):** el mínimo de 50 reglas montables deja de cerrar la fase: se
+  intenta llegar a 50 con una fuente más y, si no se llega, se mide lo que haya.

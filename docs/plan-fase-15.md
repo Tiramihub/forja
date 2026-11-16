@@ -313,6 +313,16 @@ cierran la fase.
   el contrato 3 (sin barras anómalas) son 1305 de 2182 (59,8 %) en el descubrimiento y 971 de 1619
   (60,0 %) en la confirmación.
 
+- **El mínimo de 50 reglas (decisión de Adrián, 2026-11-16):** el banco de los 29 repositorios
+  dio 14 fichas montables (28 reglas contando cada lado). Adrián decide: intentar llegar a 50 y,
+  si no se llega, medir lo que haya. Para acercarse se añade una fuente con licencia,
+  `freqtrade/freqtrade-strategies` (GPL-3.0): estrategias en Python que deciden con la vela
+  cerrada, casi todas en 5 minutos, escritas para cripto y medidas aquí en divisas y oro. Sus
+  candidatos se fijan antes de leerlos y todo queda registrado antes de la primera medida.
+- **Lo que limita la fecha de publicación:** el tramo de confirmación empieza hacia 2014-2015 y el
+  holdout entre 2022 y 2024 según el activo. Una regla publicada después solo puede ser candidata
+  por su tramo posterior a la fecha, y si se publicó después del holdout, solo por el seguimiento.
+
 ## Auditoría (2026-11-15)
 
 **Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los
