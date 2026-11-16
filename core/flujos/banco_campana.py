@@ -43,6 +43,7 @@ RUTA_MATRIZ = RAIZ_REPO / "docs" / "banco" / "matriz.json"
 RUTA_RECUENTO = RAIZ_REPO / "docs" / "banco" / "recuento.json"
 RUTA_INFORME = RAIZ_REPO / "docs" / "banco" / "campana-binaria.md"
 RUTA_TIEMPOS = RAIZ_REPO / "docs" / "banco" / "tiempos.json"
+RUTA_CALIBRACION = RAIZ_REPO / "docs" / "banco" / "calibracion.json"
 NOTA = "Resultados sobre datos pasados."
 
 
@@ -583,25 +584,98 @@ def _num(v: Any) -> str:
     return "—"
 
 
-def _del_recuento(recuento: dict[str, Any] | None, *claves: str) -> str:
-    if not recuento:
-        return "—"
-    for k in claves:
-        if k in recuento:
-            return _num(recuento[k])
-    return "—"
+def _cifras_recuento(rec: dict[str, Any] | None) -> dict[str, str]:
+    """Fuentes (ficheros leídos), fichas válidas, fichas montables y reglas montables de
+    `recuento.json` (`ficheros`, `fichas`, `montables`); también las claves planas antiguas. Lo que
+    no esté, un guion."""
+    vacio = {"ficheros": "—", "fichas": "—", "montables": "—", "reglas": "—"}
+    if not rec:
+        return vacio
+    f, fi, mo = rec.get("ficheros"), rec.get("fichas"), rec.get("montables")
+    out = dict(vacio)
+    if isinstance(f, dict):
+        out["ficheros"] = _num(f.get("leidos", f.get("candidatos")))
+    elif "fuentes" in rec:
+        out["ficheros"] = _num(rec["fuentes"])
+    if isinstance(fi, dict) and "total" in fi:
+        out["fichas"] = _num(int(fi["total"]) - len(fi.get("invalidas") or []))
+    elif fi is not None and not isinstance(fi, dict):
+        out["fichas"] = _num(fi)
+    if isinstance(mo, dict):
+        out["montables"] = _num(mo.get("fichas"))
+        out["reglas"] = _num(mo.get("reglas"))
+    elif "montables_binaria" in rec:
+        out["reglas"] = _num(rec["montables_binaria"])
+    return out
 
 
-def informe_md(datos: dict[str, Any], recuento: dict[str, Any] | None = None) -> str:
+def _g(x: float | None) -> str:
+    return "—" if x is None else f"{x:.3g}".replace(".", ",")
+
+
+def _tabla_calibracion(cal: dict[str, Any] | None) -> list[str]:
+    """La calibración: señales al azar (cuántas pasadas dan algo) y ventaja plantada (cuántas veces
+    la cadena entera la detecta, por acierto plantado y número de contratos)."""
+    if not cal:
+        return []
+    out = ["## Calibración", ""]
+    az = cal.get("azar")
+    if az:
+        muestra = (
+            f"; muestra de la matriz: {az['muestra']['descripcion']}" if az.get("muestra") else ""
+        )
+        cumple = "se cumple" if az["cumple"] else "NO se cumple"
+        out += [
+            "**Señales al azar**, con la misma frecuencia por hora que cada regla "
+            f"({az['semillas']} semillas{muestra}): {az['pasadas_con_alguna']} de "
+            f"{az['semillas']} pasadas tienen alguna hipótesis confirmada o candidata (criterio: "
+            f"como mucho {az['maximo']}; {cumple}).",
+            "",
+            "| Semilla | Hipótesis | Confirmadas | Candidatas |",
+            "|---|---|---|---|",
+        ]
+        out += [
+            f"| {x['semilla']} | {x['hipotesis']} | {x['confirmadas']} | {x['candidatas']} |"
+            for x in az["por_semilla"]
+        ]
+        out.append("")
+    pl = cal.get("plantada")
+    if pl:
+        out += [
+            f"**Ventaja plantada** en {pl['activo']} {pl['tf']} (copia en memoria) en la entrada "
+            f"de las barras de las {pl['hora']}:00 del servidor, vencimiento 1, "
+            f"{pl['repeticiones']} repeticiones por celda; la prueba se corrige como si la matriz "
+            f"de {pl['familia']} pruebas estuviera entera. Detección de la cadena entera "
+            "(descubrimiento y confirmación):",
+            "",
+            "| Acierto plantado | Acierto medido | Contratos (descubrimiento) | Detectada |",
+            "|---|---|---|---|",
+        ]
+        out += [
+            f"| {_pct(x['acierto_objetivo'])} | {_pct(x['acierto_medio'])} | {x['contratos']} | "
+            f"{x['detectadas']} de {x['repeticiones']} |"
+            for x in pl["filas"]
+        ]
+        out.append("")
+    return out
+
+
+def informe_md(
+    datos: dict[str, Any],
+    recuento: dict[str, Any] | None = None,
+    calibracion: dict[str, Any] | None = None,
+) -> str:
     """El informe de la campaña como texto. Las fuentes, las fichas y las montables salen de
     `docs/banco/recuento.json`; si no existe, esa parte queda vacía."""
     e = datos["embudo"]
+    rc = _cifras_recuento(recuento)
     out = [
         "# Campaña binaria del banco de reglas",
         "",
         f"Contrato {datos['contrato']} (tasa base por hora, sin huecos, sin barras anómalas, "
         "un solo "
-        f"lado por regla), pago del {_pct(datos['pago'])}, vencimientos "
+        f"lado por regla; la tasa base se estratifica por hora y por el signo de la barra de la "
+        f"señal), pago del {_pct(datos['pago'])}, vencimientos "
         f"{', '.join(str(v) for v in datos['vencimientos'])}. Huella `{datos['huella'][:16]}`. "
         f"Activos: {len(datos['activos'])}.",
         "",
@@ -609,10 +683,10 @@ def informe_md(datos: dict[str, Any], recuento: dict[str, Any] | None = None) ->
         "",
         "| Etapa | Número |",
         "|---|---|",
-        f"| Fuentes | {_del_recuento(recuento, 'fuentes', 'n_fuentes')} |",
-        f"| Fichas | {_del_recuento(recuento, 'fichas', 'n_fichas')} |",
-        "| Reglas montables en binarias | "
-        f"{_del_recuento(recuento, 'montables_binaria', 'montables_binarias', 'montables')} |",
+        f"| Ficheros de fuentes leídos | {rc['ficheros']} |",
+        f"| Fichas válidas | {rc['fichas']} |",
+        f"| Fichas montables | {rc['montables']} |",
+        f"| Reglas montables (un grafo por lado) | {rc['reglas']} |",
         f"| Combinaciones de la matriz | {e['matriz']} |",
         f"| Pruebas medidas (matriz con {datos['minimo']} contratos o más) | {e['pruebas']} |",
         f"| Hipótesis (q < 0,05 y estables en tercios) | {e['hipotesis']} |",
@@ -629,20 +703,25 @@ def informe_md(datos: dict[str, Any], recuento: dict[str, Any] | None = None) ->
         out += ["Ninguna regla es candidata.", ""]
     else:
         out += [
-            "| Regla | Activo | TF | Lado | Venc. | Publicación | Estado | Confirmación | "
-            "Tramo posterior |",
+            "| Regla | Activo | TF | Lado | Venc. | Publicación | Estado | Confirmación "
+            "(exigido; solo por hora) | Tramo posterior (p; umbral) |",
             "|---|---|---|---|---|---|---|---|---|",
         ]
         for h in cands:
             c, q = h["confirmacion"], h["posterior"]
-            conf = f"{c['n']} contratos, {_pct(c['acierto'])} frente a {_pct(c['exigido'])}"
+            conf = (
+                f"{c['n']} contratos, {_pct(c['acierto'])} frente a {_pct(c['exigido'])} "
+                f"({_pct(c.get('base_hora'))})"
+            )
             if h["contaminada"]:
                 conf += " (contaminada: no cuenta)"
-            post = (
-                "—"
-                if q is None
-                else f"{q['n']} contratos, {_pct(q['acierto'])} frente a {_pct(q['exigido'])}"
-            )
+            post = "—"
+            if q is not None:
+                cd = h.get("candidatura") or {}
+                post = (
+                    f"{q['n']} contratos, {_pct(q['acierto'])} frente a {_pct(q['exigido'])} "
+                    f"(p {_g(q.get('p'))}; umbral {_g(cd.get('umbral'))}, m = {cd.get('m', '—')})"
+                )
             out.append(
                 f"| {h['regla']} | {h['simbolo']} | {h['tf']} | {h['lado']} | {h['vencimiento']} | "
                 f"{h['publicacion'][:10]} | {h['estado']} | {conf} | {post} |"
@@ -659,27 +738,39 @@ def informe_md(datos: dict[str, Any], recuento: dict[str, Any] | None = None) ->
         ]
         out.append("")
     out += [
-        "Una confirmación en un tramo que la regla pudo ver al publicarse no cuenta (contaminada); "
-        f"entonces la candidata necesita {bc.MIN_POSTERIOR} contratos o más del tramo posterior "
-        "con "
-        "acierto por encima de lo exigido. Las candidatas no son resultados: pasan al examen del "
-        "holdout (con permiso) y al seguimiento.",
+        "Una confirmación en un tramo que la regla pudo ver al publicarse no cuenta "
+        "(contaminada) y "
+        "no entra en la corrección de las demás. Entonces la candidata necesita las tres a la vez: "
+        f"{bc.MIN_POSTERIOR} contratos o más del tramo posterior a su fecha, una binomial a una "
+        "cola de ese tramo con p menor que 0,05 entre m (las contaminadas con tramo posterior "
+        "medible de toda la campaña) y que su confirmación contaminada no la contradiga (acierto "
+        "por encima de lo exigido). Las candidatas no son resultados: pasan al examen del "
+        "holdout (con permiso, con el umbral dividido entre las examinadas) y al seguimiento.",
         "",
-        NOTA,
+        "Las reglas se evalúan al cierre de la barra y entran en la apertura de la siguiente; una "
+        "regla que la fuente decide dentro de la barra es una regla derivada, no la original.",
         "",
     ]
+    out += _tabla_calibracion(calibracion)
+    out += [NOTA, ""]
     return "\n".join(out)
 
 
 def escribir_informe(
-    carpeta: Path, salida: Path = RUTA_INFORME, recuento: Path | None = RUTA_RECUENTO
+    carpeta: Path,
+    salida: Path = RUTA_INFORME,
+    recuento: Path | None = RUTA_RECUENTO,
+    calibracion: Path | None = RUTA_CALIBRACION,
 ) -> Path:
     datos = json.loads((Path(carpeta) / "campana.json").read_text(encoding="utf-8"))
     rec = None
     if recuento is not None and Path(recuento).exists():
         rec = json.loads(Path(recuento).read_text(encoding="utf-8"))
+    cal = None
+    if calibracion is not None and Path(calibracion).exists():
+        cal = json.loads(Path(calibracion).read_text(encoding="utf-8"))
     Path(salida).parent.mkdir(parents=True, exist_ok=True)
-    Path(salida).write_text(informe_md(datos, rec), encoding="utf-8")
+    Path(salida).write_text(informe_md(datos, rec, cal), encoding="utf-8")
     return Path(salida)
 
 

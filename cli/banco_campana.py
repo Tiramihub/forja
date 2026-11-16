@@ -93,16 +93,45 @@ def _informe(args: argparse.Namespace) -> int:
         if not hechas:
             raise ErrorBanco("no hay ninguna campaña del banco terminada")
         carpeta = hechas[-1].parent
-    ruta = fb.escribir_informe(carpeta, Path(args.salida), Path(args.recuento))
+    ruta = fb.escribir_informe(carpeta, Path(args.salida), Path(args.recuento),
+                               Path(args.calibracion))  # fmt: skip
     print(f"  informe: {ruta}")
+    return 0
+
+
+def _calibrar(args: argparse.Namespace) -> int:
+    from core.flujos import banco_calibracion as fc
+
+    almacen = Almacen(raiz_almacen())
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        if args.tipo == "azar":
+            az = fc.calibrar_azar(
+                almacen=almacen, registro=registro, indice=Path(args.indice),
+                raiz=Path(args.raiz) if args.raiz else None, matriz_ruta=Path(args.matriz),
+                salida=Path(args.salida),
+                activos=[a.upper() for a in args.activos] if args.activos else None,
+                semillas=args.semillas, muestra=args.muestra, workers=args.workers,
+            )  # fmt: skip
+            print(f"  {az['pasadas_con_alguna']} de {az['semillas']} pasadas con alguna hipótesis "
+                  f"confirmada o candidata (como mucho {az['maximo']}): "
+                  f"{'se cumple' if az['cumple'] else 'NO se cumple'}")  # fmt: skip
+        else:
+            pl = fc.calibrar_plantada(
+                almacen=almacen, registro=registro, matriz_ruta=Path(args.matriz),
+                salida=Path(args.salida), activo=args.activo, tf=args.tf, hora=args.hora,
+                repeticiones=args.repeticiones,
+            )  # fmt: skip
+            for f in pl["filas"]:
+                print(f"  plantado {f['acierto_objetivo']:.0%} con {f['contratos']} contratos: "
+                      f"{f['detectadas']} de {f['repeticiones']}")  # fmt: skip
+    print(f"  escrito en {args.salida}")
     return 0
 
 
 def _despachar(args: argparse.Namespace) -> int:
     try:
-        return {"matriz": _matriz, "medir": _medir, "tiempos": _tiempos, "informe": _informe}[
-            args.accion
-        ](args)
+        return {"matriz": _matriz, "medir": _medir, "tiempos": _tiempos, "informe": _informe,
+                "calibrar": _calibrar}[args.accion](args)  # fmt: skip
     except (ErrorBanco, OSError, KeyError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -132,8 +161,20 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     q.add_argument("--activo", required=True)
     q.add_argument("--reglas", type=int, default=20, help="número de reglas (20)")
     q.add_argument("--salida", default=str(fb.RUTA_TIEMPOS))
+    q = acciones.add_parser("calibrar", help="calibración: señales al azar o ventaja plantada")
+    q.add_argument("tipo", choices=["azar", "plantada"])
+    comun(q)
+    q.add_argument("--matriz", default=str(fb.RUTA_MATRIZ))
+    q.add_argument("--salida", default=str(fb.RUTA_CALIBRACION))
+    q.add_argument("--semillas", type=int, default=20, help="azar: semillas (20)")
+    q.add_argument("--muestra", type=int, help="azar: filas de la matriz (por defecto, todas)")
+    q.add_argument("--activo", help="plantada: activo (por defecto, el primero de la matriz)")
+    q.add_argument("--tf", default="M5", help="plantada: temporalidad (M5)")
+    q.add_argument("--hora", type=int, default=10, help="plantada: hora del servidor (10)")
+    q.add_argument("--repeticiones", type=int, default=10, help="plantada: por celda (10)")
     q = acciones.add_parser("informe", help="escribe docs/banco/campana-binaria.md")
     q.add_argument("--carpeta", help="resultados/banco-<huella> (por defecto, la última)")
     q.add_argument("--salida", default=str(fb.RUTA_INFORME))
     q.add_argument("--recuento", default=str(fb.RUTA_RECUENTO))
+    q.add_argument("--calibracion", default=str(fb.RUTA_CALIBRACION))
     p.set_defaults(func=_despachar)

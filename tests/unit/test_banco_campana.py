@@ -638,3 +638,149 @@ def test_la_temporalidad_la_pone_la_campana_no_el_grafo(
     ).senal(next(x for x in bc.cargar_indice(entorno["indice"], entorno["raiz"])
                  if x.id == "r.sube3.corto"), m)  # fmt: skip
     assert (bc.SenalesDeGrafos([r], tmp_path).senal(r, m) == esperada).all()
+
+
+def test_el_informe_lee_el_recuento_real_y_dice_lo_de_la_calibracion(
+    corrida: dict[str, Any], tmp_path: Path
+) -> None:
+    rec = {"ficheros": {"candidatos": 235, "leidos": 230}, "fichas": {"total": 227,
+           "invalidas": ["a", "b"]}, "montables": {"fichas": 41, "reglas": 53}}  # fmt: skip
+    cal = {
+        "azar": {"semillas": 20, "pasadas_con_alguna": 1, "maximo": 1, "cumple": True,
+                 "muestra": None, "por_semilla": [{"semilla": 0, "hipotesis": 2, "confirmadas": 0,
+                                                   "candidatas": 1}]},
+        "plantada": {"activo": "EURUSD", "tf": "M5", "hora": 10, "repeticiones": 10,
+                     "familia": 24000, "filas": [{"acierto_objetivo": 0.6, "acierto_medio": 0.598,
+                                                  "contratos": 2000, "detectadas": 7,
+                                                  "repeticiones": 10}]},
+    }  # fmt: skip
+    texto = fb.informe_md(corrida["r"].datos, rec, cal)
+    assert "| Ficheros de fuentes leídos | 230 |" in texto and "| Fichas válidas | 225 |" in texto
+    assert (
+        "| Fichas montables | 41 |" in texto
+        and "| Reglas montables (un grafo por lado) | 53 |" in texto
+    )
+    assert "## Calibración" in texto and "7 de 10" in texto and "1 de 20 pasadas" in texto
+    assert "al cierre de la barra" in texto and "regla derivada" in texto
+    assert "solo por hora" in texto and texto.count("Resultados sobre datos pasados.") == 1
+
+
+# --- Calibración (plan §6, punto 8) ------------------------------------------------------------
+
+
+def test_la_senal_al_azar_conserva_los_encendidos_por_hora(entorno: dict[str, Any]) -> None:
+    from core.banco import calibracion as cal
+    from core.binarias import encendidos, hora_de_entrada
+
+    m = _mercado(entorno["almacen"], "EURUSD")
+    t = cm.tramos(m, cm.REPARTO)
+    reglas = bc.cargar_indice(entorno["indice"], entorno["raiz"])
+    real = bc.SenalesDeGrafos(reglas, entorno["raiz"]).senal(reglas[1], m)
+    hora = hora_de_entrada(m)
+    a = cal.senal_al_azar(real, hora, t, np.random.default_rng(1))
+    b = cal.senal_al_azar(real, hora, t, np.random.default_rng(1))
+    c = cal.senal_al_azar(real, hora, t, np.random.default_rng(2))
+    assert (a == b).all() and not (a == c).all() and not (a == real).all()
+    for tramo in (t.descubrimiento, t.confirmacion):
+        er, ea = encendidos(real) & tramo, encendidos(a) & tramo
+        por_hora_real = np.bincount(hora[er], minlength=24)
+        por_hora_azar = np.bincount(hora[a & tramo], minlength=24)  # las elegidas, por hora
+        assert (por_hora_real == por_hora_azar).all()
+        assert abs(int(ea.sum()) - int(er.sum())) <= 0.05 * int(er.sum())  # las que se pegan
+    assert not (a & ~(t.descubrimiento | t.confirmacion)).any()
+
+
+def test_la_fuente_al_azar_es_determinista_por_semilla(entorno: dict[str, Any]) -> None:
+    from core.banco import calibracion as cal
+
+    reglas = bc.cargar_indice(entorno["indice"], entorno["raiz"])
+    base = bc.SenalesDeGrafos(reglas, entorno["raiz"])
+    m = _mercado(entorno["almacen"], "EURUSD")
+    x = cal.FuenteAzar(base, 3).senal(reglas[0], m)
+    assert (x == cal.FuenteAzar(base, 3).senal(reglas[0], m)).all()
+    assert not (x == cal.FuenteAzar(base, 4).senal(reglas[0], m)).all()
+    assert not (x == cal.FuenteAzar(base, 3).senal(reglas[1], m)).all()  # otra regla, otra señal
+
+
+def test_calibrar_azar_sin_ventaja_no_confirma_nada_y_se_reanuda(
+    entorno: dict[str, Any], corrida: dict[str, Any], tmp_path: Path
+) -> None:
+    from core.flujos import banco_calibracion as fc
+
+    a = entorno["almacen"]
+    salida = tmp_path / "calibracion.json"
+    kw = dict(almacen=a, indice=entorno["indice"], raiz=entorno["raiz"],
+              matriz_ruta=entorno["raiz"] / "matriz.json", salida=salida,
+              activos=["EURUSD", "GBPUSD"], semillas=3)  # fmt: skip
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        antes = _n(reg)
+        az = fc.calibrar_azar(registro=reg, **kw)  # type: ignore[arg-type]
+        despues = _n(reg)
+        assert despues > antes
+        otra = fc.calibrar_azar(registro=reg, **kw)  # type: ignore[arg-type]
+        assert _n(reg) == despues  # reanudar no duplica pruebas
+        filas = reg._con.execute(
+            "SELECT params_json, cuenta_seleccion FROM prueba WHERE id > ?", (antes,)
+        ).fetchall()
+    assert otra == az
+    assert az["semillas"] == 3 and len(az["por_semilla"]) == 3 and az["maximo"] == 1
+    assert az["pasadas_con_alguna"] == 0 and az["cumple"]
+    assert all(x["candidatas"] == 0 and x["confirmadas"] == 0 for x in az["por_semilla"])
+    # Marcadas como calibración y fuera de la N de selección.
+    assert all(
+        '"calibracion":"azar-s' in f["params_json"] and f["cuenta_seleccion"] == 0 for f in filas
+    )
+    assert json.loads(salida.read_text(encoding="utf-8"))["azar"] == az
+
+
+def test_la_muestra_de_la_matriz_se_fija_por_hash_antes_de_correr(
+    corrida: dict[str, Any],
+) -> None:
+    from core.banco import calibracion as cal
+
+    mz = corrida["matriz"]
+    m1 = cal.muestra_de_la_matriz(mz, 4)
+    assert m1 == cal.muestra_de_la_matriz(mz, 4) and len(m1["claves"]) == 4
+    assert set(m1["claves"]) <= {cal.clave_fila(f) for f in mz["filas"] if f["mide"]}
+    assert "4 de" in m1["descripcion"]
+    assert cal.muestra_de_la_matriz(mz, None) is None
+
+
+def test_plantar_una_ventaja_da_el_acierto_pedido_sin_tocar_el_original(
+    entorno: dict[str, Any],
+) -> None:
+    from core.banco import calibracion as cal
+    from core.binarias import contratos, estratos, medir_v4, resultados_de
+
+    m = _mercado(entorno["almacen"], "GBPUSD")
+    original = m.barra.c.copy()
+    rng = np.random.default_rng(0)
+    entradas = cal.elegir_entradas(m, 10, 1000, rng)
+    assert entradas.sum() == 1000
+    for objetivo in (0.55, 0.65):
+        p = cal.plantar_ventaja(m, entradas, objetivo)
+        assert (m.barra.c == original).all()  # el original, intacto
+        r = resultados_de(p, 1, "4")
+        med = medir_v4(r, entradas, +1, 0.8, np.ones(m.barra.n, bool), estratos(p))
+        assert abs(med.acierto - objetivo) < 0.04 and med.n > 700
+    assert contratos is not None
+
+
+def test_calibrar_plantada_detecta_lo_grande_y_no_lo_inexistente(
+    entorno: dict[str, Any], corrida: dict[str, Any], tmp_path: Path
+) -> None:
+    from core.flujos import banco_calibracion as fc
+
+    a = entorno["almacen"]
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        antes = _n(reg)
+        pl = fc.calibrar_plantada(
+            almacen=a, registro=reg, matriz_ruta=entorno["raiz"] / "matriz.json",
+            salida=tmp_path / "cal.json", activo="EURUSD", tf="M15", hora=10,
+            aciertos=(0.50, 0.70), contratos=(500,), repeticiones=3,
+        )  # fmt: skip
+        assert _n(reg) == antes  # no anota pruebas: son copias en memoria
+    por = {(f["acierto_objetivo"], f["contratos"]): f for f in pl["filas"]}
+    assert por[(0.7, 500)]["detectadas"] == 3 and por[(0.5, 500)]["detectadas"] == 0
+    assert pl["activo"] == "EURUSD" and pl["familia"] == corrida["matriz"]["pruebas"]
+    assert json.loads((tmp_path / "cal.json").read_text(encoding="utf-8"))["plantada"] == pl
