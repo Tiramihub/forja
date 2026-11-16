@@ -218,7 +218,11 @@ es `cruza_arriba`.
 - `volume > 0` es una guarda de datos, no una condición: se omite y se anota en `cambios`. Una
   condición real sobre el volumen (volumen frente a su media, etc.) no está en el vocabulario: el
   árbol de ese lado es `null` y se declara.
-- Los parámetros de hyperopt (`IntParameter(..., default=X)`) valen su `default`.
+- Parámetros de hyperopt: si la clase define `buy_params`, `sell_params`, `entry_params` o
+  `exit_params` con el nombre del parámetro, **ese** es el valor que usa el código por defecto
+  (freqtrade lo carga sobre el parámetro al arrancar) y es el que va al árbol; si no, vale el
+  `default` de `IntParameter`/`DecimalParameter`. No es una ambigüedad: anota en la `nota` del
+  parámetro de dónde sale el valor.
 - Un indicador calculado sobre un precio que no es el cierre (por ejemplo Bollinger sobre el precio
   típico) no se puede expresar: no lo conviertas en el del cierre; declara la ambigüedad.
 - Un indicador de otra temporalidad (`informative`) lleva su `temporalidad`.

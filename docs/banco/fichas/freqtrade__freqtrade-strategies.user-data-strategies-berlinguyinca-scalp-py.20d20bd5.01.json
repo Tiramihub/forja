@@ -1,0 +1,142 @@
+{
+  "nombre": "Scalp: estocástico rápido en sobreventa bajo la EMA del mínimo",
+  "descripcion": "Compra larga cuando la apertura de la vela queda por debajo de una EMA(5) calculada sobre los mínimos, el ADX es mayor que 30 y el estocástico rápido (%K y %D) está por debajo de 30 con %K cruzando por encima de %D. Solo opera largos y busca beneficios pequeños y frecuentes. La condición de la EMA sobre el mínimo no se puede expresar con el catálogo, por lo que no se escribe el árbol.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "65-75",
+    "descripcion": "Sale si la apertura es mayor o igual que la EMA(5) de los máximos, o si %K o %D del estocástico rápido cruzan por encima de 70. La estrategia recomienda salir solo por ROI.",
+    "parametros": {
+      "ema_periodo": 5,
+      "nivel_cruce": 70
+    }
+  },
+  "stop": {
+    "fuente_lineas": "29",
+    "descripcion": "Stop fijo del 4% de pérdida",
+    "parametros": {
+      "stoploss": -0.04
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "22-24",
+    "descripcion": "ROI mínimo del 1% desde la apertura de la operación (tabla de ROI con una sola entrada, en el minuto 0)",
+    "parametros": {
+      "minimal_roi_minuto_0": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "32",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35-37",
+      "nombre": "ema_timeperiod",
+      "valor": 5,
+      "nota": "EMA sobre máximo, cierre y mínimo; solo la del mínimo entra en la regla"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "stochf_fastk_period",
+      "valor": 5,
+      "nota": "STOCHF(5, 3, 0, 3, 0): periodo %K 5, periodo %D 3, media tipo 0 (SMA)"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "stochf_fastd_period",
+      "valor": 3,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "adx_periodo",
+      "valor": 14,
+      "nota": "valor por defecto de talib ADX, no indicado en el código"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "umbral_adx",
+      "valor": 30,
+      "nota": "ADX mayor que este valor"
+    },
+    {
+      "fuente_lineas": "57-58",
+      "nombre": "umbral_estocastico",
+      "valor": 30,
+      "nota": "%K y %D menores que este valor"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La condición de entrada compara la apertura con una EMA(5) calculada sobre el mínimo (price='low'); el catálogo solo tiene EMA sobre el cierre, y no se sustituye (líneas 37, 54).",
+    "El estocástico rápido STOCHF(5,3,0,3,0) no tiene equivalente exacto en el catálogo, cuyo estocástico tiene un parámetro de suavizado lento (línea 38)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Soporte para la EMA calculada sobre el mínimo y para el estocástico rápido sin suavizado",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Soporte para la EMA calculada sobre el mínimo y para el estocástico rápido sin suavizado",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-scalp-py.20d20bd5.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/Scalp.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "20d20bd5a535a4e6c6e3b509c693cc858a11463c0b9ddd56ffc36dd5bbe95c42",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:13:56-04:00"
+  }
+}

@@ -1,0 +1,225 @@
+{
+  "nombre": "Banda de cocientes entre tres SMA",
+  "descripcion": "Compra en largo cuando la SMA de 7 dividida entre la SMA de 14 y la SMA de 14 dividida entre la SMA de 28 quedan, las dos, dentro de una banda con un mínimo de 0,29497 y un máximo de 2,25446, ambos excluidos. Es una condición de estado evaluada sobre la vela cerrada. No hay lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "69-80",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "71-74",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "71",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "53-54",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 7
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "55-56",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "minimo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.29497,
+          "unidad": "ninguna"
+        },
+        "maximo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 2.25446,
+          "unidad": "ninguna"
+        },
+        "inclusivo": false
+      },
+      {
+        "fuente_lineas": "75-78",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "75",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "55-56",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "57-58",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 28
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "minimo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.29497,
+          "unidad": "ninguna"
+        },
+        "maximo": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 2.25446,
+          "unidad": "ninguna"
+        },
+        "inclusivo": false
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "84-97",
+    "descripcion": "Cierra en largo cuando SMA14/SMA7 y SMA28/SMA14 quedan, las dos, dentro de la banda de 2,81436 a 1,54593 (el mínimo es mayor que el máximo, así que la condición nunca se cumple). Además actúa la tabla ROI.",
+    "parametros": {
+      "sell_div_min": 2.81436,
+      "sell_div_max": 1.54593
+    }
+  },
+  "stop": {
+    "fuente_lineas": "28",
+    "descripcion": "Stoploss fijo del 12,8 %",
+    "parametros": {
+      "stoploss": -0.128
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20-25",
+    "descripcion": "Tabla ROI temporal: 59,8 % al inicio, 16,6 % a partir de 644 minutos, 11,5 % a partir de 3269 y 0 a partir de 7289",
+    "parametros": {
+      "roi_0": 0.598,
+      "roi_644": 0.166,
+      "roi_3269": 0.115,
+      "roi_7289": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "buy_mojo_ma_timeframe",
+      "valor": 7,
+      "nota": "Periodo de la SMA 'mojo'. Valor por defecto de IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "buy_fast_ma_timeframe",
+      "valor": 14,
+      "nota": "Periodo de la SMA rápida. Valor por defecto de IntParameter"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "buy_slow_ma_timeframe",
+      "valor": 28,
+      "nota": "Periodo de la SMA lenta. Valor por defecto de IntParameter"
+    },
+    {
+      "fuente_lineas": "38-39",
+      "nombre": "buy_div_max",
+      "valor": 2.25446,
+      "nota": "Límite superior de la banda. El valor por defecto queda fuera del rango declarado (0 a 2) pero es el que usa el código"
+    },
+    {
+      "fuente_lineas": "40-41",
+      "nombre": "buy_div_min",
+      "valor": 0.29497,
+      "nota": "Límite inferior de la banda. Valor por defecto de DecimalParameter"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-mabstra-py.99c7ade8.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/mabStra.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "99c7ade84af1ada471b58b9fefb8ec48b3d4345aacc71cccf64bad8c66dbf63f",
+    "primer_commit": "2021-04-08T22:11:30+04:30",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T12:44:00-04:00"
+  }
+}

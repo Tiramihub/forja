@@ -1,0 +1,58 @@
+{
+ "comprobaciones": [
+  {
+   "id": "zona_horaria",
+   "resultado": "ok",
+   "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+  },
+  {
+   "id": "ejecucion_dentro_barra",
+   "resultado": "ok",
+   "detalle": "Freqtrade evalúa populate_entry_trend sobre velas cerradas de 5m (línea 28). Se compara el cierre de la barra y no hay órdenes pendientes. 'cierre_barra' es correcto."
+  },
+  {
+   "id": "repintado",
+   "resultado": "ok",
+   "detalle": "EMA, Bollinger (rolling/qtpylib) y la media de volumen sobre barras cerradas no repintan. La marca 'no' es correcta."
+  },
+  {
+   "id": "parametros_por_defecto",
+   "resultado": "ok",
+   "detalle": "Los valores coinciden con el código. EMA 50 (línea 45), ventana de Bollinger 20 (42), factor 0.985 (62), media de volumen 30 (46) y factor de volumen 20 (63). ROI 0.05 y stoploss -0.05 (24-27) también coinciden."
+  },
+  {
+   "id": "un_lado_o_dos",
+   "resultado": "ok",
+   "detalle": "Solo se emite enter_long (línea 65) y no hay lado corto. 'largo' y entrada_corta null son correctos. La omisión de la rama BinHV45 se anota en otras_discrepancias."
+  },
+  {
+   "id": "evento_o_estado",
+   "resultado": "ok",
+   "detalle": "tipo_senal null es coherente con el árbol null. La explicación de que la parte Cluc no cabe en el vocabulario es cierta (precio típico y volumen frente a su media, líneas 42 y 63)."
+  },
+  {
+   "id": "periodos_y_desplazamientos",
+   "resultado": "ok",
+   "detalle": "Lo recogido de la rama Cluc es correcto: EMA 50, Bollinger 20 con 2 desviaciones sobre precio típico, media de volumen 30 con shift(1) (líneas 42, 45, 46, 63). Falta la rama BinHV45, que se anota aparte."
+  }
+ ],
+ "otras_discrepancias": [
+  {
+   "campo": "entrada_larga / descripcion / ambiguedades",
+   "detalle": "La ficha omite por completo la rama BinHV45 de la entrada. La condición real es (BinHV45) OR (ClucMay72018). BinHV45 usa Bollinger(40, 2) sobre el cierre, bbdelta > 0.8 % del cierre, closedelta > 1.75 %, tail < 25 % de bbdelta, cierre < lower.shift() y cierre <= cierre anterior. La descripción presenta solo la rama Cluc como si fuera la entrada completa, y ni descripcion ni ambiguedades mencionan la otra rama. El veredicto 'no' se mantiene, pero la señal descrita y los parámetros (ventana 40, 0.008, 0.0175, 0.25) no reflejan la entrada real.",
+   "gravedad": "alta",
+   "fuente_lineas": "36-40,52-59"
+  }
+ ],
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-combinedbinhand.320a9fa6.02",
+ "revisor": "claude-code:sonnet",
+ "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+ "fecha": "2026-11-16T12:45:35-04:00",
+ "resolucion": {
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16",
+  "fecha": "2026-11-16T00:00:00+00:00",
+  "texto": "Aceptado: la ficha recoge solo una rama y no tiene árbol; no se monta."
+ }
+}

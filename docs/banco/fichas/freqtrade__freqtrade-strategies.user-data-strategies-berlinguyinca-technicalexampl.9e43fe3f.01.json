@@ -1,0 +1,141 @@
+{
+  "nombre": "Compra con flujo de dinero de Chaikin negativo",
+  "descripcion": "Compra siempre que el Chaikin Money Flow de 21 periodos esté por debajo de cero. Es una condición de estado: no espera ningún cruce y se cumple en todas las velas con CMF negativo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "27",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "19",
+      "tipo": "indicador",
+      "nombre": "cmf",
+      "en_catalogo": false,
+      "parametros": {
+        "periodo": 21
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "36-40",
+    "descripcion": "Cierra la posición larga cuando el CMF es mayor que cero.",
+    "parametros": {
+      "umbral_cmf": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "13",
+    "descripcion": "Stop fijo del 5 % sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "9-11",
+    "descripcion": "ROI mínimo del 1 % desde el instante de la entrada.",
+    "parametros": {
+      "roi_minuto_0": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19",
+      "nombre": "periodo_cmf",
+      "valor": 21,
+      "nota": "Segundo argumento de cmf(dataframe, 21)"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "stoploss",
+      "valor": -0.05,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "9-11",
+      "nombre": "minimal_roi_minuto_0",
+      "valor": 0.01,
+      "nota": "ROI del 1 % desde el minuto 0 (minimal_roi = {\"0\": 0.01})"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "El indicador cmf (Chaikin Money Flow, librería technical) no está en el catálogo de Forja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "El indicador cmf (Chaikin Money Flow, librería technical) no está en el catálogo de Forja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-technicalexampl.9e43fe3f.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/TechnicalExampleStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9e43fe3f74134ad5d53966ccf6f8e0a6e617de4a18a9d9dc98baf80aad31989b",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:14:46-04:00"
+  }
+}

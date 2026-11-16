@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_entry_trend sobre velas cerradas de 5m (línea 30) y entra en la siguiente. `cierre_barra` es correcto. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan dos EMA de TA-Lib (líneas 86-87), que no repintan sobre velas cerradas. La marca `repinta: no` es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_umacd_max -0.01176 (línea 80), buy_umacd_min -0.01416 (línea 81), sell_umacd_max -0.02323 (línea 82) y sell_umacd_min -0.00707 (línea 83) coinciden con los defaults. Las EMA de 12 y 26 y la constante 1 coinciden con las líneas 86-88. No hay buy_params ni .set."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "`can_short = False` (línea 33) y solo se escribe `enter_long` (línea 102). Largo únicamente y `entrada_corta` null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "`between` es inclusivo por defecto en pandas y la condición se cumple en todas las velas mientras el ratio esté en la banda (línea 99). Es un estado con `inclusivo: true`, como dice la ficha. La nota sobre la salida con límites invertidos (línea 109) es correcta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 12 y EMA 26 sobre el cierre, ratio ma12/ma26 - 1 (línea 88), desplazamiento 0 sobre la vela cerrada y temporalidad propia. Mínimo -0.01416 y máximo -0.01176 están bien asignados y citados."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.4ef9e4c7.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:46:30-04:00",
+  "resolucion": null
+}

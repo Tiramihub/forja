@@ -1,0 +1,126 @@
+{
+  "nombre": "Sistema de volatilidad: movimiento de cierre mayor que 2 ATR",
+  "descripcion": "Se calculan el ATR(14) multiplicado por 2 y la variación del cierre (diferencia con el cierre anterior) sobre velas de 3 horas, y luego se llevan al gráfico de 1h. Se entra largo si la variación del cierre supera el ATR x2 de la fila anterior, y corto si la variación con signo cambiado lo supera (caída mayor que ese umbral).",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "30-32,99-109",
+    "descripcion": "Señal contraria: la entrada larga cierra los cortos y la entrada corta cierra los largos. El ROI mínimo (100) no llega a actuar.",
+    "parametros": {
+      "minimal_roi": 100
+    }
+  },
+  "stop": {
+    "fuente_lineas": "34",
+    "descripcion": "Stoploss del -100 %, es decir, sin stop efectivo",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "59",
+      "nombre": "resample_int",
+      "valor": 180,
+      "nota": "minutos; velas de 3h para ATR y variación del cierre"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "ATR periodo",
+      "valor": 14,
+      "nota": "ATR de las velas de 3h"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "multiplicador ATR",
+      "valor": 2.0,
+      "nota": "umbral = ATR x 2"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "157",
+      "nombre": "leverage",
+      "valor": 2.0,
+      "nota": "apalancamiento fijo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "Con position_adjustment_enable se añade una segunda entrada del mismo tamaño en una nueva señal del mismo lado, sin comprobar si la posición va en pérdida (líneas 118-140)."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Las columnas de 3h se fusionan sobre velas de 1h con resampled_merge y fill_na; no se ve en el fichero si el valor de la vela de 3h en curso puede cambiar."
+  },
+  "cambios": [
+    "Se omite la gestión de posición: stake al 50 % en la entrada inicial, segunda entrada en una nueva señal y apalancamiento 2x.",
+    "La señal de la fila actual se compara con el ATR de la fila anterior del gráfico de 1h."
+  ],
+  "ambiguedades": [
+    "Líneas 59-70 y 90/94: close_change y atr son series de 3h fusionadas sobre filas de 1h. No queda claro con qué desfase de velas de 3h están disponibles (depende de resampled_merge, que no se ve), ni a qué desplazamiento corresponde .shift(1) en filas de 1h. Por eso no se expresa el árbol.",
+    "Línea 62: el ATR se multiplica por 2 antes de compararlo, y close_change es la diferencia entre cierres consecutivos de 3h, no de 1h. No se puede expresar sin fijar la alineación anterior."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar la alineación de la serie de 3h con las barras de 1h y el desplazamiento exacto de la comparación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Ambigüedad de alineación temporal, además de ser una estrategia de futuros con corto, apalancamiento y ampliación de posición.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-volatilitysystem-py.a3665af7.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/futures/VolatilitySystem.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "a3665af76addbb0a732d0d11e6e53b5faf72a9f516023b05dd7b734c2c23e2d8",
+    "primer_commit": "2023-01-08T11:06:17+01:00",
+    "ultimo_commit": "2023-02-06T20:19:40+01:00",
+    "fecha_publicacion": "2023-02-06T20:19:40+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T12:43:27-04:00"
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "nombre": "Cruce a positivo del Awesome Oscillator con MACD positivo",
+  "descripcion": "Compra cuando el Awesome Oscillator pasa de negativo en la barra anterior a positivo en la barra cerrada y, a la vez, la línea MACD está por encima de cero. Solo opera en largo. El ADX se calcula pero no interviene en la regla.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "48-55",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "50",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "40-41",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "51",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "38",
+          "tipo": "indicador",
+          "nombre": "awesome_oscillator",
+          "en_catalogo": false,
+          "parametros": {},
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "52",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "38",
+          "tipo": "indicador",
+          "nombre": "awesome_oscillator",
+          "en_catalogo": false,
+          "parametros": {},
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "59-66",
+    "descripcion": "Cierra el largo cuando el MACD es negativo y el Awesome Oscillator pasa de positivo a negativo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop fijo del 25 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI mínimo del 10 % desde el inicio de la operación.",
+    "parametros": {
+      "minimal_roi_tiempo_0": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "34",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "MACD (talib por defecto)",
+      "valor": "12/26/9",
+      "nota": "ta.MACD sin argumentos; son los valores por defecto de la librería, no aparecen en el fichero"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "awesome_oscillator (periodos)",
+      "valor": null,
+      "nota": "qtpylib.awesome_oscillator se llama sin argumentos; los periodos están en la librería, no en este fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Los periodos del Awesome Oscillator (qtpylib.awesome_oscillator, línea 38) y del MACD de talib (línea 40) no se definen en el fichero; vienen de las librerías externas y el AO no está en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "duda",
+    "falta": "Confirmar los periodos del Awesome Oscillator en qtpylib y añadirlo como indicador al catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "Confirmar los periodos del Awesome Oscillator en qtpylib y añadirlo como indicador al catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-awesomemacd-py.cd96564f.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/AwesomeMacd.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "cd96564fec14589a8d58c78a9cdf55da29161ef6cb9e819fd225bc412e57eede",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:10:54-04:00"
+  }
+}

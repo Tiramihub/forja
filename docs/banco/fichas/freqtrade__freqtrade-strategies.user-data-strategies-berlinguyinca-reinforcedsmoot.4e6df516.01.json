@@ -1,0 +1,269 @@
+{
+  "nombre": "Cruce de estocástico rápido en sobreventa con filtro de tendencia a 5 minutos",
+  "descripcion": "Compra en velas de 1 minuto cuando el %K del estocástico rápido cruza por encima de su %D mientras el MFI está por debajo de 22, el %D por debajo de 30 y el ADX por encima de 32. Además el cierre debe estar por encima de una SMA de 50 periodos calculada sobre velas de 5 minutos. El filtro de %K está desactivado por defecto. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "89-100",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "89-90",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "76",
+          "tipo": "indicador",
+          "nombre": "mfi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 22,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "91-92",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "70-71",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3,
+            "fastd_matype": 0
+          },
+          "salida": "fastd",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "95-96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "73",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 32,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "99",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "70,72",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3,
+            "fastd_matype": 0
+          },
+          "salida": "fastk",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "70-71",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3,
+            "fastd_matype": 0
+          },
+          "salida": "fastd",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "100",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "61-65",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "24-26,112-138",
+    "descripcion": "Cierra en largo cuando la apertura está por encima de la EMA(5) de máximos y además fastd>79, fastk>70 y CCI(20)>183 (ADX y MFI desactivados por defecto). También hay ROI del 2%.",
+    "parametros": {
+      "sell_fastd": 79,
+      "sell_fastk": 70,
+      "sell_cci": 183,
+      "minimal_roi": 0.02
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop fijo del 10% de pérdida",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-26",
+    "descripcion": "ROI mínimo del 2% desde el inicio de la operación (tabla de ROI con una sola entrada en el minuto 0)",
+    "parametros": {
+      "minimal_roi_minuto_0": 0.02
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42,46",
+      "nombre": "buy_mfi",
+      "valor": 22,
+      "nota": "activo (buy_mfi_enabled=True)"
+    },
+    {
+      "fuente_lineas": "40,44",
+      "nombre": "buy_fastd",
+      "valor": 30,
+      "nota": "activo (buy_fastd_enabled=True)"
+    },
+    {
+      "fuente_lineas": "41,45",
+      "nombre": "buy_fastk",
+      "valor": 26,
+      "nota": "desactivado por defecto (buy_fastk_enabled=False), no entra en el árbol"
+    },
+    {
+      "fuente_lineas": "39,43",
+      "nombre": "buy_adx",
+      "valor": 32,
+      "nota": "activo (buy_adx_enabled=True)"
+    },
+    {
+      "fuente_lineas": "37,61",
+      "nombre": "resample_factor / multiplicador",
+      "valor": 5,
+      "nota": "en el código se usa un 5 fijo: tf_res = minutos del timeframe * 5 = 5 minutos"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "periodo SMA remuestreada",
+      "valor": 50,
+      "nota": "sobre cierre a 5 minutos"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "La SMA de 5 minutos se fusiona con velas de 1 minuto con resampled_merge (fill_na); no se ve en el fichero si el valor de la vela de 5 minutos en curso se reescribe o se desplaza."
+  },
+  "cambios": [
+    "Se omite volume > 0 por ser una guarda de datos",
+    "Los filtros de %K, ADX, MFI y %D de salida se toman con los valores por defecto de los parámetros booleanos"
+  ],
+  "ambiguedades": [
+    "Línea 61-65: la alineación de la SMA(50) remuestreada a 5 minutos con las velas de 1 minuto depende de la librería technical (resampled_merge) y no se puede verificar si hay mirada al futuro.",
+    "Línea 70: ta.STOCHF(dataframe, 5, 3, 0, 3, 0) pasa más argumentos posicionales de los habituales (fastk_period, fastd_period, fastd_matype); el significado exacto de los dos últimos no está claro. El estocástico rápido tampoco se corresponde con seguridad con el 'estocastico' del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Aclarar la alineación temporal de la SMA remuestreada y los parámetros de STOCHF",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Aclarar la alineación temporal de la SMA remuestreada y los parámetros de STOCHF",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-reinforcedsmoot.4e6df516.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/ReinforcedSmoothScalp.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4e6df5169368cbe83bd3a950c682ce3d24c7f2b278b55e70b772855cd507a7c1",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2026-09-08T04:15:10-04:00",
+    "fecha_publicacion": "2026-09-08T04:15:10-04:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:13:52-04:00"
+  }
+}

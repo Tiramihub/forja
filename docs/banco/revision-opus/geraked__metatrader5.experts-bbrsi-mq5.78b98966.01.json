@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La única hora que aparece es TimeCurrent() en OnTimer (líneas 167-169). Solo sirve para no repetir trailing y rejilla dentro del mismo segundo y no interviene en la señal. El filtro de noticias está desactivado (línea 43) y no hay franjas horarias, así que zona_horaria=null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se evalúa solo cuando cambia Time(0) (líneas 180-181) y usa los índices 1 y 2, que son barras cerradas (líneas 77 y 92). La entrada es a mercado con Ask/Bid en la apertura de la barra nueva (líneas 80 y 95) y no hay órdenes pendientes. ejecucion=cierre_barra es correcto, y que cambios esté vacío es coherente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa iBands e iRSI estándar (líneas 144-145), leídos en barras cerradas tras ArraySetAsSeries (líneas 188-191). No hay ZigZag, fractales ni indicadores personalizados, así que repinta=no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: BBLen=500 (línea 15), BBDev=2 (línea 16), RSILen=7 (línea 17), RSILower=30 (línea 68), RSIUpper=70 (línea 67), RSIMiddle=50 (línea 66) y Reverse=false (línea 25)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "BuySignal (línea 77) y SellSignal (línea 92) son espejo exacto. Usan los mismos periodos, cambian la banda inferior por la superior y 30 por 70 de forma simétrica, y mantienen la media de Bollinger y el nivel 50 del RSI. lados_fuente=ambos es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición exige que la barra anterior esté fuera de la banda y del umbral del RSI y que la recién cerrada haya vuelto dentro. Es un patrón de dos barras que solo se da en la barra de la reentrada, así que tipo_senal=evento es correcto. Todos los operadores son estrictos (< y >), igual que en las líneas 77 y 92."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El índice 2 de MQL se traduce como desplazamiento 1 y el índice 1 como desplazamiento 0, lo cual es correcto. Los buffers de iBands son 0=media, 1=superior y 2=inferior (líneas 183-185) y la ficha los asigna bien. iBands(NULL,0,500,0,2,PRICE_CLOSE) e iRSI(NULL,0,7,PRICE_CLOSE) usan la temporalidad del gráfico y el precio de cierre (líneas 144-145)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "temporalidad",
+      "detalle": "El código usa la temporalidad del gráfico (0), pero la descripción del EA indica 'XAUUSD-5M' como contexto de prueba. La ficha tomó el símbolo de esa línea y no menciona M5 ni en temporalidad ni en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "10,144-145"
+    },
+    {
+      "campo": "rejilla/martingala/promedia_a_la_baja",
+      "detalle": "El funcionamiento de ea.CheckForGrid y el uso de GridVolMult están en EAUtils.mqh, que no se incluye en la revisión. Las marcas son razonables por los inputs (Grid=true, GridVolMult=1.1, GridMaxLvl=20), pero la ficha afirma cómo funciona la rejilla sin haber visto el código y no lo declara en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "37-40,128-131,173"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "geraked__metatrader5.experts-bbrsi-mq5.78b98966.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:48:06-04:00",
+  "resolucion": null
+}

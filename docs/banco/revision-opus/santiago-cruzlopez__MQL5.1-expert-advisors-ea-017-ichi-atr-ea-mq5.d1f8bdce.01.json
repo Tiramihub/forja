@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La única referencia temporal es iTime(Symbol(),Period(),0) en la línea 104, que solo sirve para detectar una barra nueva. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick sale si no hay barra nueva (líneas 72 y 101-108) y lee las barras 1 y 2 con CopyBuffer(...,1,2,...) en las líneas 75-76. Decide al cierre y entra a mercado en el primer tick de la barra siguiente con trade.Buy/trade.Sell (líneas 90 y 97). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto y cambios vacío es coherente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan Tenkan-sen y Kijun-sen de iIchimoku sobre barras cerradas (líneas 75-76), y no se reescriben. Las Senkou y la Chikou se copian (líneas 77-79) pero no intervienen en la decisión. repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra las líneas: Tenkan_Sen=9 (24), Kijun_Sen=21 (25), Senkou_SpanB=52 (26), Ichi_Period=PERIOD_CURRENT (23), ATR_Period=14 (18), ATR_SLFactor=1.0 (19), ATR_TPFactor=1.0 (20), ATR_TimeFrame=PERIOD_CURRENT (21) y LotSize=0.5 (16). Kijun 21 no es el valor estándar 26, y la ficha lo recoge bien."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (línea 86) y cortos (línea 93) con la lógica espejo exacta, los mismos indicadores y las desigualdades simétricas (> con <= frente a < con >=). lados_fuente 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Los arrays tenkanSen y kijunSen no son series: solo ATR_Buffer recibe ArraySetAsSeries (línea 56). Por eso el índice [1] es la barra 1 (recién cerrada) y el [0] es la barra 2. Largo: Tenkan>Kijun en la barra 1 y Tenkan<=Kijun en la barra 2, que es un cruce al alza. Corto: Tenkan<Kijun y antes >=, que es un cruce a la baja. Es un evento, y cruza_arriba/cruza_abajo con la anterior 'igual o por debajo' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iIchimoku(Symbol(),Ichi_Period,9,21,52) (línea 49) usa los buffers TENKANSEN_LINE y KIJUNSEN_LINE (líneas 75-76), que corresponden a las salidas 'tenkan' y 'kijun'. El desplazamiento 0 es la barra recién cerrada (start=1), y la barra previa del cruce va implícita en el operador. La temporalidad es PERIOD_CURRENT, igual que el Period() de IsNewBar, así que null es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros",
+      "detalle": "El EA no comprueba si ya hay posiciones abiertas antes de abrir otra. Cada cruce abre una posición nueva aunque la contraria siga viva, lo que en una cuenta hedging puede dejar posiciones opuestas simultáneas. No cambia la señal de entrada, pero podría mencionarse.",
+      "gravedad": "baja",
+      "fuente_lineas": "86-98"
+    },
+    {
+      "campo": "stop",
+      "detalle": "La venta pasa el precio ask a trade.Sell aunque el SL y el TP se calculan desde bid. Es una imprecisión del código fuera de alcance que la ficha no menciona.",
+      "gravedad": "baja",
+      "fuente_lineas": "95-97"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-017-ichi-atr-ea-mq5.d1f8bdce.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:49:50-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,133 @@
+{
+  "nombre": "Cruce de EMA 8/21 con filtro de SMA 50 en velas de 2 días",
+  "descripcion": "Compra cuando la EMA de 8 periodos cruza por encima de la EMA de 21 y el cierre está por encima de una SMA de 50 periodos calculada sobre velas remuestreadas a 12 veces la temporalidad base (2880 minutos, es decir, 2 días). Solo opera el lado largo. La salida es el cruce inverso de las EMA.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "91-96",
+    "descripcion": "Cierra la posición cuando la EMA 21 cruza por encima de la EMA 8 (cruce inverso al de entrada).",
+    "parametros": {
+      "ema_corta": 8,
+      "ema_media": 21
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop loss fijo del 20 % (stoploss = -0.2).",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI mínimo del 50 % desde el inicio de la operación (minimal_roi con la clave 0 igual a 0.5).",
+    "parametros": {
+      "minimal_roi_minuto_0": 0.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "timeframe",
+      "valor": "4h",
+      "nota": "temporalidad base de la estrategia"
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "EMA corta (maShort)",
+      "valor": 8,
+      "nota": "timeperiod de la EMA rápida"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "EMA media (maMedium)",
+      "valor": 21,
+      "nota": "timeperiod de la EMA lenta"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "SMA remuestreada",
+      "valor": 50,
+      "nota": "timeperiod de la SMA sobre el cierre de las velas remuestreadas"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "factor de remuestreo",
+      "valor": 12,
+      "nota": "resample_interval = minutos de la temporalidad base * 12 = 240*12 = 2880 minutos (2 días)"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "La SMA remuestreada se fusiona con velas de 4h mediante resampled_merge con fill_na; según cómo se alinee, la vela de 2 días aún incompleta podría filtrar información futura o cambiar su valor."
+  },
+  "cambios": [
+    "La condición volume > 0 es una guarda de datos y se omite.",
+    "El filtro de SMA 50 sobre velas de 2880 minutos no se puede expresar con el vocabulario de temporalidades (no existe 2 días); habría que reemplazarlo por una temporalidad soportada (p. ej. D1 o H12) o calcularlo aparte."
+  ],
+  "ambiguedades": [
+    "Líneas 61-64 y 78: el filtro usa una SMA(50) sobre velas remuestreadas a 2880 minutos (2 días), temporalidad que no está en la lista permitida; no se aproxima, por lo que no se escribe el árbol de entrada.",
+    "Línea 64: no se puede confirmar el desfase con el que resampled_merge alinea la vela de 2 días con las de 4h, ni si usa datos de una vela superior aún sin cerrar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la SMA(50) en velas de 2 días con una temporalidad soportada y aclarar la alineación (posible repintado) del remuestreo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Expresar la SMA(50) en velas de 2 días con una temporalidad soportada y aclarar la alineación (posible repintado) del remuestreo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-reinforcedavera.33928a5e.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/ReinforcedAverageStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "33928a5e7450ef591aa662ba5597a42105a534bf049b2921623edf42bbe7c8c6",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2023-07-15T19:06:51+01:00",
+    "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:13:25-04:00"
+  }
+}

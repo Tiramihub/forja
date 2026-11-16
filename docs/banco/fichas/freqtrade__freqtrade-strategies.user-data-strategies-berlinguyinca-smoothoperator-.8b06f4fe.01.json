@@ -1,0 +1,930 @@
+{
+  "nombre": "Sobreventa con suelo en V y vela alcista",
+  "descripcion": "Compra cuando se da alguna de tres situaciones de sobreventa y la vela cierra por encima del cierre anterior. Las tres son: un suelo en V de cinco barras a la baja y una al alza con CCI y RSI bajos en la barra previa; un mínimo bajo la media de Bollinger con CCI < -200, RSI < 30 y MFI < 30; o MFI < 10, CCI < -150 y RSI por debajo del MFI.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "105-171",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "131-165",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "135-145",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "136",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 5,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 5,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 5,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 5,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "137",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 4,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "138",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 3,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "139",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 2,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "140",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 1,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "suma",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "apertura",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "suma",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "maximo",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "minimo",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      }
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 4,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "141",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "minimo",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "bollinger",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20,
+                    "desviaciones": 2.0
+                  },
+                  "salida": "media",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "142",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "cci",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": -100,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "143",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "148-153",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "149",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "minimo",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "bollinger",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20,
+                    "desviaciones": 2.0
+                  },
+                  "salida": "media",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "150",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "cci",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": -200,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "151",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "152",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "mfi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "159-163",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "160",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "mfi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 10,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "161",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "cci",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": -150,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "162",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "mfi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "169",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "175-205",
+    "descripcion": "Sale con un indicador compuesto suavizado MFI/RSI/CCI por encima de 100 y girando a la baja, con ocho velas verdes seguidas, o con CCI > 200 y RSI > 70.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop loss fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "29-31",
+    "descripcion": "ROI mínimo del 10 % desde el inicio de la operación.",
+    "parametros": {
+      "minimal_roi": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "cci timeperiod",
+      "valor": 20,
+      "nota": "CCI usado en la entrada"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "rsi timeperiod",
+      "valor": 14,
+      "nota": "RSI usado en la entrada"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "mfi timeperiod",
+      "valor": 14,
+      "nota": "valor por defecto de ta.MFI"
+    },
+    {
+      "fuente_lineas": "55-58",
+      "nombre": "bollinger window/stds",
+      "valor": "20/2",
+      "nota": "banda media usada en la entrada"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "stoploss",
+      "valor": -0.05,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "29-31",
+      "nombre": "minimal_roi",
+      "valor": 0.1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La condición del precio medio (average = (O+H+L+C)/4) se expresa con operandos de precio y un cociente.",
+    "El código comentado (volumen, patrones de velas, etc.) no se usa y se ignora."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-smoothoperator-.8b06f4fe.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/SmoothOperator.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8b06f4fe76c177fb641f6fcfd788bb39b2fbd5afd1efc9a0491ff28f388ee344",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:14:26-04:00"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-915d89aa167e4b30",
+  "nombre": "Banco: MACD por encima de cero y de su señal (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "macd1",
+      "tipo": "indicador.macd",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "rapida": {
+          "valor": 12,
+          "optimizable": false
+        },
+        "lenta": {
+          "valor": 26,
+          "optimizable": false
+        },
+        "senal": {
+          "valor": 9,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "macd1.linea",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "macd1.linea",
+        "b": "macd1.senal"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2022-07-10T11:44:41+02:00\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-asdtsrockwelltr.dff7374a.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/berlinguyinca/ASDTSRockwellTrading.py\", \"sha256\": \"dff7374a17e046a94dec9cb0dd585f8a70b1736709642b00eb5a2d3f9edfc6af\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

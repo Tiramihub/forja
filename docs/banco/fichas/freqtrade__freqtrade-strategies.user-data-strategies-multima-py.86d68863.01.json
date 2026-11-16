@@ -1,0 +1,173 @@
+{
+  "nombre": "Alineación de TEMA 15/30/45",
+  "descripcion": "Compra cuando tres medias exponenciales triples están ordenadas en tendencia alcista: la TEMA de 15 periodos por encima de la de 30 y esta por encima de la de 45. Los periodos salen de los parámetros de hyperopt cargados por defecto (4 medias, separación de 15). Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "78-85",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "78-82",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 15
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "78-82",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 45
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "28-31,88-98",
+    "descripcion": "Sale si alguna pareja de TEMA consecutivas (separación 68, hasta 12 medias) tiene la más lenta por encima de la más rápida; además la tabla ROI.",
+    "parametros": {
+      "sell_ma_count": 12,
+      "sell_ma_gap": 68
+    }
+  },
+  "stop": {
+    "fuente_lineas": "42",
+    "descripcion": "Stoploss fijo del 34,5 %",
+    "parametros": {
+      "stoploss": -0.345
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "34-39",
+    "descripcion": "Tabla ROI decreciente con el tiempo: 52,3 % al inicio, 12,3 % tras 1553 min, 7,6 % tras 2332 min, 0 % tras 3169 min",
+    "parametros": {
+      "roi_0_min": 0.523,
+      "roi_1553_min": 0.123,
+      "roi_2332_min": 0.076,
+      "roi_3169_min": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23,56",
+      "nombre": "buy_ma_count",
+      "valor": 4,
+      "nota": "Sale de buy_params (hyperopt); el default de IntParameter es 7"
+    },
+    {
+      "fuente_lineas": "24,57",
+      "nombre": "buy_ma_gap",
+      "valor": 15,
+      "nota": "Sale de buy_params (hyperopt); el default de IntParameter es 7"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-multima-py.86d68863.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/MultiMa.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "86d688638524088deb13430eea2749bfc02516f3c4e2ac708b02ae5cd2597d2b",
+    "primer_commit": "2021-05-18T22:13:53+04:30",
+    "ultimo_commit": "2022-07-10T15:14:30+02:00",
+    "fecha_publicacion": "2022-07-10T15:14:30+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:50-04:00"
+  }
+}

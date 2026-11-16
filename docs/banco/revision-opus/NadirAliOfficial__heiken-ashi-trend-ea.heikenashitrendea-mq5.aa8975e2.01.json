@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código solo usa TimeCurrent(), que es la hora del servidor: en la ventana horaria (282, 66-82) y en el reinicio diario (97-107). La ficha declara zona 'servidor'. Con los valores por defecto 00:00-23:59 y la comparación inclusiva de la línea 79, la ventana cubre el día entero. No hay gestión de horario de verano."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "ProcessSignal se llama en cada tick (402), pero solo actúa cuando cambia el tiempo de la última barra cerrada (272-275) y lee el índice n-2, que es la barra cerrada, no la que se está formando (219-224). La decisión es al cierre de barra y la entrada a mercado con Ask/Bid (239, 254-256). No hay órdenes pendientes. 'ejecucion' y 'cambios' lo recogen bien, incluida la señal que se consume aunque la bloqueen la ventana o el spread (275 antes de 282-292)."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La serie Heiken Ashi se calcula a mano a partir de CopyRates en orden ascendente (198-217) y la señal usa solo la barra cerrada n-2. La barra en formación no entra en la apertura ni en el cierre HA de n-2. La semilla de la línea 210 se desplaza con la ventana de 300 barras, pero su efecto se diluye como 0,5^n y es despreciable. La marca repinta='no' es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Contrastados con sus líneas: HA_Timeframe=PERIOD_M15 (13), HA_LookbackBars=300 (14), LotSize=0.10 (17), StopLossPoints=500 (19), TakeProfitPoints=1000 (21), MaxSpreadPoints=300 (24), StartTime 00:00 (28), StopTime 23:59 (29), DailyProfitPercent=3.0 (31), DailyLossPercent=2.0 (33). Coinciden todos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El EA opera largos y cortos con lógica espejo: vela verde haClose>haOpen compra, vela roja haClose<haOpen vende, con los mismos datos (277-278, 297, 310, 314). lados_fuente='ambos' y los dos árboles son simétricos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es el color de la última vela HA cerrada, evaluado en cada barra nueva. El EA entra mientras dure el color si está sin posición, por ejemplo tras un SL/TP, y solo ignora la señal si ya tiene posición en la misma dirección (299-307). Es un estado. Los operadores estrictos mayor/menor corresponden a > y < (277-278), y el doji queda sin señal (279-280)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno. El cierre HA es OHLC/4 (215) y la apertura HA es (haOpen[i-1]+haClose[i-1])/2 (216); son las salidas 'cierre' y 'apertura' correctas. El desplazamiento 0 corresponde a la barra recién cerrada n-2 (220). La temporalidad del indicador es HA_Timeframe=M15 (198), coherente con la temporalidad global M15. No hay más periodos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros",
+      "detalle": "El filtro de parada diaria no recoge los interruptores UseDailyProfitLimit y UseDailyLossLimit (ambos true por defecto). Tampoco indica que el P/L diario se mide siempre con equity aunque UseEquityForDaily sea false. No afecta a la señal con los valores por defecto.",
+      "gravedad": "baja",
+      "fuente_lineas": "30,32,126,139-140"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "NadirAliOfficial__heiken-ashi-trend-ea.heikenashitrendea-mq5.aa8975e2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:49:02-04:00",
+  "resolucion": null
+}

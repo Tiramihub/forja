@@ -1,0 +1,342 @@
+{
+  "nombre": "Sobreventa extrema RSI/MFI bajo la SMA40 con filtro de EMA",
+  "descripcion": "Compra en sobreventa fuerte: RSI por debajo de 28, MFI por debajo de 16 y cierre por debajo de la SMA de 40. Además exige que el estocástico rápido tenga %D por encima de %K y por encima de 0, y que la EMA50 esté sobre la EMA100 o que la EMA5 acabe de cruzar al alza la EMA10. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "123-137",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "125",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "93",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 28,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "126",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "93",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "127",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "113",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 40
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "129",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "85",
+          "tipo": "indicador",
+          "nombre": "mfi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 16.0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "130-133",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "131",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "106",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 50
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "107",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 100
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "132",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "104",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 5
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "105",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 10
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "134",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "88-89",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3
+          },
+          "salida": "fastd",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "88,90",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3
+          },
+          "salida": "fastk",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "135",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "88-89",
+          "tipo": "indicador",
+          "nombre": "stochf",
+          "en_catalogo": false,
+          "parametros": {
+            "fastk_period": 5,
+            "fastd_period": 3
+          },
+          "salida": "fastd",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "147-152,51",
+    "descripcion": "Sale cuando el SAR queda por encima del cierre y el RSI transformado (fisher) supera 0,3; solo con beneficio (exit_profit_only).",
+    "parametros": {
+      "exit_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop fijo del 10 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-32",
+    "descripcion": "ROI mínimo escalonado por tiempo en minutos: 5 % desde 0, 4 % desde 20, 3 % desde 30, 1 % desde 60.",
+    "parametros": {
+      "roi_0_min": 0.05,
+      "roi_20_min": 0.04,
+      "roi_30_min": 0.03,
+      "roi_60_min": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "39",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "rsi_max",
+      "valor": 28,
+      "nota": "umbral de RSI, fijo en el código"
+    },
+    {
+      "fuente_lineas": "129",
+      "nombre": "mfi_max",
+      "valor": 16.0,
+      "nota": "umbral de MFI, fijo en el código"
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "sma_periodo",
+      "valor": 40,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "fisher_rsi_max",
+      "valor": -0.94,
+      "nota": "condición redundante con RSI<28, omitida en el árbol"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La condición fisher_rsi < -0.94 se omite del árbol: fisher_rsi = tanh(0,1·(RSI−50)) y con RSI<28 ya vale menos de -0,97, así que es redundante.",
+    "La condición RSI > 0 es casi siempre cierta; se mantiene tal cual está en el código.",
+    "El estocástico rápido (STOCHF de TA-Lib, periodos por defecto 5 y 3) no está en el catálogo; el catálogo solo tiene 'estocastico' con suavizado y no se sustituye por uno parecido."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "El estocástico rápido (STOCHF, fastd/fastk) no está en el catálogo de indicadores y la entrada depende de él.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "El estocástico rápido (STOCHF, fastd/fastk) no está en el catálogo de indicadores y la entrada depende de él.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-strategy003-py.4396e730.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Strategy003.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4396e730e49c656119b9e7449b31b7881473ef85317b00292ae6409581fc5bf6",
+    "primer_commit": "2018-01-21T01:11:59-08:00",
+    "ultimo_commit": "2023-07-15T19:06:51+01:00",
+    "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:09:11-04:00"
+  }
+}

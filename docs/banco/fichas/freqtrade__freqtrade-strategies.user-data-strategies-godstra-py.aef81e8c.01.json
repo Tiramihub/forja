@@ -1,0 +1,164 @@
+{
+  "nombre": "Base de Ichimoku por debajo de un umbral fijo (GodStra)",
+  "descripcion": "Estrategia generada por hyperopt. Con los valores por defecto de buy_params, la única condición de entrada es que la columna trend_ichimoku_base (calculada por la librería ta) sea menor que 0.06295. Los parámetros cross e int no intervienen con el operador '<R'. La entrada es solo larga.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "102-107,130-131",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "91-93,103,107",
+      "tipo": "indicador",
+      "nombre": "trend_ichimoku_base",
+      "en_catalogo": false,
+      "parametros": {},
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "48,106",
+      "tipo": "constante",
+      "valor": 0.06295,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "52-58,140-176",
+    "descripcion": "Salida por señal cuando trend_kst_diff es aproximadamente igual a 0.8779 (np.isclose). Además, tabla ROI, stop y trailing stop.",
+    "parametros": {
+      "sell-indicator-0": "trend_kst_diff",
+      "sell-oper-0": "=R",
+      "sell-real-0": 0.8779
+    }
+  },
+  "stop": {
+    "fuente_lineas": "69-75",
+    "descripcion": "Stoploss del 34.549% con trailing stop positivo del 22.673%, activo al alcanzar un offset del 26.84%.",
+    "parametros": {
+      "stoploss": -0.34549,
+      "trailing_stop_positive": 0.22673,
+      "trailing_stop_positive_offset": 0.2684
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "61-66",
+    "descripcion": "Tabla ROI escalonada: 35.56% de inicio, 21.275% desde el minuto 4818, 9.024% desde el 6395 y 0 desde el 22372.",
+    "parametros": {
+      "roi_min_0": 0.3556,
+      "roi_min_4818": 0.21275,
+      "roi_min_6395": 0.09024,
+      "roi_min_22372": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H12",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "buy-indicator-0",
+      "valor": "trend_ichimoku_base",
+      "nota": "valor de buy_params, usado por el código"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "buy-oper-0",
+      "valor": "<R",
+      "nota": "compara con el real"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "buy-real-0",
+      "valor": 0.06295,
+      "nota": "umbral absoluto"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "buy-cross-0",
+      "valor": "volatility_kcc",
+      "nota": "no se usa con el operador '<R', aunque se lee la columna"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "buy-int-0",
+      "valor": 42,
+      "nota": "no se usa con '<R'"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "timeframe",
+      "valor": "12h",
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se omite el uso de dropna sobre el dataframe y fillna=True de la librería ta, que rellena el calentamiento de los indicadores."
+  ],
+  "ambiguedades": [
+    "trend_ichimoku_base procede de la librería externa ta (add_all_ta_features, líneas 91-93); el fichero no indica sus periodos ni su fórmula, así que no se equipara a ichimoku/kijun del catálogo sin confirmarlo.",
+    "El umbral 0.06295 (línea 48) es un valor absoluto y solo tiene sentido para activos con ese rango de precio; el fichero no dice qué pares se usan (dependen de la configuración).",
+    "fillna=True (línea 93) rellena los valores de calentamiento y puede generar señales en las primeras barras; no está claro con qué valor."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Confirmar la definición y los periodos de trend_ichimoku_base de la librería ta y los activos a los que se aplica el umbral absoluto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria; además, la gestión de salida depende de ROI/trailing/stop.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-godstra-py.aef81e8c.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/GodStra.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "aef81e8c4899776771939207d7521759cf46f8aba75c0e8c2b579e81db8a8e0e",
+    "primer_commit": "2021-04-13T21:14:37+04:30",
+    "ultimo_commit": "2026-09-08T04:15:10-04:00",
+    "fecha_publicacion": "2026-09-08T04:15:10-04:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:33-04:00"
+  }
+}

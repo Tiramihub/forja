@@ -1,0 +1,176 @@
+{
+  "nombre": "Sobreventa con ADX, CCI y cruce de estocástico rápido",
+  "descripcion": "Compra cuando hay tendencia fuerte (ADX(14) > 50 o ADX(35) > 26), el CCI está por debajo de -100 y los estocásticos rápidos de 5 y 50 periodos estaban en sobreventa en la barra anterior. Además, el %K rápido cruza por encima del %D. También exige que el volumen medio de la última hora supere 0,75, y esa condición no se puede expresar con el vocabulario.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "49-50,150-157",
+    "descripcion": "Salida por señal: ADX(35) < 25, %K o %D rápido > 70, %K anterior < %D anterior y cierre por encima de la EMA(5). Solo con beneficio (exit_profit_only). También sale por ROI escalonado.",
+    "parametros": {
+      "slowadx": 25,
+      "fastk_o_fastd": 70,
+      "ema": 5,
+      "exit_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35,41",
+    "descripcion": "Stoploss fijo del 10 %; el trailing está desactivado.",
+    "parametros": {
+      "stoploss": -0.1,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-31",
+    "descripcion": "ROI mínimo escalonado según el tiempo en la operación: 5 % al inicio, 4 % a los 20 min, 3 % a los 30 min y 1 % a los 60 min.",
+    "parametros": {
+      "0": 0.05,
+      "20": 0.04,
+      "30": 0.03,
+      "60": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "84",
+      "nombre": "adx_periodo",
+      "valor": 14,
+      "nota": "ta.ADX por defecto de talib"
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "slowadx_periodo",
+      "valor": 35,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "88",
+      "nombre": "cci_periodo",
+      "valor": 14,
+      "nota": "ta.CCI por defecto de talib"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "fastk_periodo",
+      "valor": 5,
+      "nota": "STOCHF; fastd con el valor por defecto de talib (3)"
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "slowfastk_periodo",
+      "valor": 50,
+      "nota": "STOCHF; fastd con el valor por defecto de talib (3)"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "umbral_adx",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "umbral_slowadx",
+      "valor": 26,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "126",
+      "nombre": "umbral_cci",
+      "valor": -100,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "128-129",
+      "nombre": "umbral_estocastico_rapido",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "132-133",
+      "nombre": "umbral_estocastico_lento",
+      "valor": 30,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "110,137",
+      "nombre": "umbral_volumen_medio",
+      "valor": 0.75,
+      "nota": "media móvil de 12 barras del volumen"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "close > 0.000001 es una guarda de datos y se omite",
+    "fastk-previous y fastd-previous equivalen al desplazamiento 1",
+    "El stoch rápido de talib (STOCHF) no coincide con el estocástico del catálogo, que es lento; habría que equiparar sus parámetros"
+  ],
+  "ambiguedades": [
+    "Línea 137: mean-volume > 0.75 es una condición real sobre el volumen medio (media de 12 barras frente a una constante) y no está en el vocabulario; por eso no se escribe el árbol de entrada.",
+    "Líneas 91 y 98: STOCHF (%K rápido sin suavizar) no tiene equivalente exacto en el catálogo (estocastico con suavizado lento)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Condición de volumen medio fuera del vocabulario y estocástico rápido (STOCHF) sin equivalente exacto en el catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Condición de volumen medio fuera del vocabulario y estocástico rápido (STOCHF) sin equivalente exacto en el catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-strategy004-py.2ceea11e.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Strategy004.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2ceea11e3443e35c54fd8f0d642644963db716e3c5aa8bc6e3dfa48319a9dc45",
+    "primer_commit": "2018-01-21T01:11:59-08:00",
+    "ultimo_commit": "2023-07-15T19:06:51+01:00",
+    "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:08:52-04:00"
+  }
+}

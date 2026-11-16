@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-d9e2c82ffcb3021b",
+  "nombre": "Banco: MACD universal (ratio de EMAs) en banda (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "ema1",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 12,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "ema2",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 26,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op1",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "ema1.valor",
+        "b": "ema2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 1.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op2",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op1.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -0.01416,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte3",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -0.01176,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rango1",
+      "tipo": "logica.dentro_rango",
+      "entradas": {
+        "serie": "op2.valor",
+        "bajo": "cte2.valor",
+        "alto": "cte3.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "rango1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2023-02-14T03:45:52+03:30\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.4ef9e4c7.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/UniversalMACD.py\", \"sha256\": \"4ef9e4c70c4bab9e7593a3b8b54960db186acc05007b5fb3267afd73a978a1ea\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

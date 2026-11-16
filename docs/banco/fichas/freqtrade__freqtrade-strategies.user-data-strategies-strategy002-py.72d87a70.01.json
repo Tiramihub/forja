@@ -1,0 +1,139 @@
+{
+  "nombre": "Sobreventa con martillo bajo Bollinger",
+  "descripcion": "Compra cuando el RSI está por debajo de 30, el estocástico lento %K por debajo de 20, el cierre queda por debajo de la banda de Bollinger inferior y la vela es un martillo según TA-Lib. Solo opera en largo. El árbol no se escribe porque las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "92-93,130-135,51",
+    "descripcion": "Cierra la posición si el SAR está por encima del cierre y el RSI transformado con Fisher es mayor que 0,3. Solo cierra con beneficio (exit_profit_only).",
+    "parametros": {
+      "fisher_rsi_umbral": 0.3,
+      "exit_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop fijo del 10 %",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-32",
+    "descripcion": "ROI mínimo escalonado según el tiempo en posición: 5 % al inicio, 4 % a los 20 min, 3 % a los 30 min, 1 % a los 60 min",
+    "parametros": {
+      "0": 0.05,
+      "20": 0.04,
+      "30": 0.03,
+      "60": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "89",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de ta.RSI (TA-Lib); no se indica en el código"
+    },
+    {
+      "fuente_lineas": "115",
+      "nombre": "rsi_umbral",
+      "valor": 30,
+      "nota": "Entrada si RSI < 30"
+    },
+    {
+      "fuente_lineas": "85,116",
+      "nombre": "slowk_umbral",
+      "valor": 20,
+      "nota": "Entrada si slowk < 20; STOCH con los valores por defecto de TA-Lib (5,3,3)"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "bollinger_ventana",
+      "valor": 20,
+      "nota": "Calculado sobre el precio típico, no sobre el cierre"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "bollinger_desviaciones",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "103,118",
+      "nombre": "CDLHAMMER",
+      "valor": 100,
+      "nota": "Patrón martillo de TA-Lib; la entrada exige que valga 100"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico (qtpylib.typical_price) y no sobre el cierre; el catálogo solo expresa Bollinger sobre el cierre (línea 96).",
+    "El patrón CDLHAMMER (martillo de TA-Lib) no está en el catálogo ni en el vocabulario de condiciones (línea 118)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico y el patrón martillo no se pueden expresar con el vocabulario actual",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico y el patrón martillo no se pueden expresar con el vocabulario actual",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-strategy002-py.72d87a70.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Strategy002.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "72d87a702f93fe1589246d9799ac290771236e5ed6e64387a8e4490aac000958",
+    "primer_commit": "2018-01-21T01:11:59-08:00",
+    "ultimo_commit": "2023-07-15T19:06:51+01:00",
+    "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:08:34-04:00"
+  }
+}

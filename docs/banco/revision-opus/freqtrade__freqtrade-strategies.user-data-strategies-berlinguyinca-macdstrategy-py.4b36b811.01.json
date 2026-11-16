@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo calcula MACD y CCI sobre el dataframe (líneas 65-69), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_entry_trend (líneas 79-85) marca enter_long sobre velas del dataframe y la decisión se toma con la vela cerrada. No hay órdenes pendientes en ningún nivel. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa ta.MACD y ta.CCI de talib (líneas 65 y 69). Son causales y no repintan. repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_cci = -48 sale de buy_params (línea 55), que está en el propio código y que freqtrade aplica por encima del default -50 del IntParameter (línea 50). La ficha lo anota en la nota del parámetro. MACD y CCI se llaman sin argumentos (líneas 65 y 69), con los defaults de talib, y la ficha lo declara en cambios. sell_cci 687 (línea 60) solo afecta a la salida."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 85) y exit_long (línea 101). No hay enter_short ni can_short, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La línea 81 compara posiciones (macd > macdsignal) sin cruce y la señal se marca en toda vela donde se cumple: es un estado. Los operadores 'mayor' (línea 81, >) y 'menor_igual' (línea 82, <=) coinciden con el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "MACD línea (66) y señal (67) están bien asignadas a 'linea' y 'senal'. CCI viene de la línea 69. Todos los desplazamientos son 0 (vela evaluada) y no hay shift en el código. La temporalidad es la de la estrategia, 5m (línea 48). Los periodos por defecto de talib están declarados en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[1].b.fuente_lineas",
+      "detalle": "La constante -48 tiene fuente_lineas null. Debería citar la línea 55 (buy_params) y la 82 (uso de self.buy_cci.value).",
+      "gravedad": "baja",
+      "fuente_lineas": "55,82"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-macdstrategy-py.4b36b811.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:47:17-04:00",
+  "resolucion": null
+}

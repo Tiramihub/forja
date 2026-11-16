@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-8b4f25dead5f960b",
+  "nombre": "Banco: Cruce EMA20/EMA50 con Heikin Ashi alcista (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "ema1",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "ema2",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 50,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "ema1.valor",
+        "b": "ema2.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "heikin_ashi1",
+      "tipo": "indicador.heikin_ashi",
+      "entradas": {},
+      "params": {
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "heikin_ashi1.cierre",
+        "b": "ema1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "heikin_ashi1.cierre",
+        "b": "heikin_ashi1.apertura"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce1.evento",
+        "b": "cmp1.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y2.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2023-07-15T19:06:51+01:00\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-strategy001-py.d4db13d4.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/Strategy001.py\", \"sha256\": \"d4db13d46d533be0ba813ef2cf217006a70a3407cedebb5569b4d649071405f2\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

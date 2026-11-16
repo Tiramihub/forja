@@ -1,0 +1,217 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-58865b317c0ec5c0",
+  "nombre": "Banco: MACD positivo con RSI(7) alto y banda de Bollinger superior ascendente (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "macd1",
+      "tipo": "indicador.macd",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "rapida": {
+          "valor": 12,
+          "optimizable": false
+        },
+        "lenta": {
+          "valor": 26,
+          "optimizable": false
+        },
+        "senal": {
+          "valor": 9,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "macd1.linea",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "macd1.linea",
+        "b": "macd1.senal"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "bollinger1",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 12,
+          "optimizable": false
+        },
+        "desviaciones": {
+          "valor": 2.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "bollinger1.superior"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "bollinger1.superior",
+        "b": "hace1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rsi1",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 7,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 70.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "cte2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cmp4.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y3.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2022-07-10T11:44:41+02:00\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-simple-py.7ef4cb51.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/berlinguyinca/Simple.py\", \"sha256\": \"7ef4cb51da4d8ad0b6e93de8841a78f8d85f60e88071382cbc45b6b17d8309ad\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "nombre": "TD Sequential: setup de compra de 9 cierres",
+  "descripcion": "Compra cuando el cierre lleva al menos 9 barras seguidas por debajo del cierre de 4 barras antes (setup de compra de TD Sequential) y además el mínimo de la barra actual supera, a la baja, el mínimo de las barras 6 y 7 del conteo. Esa comprobación de mínimos se arrastra entre barras con un bucle y un contador de racha. No hay lado corto: el conteo de venta solo se usa para salir.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "147-150",
+    "descripcion": "Sale cuando el máximo de la barra supera los máximos de las barras 6 y 7 del conteo de venta (exceed_high) o cuando hay 9 o más cierres seguidos por encima del cierre de 4 barras antes.",
+    "parametros": {
+      "use_exit_signal": true,
+      "exit_profit_only": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "30",
+    "descripcion": "Stop fijo del 5% de pérdida.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27",
+    "descripcion": "ROI mínimo del 500% desde el inicio (clave 0 con valor 5), prácticamente inalcanzable; no actúa como objetivo real.",
+    "parametros": {
+      "minimal_roi_minuto_0": 5
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "39",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "stoploss",
+      "valor": -0.05,
+      "nota": "fracción del precio de entrada"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "minimal_roi",
+      "valor": 5,
+      "nota": "el código define {'0': 5}: ROI mínimo de 5 (500%) desde el minuto 0"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "barras de calentamiento"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La condición exceed_low depende de un contador de racha (seq_buy) y de un bucle que mira hacia atrás con desplazamientos que varían con ese contador (index-3-(seq_b-9), index-2-(seq_b-9)) cuando la racha pasa de 9; no se puede expresar con desplazamientos fijos del vocabulario (líneas 101-111).",
+    "En seq_buy == 9, exceed_low se calcula como row['exceed_low'] | exceed_low de la barra anterior; row es una copia tomada por iterrows antes de asignar, así que el valor propio de la barra 9 puede perderse y quedar solo el arrastrado de la barra 8. El comportamiento real es incierto (líneas 108-111).",
+    "El umbral seq_buy > 8 significa 9 o más cierres seguidos, no exactamente 9; con rachas largas la condición de mínimos cambia de desplazamientos (líneas 107-109, 135)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada depende de un contador de racha y de desplazamientos variables en un bucle, que no caben en el vocabulario; además hay una duda sobre el valor de exceed_low en la barra 9.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La entrada depende de un contador de racha y de desplazamientos variables en un bucle, que no caben en el vocabulario; además hay una duda sobre el valor de exceed_low en la barra 9.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-tdsequentialstr.c146c1fa.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/TDSequentialStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c146c1fa3d5d8ad5f87dd32f921d036a0a5ca95acc3109afdbf4689faf44e5b5",
+    "primer_commit": "2020-04-17T23:08:33Z",
+    "ultimo_commit": "2026-09-08T04:15:10-04:00",
+    "fecha_publicacion": "2026-09-08T04:15:10-04:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T12:42:34-04:00"
+  }
+}

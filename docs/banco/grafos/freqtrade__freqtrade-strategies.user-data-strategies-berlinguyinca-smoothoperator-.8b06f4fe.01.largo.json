@@ -1,0 +1,1155 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-c23f4810b4ca1f58",
+  "nombre": "Banco: Sobreventa con suelo en V y vela alcista (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace2",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op1",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace1.valor",
+        "b": "hace2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace3",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace4",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op2",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace3.valor",
+        "b": "hace4.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op3",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op1.valor",
+        "b": "op2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 4.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op4",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op3.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace5",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 4,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace6",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 4,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op5",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace5.valor",
+        "b": "hace6.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace7",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 4,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace8",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 4,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op6",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace7.valor",
+        "b": "hace8.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op7",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op5.valor",
+        "b": "op6.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op8",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op7.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op4.valor",
+        "b": "op8.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace9",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 3,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace10",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 3,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op9",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace9.valor",
+        "b": "hace10.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace11",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 3,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace12",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 3,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op10",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace11.valor",
+        "b": "hace12.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op11",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op9.valor",
+        "b": "op10.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op12",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op11.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op8.valor",
+        "b": "op12.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace13",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace14",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op13",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace13.valor",
+        "b": "hace14.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace15",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace16",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op14",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace15.valor",
+        "b": "hace16.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op15",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op13.valor",
+        "b": "op14.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op16",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op15.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op12.valor",
+        "b": "op16.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace17",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace18",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op17",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace17.valor",
+        "b": "hace18.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace19",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace20",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op18",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace19.valor",
+        "b": "hace20.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op19",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op17.valor",
+        "b": "op18.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op20",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op19.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op16.valor",
+        "b": "op20.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op21",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.open",
+        "b": "precio.close"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op22",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.high",
+        "b": "precio.low"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op23",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op21.valor",
+        "b": "op22.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op24",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op23.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp5",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op20.valor",
+        "b": "op24.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "bollinger1",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "desviaciones": {
+          "valor": 2.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp6",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace20.valor",
+        "b": "bollinger1.media"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cci1",
+      "tipo": "indicador.cci",
+      "entradas": {},
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace21",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "cci1.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -100.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp7",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace21.valor",
+        "b": "cte2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rsi1",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace22",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "rsi1.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte3",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 30.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp8",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace22.valor",
+        "b": "cte3.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cmp4.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y4",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y3.senal",
+        "b": "cmp5.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y5",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y4.senal",
+        "b": "cmp6.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y6",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y5.senal",
+        "b": "cmp7.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y7",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y6.senal",
+        "b": "cmp8.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "cmp9",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.low",
+        "b": "bollinger1.media"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte4",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -200.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp10",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "cci1.valor",
+        "b": "cte4.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp11",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "cte3.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "mfi1",
+      "tipo": "indicador.mfi",
+      "entradas": {},
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp12",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "mfi1.valor",
+        "b": "cte3.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y8",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp9.senal",
+        "b": "cmp10.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y9",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y8.senal",
+        "b": "cmp11.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y10",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y9.senal",
+        "b": "cmp12.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "cte5",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 10.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp13",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "mfi1.valor",
+        "b": "cte5.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte6",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -150.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp14",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "cci1.valor",
+        "b": "cte6.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp15",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "mfi1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y11",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp13.senal",
+        "b": "cmp14.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y12",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y11.senal",
+        "b": "cmp15.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "o1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "y7.senal",
+        "b": "y10.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "o2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "o1.senal",
+        "b": "y12.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "cmp16",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "hace18.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y13",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "o2.senal",
+        "b": "cmp16.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y13.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2022-07-10T11:44:41+02:00\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-smoothoperator-.8b06f4fe.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/berlinguyinca/SmoothOperator.py\", \"sha256\": \"8b06f4fe76c177fb641f6fcfd788bb39b2fbd5afd1efc9a0491ff28f388ee344\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

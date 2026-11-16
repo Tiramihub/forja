@@ -1,0 +1,242 @@
+{
+  "nombre": "Quickie: retroceso de TEMA bajo la media de Bollinger con ADX fuerte",
+  "descripcion": "Compra cuando la tendencia es fuerte (ADX por encima de 30), la TEMA de 9 está por debajo de la banda media de Bollinger y sube respecto a la barra anterior, y el cierre está por debajo de la SMA de 200. Busca un rebote de momentum dentro de un mercado bajista de fondo. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "61-64",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "61",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "62",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "media",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "63",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "64",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "73-75",
+    "descripcion": "Salida larga cuando ADX supera 70, la TEMA está por encima de la banda media de Bollinger y la TEMA baja respecto a la barra anterior; además actúa el ROI mínimo.",
+    "parametros": {
+      "adx": 70
+    }
+  },
+  "stop": {
+    "fuente_lineas": "33",
+    "descripcion": "Stop loss fijo del 25 % sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-29",
+    "descripcion": "ROI mínimo escalonado por minutos en posición: 15 % a los 10, 6 % a los 15, 3 % a los 30 y 1 % a los 100.",
+    "parametros": {
+      "10": 0.15,
+      "15": 0.06,
+      "30": 0.03,
+      "100": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "61",
+      "nombre": "adx_entrada",
+      "valor": 30,
+      "nota": "umbral mínimo de ADX para entrar; periodo 14 por defecto de talib"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "tema_periodo",
+      "valor": 9,
+      "nota": "timeperiod de TEMA"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "sma_periodo",
+      "valor": 200,
+      "nota": "timeperiod de la SMA usada en la entrada (sma_200)"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "bollinger_window",
+      "valor": 20,
+      "nota": "ventana de la banda media; stds=2"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "stoploss",
+      "valor": -0.25,
+      "nota": "stop fijo"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "temporalidad"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-quickie-py.8d1e66fc.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/Quickie.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8d1e66fc23dffdfcaba885010293952b90585bfc3a5d4d4e6ee8dfec68c63191",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:13:07-04:00"
+  }
+}

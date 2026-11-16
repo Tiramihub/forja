@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única referencia temporal es iTime(Symbol(), Period(), 0) en IsNewBar (líneas 141-150), que solo sirve para detectar una barra nueva. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick sale si no hay barra nueva (líneas 103 y 107). La decisión usa los índices 1 y 2, ya cerrados (líneas 114-115), y la orden es a mercado con OrderSend a Ask/Bid (líneas 215, 220 y 230), sin pendiente. ejecucion 'cierre_barra' es correcto, y cambios vacío es coherente porque el código ya cumple la convención."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa iMA e iRSI estándar (líneas 194-196), leídos en las barras cerradas 1 y 2. La barra 0 se carga en FillBuffers pero no interviene en la señal. Ni ZigZag ni fractales intervienen en la entrada, así que repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con los input: InpFastMAPeriod=5 (40), InpSlowMAPeriod=10 (47), ambas MODE_EMA y PRICE_CLOSE (41-42, 48-49); InpRSIPeriod=10 con PRICE_CLOSE (54-55); InpRSIOverboughtLevel=80 (56); InpRSIOversoldLevel=15 (57); InpSwingPeriod=5 (60); InpTakeProfitRatio=1.0 (61)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera compras y ventas (líneas 114-127) con la misma lógica en espejo: CrossUp/CrossDown con los mismos periodos. Los umbrales del RSI no son simétricos (15 y 80, no 15 y 85), y la ficha recoge cada uno con su valor real de línea 57 y línea 56. lados_fuente 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "CrossUp exige fast[1] > slow[1] y no (fast[2] > slow[2]), es decir, fast[2] <= slow[2] (línea 155); CrossDown es el simétrico (línea 162). Es un evento, y cruza_arriba/cruza_abajo es correcto. El filtro del RSI es estricto: < 15 en línea 114 y > 80 en línea 115, que corresponden a 'menor' y 'mayor'. tipo_senal 'evento' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iMA(sym, Period(), periodo, shift 0, método, precio, i) (líneas 194-195) e iRSI(sym, Period(), 10, PRICE_CLOSE, i) (línea 196) tienen los argumentos en el orden correcto y usan la temporalidad del gráfico. La señal lee el índice 1 y el cruce compara con el índice 2. Eso equivale a desplazamiento 0 (barra recién cerrada) en la convención de la ficha, con el cruce frente a la barra anterior. temporalidad null es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[1].b.fuente_lineas / entrada_corta.args[1].b.fuente_lineas",
+      "detalle": "Las constantes 15 y 80 llevan fuente_lineas null, aunque salen de los input de las líneas 57 y 56. Es solo una cita incompleta y no cambia la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "56-57"
+    },
+    {
+      "campo": "stop",
+      "detalle": "No se recoge que la orden se descarta si el stop calculado queda demasiado cerca del precio según SYMBOL_TRADE_STOPS_LEVEL (líneas 217 y 222). Tampoco se recoge que SwingLow/SwingHigh incluyen la barra 0 recién abierta. Es un detalle de stop y queda fuera del alcance de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "117-127,177-186,211-222"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-rsi-ma-cross-custom-rsi-ma-cross-c.964d84a8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:49:25-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,173 @@
+{
+  "nombre": "Cociente Donchian %B sobre ancho Keltner dentro de banda",
+  "descripcion": "Compra cuando el cociente entre la posición del cierre dentro del canal Donchian de 10 barras (retrasada 15 barras) y el ancho relativo del canal Keltner de 20 barras (retrasado 9 barras) queda entre 0,16 y 0,75. No hay lado corto ni regla de salida propia; solo ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "106-107",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "102-103",
+      "tipo": "cociente",
+      "a": {
+        "fuente_lineas": "80-87,102",
+        "tipo": "indicador",
+        "nombre": "donchian_channel_pband",
+        "en_catalogo": false,
+        "parametros": {
+          "window": 10,
+          "offset": 0,
+          "fillna": false
+        },
+        "salida": "pband",
+        "desplazamiento": 15,
+        "temporalidad": null
+      },
+      "b": {
+        "fuente_lineas": "70-78,103",
+        "tipo": "indicador",
+        "nombre": "keltner_channel_wband",
+        "en_catalogo": false,
+        "parametros": {
+          "window": 20,
+          "window_atr": 10,
+          "fillna": false,
+          "original_version": true
+        },
+        "salida": "wband",
+        "desplazamiento": 9,
+        "temporalidad": null
+      }
+    },
+    "minimo": {
+      "fuente_lineas": "34-37",
+      "tipo": "constante",
+      "valor": 0.16,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": "34-37",
+      "tipo": "constante",
+      "valor": 0.75,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "116-121",
+    "descripcion": "Sin señal de salida propia: exit_long se fija a 0; solo cierran el ROI y el stop.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "54",
+    "descripcion": "Stop fijo del 25,6 % de pérdida.",
+    "parametros": {
+      "stoploss": -0.256
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "46-51",
+    "descripcion": "Tabla ROI por minutos en posición: 59,8 % desde 0, 16,6 % desde 644, 11,5 % desde 3269, 0 % desde 7289.",
+    "parametros": {
+      "0": 0.598,
+      "644": 0.166,
+      "3269": 0.115,
+      "7289": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "36,62",
+      "nombre": "buy_div_min",
+      "valor": 0.16,
+      "nota": "Valor de buy_params, que sustituye al default del DecimalParameter (0.16)"
+    },
+    {
+      "fuente_lineas": "35-37,63",
+      "nombre": "buy_div_max",
+      "valor": 0.75,
+      "nota": "Valor de buy_params"
+    },
+    {
+      "fuente_lineas": "38,64",
+      "nombre": "buy_indicator_shift",
+      "valor": 15,
+      "nota": "Valor de buy_params, que sustituye al default 16 del IntParameter"
+    },
+    {
+      "fuente_lineas": "35,65",
+      "nombre": "buy_crossed_indicator_shift",
+      "valor": 9,
+      "nota": "Valor de buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Los dos indicadores (Donchian %B y ancho de Keltner de la librería ta) no están en el catálogo: hay que implementarlos o equivaler. Se calculan con el cierre, máximo y mínimo.",
+    "Se aplica dropna al dataframe antes de calcular indicadores."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Los indicadores donchian_channel_pband y keltner_channel_wband no están en el catálogo de Forja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Los indicadores donchian_channel_pband y keltner_channel_wband no están en el catálogo de Forja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-heracles-py.248a1b2a.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Heracles.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "248a1b2a5d41fd047d0684fe338e3a2113a25ef723e91d352d16a6790677faff",
+    "primer_commit": "2021-04-15T11:02:28+04:30",
+    "ultimo_commit": "2026-09-08T04:15:10-04:00",
+    "fecha_publicacion": "2026-09-08T04:15:10-04:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:19-04:00"
+  }
+}

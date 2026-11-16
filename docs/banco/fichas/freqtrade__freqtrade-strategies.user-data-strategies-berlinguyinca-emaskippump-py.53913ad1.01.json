@@ -1,0 +1,141 @@
+{
+  "nombre": "Rebote en mínimo con Bollinger inferior, evitando picos de volumen",
+  "descripcion": "Compra cuando el volumen de la vela no llega a 20 veces la media de las 30 velas anteriores, el cierre está por debajo de la EMA de 5 y de la de 12, coincide con el mínimo de las últimas 12 velas y toca o rebasa la banda inferior de Bollinger. Esta última se calcula sobre el precio típico, no sobre el cierre. Solo hay lado largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "25-27,78-84",
+    "descripcion": "Sale cuando el cierre está por encima de las EMA de 5 y 12, es igual o superior al máximo de 12 velas y es igual o superior a la banda superior de Bollinger (precio típico). Además hay un ROI mínimo del 10% desde el inicio.",
+    "parametros": {
+      "minimal_roi": 0.1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop fijo del 5% bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "25-27",
+    "descripcion": "ROI mínimo del 10% desde el momento de la entrada.",
+    "parametros": {
+      "minimal_roi": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19",
+      "nombre": "EMA_SHORT_TERM",
+      "valor": 5,
+      "nota": "EMA corta usada en la entrada"
+    },
+    {
+      "fuente_lineas": "20,58-59",
+      "nombre": "EMA_MEDIUM_TERM",
+      "valor": 12,
+      "nota": "EMA media; también ventana del mínimo y máximo"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "EMA_LONG_TERM",
+      "valor": 21,
+      "nota": "Se calcula pero no interviene en entrada ni salida"
+    },
+    {
+      "fuente_lineas": "51-53",
+      "nombre": "bollinger_window",
+      "valor": 20,
+      "nota": "Calculado sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "bollinger_stds",
+      "valor": 2,
+      "nota": "Desviaciones de las bandas"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "volumen_ventana",
+      "valor": 30,
+      "nota": "Ventana de la media de volumen, desplazada 1 barra"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "volumen_multiplo",
+      "valor": 20,
+      "nota": "Factor sobre la media de volumen"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Línea 66: la condición de volumen (volumen frente a 20 veces su media de 30 velas desplazada una barra) no está en el vocabulario, y no es una simple guarda de datos.",
+    "Líneas 51-56 y 70: las bandas de Bollinger se calculan sobre el precio típico, no sobre el cierre, y no se puede expresar con el indicador del catálogo sin cambiar su significado."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Soporte para la condición de volumen frente a su media y para Bollinger sobre precio típico.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Soporte para la condición de volumen frente a su media y para Bollinger sobre precio típico.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-emaskippump-py.53913ad1.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/EMASkipPump.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "53913ad13e6f8e2e689e8dac54ae0308127dc20854fc7ad42b390249e2bc4a1a",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:23-04:00"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "nombre": "CCI doble sobrevendido con filtro de medias en M5",
+  "descripcion": "Compra cuando los dos CCI (170 y 34, calculados sobre velas de 1 minuto) están por debajo de -100, el flujo de dinero de Chaikin está por debajo de -0,1 y el MFI por debajo de 25. Exige además que la media de 50 sea mayor que la de 25 en velas de 5 minutos y que el cierre quede por encima de la media de 200 de esas mismas velas.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "51-63",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "53",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "30",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 170
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "54",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "31",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 34
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "55",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "85-96",
+          "tipo": "indicador",
+          "nombre": "cmf",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "56",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "33",
+          "tipo": "indicador",
+          "nombre": "mfi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 25,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "59",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "111",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": "112",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        }
+      },
+      {
+        "fuente_lineas": "60",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "113",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "M5"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "73-82",
+    "descripcion": "Cierra la posición larga cuando ambos CCI superan 100, el CMF supera 0,3 y las medias de 5 minutos están ordenadas SMA100 < SMA50 < SMA25.",
+    "parametros": {
+      "cci_umbral": 100,
+      "cmf_umbral": 0.3
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22",
+    "descripcion": "Stop fijo del 2 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.02
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16-18",
+    "descripcion": "ROI mínimo del 10 % desde el inicio de la operación.",
+    "parametros": {
+      "minimal_roi_inicio": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": "Los CCI, el MFI y el CMF se calculan sobre velas de 1 minuto; las medias sobre velas remuestreadas a 5 minutos"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "cci_one periodo",
+      "valor": 170,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "cci_two periodo",
+      "valor": 34,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "mfi periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de talib, no escrito en el código"
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "cmf periodos",
+      "valor": 20,
+      "nota": "Valor por defecto de la función chaikin_mf"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "factor de remuestreo",
+      "valor": 5,
+      "nota": "1 minuto por 5 = velas de 5 minutos"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "SMA resample_short",
+      "valor": 25,
+      "nota": "sobre M5"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "SMA resample_medium",
+      "valor": 50,
+      "nota": "sobre M5"
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "SMA resample_long",
+      "valor": 200,
+      "nota": "sobre M5"
+    },
+    {
+      "fuente_lineas": "16-18",
+      "nombre": "minimal_roi a los 0 minutos",
+      "valor": 0.1,
+      "nota": "Tabla minimal_roi {\"0\": 0.1}: ROI del 10 % desde el minuto 0"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "stoploss",
+      "valor": -0.02,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "Las medias de 5 minutos se etiquetan a la derecha y se interpolan en el tiempo hacia el marco de 1 minuto, de modo que los valores de las barras intermedias usan datos posteriores y la vela de 5 minutos en formación cambia."
+  },
+  "cambios": [
+    "Las medias se calculan sobre velas M5 remuestreadas e interpoladas; habría que usar solo velas M5 cerradas, sin interpolar con valores futuros.",
+    "El CMF de 20 periodos no está en el catálogo y hay que implementarlo aparte."
+  ],
+  "ambiguedades": [
+    "Líneas 109-116: el remuestreo a 5 minutos con label right y la interpolación temporal posterior a 1 minuto introducen datos futuros; no se puede saber qué valor de las SMA de 5 minutos correspondería a la barra de señal sin lookahead.",
+    "Línea 28/119: el DataFrame de 1 minuto se une con las columnas remuestreadas por fecha exacta; el valor de las SMA en cada minuto depende de la interpolación, por lo que el desplazamiento equivalente en M5 no es claro."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Las SMA de M5 usan interpolación con datos futuros (repinta) y el CMF no está en el catálogo; habría que rehacer el filtro con velas M5 cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Las SMA de M5 usan interpolación con datos futuros (repinta) y el CMF no está en el catálogo; habría que rehacer el filtro con velas M5 cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-ccistrategy-py.99bfbf03.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/CCIStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "99bfbf03e33579db7b70c5d2540615e810261782160f1554bf95bddc341a6a6f",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T15:14:30+02:00",
+    "fecha_publicacion": "2022-07-10T15:14:30+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:11:54-04:00"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni fechas, ni weekday, ni filtros de sesión en las líneas 38-76. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_entry_trend (56-67) calcula la señal sobre velas cerradas del dataframe y la entrada se ejecuta en la vela siguiente. No hay órdenes pendientes ni precios del tick. 'ejecucion: cierre_barra' es correcto, y que 'cambios' esté vacío es coherente porque el código ya cumple la convención."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "MACD, RSI(7) y Bollinger(12,2) (líneas 40, 46, 49) son cálculos causales sobre cierres. El shift(1) de la línea 62 mira la barra anterior, no el futuro. 'repinta: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado contra el código: RSI timeperiod=7 (l.46); Bollinger window=12 y stds=2 (l.49); umbral 70 (l.63); MACD con los valores por defecto de talib 12/26/9 (l.40, sin argumentos); timeframe '5m' (l.36). Los valores fuera de alcance también coinciden: salida 80 (l.73), stoploss -0.25 (l.33), ROI 0.01 (l.28)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna 'enter_long' (l.66) y no existe enter_short. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las cuatro condiciones (l.60-63) son comparaciones de nivel con '>' estricto, evaluadas en cada vela y sin cruces. 'estado' y el operador 'mayor' son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los nodos coinciden con el código: macd línea > 0 (l.60); macd línea > macdsignal (l.61); bb_upperband desplazamiento 0 > desplazamiento 1, según shift(1) (l.62); RSI(7) > 70 (l.63). Bollinger se calcula sobre el cierre (l.49), RSI y MACD sobre el cierre por defecto de talib, y todos en la temporalidad M5 (l.36)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0..1].a/b.parametros",
+      "detalle": "Los nodos MACD llevan 'parametros: {}'. Los periodos 12/26/9 solo aparecen en la lista general de parámetros. Sería más claro ponerlos en cada nodo para que la binaria no dependa de un valor por defecto implícito del catálogo.",
+      "gravedad": "baja",
+      "fuente_lineas": "40"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "qtpylib.bollinger_bands calcula la desviación con la std de pandas (rolling, ddof=1, muestral), no con la poblacional habitual. Esto da una banda superior algo distinta de la del indicador 'bollinger' estándar. La ficha no lo menciona; habría que comprobar que el catálogo usa la misma convención.",
+      "gravedad": "baja",
+      "fuente_lineas": "49"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-simple-py.7ef4cb51.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:47:30-04:00",
+  "resolucion": null
+}

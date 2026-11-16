@@ -1,0 +1,147 @@
+{
+  "nombre": "Franja horaria de compra",
+  "descripcion": "Compra en cualquier vela horaria cuya hora de apertura esté entre una hora mínima y una máxima, ambas incluidas. Con los valores cargados de buy_params (4 y 24), basta con que la hora sea 4 o posterior, porque la hora máxima posible es 23. No usa ningún indicador ni el precio.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "92",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "86",
+      "tipo": "hora",
+      "hora": null,
+      "minuto": null,
+      "zona_horaria": "utc"
+    },
+    "minimo": {
+      "fuente_lineas": "56",
+      "tipo": "constante",
+      "valor": 4,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": "55",
+      "tipo": "constante",
+      "valor": 24,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "60-63,98-104",
+    "descripcion": "Sale cuando la hora está entre sell_hour_min=22 y sell_hour_max=21 según sell_params. Como el mínimo es mayor que el máximo, el rango está vacío y la señal nunca se activa. Las salidas reales son el ROI escalonado y el stoploss.",
+    "parametros": {
+      "sell_hour_min": 22,
+      "sell_hour_max": 21
+    }
+  },
+  "stop": {
+    "fuente_lineas": "74",
+    "descripcion": "Stoploss fijo del 10 %",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "66-71",
+    "descripcion": "ROI mínimo escalonado: 52,8 % al inicio, 11,3 % tras 169 min, 8,9 % tras 528 min y 0 % tras 1837 min",
+    "parametros": {
+      "0": 0.528,
+      "169": 0.113,
+      "528": 0.089,
+      "1837": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": "utc",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "56,79",
+      "nombre": "buy_hour_min",
+      "valor": 4,
+      "nota": "Sale de buy_params, que se carga sobre el default 1 de IntParameter"
+    },
+    {
+      "fuente_lineas": "55,80",
+      "nombre": "buy_hour_max",
+      "valor": 24,
+      "nota": "Sale de buy_params, que se carga sobre el default 0 de IntParameter"
+    },
+    {
+      "fuente_lineas": "62,82",
+      "nombre": "sell_hour_min",
+      "valor": 22,
+      "nota": "Sale de sell_params; solo afecta a la salida"
+    },
+    {
+      "fuente_lineas": "61,83",
+      "nombre": "sell_hour_max",
+      "valor": 21,
+      "nota": "Sale de sell_params; solo afecta a la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-hourbasedstrategy-py.d82f79c7.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/HourBasedStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d82f79c771c5f6b59399e9dff91364aac6c428a8982ac4426e4d2cf60e2b0708",
+    "primer_commit": "2021-11-20T08:06:47+01:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:19-04:00"
+  }
+}

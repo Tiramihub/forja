@@ -1,0 +1,123 @@
+{
+  "nombre": "Bollinger y RSI de sobreventa",
+  "descripcion": "Compra cuando el RSI de 14 periodos está por debajo de 30 y el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones). La banda se calcula sobre el precio típico, no sobre el cierre. No hay lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "26-28,57-64",
+    "descripcion": "Sale cuando el RSI(14) supera 70; además hay un ROI mínimo del 10% desde el inicio.",
+    "parametros": {
+      "rsi_salida": 70,
+      "minimal_roi": 0.1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop fijo del 25% sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI mínimo del 10% desde el momento de la entrada (tabla de ROI con un solo tramo, desde el minuto 0).",
+    "parametros": {
+      "minimal_roi_desde_0": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "ta.RSI timeperiod"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Bollinger sobre precio típico (qtpylib.typical_price)"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "bb_stds",
+      "valor": 2,
+      "nota": "desviaciones de la banda"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "rsi_umbral_entrada",
+      "valor": 30,
+      "nota": "RSI menor que este valor"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico (máx+mín+cierre)/3, no sobre el cierre (líneas 40-43). No se puede expresar con el catálogo sin convertirlas en las del cierre, así que no se escribe el árbol de entrada (líneas 50-51)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico no expresable en el vocabulario; sin árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico no expresable en el vocabulario; sin árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-bbandrsi-py.3ff656f4.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/BbandRsi.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3ff656f40119b5b6595aba82ea6eb0e9fafd0d444e9c91c41ddd772b1f8dadb5",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:11:09-04:00"
+  }
+}

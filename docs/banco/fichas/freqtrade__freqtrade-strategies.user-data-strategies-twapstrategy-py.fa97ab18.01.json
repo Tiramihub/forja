@@ -1,0 +1,179 @@
+{
+ "nombre": "RSI con umbrales 45/55 y entrada escalonada TWAP",
+ "descripcion": "Entra largo cuando el RSI de 14 periodos cierra por debajo de 45 y corto cuando cierra por encima de 55. La entrada se reparte después en 10 porciones de tiempo (una cada minuto) mediante ajustes de posición; la primera entrada es solo la señal del RSI.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "39",
+  "op": "menor",
+  "a": {
+   "fuente_lineas": "33",
+   "tipo": "indicador",
+   "nombre": "rsi",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": null,
+   "tipo": "constante",
+   "valor": 45,
+   "unidad": "ninguna"
+  }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "45",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "33",
+   "tipo": "indicador",
+   "nombre": "rsi",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": null,
+   "tipo": "constante",
+   "valor": 55,
+   "unidad": "ninguna"
+  }
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "22,58-76,137-157",
+  "descripcion": "Sin señal de salida en el dataframe; el ROI del 2% y la salida parcial escalonada cuando el RSI supera 55 (largo) o baja de 45 (corto), en porciones.",
+  "parametros": {
+   "minimal_roi_0": 0.02,
+   "twap_num_slices": 10
+  }
+ },
+ "stop": {
+  "fuente_lineas": "21",
+  "descripcion": "Stoploss fijo del 10%",
+  "parametros": {
+   "stoploss": -0.1
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "22",
+  "descripcion": "ROI mínimo del 2% desde el inicio",
+  "parametros": {
+   "minimal_roi_0": 0.02
+  }
+ },
+ "filtros": [],
+ "temporalidad": "M15",
+ "clase_activo": "cripto",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "20",
+   "nombre": "timeframe",
+   "valor": "15m",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "33",
+   "nombre": "RSI periodo",
+   "valor": 14,
+   "nota": "ta.RSI con el periodo por defecto de TA-Lib (14)"
+  },
+  {
+   "fuente_lineas": "39",
+   "nombre": "umbral_largo",
+   "valor": 45,
+   "nota": "RSI menor que"
+  },
+  {
+   "fuente_lineas": "45",
+   "nombre": "umbral_corto",
+   "valor": 55,
+   "nota": "RSI mayor que"
+  },
+  {
+   "fuente_lineas": "28",
+   "nombre": "twap_num_slices",
+   "valor": 10,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "29",
+   "nombre": "twap_interval_minutes",
+   "valor": 1,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "si",
+  "motivo": "adjust_trade_position añade hasta 10 porciones de entrada espaciadas en el tiempo (líneas 86-135)."
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "duda",
+  "motivo": "Las porciones se añaden por tiempo, sin condición de precio; pueden promediar en contra de la posición."
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "Los ajustes de posición se espaciaban por minutos, intervalo inferior a la vela de 15m, y no se reproduce con barras."
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Se omite volume > 0 (guarda de datos)",
+  "Evaluar solo la primera entrada al cierre de la vela; las porciones TWAP posteriores no se modelan",
+  "El stake de la primera entrada se divide entre 10 (custom_stake_amount)"
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "La entrada es un estado del RSI sin ambigüedad, pero usa_ticks está en duda por las porciones por minutos; hay que decidir si se ignora la parte TWAP y se mide solo la primera entrada.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Rejilla/entradas escalonadas y salidas parciales por tiempo, además de can_short; no se reproduce en spot con barras.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "freqtrade__freqtrade-strategies.user-data-strategies-twapstrategy-py.fa97ab18.01",
+ "fuente": {
+  "repo_id": "freqtrade__freqtrade-strategies",
+  "ruta": "user_data/strategies/TWAPStrategy.py",
+  "url": "https://github.com/freqtrade/freqtrade-strategies",
+  "licencia": "GPL-3.0",
+  "sha256": "fa97ab1802e2508d2742cfdb01d607c0a41d1eb84b217cf6cb0567429620221d",
+  "primer_commit": "2026-08-09T15:35:38+01:00",
+  "ultimo_commit": "2026-08-12T00:15:19+01:00",
+  "fecha_publicacion": "2026-08-12T00:15:19+01:00",
+  "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+  "licencia_cabecera": null
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+  "fecha": "2026-11-16T08:09:37-04:00"
+ }
+}

@@ -1,0 +1,130 @@
+{
+  "nombre": "Rebote en EMA50",
+  "descripcion": "Compra en régimen alcista cuando una vela alcista toca la EMA50 (mínimo hasta un 1% por encima) y cierra sobre ella, con RSI entre 30 y 50, ADX>20, volumen relativo mayor de 1 y histograma MACD creciente.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "401-443,592-613",
+    "descripcion": "RSI sobre 78; cruce bajista de EMA con MACD negativo; ruptura de EMA200; aviso temprano; salida escalonada por tiempo y ROI.",
+    "parametros": {
+      "rsi_exit": 78
+    }
+  },
+  "stop": {
+    "fuente_lineas": "34-41",
+    "descripcion": "Stoploss fijo del 6% y trailing del 3% activado tras +5%.",
+    "parametros": {
+      "stoploss": -0.06,
+      "trailing_stop_positive": 0.03,
+      "trailing_stop_positive_offset": 0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-31",
+    "descripcion": "Tabla ROI decreciente con el tiempo.",
+    "parametros": {
+      "roi_0": 0.229,
+      "roi_124": 0.136,
+      "roi_290": 0.044,
+      "roi_764": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "615-633",
+      "descripcion": "confirm_trade_entry rechaza si la confianza es menor de 5 (6 en régimen bajista).",
+      "parametros": {
+        "min_conf": 5,
+        "min_conf_bear": 6
+      }
+    },
+    {
+      "fuente_lineas": "313",
+      "descripcion": "RSI(14) 1h de BTC mayor de 35.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT:USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "76",
+      "nombre": "rsi_period",
+      "valor": 16,
+      "nota": "buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se omite volume > 0.",
+    "fng_value constante 50, siempre se cumple."
+  ],
+  "ambiguedades": [
+    "Volumen relativo > 1.0 no está en el vocabulario (línea 310).",
+    "RSI de BTC es de otro símbolo (línea 313).",
+    "El filtro de confianza no es expresable (líneas 615-633)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Volumen relativo, RSI de BTC y filtro de confianza no expresables.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Igual que la binaria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-trendriderstrategy-py.de48abc9.02",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/TrendRiderStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "de48abc95f8306ba16cfcb362a150cfc8f6d66b5d67cb75b91bf390689dd5d6c",
+    "primer_commit": "2026-04-15T16:32:12+03:00",
+    "ultimo_commit": "2026-04-21T16:19:52+03:00",
+    "fecha_publicacion": "2026-04-21T16:19:52+03:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:11:03-04:00"
+  }
+}
