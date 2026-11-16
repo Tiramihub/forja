@@ -352,6 +352,26 @@ por el auditor de método.
 
 Esta tercera versión incorpora las dos vueltas y **no ha pasado una tercera**.
 
+**Auditoría de método del código, antes de medir (Sonnet, 2026-11-16).** Veredicto: se puede medir
+tras corregir cuatro cosas. Sin lookahead ni fuga del holdout; el contrato 4 hace lo que dice el
+ADR; las 6 traducciones de ficha a grafo comparadas con su código fuente son correctas.
+
+- **Todas las reglas del banco son «contaminadas»:** la frontera de la confirmación cae entre
+  2014 y 2016 y la regla más antigua es de 2020. Ninguna puede acabar confirmada: solo candidata
+  por su tramo posterior o seguimiento.
+- **La candidata contaminada era un umbral sin control de error** (una regla sin ventaja lo pasaba
+  la mitad de las veces). Se cambia: p < 0,05 dividido entre las hipótesis contaminadas con tramo
+  posterior, y que la confirmación no la contradiga.
+- **La tasa base no descontaba la reversión de una barra:** apostar contra la barra anterior
+  acierta entre el 51 y el 54 % en el precio medio, sin regla alguna. La base se estratifica
+  también por el signo de la barra de la señal. El auditor sospecha, sin comprobarlo, que la regla
+  de AUDNZD sea en parte ese efecto.
+- **Faltaban la calibración, los tiempos y la matriz en un commit**, que el plan pone antes de la
+  primera medida.
+- Menores: la corrección entre hipótesis no debe incluir las contaminadas; el umbral del examen no
+  se dividía entre las candidatas; la hora de un EA que mira `Hour()` dentro de la barra va una
+  barra por delante (ningún grafo actual usa horas).
+
 **Sin comprobar todavía:** las condiciones de uso de TradingView y de arXiv, la licencia fichero a
 fichero de cada repositorio (se mira al clonar) y los tiempos de la campaña.
 

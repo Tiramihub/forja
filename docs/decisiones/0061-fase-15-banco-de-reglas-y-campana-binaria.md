@@ -31,6 +31,17 @@
   seguimientos nuevos, con la quinta parte del nivel de error y un tope de 1500 contratos.
 - Activos de la campaña: los 28 pares de divisas y el oro. Temporalidades: M5 y M15.
 
+**Cambios tras la auditoría del código (2026-11-16), antes de medir nada.**
+- La tasa base del contrato 4 se estratifica por hora **y por el signo de la barra de la señal**
+  respecto a la apuesta (a favor, en contra o plana): apostar contra la barra anterior acierta
+  entre el 51 y el 54 % sin ninguna regla, y lo exigido tiene que descontarlo (control del tipo de
+  ADR-0005).
+- Un contrato solo vale si no falta ninguna barra desde la barra de la **señal** hasta el
+  vencimiento.
+- Una confirmación contaminada solo da una candidata si el tramo posterior a la publicación tiene
+  300 contratos o más con p < 0,05 dividido entre las hipótesis contaminadas con tramo posterior,
+  y la confirmación no la contradice. La corrección entre hipótesis no incluye las contaminadas.
+
 **Consecuencias.**
 - §15 marca el cambio (las binarias y el seguimiento solo se describen ahí y en §16).
 - Las medidas binarias hechas con el contrato anterior no son comparables con las nuevas; antes de
