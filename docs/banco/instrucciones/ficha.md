@@ -208,6 +208,22 @@ estado. Si el EA entra solo cuando no tiene posición y la condición es un esta
 siendo `estado`. Un cruce que se comprueba con `>` entre dos barras (`ma[1] < ma2[1] && ma[0] > ma2[0]`)
 es `cruza_arriba`.
 
+## Estrategias de freqtrade (Python)
+
+- La regla de entrada es lo que marca `enter_long`/`buy` (larga) y `enter_short` (corta) en
+  `populate_entry_trend` o `populate_buy_trend`. Lo de `populate_exit_trend`/`sell` es la salida.
+- freqtrade decide con la vela cerrada y entra en la apertura de la siguiente: `ejecucion` es
+  `cierre_barra`. La fila actual del dataframe es el desplazamiento 0; `.shift(1)` es el 1.
+- La temporalidad es `timeframe` (o `ticker_interval`): `'5m'` → `M5`, `'1h'` → `H1`.
+- `volume > 0` es una guarda de datos, no una condición: se omite y se anota en `cambios`. Una
+  condición real sobre el volumen (volumen frente a su media, etc.) no está en el vocabulario: el
+  árbol de ese lado es `null` y se declara.
+- Los parámetros de hyperopt (`IntParameter(..., default=X)`) valen su `default`.
+- Un indicador calculado sobre un precio que no es el cierre (por ejemplo Bollinger sobre el precio
+  típico) no se puede expresar: no lo conviertas en el del cierre; declara la ambigüedad.
+- Un indicador de otra temporalidad (`informative`) lleva su `temporalidad`.
+- Estas estrategias se escribieron para cripto: `clase_activo` es `cripto`.
+
 ## Ejemplo mínimo (inventado)
 
 Entrada: un EA que, en la apertura de cada barra M15, compra si la EMA(10) de la barra recién
