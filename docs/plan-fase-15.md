@@ -290,6 +290,18 @@ cierran la fase.
   y llama a Claude Code sin ninguna herramienta, desde una carpeta vacía. La respuesta se valida
   contra el esquema y el hash, la URL y las fechas se toman del inventario, no del modelo.
 
+- **Fuentes aplazadas a la fase 16:** la Strategy Library de `QuantConnect/Tutorials` (es texto
+  HTML, no código) y el PDF de las 151 estrategias. Sus reglas son diarias o mensuales, de acciones
+  y ETF, y esta campaña mide M5 y M15 en divisas y oro: leerlas ahora gastaría cupo en reglas que
+  la fase no mide. El PDF no se descarga en esta fase. Lista de ficheros que se leen:
+  `docs/banco/candidatos.json` (172, fijada antes de leer ninguno).
+
+- **Rejilla o martingala como gestión, no como entrada:** un EA con una regla de entrada normal y
+  una rejilla o martingala que añade posiciones después se marca, queda fuera del spot y **sí** se
+  mide en binarias por su primera entrada, que es lo único que una binaria usa. Si la entrada no
+  existe sin la rejilla, queda fuera de todo. Decidido al ver el piloto de 8 fichas (0 montables),
+  antes de leer el resto y de medir nada.
+
 ## Auditoría (2026-11-15)
 
 **Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los

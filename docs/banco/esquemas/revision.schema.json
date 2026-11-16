@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "Comprobacion": {
+      "additionalProperties": false,
+      "properties": {
+        "detalle": {
+          "maxLength": 1200,
+          "title": "Detalle",
+          "type": "string"
+        },
+        "id": {
+          "enum": [
+            "zona_horaria",
+            "ejecucion_dentro_barra",
+            "repintado",
+            "parametros_por_defecto",
+            "un_lado_o_dos",
+            "evento_o_estado",
+            "periodos_y_desplazamientos"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "resultado": {
+          "enum": [
+            "ok",
+            "discrepancia"
+          ],
+          "title": "Resultado",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "resultado",
+        "detalle"
+      ],
+      "title": "Comprobacion",
+      "type": "object"
+    },
+    "Discrepancia": {
+      "additionalProperties": false,
+      "properties": {
+        "campo": {
+          "minLength": 1,
+          "title": "Campo",
+          "type": "string"
+        },
+        "detalle": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Detalle",
+          "type": "string"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "gravedad": {
+          "default": "media",
+          "enum": [
+            "baja",
+            "media",
+            "alta"
+          ],
+          "title": "Gravedad",
+          "type": "string"
+        }
+      },
+      "required": [
+        "campo",
+        "detalle"
+      ],
+      "title": "Discrepancia",
+      "type": "object"
+    },
+    "Resolucion": {
+      "additionalProperties": false,
+      "properties": {
+        "decidido_por": {
+          "minLength": 1,
+          "title": "Decidido Por",
+          "type": "string"
+        },
+        "fecha": {
+          "title": "Fecha",
+          "type": "string"
+        },
+        "texto": {
+          "minLength": 1,
+          "title": "Texto",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decidido_por",
+        "fecha",
+        "texto"
+      ],
+      "title": "Resolucion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aviso_inyeccion": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aviso Inyeccion"
+    },
+    "comprobaciones": {
+      "items": {
+        "$ref": "#/$defs/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+    },
+    "fecha": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fecha"
+    },
+    "ficha_id": {
+      "title": "Ficha Id",
+      "type": "string"
+    },
+    "instruccion_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Instruccion Sha256"
+    },
+    "otras_discrepancias": {
+      "items": {
+        "$ref": "#/$defs/Discrepancia"
+      },
+      "title": "Otras Discrepancias",
+      "type": "array"
+    },
+    "resolucion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Resolucion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "revisor": {
+      "minLength": 1,
+      "title": "Revisor",
+      "type": "string"
+    },
+    "version_esquema": {
+      "const": 1,
+      "default": 1,
+      "title": "Version Esquema",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "comprobaciones",
+    "ficha_id",
+    "revisor"
+  ],
+  "title": "Revision",
+  "type": "object"
+}
