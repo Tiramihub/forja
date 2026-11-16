@@ -302,6 +302,17 @@ cierran la fase.
   existe sin la rejilla, queda fuera de todo. Decidido al ver el piloto de 8 fichas (0 montables),
   antes de leer el resto y de medir nada.
 
+- **Hueco entre la señal y la entrada:** el contrato 4 exige barras seguidas desde la barra de la
+  señal hasta el vencimiento, no solo desde la entrada. Una señal del viernes que entra el domingo
+  no es la regla.
+- **Horas de servidor:** una hora que la fuente da en hora del servidor se interpreta como la de un
+  servidor MetaTrader habitual (EET, UTC+2 o UTC+3) y se convierte a la zona de los datos. Es una
+  suposición declarada en el grafo y en el recuento; las horas en hora local del PC o de zona
+  desconocida no se montan.
+- **La cifra de AUDNZD:** el «60,6 % con 2424 contratos» es la medida sin el filtro de spread. Con
+  el contrato 3 (sin barras anómalas) son 1305 de 2182 (59,8 %) en el descubrimiento y 971 de 1619
+  (60,0 %) en la confirmación.
+
 ## Auditoría (2026-11-15)
 
 **Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los
