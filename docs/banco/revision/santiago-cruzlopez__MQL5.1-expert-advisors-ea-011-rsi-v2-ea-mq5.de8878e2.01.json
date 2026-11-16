@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo compara iTime de la barra 0 (líneas 98 y 112) para limitar una entrada por barra, sin zona horaria. La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "El EA evalúa en cada tick con las barras 0 (en formación) y 1 (líneas 80, 98, 112), y abre a mercado con ask/bid (107, 121). La ficha marca ejecucion=dentro_barra y lo declara en cambios, junto con la adaptación a cierre de barra. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El RSI estándar (iRSI, línea 43) no repinta barras cerradas. El valor de la barra 0 cambia durante la barra, pero cambios ya declara el paso a barra cerrada. La marca repinta='no' es aceptable."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "RSI_Period=21 (línea 16), RSI_Level=70 (17), Stop_Loss=200 (18), Take_Profit=100 (19), Close_Signal=false (20), LotSize=0.01 (15) y EA_Magic=250115 (14) coinciden con los input del código. El nivel de compra es 100-70=30, como dice la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (línea 98) y cortos (112) con lógica espejo: compra cuando el RSI cruza a la baja el nivel 100-RSI_Level=30, y vende cuando cruza al alza el nivel 70. La ficha lo recoge como 'ambos' con esos dos umbrales."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son cruces: RSI[1]>=30 y RSI[0]<30 para compra, RSI[1]<=70 y RSI[0]>70 para venta. Son eventos, y cruza_abajo/cruza_arriba reflejan bien la inclusión de la igualdad en la barra previa y la desigualdad estricta en la actual."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iRSI(_Symbol, PERIOD_CURRENT, 21, PRICE_CLOSE) en la línea 43, buffer 0 (línea 80), con temporalidad actual (null). Las barras 0 y 1 del código pasan a desplazamientos 0 y 1 en la convención de barra cerrada, y la ficha lo declara en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-011-rsi-v2-ea-mq5.de8878e2.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:25-04:00",
+  "resolucion": null
+}

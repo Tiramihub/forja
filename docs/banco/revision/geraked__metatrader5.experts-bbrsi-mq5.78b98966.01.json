@@ -1,0 +1,58 @@
+{
+ "comprobaciones": [
+  {
+   "id": "zona_horaria",
+   "resultado": "ok",
+   "detalle": "La lógica de entrada no usa horas, días ni franjas. TimeCurrent solo aparece en OnTimer (línea 168) para el trailing y la rejilla, no en la señal. zona_horaria null es correcto."
+  },
+  {
+   "id": "ejecucion_dentro_barra",
+   "resultado": "ok",
+   "detalle": "OnTick solo evalúa cuando cambia Time(0) (líneas 180-181) y la condición lee los índices 1 y 2 de series, que son barras cerradas. Entra con Ask/Bid a mercado en la barra siguiente, no hay órdenes pendientes. 'cierre_barra' es correcto."
+  },
+  {
+   "id": "repintado",
+   "resultado": "ok",
+   "detalle": "iBands e iRSI estándar leídos en las barras 1 y 2 ya cerradas (líneas 77 y 92). La barra 0 no interviene en la señal. repinta='no' es correcto."
+  },
+  {
+   "id": "parametros_por_defecto",
+   "resultado": "ok",
+   "detalle": "BBLen=500 (l.15), BBDev=2 (l.16) y RSILen=7 (l.17) coinciden con los input. RSIMiddle=50, RSIUpper=70 y RSILower=30 coinciden con los #define de las líneas 66-68. Reverse=false (l.25). SLCoef, TPCoef, IgnoreSL/TP, Trail, MarginLimit y SpreadLimit también coinciden."
+  },
+  {
+   "id": "un_lado_o_dos",
+   "resultado": "ok",
+   "detalle": "El código opera largos (l.77) y cortos (l.92) con lógica espejo: 30↔70, banda inferior↔superior y media con RSI<50↔RSI>50. Los mismos periodos en ambos lados. La ficha refleja 'ambos' correctamente."
+  },
+  {
+   "id": "evento_o_estado",
+   "resultado": "ok",
+   "detalle": "La condición exige que la barra previa estuviera fuera de banda y con RSI extremo, y que la última barra recupere la banda y el nivel. Eso dispara en una sola barra, así que 'evento' es correcto. Los operadores < y > coinciden con el código (RSI[1] > 30, Close(1) > BB_L[1], RSI[1] < 50, Close(1) < BB_M[1])."
+  },
+  {
+   "id": "periodos_y_desplazamientos",
+   "resultado": "ok",
+   "detalle": "Tras ArraySetAsSeries el índice 1 del código es la última barra cerrada y equivale al desplazamiento 0 de la ficha. El índice 2 equivale al desplazamiento 1. Todos los nodos de ambos lados lo respetan. Los buffers son 0=media, 1=superior, 2=inferior (l.183-185), y salida inferior/superior/media está bien asignada. Periodos 500/2/7 correctos y precio aplicado cierre."
+  }
+ ],
+ "otras_discrepancias": [
+  {
+   "campo": "stop.descripcion",
+   "detalle": "La ficha dice que el stop se calcula a partir de la 'banda opuesta'. En el código el SL de compra parte de la banda inferior (BB_L) y el de venta de la superior (BB_U), es decir, la banda del mismo lado. No afecta a la señal de entrada.",
+   "gravedad": "baja",
+   "fuente_lineas": "81,96"
+  }
+ ],
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "ficha_id": "geraked__metatrader5.experts-bbrsi-mq5.78b98966.01",
+ "revisor": "claude-code:sonnet",
+ "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+ "fecha": "2026-11-16T07:44:59-04:00",
+ "resolucion": {
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16",
+  "fecha": "2026-11-16T00:00:00+00:00",
+  "texto": "Afecta al stop, que una binaria no usa. Sin cambios."
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay un control de barra nueva con iTime (línea 104), sin zona horaria. La ficha deja zona_horaria en null, y es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "IsNewBar (líneas 72, 101-108) deja pasar solo la primera tick de cada barra nueva. Las condiciones leen las barras 1 y 2 con CopyBuffer desde el índice 1 (líneas 75-76). No hay orden pendiente: se compra o vende a mercado. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Tenkan y Kijun de las barras 1 y 2 ya están cerradas y no se reescriben. No se usa ZigZag ni ningún indicador que mire al futuro. Las líneas Senkou y Chikou se copian (líneas 77-79) pero no se usan en la condición. 'repinta: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra sus líneas: Tenkan 9 (24), Kijun 21 (25), Senkou B 52 (26), ATR 14 (18), factores SL y TP 1.0 (19-20), LotSize 0.5 (16). Ichi_Period (23) y ATR_TimeFrame (21) son PERIOD_CURRENT."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Opera largos (línea 86) y cortos (línea 93) con la misma lógica espejo y los mismos periodos. 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "CopyBuffer sobre arrays locales no-serie deja el índice 1 como la barra 1 (la más reciente) y el 0 como la barra 2. La compra pide Tenkan > Kijun en la barra 1 y Tenkan <= Kijun en la barra 2, y la venta lo inverso (líneas 86 y 93). Eso es un cruce, es decir, un evento, y los operadores estrictos y no estrictos coinciden con cruza_arriba y cruza_abajo."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamiento 0 equivale a la barra recién cerrada (barra 1), y la barra anterior es la barra 2. Los buffers TENKANSEN_LINE y KIJUNSEN_LINE corresponden a 'tenkan' y 'kijun'. Los parámetros de iIchimoku (9, 21, 52) están en el orden correcto en la línea 49. El ATR se lee en la barra 1 (línea 81), y eso solo afecta a stop y objetivo."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-017-ichi-atr-ea-mq5.d1f8bdce.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:48-04:00",
+  "resolucion": null
+}

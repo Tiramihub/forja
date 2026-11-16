@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas ni franjas. iTime (línea 76) solo sirve para detectar barra nueva. La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "CopyRates arranca en shift 1 (línea 81), así que rr[0] es la última barra cerrada. OnTick está vacío (línea 115) y el temporizador solo procesa cuando cambia iTime de la barra 1 (líneas 76-77). 'cierre_barra' es correcto, y no hay órdenes pendientes disfrazadas: solo Alert. La entrada en iOpen(0) queda cubierta por 'cambios'."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan OHLC de barras cerradas (rr[0] y rr[1] desde shift 1). No hay indicadores ni barra en formación, así que repinta='no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "TimeFrame=PERIOD_CURRENT (11), Lookback=20 (12), UseWickFilter=true (13) y WickFactor=3.0 (14) coinciden con los input. La constante 0.5 del punto medio (41, 45) se refleja como /2. Lookback no interviene en la regla, como indica la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código evalúa largo (87) y corto (94) con lógica espejo. Largo: c>o, l<l_prev, c>l_prev, (o-l)>=3*(c-o), high<mid. Corto: c<o, h>h_prev, c<h_prev, (h-o)>=3*(o-c), low>mid. Esto coincide con el árbol de la ficha. Con c>o, min(o,c)=o; con c<o, max(o,c)=o; por eso la mecha usa la apertura en ambos lados."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Es un patrón de dos barras evaluado una sola vez por barra cerrada (lastBarTime), es decir, un evento. Los operadores coinciden con el código: mayor_igual en la mecha (37), menor estricto en high<mid (42) y mayor estricto en low>mid (46)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamiento 0 = rr[0] (última cerrada) y 1 = rr[1] (la previa), coherente con ArraySetAsSeries y CopyRates desde shift 1. Las líneas citadas (54-57, 64-67) corresponden a cada condición. No hay indicadores ni periodos. El factor 3 y el divisor 2 son correctos."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "n30dyn4m1c__crt-turtlesoup-ea.crt-ts-mq5.e2ba72a0.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:45:42-04:00",
+  "resolucion": null
+}

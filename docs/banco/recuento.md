@@ -39,11 +39,11 @@ Sin regla, por motivo (clasificado por palabras clave del motivo que dio el mode
 
 | Concepto | Valor |
 |---|---|
-| Fichas con algún lado montado | 15 |
-| Reglas (lados montados) | 29 |
-|   largo | 15 |
+| Fichas con algún lado montado | 14 |
+| Reglas (lados montados) | 28 |
+|   largo | 14 |
 |   corto | 14 |
-|   en M5+M15 | 25 |
+|   en M5+M15 | 24 |
 |   en M15 | 4 |
 | Fichas en duda (sin decidir, fuera pero contadas) | 0 |
 
@@ -51,7 +51,7 @@ Sin regla, por motivo (clasificado por palabras clave del motivo que dio el mode
 
 | Causa | Fichas | Lados con árbol |
 |---|---|---|
-| ambiguedad | 114 | 69 |
+| ambiguedad | 115 | 70 |
 | marca:usa_ticks | 12 | 2 |
 | decision:no | 5 | 10 |
 | temporalidad:D1 | 4 | 6 |
@@ -69,10 +69,10 @@ Todas las causas de cada ficha (no excluyentes):
 
 | Causa | Fichas |
 |---|---|
-| ambiguedad | 128 |
+| ambiguedad | 129 |
 | propuesta:no | 101 |
 | sin_arbol | 90 |
-| decision:no | 34 |
+| decision:no | 35 |
 | orden_pendiente | 18 |
 | marca:usa_ticks | 12 |
 | temporalidad:D1 | 11 |

@@ -31,8 +31,8 @@
    "motivo": "El RSI se evalúa en la barra cerrada (regla del plan); el truncado a entero y la comparación del cierre con la banda de la barra siguiente se dejan como en el código."
   },
   "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.01": {
-   "decision": "si",
-   "motivo": "Una regla sin símbolo ni temporalidad se mide en M5 y M15 en todos los activos (regla del plan)."
+   "decision": "no",
+   "motivo": "La fuente descarga datos diarios por defecto (lo detectó el revisor): es una regla diaria y esta fase mide M5 y M15."
   },
   "je-suis-tm__quant-trading.macd-oscillator-backtest-py.f99d3ea8.01": {
    "decision": "no",
@@ -162,5 +162,14 @@
    "decision": "no",
    "motivo": "Usa la apertura de la barra en formación y un índice de barras cuyo significado depende de la temporalidad del gráfico, que la fuente no fija."
   }
- }
+ },
+ "revisiones": {
+  "geraked__metatrader5.experts-2macdsto-mq5.4614be52.01": "Solo la prosa es imprecisa; el árbol es correcto. Sin cambios.",
+  "geraked__metatrader5.experts-bbrsi-mq5.78b98966.01": "Afecta al stop, que una binaria no usa. Sin cambios.",
+  "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.01": "Aceptado: la fuente trabaja con datos diarios; la ficha pasa a no montable en esta fase. La estrategia principal del fichero está en la ficha 02, que no tiene árbol.",
+  "je-suis-tm__quant-trading.awesome-oscillator-backtest-py.3707bb47.02": "La ficha no tiene árbol y no se monta. Sin cambios.",
+  "santiago-cruzlopez__MQL5.3-mql5-ea-tools-09-ontester-mq5.6d4dc07f.01": "La ficha ya lo declara y la regla de entrada se lee sin ambigüedad. Sin cambios.",
+  "terencebeauj__Trading_bot_BollingerBands.basic-bollinger-bands-mq5.e5941dc2.01": "Solo la prosa; el árbol refleja el código. Sin cambios."
+ },
+ "fecha": "2026-11-16T00:00:00+00:00"
 }

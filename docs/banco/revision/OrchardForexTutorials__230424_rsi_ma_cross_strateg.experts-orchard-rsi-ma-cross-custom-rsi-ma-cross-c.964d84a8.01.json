@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo usa iTime(…,0) para detectar barra nueva (l.144), sin zona. La ficha deja zona_horaria en null, y es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick sale si no hay barra nueva (l.103,107). La condición usa las barras 1 y 2 (l.114-115), es decir, las ya cerradas. La entrada es a mercado en la apertura de la barra siguiente (l.121,215), no una orden pendiente. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan iMA e iRSI sobre barras cerradas (índices 1 y 2). No hay ZigZag, fractales ni buffers personalizados. El fractal solo se cita en un comentario, y el swing del stop se calcula con iHighest/iLowest. repinta='no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con los inputs: EMA rápida 5 (l.40), EMA lenta 10 (l.47), RSI periodo 10 (l.54), sobrecompra 80 (l.56), sobreventa 15 (l.57), swing 5 (l.60), ratio 1.0 (l.61). Los métodos son MODE_EMA y el precio PRICE_CLOSE (l.41-42,48-49,55)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (l.114,119) y cortos (l.115,124) con lógica espejo: cruce alcista con RSI<15 y cruce bajista con RSI>80. Los mismos periodos y umbrales distintos por lado coinciden con la ficha, que dice 'ambos'."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "CrossUp es fast[1]>slow[1] y fast[2]<=slow[2] (l.155). CrossDown es fast[1]<slow[1] y fast[2]>=slow[2] (l.162). Es un cruce, es decir, un evento. Los operadores 'menor' (<15) y 'mayor' (>80) son estrictos, como en l.114-115. tipo_senal='evento' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El código lee el índice MQL 1 para las EMA y el RSI (l.114-115) y el 2 para la barra previa (l.155). Eso equivale al desplazamiento 0 de Forja (barra recién cerrada). El orden de argumentos de iMA (periodo, shift 0, método, precio, i; l.194-195) y de iRSI (periodo, precio, i; l.196) es correcto. La temporalidad es la del gráfico (null) y el RSI tiene una sola salida."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-rsi-ma-cross-custom-rsi-ma-cross-c.964d84a8.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:16-04:00",
+  "resolucion": null
+}

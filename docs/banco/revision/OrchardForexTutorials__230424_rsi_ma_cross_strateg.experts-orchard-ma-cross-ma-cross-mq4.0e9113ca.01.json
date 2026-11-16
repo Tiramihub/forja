@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo usa iTime en IsNewBar (línea 122) para detectar barra nueva. La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick retorna si no hay barra nueva (líneas 85 y 89). Decide en el primer tick de la barra nueva, mirando las barras 1 y 2, y envía una orden a mercado (líneas 100 y 104). No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La condición usa solo iMA sobre las barras 1 y 2, ya cerradas (línea 96 con index1=1 e index2=2). El valor de la barra 0 se carga en el buffer pero no se usa. No hay indicadores que repinten. repinta='no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra los input: periodo rápido 20 (línea 25), lento 50 (línea 32), MODE_EMA (líneas 26 y 33), PRICE_CLOSE (líneas 27 y 34), SL 50 (línea 37), TP 50 (línea 38) y lote 0.01 (línea 43). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (líneas 99-102) y cortos (líneas 103-105). El corto es el espejo exacto: mismas medias y mismos periodos, con CrossDown como inversa de CrossUp. 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "CrossUp (línea 133) exige fast1>slow1 y !(fast2>slow2), es decir fast2<=slow2. CrossDown (línea 140) exige fast1<slow1 y fast2>=slow2. Es un evento que solo se evalúa en la barra del cruce, y 'cruza_arriba' / 'cruza_abajo' con tipo_senal 'evento' encajan."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iMA usa Period() y shift 0 de la media (líneas 150-151). El cruce compara los índices 1 y 2 del buffer (línea 96). En la convención de Forja eso es desplazamiento 0 (barra recién cerrada) frente a la anterior. Los periodos 20 y 50, la EMA y el precio de cierre son correctos. La temporalidad es la del gráfico, por lo que null es correcto."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-ma-cross-ma-cross-mq4.0e9113ca.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:07-04:00",
+  "resolucion": null
+}

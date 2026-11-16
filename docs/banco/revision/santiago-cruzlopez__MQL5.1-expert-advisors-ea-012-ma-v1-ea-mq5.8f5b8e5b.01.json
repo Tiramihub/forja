@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código solo usa iTime (líneas 106, 108, 116, 118) para limitar a una entrada por barra, sin horas ni franjas. La ficha deja zona_horaria en null, y eso es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick evalúa en cada tick con las barras 0 (en formación) y 1 (líneas 87, 93, 106, 116), y entra a mercado con PositionOpen (113, 123). La ficha lo dice en descripcion y ejecucion=dentro_barra, y el traslado a barra cerrada figura en cambios, que son la convención de Forja y no se discuten. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La SMA no repinta salvo por el valor de la barra 0 en formación. La ficha lo marca como duda y lo explica, así que está declarado."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "MA_FastPeriod=14 (línea 18), MA_SlowPeriod=21 (19), Stop_Loss=150 (16), Take_Profit=250 (17) y LotSize=0.01 (15) coinciden con los inputs del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (106-113) y cortos (116-123) con la misma lógica espejo y los mismos periodos. La ficha tiene lados=ambos, entrada_larga con cruza_arriba y entrada_corta con cruza_abajo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es previa <= y actual > (compra, línea 106) o previa >= y actual < (venta, línea 116), es decir, un cruce puntual. tipo_senal=evento y cruza_arriba/cruza_abajo son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iMA usa SMA, desplazamiento 0, PRICE_CLOSE y PERIOD_CURRENT (líneas 48, 55). CopyBuffer lee el buffer 0 con inicio 0 y 2 valores (87, 93). La ficha recoge la SMA 14 frente a la SMA 21, salida valor y temporalidad null. El traslado de desplazamientos 0/1 a barra cerrada está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-012-ma-v1-ea-mq5.8f5b8e5b.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:32-04:00",
+  "resolucion": null
+}
