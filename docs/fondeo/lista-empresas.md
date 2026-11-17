@@ -1,6 +1,6 @@
 # Lista de empresas para la fase 16 (propuesta)
 
-**Estado:** propuesta (2026-11-16), pendiente de que Adrián la apruebe o la cambie (decisión 6 de
+**Estado:** aprobada por Adrián (2026-11-16): se leen las siete de la propuesta (decisión 6 de
 `docs/plan-objetivo-1m.md`). Sale del catálogo `docs/fondeo/empresas.json` (45 empresas, del
 2026-11-13). Nada de esto está leído hoy en la web de cada empresa: eso lo hace la tarea F1a.
 
