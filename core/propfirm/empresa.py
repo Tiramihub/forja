@@ -132,7 +132,7 @@ class Programa(_Modelo):
     fin_de_semana: Dato[bool]  # True: prohibido mantener posiciones el fin de semana
     comision_por_lote: Dato[float]
     aproximaciones: list[str] = Field(description="Lo que no cabe en PerfilProp")
-    tamanos: list[Tamano] = Field(min_length=1)
+    tamanos: list[Tamano]  # vacía si no se ha leído ningún tamaño: no se inventa uno
 
     @model_validator(mode="after")
     def _tamanos(self) -> Self:
@@ -187,8 +187,8 @@ class PerfilEmpresa(_Modelo):
     dominios_oficiales: list[str] = Field(min_length=1)
     tope_operador: Dato[float]  # capital máximo por operador
     tope_incluye_retos: Dato[bool]  # True: el tope cuenta también los retos, no solo lo fondeado
-    max_cuentas_retos: Dato[int]
-    max_cuentas_fondeadas: Dato[int]
+    max_cuentas_retos: Dato[int | Literal["sin_limite"]]
+    max_cuentas_fondeadas: Dato[int | Literal["sin_limite"]]
     tope_por_estrategia: Dato[float]
     copia_cuentas_propias: Dato[bool]
     misma_estrategia_otra_empresa: Dato[bool]

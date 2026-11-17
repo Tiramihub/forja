@@ -357,3 +357,13 @@ def test_perfil_prop_con_precio_sin_verificar() -> None:
     e = validar(d)  # el perfil existe, con tarifa 0: nunca un precio inventado
     with pytest.raises(ErrorEmpresa, match="sin verificar"):
         perfil_prop(e, "Reto 2 fases", 25_000.0)
+
+
+def test_un_programa_puede_no_tener_tamanos_y_las_cuentas_pueden_no_tener_limite() -> None:
+    """Si no se leyó ningún tamaño, la lista va vacía (no se inventa uno); y «sin límite de
+    cuentas» es una respuesta real, no un dato sin verificar."""
+    d = empresa_json()
+    d["programas"][0]["tamanos"] = []
+    d["max_cuentas_fondeadas"] = {**d["max_cuentas_fondeadas"], "valor": "sin_limite"}
+    e = validar(d)
+    assert e.programas[0].tamanos == [] and e.max_cuentas_fondeadas.valor == "sin_limite"
