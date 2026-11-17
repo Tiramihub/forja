@@ -1,0 +1,166 @@
+# Plan de la fase 17: campaña spot con reglas generadas y una cartera para la cuenta
+
+**Estado:** aprobado por Adrián (2026-11-17), junto con ADR-0063 y P0b. Segunda versión. La primera versión pasó por dos auditores (método y hechos; diseño) y no se aprobó; esta
+incorpora sus correcciones (al final) y **no ha pasado una segunda vuelta**.
+
+> **Entrada:** no se programa nada de esta fase hasta que Adrián firme P0b
+> (`docs/objetivo-1m/p0.md`) en un commit. Sin P0b firmada no se abre la confirmación.
+
+## Lo que se puede esperar, dicho antes
+
+La escalera con The5ers, Blue Guardian y FXIFY pide una cuenta con un Sharpe real de 2 a 3 para el
+millón. Con 10 reglas poco correlacionadas (correlación media 0,1), eso exige que cada una tenga un
+Sharpe real de 1,2 a 1,5 en la confirmación. Más de 91.000 pruebas no han encontrado nada así, y
+estas familias son las que ya fallaron en las fases 9, 12 y 13.
+
+**Lo más probable (más del 90 %) es no llegar al Sharpe del millón.** Lo que esta fase mide de
+verdad es si hay una cartera de Sharpe cercano a 1 que pase **un** reto y cobre. Con Sharpe de 1 a
+1,5, la escalera da del 7 al 12 % de llegar al millón (10 cuentas, riesgo del 1,5 %, 190 días), y
+es optimista. Por eso la fase tiene dos puertas, fijadas aquí y no con el resultado delante.
+
+## El diseño
+
+### 1. El universo
+- **Activos (8):** EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD y XAUUSD. Los baratos que
+  pide el plan del objetivo (§4.1); los cruces y los índices, fuera.
+- **Temporalidad:** H1. Swap activo.
+- **Tramos:** descubrimiento desde el inicio fiable de cada activo (fijado por activo en el
+  registro previo, por densidad: divisas 2004, oro 2006) hasta el 2017-12-31; confirmación del
+  2018-01-01 al corte del holdout de cada activo; holdout intacto.
+
+### 2. Las reglas: 13 entradas, 2 lados, 2 salidas, 8 activos = 416 combinaciones
+Todas las entradas son **eventos** (ocurren en una barra), evaluadas al cierre y ejecutadas en la
+apertura de la siguiente:
+
+| Familia | Entrada larga (la corta es la simétrica) | Variantes |
+|---|---|---|
+| Cruce de medias | la EMA rápida cruza por encima de la lenta | (10, 50), (20, 100), (50, 200) |
+| Ruptura de canal | el cierre supera el máximo de las N barras anteriores | N = 20, 55 |
+| Momento | el ROC de N barras cruza 0 hacia arriba | N = 24, 120 |
+| Reversión a bandas | el cierre vuelve dentro de Bollinger (20, k) tras cerrar fuera por abajo | k = 2,0; 2,5 |
+| RSI | RSI(2) cruza 10 hacia arriba con el cierre sobre la SMA(200); RSI(14) cruza 30 hacia arriba con el mismo filtro | 2 |
+| Barra grande | la barra anterior tuvo un rango de más de 2,5 ATR(14) y cerró a la baja | 1 |
+| Rango asiático | el cierre supera el máximo del rango de 00:00 a 07:00 (hora de Londres), entre las 07:00 y las 10:00 | 1 |
+
+Salidas, iguales para todas: (a) stop 2 ATR y objetivo 3 ATR; (b) salida a las 24 barras con stop
+2 ATR. No puede haber a la vez una posición larga y otra corta en el mismo activo (cobertura): la
+segunda señal se ignora.
+
+### 3. El descubrimiento: candidatos con control de error
+Con lotes exactos, costes activos (comisión ya corregida) y swap, una combinación es candidata si:
+- tiene más de 150 operaciones en el tramo;
+- su Sharpe es mayor que 0,3 en la primera y en la segunda mitad del tramo, por separado;
+- le gana a su referencia de ADR-0005 (la misma regla con las entradas repartidas por hora y
+  trimestre, y «entrar cada día a la misma hora»), con el p-valor por bloques corregido por
+  Benjamini-Hochberg a q = 0,10 sobre las 416;
+- el coste es menos del 15 % de la ganancia bruta media, y sigue en positivo con el diferencial ×1,5.
+
+Por azar, con Sharpe real 0, se esperan unas 2 o 3 candidatas de 416.
+
+### 4. La cartera, con una regla escrita antes de medir (hasta 10 componentes)
+- Se ordenan las candidatas por el **mínimo** de los Sharpe de las dos mitades.
+- Se toma la siguiente si: su correlación con cada elegida (con signo, sobre los rendimientos
+  diarios de los días en que alguna de las dos tiene posición, con al menos 60 días comunes; si
+  hay menos, se considera correlación alta) es menor que 0,3; no hay ya otra del mismo activo,
+  lado y familia; y la exposición neta a cada divisa no pasa de 3 componentes en el mismo sentido.
+- Se para en 10 componentes o cuando no quedan.
+- **El mismo riesgo por componente**, igualando su volatilidad en el descubrimiento, escalado para
+  que la cartera tenga la volatilidad diaria de P0b. Capital y redondeo de lote, fijados en el
+  registro previo; la cartera se simula como **una cuenta** con capital y margen compartidos.
+
+### 5. La confirmación: una sola prueba y dos puertas
+La cartera se mide **una vez** en la confirmación. Contraste: la diferencia diaria entre la cartera
+y su **cartera de referencia** (los mismos componentes con sus referencias de ADR-0005), con
+remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
+
+- **Puerta P1-a, «la cuenta que cobra»:** el contraste da p < 0,01 **y** `forja fondeo`, con las
+  operaciones de la confirmación y el perfil de la empresa fijado en P0b, da la cartera por **apta**
+  según la definición de ADR-0063.
+- **Puerta P1-b, «el millón»:** además, el Sharpe de la confirmación da en la escalera con empresas
+  la probabilidad mínima de P0b, sin recorte (es una sola prueba de una cartera fija: no tiene
+  sesgo de selección; el recorte al 60 % del plan del objetivo se queda solo para el decaimiento en
+  vivo, y lo aplica la fase 19).
+- Un Sharpe de confirmación mayor que 2,5 dispara antes una auditoría de artefactos (costes, swap,
+  huecos, lookahead).
+
+### 6. La calibración (no mira los precios de la confirmación)
+- **Sin ventaja:** la cadena entera sobre el descubrimiento partido en dos (descubrimiento hasta
+  2010, «confirmación» de 2011 a 2017), con las señales barajadas en el tiempo, 200 semillas: el
+  p-valor final tiene que salir uniforme (prueba de Kolmogorov-Smirnov a 0,01).
+- **Con ventaja:** sobre el mismo tramo partido, plantando en la serie de rendimientos de 10
+  componentes (copia en memoria) un efecto de Sharpe 0,6, 1,0 y 1,5: cuántos elige la selección y
+  con qué Sharpe sale la cartera. Tabla en el informe antes de abrir la confirmación real.
+- Si la calibración sin ventaja falla, se repite una vez con 200 semillas nuevas escritas antes; si
+  vuelve a fallar, se para y se avisa.
+
+### 7. Después de abrir la confirmación
+- Los resultados de cada componente son **descriptivos**: no se quita ni se cambia nada con ellos.
+- Si aparece un error después de abrirla, la repetición cuenta como segundo uso y se publican las
+  dos.
+- Una ampliación (P1b del plan del objetivo) sobre el mismo tramo usa α/2.
+- Si pasa P1-a y no P1-b: es una cartera para una cuenta fondeada que cobre; se lleva a Adrián.
+- Si no pasa ninguna: la fase cierra con su informe y se replantea con Adrián.
+
+## Lo que hay que hacer, en orden
+
+1. **P0b firmada por Adrián** y en un commit.
+2. **La comisión** cobrada en la divisa de beneficio: ADR, prueba, y comprobar golden y paridad
+   (cambian los pares que no cotizan en dólares).
+3. **Los números, rehechos** para los 8 activos con la comisión corregida: lo ya mirado desde 2018
+   por familia y activo (las parejas ya miradas se excluyen y se dice), y el coste frente al ATR
+   en H1.
+4. **ADR-0063:** la cartera como una cuenta (modifica ADR-0062: la cartera pasa de la fase 18 a la
+   17, con hasta 10 miembros); qué validación sustituye a la suite para la cartera y qué es «apta»
+   para ella; cómo cuenta en el registro; el examen del holdout de la cartera entera, una vez, con
+   permiso, registrado por estrategia y por activo.
+5. **El generador:** ampliar el de la fase 15 a H1, con `salida.stop_atr`, `salida.objetivo_atr`,
+   `salida.tiempo` y riesgo por stop; un caso conocido y una prueba de lookahead por familia.
+6. **La cartera como cuenta, el contraste por bloques, el nulo barajado y la función que planta el
+   efecto**, con sus pruebas.
+7. **Tiempos** con 20 combinaciones, y el lote.
+8. **Registro previo** en un commit: las 416 combinaciones, los tramos, el inicio fiable, los
+   filtros, la regla de la cartera, el capital y el redondeo, el perfil de la empresa.
+9. **La calibración**, y su tabla.
+10. **Descubrimiento y cartera**; luego **la confirmación**, una vez.
+
+## Quién hace qué
+
+| Trabajo | Quién |
+|---|---|
+| El plan, ADR-0063, revisar lo entregado | Opus (coordinador) |
+| Comisión, generador, cartera, contraste, calibración | Sonnet, con pruebas primero |
+| Lanzar lotes y transcribir | Haiku |
+| Auditar antes de medir | Haiku, Sonnet y Opus |
+| P0b, aprobar el plan y el ADR, el examen del holdout y la demo | **Adrián** |
+
+## Criterios de cierre
+
+- [x] P0b firmada (`docs/objetivo-1m/p0.md`)
+- [ ] Comisión corregida con su ADR; golden y paridad comprobados
+- [ ] Números rehechos para los 8 activos
+- [ ] ADR-0063 aprobado
+- [ ] Generador con caso conocido y prueba de lookahead por familia
+- [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [ ] Registro previo en un commit anterior a la primera medida
+- [ ] Calibración con su tabla
+- [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+
+Resultados sobre datos pasados.
+
+## Auditoría de la primera versión (2026-11-17)
+
+**Método y hechos (Sonnet): aceptar con cambios.** Las cifras estaban bien copiadas. El p-valor era
+decorativo frente al listón de Sharpe 3,3; con 9.000 combinaciones se esperaban de 30 a 55
+candidatas de ruido, y el filtro de correlación favorecía al ruido; el generador no hace H1 ni
+salidas; la calibración leía la confirmación; el riesgo por componente no cabía en el lote mínimo;
+el contraste tenía que ser contra la referencia de ADR-0005; la comisión mal cobrada afecta a 24
+de 28 pares.
+
+**Diseño (Opus): no aprobable tal cual.** Contradecía ADR-0062 (la cartera estaba en la fase 18,
+hasta 10 miembros) y la puerta P1 (que exige «apta»); se saltaba el control de beta en la
+confirmación; lo ya mirado solo estaba contado en 4 activos; tomaba P0b por Adrián; el Sharpe 3,3
+no es alcanzable y no lo decía; la regla de la cartera elegía lo más sobreajustado; la calibración
+pasaba siempre; reglas demasiado vagas; largo y corto a la vez es cobertura; faltaban reglas para
+después de abrir la confirmación.
+
+Todo lo anterior está corregido en esta versión, salvo lo que depende de Adrián (P0b) y de ADR-0063.

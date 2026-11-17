@@ -1,0 +1,191 @@
+{
+  "fecha": "2026-11-17",
+  "decidido_por": "Adrián Hidalgo",
+  "nota": "Supuestos prudentes para campos sin_verificar. Solo se aplican donde el perfil no tiene un dato verificado. No hay reglas de reto aquí: un programa sin PerfilProp sigue fuera. FXIFY (2026-11-17): «una cuenta por tamaño» no se modela; se usa el tope de 805.000 (optimista: admite varias cuentas del mismo tamaño). El objetivo de la fase 2 de Two Phase no se vio y se supone. E8 Markets y FundingPips no llevan supuestos: sus programas no tienen PerfilProp (reglas de reto sin leer o sin precios) y seguirían fuera; añadirlos solo llenaría la cabecera.",
+  "empresas": {
+    "The5ers": {
+      "empresa": {
+        "tope_operador": {
+          "valor": 400000,
+          "motivo": "Supuesto de Adrián, 2026-11-17: el tope no consta; se toma 400.000"
+        },
+        "tope_incluye_retos": {
+          "valor": false,
+          "motivo": "Supuesto de Adrián, 2026-11-17: no consta si el tope incluye los retos; se toma que no los incluye"
+        },
+        "max_cuentas_retos": {
+          "valor": "sin_limite",
+          "motivo": "No consta un máximo de retos a la vez; se toma sin límite (Blue Guardian dice retos ilimitados). Supuesto del autor, a confirmar con Adrián"
+        },
+        "max_cuentas_fondeadas": {
+          "valor": "sin_limite",
+          "motivo": "Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa"
+        }
+      },
+      "programas": {
+        "High Stakes NEW": {
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días"
+          },
+          "cobro.frecuencia_dias": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: cobro cada 14 días"
+          },
+          "devolucion_interpretada": {
+            "valor": true,
+            "motivo": "Supuesto de Adrián, 2026-11-17: el dato verificado dice que se devuelve en la cuenta fondeada (Refund) sin decir cuándo; se interpreta como con el primer cobro"
+          }
+        }
+      }
+    },
+    "Blue Guardian": {
+      "empresa": {
+        "max_cuentas_fondeadas": {
+          "valor": "sin_limite",
+          "motivo": "Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa"
+        }
+      },
+      "programas": {
+        "2 Step Standard": {
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días"
+          },
+          "cobro.reparto": {
+            "valor": 80.0,
+            "motivo": "Supuesto de Adrián, 2026-11-17: el reparto solo dice «hasta el 90/100 %»; se toma el 80 % base"
+          },
+          "devolucion_cuota": {
+            "valor": "Se devuelve con el primer cobro",
+            "motivo": "Supuesto de Adrián, 2026-11-17: la cuota se devuelve con el primer cobro"
+          },
+          "precios": {
+            "10000": {
+              "valor": 75.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "25000": {
+              "valor": 154.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "50000": {
+              "valor": 232.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "100000": {
+              "valor": 463.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "200000": {
+              "valor": 930.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            }
+          }
+        }
+      }
+    },
+    "FXIFY": {
+      "empresa": {
+        "tope_incluye_retos": {
+          "valor": true,
+          "motivo": "Lectura prudente de soporte (2026-11-17): una cuenta activa por tamaño «en reto y en fondeada», suma máxima 805.000; se cuenta la suma con los retos"
+        },
+        "max_cuentas_retos": {
+          "valor": "sin_limite",
+          "motivo": "Soporte limita a una cuenta activa por tamaño, que la escalera no modela; solo se aplica el tope de 805.000 (optimista). Supuesto del autor, a confirmar con Adrián"
+        },
+        "max_cuentas_fondeadas": {
+          "valor": "sin_limite",
+          "motivo": "Como arriba: solo el tope de 805.000, sin la regla «una por tamaño». Supuesto del autor"
+        }
+      },
+      "programas": {
+        "Two Phase Classic": {
+          "fase_2": {
+            "valor": {
+              "objetivo_pct": 5,
+              "dias_min": 4,
+              "dias_max": 0
+            },
+            "motivo": "Objetivo de la fase 2 no visto en la web; supuesto habitual del sector, pendiente de confirmar. Adrián aprobó usar supuestos declarados, 2026-11-17; los días mínimos (4) son los de la fase 1 (supuesto del autor)"
+          },
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián para otras empresas (2026-11-17): primer cobro a los 14 días; la web no lo dice"
+          },
+          "cobro.frecuencia_dias": {
+            "valor": 14,
+            "motivo": "Supuesto del autor: la web dice «14 o 30 días»; se toma 14 como en las otras empresas, pendiente de confirmar con Adrián"
+          },
+          "cobro.reparto": {
+            "valor": 80.0,
+            "motivo": "Supuesto del autor, siguiendo el 80 % base de Adrián en Blue Guardian: la web dice «hasta el 100 %» y el base no consta"
+          },
+          "devolucion_cuota": {
+            "valor": "No reembolsable",
+            "motivo": "Supuesto prudente del autor: la tabla no dice nada de devolución en Classic; se toma que no se devuelve"
+          }
+        },
+        "Two Phase Standard": {
+          "fase_2": {
+            "valor": {
+              "objetivo_pct": 5,
+              "dias_min": 5,
+              "dias_max": 0
+            },
+            "motivo": "Objetivo de la fase 2 no visto en la web; supuesto habitual del sector, pendiente de confirmar. Adrián aprobó usar supuestos declarados, 2026-11-17; los días mínimos (5) son los de la fase 1 (supuesto del autor)"
+          },
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián para otras empresas (2026-11-17): primer cobro a los 14 días; la web no lo dice"
+          },
+          "cobro.frecuencia_dias": {
+            "valor": 14,
+            "motivo": "Supuesto del autor: la web dice «14 o 30 días»; se toma 14 como en las otras empresas, pendiente de confirmar con Adrián"
+          },
+          "cobro.reparto": {
+            "valor": 80.0,
+            "motivo": "Supuesto del autor, siguiendo el 80 % base de Adrián en Blue Guardian: la web dice «hasta el 90 %» y el base no consta"
+          },
+          "devolucion_interpretada": {
+            "valor": true,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián en The5ers: la cuota se devuelve al 100 % sin decir cuándo; se interpreta con el primer cobro"
+          }
+        },
+        "Two Phase Pro": {
+          "fase_2": {
+            "valor": {
+              "objetivo_pct": 4,
+              "dias_min": 3,
+              "dias_max": 0
+            },
+            "motivo": "Objetivo de la fase 2 no visto en la web; supuesto habitual del sector, pendiente de confirmar. Adrián aprobó usar supuestos declarados, 2026-11-17; los días mínimos (3) son los de la fase 1 (supuesto del autor)"
+          },
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián para otras empresas (2026-11-17): primer cobro a los 14 días; la web no lo dice"
+          }
+        },
+        "One Phase Standard": {
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián para otras empresas (2026-11-17): primer cobro a los 14 días; la web no lo dice"
+          },
+          "cobro.frecuencia_dias": {
+            "valor": 14,
+            "motivo": "Supuesto del autor: la web dice «14 o 30 días»; se toma 14 como en las otras empresas, pendiente de confirmar con Adrián"
+          },
+          "cobro.reparto": {
+            "valor": 80.0,
+            "motivo": "Supuesto del autor, siguiendo el 80 % base de Adrián en Blue Guardian: la web dice «hasta el 90 %» y el base no consta"
+          },
+          "devolucion_interpretada": {
+            "valor": true,
+            "motivo": "Supuesto del autor, siguiendo el de Adrián en The5ers: la cuota se devuelve al 100 % sin decir cuándo; se interpreta con el primer cobro"
+          }
+        }
+      }
+    }
+  }
+}

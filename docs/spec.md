@@ -1311,19 +1311,30 @@ spread anómalo. El seguimiento admite otro nivel de error y otro tope.
 
 ### Fase 16: preparación del objetivo 1 M (ADR-0062)
 
-- [ ] La lista de empresas, propuesta con criterios escritos y aprobada por Adrián
-- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con sus pruebas, incluidas las huellas fijas de los seis perfiles actuales
-- [ ] Un fichero por empresa de la lista en `docs/fondeo/empresas/`, cada dato con su estado, su URL, su fecha y su extracto, y `docs/fondeo/empresas.md`
-- [ ] Las preguntas a soporte escritas, y las respuestas que lleguen copiadas con su fecha
-- [ ] Puertas P0a y P0b contestadas por Adrián y guardadas en `docs/objetivo-1m/p0.md`
-- [ ] La escalera con las empresas aprobadas, y §2 y §3 del plan del objetivo actualizados
-- [ ] Los cuatro números previos al plan de la fase 17
-- [ ] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
+- [x] La lista de empresas, propuesta con criterios escritos y aprobada por Adrián
+- [x] `PerfilEmpresa`, aparte de `PerfilProp`, con sus pruebas, incluidas las huellas fijas de los seis perfiles actuales
+- [x] Un fichero por empresa de la lista en `docs/fondeo/empresas/` (seis de siete: FundedNext, sin datos ni respuesta), cada dato con su estado, su URL, su fecha y su extracto, y `docs/fondeo/empresas.md`
+- [x] Las preguntas a soporte escritas, y las respuestas que lleguen copiadas con su fecha
+- [x] Puertas P0a y P0b contestadas por Adrián y guardadas en `docs/objetivo-1m/p0.md`
+- [x] La escalera con las empresas aprobadas, y §2 y §3 del plan del objetivo actualizados
+- [x] Los cuatro números previos al plan de la fase 17
+- [x] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
 
 ### Fase 17: campaña spot con reglas generadas (ADR-0062)
 
-Sus criterios se fijan en su plan. Sustituye a la campaña spot del banco que ADR-0061 dejaba para
-la fase 16. Termina en la puerta P1 (y, si hace falta, P1b).
+Sustituye a la campaña spot del banco que ADR-0061 dejaba para la fase 16. **Cambio (ADR-0063):**
+trae de la fase 18 la cartera, con hasta 10 miembros, validada como una sola cuenta. Plan:
+`docs/plan-fase-17.md`.
+
+- [x] P0b firmada
+- [ ] Comisión corregida con su ADR; golden y paridad comprobados
+- [ ] Números rehechos para los 8 activos
+- [x] ADR-0063 aprobado
+- [ ] Generador con caso conocido y prueba de lookahead por familia
+- [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [ ] Registro previo en un commit anterior a la primera medida
+- [ ] Calibración con su tabla
+- [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
 
 ### Fase 18: escalera y reto (ADR-0062)
 
