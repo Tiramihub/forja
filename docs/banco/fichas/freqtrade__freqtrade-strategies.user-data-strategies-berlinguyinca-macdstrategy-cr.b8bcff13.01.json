@@ -1,0 +1,189 @@
+{
+  "nombre": "Cruce MACD con CCI bajo",
+  "descripcion": "Compra cuando la línea MACD cruza por encima de su línea de señal y el CCI está en -50 o por debajo. Solo opera el lado largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "56-61",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "58",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "42-43",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "42,44",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "59",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "46",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -50,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "26-31,71-76",
+    "descripcion": "Cierra el largo cuando el MACD cruza por debajo de su señal y el CCI es 100 o más; además actúa el ROI mínimo escalonado (5% desde el inicio, 4% a los 20 min, 3% a los 30 min, 1% a los 60 min).",
+    "parametros": {
+      "cci_salida": 100,
+      "roi_inicio": 0.05,
+      "roi_20min": 0.04,
+      "roi_30min": 0.03,
+      "roi_60min": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35",
+    "descripcion": "Stop fijo del 30% bajo la entrada",
+    "parametros": {
+      "stoploss": -0.3
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "MACD rapida",
+      "valor": 12,
+      "nota": "Valor por defecto de talib.MACD (no se pasa explícito)"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "MACD lenta",
+      "valor": 26,
+      "nota": "Valor por defecto de talib.MACD"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "MACD senal",
+      "valor": 9,
+      "nota": "Valor por defecto de talib.MACD"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "CCI periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de talib.CCI"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "Umbral CCI entrada",
+      "valor": -50.0,
+      "nota": "CCI <= -50"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-macdstrategy-cr.b8bcff13.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/MACDStrategy_crossed.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b8bcff1308f008bfc3177d302fa458c21d67a423af07d49807e78059a86ebc9c",
+    "primer_commit": "2019-07-11T02:37:56+03:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:53-04:00"
+  }
+}

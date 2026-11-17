@@ -922,7 +922,9 @@ saltarse la validación.
   de consistencia (ningún día por encima del X % del beneficio), restricciones de noticias
   y fin de semana, apalancamiento.
 - No se incluyen reglas de empresas reales precargadas, porque cambian; el usuario las
-  copia de la web de la empresa.
+  copia de la web de la empresa. **Cambio (ADR-0062):** para el objetivo 1 M, un agente las lee
+  de la página oficial (solo lectura, sin cuenta), cada cifra con su URL y su fecha, y las guarda
+  en un `PerfilEmpresa`; si los términos de la web lo prohíben, las copia Adrián.
 - **Simulación:** probabilidad de pasar el challenge, de violar una regla y tiempo esperado
   hasta el objetivo, con bootstrap por días.
 - **Ajuste:** busca el riesgo por operación que maximiza la probabilidad de pasar sin
@@ -1111,7 +1113,10 @@ delante y las compara con el bróker. **Cambio (ADR-0058):** una decimotercera, 
 busca ventajas spot que paguen el coste y las mide contra las reglas de una cuenta fondeada.
 **Cambio (ADR-0059):** una decimocuarta, la 13, que mide cinco hipótesis registradas de antemano
 contra el challenge. **Cambio (ADR-0060):** una decimoquinta, la 14, que arregla la medida antes de
-buscar a escala. Al final
+buscar a escala. **Cambio (ADR-0061):** una decimosexta, la 15, que reúne un banco de reglas
+públicas y lo mide como binarias con el contrato corregido. **Cambio (ADR-0062):** cuatro más, de
+la 16 a la 19, hacia el objetivo de 1.000.000 $ de capital fondeado (`docs/plan-objetivo-1m.md`).
+Al final
 de la fase 3 ya existe una herramienta útil por línea de comandos, antes de dibujar una
 sola pantalla.
 
@@ -1283,6 +1288,47 @@ bonita sobre un motor con sesgos solo produciría errores más rápido.
 - [x] `docs/fondeo/diagnostico.md`, con el caso del oro
 - [x] Calibración con lotes exactos
 - [x] Tarea semanal del seguimiento de AUDNZD, con su primera ejecución comprobada
+
+### Fase 15: banco de reglas y campaña binaria (ADR-0061)
+
+**Cambio (ADR-0061):** el contrato binario pasa a la versión 4: la tasa base se calcula con las
+barras de las mismas horas en que entra la regla, un contrato no vale si cruza un hueco de datos,
+cada señal del banco se mide solo en su dirección y el examen del holdout excluye las barras de
+spread anómalo. El seguimiento admite otro nivel de error y otro tope.
+
+- [x] Repositorios en `D:/forja_salidas/banco/`, con su inventario en `docs/banco/fuentes.json` (30 con licencia y 1 excluido). **El PDF y la Strategy Library de QuantConnect, aplazados (ADR-0062)**
+- [x] Una ficha por regla (227) y un fichero de revisión por cada ficha montable, válidos contra su esquema. **Las descartadas por un motivo objetivo no se revisaron**
+- [x] Muestra de 15 fichas revisada por Opus, con su informe (`docs/banco/revision-opus.md`)
+- [x] Generador de grafos de señal, con un caso conocido por tipo de pieza
+- [x] Recuento de montables y no montables por causa en `docs/banco/recuento.md` (24 fichas, 39 reglas)
+- [x] Las cifras de la campaña anterior y de AUDNZD reproducidas con el contrato de hoy
+- [x] Contrato versión 4 con sus pruebas, y cuánto cambia lo anterior
+- [x] Registro previo del lote, con la matriz y su número de pruebas (4390), en un commit anterior a la primera medida (`d42d775`)
+- [x] Tiempos medidos con 20 reglas
+- [x] Calibración: 0 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
+- [x] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md` (20 hipótesis, ninguna confirmada)
+- [x] Las candidatas, con su fecha de publicación y su tramo posterior: **ninguna**; las 20 hipótesis quedan solo para seguimiento
+
+### Fase 16: preparación del objetivo 1 M (ADR-0062)
+
+- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con la prueba que valida todos los perfiles y la de que la huella de los actuales no cambia
+- [ ] Las reglas reales de las empresas, cada cifra con su URL y su fecha, en `docs/fondeo/empresas/` y `docs/fondeo/empresas.md`
+- [ ] Puerta P0: lo que cada empresa permite (varias cuentas iguales, varias empresas, EA, país y cobro), decidida por Adrián
+- [ ] La escalera de referencia, pasada otra vez con los topes reales
+- [ ] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
+
+### Fase 17: campaña spot con reglas generadas (ADR-0062)
+
+Sus criterios se fijan en su plan. Sustituye a la campaña spot del banco que ADR-0061 dejaba para
+la fase 16. Termina en la puerta P1 (y, si hace falta, P1b).
+
+### Fase 18: escalera y reto (ADR-0062)
+
+Solo si la fase 17 cumple P1. `forja escalera`, el riesgo por fase y la cartera, con su ADR.
+
+### Fase 19: operación (ADR-0062)
+
+Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 
 ## 16. Fuera de alcance, riesgos y decisiones abiertas
 

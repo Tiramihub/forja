@@ -1,0 +1,158 @@
+{
+  "nombre": "Operar la noticia segundos antes de su publicación",
+  "descripcion": "Abre una operación unos segundos antes de una hora de noticia fijada a mano (por defecto 18 s antes). Con dirección Both abre compra y venta a la vez en cuentas hedging, o dos órdenes stop en cuentas netting; con Random elige lado al azar. Mantiene SL/TP hasta la publicación y cierra pasado un tiempo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "369-459,507-520",
+    "descripcion": "Cierra la posición (o borra las órdenes pendientes) cuando pasan CloseAfterSeconds segundos desde la noticia. Opcionalmente aplica breakeven y trailing stop tras la noticia.",
+    "parametros": {
+      "CloseAfterSeconds": 3600,
+      "TrailingStop": "None"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "39,46,51-54,129,263-268",
+    "descripcion": "Stop fijo de 15 unidades de precio (el código lo multiplica por _Point, es decir, son puntos aunque el comentario diga pips). Con UseATR se calcula como ATR por un multiplicador. Opcionalmente se reajusta hasta la noticia.",
+    "parametros": {
+      "StopLoss": 15,
+      "UseATR": false,
+      "ATR_Period": 14,
+      "ATR_Multiplier_SL": 1,
+      "PreAdjustSLTP": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "40,265",
+    "descripcion": "Take-profit fijo de 75 unidades (puntos, por _Point); con ATR se calcula como ATR por un multiplicador.",
+    "parametros": {
+      "TakeProfit": 75,
+      "ATR_Multiplier_TP": 5
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "286-294",
+      "descripcion": "Fusible de spread: no abre si el spread es mayor o igual que el stop-loss (solo en modo hedging).",
+      "parametros": {
+        "SpreadFuse": true
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38",
+      "nombre": "NewsTime",
+      "valor": -1,
+      "nota": "Hora de la noticia en hora del servidor. El valor por defecto -1 es un marcador: el usuario debe indicarla."
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "SecondsBefore",
+      "valor": 18,
+      "nota": "Segundos antes de la noticia para abrir"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "Direction",
+      "valor": "Both",
+      "nota": "Compra y venta"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "StopLoss",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "TakeProfit",
+      "valor": 75,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "CloseAfterSeconds",
+      "valor": 3600,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "SpreadFuse",
+      "valor": true,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "La entrada depende de la hora con precisión de segundos (TimeCurrent en cada tick) y de precios Bid/Ask del tick; no se reproduce con barras."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada es temporal (segundos antes de una noticia) y se evalúa en cada tick; no se puede evaluar al cierre de barra."
+  ],
+  "ambiguedades": [
+    "NewsTime tiene por defecto -1 (línea 38): la hora de la noticia no está definida en el código y el usuario debe darla.",
+    "La condición de entrada compara la hora actual con una fecha-hora absoluta menos SecondsBefore (líneas 248-249, 283); el vocabulario solo tiene hora del día y día de la semana, así que no se puede expresar.",
+    "La entrada no usa señal de precio ni indicador. La dirección Both cambia según el modo de cuenta: posiciones de mercado en hedging y órdenes stop pendientes en netting (líneas 303-315).",
+    "Con Direction Random el lado se elige con MathRand (líneas 316-323)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Una fecha-hora de noticia concreta por evento, evaluación a nivel de segundos y la elección del lado; la regla no depende de precio ni de indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Hora de noticia definida, ejecución con granularidad de segundos y, en netting, órdenes pendientes.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "EarnForex__News-Trader.newstrader-mq5.2d4605e4.01",
+  "fuente": {
+    "repo_id": "EarnForex__News-Trader",
+    "ruta": "NewsTrader.mq5",
+    "url": "https://github.com/EarnForex/News-Trader",
+    "licencia": "Apache-2.0",
+    "sha256": "2d4605e4e9a6fd6a0583e3f9516ecbebcde83e53747606cea6e6e3aff604c756",
+    "primer_commit": "2022-04-27T20:58:28+03:00",
+    "ultimo_commit": "2024-07-24T14:58:20+02:00",
+    "fecha_publicacion": "2024-07-24T14:58:20+02:00",
+    "repo_commit": "005b9949117f74e8ca2726af8b39f34eee36afe3",
+    "licencia_cabecera": "//|                                  Copyright © 2024, EarnForex.com |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:14:06-04:00"
+  }
+}

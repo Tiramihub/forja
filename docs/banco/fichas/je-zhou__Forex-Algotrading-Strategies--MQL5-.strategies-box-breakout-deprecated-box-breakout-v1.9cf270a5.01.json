@@ -1,0 +1,350 @@
+{
+  "nombre": "Ruptura de la caja asiática con filtro de tendencia por medias",
+  "descripcion": "Calcula el máximo y el mínimo de una franja horaria (03:00 a 07:30 hora del servidor). Después, hasta las 17:30, coloca una orden stop de compra en el máximo de la caja si la media rápida (SMMA 60) está por encima de la lenta (SMA 200) en M6. Coloca una orden stop de venta en el mínimo si ocurre lo contrario. El stop de cada orden es el extremo opuesto de la caja. Cada lado se coloca una vez al día.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "246-254,289",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "490",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "167,487-488,490",
+          "tipo": "indicador",
+          "nombre": "smma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "M6"
+        },
+        "b": {
+          "fuente_lineas": "166,487,490",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "M6"
+        }
+      },
+      {
+        "fuente_lineas": "289",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rango_sesion",
+          "en_catalogo": true,
+          "parametros": {
+            "desde_hora": 3,
+            "desde_minuto": 0,
+            "hasta_hora": 7,
+            "hasta_minuto": 30
+          },
+          "salida": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "246-249,257-258,318",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "492",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "167,488,492",
+          "tipo": "indicador",
+          "nombre": "smma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "M6"
+        },
+        "b": {
+          "fuente_lineas": "166,487,492",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "M6"
+        }
+      },
+      {
+        "fuente_lineas": "318",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rango_sesion",
+          "en_catalogo": true,
+          "parametros": {
+            "desde_hora": 3,
+            "desde_minuto": 0,
+            "hasta_hora": 7,
+            "hasta_minuto": 30
+          },
+          "salida": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "61-64,212-218,285-289",
+    "descripcion": "Cierra todas las posiciones a partir de las 19:55 hora del servidor; las órdenes pendientes caducan a las 17:30.",
+    "parametros": {
+      "ClosePositionsHour": 19,
+      "ClosePositionsMinute": 55,
+      "StopTradingHour": 17,
+      "StopTradingMinute": 30
+    }
+  },
+  "stop": {
+    "fuente_lineas": "268,297",
+    "descripcion": "Extremo opuesto de la caja: mínimo para compras, máximo para ventas.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "34-35,273-279,312-316",
+    "descripcion": "Sin objetivo por defecto (TpFactor 0 y TpPoints 0); si se activan, serían un múltiplo del tamaño de la caja o puntos fijos desde el nivel de ruptura.",
+    "parametros": {
+      "TpPoints": 0,
+      "TpFactor": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "407-423",
+      "descripcion": "Ventana de colocación de órdenes: desde el fin de la caja (07:30) hasta las 17:30, hora del servidor.",
+      "parametros": {
+        "RangeEndHour": 7,
+        "RangeEndMinute": 30,
+        "StopTradingHour": 17,
+        "StopTradingMinute": 30
+      }
+    },
+    {
+      "fuente_lineas": "205",
+      "descripcion": "Solo coloca órdenes si no hay ninguna posición abierta en la cuenta.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "39-41,338-340",
+      "descripcion": "Trailing a breakeven: con TslTriggerFactor 0.75 y TslTriggerPoints 0 se activa, pero la condición de la línea 338 exige ambos distintos de 0, por lo que por defecto nunca se aplica.",
+      "parametros": {
+        "TslTriggerFactor": 0.75,
+        "TslPoints": 25
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "27",
+      "nombre": "Timeframe",
+      "valor": "PERIOD_CURRENT",
+      "nota": "temporalidad usada para calcular la caja"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "TradeWithTrend",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "TrendMaTimeframe",
+      "valor": "PERIOD_M6",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "SlowTrendMaMethod",
+      "valor": "MODE_SMA",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "SlowTrendMaPeriod",
+      "valor": 200,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "FastTrendMaMethod",
+      "valor": "MODE_SMMA",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "FastTrendMaPeriod",
+      "valor": 60,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "RangeBuffer",
+      "valor": 0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "RangeStartHour",
+      "valor": 3,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "RangeStartMinute",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "RangeEndHour",
+      "valor": 7,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "RangeEndMinute",
+      "valor": 30,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "StopTradingHour",
+      "valor": 17,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "StopTradingMinute",
+      "valor": 30,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "ClosePositionsHour",
+      "valor": 19,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "ClosePositionsMinute",
+      "valor": 55,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "RiskPercent",
+      "valor": 0.5,
+      "nota": "lote calculado por riesgo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "La caja se recalcula en cada tick con el reloj actual y el máximo/mínimo cambia mientras la franja está en formación; el nivel de la orden se fija cuando se coloca."
+  },
+  "cambios": [
+    "La entrada es una orden stop pendiente en el nivel de la caja; habría que sustituirla por una ruptura evaluada al cierre de la barra.",
+    "La decisión se toma en cada tick (dentro de la barra), no al cierre."
+  ],
+  "ambiguedades": [
+    "Línea 27: Timeframe es PERIOD_CURRENT, así que la caja depende de la temporalidad del gráfico.",
+    "Líneas 487-490: CopyBuffer(...,1,2,...) sobre un array no serie; se ha interpretado que el índice 0 es la barra recién cerrada menos una (desplazamiento 1 en la ficha), pero depende de la configuración del array.",
+    "Líneas 110-118 y 121-128: el cálculo del máximo y el mínimo de la caja, con fin variable durante la franja y el uso de iBarShift, no es equivalente exacto de rango_sesion.",
+    "Línea 186 y 205: se usa PositionsTotalByMagic para la gestión, pero la condición de entrada usa PositionsTotal() de toda la cuenta.",
+    "Líneas 239-258: la orden de compra o venta se puede colocar en cualquier tick de la ventana, y el nivel se fija cuando se coloca; la ruptura no está definida como una condición sobre una barra."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente stop en el nivel de la caja y hay ambigüedades en el cálculo del rango y en los desplazamientos de las medias.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Entrada con orden pendiente y ambigüedades sin resolver.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-zhou__Forex-Algotrading-Strategies--MQL5-.strategies-box-breakout-deprecated-box-breakout-v1.9cf270a5.01",
+  "fuente": {
+    "repo_id": "je-zhou__Forex-Algotrading-Strategies--MQL5-",
+    "ruta": "Strategies/Box Breakout/Deprecated/Box Breakout v1.1.mq5",
+    "url": "https://github.com/je-zhou/Forex-Algotrading-Strategies--MQL5-",
+    "licencia": "MIT",
+    "sha256": "9cf270a5106acf80d2dccdc59905e4ee93b62608b84559a5f8d9a19f850b4869",
+    "primer_commit": "2024-03-19T17:42:54+11:00",
+    "ultimo_commit": "2025-06-20T22:02:48+10:00",
+    "fecha_publicacion": "2025-06-20T22:02:48+10:00",
+    "repo_commit": "839a661ef7b6c0e01963aacd2598491fd1613a7a",
+    "licencia_cabecera": "//|                                      Copyright 2024, Jerry Zhou. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:20:27-04:00"
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "nombre": "Reentrada tras salir de Bollinger con RSI",
+  "descripcion": "Reversión a la media. Compra cuando la barra anterior cerró por debajo de la banda inferior con el RSI en sobreventa y la barra recién cerrada recupera la banda y el nivel 30 del RSI, pero sigue por debajo de la media de Bollinger y con RSI menor de 50. La venta es simétrica con la banda superior, el nivel 70 y la media. El EA solo busca señal al abrir una barra nueva y no abre si ya hay posiciones, porque la rejilla está activada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "77",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "77",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 50,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "media",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "92",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "92",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 70,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 70,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 50,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 500,
+            "desviaciones": 2.0
+          },
+          "salida": "media",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "23-24,32-33,106-116",
+    "descripcion": "Con CloseOrders desactivado por defecto no hay cierre por señal. Si se activa, cierra las compras cuando el cierre cruza por encima de la media de Bollinger y las ventas cuando cruza por debajo, y solo con beneficio si CloseOnProfit está activo. También hay trailing stop.",
+    "parametros": {
+      "CloseOrders": false,
+      "CloseOnProfit": true,
+      "Trail": true,
+      "TrailingStopLevel": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21-22,30,81,96",
+    "descripcion": "Se calcula a partir de la banda opuesta ampliada con SLCoef por la distancia banda-media, pero con IgnoreSL=true no se envía a la orden.",
+    "parametros": {
+      "SLCoef": 0.9,
+      "SLDev": 0,
+      "IgnoreSL": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,31,82,97",
+    "descripcion": "Distancia al stop multiplicada por TPCoef; con IgnoreTP=true no se envía a la orden.",
+    "parametros": {
+      "TPCoef": 1,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "198",
+      "descripcion": "Solo abre si no hay posiciones abiertas, porque Grid está activo.",
+      "parametros": {
+        "Grid": true,
+        "MultipleOpenPos": false
+      }
+    },
+    {
+      "fuente_lineas": "197",
+      "descripcion": "No abre si el nivel de margen es menor del límite cuando ya hay posiciones.",
+      "parametros": {
+        "MarginLimit": 300
+      }
+    },
+    {
+      "fuente_lineas": "196",
+      "descripcion": "Límite de spread desactivado por defecto.",
+      "parametros": {
+        "SpreadLimit": -1
+      }
+    },
+    {
+      "fuente_lineas": "43,142",
+      "descripcion": "Filtro de noticias desactivado por defecto.",
+      "parametros": {
+        "News": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "metales",
+  "simbolos": [
+    "XAUUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "BBLen",
+      "valor": 500,
+      "nota": "periodo Bollinger"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "BBDev",
+      "valor": 2,
+      "nota": "desviaciones"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "RSILen",
+      "valor": 7,
+      "nota": "periodo RSI"
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "RSILower",
+      "valor": 30,
+      "nota": "umbral sobreventa"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "RSIUpper",
+      "valor": 70,
+      "nota": "umbral sobrecompra"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "RSIMiddle",
+      "valor": 50,
+      "nota": "nivel medio"
+    },
+    {
+      "fuente_lineas": "25,126",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "invierte la señal dentro de ea; desactivado"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto; ea.CheckForGrid añade niveles con hasta 20 niveles."
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "GridVolMult=1.1 aumenta el volumen en cada nivel de la rejilla."
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "La rejilla añade posiciones en contra para mejorar el precio medio."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La gestión con rejilla, multiplicador de volumen y promedio a la baja impide montarla en spot.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-bbrsi-mq5.78b98966.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/BBRSI.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "78b98966af7e39fdf071e2ed40f7281832dbc8de230612962ffeb8fda5e3f377",
+    "primer_commit": "2023-08-23T23:50:00+04:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:11:54-04:00"
+  }
+}

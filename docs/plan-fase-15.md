@@ -1,6 +1,7 @@
 # Plan de la fase 15: banco de reglas y campaña binaria
 
-**Estado:** borrador (2026-11-15), pendiente de que lo revise Adrián. Tercera versión: la primera y
+**Estado:** cerrada (2026-11-16). Aprobada por Adrián el 2026-11-15, con el pago, los vencimientos, los activos y las
+fuentes del plan tal como están. Tercera versión: la primera y
 la segunda pasaron por los auditores y fueron rechazadas (al final).
 
 ## El objetivo y el camino
@@ -275,6 +276,74 @@ cierran la fase.
 5. **Cupo de la suscripción:** escribir y revisar unas 100 fichas con Sonnet, y una muestra con
    Opus.
 
+## Precisiones al implementar (2026-11-15)
+
+- **Clonado:** `--filter=blob:none` en vez de `--depth 1`, porque las fechas de publicación salen
+  del historial. Las demás precauciones no cambian.
+- **Fecha de publicación:** la del último commit que tocó el fichero. Es más tardía que la del plan
+  (el último cambio de parámetros), así que marca «contaminada» de más, nunca de menos.
+- **Ficha y generador:** la entrada de cada lado se escribe como un árbol de condición con
+  vocabulario fijo (operadores y operandos), y el generador lo traduce pieza a pieza. «Una función
+  por familia» pasa a ser una por tipo de pieza, con su caso conocido; lo no montable se cuenta por
+  la pieza que falta.
+- **Quién lee las fuentes:** un lanzador (`scripts/banco_fichas.py`) mete el fichero en el mensaje
+  y llama a Claude Code sin ninguna herramienta, desde una carpeta vacía. La respuesta se valida
+  contra el esquema y el hash, la URL y las fechas se toman del inventario, no del modelo.
+
+- **Fuentes aplazadas a la fase 16:** la Strategy Library de `QuantConnect/Tutorials` (es texto
+  HTML, no código) y el PDF de las 151 estrategias. Sus reglas son diarias o mensuales, de acciones
+  y ETF, y esta campaña mide M5 y M15 en divisas y oro: leerlas ahora gastaría cupo en reglas que
+  la fase no mide. El PDF no se descarga en esta fase. Lista de ficheros que se leen:
+  `docs/banco/candidatos.json` (172, fijada antes de leer ninguno).
+
+- **Rejilla o martingala como gestión, no como entrada:** un EA con una regla de entrada normal y
+  una rejilla o martingala que añade posiciones después se marca, queda fuera del spot y **sí** se
+  mide en binarias por su primera entrada, que es lo único que una binaria usa. Si la entrada no
+  existe sin la rejilla, queda fuera de todo. Decidido al ver el piloto de 8 fichas (0 montables),
+  antes de leer el resto y de medir nada.
+
+- **Hueco entre la señal y la entrada:** el contrato 4 exige barras seguidas desde la barra de la
+  señal hasta el vencimiento, no solo desde la entrada. Una señal del viernes que entra el domingo
+  no es la regla.
+- **Horas de servidor:** una hora que la fuente da en hora del servidor se interpreta como la de un
+  servidor MetaTrader habitual (EET, UTC+2 o UTC+3) y se convierte a la zona de los datos. Es una
+  suposición declarada en el grafo y en el recuento; las horas en hora local del PC o de zona
+  desconocida no se montan.
+- **La cifra de AUDNZD:** el «60,6 % con 2424 contratos» es la medida sin el filtro de spread. Con
+  el contrato 3 (sin barras anómalas) son 1305 de 2182 (59,8 %) en el descubrimiento y 971 de 1619
+  (60,0 %) en la confirmación.
+
+- **El mínimo de 50 reglas (decisión de Adrián, 2026-11-16):** el banco de los 29 repositorios
+  dio 14 fichas montables (28 reglas contando cada lado). Adrián decide: intentar llegar a 50 y,
+  si no se llega, medir lo que haya. Para acercarse se añade una fuente con licencia,
+  `freqtrade/freqtrade-strategies` (GPL-3.0): estrategias en Python que deciden con la vela
+  cerrada, casi todas en 5 minutos, escritas para cripto y medidas aquí en divisas y oro. Sus
+  candidatos se fijan antes de leerlos y todo queda registrado antes de la primera medida.
+- **Lo que limita la fecha de publicación:** el tramo de confirmación empieza hacia 2014-2015 y el
+  holdout entre 2022 y 2024 según el activo. Una regla publicada después solo puede ser candidata
+  por su tramo posterior a la fecha, y si se publicó después del holdout, solo por el seguimiento.
+
+## Resultado (2026-11-16)
+
+- **Banco:** 235 ficheros leídos de 30 repositorios con licencia, 227 fichas, **24 montables (39
+  reglas contando cada lado)**. El plan pedía 50; Adrián decidió medir lo que hubiera.
+- **Campaña** (`docs/banco/campana-binaria.md`): 4390 pruebas, **20 hipótesis, ninguna confirmada
+  y ninguna candidata.** Todas quedan «solo seguimiento»: sus reglas se publicaron después del
+  inicio del tramo de confirmación y no tienen 300 contratos posteriores a su fecha.
+- **Qué son las 20:** dos reglas de reversión (el rebote en la banda de Bollinger de 2,5 con RSI
+  extremo, y el cruce del RSI por 30 y 70), en M5 y en cruces del AUD, el NZD y el CHF. Aciertan
+  del 59 al 61 % en el descubrimiento y del 52 al 59 % en la confirmación: casi todas se desinflan.
+- **La que mejor aguanta** es el rebote de Bollinger en AUDNZD M5 a 3 barras, largo: 61,1 % (2125
+  contratos) y 59,0 % (1520). Es el mismo efecto, en el mismo par y con la misma duración, que la
+  regla ya confirmada en la fase 10: una fuente pública independiente lo vuelve a encontrar, pero no
+  es una ventaja nueva.
+- **Calibración:** 0 de 20 pasadas al azar con alguna hipótesis. Una ventaja plantada del 60 % se
+  detecta 0, 6 y 10 veces de 10 con 1500, 7094 y 24 791 contratos; una del 58 %, casi nunca.
+- **Lo que enseña:** leer reglas públicas rinde poco (una de cada diez es montable) y lo que sale
+  no se puede confirmar por su fecha. La búsqueda sigue con reglas generadas (ADR-0062).
+- **Pendiente, fuera del cierre:** habilitar el seguimiento con el contrato 4 si Adrián quiere
+  seguir alguna de las 20; la convención de hora de los EA que miran `Hour()` dentro de la barra.
+
 ## Auditoría (2026-11-15)
 
 **Primera versión** (banco, campaña spot por cestas, binarias, un nodo y la web): rechazada por los
@@ -303,6 +372,26 @@ por el auditor de método.
   hora; de los repositorios salen de 70 a 100 reglas, no de 150 a 250.
 
 Esta tercera versión incorpora las dos vueltas y **no ha pasado una tercera**.
+
+**Auditoría de método del código, antes de medir (Sonnet, 2026-11-16).** Veredicto: se puede medir
+tras corregir cuatro cosas. Sin lookahead ni fuga del holdout; el contrato 4 hace lo que dice el
+ADR; las 6 traducciones de ficha a grafo comparadas con su código fuente son correctas.
+
+- **Todas las reglas del banco son «contaminadas»:** la frontera de la confirmación cae entre
+  2014 y 2016 y la regla más antigua es de 2020. Ninguna puede acabar confirmada: solo candidata
+  por su tramo posterior o seguimiento.
+- **La candidata contaminada era un umbral sin control de error** (una regla sin ventaja lo pasaba
+  la mitad de las veces). Se cambia: p < 0,05 dividido entre las hipótesis contaminadas con tramo
+  posterior, y que la confirmación no la contradiga.
+- **La tasa base no descontaba la reversión de una barra:** apostar contra la barra anterior
+  acierta entre el 51 y el 54 % en el precio medio, sin regla alguna. La base se estratifica
+  también por el signo de la barra de la señal. El auditor sospecha, sin comprobarlo, que la regla
+  de AUDNZD sea en parte ese efecto.
+- **Faltaban la calibración, los tiempos y la matriz en un commit**, que el plan pone antes de la
+  primera medida.
+- Menores: la corrección entre hipótesis no debe incluir las contaminadas; el umbral del examen no
+  se dividía entre las candidatas; la hora de un EA que mira `Hour()` dentro de la barra va una
+  barra por delante (ningún grafo actual usa horas).
 
 **Sin comprobar todavía:** las condiciones de uso de TradingView y de arXiv, la licencia fichero a
 fichero de cada repositorio (se mira al clonar) y los tiempos de la campaña.

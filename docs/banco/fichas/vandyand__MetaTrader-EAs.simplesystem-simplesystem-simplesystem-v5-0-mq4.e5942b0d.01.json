@@ -1,0 +1,160 @@
+{
+  "nombre": "Contra-dirección a una hora fija comparando la apertura con la de hace StartHour barras",
+  "descripcion": "Una vez al día, en el primer tick de la hora de servidor StartHour (9), compara la apertura de la barra actual con la apertura de la barra situada StartHour posiciones atrás. Si la apertura actual está por debajo (más allá de MinPipLimit puntos), compra; si está por encima, vende, es decir, opera contra el movimiento previo. Un filtro opcional de media simple de 100 periodos, desactivado por defecto, exige que el cierre anterior esté por debajo de la media para comprar o por encima para vender. Antes de entrar cierra la posición abierta con el mismo magic.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "36-52",
+    "descripcion": "Cierra a mercado la orden abierta con su magic en el primer tick de la siguiente hora StartHour, antes de evaluar la nueva entrada; además actúan el SL y el TP.",
+    "parametros": {
+      "StartHour": 9
+    }
+  },
+  "stop": {
+    "fuente_lineas": "59,71",
+    "descripcion": "Stop fijo de StopLoss*Point (40 puntos, no pips) desde el Bid en compra o desde el Ask en venta.",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "59,71",
+    "descripcion": "Take profit fijo de TakeProfit*Point (40 puntos) desde el Bid en compra o desde el Ask en venta.",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "28-30,83",
+      "descripcion": "Solo opera en la hora de servidor igual a StartHour y solo en el primer tick de esa hora cada día.",
+      "parametros": {
+        "StartHour": 9
+      }
+    },
+    {
+      "fuente_lineas": "16-17,26,57,69",
+      "descripcion": "Filtro opcional de media simple (periodo 100, desplazamiento 1, precio de cierre), desactivado por defecto: compra si Close[1] < media, vende si Close[1] > media.",
+      "parametros": {
+        "UseMAFilter": false,
+        "MA_Period": 100
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,28,54,66",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "hora de servidor; también se usa como número de barras hacia atrás en Open[StartHour]"
+    },
+    {
+      "fuente_lineas": "12,54,66",
+      "nombre": "MinPipLimit",
+      "valor": 0,
+      "nota": "se multiplica por Point, es decir, puntos"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "UseMAFilter",
+      "valor": false,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "17,26",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "SMA sobre cierre, desplazamiento de media 0, lectura en la barra 1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Entra en el primer tick de la hora dentro de la barra; habría que evaluarla al cierre de la barra anterior o a la apertura de la nueva, con el desplazamiento definido."
+  ],
+  "ambiguedades": [
+    "Línea 54 y 66: Open[StartHour] cuenta StartHour barras hacia atrás, no una hora del día; el significado depende de la temporalidad del gráfico, que el código no fija (PERIOD_CURRENT), y solo equivale a «las 00:00» en H1.",
+    "Línea 54 y 66: Open[0] es la apertura de la barra que acaba de abrirse, no de una barra cerrada; no encaja con el desplazamiento 0 de la barra de señal.",
+    "Línea 28: Hour() es hora de servidor, y la regla de entrada depende de que la barra abra exactamente a esa hora, lo que cambia según la temporalidad (en M15 el primer tick de la hora no coincide con la apertura de una barra de hora completa).",
+    "Línea 26: la media se lee con desplazamiento 1 y el cierre con Close[1]; con la barra 0 recién abierta es la barra cerrada, pero con filtro desactivado por defecto no se usa."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar la temporalidad y reescribir la comparación Open[0] contra Open[StartHour] con desplazamientos definidos sobre barras cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria; además el stop y el objetivo están en puntos y la salida es horaria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.simplesystem-simplesystem-simplesystem-v5-0-mq4.e5942b0d.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "SimpleSystem/SimpleSystem/SimpleSystem v5.0.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "e5942b0d3c64561786d93449358c4317e7865ec3066c9546f1e740e77ce6d902",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:53:41-04:00"
+  }
+}

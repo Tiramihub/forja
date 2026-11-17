@@ -1,0 +1,133 @@
+{
+  "nombre": "Cruce de estocástico rápido en sobreventa bajo EMA de mínimos con ADX",
+  "descripcion": "Compra cuando la apertura de la vela está por debajo de la EMA(5) calculada sobre los mínimos, %K cruza por encima de %D del estocástico rápido con ambos por debajo de 25, y el ADX supera 25. Solo opera el lado largo. La regla no se puede expresar con el vocabulario cerrado porque la EMA va sobre mínimos y la configuración del estocástico rápido es dudosa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "84-92",
+    "descripcion": "Sale si la apertura es mayor o igual que la EMA(5) de máximos, o si %K o %D del estocástico rápido cruzan por encima de 75.",
+    "parametros": {
+      "sell_fastx": 75,
+      "ema_periodo": 5
+    }
+  },
+  "stop": {
+    "fuente_lineas": "40",
+    "descripcion": "Stop fijo del 25 % (stoploss -0.25).",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "31-36",
+    "descripcion": "ROI mínimo escalonado: 10 % al inicio, 7 % a los 20 min, 6 % a los 30 min y 5 % a los 40 min.",
+    "parametros": {
+      "0": 0.1,
+      "20": 0.07,
+      "30": 0.06,
+      "40": 0.05
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20,45",
+      "nombre": "buy_fastx",
+      "valor": 25,
+      "nota": "Sale de buy_params (línea 20); el default de IntParameter también es 25."
+    },
+    {
+      "fuente_lineas": "21,46",
+      "nombre": "buy_adx",
+      "valor": 25,
+      "nota": "Sale de buy_params (línea 21); el default de IntParameter también es 25."
+    },
+    {
+      "fuente_lineas": "26,47",
+      "nombre": "sell_fastx",
+      "valor": 75,
+      "nota": "Sale de sell_params (línea 26); usado solo en la salida."
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "ema_low periodo",
+      "valor": 5,
+      "nota": "EMA sobre el mínimo, no sobre el cierre."
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "adx periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de talib ADX, sin periodo explícito."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La EMA(5) se calcula sobre el mínimo (price='low') y no sobre el cierre; el vocabulario no permite expresarlo sin convertirlo en la del cierre (líneas 55, 68).",
+    "STOCHF se llama con 5 argumentos posicionales (5, 3, 0, 3, 0) tras el dataframe, pero la función de talib solo tiene fastk_period, fastd_period y fastd_matype; no está claro qué periodos y tipo de media se aplican a fastk y fastd (línea 50). El catálogo 'estocastico' tiene un parámetro 'lento' que no equivale directamente al estocástico rápido."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Definir la EMA sobre mínimos y los parámetros efectivos del estocástico rápido; ninguno se puede expresar sin aproximar.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: EMA sobre mínimos y parámetros del STOCHF ambiguos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-cofibitstrategy.371fbbc0.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/CofiBitStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "371fbbc0d9f79d8d1ff0e66cfe226df4004eb4cc4fc2944375b3dd5bfd288757",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:02-04:00"
+  }
+}

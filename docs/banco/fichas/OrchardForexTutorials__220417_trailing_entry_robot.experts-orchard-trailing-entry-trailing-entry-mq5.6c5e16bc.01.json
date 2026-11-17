@@ -1,0 +1,111 @@
+{
+  "nombre": "Entrada con trailing de precio (ruptura inversa)",
+  "descripcion": "Mantiene un nivel de compra que solo baja, siempre a una distancia fija por encima del ask, y un nivel de venta que solo sube, a esa misma distancia por debajo del bid. Compra a mercado cuando el ask alcanza el nivel de compra y vende cuando el bid cae hasta el de venta. Al abrir un lado cierra antes la posición contraria si la hay. Es un seguimiento tick a tick con estado entre ticks, sin indicadores.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "119-124,131-136",
+    "descripcion": "Cierra a mercado la posición contraria cuando se activa la entrada del otro lado. Cada posición se cierra además por su take profit.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": {
+    "fuente_lineas": "42,147",
+    "descripcion": "Take profit fijo de 50 puntos desde el precio de entrada.",
+    "parametros": {
+      "InpTPPoints": 50
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "InpTrailPoints",
+      "valor": 50,
+      "nota": "Distancia en puntos del nivel de entrada al ask (compra) o al bid (venta)"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "InpTPPoints",
+      "valor": 50,
+      "nota": "Take profit en puntos"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "InpVolume",
+      "valor": 0.0,
+      "nota": "Tamaño de la operación; definido en Default Inputs.mqh, línea 36. El valor por defecto es cero, así que no opera"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Decide en cada tick con bid y ask actuales y arrastra el nivel de entrada entre ticks (Loop, líneas 97-140). No se reproduce con barras."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada se evalúa en cada tick, con el ask y el bid de la barra en formación; no hay versión al cierre de barra sin cambiar la regla."
+  ],
+  "ambiguedades": [
+    "El nivel de entrada depende de un estado acumulado tick a tick (el mínimo del ask o el máximo del bid desde el último reinicio del nivel). No cabe en el vocabulario de condiciones sin aproximar (líneas 101-107).",
+    "El reinicio del nivel tras cada operación o cierre por TP depende del estado del bróker y de tickets, no de precios de barra (líneas 111-112,126,138).",
+    "Los símbolo y temporalidad (mSymbol, mTimeframe) y el tamaño de la orden vienen del Framework_3.06, que no se incluye; el volumen por defecto es 0.0 (línea 148 de Expert.mqh, línea 36 de Default Inputs.mqh)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada depende de un nivel que se arrastra tick a tick y no se puede expresar como condición sobre barras cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: la entrada es tick a tick con estado entre ticks, y además el volumen por defecto es 0.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__220417_trailing_entry_robot.experts-orchard-trailing-entry-trailing-entry-mq5.6c5e16bc.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__220417_trailing_entry_robot",
+    "ruta": "Experts/Orchard/Trailing Entry/Trailing Entry.mq5",
+    "url": "https://github.com/OrchardForexTutorials/220417_trailing_entry_robot",
+    "licencia": "GPL-3.0",
+    "sha256": "6c5e16bc84c4817f85b70c1a8013039fb02525ad419c165c2ce58449c36d24f0",
+    "primer_commit": "2022-04-16T08:22:57+10:00",
+    "ultimo_commit": "2022-04-16T08:22:57+10:00",
+    "fecha_publicacion": "2022-04-16T08:22:57+10:00",
+    "repo_commit": "588903426434a1a5dfbb1af3a82d1496f64704a7",
+    "licencia_cabecera": "*\tCopyright 2022, Orchard Forex"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:40-04:00"
+  }
+}

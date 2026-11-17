@@ -1,0 +1,245 @@
+{
+  "nombre": "MACD positivo con RSI(7) alto y banda de Bollinger superior ascendente",
+  "descripcion": "Compra cuando la línea MACD está por encima de cero y de su señal, la banda superior de Bollinger(12, 2) sube respecto a la barra anterior y el RSI de 7 periodos supera 70. Es una entrada de momentum que se mantiene mientras se cumplan las condiciones. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "57-66",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "60",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "61",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "62",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 12,
+            "desviaciones": 2
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 12,
+            "desviaciones": 2
+          },
+          "salida": "superior",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "63",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 7
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 70,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "69-76",
+    "descripcion": "Cierra la posición larga cuando el RSI(7) supera 80.",
+    "parametros": {
+      "rsi_salida": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "33",
+    "descripcion": "Stop loss fijo del 25% sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-29",
+    "descripcion": "ROI mínimo del 1% desde el momento de la entrada (tabla de ROI con un solo tramo, en el minuto 0).",
+    "parametros": {
+      "roi_minuto_0": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "40",
+      "nombre": "macd (talib por defecto)",
+      "valor": "12,26,9",
+      "nota": "ta.MACD sin argumentos usa rápida 12, lenta 26 y señal 9"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "rsi timeperiod",
+      "valor": 7,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "bollinger window",
+      "valor": 12,
+      "nota": "Calculado sobre el cierre"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "bollinger stds",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "umbral RSI entrada",
+      "valor": 70,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "73",
+      "nombre": "umbral RSI salida",
+      "valor": 80,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "stoploss",
+      "valor": -0.25,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "27-29",
+      "nombre": "minimal_roi minuto 0",
+      "valor": 0.01,
+      "nota": "Única entrada de minimal_roi: clave 0, valor 0.01"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-simple-py.7ef4cb51.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/Simple.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7ef4cb51da4d8ad0b6e93de8841a78f8d85f60e88071382cbc45b6b17d8309ad",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:14:19-04:00"
+  }
+}

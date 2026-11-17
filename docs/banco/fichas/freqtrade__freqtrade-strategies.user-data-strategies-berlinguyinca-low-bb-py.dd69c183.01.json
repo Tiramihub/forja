@@ -1,0 +1,159 @@
+{
+  "nombre": "Cierre por debajo del 98% de la banda inferior de Bollinger",
+  "descripcion": "Compra cuando el cierre de la vela está en o por debajo del 98% de la banda inferior de Bollinger (20 periodos, 2 desviaciones, sobre el cierre). Solo opera largos. Las bandas se calculan primero con el precio típico (líneas 53-58), pero el cálculo posterior sobre el cierre (líneas 76-79) las sobrescribe, así que la entrada usa las del cierre. La salida real queda en el ROI mínimo y el stop, porque la condición de salida está vacía.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "92",
+    "op": "menor_igual",
+    "a": {
+      "fuente_lineas": "92",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "92",
+      "tipo": "producto",
+      "a": {
+        "fuente_lineas": "92",
+        "tipo": "constante",
+        "valor": 0.98,
+        "unidad": "ninguna"
+      },
+      "b": {
+        "fuente_lineas": "76-77",
+        "tipo": "indicador",
+        "nombre": "bollinger",
+        "en_catalogo": true,
+        "parametros": {
+          "periodo": 20,
+          "desviaciones": 2.0
+        },
+        "salida": "inferior",
+        "desplazamiento": 0,
+        "temporalidad": null
+      }
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "35-40,106-108",
+    "descripcion": "La condición de salida está vacía (no genera señal). Se sale por la tabla de ROI mínimo: objetivo del 90% desde el minuto 0, 5% desde el minuto 1, 4% desde el minuto 10 y 50% desde el minuto 15.",
+    "parametros": {
+      "roi_minuto_0": 0.9,
+      "roi_minuto_1": 0.05,
+      "roi_minuto_10": 0.04,
+      "roi_minuto_15": 0.5
+    }
+  },
+  "stop": {
+    "fuente_lineas": "44",
+    "descripcion": "Stop fijo del 1,5% de pérdida.",
+    "parametros": {
+      "stoploss": -0.015
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "92",
+      "nombre": "factor_banda_inferior",
+      "valor": 0.98,
+      "nota": "multiplicador de la banda inferior en la entrada"
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "bollinger_window",
+      "valor": 20,
+      "nota": "ventana de Bollinger sobre el cierre"
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "bollinger_stds",
+      "valor": 2,
+      "nota": "desviaciones de Bollinger"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "stoploss",
+      "valor": -0.015,
+      "nota": "stop fijo"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": "temporalidad de la estrategia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se omite el cálculo de Bollinger con precio típico (líneas 53-58) porque se sobrescribe con el del cierre (líneas 76-79).",
+    "El MACD calculado en las líneas 60-63 no se usa en la entrada."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-low-bb-py.dd69c183.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/Low_BB.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "dd69c183f1732c7d0073a39fd9d8833687b521d8bc333ed4a2beaca8a78d376e",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2025-12-01T19:31:40+01:00",
+    "fecha_publicacion": "2025-12-01T19:31:40+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:50-04:00"
+  }
+}

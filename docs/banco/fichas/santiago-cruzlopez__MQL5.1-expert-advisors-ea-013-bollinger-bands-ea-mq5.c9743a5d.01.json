@@ -1,0 +1,139 @@
+{
+  "nombre": "Reversión en bandas de Bollinger con salida en la media",
+  "descripcion": "En el primer tick de cada barra nueva compra si el precio ask está en o por debajo de la banda inferior de Bollinger (21, 2.0), y vende si el bid está en o por encima de la banda superior. Solo abre si no hay posición de ese lado y no ha abierto ya en esa barra. Cierra las compras cuando el bid alcanza la banda media y las ventas cuando el ask la alcanza.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "139-141",
+    "descripcion": "Cierra la compra cuando el bid >= banda media y la venta cuando el ask <= banda media; se comprueba en el primer tick de cada barra nueva.",
+    "parametros": {
+      "BB_Period": 21,
+      "BB_Deviation": 2.0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "120,131",
+    "descripcion": "Stop fijo de 100 puntos desde bid (compra) o ask (venta).",
+    "parametros": {
+      "Stop_Loss": 100
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "121,132",
+    "descripcion": "Take profit fijo de 200 puntos (0 = sin TP).",
+    "parametros": {
+      "Take_Profit": 200
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "18",
+      "nombre": "BB_Period",
+      "valor": 21,
+      "nota": "periodo de las bandas"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "BB_Deviation",
+      "valor": 2.0,
+      "nota": "desviaciones"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "Stop_Loss",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "Take_Profit",
+      "valor": 200,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "LotSize",
+      "valor": 0.01,
+      "nota": "lote"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "bands_shift",
+      "valor": 1,
+      "nota": "desplazamiento de las bandas fijado en iBands"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "La entrada compara el precio ask/bid del tick actual con la banda (SymbolInfoTick), no un precio de barra cerrada."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Lee el índice 0 de las bandas en la barra en formación; con bands_shift=1 sería el valor de la barra cerrada, pero hay que confirmarlo."
+  },
+  "cambios": [
+    "Entra en el primer tick de la barra nueva comparando ask/bid con la banda; habría que decidir al cierre de la barra con precios de barra.",
+    "La salida por banda media también se evalúa con bid/ask en el primer tick de la barra."
+  ],
+  "ambiguedades": [
+    "Línea 117 y 128: la entrada compara ask (compra) y bid (venta) del primer tick con la banda; ask y bid no están en el vocabulario de precios y no equivalen a un precio de barra.",
+    "Línea 51 y 95-97: iBands usa bands_shift=1 y se lee el índice 0 (barra en formación); no queda claro a qué barra corresponde el valor de la banda, aunque con shift 1 equivaldría a la barra recién cerrada.",
+    "Línea 140-141: la salida usa bid/ask contra la banda media, no expresable con barras."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la comparación ask/bid del primer tick como precio de barra y aclarar a qué barra corresponde la banda con bands_shift=1.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria; además la comparación con ask/bid en el tick no se reproduce con barras.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-013-bollinger-bands-ea-mq5.c9743a5d.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/013_Bollinger_Bands_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "c9743a5d4b8d918bce3149358d0b4d8006713d6b54aa500ecb458c164aad7636",
+    "primer_commit": "2025-01-17T11:55:39-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:23:14-04:00"
+  }
+}

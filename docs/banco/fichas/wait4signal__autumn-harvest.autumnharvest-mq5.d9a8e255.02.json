@@ -1,0 +1,127 @@
+{
+  "nombre": "Reversión de pico con RSI(10) y SMA(10)",
+  "descripcion": "Tras tres barras consecutivas con máximos y mínimos crecientes y un RSI(10) de la barra 1 en 60 o más, vende si el precio cae bajo el mínimo de esa barra 1 menos un punto, la barra 1 no es más grande que la anterior, la barra 0 abre cerca del cuerpo de la 1 y el cierre de la 1 está al menos 1,5 ATR por encima de la SMA(10). Compra con el patrón espejo y RSI de 40 o menos. Se evalúa solo si no se activó la estrategia de barra ignorada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "478-545",
+    "descripcion": "Trailing de beneficio por pasos sobre el margen; sin objetivo fijo. Líneas del fichero principal.",
+    "parametros": {
+      "TRAIL_PROFIT": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "341,374",
+    "descripcion": "Stop en el extremo de la barra 1 más colchón de 0,6 del punto ajustado. Líneas de BarAnalysis.mqh.",
+    "parametros": {
+      "SL_BUFFER_POINT_PERC": 0.6
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "31-71",
+      "descripcion": "Mismos filtros generales: hora límite 20:00 de servidor, spread máximo 10, intervalo de 3 barras, límite de operaciones en pérdida. Líneas de TradingConditions.mqh.",
+      "parametros": {
+        "TRADE_CUTOFF_TIME": "20:00",
+        "MAX_SPREAD": 10
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "57",
+      "nombre": "PEAK_OB_LEVEL",
+      "valor": 60,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "PEAK_OS_LEVEL",
+      "valor": 40,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "PRICE_TO_TRADEMA_ATR_PERC",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "USE_LONG_MA_PEAK",
+      "valor": false,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "Permite añadir posiciones con otras en pérdida (hasta 2 por defecto)."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Usa ask/bid actuales evaluados en cada tick."
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "Usa la barra 0 en formación (apertura, máximo, mínimo)."
+  },
+  "cambios": [
+    "Evaluar con barra cerrada y reescribir los desplazamientos; ask/bid se sustituiría por el cierre."
+  ],
+  "ambiguedades": [
+    "BarAnalysis.mqh 332-340: condición de precio con ask/bid actual y valores absolutos de rangos; no expresable sin aproximar.",
+    "BarAnalysis.mqh línea 332: el 'punto ajustado' depende de los dígitos del símbolo y no está en el vocabulario."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Reescritura al cierre de barra y valores absolutos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, más promediación a la baja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "wait4signal__autumn-harvest.autumnharvest-mq5.d9a8e255.02",
+  "fuente": {
+    "repo_id": "wait4signal__autumn-harvest",
+    "ruta": "AutumnHarvest.mq5",
+    "url": "https://github.com/wait4signal/autumn-harvest",
+    "licencia": "GPL-3.0",
+    "sha256": "d9a8e25530b47b5dd25c6d9d6eb8485ac37ecc745f4cd668dd071b8f8fd41638",
+    "primer_commit": "2021-05-25T20:00:26+02:00",
+    "ultimo_commit": "2025-08-16T20:57:26+02:00",
+    "fecha_publicacion": "2025-08-16T20:57:26+02:00",
+    "repo_commit": "fd263ff6455694c2c3ad8e9cedab858778496c49",
+    "licencia_cabecera": "Copyright (C) 2021  Bheki Gabela"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T07:34:13-04:00"
+  }
+}

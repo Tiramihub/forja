@@ -1,0 +1,252 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-a50e48c0290b12a9",
+  "nombre": "Banco: Dos MACD con cruce del estocástico en zona extrema (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "macd1",
+      "tipo": "indicador.macd",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "rapida": {
+          "valor": 34,
+          "optimizable": false
+        },
+        "lenta": {
+          "valor": 144,
+          "optimizable": false
+        },
+        "senal": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "macd1.linea"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace1.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "macd2",
+      "tipo": "indicador.macd",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "rapida": {
+          "valor": 13,
+          "optimizable": false
+        },
+        "lenta": {
+          "valor": 21,
+          "optimizable": false
+        },
+        "senal": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace2",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "macd2.linea"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace2.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "estocastico1",
+      "tipo": "indicador.estocastico",
+      "entradas": {},
+      "params": {
+        "k": {
+          "valor": 7,
+          "optimizable": false
+        },
+        "d": {
+          "valor": 3,
+          "optimizable": false
+        },
+        "lento": {
+          "valor": 3,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace3",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "estocastico1.k"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 20.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace3.valor",
+        "b": "cte2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "estocastico1.k",
+        "b": "estocastico1.d"
+      },
+      "params": {}
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cruce1.evento"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y3.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2024-02-17T16:17:47+03:30\", \"ficha_id\": \"geraked__metatrader5.experts-2macdsto-mq5.4614be52.01\", \"fuente\": {\"repo_id\": \"geraked__metatrader5\", \"ruta\": \"Experts/2MACDSTO.mq5\", \"sha256\": \"4614be5253ed1926a5e252c3770939c22f23cc5e1c9cf73fc19c49032f940a83\", \"url\": \"https://github.com/geraked/metatrader5\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

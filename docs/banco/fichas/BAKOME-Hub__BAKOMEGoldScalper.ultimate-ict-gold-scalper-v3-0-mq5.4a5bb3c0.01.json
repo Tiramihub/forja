@@ -1,0 +1,454 @@
+{
+ "nombre": "Sesgo EMA200 H4 en ventana Silver Bullet",
+ "descripcion": "En cada tick dentro de las ventanas 08-09 y 15-16 (hora del servidor), compra si el precio M5 está por encima de la EMA(200) de H4 y vende si está por debajo. Se abre otra posición mientras se cumpla el sesgo y los filtros lo permitan. Los niveles de liquidez, los FVG y los order blocks se calculan pero no intervienen en la decisión de entrada, así que la regla real es solo sesgo más franja horaria.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "600-603",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "305-307",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "306",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "305,568",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 200
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": "H4"
+    }
+   },
+   {
+    "fuente_lineas": "282-290",
+    "op": "o",
+    "args": [
+     {
+      "fuente_lineas": "287",
+      "op": "y",
+      "args": [
+       {
+        "fuente_lineas": null,
+        "op": "mayor_igual",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 8,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       },
+       {
+        "fuente_lineas": null,
+        "op": "menor",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 9,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       }
+      ]
+     },
+     {
+      "fuente_lineas": "288",
+      "op": "y",
+      "args": [
+       {
+        "fuente_lineas": null,
+        "op": "mayor_igual",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 15,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       },
+       {
+        "fuente_lineas": null,
+        "op": "menor",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 16,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "600-601,603",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "305,308",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "306",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "305,568",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 200
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": "H4"
+    }
+   },
+   {
+    "fuente_lineas": "282-290",
+    "op": "o",
+    "args": [
+     {
+      "fuente_lineas": "287",
+      "op": "y",
+      "args": [
+       {
+        "fuente_lineas": null,
+        "op": "mayor_igual",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 8,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       },
+       {
+        "fuente_lineas": null,
+        "op": "menor",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 9,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       }
+      ]
+     },
+     {
+      "fuente_lineas": "288",
+      "op": "y",
+      "args": [
+       {
+        "fuente_lineas": null,
+        "op": "mayor_igual",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 15,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       },
+       {
+        "fuente_lineas": null,
+        "op": "menor",
+        "a": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": null,
+         "minuto": null,
+         "zona_horaria": "servidor"
+        },
+        "b": {
+         "fuente_lineas": null,
+         "tipo": "hora",
+         "hora": 16,
+         "minuto": 0,
+         "zona_horaria": "servidor"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "492-525",
+  "descripcion": "Sin salida por señal. Hay breakeven, trailing stop y cierre parcial como gestión de la posición abierta, basados en múltiplos del ATR.",
+  "parametros": {
+   "BE_TriggerATR": 1.0,
+   "Trail_StartATR": 1.5,
+   "Trail_StepATR": 0.5,
+   "PartialClosePercent": 50.0
+  }
+ },
+ "stop": {
+  "fuente_lineas": "467,476,566",
+  "descripcion": "SL a 2 veces el ATR(14) M5 desde el precio de entrada.",
+  "parametros": {
+   "ATR_SL_Multiplier": 2.0,
+   "periodo_atr": 14
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "468,477",
+  "descripcion": "TP a 3 veces el ATR(14) M5 desde el precio de entrada.",
+  "parametros": {
+   "ATR_TP_Multiplier": 3.0
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "455-457",
+   "descripcion": "Máximo 2 posiciones simultáneas con el mismo magic.",
+   "parametros": {
+    "MaxPositions": 2
+   }
+  },
+  {
+   "fuente_lineas": "458-459",
+   "descripcion": "Spread actual no superior a 50 puntos.",
+   "parametros": {
+    "MaxSpreadPoints": 50.0
+   }
+  },
+  {
+   "fuente_lineas": "460",
+   "descripcion": "ATR(14) M5 de al menos 100 puntos.",
+   "parametros": {
+    "MinATR_Points": 100.0
+   }
+  },
+  {
+   "fuente_lineas": "292-300,461",
+   "descripcion": "Sesión de trading permitida: Londres 7-11 y Nueva York 13-17 hora del servidor. Las ventanas Silver Bullet quedan dentro, por lo que no añade restricción.",
+   "parametros": {
+    "LondonStartHour": 7,
+    "NewYorkStartHour": 13
+   }
+  },
+  {
+   "fuente_lineas": "439-446",
+   "descripcion": "Límites diarios: 10 operaciones, pérdida diaria máxima 5% y objetivo de beneficio diario 8%.",
+   "parametros": {
+    "MaxDailyTrades": 10,
+    "MaxDailyRiskPercent": 5.0,
+    "MaxDailyProfitPercent": 8.0
+   }
+  }
+ ],
+ "temporalidad": "M5",
+ "clase_activo": "metales",
+ "simbolos": [
+  "XAUUSD"
+ ],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "42,283",
+   "nombre": "UseSilverBullet",
+   "valor": true,
+   "nota": "Sin él IsInKillZone devuelve false y no hay entradas"
+  },
+  {
+   "fuente_lineas": "56",
+   "nombre": "LondonKillZoneStart",
+   "valor": 8,
+   "nota": "Hora del servidor, inicio inclusivo"
+  },
+  {
+   "fuente_lineas": "57",
+   "nombre": "LondonKillZoneEnd",
+   "valor": 9,
+   "nota": "Hora del servidor, final exclusivo"
+  },
+  {
+   "fuente_lineas": "59",
+   "nombre": "NYKillZoneStart",
+   "valor": 15,
+   "nota": "Hora del servidor, inicio inclusivo"
+  },
+  {
+   "fuente_lineas": "60",
+   "nombre": "NYKillZoneEnd",
+   "valor": 16,
+   "nota": "Hora del servidor, final exclusivo"
+  },
+  {
+   "fuente_lineas": "568",
+   "nombre": "EMA sesgo",
+   "valor": 200,
+   "nota": "iMA H4, periodo 200, EMA, cierre; fijo en el código"
+  },
+  {
+   "fuente_lineas": "33",
+   "nombre": "MinATR_Points",
+   "valor": 100.0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "34",
+   "nombre": "MaxSpreadPoints",
+   "valor": 50.0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "35",
+   "nombre": "ATR_SL_Multiplier",
+   "valor": 2.0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "36",
+   "nombre": "ATR_TP_Multiplier",
+   "valor": 3.0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "29",
+   "nombre": "MaxPositions",
+   "valor": 2,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "26",
+   "nombre": "RiskPercent",
+   "valor": 1.0,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "Decide en cada tick con el precio actual de la barra M5 en formación y filtra por el spread instantáneo, que no se reproduce con barras."
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "Usa el cierre de la barra M5 en formación y el valor de la EMA H4 en la barra 0 (en formación), que cambian dentro de la barra."
+ },
+ "cambios": [
+  "Decide en cada tick con el precio de la barra M5 en formación (shift 0) y la EMA H4 de la barra H4 en formación; hay que evaluar con el cierre de la última barra M5 cerrada y la EMA H4 de la última barra H4 cerrada.",
+  "La hora se toma de TimeCurrent en cada tick; se pasa a la hora de apertura de la barra de la señal.",
+  "El filtro de spread usa el spread del tick actual y el filtro de ATR usa la barra M5 en formación; hay que fijarlos a la barra cerrada.",
+  "La regla es un estado y se repite en cada tick hasta llegar a 2 posiciones; para una binaria solo cuenta la primera entrada."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Reevaluar con barras cerradas (precio M5 y EMA H4 con desplazamiento sobre barra cerrada), resolver el filtro de spread y confirmar la zona horaria del servidor para las franjas 8-9 y 15-16.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Lo mismo que en binaria, más la gestión de breakeven, trailing y cierre parcial, y la ejecución al cierre de barra en vez de por tick.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "BAKOME-Hub__BAKOMEGoldScalper.ultimate-ict-gold-scalper-v3-0-mq5.4a5bb3c0.01",
+ "fuente": {
+  "repo_id": "BAKOME-Hub__BAKOMEGoldScalper",
+  "ruta": "Ultimate_ICT_Gold_Scalper_v3.0.mq5",
+  "url": "https://github.com/BAKOME-Hub/BAKOMEGoldScalper",
+  "licencia": "MIT",
+  "sha256": "4a5bb3c0acd5e39a888479341540fd252b32571e26236f6cfda93350e801222b",
+  "primer_commit": "2026-05-12T05:00:03+02:00",
+  "ultimo_commit": "2026-05-12T05:00:03+02:00",
+  "fecha_publicacion": "2026-05-12T05:00:03+02:00",
+  "repo_commit": "adac2f9b1ed606954edb8d6eaa898368adb1157a",
+  "licencia_cabecera": "#property copyright \"BAKOME – Fabrice Kitoko\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:14:06-04:00"
+ }
+}

@@ -1,0 +1,179 @@
+{
+  "nombre": "RSI de reversión a la media, largo y corto",
+  "descripcion": "Entra en largo cuando el RSI de 14 periodos de la vela cerrada está por debajo de 45 y en corto cuando está por encima de 55. Es una situación que se mantiene, no un cruce. El resto del fichero trocea la ejecución en varias órdenes (TWAP con el modelo Almgren-Chriss), pero eso es gestión de la posición y no cambia la regla de la primera entrada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "58-61",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "52",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 45,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "64-67",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "52",
+      "tipo": "indicador",
+      "nombre": "rsi",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 55,
+      "unidad": "ninguna"
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "33,70-72,74-92,216-234",
+    "descripcion": "No hay señal de salida en populate_exit_trend. Se cierra por ROI del 2%. Además, adjust_trade_position vende en tramos cuando el RSI supera 55 en largo o cae por debajo de 45 en corto.",
+    "parametros": {
+      "minimal_roi": 0.02,
+      "umbral_rsi_salida_largo": 55,
+      "umbral_rsi_salida_corto": 45
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop fijo del 10% sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "33",
+    "descripcion": "ROI mínimo del 2% desde el inicio de la operación (tabla minimal_roi con una sola entrada en el minuto 0).",
+    "parametros": {
+      "roi_minuto_0": 0.02
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "31",
+      "nombre": "timeframe",
+      "valor": "15m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "RSI timeperiod",
+      "valor": 14,
+      "nota": "Valor por defecto de talib.RSI, que se llama sin argumentos"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "umbral RSI largo",
+      "valor": 45,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "umbral RSI corto",
+      "valor": 55,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "twap_num_slices",
+      "valor": 10,
+      "nota": "Solo gestión de la posición"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "stoploss",
+      "valor": -0.1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "adjust_trade_position añade hasta 10 tramos de entrada separados por tiempo (1 minuto), sin condición de precio. Pueden ir en contra de la posición y mejorar el precio medio."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de las dos entradas, que es una comprobación de datos.",
+    "Se ignoran el troceo de la entrada (custom_stake_amount y adjust_trade_position) y las salidas parciales; la binaria solo mide la primera entrada."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La gestión añade tramos de entrada sin condición de precio (posible promedio a la baja) y hace salidas parciales; no se reproduce con una entrada simple.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-almgrenchrissstrategy-py.29383b6d.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/AlmgrenChrissStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "29383b6d6a9d046e24fec53b25bcf30dae0fab4def62dbef19848191dab156f3",
+    "primer_commit": "2026-08-09T15:35:38+01:00",
+    "ultimo_commit": "2026-08-12T00:15:19+01:00",
+    "fecha_publicacion": "2026-08-12T00:15:19+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:00-04:00"
+  }
+}

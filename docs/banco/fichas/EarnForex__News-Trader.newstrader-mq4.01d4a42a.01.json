@@ -1,0 +1,165 @@
+{
+  "nombre": "Operación de noticia con apertura segundos antes del evento",
+  "descripcion": "Abre una operación (compra, venta, ambas o aleatoria; por defecto ambas) cuando faltan 18 segundos o menos para una fecha y hora de noticia que da el usuario, si no hay posición abierta con su magic y el spread es menor que el stop. Pone SL y TP fijos en puntos (o por ATR si se activa), puede reajustarlos hasta la noticia, aplicar breakeven o trailing, y cierra la operación una hora después de la noticia.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "387-401",
+    "descripcion": "Cierre por tiempo a los CloseAfterSeconds segundos de la noticia; también breakeven y trailing opcionales, desactivados por defecto.",
+    "parametros": {
+      "CloseAfterSeconds": 3600,
+      "TrailingStop": "None"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35,221-231,304,421,449",
+    "descripcion": "Stop-loss fijo de 15 puntos desde el precio de entrada, o ATR por multiplicador si UseATR; mínimo stops level más spread.",
+    "parametros": {
+      "StopLoss": 15,
+      "UseATR": false,
+      "ATR_Multiplier_SL": 1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "36,227,422,450",
+    "descripcion": "Take-profit fijo de 75 puntos, o ATR por multiplicador si UseATR.",
+    "parametros": {
+      "TakeProfit": 75,
+      "ATR_Multiplier_TP": 5
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "244-249",
+      "descripcion": "SpreadFuse: no abre si el spread en puntos es mayor o igual que el stop-loss.",
+      "parametros": {
+        "SpreadFuse": true
+      }
+    },
+    {
+      "fuente_lineas": "234-238",
+      "descripcion": "Solo opera si no hay posición abierta con el mismo magic y símbolo.",
+      "parametros": {
+        "Magic": 794823491
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "34,90",
+      "nombre": "NewsTime",
+      "valor": null,
+      "nota": "Fecha y hora de la noticia (hora del servidor). El valor por defecto es -1, que no es una fecha válida: el usuario debe indicarla."
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "SecondsBefore",
+      "valor": 18,
+      "nota": "Segundos antes de la noticia para abrir"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "Direction",
+      "valor": "Both",
+      "nota": "Compra y venta a la vez"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "StopLoss",
+      "valor": 15,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "TakeProfit",
+      "valor": 75,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "CloseAfterSeconds",
+      "valor": 3600,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "SpreadFuse",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "PreAdjustSLTP",
+      "valor": false,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Decide por reloj del servidor en cada tick y con un temporizador de 100 ms, a segundos de la noticia, y lee el spread actual; no se reproduce con barras."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de una fecha y hora absolutas de noticia (NewsTime, línea 34) que no tiene valor útil por defecto (-1), y el vocabulario no puede expresar una fecha concreta ni un desplazamiento en segundos respecto a ella (líneas 218-241).",
+    "Con Direction=Random (opción no por defecto) el lado se elige al azar (líneas 257-262); por defecto abre ambos lados a la vez, sin dirección predictiva."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Falta la fecha de la noticia como parámetro, un evento temporal absoluto y granularidad de segundos que las barras no dan; además no hay dirección predictiva (abre compra y venta a la vez).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Misma falta que en binaria: no hay condición de entrada expresable y depende de ticks y de un instante de noticia dado por el usuario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "EarnForex__News-Trader.newstrader-mq4.01d4a42a.01",
+  "fuente": {
+    "repo_id": "EarnForex__News-Trader",
+    "ruta": "NewsTrader.mq4",
+    "url": "https://github.com/EarnForex/News-Trader",
+    "licencia": "Apache-2.0",
+    "sha256": "01d4a42ad50ad6c381c3e7ad7b78fcddd35b3990460275ec3d34c70e9abd5532",
+    "primer_commit": "2022-04-27T20:58:28+03:00",
+    "ultimo_commit": "2024-07-24T14:58:20+02:00",
+    "fecha_publicacion": "2024-07-24T14:58:20+02:00",
+    "repo_commit": "005b9949117f74e8ca2726af8b39f34eee36afe3",
+    "licencia_cabecera": "//|                                  Copyright © 2024, EarnForex.com |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:14:03-04:00"
+  }
+}

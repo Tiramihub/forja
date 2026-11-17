@@ -1,0 +1,178 @@
+{
+  "nombre": "Retroceso hacia las medias con extremos de apertura en 10 barras",
+  "descripcion": "Entra solo si no hay órdenes abiertas y la distancia mínima entre la media de 50 y las medias de 15 y 10 supera un umbral. Busca en las últimas 10 barras la apertura más baja y la más alta, y compara cada extremo con las medias calculadas en la barra donde se dio. Vende si el máximo es más reciente que el mínimo, tras un retroceso hacia la media grande, y el Bid está bajo las medias de 15 y 10. Compra con la lógica simétrica.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "110-126",
+    "descripcion": "Cierra la orden cuando la apertura de la barra anterior estaba a un lado de la media de 50 y el precio actual pasa al otro lado. La condición tiene un fallo de precedencia de operadores: la rama de venta no exige órdenes abiertas. Cierra a precio medio tras una pausa de 3 s.",
+    "parametros": {
+      "MA_big_period": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,90,102",
+    "descripcion": "Distancia fija StopLoss*Point desde el precio. Por defecto 0, así que el stop queda en el precio de entrada o es inválido.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20,90,102",
+    "descripcion": "Distancia fija TakeProfit*Point desde el precio. Por defecto 0.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "12,33-47",
+      "descripcion": "Distancia mínima entre la media de 50 y la más cercana de las otras dos, medida como range*10000 > 10 (supone pares de 4 decimales).",
+      "parametros": {
+        "Min_Pip_Range_btwn_MAs": 10
+      }
+    },
+    {
+      "fuente_lineas": "88,100",
+      "descripcion": "Solo opera si no hay ninguna orden abierta (OrdersTotal()==0).",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12",
+      "nombre": "Min_Pip_Range_btwn_MAs",
+      "valor": 10,
+      "nota": "umbral de distancia entre medias, escalado x10000"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "Pip_Call_Range",
+      "valor": 5,
+      "nota": "se multiplica por Point"
+    },
+    {
+      "fuente_lineas": "14,132",
+      "nombre": "MA_big_period",
+      "valor": 50,
+      "nota": "iMA con método 0 (SMA) y precio de cierre"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_mid_period",
+      "valor": 15,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_small_period",
+      "valor": 10,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17,58-61",
+      "nombre": "PastRange_bars",
+      "valor": 10,
+      "nota": "barras 1..10 para buscar extremos de apertura"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21,79-81",
+      "nombre": "UseKC",
+      "valor": false,
+      "nota": "con false el lote es 1"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "KCSize",
+      "valor": 0.5,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": "El lote por Kelly es opcional (UseKC=false por defecto) y no aumenta tras una pérdida."
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa las medias y el Bid de la barra en formación en cada tick, así que sus valores cambian dentro de la barra."
+  },
+  "cambios": [
+    "Se decide en cada tick con la barra en formación; habría que evaluar al cierre de la barra.",
+    "Hay que reescribir la búsqueda de extremos con índice dinámico, que no cabe en el vocabulario."
+  ],
+  "ambiguedades": [
+    "Líneas 58-61, 86-88 y 98-100: las medias se evalúan en la barra donde está el mínimo o el máximo de apertura de las últimas 10 barras (low_bar/high_bar, índice dinámico) y se compara la posición de ambos extremos. El vocabulario no lo expresa.",
+    "Línea 53: low_price arranca en 10; en símbolos con precio superior a 10 el mínimo nunca se actualiza y low_bar queda en 0.",
+    "Línea 63: TakeProfit/StopLoss es una división entera por cero con los valores por defecto (0/0); en MQL4 detiene OnTick antes de llegar a la entrada.",
+    "Línea 132: iMA recibe el desplazamiento en el parámetro ma_shift y deja shift=0; el efecto es leer la media de la barra pedida, pero hay que confirmarlo.",
+    "Línea 110: la condición mezcla && y || sin paréntesis, así que la rama de venta puede cerrar sin comprobar OrdersTotal.",
+    "Líneas 90 y 102: StopLoss y TakeProfit por defecto son 0, de modo que el stop y el objetivo enviados son inválidos o iguales al precio."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada depende de extremos con índice dinámico y no se expresa en el árbol; además hay ambigüedades y un posible repintado.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Árbol de entrada inexpresable, ambigüedades y errores de código (división por cero, precedencia en la salida).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.5minscalper-5minscalper-v4-mq4.14989eea.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "5MinScalper/5MinScalper_v4.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "14989eea7986fdbd652509b2b3fb37259d47987ae4308c18173b2db0e4326699",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:42:39-04:00"
+  }
+}

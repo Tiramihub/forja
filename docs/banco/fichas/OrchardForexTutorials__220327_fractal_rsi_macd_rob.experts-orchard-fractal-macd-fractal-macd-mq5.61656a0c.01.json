@@ -1,0 +1,123 @@
+{
+  "nombre": "Ruptura de fractal a favor del MACD",
+  "descripcion": "Al abrir cada barra nueva guarda el nivel del último fractal alto y bajo confirmado. Compra si la barra cerrada cierra por encima del nivel del fractal alto guardado y la línea principal del MACD está por encima de su señal. Vende en el caso simétrico con el fractal bajo y el MACD por debajo de su señal. Tras abrir, el nivel usado se borra y hay que esperar a un fractal nuevo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "113,117,129-134,146",
+    "descripcion": "Mínimo de la barra del fractal para compras y máximo para ventas. La distancia se mide desde el nivel del fractal, pero se aplica desde el precio de entrada.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "147-148",
+    "descripcion": "Distancia del stop multiplicada por la razón TP/SL, igual para compra y venta.",
+    "parametros": {
+      "InpTPSLRatio": 1.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "47",
+      "nombre": "InpFastPeriod",
+      "valor": 10,
+      "nota": "Periodo rápido del MACD"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "InpSlowPeriod",
+      "valor": 20,
+      "nota": "Periodo lento del MACD"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "InpSignalPeriod",
+      "valor": 9,
+      "nota": "Periodo de la señal del MACD"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "InpAppliedPrice",
+      "valor": "PRICE_CLOSE",
+      "nota": "Precio aplicado al MACD"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "InpTPSLRatio",
+      "valor": 1.5,
+      "nota": "Razón entre objetivo y stop"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa fractales, que solo se confirman tras varias barras. La implementación de CIndicatorFractal no está en el material."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "El nivel del fractal se guarda en mBuyPrice/mSellPrice entre barras y solo se borra al operar (líneas 111-136). Es estado entre barras, que el vocabulario no puede expresar sin aproximar.",
+    "El indicador del fractal (CIndicatorFractal, GetData con shift 3) y el MACD (CIndicatorMACD) están en el framework de Orchard, que no se ha incluido. No se puede confirmar cómo se calculan ni su ventana (línea 107-108, 65-66).",
+    "Volumen, magic y comentario vienen de Default Inputs.mqh, que no se ha incluido (línea 55). No afecta a la entrada.",
+    "El bloque de actualización de niveles está duplicado (líneas 111-118 y 120-127), sin efecto adicional.",
+    "Los símbolos, el tipo de activo y la temporalidad no se fijan en el código, así que la clase de activo es desconocida y la temporalidad se toma del gráfico."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar el nivel de fractal persistente y su reinicio tras operar, y confirmar el indicador de fractales del framework.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria; además, el stop se mide desde el nivel del fractal y no desde la entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__220327_fractal_rsi_macd_rob.experts-orchard-fractal-macd-fractal-macd-mq5.61656a0c.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__220327_fractal_rsi_macd_robot",
+    "ruta": "Experts/Orchard/Fractal MACD/Fractal MACD.mq5",
+    "url": "https://github.com/OrchardForexTutorials/220327_fractal_rsi_macd_robot",
+    "licencia": "GPL-3.0",
+    "sha256": "61656a0c091edea87f57dd8d3503dffa14973850b8f56540e8608c751f5db5d6",
+    "primer_commit": "2022-03-25T19:08:08+11:00",
+    "ultimo_commit": "2022-03-25T19:08:08+11:00",
+    "fecha_publicacion": "2022-03-25T19:08:08+11:00",
+    "repo_commit": "233472b5a1ab5a045a5991a47c4e59341499b1fd",
+    "licencia_cabecera": "*\tCopyright 2022, Orchard Forex"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:10-04:00"
+  }
+}

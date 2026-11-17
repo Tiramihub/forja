@@ -1,0 +1,413 @@
+{
+  "nombre": "Turtle Soup diario (falsa ruptura con mecha larga)",
+  "descripcion": "Patrón de dos velas diarias. Largo: la vela anterior es bajista y la última cerrada es alcista, hace un mínimo inferior al de la anterior (barrido), cierra por encima del cierre de la anterior y tiene una mecha inferior mayor que 2 veces su cuerpo. Corto: lo mismo en espejo, con mecha superior. El EA solo emite una alerta por símbolo y por barra cerrada y no abre operaciones.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "69-83",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "72,83",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "69,83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "83",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "76-77,80",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "70-86",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "71,86",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "70,86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "76,78,81",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "maximo",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 2.0,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cualquiera",
+  "simbolos": [
+    "EURUSD",
+    "USDJPY",
+    "GBPUSD",
+    "USDCHF",
+    "AUDUSD",
+    "USDCAD",
+    "NZDUSD",
+    "EURJPY",
+    "EURGBP",
+    "EURCHF",
+    "EURCAD",
+    "EURAUD",
+    "EURNZD",
+    "GBPJPY",
+    "GBPCHF",
+    "GBPCAD",
+    "GBPAUD",
+    "GBPNZD",
+    "AUDCAD",
+    "AUDCHF",
+    "AUDJPY",
+    "AUDNZD",
+    "CADCHF",
+    "CADJPY",
+    "CHFJPY",
+    "NZDCAD",
+    "NZDCHF",
+    "NZDJPY",
+    "AUS200Cash",
+    "BRENTCash",
+    "CA60Cash",
+    "China50Cash",
+    "ChinaHCash",
+    "EU50Cash",
+    "FRA40Cash",
+    "GER40Cash",
+    "HK50Cash",
+    "IT40Cash",
+    "JP225Cash",
+    "NETH25Cash",
+    "NGASCash",
+    "OILCash",
+    "SA40Cash",
+    "SPAIN35Cash",
+    "SWI20Cash",
+    "Sing30Cash",
+    "UK100Cash",
+    "US100Cash",
+    "US2000Cash",
+    "US30Cash",
+    "US500Cash",
+    "GerMid50Cash",
+    "GerTech30Cash",
+    "TaiwanCash",
+    "BTCEUR",
+    "BTCGBP",
+    "BTCUSD",
+    "ETHEUR",
+    "ETHGBP",
+    "ETHUSD",
+    "GOLD",
+    "SILVER",
+    "XAUUSD",
+    "XAUEUR",
+    "XPDUSD",
+    "XPTUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "10",
+      "nombre": "TimeFrame",
+      "valor": "PERIOD_D1",
+      "nota": "temporalidad de análisis"
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "WickFactor",
+      "valor": 2.0,
+      "nota": "la mecha debe superar este múltiplo del cuerpo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El EA solo lanza una alerta y no abre operaciones: hay que definir la entrada en la apertura de la barra siguiente a la señal.",
+    "Se escanea con un temporizador de 30 s sobre una lista de símbolos; la evaluación usa solo barras cerradas, una vez por barra y símbolo."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "n30dyn4m1c__crt-turtlesoup-ea.crtts-daily-mq5.091c1df8.01",
+  "fuente": {
+    "repo_id": "n30dyn4m1c__crt-turtlesoup-ea",
+    "ruta": "CRTTS_Daily.mq5",
+    "url": "https://github.com/n30dyn4m1c/crt-turtlesoup-ea",
+    "licencia": "MIT",
+    "sha256": "091c1df8d55c1e545a1b1c0c8e8ffa417838a0197bf103a8d3646966987258b7",
+    "primer_commit": "2025-07-02T00:01:55+10:00",
+    "ultimo_commit": "2026-07-12T03:28:38Z",
+    "fecha_publicacion": "2026-07-12T03:28:38Z",
+    "repo_commit": "efdf310fec0a91478512fe0f31a994d220cf0bed",
+    "licencia_cabecera": "#property copyright \"Neo Malesa\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:20:51-04:00"
+  }
+}

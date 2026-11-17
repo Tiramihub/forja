@@ -1,0 +1,353 @@
+{
+ "nombre": "Reversión en banda de Bollinger 2.5 con RSI extremo",
+ "descripcion": "Opera la reversión a la media cuando no hay órdenes abiertas. Compra si la vela recién cerrada es bajista y cierra por debajo de la banda inferior de Bollinger(20, 2.5), mientras la vela anterior había cerrado por encima de esa banda, y el RSI(14) está por debajo de 30. Vende de forma simétrica: vela alcista que cierra sobre la banda superior, vela anterior por debajo de ella y RSI por encima de 70.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "182",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "170,182",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20,
+      "desviaciones": 2.5
+     },
+     "salida": "inferior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "182",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "165,182",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "rsi",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 30,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "170,182",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20,
+      "desviaciones": 2.5
+     },
+     "salida": "inferior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "324",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "316,324",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20,
+      "desviaciones": 2.5
+     },
+     "salida": "superior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "324",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "306,324",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "rsi",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 70,
+     "unidad": "ninguna"
+    }
+   },
+   {
+    "fuente_lineas": "316,324",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20,
+      "desviaciones": 2.5
+     },
+     "salida": "superior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "20,104,244",
+  "descripcion": "Stop fijo de 6 pips desde el precio de entrada (el input sl, multiplicado por 10 puntos en broker de 5 dígitos).",
+  "parametros": {
+   "sl": 6,
+   "five_digit_broker": true
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "17,103,243",
+  "descripcion": "Take profit a 3.5 veces el stop, es decir 21 pips.",
+  "parametros": {
+   "riskreward": 3.5
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "82,223",
+   "descripcion": "Solo entra si no hay órdenes abiertas (OrdersTotal()==0).",
+   "parametros": {}
+  },
+  {
+   "fuente_lineas": "22-23,180,322",
+   "descripcion": "Parada por objetivo de reto: con challange_profit_target=0 está desactivada; si no, solo opera mientras el balance sea menor que objetivo más balance inicial.",
+   "parametros": {
+    "challange_profit_target": 0,
+    "account_initial_balance": 0
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "divisas",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "169-170",
+   "nombre": "periodo_bandas",
+   "valor": 20,
+   "nota": "iBands, literal en el código"
+  },
+  {
+   "fuente_lineas": "169-170",
+   "nombre": "desviaciones_bandas",
+   "valor": 2.5,
+   "nota": "literal en el código"
+  },
+  {
+   "fuente_lineas": "165",
+   "nombre": "periodo_rsi",
+   "valor": 14,
+   "nota": "literal en el código"
+  },
+  {
+   "fuente_lineas": "182",
+   "nombre": "umbral_rsi_compra",
+   "valor": 30,
+   "nota": "literal en el código"
+  },
+  {
+   "fuente_lineas": "324",
+   "nombre": "umbral_rsi_venta",
+   "valor": 70,
+   "nota": "literal en el código"
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "sl",
+   "valor": 6,
+   "nota": "stop en pips"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "riskreward",
+   "valor": 3.5,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "risk_amount_in_dollar",
+   "valor": 1.0,
+   "nota": "riesgo por operación para el lote"
+  },
+  {
+   "fuente_lineas": "26",
+   "nombre": "minimum_stoploss",
+   "valor": 4,
+   "nota": "el stop de 6 pips lo cumple"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": "El código que aumentaba el lote tras una pérdida está comentado (líneas 115-143 y 255-281)."
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "El RSI se lee con shift 0, es decir en la barra en formación, y su valor cambia durante la barra."
+ },
+ "cambios": [
+  "Decide en cada tick y entra dentro de la barra; hay que evaluarlo al cierre de la barra.",
+  "El RSI usa la barra en formación (shift 0); habría que calcularlo sobre la barra recién cerrada, lo que cambia ligeramente la regla.",
+  "Las bandas y las velas usan shift 1 y 2 en tick, que equivalen a desplazamiento 0 y 1 en la ficha.",
+  "La banda de la barra 1 se compara con el cierre de la barra 2; la banda de la barra 2 se calcula pero no se usa."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [
+  "El RSI se lee en la barra en formación (shift 0, líneas 165 y 306) y se asigna a un int, que trunca el valor; el desplazamiento 0 del árbol es una aproximación con la barra cerrada. → El RSI se evalúa en la barra cerrada (regla del plan); el truncado a entero y la comparación del cierre con la banda de la barra siguiente se dejan como en el código.",
+  "La condición de cierre previo (líneas 182 y 324) compara el cierre de la barra 2 con la banda de la barra 1, no con la de la barra 2; se ha transcrito tal cual. → El RSI se evalúa en la barra cerrada (regla del plan); el truncado a entero y la comparación del cierre con la banda de la barra siguiente se dejan como en el código."
+ ],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Decidir si el RSI se evalúa sobre la barra cerrada en lugar de la barra en formación, y confirmar la comparación entre cierre[2] y la banda[1].",
+  "decision": "si",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Lo mismo que en binaria: el RSI sobre la barra en formación repinta.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "iamshakibulislam__gbp-usd-forex-trading-mean-rever.pattern-trader-mq4.96cc9a7e.01",
+ "fuente": {
+  "repo_id": "iamshakibulislam__gbp-usd-forex-trading-mean-reversion-bot",
+  "ruta": "pattern_trader.mq4",
+  "url": "https://github.com/iamshakibulislam/gbp-usd-forex-trading-mean-reversion-bot",
+  "licencia": "GPL-3.0",
+  "sha256": "96cc9a7ea05aef1e9fb2333f9f82f6a9354747ea22ac37564fd62be41dbab0a6",
+  "primer_commit": "2022-08-17T16:57:40+06:00",
+  "ultimo_commit": "2022-08-20T19:00:35+06:00",
+  "fecha_publicacion": "2022-08-20T19:00:35+06:00",
+  "repo_commit": "47621d188d8bfb7e690afef670f932b2f94ad45a",
+  "licencia_cabecera": "//|                                   Copyright 2021, shakibul islam |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:17:26-04:00"
+ }
+}

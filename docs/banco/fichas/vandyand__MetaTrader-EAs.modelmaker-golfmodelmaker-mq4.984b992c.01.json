@@ -1,0 +1,140 @@
+{
+  "nombre": "Comparador de variables parametrizado (versiones 10-40)",
+  "descripcion": "El EA compara pares de una lista de 30 variables (precio, medias, bandas de Bollinger, aperturas pasadas). Qué par se compara lo decide una tabla indexada por los parámetros iterater y sell_iterater. Según alg_vers, compra o vende con esa condición y cierra con la condición contraria o con una condición independiente. La regla no está fijada en el código, sino que depende de parámetros de optimización.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "535-800",
+    "descripcion": "Según la versión: SL/TP fijos (10), condición inversa (20, 33, 34) o condición de salida independiente (30, 31, 32, 40)",
+    "parametros": {
+      "alg_vers": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20-21,580-581",
+    "descripcion": "Stop opcional de StopLoss puntos si use_sl es true; por defecto 0 y sin uso",
+    "parametros": {
+      "use_sl": false,
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "554",
+    "descripcion": "Solo en la versión 10, TakeProfit puntos (por defecto 0)",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,294-305",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "con 0 no se llama a ningún algoritmo"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para la condición larga"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para la condición corta"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Usa la barra en formación (shift 0) de medias y bandas"
+  },
+  "cambios": [
+    "Se decide en el primer tick de la barra nueva con índice 0 (barra en formación); habría que pasar a la barra cerrada"
+  ],
+  "ambiguedades": [
+    "alg_vers vale 0 por defecto y no ejecuta ninguna regla (líneas 11,304)",
+    "La condición depende de iterater y sell_iterater, que son parámetros de optimización; con 0 ambos apuntan a la misma fila (Price > SMA_25), así que largo y corto se anulan en las versiones 10 y 20 (líneas 13-14,542-558)",
+    "Las variables 8, 13 y 18 usan Open[24], Open[12] y Open[48], sin una temporalidad fija (líneas 266-276)",
+    "Los valores usan el índice 0 de iMA/iBands, que es la barra en formación (líneas 176-247)",
+    "num_input_types=25 pero hay 30 variables definidas, así que el rango de la tabla es incierto (líneas 26,258-287)"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, iterater y sell_iterater, y resolver el desplazamiento",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers, iterater y sell_iterater, y resolver el desplazamiento",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-golfmodelmaker-mq4.984b992c.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/GolfModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "984b992c7d809a2f842c570094bbf1177fe4f7053a56803b8750239dfc300e38",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:49:43-04:00"
+  }
+}

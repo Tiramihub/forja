@@ -1,0 +1,173 @@
+{
+  "nombre": "Generador de reglas por tabla de comparaciones (Model Maker)",
+  "descripcion": "Marco de optimización, no una regla fija. Cada barra nueva calcula una lista de 30 variables (apertura, SMA, EMA, LWMA, Bollinger y aperturas pasadas). La regla de compra o venta es una cadena de desigualdades estrictas entre las variables que indica una fila de una tabla de combinaciones. La fila la elige un parámetro (iterater, sell_iterater, etc.), y el modo de operar lo elige alg_vers (10, 20, 30 o 31). Con los valores por defecto alg_vers es 0, así que no se ejecuta ningún algoritmo y no hay entrada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "282-288,481-622",
+    "descripcion": "Según alg_vers: SL/TP fijos (10), cierre cuando deja de cumplirse la condición de entrada (20), cierre por la condición independiente del lado corto (30) o condiciones de salida propias para largo y corto (31).",
+    "parametros": {
+      "alg_vers": 0,
+      "StopLoss": 0,
+      "TakeProfit": 0,
+      "exit_long_itrtr": 0,
+      "exit_short_itrtr": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21,499,502",
+    "descripcion": "Solo en alg_vers 10: StopLoss en puntos, 0 por defecto. Al calcularse desde Bid, el SL a 0 queda en un precio casi igual al de entrada.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "22,499,502",
+    "descripcion": "Solo en alg_vers 10: TakeProfit en puntos, 0 por defecto.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "298-305,147",
+      "descripcion": "Solo una posición a la vez, comprobada por símbolo y número mágico 200.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15,282-288",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "0 no está en el switch: muestra 'No algs called!' y no opera"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla única para la condición larga"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila para la condición corta"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": "fila de salida larga (solo alg 31)"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": "fila de salida corta (solo alg 31)"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "solo se usan las variables 0 a 24 aunque se rellenan 30"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "nº de variables encadenadas por comparación"
+    },
+    {
+      "fuente_lineas": "146",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "StopLoss",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "TakeProfit",
+      "valor": 0,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Las variables usan shift 0 con PRICE_OPEN en la primera tick de la barra nueva: es la apertura de la barra en formación. Para evaluar al cierre habría que desplazar todo una barra."
+  ],
+  "ambiguedades": [
+    "La regla depende de alg_vers, iterater y sell_iterater (líneas 15-20, 282-288), que son parámetros de optimización. Con los valores por defecto alg_vers=0 no ejecuta ningún algoritmo y no hay entrada.",
+    "Si se eligiera un alg_vers, con iterater=sell_iterater=0 la condición larga y la corta serían idénticas (fila (0,1): Open[0] > SMA_25), y las entradas de alg 10, 20 y 30 exigen que solo una de las dos sea cierta, por lo que nunca se abriría posición (líneas 486-503).",
+    "El mapeo de índices de variables (líneas 249-278) mezcla variables más allá de num_input_types=25, y las filas se obtienen por una tabla generada en OnInit; la regla concreta no es fija ni expresable sin elegir una fila (líneas 73-100)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Una combinación concreta de alg_vers e iteradores; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Una combinación concreta de alg_vers e iteradores; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-deltamodelmaker-mq4.98ef77ff.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/DeltaModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "98ef77ffe32a059a357432bda82d92255f4b4df0b470b7731748d75d7ac621d8",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:48:57-04:00"
+  }
+}

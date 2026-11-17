@@ -1,0 +1,129 @@
+{
+  "nombre": "Comparaciones configurables entre precio, medias y Bollinger",
+  "descripcion": "Plantilla que, en la primera barra nueva, compara por pares variables elegidas por parámetro entre apertura, SMA 100/25/5 de aperturas y bandas de Bollinger (todo sobre apertura). Con num_condits de 1 a 8 exige que se cumplan las primeras N comparaciones «primera mayor que segunda» y compra si no hay posición. Si no se cumplen, cierra la posición abierta.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "165-168,182-184",
+    "descripcion": "Cierra la compra en la siguiente barra nueva en la que la condición de entrada no se cumple.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "17",
+      "nombre": "num_condits",
+      "valor": 0,
+      "nota": "Con 0 ninguna combinación de entrada se cumple"
+    },
+    {
+      "fuente_lineas": "18-33,101-126",
+      "nombre": "firstVar..sixteenthVar",
+      "valor": 0,
+      "nota": "Índices 0-6 en la lista de variables: apertura, SMA100, SMA25, SMA5, BB media, BB superior, BB inferior"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "BBPeriod",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "BBStdDev",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "43,178",
+      "nombre": "StopLoss",
+      "valor": 100,
+      "nota": "Declarado pero no se usa: OrderSend se envía sin stop"
+    },
+    {
+      "fuente_lineas": "44,178",
+      "nombre": "TakeProfit",
+      "valor": 100,
+      "nota": "Declarado pero no se usa"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Las medias y bandas se leen con shift 0 sobre PRICE_OPEN en la primera tick de la barra nueva; para evaluar al cierre habría que desplazarlas una barra.",
+    "La salida es 'condición de entrada falsa'; no hay stop ni objetivo."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto num_condits=0 y todos los índices a 0, ninguna condición de entrada puede cumplirse (líneas 17-33,154-161); la regla depende de parámetros que el código no fija.",
+    "Qué pares de variables se comparan depende de índices elegidos por parámetro (líneas 111-126); no hay una regla concreta por defecto."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los índices de variables; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los índices de variables; con los valores por defecto no hay entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-modelmaker-mq4.3d49dc47.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/ModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "3d49dc479c6d49dbfb67b1a9cd0151904357a3e1dcc6c5c7ba5a3895de6bb199",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:50:01-04:00"
+  }
+}

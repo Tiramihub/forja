@@ -1,0 +1,577 @@
+{
+  "nombre": "NFT: mecha larga y vela de confirmación en zona de descuento/premium",
+  "descripcion": "Largo: la vela de hace dos barras es bajista con mecha inferior mayor que su cuerpo, la última vela cerrada es alcista y el precio está por debajo del punto medio de la vela anterior de H4 (descuento). Corto: lo simétrico, con mecha superior larga, vela bajista de confirmación y precio en la mitad alta (premium). Solo opera en las franjas 8-10 y 13-15 de la hora del servidor. Pone una orden limit en el cierre de la última vela.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "482-493",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "482",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "477-482",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "484",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "444-455,491",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 1,
+            "temporalidad": "H4"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "producto",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 1,
+                "temporalidad": "H4"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "minimo",
+                "desplazamiento": 1,
+                "temporalidad": "H4"
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0.5,
+              "unidad": "ninguna"
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "492,1034-1042",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": null,
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 8,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": null,
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 10,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": null,
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": null,
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 13,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": null,
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 15,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "497-508",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "497",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "477-497",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "maximo",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "499",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "444-455,506",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "minimo",
+            "desplazamiento": 1,
+            "temporalidad": "H4"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "producto",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 1,
+                "temporalidad": "H4"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "minimo",
+                "desplazamiento": 1,
+                "temporalidad": "H4"
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0.5,
+              "unidad": "ninguna"
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "507,1034-1042",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": null,
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 8,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": null,
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 10,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": null,
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": null,
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 13,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": null,
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "hora",
+                  "hora": null,
+                  "minuto": null,
+                  "zona_horaria": "servidor"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 15,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "488-489,503-504,1045-1054",
+    "descripcion": "Mínimo (largo) o máximo (corto) de la vela de hace dos barras, más un colchón de 2 puntos (EUR), 3.5 (GBP) o 2 por defecto, multiplicado por el tamaño del punto",
+    "parametros": {
+      "buffer": 2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "490,505",
+    "descripcion": "3 veces el riesgo desde el precio de entrada",
+    "parametros": {
+      "ratio": 3
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "669-673,971-984",
+      "descripcion": "Filtro de spread máximo en puntos antes de poner la orden",
+      "parametros": {
+        "MaxSpreadPoints": 30
+      }
+    },
+    {
+      "fuente_lineas": "676-680,987-1026",
+      "descripcion": "Mercado abierto según sesiones del símbolo, con desfase GMT 0",
+      "parametros": {
+        "GMTOffset": 0
+      }
+    },
+    {
+      "fuente_lineas": "125-129",
+      "descripcion": "Límite de pérdida diaria",
+      "parametros": {
+        "DailyDrawdownLimit": 5.0
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "divisas",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "32",
+      "nombre": "MainTF",
+      "valor": "PERIOD_M15",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "HigherTF",
+      "valor": "PERIOD_H4",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "FibEntryLevel",
+      "valor": 0.5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "MaxSpreadPoints",
+      "valor": 30,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Pone una orden limit en el cierre de la última vela; habría que entrar en la apertura de la barra siguiente",
+    "La zona descuento/premium usa el bid en el momento de la decisión; se ha aproximado con el cierre de la barra de señal"
+  ],
+  "ambiguedades": [
+    "La zona premium/descuento compara el bid actual (líneas 445-446), no el cierre de la barra cerrada; la equivalencia es una aproximación",
+    "La franja horaria usa TimeCurrent en la apertura de la barra nueva (línea 1036), no la hora de la barra de la señal; hay un desfase de una barra",
+    "Los comentarios dicen GMT pero el código usa hora del servidor (líneas 1032-1039)",
+    "Solo se evalúa si SFT y FT no se cumplen antes (líneas 173-191)"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente y tiene ambigüedades sobre la zona y la hora",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Es una orden pendiente y tiene ambigüedades sobre la zona y la hora",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "carlosrod723__MQL5-Trading-Bot.mql5-experts-mytradingbot-mq5.01088bc7.01",
+  "fuente": {
+    "repo_id": "carlosrod723__MQL5-Trading-Bot",
+    "ruta": "MQL5/Experts/MyTradingBot.mq5",
+    "url": "https://github.com/carlosrod723/MQL5-Trading-Bot",
+    "licencia": "MIT",
+    "sha256": "01088bc7a6286e21ae83fd547f3f87b600c31f17f7091c1d9b112a3f36f75f4d",
+    "primer_commit": "2025-01-27T22:01:38-04:00",
+    "ultimo_commit": "2025-06-18T10:39:52-04:00",
+    "fecha_publicacion": "2025-06-18T10:39:52-04:00",
+    "repo_commit": "1234e3f000c1bcc3202eecdadb658ce86fda8961",
+    "licencia_cabecera": "#property copyright \"\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:47-04:00"
+  }
+}

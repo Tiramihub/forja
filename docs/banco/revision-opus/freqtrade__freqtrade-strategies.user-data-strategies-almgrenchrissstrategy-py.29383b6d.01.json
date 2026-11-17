@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 58-67) no usa horas, días ni franjas. current_time y order_filled_utc solo espacian los tramos de gestión (líneas 191-193, 223-225) y no afectan a la señal; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 34): la señal se calcula sobre velas cerradas y freqtrade entra a mercado en la vela siguiente. 'cierre_barra' es correcto y no hay ninguna orden pendiente en un nivel de precio."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usa ta.RSI (línea 52) sobre velas cerradas, y no repinta. kappa (líneas 98-115) son medias móviles hacia atrás y no intervienen en la entrada. La marca repinta 'no' es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: timeframe '15m' (línea 31), stoploss -0.10 (línea 32), RSI con el periodo por defecto de talib, 14, al llamarse sin argumentos (línea 52), umbrales 45 (línea 59) y 55 (línea 65), y twap_num_slices 10 (línea 39)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "can_short = True (línea 36). La lógica larga (rsi < 45, línea 59) y la corta (rsi > 55, línea 65) son espejo: mismo RSI(14) y umbrales simétricos respecto a 50. lados_fuente 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones de las líneas 59 y 65 son comparaciones de nivel sin cruce, activas mientras duren, así que 'estado' es correcto. Los operadores 'menor' (<) y 'mayor' (>) son estrictos, igual que en el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI de 14 sobre close (precio por defecto de talib.abstract, línea 52) con salida 'valor'. Desplazamiento 0 equivale a la vela recién cerrada en freqtrade con process_only_new_candles. La temporalidad de los indicadores es la principal (null; timeframe 15m en la línea 31) y no hay informative pairs."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.b.fuente_lineas / entrada_corta.b.fuente_lineas",
+      "detalle": "Las constantes 45 y 55 tienen fuente_lineas null, aunque están en las líneas 59 y 65 (sí se citan en 'parametros').",
+      "gravedad": "baja",
+      "fuente_lineas": "59,65"
+    },
+    {
+      "campo": "promedia_a_la_baja.motivo",
+      "detalle": "Los tramos de entrada reparten un tamaño total fijado desde la primera orden (ac_total_stake = primer stake / first_fraction), con un máximo de twap_num_slices. No aumentan la exposición por ir en contra. La marca 'duda' es defendible, pero el motivo exagera al sugerir que se busca mejorar el precio medio.",
+      "gravedad": "baja",
+      "fuente_lineas": "198-209"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-almgrenchrissstrategy-py.29383b6d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:46:57-04:00",
+  "resolucion": null
+}

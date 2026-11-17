@@ -1,0 +1,178 @@
+{
+  "nombre": "MACD universal (ratio de EMAs) en banda",
+  "descripcion": "Calcula el ratio entre la EMA de 12 y la EMA de 26 menos 1. Compra mientras ese valor esté dentro de una banda estrecha y negativa, entre -0.01416 y -0.01176, es decir, con la media rápida entre un 1,2 % y un 1,4 % por debajo de la lenta. No hay cruce: es un estado evaluado sobre la vela cerrada.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "99",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "88",
+      "tipo": "resta",
+      "a": {
+        "fuente_lineas": "88",
+        "tipo": "cociente",
+        "a": {
+          "fuente_lineas": "86",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 12
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "87",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 26
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "b": {
+        "fuente_lineas": "88",
+        "tipo": "constante",
+        "valor": 1,
+        "unidad": "ninguna"
+      }
+    },
+    "minimo": {
+      "fuente_lineas": "81",
+      "tipo": "constante",
+      "valor": -0.01416,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": "80",
+      "tipo": "constante",
+      "valor": -0.01176,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "82-83,109",
+    "descripcion": "Señal de salida cuando el mismo ratio está entre -0.02323 y -0.00707. Los límites están invertidos en el código (mínimo mayor que máximo), así que la condición probablemente nunca se cumple y la salida real viene del ROI y del stop.",
+    "parametros": {
+      "sell_umacd_min": -0.00707,
+      "sell_umacd_max": -0.02323
+    }
+  },
+  "stop": {
+    "fuente_lineas": "68",
+    "descripcion": "Stop fijo del 31,8 %",
+    "parametros": {
+      "stoploss": -0.318
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65",
+    "descripcion": "Tabla ROI decreciente: 21,3 % al inicio, 9,9 % a los 27 min, 3 % a los 60 min y 0 % a los 164 min",
+    "parametros": {
+      "roi_min_0": 0.213,
+      "roi_min_27": 0.099,
+      "roi_min_60": 0.03,
+      "roi_min_164": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "80",
+      "nombre": "buy_umacd_max",
+      "valor": -0.01176,
+      "nota": "default del DecimalParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "buy_umacd_min",
+      "valor": -0.01416,
+      "nota": "default del DecimalParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "sell_umacd_max",
+      "valor": -0.02323,
+      "nota": "solo afecta a la salida"
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "sell_umacd_min",
+      "valor": -0.00707,
+      "nota": "solo afecta a la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.4ef9e4c7.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/UniversalMACD.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4ef9e4c70c4bab9e7593a3b8b54960db186acc05007b5fb3267afd73a978a1ea",
+    "primer_commit": "2023-02-12T21:08:18+03:30",
+    "ultimo_commit": "2023-02-14T03:45:52+03:30",
+    "fecha_publicacion": "2023-02-14T03:45:52+03:30",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:10:04-04:00"
+  }
+}

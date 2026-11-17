@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-54cd209d17b3aedc",
+  "nombre": "Banco: Turtle Soup con barrida del mínimo/máximo previo y mecha larga (corto)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.high"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.high",
+        "b": "hace1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "hace1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op1",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.high",
+        "b": "precio.open"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 3.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op2",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.open",
+        "b": "precio.close"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op3",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "cte1.valor",
+        "b": "op2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "producto",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "op1.valor",
+        "b": "op3.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">=",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace2",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.low"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op4",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "hace1.valor",
+        "b": "hace2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "suma",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 2.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "op5",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "op4.valor",
+        "b": "cte2.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp5",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.low",
+        "b": "op5.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cmp4.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y4",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y3.senal",
+        "b": "cmp5.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y4.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2026-07-12T03:28:38Z\", \"ficha_id\": \"n30dyn4m1c__crt-turtlesoup-ea.crt-ts-mq5.e2ba72a0.01\", \"fuente\": {\"repo_id\": \"n30dyn4m1c__crt-turtlesoup-ea\", \"ruta\": \"crt-ts.mq5\", \"sha256\": \"e2ba72a07eaaea3270b53d158b38993ffb7a6cf081b41385ea82d82be8f4dc44\", \"url\": \"https://github.com/n30dyn4m1c/crt-turtlesoup-ea\"}, \"lado\": \"corto\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

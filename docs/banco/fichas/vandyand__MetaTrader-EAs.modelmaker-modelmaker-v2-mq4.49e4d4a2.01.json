@@ -1,0 +1,150 @@
+{
+  "nombre": "Comparaciones configurables entre precio, medias y Bollinger",
+  "descripcion": "Compra en la apertura de una barra nueva si se cumplen a la vez N comparaciones del tipo «variable A mayor que variable B». Las variables salen de una lista de 7 valores calculados sobre precios de apertura: apertura actual, SMA 100, 25 y 5, y las tres bandas de Bollinger. Qué pares se comparan y cuántos (N, de 1 a 8) lo deciden parámetros externos. Cierra la posición cuando la combinación deja de cumplirse.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "172-175,189-191",
+    "descripcion": "Cierra la compra a mercado en la barra nueva en que la condición combinada ya no se cumple.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "74-78,250-294",
+      "descripcion": "Solo opera si los pares elegidos pasan la comprobación de unicidad (all_pairs_unique); si no, no hace nada.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "184,221-228",
+      "descripcion": "Solo una posición abierta a la vez (mismo símbolo y magic).",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19",
+      "nombre": "num_condits",
+      "valor": 0,
+      "nota": "Con 0 ninguna condición de entrada se cumple nunca"
+    },
+    {
+      "fuente_lineas": "22-37",
+      "nombre": "firstVar..sixteenthVar",
+      "valor": 0,
+      "nota": "16 índices (0-6) que eligen la variable de cada lado de las comparaciones; todos valen 0 por defecto"
+    },
+    {
+      "fuente_lineas": "47,185",
+      "nombre": "StopLoss",
+      "valor": 100,
+      "nota": "No se usa: OrderSend pasa NULL como stop"
+    },
+    {
+      "fuente_lineas": "48,185",
+      "nombre": "TakeProfit",
+      "valor": 100,
+      "nota": "No se usa: OrderSend pasa NULL como objetivo"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "indexer",
+      "valor": null,
+      "nota": "Extern sin valor asignado; no se usa"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "BBPeriod",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "BBStdDev",
+      "valor": 2,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se evalúa en la apertura de la barra nueva con precios de apertura (shift 0 con PRICE_OPEN); habría que llevarlo a la barra cerrada con desplazamientos coherentes."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto (num_condits=0 y todos los índices a 0) la regla no genera ninguna entrada; las condiciones reales dependen de parámetros que el código no fija (líneas 19-37,161-168).",
+    "Se llama a Fun_New_Bar(), que no está definida; solo existe Find_New_Bar() (líneas 84,235). El fichero no compila tal cual y no se sabe cuál era la intención.",
+    "Las variables a,b,...,h se declaran con un solo inicializador (línea 80), de modo que solo h queda inicializada; las comparaciones no activadas por num_condits quedan sin definir.",
+    "Las comparaciones usan iMA e iBands con PRICE_OPEN en shift 0, que cubre la barra en formación; el desplazamiento no está claro (líneas 90-96).",
+    "El índice 7 de variables[8] queda sin asignar, aunque los índices externos podrían apuntar a él (línea 115)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los pares de variables, definir la función de barra nueva y aclarar el desplazamiento de los indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Fijar num_condits y los pares de variables, definir la función de barra nueva y aclarar el desplazamiento de los indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-modelmaker-v2-mq4.49e4d4a2.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/ModelMaker_v2.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "49e4d4a29e47099baf759b4e222cb1deffbc5de7338d0f3e139802cbbc9dd8dd",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:50:34-04:00"
+  }
+}

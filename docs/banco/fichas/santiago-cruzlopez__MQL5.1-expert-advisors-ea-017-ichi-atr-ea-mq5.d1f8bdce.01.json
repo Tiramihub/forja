@@ -1,0 +1,207 @@
+{
+  "nombre": "Cruce Tenkan/Kijun de Ichimoku con SL y TP por ATR",
+  "descripcion": "Al abrir cada barra nueva, compra si en la barra recién cerrada la Tenkan-sen quedó por encima de la Kijun-sen y en la anterior estaba igual o por debajo. Vende con el cruce contrario. El stop y el objetivo se fijan a una distancia de ATR(14) de la barra cerrada, multiplicada por factores de 1.0.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "75-76,86",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "49,75",
+      "tipo": "indicador",
+      "nombre": "ichimoku",
+      "en_catalogo": true,
+      "parametros": {
+        "tenkan": 9,
+        "kijun": 21,
+        "senkou": 52
+      },
+      "salida": "tenkan",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "49,76",
+      "tipo": "indicador",
+      "nombre": "ichimoku",
+      "en_catalogo": true,
+      "parametros": {
+        "tenkan": 9,
+        "kijun": 21,
+        "senkou": 52
+      },
+      "salida": "kijun",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "75-76,93",
+    "op": "cruza_abajo",
+    "a": {
+      "fuente_lineas": "49,75",
+      "tipo": "indicador",
+      "nombre": "ichimoku",
+      "en_catalogo": true,
+      "parametros": {
+        "tenkan": 9,
+        "kijun": 21,
+        "senkou": 52
+      },
+      "salida": "tenkan",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "49,76",
+      "tipo": "indicador",
+      "nombre": "ichimoku",
+      "en_catalogo": true,
+      "parametros": {
+        "tenkan": 9,
+        "kijun": 21,
+        "senkou": 52
+      },
+      "salida": "kijun",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "81,88,95",
+    "descripcion": "Distancia de ATR(14) de la barra cerrada por ATR_SLFactor (1.0) desde el precio de entrada, en contra de la posición.",
+    "parametros": {
+      "ATR_Period": 14,
+      "ATR_SLFactor": 1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "81,89,96",
+    "descripcion": "Distancia de ATR(14) de la barra cerrada por ATR_TPFactor (1.0) desde el precio de entrada, a favor de la posición.",
+    "parametros": {
+      "ATR_Period": 14,
+      "ATR_TPFactor": 1.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24",
+      "nombre": "Tenkan_Sen",
+      "valor": 9,
+      "nota": "periodo de la Tenkan-sen"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Kijun_Sen",
+      "valor": 21,
+      "nota": "periodo de la Kijun-sen"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Senkou_SpanB",
+      "valor": 52,
+      "nota": "periodo de Senkou Span B"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "Ichi_Period",
+      "valor": "PERIOD_CURRENT",
+      "nota": "temporalidad del Ichimoku, la del gráfico"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "ATR_Period",
+      "valor": 14,
+      "nota": "periodo del ATR para SL y TP"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "ATR_SLFactor",
+      "valor": 1.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "ATR_TPFactor",
+      "valor": 1.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "ATR_TimeFrame",
+      "valor": "PERIOD_CURRENT",
+      "nota": "temporalidad del ATR, la del gráfico"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "LotSize",
+      "valor": 0.5,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-017-ichi-atr-ea-mq5.d1f8bdce.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/017_Ichi_ATR_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "d1f8bdce07c3a61d96816d0e3a515f2f40b7967eea4311f98c398725da1247f9",
+    "primer_commit": "2025-02-17T18:19:43-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:23:46-04:00"
+  }
+}

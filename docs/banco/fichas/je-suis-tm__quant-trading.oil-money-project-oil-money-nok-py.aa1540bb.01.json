@@ -1,0 +1,135 @@
+{
+  "nombre": "NOKJPY: reversión a un valor ajustado por regresión (bandas de 1 sigma)",
+  "descripcion": "Se ajusta una regresión de red elástica del NOKJPY sobre USD, GBP, EUR y Brent (todos en JPY) con datos anteriores a 2017-04-25. Después se compara el precio real con el valor ajustado. Si supera el ajustado más 1 desviación típica del residuo de entrenamiento, vende. Si cae por debajo del ajustado menos 1 desviación, compra. A 2 sigmas se invierte la posición y se detiene la generación de señales.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "214-225,257-270",
+    "descripcion": "Al llegar a 2 sigmas del valor ajustado se invierte la posición y el bucle se detiene (stop profit y stop loss simétricos).",
+    "parametros": {
+      "multiplo_sigma_umbral": 1,
+      "multiplo_sigma_parada": 2
+    }
+  },
+  "stop": {
+    "fuente_lineas": "224-225,260-270",
+    "descripcion": "A 2 sigmas del valor ajustado en contra de la posición se invierte y se detiene la generación de señales.",
+    "parametros": {
+      "multiplo_sigma": 2
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "NOKJPY",
+    "USDJPY",
+    "EURJPY",
+    "GBPJPY",
+    "Brent en JPY"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "162,214,218",
+      "nombre": "fecha_corte_entrenamiento",
+      "valor": "2017-04-25",
+      "nota": "Los datos anteriores son para estimar y los posteriores para validar"
+    },
+    {
+      "fuente_lineas": "214-223",
+      "nombre": "umbral_sigma",
+      "valor": 1,
+      "nota": "Desviación típica del residuo en entrenamiento"
+    },
+    {
+      "fuente_lineas": "224-225",
+      "nombre": "parada_sigma",
+      "valor": 2,
+      "nota": "Múltiplo del umbral para la inversión y parada"
+    },
+    {
+      "fuente_lineas": "177-178",
+      "nombre": "alphas_ElasticNetCV",
+      "valor": "[0.0001,0.0005,0.001,0.01,0.1,1,10]",
+      "nota": "Validación cruzada, los coeficientes no son valores fijos"
+    },
+    {
+      "fuente_lineas": "178",
+      "nombre": "l1_ratio",
+      "valor": "[.01,.1,.5,.9,.99]",
+      "nota": "Rejilla de ElasticNetCV"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "duda",
+    "motivo": "El autor lo presenta como arbitraje estadístico entre el petróleo y la petromoneda, pero opera un único símbolo (NOKJPY) con un modelo cruzado"
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El valor ajustado depende de coeficientes estimados fuera de la regla (ElasticNetCV con datos de entrenamiento), no es un indicador del catálogo",
+    "La señal usa un bucle con estado (cumsum y break) que no cabe en el árbol"
+  ],
+  "ambiguedades": [
+    "No se puede expresar el valor ajustado: es una combinación lineal de USD, GBP, EUR y Brent con coeficientes que salen de ElasticNetCV (líneas 177-191); los coeficientes solo aparecen en un comentario (línea 183) y no son valores por defecto del código",
+    "El umbral usa la desviación típica del residuo de entrenamiento, que depende del dato externo 'brent crude nokjpy.csv' (líneas 72, 214), no incluido",
+    "La señal depende de un bucle con estado (cumsum acumulado, anulación de señales repetidas, inversión y break; líneas 247-270) que no cabe en el vocabulario",
+    "No se indica la temporalidad de los datos del CSV ni la zona horaria",
+    "El script es de análisis y visualización; la estrategia operativa está en otro módulo (oil_money_trading_backtest, línea 462) que no se aporta, y la llamada de las líneas 481-483 tiene una coma ausente"
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valor ajustado por regresión con coeficientes entrenados y lógica con estado: no se pueden expresar en el árbol",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valor ajustado por regresión con coeficientes entrenados y lógica con estado: no se pueden expresar en el árbol",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.oil-money-project-oil-money-nok-py.aa1540bb.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Oil Money project/Oil Money NOK.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "aa1540bb4900163a09999a83d07f471abe105351a666d95c6387efa2c6b4a8c4",
+    "primer_commit": "2018-08-11T11:21:40+01:00",
+    "ultimo_commit": "2021-07-26T17:43:08+01:00",
+    "fecha_publicacion": "2021-07-26T17:43:08+01:00",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:18:36-04:00"
+  }
+}

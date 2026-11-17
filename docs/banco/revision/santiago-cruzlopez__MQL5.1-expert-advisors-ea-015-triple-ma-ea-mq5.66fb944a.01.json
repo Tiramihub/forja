@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código solo usa iTime(…,0) para detectar la barra nueva (l.63-66). No hay horas, días ni franjas, así que zona_horaria null es correcta."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se evalúa una vez, en el primer tick de la barra nueva (l.63-66), con los índices 1 y 2, que son barras cerradas. Entra a mercado con ask/bid (l.94, 99). No hay órdenes pendientes. 'cierre_barra' y el apartado 'cambios' son correctos."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan tres iMA con los buffers 0 en las barras 1 y 2, ya cerradas (l.91, 96). La barra 0 se copia pero no se usa en la condición. La marca repinta='no' es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Periodos 10/30/60 (l.19, 23, 27), métodos MODE_EMA (l.20, 24, 28), precio PRICE_CLOSE (l.21, 25, 29), TP_Ratio 1.0 (l.16) y volumen 0.01 (l.17). Todos coinciden con los input del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (l.91) y cortos (l.96) con lógica espejo exacta: EMA30 frente a EMA60, el cruce de la EMA10 contra la EMA30 y los operadores invertidos. La ficha lo refleja con lados_fuente='ambos'."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición exige que la EMA10 estuviera por debajo de la EMA30 en la barra 2 (estricto) y esté en ella o por encima en la barra 1 (>=), lo que es un cruce, es decir, un evento. La ficha lo expresa con menor/mayor_igual y menor_igual/mayor, y lo declara en 'cambios'. El filtro EMA30>EMA60 es un estado añadido al evento."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ArraySetAsSeries se aplica después de CopyBuffer (l.72-78), así que el índice 0 es la barra en formación, el 1 la recién cerrada y el 2 la anterior. Eso corresponde a los desplazamientos 0 (recién cerrada) y 1 (anterior) de la ficha. Los periodos, el buffer 0 y la asignación EMA10/30/60 son correctos."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-015-triple-ma-ea-mq5.66fb944a.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:41-04:00",
+  "resolucion": null
+}

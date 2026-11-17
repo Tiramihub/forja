@@ -1,0 +1,142 @@
+{
+  "nombre": "Ruptura de banda de dos medias (máximos y mínimos)",
+  "descripcion": "Construye una banda con dos EMA del mismo periodo, una sobre los máximos y otra sobre los mínimos. Si el Bid está dentro de la banda, deja una orden stop de compra por encima de la media de máximos más el spread y 20 pips, y otra de venta por debajo de la media de mínimos menos 20 pips. Las órdenes se recolocan en cada tick siguiendo las medias; la entrada es la ruptura que las activa.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "86-91,155-172",
+    "descripcion": "Cierre solo por stop loss o take profit; el stop se arrastra en cada tick hacia el borde de la banda opuesta.",
+    "parametros": {
+      "TakeProfit": 115
+    }
+  },
+  "stop": {
+    "fuente_lineas": "87,90,158-170",
+    "descripcion": "Largo: media de mínimos menos 1 pip. Corto: media de máximos más spread más 1 pip. Se actualiza en cada tick.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "88,91",
+    "descripcion": "115 pips más la distancia de ruptura (20 pips) desde el borde de la banda.",
+    "parametros": {
+      "TakeProfit": 115,
+      "PipDifference": 20
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "175-181",
+      "descripcion": "Solo coloca órdenes si el Bid está dentro de la banda (entre la media de mínimos y la de máximos) y no hay posición abierta del mismo EA; exige margen libre mayor que 1000 veces el lote.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "MA_Period",
+      "valor": 144,
+      "nota": "periodo de ambas medias"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "MA_Method",
+      "valor": "MODE_EMA",
+      "nota": "método de las medias"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "TakeProfit",
+      "valor": 115,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "PipDifference",
+      "valor": 20,
+      "nota": "distancia de ruptura en pips"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "Lots",
+      "valor": 0.1,
+      "nota": "lote fijo, anulado si MaximumRisk > 0"
+    },
+    {
+      "fuente_lineas": "21,94-98",
+      "nombre": "MaximumRisk",
+      "valor": 2,
+      "nota": "el lote pasa a ser margen libre × 2 / 50000"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": "El lote depende del margen libre, no de las pérdidas previas."
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Usa el Bid y el spread de cada tick para fijar el precio de las órdenes y recolocarlas continuamente."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Las medias se leen en la barra en formación (índice 0) y su valor cambia durante la barra."
+  },
+  "cambios": [
+    "La entrada es una orden stop pendiente situada en un nivel que se recalcula en cada tick; no se expresa con el árbol al cierre de la barra.",
+    "Habría que sustituir las órdenes stop por una condición evaluada al cierre de barra sobre medias con desplazamiento definido."
+  ],
+  "ambiguedades": [
+    "Los niveles de entrada dependen del spread y de las medias de la barra en formación (líneas 66-91); no se pueden traducir a una condición al cierre sin inventar el criterio.",
+    "Las órdenes stop se activan por ruptura intrabarra, no por cierre (líneas 185-189)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente cuyo nivel depende del spread y de medias de la barra en formación; no hay condición al cierre de barra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Ejecución con órdenes pendientes recalculadas en cada tick y uso del spread tick a tick.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "EarnForex__Binario.binario-mq5.0a2a4248.01",
+  "fuente": {
+    "repo_id": "EarnForex__Binario",
+    "ruta": "Binario.mq5",
+    "url": "https://github.com/EarnForex/Binario",
+    "licencia": "Apache-2.0",
+    "sha256": "0a2a424853a3a88305eea6d98c394421662277fb1766e9732a5e90bb2fc10974",
+    "primer_commit": "2022-04-20T20:09:55+03:00",
+    "ultimo_commit": "2022-04-20T20:09:55+03:00",
+    "fecha_publicacion": "2022-04-20T20:09:55+03:00",
+    "repo_commit": "7edcfac53bce409c26309024a057b5e94a37727f",
+    "licencia_cabecera": "//|                             Copyright © 2008-2022, EarnForex.com |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:13:42-04:00"
+  }
+}

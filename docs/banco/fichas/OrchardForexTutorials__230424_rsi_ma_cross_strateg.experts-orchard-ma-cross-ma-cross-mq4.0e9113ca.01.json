@@ -1,0 +1,197 @@
+{
+  "nombre": "Cruce de EMA 20 sobre EMA 50",
+  "descripcion": "En la primera tick de cada barra nueva compara las dos medias de la barra recién cerrada con las de la anterior. Compra si la media rápida pasa a estar por encima de la lenta y vende si pasa a estar por debajo. Cada operación lleva stop y objetivo fijos en pips.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "96,130-135",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "150",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 20
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "151",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 50
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "97,137-142",
+    "op": "cruza_abajo",
+    "a": {
+      "fuente_lineas": "150",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 20
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "151",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 50
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "37,166,173,179",
+    "descripcion": "Stop loss fijo de 50 pips desde el precio de cierre contrario (bid en compras, ask en ventas). La orden no se envía si el stop es menor que el nivel mínimo de stops del bróker.",
+    "parametros": {
+      "InpStopLossPips": 50
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "38,167,174,180",
+    "descripcion": "Take profit fijo de 50 pips desde el precio de entrada.",
+    "parametros": {
+      "InpTakeProfitPips": 50
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "InpFastMAPeriod",
+      "valor": 20,
+      "nota": "periodo de la media rápida"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "InpFastMAMethod",
+      "valor": "MODE_EMA",
+      "nota": "método de la media rápida"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "InpFastMAAppliedPrice",
+      "valor": "PRICE_CLOSE",
+      "nota": "precio aplicado a la media rápida"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "InpSlowMAPeriod",
+      "valor": 50,
+      "nota": "periodo de la media lenta"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "InpSlowMAMethod",
+      "valor": "MODE_EMA",
+      "nota": "método de la media lenta"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "InpSlowMAAppliedPrice",
+      "valor": "PRICE_CLOSE",
+      "nota": "precio aplicado a la media lenta"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "InpStopLossPips",
+      "valor": 50,
+      "nota": "stop en pips"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "InpTakeProfitPips",
+      "valor": 50,
+      "nota": "objetivo en pips"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "InpOrderSize",
+      "valor": 0.01,
+      "nota": "lote"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-ma-cross-ma-cross-mq4.0e9113ca.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__230424_rsi_ma_cross_strategy_mt4",
+    "ruta": "Experts/Orchard/MA Cross/MA Cross.mq4",
+    "url": "https://github.com/OrchardForexTutorials/230424_rsi_ma_cross_strategy_mt4",
+    "licencia": "GPL-3.0",
+    "sha256": "0e9113ca0c310dad3bdaed33f801cc43a897b06353a333d69a16a72f1dd05cd3",
+    "primer_commit": "2023-06-30T10:33:12+10:00",
+    "ultimo_commit": "2023-06-30T10:33:12+10:00",
+    "fecha_publicacion": "2023-06-30T10:33:12+10:00",
+    "repo_commit": "4d77268de901879e97f2705923f2d64eca056640",
+    "licencia_cabecera": "Copyright 2023, Novateq Pty Ltd"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:27-04:00"
+  }
+}

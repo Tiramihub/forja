@@ -1,0 +1,209 @@
+{
+ "nombre": "Cruce del precio con EMA20 confirmado por OBV",
+ "descripcion": "Entra en largo cuando el cierre pasa de estar en o bajo la EMA de 20 periodos a estar por encima, y el OBV de la barra cerrada es mayor que el de la anterior. En corto es el espejo: el cierre cruza hacia abajo la EMA y el OBV baja respecto a la barra previa.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "38-42",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "39-40",
+    "op": "cruza_arriba",
+    "a": {
+     "fuente_lineas": "39",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "32",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "41",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "29",
+     "tipo": "indicador",
+     "nombre": "obv",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "29",
+     "tipo": "indicador",
+     "nombre": "obv",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "valor",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "45-49",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "46-47",
+    "op": "cruza_abajo",
+    "a": {
+     "fuente_lineas": "46",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "32",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "48",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "29",
+     "tipo": "indicador",
+     "nombre": "obv",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "29",
+     "tipo": "indicador",
+     "nombre": "obv",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "valor",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "55-66",
+  "descripcion": "Cierra el largo cuando el cierre cruza por debajo de la EMA20 con OBV subiendo; cierra el corto cuando el cierre cruza por encima con OBV bajando. Además actúan ROI y trailing.",
+  "parametros": {}
+ },
+ "stop": {
+  "fuente_lineas": "17-23",
+  "descripcion": "Stop fijo del 26,5 % y trailing stop positivo del 5 % con offset del 10 %.",
+  "parametros": {
+   "stoploss": -0.265,
+   "trailing_stop_positive": 0.05,
+   "trailing_stop_positive_offset": 0.1,
+   "trailing_only_offset_is_reached": false
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "13",
+  "descripcion": "Tabla ROI decreciente: 15 % desde el inicio, 10 % tras 30 min, 5 % tras 60 min.",
+  "parametros": {
+   "roi_desde_minuto_0": 0.15,
+   "roi_desde_minuto_30": 0.1,
+   "roi_desde_minuto_60": 0.05
+  }
+ },
+ "filtros": [],
+ "temporalidad": "M5",
+ "clase_activo": "cripto",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "32",
+   "nombre": "span_ema_trend",
+   "valor": 20,
+   "nota": "EMA con ewm(span=20, adjust=False) sobre el cierre"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "si",
+  "falta": "",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "si",
+  "falta": "",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-trendfollowingstrateg.d165cc1b.01",
+ "fuente": {
+  "repo_id": "freqtrade__freqtrade-strategies",
+  "ruta": "user_data/strategies/futures/TrendFollowingStrategy.py",
+  "url": "https://github.com/freqtrade/freqtrade-strategies",
+  "licencia": "GPL-3.0",
+  "sha256": "d165cc1bf236b96b98ecd9404d47aaaacf4231a405caf3055c586624d1ca3747",
+  "primer_commit": "2023-01-07T21:52:13+01:00",
+  "ultimo_commit": "2024-06-25T14:52:16+09:00",
+  "fecha_publicacion": "2024-06-25T14:52:16+09:00",
+  "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+  "licencia_cabecera": null
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+  "fecha": "2026-11-16T12:43:30-04:00"
+ }
+}

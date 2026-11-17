@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. iTime(symbol, TimeFrame, 1) (l. 54) solo sirve para detectar una barra cerrada nueva, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTimer cada 30 s (l. 37, 48) evalúa una sola vez cada barra cerrada nueva: compara iTime de la barra 1 con lastBarTime (l. 54-56). Todas las condiciones usan las barras 1 y 2 (l. 62-71). La barra en formación solo aparece en o0 como referencia de entrada (l. 59, 92, 102). Por tanto ejecucion 'cierre_barra' y los cambios son correctos. El texto 'Buy Below'/'Sell Above' (l. 97, 107) es solo una alerta: no coloca ninguna orden pendiente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa OHLC de barras ya cerradas (shift 1 y 2, l. 62-71), sin indicadores ni barra 0 en las condiciones. repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "TimeFrame = PERIOD_M15 (l. 10) y WickFactor = 3.0 (l. 11) coinciden con la ficha. La constante 3.0 del árbol también corresponde a WickFactor (l. 85-86)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Hay lógica alcista (l. 91) y bajista (l. 101) en espejo exacto: colores invertidos, mínimo frente a máximo, cierre frente a cierre y la misma WickFactor. lados_fuente 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Es un patrón de dos velas que solo se evalúa una vez, en la barra en que se completa (l. 55-56). 'evento' es correcto. Los operadores estrictos coinciden con < y > del código (l. 73-76, 85-86, 91, 101). El descarte de dojis (l. 78-79) ya queda cubierto por las comparaciones estrictas de color."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La vela 1 (shift 1, recién cerrada) va bien mapeada a desplazamiento 0, y la vela 2 (shift 2, de rango) a desplazamiento 1 (l. 62-71). Las mechas están bien desarrolladas: en el largo, min(o1,c1) = o1 porque c1 > o1 (l. 82); en el corto, max(o1,c1) = o1 porque c1 < o1 (l. 83). Los cuerpos son c1-o1 y o1-c1 (l. 81). La temporalidad de los precios es la principal (TimeFrame, M15)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "cambios",
+      "detalle": "lastBarTime empieza en 0 (l. 35). En el primer disparo del temporizador se evalúa la última barra cerrada aunque haya cerrado mucho antes de arrancar el EA, y puede salir una alerta con o0 de una barra ya avanzada. No afecta a la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "35,54-56"
+    },
+    {
+      "campo": "cambios",
+      "detalle": "Las alertas dicen 'Buy Below' y 'Sell Above' sobre o0. Eso sugiere una entrada de tipo límite en la apertura de la barra siguiente, no a mercado, y la ficha no lo menciona. Queda fuera del alcance de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "97,107"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "n30dyn4m1c__crt-turtlesoup-ea.crtts-m15-mq5.4412aa57.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:48:37-04:00",
+  "resolucion": null
+}

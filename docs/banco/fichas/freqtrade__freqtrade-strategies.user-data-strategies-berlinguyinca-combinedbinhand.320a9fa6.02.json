@@ -1,0 +1,129 @@
+{
+  "nombre": "ClucMay72018: cierre muy por debajo de Bollinger del precio típico",
+  "descripcion": "Compra cuando el cierre está por debajo de la EMA(50), por debajo del 98,5 % de la banda inferior de Bollinger(20, 2) calculada sobre el precio típico, y el volumen es menor que 20 veces su media de 30 barras de la barra anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "31,69-76",
+    "descripcion": "Sale cuando el cierre supera la banda media de Bollinger(20) sobre precio típico, solo con beneficio.",
+    "parametros": {
+      "exit_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "27",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-26",
+    "descripcion": "ROI mínimo del 5 % desde el inicio.",
+    "parametros": {
+      "minimal_roi": 0.05
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": "periodo de la EMA"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Bollinger sobre precio típico"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "factor_banda",
+      "valor": 0.985,
+      "nota": "multiplicador de la banda inferior"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "volume_mean_window",
+      "valor": 30,
+      "nota": "media de volumen"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "factor_volumen",
+      "valor": 20,
+      "nota": "multiplicador de la media de volumen"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Línea 42-43,62: la banda de Bollinger se calcula sobre el precio típico, no sobre el cierre; no se puede expresar con el catálogo sin sustituirla por la del cierre.",
+    "Línea 63: la condición compara el volumen con su media móvil, y el volumen no está en el vocabulario; el árbol queda sin expresar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico y condición de volumen frente a su media no expresables en el vocabulario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico y condición de volumen frente a su media no expresables en el vocabulario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-combinedbinhand.320a9fa6.02",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/CombinedBinHAndCluc.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "320a9fa66908be063b874bd33221b1fc61c30cdb9bc092a5b0e8024c090b1d53",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:25-04:00"
+  }
+}

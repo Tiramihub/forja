@@ -1,0 +1,156 @@
+{
+  "nombre": "Comparador de variables por tabla de índices (generador de modelos)",
+  "descripcion": "El EA es un generador de modelos de fuerza bruta. Al abrir cada barra construye una lista de variables (apertura actual, SMA/EMA/LWMA sobre apertura, bandas de Bollinger sobre apertura y aperturas pasadas). Dos parámetros, iterater y sell_iterater, eligen una fila de la tabla de combinaciones, y la entrada larga o corta es una cadena de desigualdades «variable A > variable B» entre las variables elegidas. Hay cuatro modos según alg_vers (10, 20, 30, 31), con salida por SL/TP o por condición inversa. Con alg_vers=0 por defecto no hace nada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "476-617",
+    "descripcion": "Según el modo: SL/TP fijos en puntos (modo 10, por defecto 0), cierre cuando deja de cumplirse la condición larga o corta (modo 20), cierre por condición independiente (modo 30) o por condiciones de salida propias para largo y corto (modo 31).",
+    "parametros": {
+      "StopLoss": 0,
+      "TakeProfit": 0,
+      "exit_long_itrtr": 0,
+      "exit_short_itrtr": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "494,497",
+    "descripcion": "Solo en el modo 10, StopLoss en puntos con valor por defecto 0.",
+    "parametros": {
+      "StopLoss": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "494,497",
+    "descripcion": "Solo en el modo 10, TakeProfit en puntos con valor por defecto 0.",
+    "parametros": {
+      "TakeProfit": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,277-283",
+      "nombre": "alg_vers",
+      "valor": 0,
+      "nota": "Con 0 no se ejecuta ningún algoritmo (solo avisa «No algs called!»). Los modos válidos son 10, 20, 30 y 31."
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla de combinaciones para la condición larga."
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "Fila de la tabla de combinaciones para la condición corta."
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "exit_long_itrtr",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "exit_short_itrtr",
+      "valor": 0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "Solo se rellenan 30 variables, pero el valor por defecto usa 25."
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva con la apertura de la barra 0 y medias sobre PRICE_OPEN con shift 0; habría que reescribirlo con barras cerradas.",
+    "La regla real solo existe una vez fijados iterater, sell_iterater y alg_vers."
+  ],
+  "ambiguedades": [
+    "alg_vers=0 por defecto: ningún modo se ejecuta y con los valores por defecto no hay regla de entrada (líneas 11, 277-283).",
+    "La condición de entrada depende de una tabla generada en OnInit y de índices que elige el usuario; no se puede expresar como árbol fijo (líneas 29-126, 481-491).",
+    "Con iterater=0 y sell_iterater=0 las condiciones larga y corta son idénticas, así que la entrada nunca se dispara (líneas 493-498).",
+    "Hay cuatro modos con entradas y salidas distintas, y el modo 31 usa índices de salida adicionales (líneas 476-617).",
+    "Las variables comparadas son 30 elementos, pero num_input_types por defecto es 25 (líneas 22, 244-273).",
+    "Las bandas de Bollinger se calculan con iBands sobre PRICE_OPEN y las variables Open[12], Open[24] y Open[48] son aperturas pasadas, ambas fuera del árbol directo (líneas 226-234, 252-262)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar alg_vers y los índices de fila para obtener una regla concreta y distinta entre largo y corto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, y definir la gestión de la salida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-charliemodelmaker-mq4.fd776e97.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/CharlieModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "fd776e979ec5a4627b169e153178b53a8628cf1c5f2ae0dc6fad54636160d9a2",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:48:38-04:00"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "nombre": "Power Tower (tres cierres consecutivos por encima de una potencia)",
+  "descripcion": "Entra en largo cuando, durante tres barras consecutivas, el cierre de cada barra supera el cierre de dos barras antes elevado a un exponente fijo (3,849). Se comprueba para las barras 0, 1 y 2 frente a las barras 2, 3 y 4. La comparación mezcla el precio con una potencia del precio, así que depende de la escala del precio del activo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "96-104",
+    "descripcion": "Sale si alguna de las tres comparaciones análogas se invierte: el cierre queda por debajo del cierre desplazado elevado a 3,798. Se suma la tabla ROI.",
+    "parametros": {
+      "sell_pow": 3.798
+    }
+  },
+  "stop": {
+    "fuente_lineas": "66",
+    "descripcion": "Stop fijo del 28,8 % sobre el precio de entrada",
+    "parametros": {
+      "stoploss": -0.288
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "58-63",
+    "descripcion": "Tabla ROI escalonada: 21,3 % al inicio, 4,8 % a los 39 min, 2,9 % a los 56 min y 0 % a los 159 min",
+    "parametros": {
+      "roi_0": 0.213,
+      "roi_39": 0.048,
+      "roi_56": 0.029,
+      "roi_159": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "78",
+      "nombre": "buy_pow",
+      "valor": 3.849,
+      "nota": "DecimalParameter(0, 4) con default 3.849; no hay buy_params que lo sustituya"
+    },
+    {
+      "fuente_lineas": "79",
+      "nombre": "sell_pow",
+      "valor": 3.798,
+      "nota": "DecimalParameter(0, 4) con default 3.798; solo se usa en la salida"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La condición de entrada (líneas 87-89) compara el cierre con otro cierre elevado a una potencia (close[n] > close[n+2] ** 3.849). El vocabulario del árbol no tiene operación de potencia, así que la regla no se puede expresar sin aproximarla."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Operando de potencia (exponenciación) en el vocabulario del árbol; sin él no hay forma de escribir la condición de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Operando de potencia (exponenciación) en el vocabulario del árbol; sin él no hay forma de escribir la condición de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-powertower-py.d31d7395.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/PowerTower.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d31d7395f8d1009c00915ba0c6bf5929b4b6d99b56e8de7bf2c0c9daea547fe6",
+    "primer_commit": "2023-02-13T00:59:38+03:30",
+    "ultimo_commit": "2023-02-14T03:43:32+03:30",
+    "fecha_publicacion": "2023-02-14T03:43:32+03:30",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:08:17-04:00"
+  }
+}

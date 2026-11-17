@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-5ded1f3e69f2a2d5",
+  "nombre": "Banco: Cruce Tenkan/Kijun de Ichimoku con SL y TP por ATR (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "ichimoku1",
+      "tipo": "indicador.ichimoku",
+      "entradas": {},
+      "params": {
+        "tenkan": {
+          "valor": 9,
+          "optimizable": false
+        },
+        "kijun": {
+          "valor": 21,
+          "optimizable": false
+        },
+        "senkou": {
+          "valor": 52,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_arriba",
+      "entradas": {
+        "a": "ichimoku1.tenkan",
+        "b": "ichimoku1.kijun"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "cruce1.evento"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2025-04-16T11:54:33-04:00\", \"ficha_id\": \"santiago-cruzlopez__MQL5.1-expert-advisors-ea-017-ichi-atr-ea-mq5.d1f8bdce.01\", \"fuente\": {\"repo_id\": \"santiago-cruzlopez__MQL5\", \"ruta\": \"1_Expert_Advisors_EA/017_Ichi_ATR_EA.mq5\", \"sha256\": \"d1f8bdce07c3a61d96816d0e3a515f2f40b7967eea4311f98c398725da1247f9\", \"url\": \"https://github.com/santiago-cruzlopez/MQL5\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

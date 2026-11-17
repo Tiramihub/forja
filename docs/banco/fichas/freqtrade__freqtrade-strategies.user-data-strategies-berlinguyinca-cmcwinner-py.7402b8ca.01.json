@@ -1,0 +1,186 @@
+{
+  "nombre": "Sobreventa triple CCI, MFI y CMO",
+  "descripcion": "Compra cuando, en la vela anterior a la de la señal, tres osciladores coinciden en sobreventa: CCI por debajo de -100, MFI por debajo de 20 y CMO por debajo de -50. No hay lado corto; las condiciones opuestas (sobrecompra) solo sirven para cerrar la posición larga.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "72-78",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "74",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "75",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "mfi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 20,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "76",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "cmo",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -50,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "88-94",
+    "descripcion": "Cierra la posición larga cuando, en la vela anterior, CCI > 100, MFI > 80 y CMO > 50; además actúa el ROI mínimo escalonado.",
+    "parametros": {
+      "cci": 100,
+      "mfi": 80,
+      "cmo": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "41",
+    "descripcion": "Stop fijo del 5 % bajo el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "32-37",
+    "descripcion": "ROI mínimo escalonado por minutos abiertos: 5 % desde el inicio, 3 % a los 20 min, 2 % a los 30 min y 0 % a los 40 min.",
+    "parametros": {
+      "0": 0.05,
+      "20": 0.03,
+      "30": 0.02,
+      "40": 0.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "44",
+      "nombre": "timeframe",
+      "valor": "15m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "56-62",
+      "nombre": "periodo CCI/MFI/CMO",
+      "valor": 14,
+      "nota": "El código llama a ta.CCI, ta.MFI y ta.CMO sin periodo; se asume el valor por defecto de TA-Lib (14)."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Las condiciones usan shift(1): el desplazamiento es 1 respecto a la fila de la señal."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "El CMO no está en el catálogo de indicadores; hay que añadirlo para montar la regla.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "El CMO no está en el catálogo de indicadores; hay que añadirlo para montar la regla.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-cmcwinner-py.7402b8ca.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/CMCWinner.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7402b8ca34975f4a894373b3cff31702f7e0d9643050d7c14b760f677d6c381c",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:36:35+02:00",
+    "fecha_publicacion": "2022-07-10T11:36:35+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:11:43-04:00"
+  }
+}

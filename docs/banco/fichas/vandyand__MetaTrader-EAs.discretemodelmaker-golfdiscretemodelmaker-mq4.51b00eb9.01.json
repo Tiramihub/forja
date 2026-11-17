@@ -1,0 +1,148 @@
+{
+  "nombre": "Comparación de aperturas pasadas (largo/corto por parámetros)",
+  "descripcion": "En cada barra nueva compara la apertura de dos barras pasadas para el lado largo (Long_Back_1 contra Long_Back_2) y la de otras dos para el lado corto (Short_Back_1 contra Short_Back_2). Compra si solo se cumple la condición larga (apertura 1 mayor que apertura 2) y no la corta. Vende si solo se cumple la corta y no la larga. Solo opera si no hay posición abierta del EA, si los dos desfases de algún lado son distintos y si Open_Bars es mayor que 1. La posición se cierra tras Open_Bars barras o en la primera pasada de la fase forward.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "93-109",
+    "descripcion": "Cierra la posición cuando han pasado Open_Bars barras desde la apertura, o en la primera pasada de la fase forward (a partir de la fecha de división). Open_Bars no tiene valor por defecto asignado.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "71",
+      "descripcion": "Solo opera si Open_Bars es mayor que 1, si no es la primera pasada y si Long_Back_1 difiere de Long_Back_2 o Short_Back_1 difiere de Short_Back_2.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "85,89,119-126",
+      "descripcion": "Una sola posición a la vez por símbolo y número mágico.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; es un parámetro de optimización"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "Open_Bars",
+      "valor": null,
+      "nota": "extern sin valor asignado; número de barras que se mantiene la posición"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "split_datetime",
+      "valor": 0,
+      "nota": "fecha de división entre backtest y forward"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La decisión se toma en el primer tick de la barra nueva; Open[0] es la apertura de la barra recién abierta, no de una barra cerrada. Los desplazamientos deberían recalcularse respecto a la barra de señal (índice MQL menos 1), y un índice 0 no se puede expresar con barras cerradas."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1, Short_Back_2 y Open_Bars son extern sin valor por defecto asignado (líneas 25-29); de ellos dependen todos los desplazamientos de las aperturas comparadas (líneas 77 y 81), por lo que el árbol de entrada no se puede escribir sin inventar valores.",
+    "El índice 0 de Open[] (líneas 77 y 81) sería la apertura de la barra en formación, que no tiene equivalente con desplazamiento sobre barras cerradas.",
+    "La fecha de división forward usa TimeMonth y TimeDay de split_datetime=0 (línea 63) y fuerza el cierre en la primera pasada forward; no se puede expresar en el vocabulario."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores por defecto de Long_Back_1/2, Short_Back_1/2 y Open_Bars, y desplazamientos válidos sobre barras cerradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de los parámetros de desfase y de Open_Bars; salida por número de barras y lógica de fase forward no resueltas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-golfdiscretemodelmaker-mq4.51b00eb9.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/GolfDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "51b00eb903d662ae3de75437f24ab4ec7b4f106ce520ec90b4336249067ef384",
+    "primer_commit": "2018-08-29T20:18:54-04:00",
+    "ultimo_commit": "2018-08-29T20:18:54-04:00",
+    "fecha_publicacion": "2018-08-29T20:18:54-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:46:15-04:00"
+  }
+}

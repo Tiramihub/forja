@@ -1,0 +1,336 @@
+{
+  "nombre": "Triple EMA: cruce rápida/principal con filtro de la lenta",
+  "descripcion": "Al abrir cada barra nueva se evalúa la barra recién cerrada. Compra si la EMA(30) está por encima de la EMA(60) y la EMA(10) pasó de estar por debajo de la EMA(30) a estar en ella o por encima. Vende con la condición simétrica. Stop en el valor de la EMA(30) y objetivo a una distancia igual al stop multiplicada por el ratio.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "91",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "91",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "91",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "91",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "96",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "96",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "96",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "102",
+    "descripcion": "Stop en el valor de la EMA principal (30) de la barra recién cerrada.",
+    "parametros": {
+      "periodo_ema": 30
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "103",
+    "descripcion": "Take profit a una distancia desde la entrada igual a TP_Ratio por la distancia al stop.",
+    "parametros": {
+      "TP_Ratio": 1.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19",
+      "nombre": "MAVG1_FastB",
+      "valor": 10,
+      "nota": "EMA rápida"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "MAVG1_Method",
+      "valor": "MODE_EMA",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "MAVG1_Price",
+      "valor": "PRICE_CLOSE",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "MAVG2_MainB",
+      "valor": 30,
+      "nota": "EMA principal"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "MAVG2_Method",
+      "valor": "MODE_EMA",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "MAVG2_Price",
+      "valor": "PRICE_CLOSE",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "MAVG3_SlowB",
+      "valor": 60,
+      "nota": "EMA lenta"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "MAVG3_Method",
+      "valor": "MODE_EMA",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "MAVG3_Price",
+      "valor": "PRICE_CLOSE",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "TP_Ratio",
+      "valor": 1.0,
+      "nota": "Take profit : stop loss"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "Inp_Volume",
+      "valor": 0.01,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La señal se calcula en el primer tick de la barra nueva con la barra recién cerrada; coincide con cierre_barra y entrada en la apertura siguiente.",
+    "El cruce usa una desigualdad estricta en la barra previa y no estricta en la barra de la señal (prev < y actual >=), por eso se escribe con menor y mayor_igual en lugar de cruza_arriba o cruza_abajo."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-015-triple-ma-ea-mq5.66fb944a.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/015_Triple_MA_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "66fb944a722307c45eadd6d7654d0c4366ef80cd6e0ced15ae17d971f9d79fc7",
+    "primer_commit": "2025-01-21T08:58:40-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:23:29-04:00"
+  }
+}

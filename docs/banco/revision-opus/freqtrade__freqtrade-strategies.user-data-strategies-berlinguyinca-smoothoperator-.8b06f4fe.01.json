@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna parte (líneas 41-205), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_entry_trend se evalúa sobre velas cerradas y shift(0) es la última vela cerrada (líneas 105-171). La entrada es a mercado mediante 'enter_long' = 1, sin órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa average (O+H+L+C)/4, banda media de Bollinger, CCI, RSI, MFI y close, todos con shift >= 0 sobre velas cerradas (líneas 45-58, 98, 136-169). Ninguno mira al futuro, así que repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: CCI 20 (l.45), RSI 14 (l.46), MFI por defecto de ta.MFI 14 (l.48), Bollinger window 20 / stds 2 (l.55), umbrales -100/30 (l.142-143), -200/30/30 (l.150-152) y 10/-150 (l.160-161), stoploss -0.05 (l.36) y ROI 0.10 (l.30). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna 'enter_long' (l.171) y no hay enter_short. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel o de posición relativa evaluadas en cada vela, sin cruces explícitos (l.136-169), así que 'estado' es correcto. Los operadores estrictos '<' y '>' están bien trasladados a 'menor' y 'mayor', incluido el giro de l.140 (shift1 < shift0)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamientos comprobados uno a uno: average 5>4>3>2>1 y 1<0 (l.136-140), low desplazamiento 1 frente a bb_middleband desplazamiento 0 (l.141), cci y rsi desplazamiento 1 (l.142-143), segunda y tercera rama a desplazamiento 0 (l.149-162), close 0 > close 1 (l.169). La salida 'media' de Bollinger corresponde a bb_middleband (l.58) con stds 2; la banda de stds 1.6 (l.68) no se usa en la entrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción habla de 'cinco barras a la baja', pero la secuencia de average shift5>shift4>shift3>shift2>shift1 son cuatro descensos consecutivos. Además, al describir la primera rama omite la condición low.shift(1) < banda media. El árbol sí lo recoge correctamente.",
+      "gravedad": "baja",
+      "fuente_lineas": "136-141"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-smoothoperator-.8b06f4fe.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:47:40-04:00",
+  "resolucion": null
+}

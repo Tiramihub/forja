@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código usa TimeCurrent() (hora del servidor) en la ventana horaria (líneas 66-82, 282) y en el día del límite diario (líneas 97-102). La ficha dice «servidor» y la ventana 00:00-23:59 coincide con los inputs de las líneas 28-29."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "ProcessSignal corre en cada tick, pero solo actúa cuando cambia barTime de la última barra cerrada (líneas 272-275). Esa barra es rates[n-2], porque la n-1 es la que se está formando (líneas 219-220). Equivale a decidir al cierre de la barra, como dicen «ejecucion» y «cambios». La entrada es a mercado (trade.Buy/Sell, líneas 254-256), no hay orden pendiente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La serie Heiken Ashi se calcula a mano con CopyRates y solo se usa la barra cerrada n-2 (líneas 198-225). No hay ZigZag, fractales ni valores de la barra en formación, así que «repinta: no» es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra los input: PERIOD_M15 (13), 300 (14), lote 0.10 (17), SL 500 (19), TP 1000 (21), spread 300 (24), 00:00 (28), 23:59 (29), 3.0 (31), 2.0 (33) y UseEquityForDaily true (34). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos y cortos con lógica espejo: verde (haClose > haOpen) compra y roja (haClose < haOpen) vende (líneas 277-278, 297). «lados_fuente: ambos» y las dos entradas son correctas."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La señal es el color de la última vela HA cerrada (estado). Se evalúa una vez por barra, abre si no hay posición y ignora la señal si ya hay una en la misma dirección (líneas 299-315). Los operadores estrictos mayor/menor son correctos, y el doji (igualdad) no da señal (líneas 279-280)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "haClose se calcula en la línea 215 y haOpen en la 216 con la recursión (haOpen[i-1]+haClose[i-1])/2. El desplazamiento 0 de la ficha equivale a la última barra cerrada (índice n-2), y cierre/apertura están bien asignados a cada lado. La temporalidad M15 viene de HA_Timeframe."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "NadirAliOfficial__heiken-ashi-trend-ea.heikenashitrendea-mq5.aa8975e2.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:46:00-04:00",
+  "resolucion": null
+}

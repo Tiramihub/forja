@@ -1,0 +1,139 @@
+{
+  "nombre": "Dirección de las últimas 9 barras con filtro de SMA a las 09h",
+  "descripcion": "En la primera tick de la hora 9 (hora del servidor) compara la apertura de la barra actual con la de 9 barras atrás. Si la actual es menor, compra cuando el cierre de la última barra cerrada está por debajo de la SMA(100). Si no, vende cuando ese cierre está por encima de la SMA(100). Opera sobre la temporalidad del gráfico, y el desplazamiento de 9 barras solo equivale a 9 horas en H1.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "23,35-44",
+    "descripcion": "Intento de cerrar la orden con el ticket 0 en la primera tick de la hora de inicio. Como el ticket se reinicia a 0 en cada llamada a OnTick, en la práctica no cierra nada. Las posiciones salen por SL o TP.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "53,62",
+    "descripcion": "Stop fijo de 40 pips (StopLoss*Point*10) medido desde el Bid, por debajo en compras y por encima en ventas.",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "53,62",
+    "descripcion": "Take profit fijo de 40 pips (TakeProfit*Point*10) desde el Bid en compras y desde el Ask en ventas.",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "22,27-29,71-73",
+      "descripcion": "Solo opera en la primera tick de la hora igual a StartHour (hora del servidor), una vez por hora. La bandera se rearma al salir de esa hora.",
+      "parametros": {
+        "StartHour": 9
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,27,48",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "Hora del servidor. También se usa como desplazamiento de barras en Open[StartHour]."
+    },
+    {
+      "fuente_lineas": "12,53,62",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "Pips, calculados como valor*Point*10."
+    },
+    {
+      "fuente_lineas": "13,53,62",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "Pips, calculados como valor*Point*10."
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15,25",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "SMA sobre cierre, desplazamiento de la media 0, leída en shift 1."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en la primera tick de la hora 9 con la barra en formación (Open[0]); habría que evaluarla al cierre de la barra o con la apertura de la barra siguiente.",
+    "El SL y el TP se calculan desde el Bid, no desde el precio de entrada (Ask en compras)."
+  ],
+  "ambiguedades": [
+    "Línea 48: Open[0] es la apertura de la barra en formación, es decir, de la barra posterior a la de la señal. No se puede expresar con desplazamiento >= 0 en el vocabulario.",
+    "Línea 48: Open[StartHour] desplaza 9 barras del gráfico. La temporalidad es PERIOD_CURRENT y no está fijada; solo en H1 equivale a 9 horas atrás. El comentario sugiere H1, pero el código no lo impone.",
+    "Líneas 48-61: la rama corta es el else de Open[0] < Open[9], así que vende también cuando Open[0] == Open[9]. El árbol tendría que usar mayor_igual con un operando no expresable.",
+    "Líneas 22-23, 35: ticket se reinicia a 0 en cada tick y el cierre de la orden previa nunca apunta a una orden real. La gestión de posiciones abiertas no está definida."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Hay que fijar la temporalidad (H1 probable) y poder expresar Open[0] (apertura de la barra siguiente a la señal) y el desplazamiento de 9 barras.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: temporalidad sin fijar y Open[0] no expresable con desplazamiento >= 0.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.simplesystem-simplesystem-simplesystem-v2-0-mq4.f94132c1.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "SimpleSystem/SimpleSystem/SimpleSystem v2.0.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "f94132c1b089fedeea82dd7e77b4644423082b06d41d428bf915289d8ad7b0c3",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:53:15-04:00"
+  }
+}

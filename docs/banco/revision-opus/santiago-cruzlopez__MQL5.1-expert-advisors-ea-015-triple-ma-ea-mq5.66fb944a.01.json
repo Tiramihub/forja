@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. iTime(Symbol(),Period(),0) en la línea 63 solo sirve para detectar la barra nueva, y la ficha deja zona_horaria en null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En las líneas 63-66 el EA sale salvo en el primer tick de una barra nueva. Las condiciones de las líneas 91 y 96 miran solo los índices 1 y 2 (barras cerradas), y la entrada es a mercado (ask/bid, líneas 94, 99 y 105) sin orden pendiente. ejecucion=cierre_barra y cambios lo describen bien."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa tres iMA estándar (líneas 39-41) y lee los índices 1 y 2 tras ArraySetAsSeries (líneas 76-78), que están bien aplicados después de CopyBuffer. No lee la barra 0 en la condición, así que repinta=no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con su línea: 10/MODE_EMA/PRICE_CLOSE (19-21), 30/MODE_EMA/PRICE_CLOSE (23-25), 60/MODE_EMA/PRICE_CLOSE (27-29), TP_Ratio 1.0 (16) e Inp_Volume 0.01 (17)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El EA opera compras (línea 91) y ventas (línea 96) con la misma lógica en espejo, los mismos periodos y las desigualdades invertidas simétricamente. lados_fuente=ambos y los dos árboles corresponden al código."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada exige que la EMA(10) cruce la EMA(30) entre la barra 2 y la barra 1 (prev < y actual >= en la línea 91; prev > y actual <= en la línea 96), con el filtro de estado EMA30 frente a EMA60. Es un evento. Los operadores menor/mayor_igual y mayor/menor_igual reproducen exactamente la estricta/no estricta del código, y cambios lo declara."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "CopyBuffer usa el buffer 0, desde 0 y con 3 valores (líneas 72-74), y las series se invierten (líneas 76-78). Por tanto el índice 1 es la barra recién cerrada (desplazamiento 0) y el índice 2 la anterior (desplazamiento 1), como en la ficha. Los periodos 10/30/60 están bien asignados a cada nodo. iMA usa el shift 0 y el orden periodo, método, precio (líneas 39-41) sobre la temporalidad del gráfico, de ahí temporalidad null."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-015-triple-ma-ea-mq5.66fb944a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:49:24-04:00",
+  "resolucion": null
+}

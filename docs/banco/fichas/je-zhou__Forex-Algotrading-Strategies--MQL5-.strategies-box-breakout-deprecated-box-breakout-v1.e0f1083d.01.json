@@ -1,0 +1,288 @@
+{
+ "nombre": "Ruptura de la caja asiática (02:00-03:30)",
+ "descripcion": "Se calcula el máximo y el mínimo de la franja 02:00-03:30. Entre las 03:30 y las 19:55, si no hay posiciones abiertas, compra cuando el precio de compra supera el máximo de la franja y vende cuando el precio de venta cae por debajo del mínimo. Solo se permite una entrada por lado y día, y a las 19:55 se cierra todo.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "163-166,199",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "327-343",
+    "op": "entre",
+    "valor": {
+     "fuente_lineas": "340",
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "minimo": {
+     "fuente_lineas": "332-334",
+     "tipo": "hora",
+     "hora": 3,
+     "minuto": 30,
+     "zona_horaria": "servidor"
+    },
+    "maximo": {
+     "fuente_lineas": "336-338",
+     "tipo": "hora",
+     "hora": 19,
+     "minuto": 55,
+     "zona_horaria": "servidor"
+    },
+    "inclusivo": true
+   },
+   {
+    "fuente_lineas": "199",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "rango_sesion",
+     "en_catalogo": true,
+     "parametros": {
+      "desde_hora": 2,
+      "desde_minuto": 0,
+      "hasta_hora": 3,
+      "hasta_minuto": 30
+     },
+     "salida": "maximo",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "163-166,203",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "327-343",
+    "op": "entre",
+    "valor": {
+     "fuente_lineas": "340",
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "minimo": {
+     "fuente_lineas": "332-334",
+     "tipo": "hora",
+     "hora": 3,
+     "minuto": 30,
+     "zona_horaria": "servidor"
+    },
+    "maximo": {
+     "fuente_lineas": "336-338",
+     "tipo": "hora",
+     "hora": 19,
+     "minuto": 55,
+     "zona_horaria": "servidor"
+    },
+    "inclusivo": true
+   },
+   {
+    "fuente_lineas": "203",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "rango_sesion",
+     "en_catalogo": true,
+     "parametros": {
+      "desde_hora": 2,
+      "desde_minuto": 0,
+      "hasta_hora": 3,
+      "hasta_minuto": 30
+     },
+     "salida": "minimo",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "168-174,259-322",
+  "descripcion": "Cierra todas las posiciones a las 19:55 hora del servidor, y también las cierra fuera de la ventana horaria (antes de las 03:30). Además, un trailing mueve el SL a breakeven (TslPoints=0) cuando el precio avanza 0.5 veces la distancia al SL inicial.",
+  "parametros": {
+   "ClosePositionsHour": 19,
+   "ClosePositionsMin": 55,
+   "TslTriggerFactor": 0.5,
+   "TslPoints": 0
+  }
+ },
+ "stop": {
+  "fuente_lineas": "215,237",
+  "descripcion": "El SL es el lado opuesto de la caja: el mínimo del rango para compras y el máximo para ventas.",
+  "parametros": {}
+ },
+ "objetivo": {
+  "fuente_lineas": "222-226,244-248",
+  "descripcion": "TP a una distancia de la entrada igual a la altura de la caja multiplicada por TpFactor (1).",
+  "parametros": {
+   "TpFactor": 1,
+   "TpPoints": 300
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "77,164,172-173,199,203",
+   "descripcion": "Solo opera sin posiciones abiertas y una vez por lado y día (los indicadores se reinician al salir de la ventana horaria). El cálculo del rango se omite en sábado y domingo.",
+   "parametros": {}
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "19",
+   "nombre": "Timeframe",
+   "valor": "PERIOD_CURRENT",
+   "nota": "Temporalidad usada para calcular la caja"
+  },
+  {
+   "fuente_lineas": "39",
+   "nombre": "RangeStartHour",
+   "valor": 2,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "40",
+   "nombre": "RangeStartMinute",
+   "valor": 0,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "41",
+   "nombre": "RangeEndHour",
+   "valor": 3,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "42",
+   "nombre": "RangeEndMinute",
+   "valor": 30,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "43",
+   "nombre": "ClosePositionsHour",
+   "valor": 19,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "44",
+   "nombre": "ClosePositionsMin",
+   "valor": 55,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "25",
+   "nombre": "RiskPercent",
+   "valor": 2.0,
+   "nota": "Riesgo por operación sobre el balance"
+  },
+  {
+   "fuente_lineas": "27",
+   "nombre": "TpFactor",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "32",
+   "nombre": "TslTriggerFactor",
+   "valor": 0.5,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "La entrada se decide con el precio ask/bid actual en cada tick, no con el cierre de una barra."
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "El rango se recalcula en cada tick con iHighest/iLowest, y la barra que contiene las 03:30 puede seguir formándose y entrar en el máximo o mínimo."
+ },
+ "cambios": [
+  "La entrada ocurre dentro de la barra con ask/bid; hay que evaluarla al cierre de la barra usando el cierre.",
+  "Fijar la caja una sola vez tras las 03:30, sin la barra en formación.",
+  "Aplicar el límite de una entrada por lado y día."
+ ],
+ "ambiguedades": [
+  "Línea 19: Timeframe es PERIOD_CURRENT, así que la caja depende de la temporalidad del gráfico y no está fijada.",
+  "Líneas 96-101: la barra que contiene las 03:30 entra en el cálculo y puede ser la que se está formando; la barra inicial queda excluida. Los límites exactos de la caja no están claros.",
+  "Líneas 199 y 203: la entrada usa ask para comprar y bid para vender, y el árbol los aproxima con el cierre.",
+  "Líneas 327-343: las horas se toman de la hora del servidor, cuyo huso no se indica.",
+  "Líneas 163-174: el reinicio de buyPlaced/sellPlaced solo ocurre fuera de la ventana, y la condición de no tener posiciones afecta a todo el símbolo y a otros EAs."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Fijar la temporalidad y los límites de la caja, resolver la dependencia del ask/bid de cada tick y aclarar la zona horaria del servidor.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Entrada decidida con ticks y rango repintable; ambigüedades sin resolver.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "je-zhou__Forex-Algotrading-Strategies--MQL5-.strategies-box-breakout-deprecated-box-breakout-v1.e0f1083d.01",
+ "fuente": {
+  "repo_id": "je-zhou__Forex-Algotrading-Strategies--MQL5-",
+  "ruta": "Strategies/Box Breakout/Deprecated/Box Breakout v1.0.mq5",
+  "url": "https://github.com/je-zhou/Forex-Algotrading-Strategies--MQL5-",
+  "licencia": "MIT",
+  "sha256": "e0f1083d6208e1ab0db71e7ce691fcd3d63a9787e4c45d59be2bdcd11ab7eedf",
+  "primer_commit": "2024-03-11T23:29:17+11:00",
+  "ultimo_commit": "2024-03-19T17:42:54+11:00",
+  "fecha_publicacion": "2024-03-19T17:42:54+11:00",
+  "repo_commit": "839a661ef7b6c0e01963aacd2598491fd1613a7a",
+  "licencia_cabecera": "//|                                      Copyright 2024, Jerry Zhou. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:20:00-04:00"
+ }
+}

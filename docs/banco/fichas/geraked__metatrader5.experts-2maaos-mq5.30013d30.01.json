@@ -1,0 +1,348 @@
+{
+ "nombre": "Cruce del Andean Oscillator con filtro de dos medias",
+ "descripcion": "Compra cuando la línea alcista del Andean Oscillator cruza por encima de su señal, la alcista supera a la bajista y la SMA rápida está por encima de la lenta. Además exige que el precio de compra actual esté por encima de la media rápida menos media distancia entre ambas medias. El lado corto es el espejo con la línea bajista, y solo opera si no hay posición abierta en ese símbolo.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "116-126",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "116",
+    "op": "cruza_arriba",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bull",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "signal",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "119",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bull",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bear",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "126",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "sma",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "sma",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 200
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "117-127",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "117",
+    "op": "cruza_arriba",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bear",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "signal",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "120",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bull",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "AndeanOscillator",
+     "en_catalogo": false,
+     "parametros": {
+      "periodo": 50,
+      "periodo_senal": 9
+     },
+     "salida": "bear",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "127",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "sma",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "sma",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 200
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "35-37,134,142",
+  "descripcion": "Stop en el swing de las últimas 10 barras con una desviación de 100 puntos.",
+  "parametros": {
+   "SLType": "SL_SWING",
+   "SLLookback": 10,
+   "SLDev": 100
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "34,45,135,143",
+  "descripcion": "Take profit a 1 vez la distancia al stop, pero IgnoreTP es true por defecto, así que no se envía.",
+  "parametros": {
+   "TPCoef": 1,
+   "IgnoreTP": true
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "112-113",
+   "descripcion": "Solo una posición por símbolo y un intervalo mínimo de 6 desde la última operación.",
+   "parametros": {
+    "MinPosInterval": 6
+   }
+  },
+  {
+   "fuente_lineas": "66-67,102,114",
+   "descripcion": "Límite de margen del 5000 % cuando ya hay posiciones abiertas; límite de spread desactivado.",
+   "parametros": {
+    "MarginLimit": 5000,
+    "SpreadLimit": -1
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "divisas",
+ "simbolos": [
+  "EURUSD",
+  "EURCAD",
+  "USDCAD"
+ ],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "24",
+   "nombre": "AosPeriod",
+   "valor": 50,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "25",
+   "nombre": "AosSignalPeriod",
+   "valor": 9,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "26",
+   "nombre": "FastMaPeriod",
+   "valor": 50,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "27",
+   "nombre": "SlowMaPeriod",
+   "valor": 200,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "28",
+   "nombre": "MaMethod",
+   "valor": "MODE_SMA",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "29",
+   "nombre": "MaPrice",
+   "valor": "PRICE_CLOSE",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "71",
+   "nombre": "TimerInterval",
+   "valor": 120,
+   "nota": "segundos entre evaluaciones"
+  }
+ ],
+ "rejilla": {
+  "valor": "si",
+  "motivo": "Grid=true por defecto; ea.CheckForGrid añade niveles de rejilla (la lógica está en EAUtils.mqh, no incluido)."
+ },
+ "martingala": {
+  "valor": "si",
+  "motivo": "GridVolMult=1.3 aumenta el volumen en cada nivel de la rejilla."
+ },
+ "promedia_a_la_baja": {
+  "valor": "duda",
+  "motivo": "La rejilla probablemente añade posiciones en contra, pero su código no está disponible."
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "El Andean Oscillator es un indicador personalizado cuyo código no está disponible."
+ },
+ "cambios": [
+  "Se evalúa en OnTimer cada 120 s con precio actual, es decir, dentro de la barra; hay que evaluar al cierre de la barra.",
+  "Las barras de señal son los índices 1 y 2 de MQL, que equivalen a desplazamiento 0 y 1 de la ficha."
+ ],
+ "ambiguedades": [
+  "Líneas 129-130: la condición sobre Ask/Bid (precio actual frente a media rápida ∓ 0,5·|media rápida − media lenta|) usa el precio en vivo y no se ha incluido en el árbol.",
+  "Líneas 91-94: la correspondencia entre los buffers del AndeanOscillator (0 bull, 1 bear, 2 signal) depende de Ind() en EAUtils.mqh y del indicador, que no están disponibles.",
+  "Línea 92: iCustom con cuatro parámetros de entrada; la semántica de los parámetros del indicador no se ve."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Hay ambigüedades (condición con Ask/Bid en vivo, buffers del indicador personalizado, posible repintado) y el indicador no está en el catálogo.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Rejilla y martingala activas por defecto, además de las ambigüedades anteriores.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "geraked__metatrader5.experts-2maaos-mq5.30013d30.01",
+ "fuente": {
+  "repo_id": "geraked__metatrader5",
+  "ruta": "Experts/2MAAOS.mq5",
+  "url": "https://github.com/geraked/metatrader5",
+  "licencia": "MIT",
+  "sha256": "30013d309d7a1a43b44cf02fd72bb1e07f66ccb0fddf150fecb864fe1145d3e1",
+  "primer_commit": "2023-10-18T11:24:02+03:30",
+  "ultimo_commit": "2024-02-17T16:17:47+03:30",
+  "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+  "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+  "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:10:35-04:00"
+ }
+}

@@ -1,0 +1,121 @@
+{
+  "nombre": "Cadena de comparaciones precio > SMA200 > SMA150 (tabla generada)",
+  "descripcion": "El EA construye en OnInit una tabla de combinaciones de 3 variables distintas, elegidas entre 25 (precio de apertura, SMA de apertura de 200/150/100/50/25/5 con desfases 0/10/20 y dos bandas de Bollinger). Con los valores por defecto usa la fila 0, que es (0,1,2). En cada barra nueva compra, si no hay posición, cuando apertura actual > SMA(200) de aperturas > SMA(150) de aperturas. Cierra la posición cuando alguna de esas desigualdades deja de cumplirse.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "220-239",
+    "descripcion": "Cierra la compra al inicio de una barra nueva si alguna de las desigualdades de la cadena deja de cumplirse (comparación con <=).",
+    "parametros": {
+      "iterater": 0,
+      "num_comparers": 3
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla de combinaciones que se usa como regla"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de variables candidatas"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "num_comparers",
+      "valor": 3,
+      "nota": "número de variables encadenadas"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": "tamaño de la posición"
+    },
+    {
+      "fuente_lineas": "126",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": "número mágico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en la primera llamada de la barra nueva con Open[0] y medias de aperturas con desplazamiento 0, es decir, con la apertura de la barra que acaba de abrirse. Para evaluarla al cierre de la barra habría que redefinir los desplazamientos."
+  ],
+  "ambiguedades": [
+    "Líneas 147-148 y 224: las medias son SMA calculadas sobre el precio de apertura (PRICE_OPEN), y el catálogo de sma no admite precio aplicado.",
+    "Líneas 146-148: Open[0] y las SMA con shift 0 usan la barra recién abierta, que no se puede expresar con desplazamiento 0 = barra cerrada, así que no se aproxima.",
+    "Líneas 11, 61-86 y 224: la regla depende de una tabla generada en OnInit. El orden (0,1,2) de la fila 0 sale de mi cálculo del bucle, no de una condición escrita en el código; con otro valor de iterater o num_comparers cambia la regla.",
+    "Líneas 223-230: la condición se construye con un bucle sobre una tabla de índices, no con una expresión fija."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "SMA sobre precio de apertura no disponible en el catálogo, desplazamiento de la barra recién abierta no expresable y regla dependiente de la fila elegida de la tabla.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Las mismas ambigüedades que en binaria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-new-model-maker-ent-ext-simple-mq4.2b7ce2b6.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/New_Model_Maker_ent_ext_simple.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "2b7ce2b68b7088b178b795e5b6528d497585a3fb4ae985260c0dcbecd5301209",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:51:00-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. iTime(Symbol(), Period(), 0) solo sirve para detectar la barra nueva (líneas 119-128), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick sale si no hay barra nueva (líneas 85 y 89), e IsNewBar compara el iTime de la barra 0 (líneas 122-123). La decisión usa los índices 1 y 2, ya cerrados (líneas 96-97), y la orden es a mercado con OrderSend al ask/bid (líneas 171, 177 y 187). No hay orden pendiente; ejecucion cierre_barra con cambios vacío es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa iMA estándar sobre barras cerradas (líneas 150-151 y 96-97). Aunque FillBuffers carga también el índice 0, CrossUp y CrossDown no lo leen con index1=1 e index2=2 (líneas 132 y 139). repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con los input: InpFastMAPeriod 20, MODE_EMA y PRICE_CLOSE (líneas 25-27); InpSlowMAPeriod 50, MODE_EMA y PRICE_CLOSE (líneas 32-34); SL 50 y TP 50 (líneas 37-38); lote 0.01 (línea 43)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Opera compras con CrossUp y ventas con CrossDown (líneas 96-97 y 99-105). Son lógicas espejo con las mismas medias y los mismos índices (líneas 130-142), así que lados_fuente 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "CrossUp es fast[1]>slow[1] && !(fast[2]>slow[2]), es decir, fast[2]<=slow[2] (línea 133). CrossDown es el simétrico con < y >= (línea 140). Solo actúa en la barra del cruce, así que tipo_senal 'evento' con cruza_arriba y cruza_abajo es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "iMA(Symbol(), Period(), periodo, shift 0, método, precio, i) con periodo 20 y 50, EMA y cierre (líneas 150-151). El cruce compara el índice 1 (barra recién cerrada, desplazamiento 0) con el 2 (líneas 96 y 132). La temporalidad es la del gráfico (Period()), así que temporalidad null es correcto."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-ma-cross-ma-cross-mq4.0e9113ca.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:48:57-04:00",
+  "resolucion": null
+}

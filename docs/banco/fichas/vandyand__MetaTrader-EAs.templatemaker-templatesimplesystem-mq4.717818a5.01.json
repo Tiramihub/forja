@@ -1,0 +1,161 @@
+{
+  "nombre": "Contrarian de apertura a las 9h contra la apertura de hace StartHour barras",
+  "descripcion": "En el primer tick de la hora StartHour (9, hora del servidor) cierra la posición abierta por el EA y abre otra en contra del movimiento. Compra si la apertura de la barra actual está por debajo de la apertura de la barra de índice StartHour (más un margen MinPipLimit, 0 por defecto) y vende si está por encima. El filtro de media (SMA 100 con cierre de la barra anterior) está desactivado por defecto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "36-52",
+    "descripcion": "Al primer tick de la hora StartHour del día siguiente cierra la orden abierta por el EA, si sigue abierta, antes de evaluar la nueva entrada. Además, la orden lleva stop y objetivo.",
+    "parametros": {
+      "StartHour": 9
+    }
+  },
+  "stop": {
+    "fuente_lineas": "59,71",
+    "descripcion": "40 unidades de Point (puntos, no pips) desde el Bid en compra y desde el Ask en venta",
+    "parametros": {
+      "StopLoss": 40
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "59,71",
+    "descripcion": "40 unidades de Point (puntos) desde el Bid en compra y desde el Ask en venta",
+    "parametros": {
+      "TakeProfit": 40
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "16-17,26,57,69",
+      "descripcion": "Filtro opcional de media (desactivado por defecto): en compra exige cierre de la barra anterior por debajo de la SMA(100), y en venta por encima. La SMA se lee con shift 1 en OnTick.",
+      "parametros": {
+        "UseMAFilter": false,
+        "MA_Period": 100
+      }
+    },
+    {
+      "fuente_lineas": "28-30,83",
+      "descripcion": "Solo opera en el primer tick de la hora StartHour del servidor (9)",
+      "parametros": {
+        "StartHour": 9
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,54,66",
+      "nombre": "StartHour",
+      "valor": 9,
+      "nota": "hora del servidor; también se usa como índice de barra en Open[StartHour]"
+    },
+    {
+      "fuente_lineas": "12,54,66",
+      "nombre": "MinPipLimit",
+      "valor": 0,
+      "nota": "se multiplica por Point, es decir, está en puntos"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "TakeProfit",
+      "valor": 40,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "StopLoss",
+      "valor": 40,
+      "nota": "en puntos"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "UseMAFilter",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "MA_Period",
+      "valor": 100,
+      "nota": "SMA sobre el cierre"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la hora StartHour con la apertura de la barra en formación (Open[0]); habría que evaluarla al cierre de la barra o con la apertura de la barra nueva.",
+    "Open[StartHour] depende de la temporalidad del gráfico: solo equivale a la apertura de las 00:00 en H1."
+  ],
+  "ambiguedades": [
+    "Línea 54 y 66: la condición usa Open[0], la apertura de la barra en formación, que el vocabulario no puede expresar porque los desplazamientos solo cuentan barras cerradas. Por eso no se escribe el árbol.",
+    "Línea 54 y 66: Open[StartHour] usa el valor de la hora (9) como índice de barra, de modo que el punto de comparación cambia con la temporalidad del gráfico, que el código no fija (PERIOD_CURRENT).",
+    "Línea 28: Hour() es la hora del servidor, y en gráficos menores de H1 el primer tick de la hora cae en una barra que no coincide con la apertura de la hora.",
+    "Línea 59 y 71: StopLoss y TakeProfit se multiplican por Point, así que son puntos y no pips; la equivalencia en pips depende del bróker."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la apertura de la barra en formación y fijar la temporalidad; ahora mismo la comparación con Open[StartHour] es ambigua.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: falta el operando de apertura de la barra actual y una temporalidad definida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.templatemaker-templatesimplesystem-mq4.717818a5.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "TemplateMaker/TemplateSimpleSystem.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "717818a50c4dc93322ed2b22e34025ec3869db322e0566ea48928d59a3b4da92",
+    "primer_commit": "2018-05-12T21:48:38-04:00",
+    "ultimo_commit": "2018-05-12T21:48:38-04:00",
+    "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T07:33:10-04:00"
+  }
+}

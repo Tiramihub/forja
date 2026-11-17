@@ -1,0 +1,175 @@
+{
+  "nombre": "CCI profundamente bajo con RSI no sobrecomprado",
+  "descripcion": "Entra en largo cuando el CCI de periodo 72 está por debajo de -175 y el RSI de periodo 36 está por debajo de 90. Es una situación que se mantiene mientras se cumplan ambas condiciones. El umbral de RSI es tan alto que casi nunca filtra, así que la entrada depende sobre todo del CCI.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "92-97",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "94",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "94",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 72
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -175,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "95",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "95",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 36
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 90,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "103-108,64-69",
+    "descripcion": "Cierra el largo cuando el CCI de periodo 66 supera -106 y el RSI de periodo 45 supera 88. Además actúan el ROI mínimo escalonado y el stop.",
+    "parametros": {
+      "sell_cci": -106,
+      "sell_cciTime": 66,
+      "sell_rsi": 88,
+      "sell_rsiTime": 45
+    }
+  },
+  "stop": {
+    "fuente_lineas": "41",
+    "descripcion": "Stop fijo del 34,338 % sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.34338
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "43",
+    "descripcion": "ROI mínimo escalonado por tiempo en minutos: 27,058 % al inicio, 8,53 % a los 33, 4,093 % a los 64 y 0 % a los 244.",
+    "parametros": {
+      "roi_minuto_0": 0.27058,
+      "roi_minuto_33": 0.0853,
+      "roi_minuto_64": 0.04093,
+      "roi_minuto_244": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45,57",
+      "nombre": "buy_cci",
+      "valor": -175,
+      "nota": "Sale de buy_params (el default del IntParameter es 100)"
+    },
+    {
+      "fuente_lineas": "46,58",
+      "nombre": "buy_cciTime",
+      "valor": 72,
+      "nota": "Sale de buy_params (el default del IntParameter es 20)"
+    },
+    {
+      "fuente_lineas": "47,59",
+      "nombre": "buy_rsi",
+      "valor": 90,
+      "nota": "Sale de buy_params (el default del IntParameter es 30)"
+    },
+    {
+      "fuente_lineas": "48,60",
+      "nombre": "buy_rsiTime",
+      "valor": 36,
+      "nota": "Sale de buy_params (el default del IntParameter es 26)"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-swinghightosky-py.b5bc2972.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/SwingHighToSky.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b5bc2972a1f872e2e9c7c035da8602f902dbcf744f0bc82b12018689131128e0",
+    "primer_commit": "2021-02-22T12:21:35+01:00",
+    "ultimo_commit": "2022-07-10T11:46:23+02:00",
+    "fecha_publicacion": "2022-07-10T11:46:23+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": "copyright   = \"Free For Use\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:09:35-04:00"
+  }
+}

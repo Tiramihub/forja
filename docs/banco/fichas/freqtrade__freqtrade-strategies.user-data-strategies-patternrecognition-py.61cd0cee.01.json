@@ -1,0 +1,140 @@
+{
+  "nombre": "Patrón de velas TA-Lib CDLHIGHWAVE bajista",
+  "descripcion": "Compra cuando el reconocedor de patrones de velas CDLHIGHWAVE (TA-Lib, velas de onda alta) devuelve -100 en la vela diaria cerrada. El patrón y el valor salen de buy_params. Los demás patrones se calculan pero no se usan. No hay lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "34,60,73",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "32-33,56,59,66",
+      "tipo": "indicador",
+      "nombre": "CDLHIGHWAVE",
+      "en_catalogo": false,
+      "parametros": {
+        "origen": "talib.abstract.CDLHIGHWAVE sobre apertura, máximo, mínimo y cierre; devuelve 0, 100 o -100"
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "minimo": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": -100,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": -100,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "46-52",
+    "descripcion": "Stoploss fijo del 28,8 % y trailing stop de 3,2 % que se activa al alcanzar +8,4 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.288,
+      "trailing_stop_positive": 0.032,
+      "trailing_stop_positive_offset": 0.084,
+      "trailing_only_offset_is_reached": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "38-43",
+    "descripcion": "Tabla ROI decreciente en el tiempo: 93,6 % al inicio, 33,2 % desde el minuto 5271, 8,6 % desde el 18147 y 0 desde el 48152.",
+    "parametros": {
+      "roi_0": 0.936,
+      "roi_5271": 0.332,
+      "roi_18147": 0.086,
+      "roi_48152": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "33,59",
+      "nombre": "buy_pr1",
+      "valor": "CDLHIGHWAVE",
+      "nota": "valor de buy_params; el default de CategoricalParameter sería prs[0]"
+    },
+    {
+      "fuente_lineas": "34,60",
+      "nombre": "buy_vol1",
+      "valor": -100,
+      "nota": "valor de buy_params; el default de CategoricalParameter sería 0"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La igualdad con -100 se expresa como 'entre' con mínimo y máximo iguales a -100.",
+    "CDLHIGHWAVE no está en el catálogo de Forja y hay que añadirlo o definirlo para evaluar la regla.",
+    "La señal de la vela diaria cerrada entra en la apertura de la siguiente."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "El patrón de velas CDLHIGHWAVE no está en el catálogo de indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "El patrón de velas CDLHIGHWAVE no está en el catálogo de indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-patternrecognition-py.61cd0cee.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/PatternRecognition.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "61cd0cee2e6a0bc104e053dbe37bd82aac4f2739ed80a05f89e47f4e89a0f8b5",
+    "primer_commit": "2022-05-19T16:29:57+04:30",
+    "ultimo_commit": "2022-07-10T15:14:30+02:00",
+    "fecha_publicacion": "2022-07-10T15:14:30+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:08:03-04:00"
+  }
+}

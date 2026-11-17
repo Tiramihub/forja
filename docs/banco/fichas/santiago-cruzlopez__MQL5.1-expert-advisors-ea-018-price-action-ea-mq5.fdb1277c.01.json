@@ -1,0 +1,195 @@
+{
+ "nombre": "Patrón de 2 barras contrario con ruptura en la barra siguiente",
+ "descripcion": "Al abrir una barra nueva se examina la barra recién cerrada. Si es bajista y cierra por debajo del mínimo de la barra anterior, se arma una compra en el máximo de esa barra. Si es alcista y cierra por encima del máximo de la anterior, se arma una venta en su mínimo. La entrada a mercado se ejecuta en cuanto el ask alcanza el nivel de compra, o el bid cae al nivel de venta, durante la barra siguiente. El nivel se descarta al abrir la barra siguiente.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "107",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "107",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "107",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "minimo",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "106",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "106",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "106",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "maximo",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "42,78-95",
+  "descripcion": "En la primera barra nueva se cierra la posición si va en beneficio, o si se abrió antes de la barra situada 10 barras atrás. No hay stop ni objetivo.",
+  "parametros": {
+   "OldBarIndex": 10
+  }
+ },
+ "stop": null,
+ "objetivo": null,
+ "filtros": [
+  {
+   "fuente_lineas": "63,124-145",
+   "descripcion": "Solo opera si el mercado está abierto según las sesiones de negociación del símbolo, con la hora del servidor.",
+   "parametros": {}
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "34",
+   "nombre": "Inp_LotSize",
+   "valor": 0.01,
+   "nota": "volumen"
+  },
+  {
+   "fuente_lineas": "33",
+   "nombre": "EA_Magic",
+   "valor": 250128,
+   "nota": "número mágico"
+  },
+  {
+   "fuente_lineas": "42",
+   "nombre": "OldBarIndex",
+   "valor": 10,
+   "nota": "barras máximas de permanencia"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "El disparo compara ask/bid tick a tick con el nivel de la barra anterior. Con barras solo se aproxima con máximo/mínimo y no se distingue el spread."
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "El árbol describe solo la barra de señal (desplazamiento 0 = barra recién cerrada, 1 = la anterior).",
+  "El disparo no está en el árbol: entra dentro de la barra siguiente, cuando el ask alcanza el máximo de la barra de señal (compra) o el bid cae al mínimo (venta). Para evaluar al cierre habría que usar el máximo o mínimo de la barra de entrada frente al nivel.",
+  "La entrada puede darse al instante en la apertura si hay hueco.",
+  "Los comentarios hablan de D1, pero el código usa la temporalidad del gráfico."
+ ],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Definir cómo se aproxima el disparo intrabarra (máximo/mínimo de la barra siguiente frente al nivel) y el precio de entrada; el árbol solo recoge la barra de señal.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Disparo con ticks y salida por beneficio o antigüedad no cubiertos por el árbol; no hay control de posiciones ya abiertas.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-018-price-action-ea-mq5.fdb1277c.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "1_Expert_Advisors_EA/018_Price_Action_EA.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "fdb1277c13d7dc35437cdd91e6e1b7ddc044019e956feac58f7adf323663d551",
+  "primer_commit": "2026-01-05T22:14:48-05:00",
+  "ultimo_commit": "2026-01-05T22:14:48-05:00",
+  "fecha_publicacion": "2026-01-05T22:14:48-05:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "#property copyright \"Santiago Cruz, AlgoNet Inc.\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:23:58-04:00"
+ }
+}

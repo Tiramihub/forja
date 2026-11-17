@@ -1,0 +1,299 @@
+{
+ "nombre": "Cruce TSI con filtro de orden de EMA 50/100",
+ "descripcion": "Al abrir cada barra nueva, compra si la EMA(50) está por encima de la EMA(100) en la barra recién cerrada y la línea principal del indicador personalizado TSI_CD cruzó por encima de su línea de señal. Vende en el caso simétrico: EMA(50) por debajo de EMA(100) y cruce a la baja de TSI. Solo abre si no hay posición del mismo lado, y con Close_opposite desactivado además exige que no haya ninguna posición abierta.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "273-279",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "273",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "112,273",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "111,273",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 100
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "275",
+    "op": "cruza_arriba",
+    "a": {
+     "fuente_lineas": "109,206",
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 2 (TSI_mline)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "109,206",
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 3 (TSI_sline)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "282-288",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "282",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "112,282",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "111,282",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 100
+     },
+     "salida": "valor",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "284",
+    "op": "cruza_abajo",
+    "a": {
+     "fuente_lineas": "109,206",
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 2 (TSI_mline)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "109,206",
+     "tipo": "indicador",
+     "nombre": "TSI_CD",
+     "en_catalogo": false,
+     "parametros": {
+      "ema1": 25,
+      "ema2": 13,
+      "sMAp": 10,
+      "MAmode": "ema"
+     },
+     "salida": "buffer 3 (TSI_sline)",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "247-270,423-555",
+  "descripcion": "Opcional (Close_opposite=false por defecto): cierra la posición cuando TSI cruza en sentido contrario. Además hay breakeven y trailing activados por defecto.",
+  "parametros": {
+   "Close_opposite": false,
+   "UseBreakEven": true,
+   "WhenToBreak": 20,
+   "BreakBy": 5,
+   "UseTrailing": true,
+   "WhenToTrail": 50,
+   "TrailBy": 20
+  }
+ },
+ "stop": {
+  "fuente_lineas": "24,128-137,213-221,393,413",
+  "descripcion": "Stop fijo de 46 pips (ajustado x10 en 3/5 dígitos) o ATR x multiplicador si UseATR_MM; con Close_opposite activo la orden se abre sin SL ni TP.",
+  "parametros": {
+   "Stoploss": 46,
+   "UseATR_MM": false,
+   "ATR_Multiplier": 1.0
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "25,129,393,413",
+  "descripcion": "Take profit fijo de 140 pips.",
+  "parametros": {
+   "TakeProfit": 140
+  }
+ },
+ "filtros": [],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "66",
+   "nombre": "ema1",
+   "valor": 25,
+   "nota": "primer suavizado de TSI_CD"
+  },
+  {
+   "fuente_lineas": "67",
+   "nombre": "ema2",
+   "valor": 13,
+   "nota": "segundo suavizado de TSI_CD"
+  },
+  {
+   "fuente_lineas": "70",
+   "nombre": "sMAp",
+   "valor": 10,
+   "nota": "periodo de la línea de señal"
+  },
+  {
+   "fuente_lineas": "71",
+   "nombre": "MAmode",
+   "valor": "MODE_EMA",
+   "nota": "método de la señal"
+  },
+  {
+   "fuente_lineas": "74",
+   "nombre": "MAPeriod1",
+   "valor": 100,
+   "nota": "MA larga"
+  },
+  {
+   "fuente_lineas": "76",
+   "nombre": "MAMethod1",
+   "valor": "MODE_EMA",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "77",
+   "nombre": "MAPeriod2",
+   "valor": 50,
+   "nota": "MA corta"
+  },
+  {
+   "fuente_lineas": "79",
+   "nombre": "MAMethod2",
+   "valor": "MODE_EMA",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "75,78",
+   "nombre": "MAShift1/MAShift2",
+   "valor": 0,
+   "nota": "sin desplazamiento"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "si",
+  "motivo": "Opción UseMrtingale (desactivada por defecto) que multiplica el lote tras pérdidas, o tras ganancias en modo antimartingala (líneas 43-46, 565-566, 590-663)."
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "TSI_CD es un indicador personalizado cuyo código no se incluye, y no se puede comprobar si repinta."
+ },
+ "cambios": [
+  "Se decide al abrir la barra nueva con los índices 1 y 2 de los buffers; en la ficha son desplazamiento 0 y 1.",
+  "La condición previa del cruce es estricta (TSI < señal en la barra anterior), mientras que cruza_arriba/abajo admite igualdad.",
+  "Los indicadores de las banderas HaveLongPosition/HaveShortPosition no se ponen a falso cuando no hay posición (líneas 340-358), lo que puede bloquear entradas posteriores; hay que reproducir la entrada con estado de posición limpio."
+ ],
+ "ambiguedades": [
+  "TSI_CD es un indicador personalizado que no se incluye en el fichero; no se conoce su cálculo ni qué representan los buffers 2 y 3 más allá de los nombres de variable TSI_mline y TSI_sline (líneas 109, 206).",
+  "La comprobación de handles (línea 121) usa && y compara MAHandle2<2, y OnInit devuelve 0 en vez de fallo: no se puede garantizar que los handles sean válidos."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Falta el código del indicador TSI_CD (cálculo, buffers 2 y 3 y si repinta); no está en el catálogo.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Lo mismo que en binaria, más la opción de martingala y la gestión de breakeven y trailing.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-04-tsi-ma-trend-ea-mq5.56173dbd.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "1_Expert_Advisors_EA/04_TSI_MA_Trend_EA.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "56173dbd1b5f0573e4228a23f3b46bda770205c43d61586d6931db24082fa41b",
+  "primer_commit": "2024-12-03T13:42:56-05:00",
+  "ultimo_commit": "2025-04-16T11:54:33-04:00",
+  "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:24:59-04:00"
+ }
+}

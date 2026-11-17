@@ -1,0 +1,332 @@
+{
+ "nombre": "BinHV45: caída brusca bajo la banda de Bollinger(40)",
+ "descripcion": "Compra cuando el cierre cae con fuerza por debajo de la banda inferior de Bollinger de 40 periodos de la barra anterior. Exige que la banda sea ancha (más de 0,8 % del cierre), que la caída del cierre frente a la barra anterior supere el 1,75 %, que el cierre esté cerca del mínimo de la barra y que el cierre sea menor o igual que el de la barra previa.",
+ "lados_fuente": "largo",
+ "entrada_larga": {
+  "fuente_lineas": "52-58",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "36-38,54",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "bollinger",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 40,
+       "desviaciones": 2.0
+      },
+      "salida": "media",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "indicador",
+      "nombre": "bollinger",
+      "en_catalogo": true,
+      "parametros": {
+       "periodo": 40,
+       "desviaciones": 2.0
+      },
+      "salida": "inferior",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "producto",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0.008,
+      "unidad": "ninguna"
+     }
+    }
+   },
+   {
+    "fuente_lineas": "39,55",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 1,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "producto",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0.0175,
+      "unidad": "ninguna"
+     }
+    }
+   },
+   {
+    "fuente_lineas": "40,56",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "minimo",
+      "desplazamiento": 0,
+      "temporalidad": null
+     }
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "producto",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "resta",
+      "a": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 40,
+        "desviaciones": 2.0
+       },
+       "salida": "media",
+       "desplazamiento": 0,
+       "temporalidad": null
+      },
+      "b": {
+       "fuente_lineas": null,
+       "tipo": "indicador",
+       "nombre": "bollinger",
+       "en_catalogo": true,
+       "parametros": {
+        "periodo": 40,
+        "desviaciones": 2.0
+       },
+       "salida": "inferior",
+       "desplazamiento": 0,
+       "temporalidad": null
+      }
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0.25,
+      "unidad": "ninguna"
+     }
+    }
+   },
+   {
+    "fuente_lineas": "57",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 40,
+      "desviaciones": 2.0
+     },
+     "salida": "inferior",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "58",
+    "op": "menor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 1,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": null,
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "31,69-76",
+  "descripcion": "Sale cuando el cierre supera la banda media de Bollinger(20) calculada sobre el precio típico, solo si hay beneficio.",
+  "parametros": {
+   "exit_profit_only": true
+  }
+ },
+ "stop": {
+  "fuente_lineas": "27",
+  "descripcion": "Stop fijo del 5 %.",
+  "parametros": {
+   "stoploss": -0.05
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "24-26",
+  "descripcion": "ROI mínimo del 5 % desde el inicio.",
+  "parametros": {
+   "minimal_roi": 0.05
+  }
+ },
+ "filtros": [],
+ "temporalidad": "M5",
+ "clase_activo": "cripto",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "36",
+   "nombre": "window_size",
+   "valor": 40,
+   "nota": "periodo de Bollinger sobre el cierre"
+  },
+  {
+   "fuente_lineas": "36",
+   "nombre": "num_of_std",
+   "valor": 2,
+   "nota": "desviaciones"
+  },
+  {
+   "fuente_lineas": "54",
+   "nombre": "umbral_bbdelta",
+   "valor": 0.008,
+   "nota": "fracción del cierre"
+  },
+  {
+   "fuente_lineas": "55",
+   "nombre": "umbral_closedelta",
+   "valor": 0.0175,
+   "nota": "fracción del cierre"
+  },
+  {
+   "fuente_lineas": "56",
+   "nombre": "umbral_tail",
+   "valor": 0.25,
+   "nota": "fracción de bbdelta"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Se omite la guarda 'lower.shift() > 0' (solo cubre el calentamiento del indicador, línea 53).",
+  "El valor absoluto de closedelta se escribe como cierre[1] - cierre[0]: equivale porque la última condición obliga a cierre <= cierre[1].",
+  "El valor absoluto de tail se escribe como cierre - mínimo (siempre >= 0).",
+  "bbdelta se escribe como media - inferior de Bollinger(40, 2)."
+ ],
+ "ambiguedades": [
+  "Líneas 11-14: la desviación típica es la de pandas rolling().std() (muestral, ddof=1); no consta que el 'bollinger' del catálogo use la misma, así que la banda podría diferir ligeramente."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Confirmar que la desviación típica del catálogo coincide con la muestral (ddof=1) de pandas.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "duda",
+  "falta": "Confirmar que la desviación típica del catálogo coincide con la muestral (ddof=1) de pandas.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-combinedbinhand.320a9fa6.01",
+ "fuente": {
+  "repo_id": "freqtrade__freqtrade-strategies",
+  "ruta": "user_data/strategies/berlinguyinca/CombinedBinHAndCluc.py",
+  "url": "https://github.com/freqtrade/freqtrade-strategies",
+  "licencia": "GPL-3.0",
+  "sha256": "320a9fa66908be063b874bd33221b1fc61c30cdb9bc092a5b0e8024c090b1d53",
+  "primer_commit": "2018-06-27T09:42:54-07:00",
+  "ultimo_commit": "2022-07-10T11:44:41+02:00",
+  "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+  "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+  "licencia_cabecera": null
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+  "fecha": "2026-11-16T08:12:25-04:00"
+ }
+}

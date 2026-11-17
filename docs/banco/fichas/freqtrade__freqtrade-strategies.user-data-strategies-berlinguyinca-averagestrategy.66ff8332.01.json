@@ -1,0 +1,138 @@
+{
+  "nombre": "Cruce de EMA rápida sobre EMA lenta",
+  "descripcion": "Compra cuando la media exponencial corta (8 por defecto) cruza por encima de la media exponencial larga (21 por defecto) al cierre de la vela de 4 horas. Solo lado largo; la salida es el cruce inverso.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "54-57",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "35,55",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 8
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "36,56",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 21
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "72-78",
+    "descripcion": "Cierra la posición larga cuando la EMA larga cruza por encima de la EMA corta (cruce inverso).",
+    "parametros": {
+      "buy_range_short": 8,
+      "buy_range_long": 21
+    }
+  },
+  "stop": {
+    "fuente_lineas": "30",
+    "descripcion": "Stop loss fijo del 20 %.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-26",
+    "descripcion": "ROI mínimo del 50 % desde el inicio (tabla minimal_roi con una sola entrada en el minuto 0).",
+    "parametros": {
+      "minimal_roi_minuto_0": 0.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "buy_range_short",
+      "valor": 8,
+      "nota": "IntParameter(5, 20) default; no hay buy_params que lo sobrescriba"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "buy_range_long",
+      "valor": 21,
+      "nota": "IntParameter(20, 120) default; no hay buy_params que lo sobrescriba"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La condición volume > 0 es una guarda de datos y se omite del árbol."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-averagestrategy.66ff8332.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/AverageStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "66ff83323d1636d3c3462c50c6eda23b316cc7c16a5f7c43235c3ec68a76429d",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:10:41-04:00"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "nombre": "Comparación de aperturas pasadas con exclusión mutua largo/corto",
+  "descripcion": "En cada barra nueva compara dos pares de aperturas pasadas, uno para el lado largo (Long_Back_1 contra Long_Back_2) y otro para el corto (Short_Back_1 contra Short_Back_2). La condición larga se activa si la apertura de la primera barra es mayor que la de la segunda, y la corta funciona igual con sus propios índices. Compra si solo está activa la larga, vende si solo está activa la corta, y cierra la posición cuando ambas condiciones coinciden (las dos activas o las dos inactivas). Solo evalúa si los dos índices de algún par son distintos.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "96-99",
+    "descripcion": "Cierra la posición abierta cuando la condición larga y la corta son iguales, o en la primera pasada tras la fecha de división forward.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "70,84,88",
+      "descripcion": "Solo evalúa si Long_Back_1 != Long_Back_2 o Short_Back_1 != Short_Back_2; no opera en la primera pasada y solo abre si no hay orden abierta con el mismo símbolo y número mágico.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; en MQL4 vale 0 por omisión, pensado para optimizarse"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado; en MQL4 vale 0 por omisión, pensado para optimizarse"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern sin valor asignado; en MQL4 vale 0 por omisión, pensado para optimizarse"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern sin valor asignado; en MQL4 vale 0 por omisión, pensado para optimizarse"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "36,47",
+      "nombre": "num_trades_thresh",
+      "valor": 1,
+      "nota": "se usa como número mágico"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "split_datetime",
+      "valor": 0,
+      "nota": "fecha de división backtest/forward"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva; Open[k] equivale a desplazamiento k-1 respecto a la barra recién cerrada, y Open[0] es la apertura de la barra nueva."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 no tienen valor por defecto en el código (líneas 25-28; en MQL4 serían 0 y la regla nunca operaría), así que no se pueden fijar los desplazamientos de Open[] ni escribir el árbol.",
+    "Si algún índice vale 0, Open[0] es la apertura de la barra en formación, que no se puede expresar como barra cerrada (línea 76, 80).",
+    "El cierre por primera pasada forward depende de una comparación de mes y día con split_datetime (línea 62) que no se puede montar y cuya zona horaria no está clara."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores de los cuatro índices Back, que son parámetros de optimización sin valor por defecto.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de los cuatro índices Back; además la salida depende de la igualdad de condiciones.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.indiadiscretemodelmaker-mq4.e3fc9c24.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "IndiaDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "e3fc9c24bc64b3f98c0c8f3dd54fdd75f71a31914283f2d27cbce4c4bb46d285",
+    "primer_commit": "2018-10-08T20:16:11-04:00",
+    "ultimo_commit": "2018-10-08T20:16:11-04:00",
+    "fecha_publicacion": "2018-10-08T20:16:11-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:46:59-04:00"
+  }
+}

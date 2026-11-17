@@ -1,0 +1,118 @@
+{
+  "nombre": "Ruptura de fractal a favor de la tendencia de EMA",
+  "descripcion": "En cada barra nueva compara la EMA rápida (10) con la lenta (20) de la barra recién cerrada. Si la rápida está por encima y hay un fractal alto en la barra situada 3 posiciones atrás, coloca una orden stop de compra en el máximo de ese fractal. Con la rápida por debajo y un fractal bajo, coloca una stop de venta en su mínimo. Cada barra cancela la orden pendiente anterior del mismo tipo y la sustituye.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "108,113",
+    "descripcion": "Largo: mínimo de la barra del fractal (índice 3). Corto: máximo de esa misma barra.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "122",
+    "descripcion": "Take profit a una distancia del precio de entrada igual a la distancia al stop multiplicada por la razón TP/SL (1.5).",
+    "parametros": {
+      "InpTPSLRatio": 1.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "47",
+      "nombre": "InpFastMAPeriod",
+      "valor": 10,
+      "nota": "EMA rápida sobre cierre; línea 47 de Fractal EMA.mqh"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "InpSlowMAPeriod",
+      "valor": 20,
+      "nota": "EMA lenta sobre cierre; línea 48 de Fractal EMA.mqh"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "InpTPSLRatio",
+      "valor": 1.5,
+      "nota": "razón objetivo/stop; línea 49 de Fractal EMA.mqh"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "InpVolume",
+      "valor": 0.0,
+      "nota": "tamaño de operación; el autor lo deja a cero a propósito; línea 36 de Default Inputs.mqh"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada es una orden stop pendiente en el nivel del fractal; para evaluarla al cierre habría que sustituirla por una entrada a mercado al romper ese nivel, y eso no es lo que hace la fuente.",
+    "La decisión se toma solo en la apertura de barra nueva: EMA con índice 1 (barra recién cerrada, desplazamiento 0) y fractal con índice 3 (desplazamiento 2)."
+  ],
+  "ambiguedades": [
+    "La condición de que exista un fractal (valor distinto de EMPTY_VALUE en el índice 3, líneas 102-111 de Expert.mqh) no se puede escribir con el vocabulario de condiciones; se deja sin árbol en lugar de inventar una comparación.",
+    "Las clases CIndicatorMA, CIndicatorFractal y CExpertBase (GetData, mNewBar, Trade.OrderOpen) están en Framework_3.04, que no se incluye, así que no se puede confirmar cómo se calculan los buffers ni qué es el fractal (líneas 100-103 de Expert.mqh).",
+    "La entrada depende de que el precio toque el nivel del fractal (orden stop), no de una condición evaluable al cierre de barra (líneas 108 y 113 de Expert.mqh)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Entrada con orden pendiente stop en el nivel del fractal, condición de existencia de fractal no expresable en el árbol y librería de framework no disponible.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente, ambigüedades sin resolver y framework no incluido.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__220313_fractal_ema_robot.experts-orchard-fractal-ema-fractal-ema-mq5.9c4bc371.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__220313_fractal_ema_robot",
+    "ruta": "Experts/Orchard/Fractal EMA/Fractal EMA.mq5",
+    "url": "https://github.com/OrchardForexTutorials/220313_fractal_ema_robot",
+    "licencia": "GPL-3.0",
+    "sha256": "9c4bc371b84bf79cfa519b299d7845f61121e1a0b67e6d25a9509247c609e152",
+    "primer_commit": "2022-03-11T12:38:44+11:00",
+    "ultimo_commit": "2022-03-11T12:38:44+11:00",
+    "fecha_publicacion": "2022-03-11T12:38:44+11:00",
+    "repo_commit": "387d77db3ed3463af04c0bd537c728364014d103",
+    "licencia_cabecera": "*\tCopyright 2022, Orchard Forex"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:15:04-04:00"
+  }
+}

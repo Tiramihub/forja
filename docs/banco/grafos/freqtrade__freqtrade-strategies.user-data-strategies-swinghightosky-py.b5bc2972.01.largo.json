@@ -1,0 +1,135 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-c863a6e7dd55a909",
+  "nombre": "Banco: CCI profundamente bajo con RSI no sobrecomprado (largo)",
+  "timeframe": "M15",
+  "nodos": [
+    {
+      "id": "cci1",
+      "tipo": "indicador.cci",
+      "entradas": {},
+      "params": {
+        "periodo": {
+          "valor": 72,
+          "optimizable": false
+        },
+        "precio": {
+          "valor": "bid",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -175.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "cci1.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "rsi1",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 36,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte2",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 90.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "cte2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2022-07-10T11:46:23+02:00\", \"ficha_id\": \"freqtrade__freqtrade-strategies.user-data-strategies-swinghightosky-py.b5bc2972.01\", \"fuente\": {\"repo_id\": \"freqtrade__freqtrade-strategies\", \"ruta\": \"user_data/strategies/SwingHighToSky.py\", \"sha256\": \"b5bc2972a1f872e2e9c7c035da8602f902dbcf744f0bc82b12018689131128e0\", \"url\": \"https://github.com/freqtrade/freqtrade-strategies\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "nombre": "MACD sobre señal con CCI bajo",
+  "descripcion": "Compra mientras la línea MACD está por encima de su línea de señal y el CCI (periodo por defecto de talib) está en o por debajo de un umbral negativo (-48, valor de buy_params). Es una situación que se mantiene, no un cruce. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "79-85",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "81",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "65-66",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "65,67",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "82",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "69",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -48,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "95-101",
+    "descripcion": "Sale en largo cuando el MACD está por debajo de su señal y el CCI es mayor o igual a 687; además actúa el ROI mínimo escalonado.",
+    "parametros": {
+      "sell_cci": 687
+    }
+  },
+  "stop": {
+    "fuente_lineas": "45",
+    "descripcion": "Stoploss fijo del 30 %",
+    "parametros": {
+      "stoploss": -0.3
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "36-41",
+    "descripcion": "ROI mínimo escalonado: 5 % de inicio, 4 % a los 20 min, 3 % a los 30 min, 1 % a los 60 min",
+    "parametros": {
+      "roi_0_min": 0.05,
+      "roi_20_min": 0.04,
+      "roi_30_min": 0.03,
+      "roi_60_min": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "50,55",
+      "nombre": "buy_cci",
+      "valor": -48,
+      "nota": "Sale de buy_params (línea 55); el default de IntParameter es -50"
+    },
+    {
+      "fuente_lineas": "51,60",
+      "nombre": "sell_cci",
+      "valor": 687,
+      "nota": "Sale de sell_params (línea 60); el default de IntParameter es 100. Solo para la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La condición volume > 0 (líneas 83 y 99) es una guarda de datos y se omite",
+    "MACD y CCI se llaman con los parámetros por defecto de talib (MACD 12/26/9, CCI 14), que coinciden con el catálogo; el precio de entrada de CCI de talib es máximo/mínimo/cierre"
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-macdstrategy-py.4b36b811.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/MACDStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4b36b81126b30331c26bc91ec03eefbeea4d44acd12bcfb58a83858b01a067f6",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T15:14:30+02:00",
+    "fecha_publicacion": "2022-07-10T15:14:30+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:12:47-04:00"
+  }
+}

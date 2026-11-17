@@ -1,0 +1,162 @@
+{
+ "nombre": "RSI(14) con umbral 30: venta por encima, compra por debajo",
+ "descripcion": "Con el RSI(14) de la barra cerrada, vende mientras esté por encima de 30 y compra cuando sea 30 o menos, porque la segunda rama (RSI < 70) siempre se cumple si no se cumple la primera. Cierra la posición contraria antes de abrir y vuelve a entrar si no hay posición. La lógica parece invertida respecto a un RSI clásico de sobrecompra/sobreventa. Además el handle del indicador queda sin inicializar por un error de ámbito.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "40,54",
+  "op": "menor_igual",
+  "a": {
+   "fuente_lineas": "20,38",
+   "tipo": "indicador",
+   "nombre": "rsi",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": null,
+   "tipo": "constante",
+   "valor": 30,
+   "unidad": "ninguna"
+  }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "40",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "20,38",
+   "tipo": "indicador",
+   "nombre": "rsi",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 14
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": null,
+   "tipo": "constante",
+   "valor": 30,
+   "unidad": "ninguna"
+  }
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "41-47,55-61",
+  "descripcion": "Cierra la posición abierta cuando la condición pasa al lado contrario (compra se cierra si RSI > 30; venta se cierra si RSI <= 30), y abre la contraria.",
+  "parametros": {}
+ },
+ "stop": {
+  "fuente_lineas": "76-87",
+  "descripcion": "Stop fijo de 0.003 en precio bajo la apertura en compras y de 0.005 sobre la apertura en ventas, colocado tras abrir si no hay SL.",
+  "parametros": {
+   "sl_compra": 0.003,
+   "sl_venta": 0.005
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "76-87",
+  "descripcion": "Take profit fijo de 0.005 en precio sobre la apertura en compras y de 0.003 bajo la apertura en ventas.",
+  "parametros": {
+   "tp_compra": 0.005,
+   "tp_venta": 0.003
+  }
+ },
+ "filtros": [],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "20",
+   "nombre": "periodo RSI",
+   "valor": 14,
+   "nota": "iRSI con PRICE_CLOSE sobre el periodo del gráfico"
+  },
+  {
+   "fuente_lineas": "40,54",
+   "nombre": "umbral",
+   "valor": 30,
+   "nota": "Venta si RSI > 30; el umbral 70 es redundante"
+  },
+  {
+   "fuente_lineas": "50,64",
+   "nombre": "lote",
+   "valor": 0.01,
+   "nota": "Lote fijo"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Se evalúa en cada tick pero lee la barra 1 (la última cerrada); se evalúa al cierre de la barra y se entra en la siguiente.",
+  "Se interpreta el RSI de la barra cerrada como desplazamiento 0."
+ ],
+ "ambiguedades": [
+  "Línea 20: iRSI se asigna a una variable local que oculta al handle global (línea 14); el global queda en 0 y CopyBuffer (línea 38) no obtendría datos, con lo que rsi[0] fallaría. El código tal como está no funciona; no se sabe si la intención era usar el handle global.",
+  "Líneas 40 y 54: la rama else-if (RSI < 70) es redundante, así que la lógica real es compra con RSI <= 30 y venta con RSI > 30; no está claro si el autor pretendía un umbral de 70 para ventas y 30 para compras."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Corregir el handle del RSI y aclarar la intención de los umbrales 30/70.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Corregir el handle del RSI y aclarar la intención de los umbrales 30/70.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-01-rsi-v1-ea-mq5.cd16b99f.01",
+ "fuente": {
+  "repo_id": "santiago-cruzlopez__MQL5",
+  "ruta": "1_Expert_Advisors_EA/01_RSI_V1_EA.mq5",
+  "url": "https://github.com/santiago-cruzlopez/MQL5",
+  "licencia": "MIT",
+  "sha256": "cd16b99fce0c9b5582ccafe719600fd170dbe7575eb2903930978ed5feeeabba",
+  "primer_commit": "2024-11-14T11:00:08-05:00",
+  "ultimo_commit": "2025-04-16T11:54:33-04:00",
+  "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+  "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+  "licencia_cabecera": "//|                                  Copyright 2024, MetaQuotes Ltd. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-15T22:24:07-04:00"
+ }
+}

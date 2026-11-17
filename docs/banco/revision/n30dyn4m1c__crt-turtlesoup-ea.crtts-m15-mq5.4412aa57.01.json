@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa franjas ni horas. Solo usa iTime(…,1) en la línea 54 para detectar la barra nueva, y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTimer evalúa una vez por barra cerrada (líneas 54-56) con las barras 1 y 2, y la entrada de referencia es la apertura de la barra 0 (línea 92). La ficha pone cierre_barra y lo explica en cambios. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa OHLC de barras cerradas (shift 1 y 2) y ningún indicador. La barra 0 solo se usa como precio de entrada de referencia. repinta=no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "TimeFrame=PERIOD_M15 (línea 10) y WickFactor=3.0 (línea 11) coinciden con la ficha. La constante 3.0 de los árboles es el valor por defecto de WickFactor."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (líneas 91-98) y cortos (101-108) con lógica espejo. La ficha dice ambos y el árbol corto es el simétrico del largo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El patrón de dos velas se evalúa una vez por barra cerrada, así que es un evento. Los operadores estrictos coinciden con el código: c1>o1, c2<o2, l1<l2 y c1>c2 en largo, y sus inversos en corto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El desplazamiento 0 de la ficha es la barra recién cerrada (shift 1 de MQL) y el 1 es la vela de rango (shift 2). La mecha inferior es min(o,c)-l, que en una vela alcista es apertura-mínimo, y la superior es h-max(o,c), que en una bajista es máximo-apertura. Ambas se comparan con 3*cuerpo, y el cuerpo sale como cierre-apertura en largo y apertura-cierre en corto, como en el código."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "n30dyn4m1c__crt-turtlesoup-ea.crtts-m15-mq5.4412aa57.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:45:51-04:00",
+  "resolucion": null
+}

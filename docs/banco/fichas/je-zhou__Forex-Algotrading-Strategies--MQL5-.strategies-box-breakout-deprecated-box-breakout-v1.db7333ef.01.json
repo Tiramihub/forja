@@ -1,0 +1,318 @@
+{
+  "nombre": "Ruptura de la caja de la sesión asiática/pre-Londres (Box Breakout)",
+  "descripcion": "Calcula el máximo y el mínimo de las barras M5 entre las 03:00 y las 07:30. Después, hasta las 17:30, deja una orden stop de compra en el máximo del rango o una de venta en el mínimo. Con TradeWithTrend activo solo pone la orden del lado de la tendencia, dada por la SMMA(60) frente a la SMA(200) en H1. Si se desactiva, pone las dos órdenes y cancela la restante cuando se alcanza el límite diario de 1 operación.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "611-621,671",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "613,946-950",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "949",
+          "tipo": "indicador",
+          "nombre": "smma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "949",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "671",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rango_sesion",
+          "en_catalogo": true,
+          "parametros": {
+            "desde_hora": 3,
+            "desde_minuto": 0,
+            "hasta_hora": 7,
+            "hasta_minuto": 30
+          },
+          "salida": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "611-624,710",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "614,946-952",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "951",
+          "tipo": "indicador",
+          "nombre": "smma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "951",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "710",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rango_sesion",
+          "en_catalogo": true,
+          "parametros": {
+            "desde_hora": 3,
+            "desde_minuto": 0,
+            "hasta_hora": 7,
+            "hasta_minuto": 30
+          },
+          "salida": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "563-574,747-797",
+    "descripcion": "Cierra todas las posiciones a las 19:55 hora del servidor. Además hay un stop dinámico: al 75% del riesgo en beneficio, el SL pasa a apertura +/- 25 puntos.",
+    "parametros": {
+      "ClosePositionsHour": 19,
+      "ClosePositionsMinute": 55,
+      "TslTriggerFactor": 0.75,
+      "TslPoints": 25
+    }
+  },
+  "stop": {
+    "fuente_lineas": "650,689",
+    "descripcion": "El stop está en el lado opuesto del rango: mínimo para compras, máximo para ventas.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "655-661,704-708",
+    "descripcion": "Sin TP por defecto. Si TpFactor>0, usa el tamaño del rango por el factor. Si no, usa TpPoints, que es 0 por defecto.",
+    "parametros": {
+      "TpFactor": 0,
+      "TpPoints": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "822-838",
+      "descripcion": "Las órdenes solo se colocan entre las 07:30 y las 17:30 (hora del servidor), con caducidad a las 17:30.",
+      "parametros": {
+        "RangeEndHour": 7,
+        "RangeEndMinute": 30,
+        "StopTradingHour": 17,
+        "StopTradingMinute": 30
+      }
+    },
+    {
+      "fuente_lineas": "460-470,596-599",
+      "descripcion": "Máximo de 1 operación ejecutada al día. Al alcanzarlo se cancelan las órdenes pendientes.",
+      "parametros": {
+        "MaxTradesPerDay": 1
+      }
+    },
+    {
+      "fuente_lineas": "130-136",
+      "descripcion": "Los fines de semana no se calcula el rango.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "56",
+      "nombre": "RangeTimeframe",
+      "valor": "PERIOD_M5",
+      "nota": "timeframe del cálculo del rango"
+    },
+    {
+      "fuente_lineas": "57-58",
+      "nombre": "RangeStartHour/Minute",
+      "valor": "03:00",
+      "nota": "inicio del rango"
+    },
+    {
+      "fuente_lineas": "59-60",
+      "nombre": "RangeEndHour/Minute",
+      "valor": "07:30",
+      "nota": "fin del rango"
+    },
+    {
+      "fuente_lineas": "61-62",
+      "nombre": "StopTradingHour/Minute",
+      "valor": "17:30",
+      "nota": "caducidad de las órdenes"
+    },
+    {
+      "fuente_lineas": "63-64",
+      "nombre": "ClosePositionsHour/Minute",
+      "valor": "19:55",
+      "nota": "cierre forzado"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "TradeWithTrend",
+      "valor": true,
+      "nota": "solo una orden según la tendencia"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "TrendMaTimeframe",
+      "valor": "PERIOD_H1",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "46-47",
+      "nombre": "SlowTrendMa",
+      "valor": "SMA 200",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48-49",
+      "nombre": "FastTrendMa",
+      "valor": "SMMA 60",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "RangeBuffer",
+      "valor": 0,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "RiskPercent",
+      "valor": 0.5,
+      "nota": "lote por riesgo"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "MaxTradesPerDay",
+      "valor": 1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El rango del día en curso se recalcula con TimeCurrent mientras dura la ventana de rango, aunque las órdenes se colocan después de las 07:30."
+  },
+  "cambios": [
+    "La entrada es una orden stop pendiente en el máximo o mínimo del rango. Para evaluarla al cierre de la barra habría que sustituirla por una ruptura detectada en una barra cerrada.",
+    "Se llama a TradeLogic en cada tick mientras no hay posiciones ni órdenes."
+  ],
+  "ambiguedades": [
+    "Línea 946-949: CopyBuffer(...,1,2,...) sobre un array no declarado como serie. El índice 0 sería la barra H1 de desplazamiento 2, no la recién cerrada. Se ha interpretado como desplazamiento 1 y conviene confirmarlo.",
+    "Líneas 57-64: las horas usan TimeCurrent, es decir, la hora del servidor, sin conversión. No se indica la zona del bróker.",
+    "Líneas 177-206: el rango usa iBarShift/iHighest sobre M5 con límites de tiempo. No está claro si la barra de las 07:30 queda dentro o fuera del rango.",
+    "Línea 26: el parámetro Timeframe no se usa en la lógica, y el gráfico es la temporalidad de ejecución."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente y tiene ambigüedades de desplazamiento y de zona horaria.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente, ambigüedades, y el gestor de stop dinámico y la gestión de órdenes no son reproducibles tal cual.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-zhou__Forex-Algotrading-Strategies--MQL5-.strategies-box-breakout-deprecated-box-breakout-v1.db7333ef.01",
+  "fuente": {
+    "repo_id": "je-zhou__Forex-Algotrading-Strategies--MQL5-",
+    "ruta": "Strategies/Box Breakout/Deprecated/Box Breakout v1.3.mq5",
+    "url": "https://github.com/je-zhou/Forex-Algotrading-Strategies--MQL5-",
+    "licencia": "MIT",
+    "sha256": "db7333ef5d9cf1b0b201c8225bcb97ae6919fe06fb77b1d78e790a9ba86a9cab",
+    "primer_commit": "2025-06-23T18:37:54+10:00",
+    "ultimo_commit": "2025-06-27T20:45:56+10:00",
+    "fecha_publicacion": "2025-06-27T20:45:56+10:00",
+    "repo_commit": "839a661ef7b6c0e01963aacd2598491fd1613a7a",
+    "licencia_cabecera": "//|                                      Copyright 2025, Jerry Zhou. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:20:29-04:00"
+  }
+}

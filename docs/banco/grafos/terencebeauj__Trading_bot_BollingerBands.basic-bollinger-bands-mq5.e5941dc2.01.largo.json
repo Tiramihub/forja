@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-6f831377e0bee915",
+  "nombre": "Banco: Rebote en banda de Bollinger tras cierre fuera (largo)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "hace1",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "bollinger1",
+      "tipo": "indicador.bollinger",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "desviaciones": {
+          "valor": 2.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace2",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "bollinger1.inferior"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace1.valor",
+        "b": "hace2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "hace3",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp2",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "hace3.valor",
+        "b": "hace2.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<=",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp3",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.open",
+        "b": "bollinger1.inferior"
+      },
+      "params": {
+        "operador": {
+          "valor": "<=",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp4",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "bollinger1.inferior"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cmp1.senal",
+        "b": "cmp2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y2",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "cmp3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "y3",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y2.senal",
+        "b": "cmp4.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y3.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2020-12-21T12:33:19-05:00\", \"ficha_id\": \"terencebeauj__Trading_bot_BollingerBands.basic-bollinger-bands-mq5.e5941dc2.01\", \"fuente\": {\"repo_id\": \"terencebeauj__Trading_bot_BollingerBands\", \"ruta\": \"Basic_Bollinger_Bands.mq5\", \"sha256\": \"e5941dc2e58bf5bf1a08e2418321323e1b2a0e52d257075ed9f45bc0b2215981\", \"url\": \"https://github.com/terencebeauj/Trading_bot_BollingerBands\"}, \"lado\": \"largo\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

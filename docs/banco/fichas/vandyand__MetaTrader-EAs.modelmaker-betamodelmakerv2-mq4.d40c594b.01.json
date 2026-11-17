@@ -1,0 +1,132 @@
+{
+  "nombre": "Comparación de precio y medias elegida por tabla (modelo V2)",
+  "descripcion": "Al abrir cada barra nueva, el EA compara el precio de apertura con 26 medias y bandas calculadas sobre precios de apertura. Una tabla de combinaciones, indexada por los inputs iterater (largo) y sell_iterater (corto), elige qué pares se comparan. Compra si la cadena de comparaciones del lado largo es estrictamente decreciente y la del corto no se cumple. Vende en el caso inverso. Cierra la posición cuando su condición deja de cumplirse.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "270-304",
+    "descripcion": "Sin stop ni objetivo. Cierra la compra cuando LongCond deja de cumplirse y la venta cuando ShortCond deja de cumplirse, en la apertura de una barra nueva.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "287,291,310-317",
+      "descripcion": "Solo opera si no hay ya una orden abierta con este símbolo y este magic.",
+      "parametros": {
+        "Magic": 200
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para el lado largo"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla para el lado corto"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "solo los índices 0 a 24 de variables[] entran en la tabla"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "número de variables encadenadas en cada fila"
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "138",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva con el índice 0 (barra en formación) y su apertura. Para evaluarla al cierre de la barra hay que mover todos los desplazamientos."
+  ],
+  "ambiguedades": [
+    "Con los valores por defecto iterater=0 y sell_iterater=0 se elige la misma fila de la tabla (precio de apertura > SMA 200, líneas 30-91, 276, 282). LongCond y ShortCond son idénticas, así que las condiciones de entrada 'LongCond && !ShortCond' y '!LongCond && ShortCond' (líneas 287 y 291) nunca se cumplen y no hay entrada con los valores por defecto.",
+    "La regla real depende de dos inputs que seleccionan entre 600 combinaciones. Con otros valores el árbol sería distinto, y no se fija ninguno por inventarlo.",
+    "Las medias y bandas se calculan con shift 0 y PRICE_OPEN en la apertura de la barra nueva (líneas 158-229). El desplazamiento 0 del código es la barra en formación y no la recién cerrada, lo que no encaja con la convención de la ficha.",
+    "Las líneas 287-293 y 298-304 usan el ticket de la última orden sin comprobar que exista (OrderSelect, línea 295), y el cierre depende de ese estado. No se puede expresar en el vocabulario."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Elegir los valores de iterater y sell_iterater (distintos entre sí) y resolver el desplazamiento de las medias sobre la barra en formación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binarias, y definir la salida por condición inversa.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-betamodelmakerv2-mq4.d40c594b.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/BetaModelMakerV2.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "d40c594bd2c91c8a4d8ca56d4a4d0c9faa4a484c47ccc45f5bc945c2a8d5a873",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:48:31-04:00"
+  }
+}

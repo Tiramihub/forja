@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "Comprobacion": {
+      "additionalProperties": false,
+      "properties": {
+        "detalle": {
+          "maxLength": 1200,
+          "title": "Detalle",
+          "type": "string"
+        },
+        "id": {
+          "enum": [
+            "zona_horaria",
+            "ejecucion_dentro_barra",
+            "repintado",
+            "parametros_por_defecto",
+            "un_lado_o_dos",
+            "evento_o_estado",
+            "periodos_y_desplazamientos"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "resultado": {
+          "enum": [
+            "ok",
+            "discrepancia"
+          ],
+          "title": "Resultado",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "resultado",
+        "detalle"
+      ],
+      "title": "Comprobacion",
+      "type": "object"
+    },
+    "Discrepancia": {
+      "additionalProperties": false,
+      "properties": {
+        "campo": {
+          "minLength": 1,
+          "title": "Campo",
+          "type": "string"
+        },
+        "detalle": {
+          "maxLength": 1200,
+          "minLength": 1,
+          "title": "Detalle",
+          "type": "string"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "gravedad": {
+          "default": "media",
+          "enum": [
+            "baja",
+            "media",
+            "alta"
+          ],
+          "title": "Gravedad",
+          "type": "string"
+        }
+      },
+      "required": [
+        "campo",
+        "detalle"
+      ],
+      "title": "Discrepancia",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Lo que escribe el revisor (el lanzador añade ficha_id, revisor y huella).",
+  "properties": {
+    "aviso_inyeccion": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aviso Inyeccion"
+    },
+    "comprobaciones": {
+      "items": {
+        "$ref": "#/$defs/Comprobacion"
+      },
+      "title": "Comprobaciones",
+      "type": "array"
+    },
+    "otras_discrepancias": {
+      "items": {
+        "$ref": "#/$defs/Discrepancia"
+      },
+      "title": "Otras Discrepancias",
+      "type": "array"
+    }
+  },
+  "required": [
+    "comprobaciones"
+  ],
+  "title": "RevisionBase",
+  "type": "object"
+}

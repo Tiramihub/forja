@@ -1,0 +1,150 @@
+{
+  "nombre": "Sobreventa con pico de volumen bajo la SMA40",
+  "descripcion": "Compra cuando el volumen de la vela supera cuatro veces su media móvil de 150 velas, el cierre está por debajo de la SMA de 40 periodos, el estocástico rápido %D está por encima de %K y por encima de 1, el RSI está por encima de 26 y el RSI transformado con Fisher y normalizado está por debajo de 5. Solo opera en largo. La condición sobre el volumen no se puede expresar con el vocabulario, así que el árbol de entrada no se escribe.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "51-52,83-88,174-183",
+    "descripcion": "Con el disparador por defecto 'rsi-macd-minusdi' sale cuando el RSI cruza por encima de 74, el MACD es negativo y el -DI es mayor que 4. Solo cierra con beneficio (exit_profit_only). El otro disparador, 'sar-fisherRsi', no está activo por defecto.",
+    "parametros": {
+      "sell_rsi": 74,
+      "sell_minusDI": 4,
+      "sell_trigger": "rsi-macd-minusdi",
+      "sell_fishRsiNorma": 30
+    }
+  },
+  "stop": {
+    "fuente_lineas": "37",
+    "descripcion": "Stoploss fijo del 10 %",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-33",
+    "descripcion": "ROI mínimo escalonado según el tiempo en la operación: 5 % al inicio, 4 % a los 20 min, 3 % a los 40, 2 % a los 80 y 1 % a los 1440",
+    "parametros": {
+      "roi_0_min": 0.05,
+      "roi_20_min": 0.04,
+      "roi_40_min": 0.03,
+      "roi_80_min": 0.02,
+      "roi_1440_min": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "63,79",
+      "nombre": "buy_volumeAVG",
+      "valor": 150,
+      "nota": "Sale de buy_params; el default de IntParameter es 70"
+    },
+    {
+      "fuente_lineas": "64,78",
+      "nombre": "buy_rsi",
+      "valor": 26,
+      "nota": "Sale de buy_params; el default de IntParameter es 30"
+    },
+    {
+      "fuente_lineas": "65,76",
+      "nombre": "buy_fastd",
+      "valor": 1,
+      "nota": "Sale de buy_params; el default de IntParameter es 30"
+    },
+    {
+      "fuente_lineas": "66,77",
+      "nombre": "buy_fishRsiNorma",
+      "valor": 5,
+      "nota": "Sale de buy_params; el default de IntParameter es 30"
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "periodo SMA",
+      "valor": 40,
+      "nota": "Constante en el cálculo del indicador"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "multiplicador de volumen",
+      "valor": 4,
+      "nota": "Factor sobre la media del volumen"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "precio mínimo de cierre",
+      "valor": 2e-06,
+      "nota": "Condición de cierre mayor que este valor"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada se evalúa con la vela cerrada y se ejecuta en la apertura de la siguiente",
+    "No hay guarda volume > 0; la condición de volumen es real (volumen frente a su media), no una guarda de datos"
+  ],
+  "ambiguedades": [
+    "Línea 155: la condición volumen > 4 × media(volumen, 150) no está en el vocabulario del árbol, así que la entrada larga no se puede expresar"
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Soporte para una condición sobre el volumen frente a su media móvil",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Soporte para una condición sobre el volumen frente a su media móvil",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-strategy005-py.fb724bc3.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Strategy005.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "fb724bc3b46b11dc3a43323aedfcc8e55469106f71e337d0a2923150da2ad0ba",
+    "primer_commit": "2018-05-29T23:43:04-07:00",
+    "ultimo_commit": "2023-07-15T19:06:51+01:00",
+    "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:09:06-04:00"
+  }
+}

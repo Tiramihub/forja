@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (no hay TimeCurrent, iTime ni hour). La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "OnTick evalúa en cada tick sin control de barra nueva (líneas 69-82, 182). La entrada es a mercado con Ask/Bid (186, 328), sin órdenes pendientes. La ficha dice dentro_barra y lo recoge en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El RSI se lee con shift 0, en la barra en formación (líneas 165, 306). Las bandas y las velas usan barras cerradas (shift 1 y 2). La ficha marca repinta como duda con ese motivo y lo declara en cambios."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: Bollinger 20 y 2.5 (169-170, 315-316), RSI 14 (165, 306), umbrales 30 y 70 (182, 324), sl=6 (20), riskreward=3.5 (17), risk_amount=1.0 (18), minimum_stoploss=4 (26), challange_profit_target=0 y account_initial_balance=0 (22-23). Todos son valores de input o literales del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (182) y cortos (324) con lógica espejo: banda superior en lugar de inferior, vela alcista, RSI>70 y cierre previo bajo la banda. El árbol de cada lado recoge esas condiciones."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición exige Close[1] fuera de la banda y Close[2] dentro de ella, es decir, una ruptura de la banda en una sola barra: evento. Los operadores (> y <, estrictos) coinciden con las líneas 182 y 324. La comparación de Close[2] con la banda de la barra 1 está tal cual en el código y declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Se revisó cada término. Las bandas con shift 1 pasan a desplazamiento 0, Close[1] y Open[1] a 0, y Close[2] a 1, de acuerdo con la convención declarada en cambios. Los buffers inferior y superior son correctos. El RSI con shift 0 pasa a desplazamiento 0 (barra cerrada) y el truncado a int queda declarado en ambiguedades_resueltas y cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "iamshakibulislam__gbp-usd-forex-trading-mean-rever.pattern-trader-mq4.96cc9a7e.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T07:45:22-04:00",
+  "resolucion": null
+}

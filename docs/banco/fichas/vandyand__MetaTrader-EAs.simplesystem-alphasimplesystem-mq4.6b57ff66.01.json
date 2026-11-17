@@ -1,0 +1,216 @@
+{
+ "nombre": "Reversión a la apertura de N barras atrás en la hora de inicio",
+ "descripcion": "En la primera tick de la hora StartHour (9, hora del servidor) cierra la posición abierta anterior del EA. Después compra si la apertura de la barra actual está por debajo de la apertura de la barra con índice StartHour (9 barras atrás) menos un margen de MinPipLimit puntos (0). Vende si está por encima de esa apertura más el margen. El filtro de media móvil existe pero viene desactivado por defecto.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "60",
+  "op": "menor",
+  "a": {
+   "fuente_lineas": "60",
+   "tipo": "precio",
+   "campo": "apertura",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "60",
+   "tipo": "resta",
+   "a": {
+    "fuente_lineas": "60",
+    "tipo": "precio",
+    "campo": "apertura",
+    "desplazamiento": 9,
+    "temporalidad": null
+   },
+   "b": {
+    "fuente_lineas": "12,60",
+    "tipo": "constante",
+    "valor": 0,
+    "unidad": "puntos"
+   }
+  }
+ },
+ "entrada_corta": {
+  "fuente_lineas": "68",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "68",
+   "tipo": "precio",
+   "campo": "apertura",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "68",
+   "tipo": "suma",
+   "a": {
+    "fuente_lineas": "68",
+    "tipo": "precio",
+    "campo": "apertura",
+    "desplazamiento": 9,
+    "temporalidad": null
+   },
+   "b": {
+    "fuente_lineas": "12,68",
+    "tipo": "constante",
+    "valor": 0,
+    "unidad": "puntos"
+   }
+  }
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "39-58",
+  "descripcion": "Cierra la posición del EA que siga abierta en la primera tick de la siguiente hora StartHour, antes de evaluar la nueva entrada; además actúan SL y TP.",
+  "parametros": {
+   "StartHour": 9
+  }
+ },
+ "stop": {
+  "fuente_lineas": "14,62,71",
+  "descripcion": "40 puntos fijos desde el Bid (compra) o el Ask (venta)",
+  "parametros": {
+   "StopLoss": 40
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "13,62,71",
+  "descripcion": "40 puntos fijos desde el Bid (compra) o el Ask (venta)",
+  "parametros": {
+   "TakeProfit": 40
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "39-41,79-81",
+   "descripcion": "Solo opera en la primera tick de la hora del servidor igual a StartHour (9), una vez por hora.",
+   "parametros": {
+    "StartHour": 9
+   }
+  },
+  {
+   "fuente_lineas": "16,17,37,61,70",
+   "descripcion": "Filtro opcional de media móvil, desactivado por defecto: compra solo si Close[1] < SMA(100) de la barra 1, y vende solo si Close[1] > SMA(100).",
+   "parametros": {
+    "UseMAFilter": false,
+    "MA_Period": 100
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "11,39,60",
+   "nombre": "StartHour",
+   "valor": 9,
+   "nota": "hora del servidor y también índice de barra en Open[StartHour]"
+  },
+  {
+   "fuente_lineas": "12,60,68",
+   "nombre": "MinPipLimit",
+   "valor": 0,
+   "nota": "se multiplica por Point, es decir, puntos"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "TakeProfit",
+   "valor": 40,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "14",
+   "nombre": "StopLoss",
+   "valor": 40,
+   "nota": "puntos"
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "UseMAFilter",
+   "valor": false,
+   "nota": null
+  },
+  {
+   "fuente_lineas": "17,37",
+   "nombre": "MA_Period",
+   "valor": 100,
+   "nota": "SMA sobre cierre, shift 1"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Decide en la primera tick de la hora con la barra en formación (Open[0]); habría que evaluarlo al cierre de la barra, con la barra de la señal como desplazamiento 0 y la comparación contra la apertura correspondiente.",
+  "El tramo OnTester y de ficheros es optimización/estadística y no forma parte de la regla."
+ ],
+ "ambiguedades": [
+  "Línea 60 y 68: Open[StartHour] es la apertura de la barra con índice 9 (9 barras atrás), no la apertura de las 09:00; su significado depende de la temporalidad del gráfico, que la fuente no fija. Parece que se quería otra cosa.",
+  "La temporalidad no está definida (se usa Period() del gráfico), de modo que «primera tick de la hora 9» equivale a la apertura de la barra solo en H1 o inferiores, y en barras mayores de 1 hora la hora 9 puede no darse.",
+  "Línea 39: Hour() es la hora del servidor; no se indica a qué zona real corresponde.",
+  "Línea 60 y 68: con MinPipLimit=0, si Open[0] == Open[9] no hay entrada; el desplazamiento 0 es la barra en formación y no la recién cerrada."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Aclarar el significado de Open[StartHour], la temporalidad y la zona horaria del servidor; adaptar la evaluación a cierre de barra.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Las mismas aclaraciones que para binarias.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.simplesystem-alphasimplesystem-mq4.6b57ff66.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "SimpleSystem/AlphaSimpleSystem.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "6b57ff662e6c006ec5b264946baab0a8cd9fc125f47c2e65b3a55563505f8366",
+  "primer_commit": "2018-03-24T11:50:44-04:00",
+  "ultimo_commit": "2018-03-24T11:50:44-04:00",
+  "fecha_publicacion": "2018-03-24T11:50:44-04:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:51:53-04:00"
+ }
+}

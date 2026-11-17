@@ -1,0 +1,216 @@
+{
+ "nombre": "Cruce EMA20/EMA50 con vela Heikin Ashi verde",
+ "descripcion": "Compra cuando la EMA de 20 periodos cruza por encima de la EMA de 50 y, en esa misma vela, el cierre Heikin Ashi queda por encima de la EMA20 y la vela Heikin Ashi es alcista (apertura menor que cierre). Solo opera en largo.",
+ "lados_fuente": "largo",
+ "entrada_larga": {
+  "fuente_lineas": "102-108",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "104",
+    "op": "cruza_arriba",
+    "a": {
+     "fuente_lineas": "84",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20
+     },
+     "salida": null,
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "85",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 50
+     },
+     "salida": null,
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "105",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "90",
+     "tipo": "indicador",
+     "nombre": "heikin_ashi",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "84",
+     "tipo": "indicador",
+     "nombre": "ema",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 20
+     },
+     "salida": null,
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "106",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "89",
+     "tipo": "indicador",
+     "nombre": "heikin_ashi",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "90",
+     "tipo": "indicador",
+     "nombre": "heikin_ashi",
+     "en_catalogo": true,
+     "parametros": {},
+     "salida": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": null,
+ "tipo_senal": "evento",
+ "salida": {
+  "fuente_lineas": "27-32,50-51,112-143",
+  "descripcion": "Señal de salida cuando la EMA50 cruza por encima de la EMA100 con vela Heikin Ashi roja y cierre HA bajo la EMA20; además salida personalizada si el RSI(14) supera 70 con beneficio positivo. Solo se sale con beneficio (exit_profit_only). También hay una tabla de ROI mínimo: 5 % desde el minuto 0, 4 % desde el 20, 3 % desde el 30 y 1 % desde el 60.",
+  "parametros": {
+   "rsi_periodo": 14,
+   "rsi_umbral": 70,
+   "exit_profit_only": true,
+   "roi_min_0": 0.05,
+   "roi_min_20": 0.04,
+   "roi_min_30": 0.03,
+   "roi_min_60": 0.01
+  }
+ },
+ "stop": {
+  "fuente_lineas": "36,42-44",
+  "descripcion": "Stoploss fijo del 10 % (trailing desactivado).",
+  "parametros": {
+   "stoploss": -0.1,
+   "trailing_stop": false
+  }
+ },
+ "objetivo": null,
+ "filtros": [],
+ "temporalidad": "M5",
+ "clase_activo": "cripto",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "84",
+   "nombre": "ema_rapida",
+   "valor": 20,
+   "nota": "EMA20 sobre el cierre"
+  },
+  {
+   "fuente_lineas": "85",
+   "nombre": "ema_media",
+   "valor": 50,
+   "nota": "EMA50 sobre el cierre"
+  },
+  {
+   "fuente_lineas": "86",
+   "nombre": "ema_lenta",
+   "valor": 100,
+   "nota": "EMA100, solo usada en la salida"
+  },
+  {
+   "fuente_lineas": "92",
+   "nombre": "rsi_periodo",
+   "valor": 14,
+   "nota": "Solo usado en la salida personalizada"
+  },
+  {
+   "fuente_lineas": "39",
+   "nombre": "timeframe",
+   "valor": "5m",
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "36",
+   "nombre": "stoploss",
+   "valor": -0.1,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [],
+ "ambiguedades": [],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "si",
+  "falta": "",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "si",
+  "falta": "",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "freqtrade__freqtrade-strategies.user-data-strategies-strategy001-custom-exit-py.7cb2a590.01",
+ "fuente": {
+  "repo_id": "freqtrade__freqtrade-strategies",
+  "ruta": "user_data/strategies/Strategy001_custom_exit.py",
+  "url": "https://github.com/freqtrade/freqtrade-strategies",
+  "licencia": "GPL-3.0",
+  "sha256": "7cb2a590155bb5346ad2d993d4e6f18a62045fa0cfbf569c3a6267554cf16ff4",
+  "primer_commit": "2022-07-10T11:36:35+02:00",
+  "ultimo_commit": "2023-07-15T19:06:51+01:00",
+  "fecha_publicacion": "2023-07-15T19:06:51+01:00",
+  "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+  "licencia_cabecera": null
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+  "fecha": "2026-11-16T08:08:34-04:00"
+ }
+}

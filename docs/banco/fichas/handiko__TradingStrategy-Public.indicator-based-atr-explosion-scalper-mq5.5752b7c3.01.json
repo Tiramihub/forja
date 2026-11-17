@@ -1,0 +1,445 @@
+{
+  "nombre": "Explosión de ATR fuera de la banda EMA±ATR con orden stop",
+  "descripcion": "Cuando se cierra una barra M15, el ATR rápido (20) acaba de cruzar por encima del ATR lento (100). Además la vela es del color de la dirección y cierra fuera de la banda EMA(100) ± ATR(35) sin haber tocado la banda contraria. En ese caso se coloca una orden stop en el máximo de la vela (compra) o en el mínimo (venta), con caducidad de 2 horas. Solo se evalúa si no hay ya orden o posición de ese lado y la franja horaria lo permite.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "297-312",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "301",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "297,304",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 100
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "atr",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 35
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "298,304",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 100
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "atr",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 35
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "213-214,307",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "atr",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "atr",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 100
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "342-357",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "346",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "343,349",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 100
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "atr",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 35
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "342,349",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "maximo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 100
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "atr",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 35
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        }
+      },
+      {
+        "fuente_lineas": "213-214,352",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "atr",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "atr",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 100
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "238-248,256-266",
+    "descripcion": "Modo bailout por defecto: pasadas más de 10 barras desde la apertura, se cierra la posición si el beneficio supera volumen × comisión (4.0). Además actúa el TP fijo.",
+    "parametros": {
+      "InpTpMode": "TPMODE_BAILOUT",
+      "InpMinimumBars": 10,
+      "InpCommission": 4.0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22,372,393",
+    "descripcion": "Stop fijo de 340 puntos desde el precio de entrada.",
+    "parametros": {
+      "InpSlPoint": 340
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23,369-371,390-392",
+    "descripcion": "Take profit a 0.45 × el stop, es decir 153 puntos desde la entrada.",
+    "parametros": {
+      "InpTpFactor": 0.45
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "35-37,87-88,180-191",
+      "descripcion": "Franja horaria con estado: se activa cuando la hora del servidor es exactamente 10:00 y se desactiva a las 13:30, comparando cadenas de hora en cada tick. Fuera de la franja no se colocan órdenes y se borran las pendientes del lado ya ocupado. Empieza desactivada.",
+      "parametros": {
+        "InpUseTimeFilter": true,
+        "InpStartTradingTime": 10,
+        "InpStopTradingTime": 13,
+        "minuto_parada": 30
+      }
+    },
+    {
+      "fuente_lineas": "34,377,398",
+      "descripcion": "La orden stop caduca a las 2 horas de la apertura de la barra actual.",
+      "parametros": {
+        "InpExpirationHours": 2
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "17",
+      "nombre": "InpTimeframe",
+      "valor": "PERIOD_M15",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "18,108",
+      "nombre": "InpBaselinePeriod",
+      "valor": 100,
+      "nota": "EMA sobre el cierre"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "InpAtrBaselinePeriod",
+      "valor": 35,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "InpAtrSlowPeriod",
+      "valor": 100,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "InpAtrFastPeriod",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "InpSlPoint",
+      "valor": 340,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "InpTpFactor",
+      "valor": 0.45,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "InpMinimumBars",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "InpExpirationHours",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "InpStartTradingTime",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "InpStopTradingTime",
+      "valor": 13,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada es una orden stop en el máximo (compra) o mínimo (venta) de la barra de señal, no una entrada a mercado; para evaluarla al cierre habría que decidir cómo entrar (p. ej. al cierre de la barra).",
+    "El cruce del código exige ATR rápido < ATR lento estrictamente en la barra anterior; cruza_arriba admite igualdad."
+  ],
+  "ambiguedades": [
+    "El filtro horario es un estado que solo cambia cuando el reloj marca exactamente 10:00 o 13:30 en un tick; si no hay tick en ese minuto, o el EA arranca dentro de la franja, la franja queda mal (líneas 86-88, 180-191).",
+    "executeSell guarda el ticket de la orden de venta en buyPos en vez de sellPos (línea 401), lo que altera el control de órdenes abiertas por lado."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden stop pendiente y hay ambigüedades en el filtro horario con estado y en el control de tickets.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente y ambigüedades sin resolver; además el modo de salida bailout depende de comisión y beneficio en tiempo real.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "handiko__TradingStrategy-Public.indicator-based-atr-explosion-scalper-mq5.5752b7c3.01",
+  "fuente": {
+    "repo_id": "handiko__TradingStrategy-Public",
+    "ruta": "Indicator Based/ATR Explosion Scalper.mq5",
+    "url": "https://github.com/handiko/TradingStrategy-Public",
+    "licencia": "GPL-3.0",
+    "sha256": "5752b7c3d43c049be825ffa0f168e57b35eb862a3bceec0feb987cec8d273549",
+    "primer_commit": "2023-05-03T18:16:23+07:00",
+    "ultimo_commit": "2023-05-08T02:07:54+07:00",
+    "fecha_publicacion": "2023-05-08T02:07:54+07:00",
+    "repo_commit": "3a071af6c1abe190945dbc5be9fd548a418dce97",
+    "licencia_cabecera": "//|                                   Copyright 2023, Handiko Gesang |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:31-04:00"
+  }
+}

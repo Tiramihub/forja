@@ -1,0 +1,130 @@
+{
+  "schema_version": "1.1",
+  "id": "banco-e8dfd2e76429a4ee",
+  "nombre": "Banco: Cruce EMA 5/10 con RSI extremo (corto)",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "ema1",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 5,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "ema2",
+      "tipo": "indicador.ema",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cruce1",
+      "tipo": "logica.cruza_abajo",
+      "entradas": {
+        "a": "ema1.valor",
+        "b": "ema2.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "rsi1",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 10,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cte1",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 80.0,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "cmp1",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi1.valor",
+        "b": "cte1.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cruce1.evento",
+        "b": "cmp1.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "y1.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Regla de binarias (ADR-0061): el contrato solo usa la señal de entrada; sin stop ni salida",
+  "lienzo": {
+    "grupos": [],
+    "notas": [
+      {
+        "id": "banco",
+        "texto": "{\"fecha_publicacion\": \"2023-06-30T10:33:12+10:00\", \"ficha_id\": \"OrchardForexTutorials__230424_rsi_ma_cross_strateg.experts-orchard-rsi-ma-cross-custom-rsi-ma-cross-c.964d84a8.01\", \"fuente\": {\"repo_id\": \"OrchardForexTutorials__230424_rsi_ma_cross_strategy_mt4\", \"ruta\": \"Experts/Orchard/RSI MA Cross Custom/RSI MA Cross Custom.mq4\", \"sha256\": \"964d84a8f1bd872985d825405ebea5ca2546c7bf6b287807a5677f35b5e20e6a\", \"url\": \"https://github.com/OrchardForexTutorials/230424_rsi_ma_cross_strategy_mt4\"}, \"lado\": \"corto\", \"supuestos\": [], \"temporalidades\": [\"M5\", \"M15\"]}",
+        "posicion": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

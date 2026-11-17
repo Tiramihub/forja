@@ -1,0 +1,167 @@
+{
+  "nombre": "Cierre bajo la banda de Bollinger (1 desviación) sobre precio típico",
+  "descripcion": "Compra cuando el cierre de la vela queda por debajo de la banda inferior de Bollinger de 20 periodos y 1 desviación, calculada sobre el precio típico y no sobre el cierre. Con los valores por defecto los filtros de RSI, MFI y cruce de EMA están desactivados, así que solo actúa ese disparador. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "134-163,27-32",
+    "descripcion": "Sale cuando el cierre supera la banda superior de Bollinger de 2 desviaciones (también sobre precio típico) y el MFI es mayor que 46. Además actúan la tabla ROI y el trailing stop.",
+    "parametros": {
+      "sell_trigger": "sell-bb_upper2",
+      "sell_mfi_enabled": true,
+      "sell_mfi": 46
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35,40-43",
+    "descripcion": "Stoploss fijo del 34,5 % y trailing stop positivo del 1 % que se activa tras alcanzar un beneficio del 5,8 %.",
+    "parametros": {
+      "stoploss": -0.345,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.058
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-32",
+    "descripcion": "Tabla ROI escalonada: 16,2 % de inicio, 9,7 % a los 69 min, 6,1 % a los 229 min y 0 % a los 566 min.",
+    "parametros": {
+      "0": 0.162,
+      "69": 0.097,
+      "229": 0.061,
+      "566": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "54",
+      "nombre": "buy_trigger",
+      "valor": "bb_lower1",
+      "nota": "Disparador por defecto: cierre < banda inferior 1 desviación"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "buy_rsi_enabled",
+      "valor": false,
+      "nota": "Filtro RSI desactivado por defecto"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "buy_rsi",
+      "valor": 52,
+      "nota": "No se usa con el filtro desactivado"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "buy_mfi_enabled",
+      "valor": false,
+      "nota": "Filtro MFI desactivado por defecto"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "buy_mfi",
+      "valor": 30,
+      "nota": "No se usa con el filtro desactivado"
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "buy_ema_enabled",
+      "valor": false,
+      "nota": "Filtro de EMA desactivado por defecto"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "buy_fastema",
+      "valor": 211,
+      "nota": "No se usa con el filtro desactivado"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "buy_slowema",
+      "valor": 250,
+      "nota": "No se usa con el filtro desactivado"
+    },
+    {
+      "fuente_lineas": "73",
+      "nombre": "ventana_bollinger",
+      "valor": 20,
+      "nota": "Fijo en el código; calculada sobre precio típico"
+    },
+    {
+      "fuente_lineas": "73",
+      "nombre": "desviaciones_bollinger_1",
+      "valor": 1,
+      "nota": "Fijo en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La guarda volume > 0 (línea 125) se omite por ser una comprobación de datos y no una condición de entrada."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico (qtpylib.typical_price), no sobre el cierre (líneas 73-91). El catálogo solo permite Bollinger sobre el cierre, así que la condición de entrada close < bb_lowerband1 (línea 116) no se puede expresar sin cambiar la regla."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico: el vocabulario no permite indicar el precio de entrada del indicador.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Bollinger sobre precio típico: el vocabulario no permite indicar el precio de entrada del indicador.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-bandtastic-py.0bb3e413.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Bandtastic.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "0bb3e413325122f34d3ee30b90e242047e6744f79a98aef34c2902cc3fb16264",
+    "primer_commit": "2022-08-07T23:48:12-05:00",
+    "ultimo_commit": "2025-04-16T18:04:43+09:00",
+    "fecha_publicacion": "2025-04-16T18:04:43+09:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": "__copyright__ = \"Free For Use\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:06:45-04:00"
+  }
+}

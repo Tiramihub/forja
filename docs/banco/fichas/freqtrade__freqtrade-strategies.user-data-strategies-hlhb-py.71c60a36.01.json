@@ -1,0 +1,138 @@
+{
+  "nombre": "HLHB: cruce de EMA 5/10 con RSI sobre 50 y ADX",
+  "descripcion": "Entrada larga en la vela cerrada cuando el RSI de periodo 10 cruza por encima de 50, la EMA de 5 cruza por encima de la EMA de 10 y el ADX es mayor que 25. Los tres hechos deben coincidir en la misma vela. El RSI no se calcula sobre el cierre, sino sobre la media de apertura y cierre. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "23-28,118-127",
+    "descripcion": "Salida larga cuando el RSI cruza por debajo de 50, la EMA 5 cruza por debajo de la EMA 10 y el ADX es mayor que 25. Además hay un ROI escalonado según los minutos transcurridos desde la entrada.",
+    "parametros": {
+      "roi_minuto_0": 0.6225,
+      "roi_minuto_703": 0.2187,
+      "roi_minuto_2849": 0.0363,
+      "roi_minuto_5520": 0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32-38",
+    "descripcion": "Stop fijo del 32,11 % con trailing del 1,17 %, que solo se activa al alcanzar un beneficio del 1,86 %.",
+    "parametros": {
+      "stoploss": -0.3211,
+      "trailing_stop_positive": 0.0117,
+      "trailing_stop_positive_offset": 0.0186,
+      "trailing_only_offset_is_reached": true
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "89,95",
+      "nombre": "timeperiod RSI",
+      "valor": 10,
+      "nota": "Calculado sobre la columna hl2, que el código define como (cierre+apertura)/2 y no sobre el cierre."
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "nivel RSI",
+      "valor": 50,
+      "nota": "Umbral del cruce de entrada."
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "timeperiod EMA rápida",
+      "valor": 5,
+      "nota": "ema5"
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "timeperiod EMA lenta",
+      "valor": 10,
+      "nota": "ema10"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "umbral ADX",
+      "valor": 25,
+      "nota": "El ADX debe ser mayor que este valor."
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "periodo ADX",
+      "valor": 14,
+      "nota": "El código no lo indica; se toma el valor por defecto de ta.ADX (TA-Lib)."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La condición volume > 0 es una guarda de datos y se omite.",
+    "position_stacking permite apilar entradas en el mismo par; una binaria solo mide la primera entrada.",
+    "La entrada se decide con la vela cerrada y se ejecuta en la apertura de la siguiente."
+  ],
+  "ambiguedades": [
+    "El RSI se calcula sobre (apertura+cierre)/2 y no sobre el cierre (líneas 89 y 95). El catálogo no permite elegir el precio base y no se sustituye por el RSI del cierre, así que la entrada no se puede expresar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Un RSI calculado sobre la media de apertura y cierre, o una confirmación de que la fuente puede evaluarse con el RSI del cierre.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: RSI sobre (apertura+cierre)/2. Además, position_stacking permite apilar entradas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-hlhb-py.71c60a36.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/hlhb.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "71c60a36d80d4307e69fea320223a80e1df669a451e82f45cd6309b821fdc8dc",
+    "primer_commit": "2021-03-25T13:02:11-04:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T12:43:54-04:00"
+  }
+}

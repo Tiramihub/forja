@@ -1,0 +1,249 @@
+{
+ "nombre": "Bandas de Bollinger (25, 3) con filtro ADX, entrada contra la banda",
+ "descripcion": "Opera en contra de la banda. Compra cuando el precio medio actual (bid más medio spread) está por debajo de la banda inferior de Bollinger (25, desviación 3) y vende cuando está por encima de la superior. Solo entra si el ADX (periodo 25) supera 25 y no hay ya una orden abierta de este EA en el símbolo. La salida es el cruce de la banda media.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "48",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "48",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "48",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "42",
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 25,
+      "desviaciones": 3
+     },
+     "salida": "inferior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "48",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "46",
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 25
+     },
+     "salida": "adx",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 25,
+     "unidad": "ninguna"
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "51",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "51",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "51",
+     "tipo": "precio",
+     "campo": "cierre",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": "41",
+     "tipo": "indicador",
+     "nombre": "bollinger",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 25,
+      "desviaciones": 3
+     },
+     "salida": "superior",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "51",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "46",
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 25
+     },
+     "salida": "adx",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "constante",
+     "valor": 25,
+     "unidad": "ninguna"
+    }
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "55,89-95",
+  "descripcion": "Cierra la posición cuando el bid supera la banda media (compra) o el ask cae por debajo de ella (venta).",
+  "parametros": {}
+ },
+ "stop": {
+  "fuente_lineas": "15,17,68,78",
+  "descripcion": "Stop fijo de 1000 puntos desde el precio de entrada, activado por UseSL.",
+  "parametros": {
+   "UseSL": true,
+   "StopLoss": 1000
+  }
+ },
+ "objetivo": null,
+ "filtros": [
+  {
+   "fuente_lineas": "48,51,100-106",
+   "descripcion": "Solo entra si no hay ya una orden abierta de este EA (símbolo y número mágico) en el símbolo.",
+   "parametros": {
+    "Magic": 3755
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "desconocida",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "12",
+   "nombre": "BBPeriod",
+   "valor": 25,
+   "nota": "periodo de Bollinger"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "BBStdDev",
+   "valor": 3,
+   "nota": "desviaciones de Bollinger"
+  },
+  {
+   "fuente_lineas": "35",
+   "nombre": "ADXPeriod",
+   "valor": 25,
+   "nota": "se inicializa con BBPeriod"
+  },
+  {
+   "fuente_lineas": "19",
+   "nombre": "ADXLevel",
+   "valor": 25,
+   "nota": "UseADX existe pero el código no lo comprueba: el filtro ADX siempre se aplica"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "StopLoss",
+   "valor": 1000,
+   "nota": "en puntos"
+  },
+  {
+   "fuente_lineas": "20",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "23",
+   "nombre": "Magic",
+   "valor": 3755,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "duda",
+  "motivo": "La condición usa Bid y Ask actuales (precio medio del tick) en cada tick, no un precio de barra cerrada."
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Decide en cada tick con la barra en formación (shift 0) y el precio medio bid/ask; hay que evaluarlo al cierre de la barra con el cierre como precio.",
+  "El filtro de no tener posición abierta es gestión de órdenes; el árbol no lo incluye (va en filtros).",
+  "El ADX se calcula con el precio de apertura y shift 0; hay que revisar su equivalencia con el catálogo."
+ ],
+ "ambiguedades": [
+  "Línea 40-42: iBands usa applied_price = 1 (PRICE_OPEN) y shift 0 (barra en formación); el bollinger del catálogo no declara el precio aplicado y el desplazamiento 0 del árbol no equivale a la barra en formación.",
+  "Línea 46: iADX con PRICE_OPEN y shift 0 (barra en formación); el catálogo no permite fijar el precio aplicado.",
+  "Línea 48 y 51: el precio comparado es Bid + medio spread (precio medio del tick actual), no un precio de barra; el árbol lo aproxima con el cierre."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Resolver el precio aplicado (apertura) de Bollinger y ADX, la lectura en la barra en formación y el uso del precio medio bid/ask del tick.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Las mismas ambigüedades y la lectura de precios tick a tick.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.bollingerbandsstrats-bollingerbandsinside-mq4.d3f2f7a4.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "BollingerBandsStrats/BollingerBandsInside.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "d3f2f7a4a179586b751dd787e0f23a2ee61bc8eb6b7b12aa26a2ce9075878f40",
+  "primer_commit": "2018-02-16T09:49:17-05:00",
+  "ultimo_commit": "2018-02-16T09:49:17-05:00",
+  "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:43:24-04:00"
+ }
+}

@@ -1,0 +1,147 @@
+{
+  "nombre": "Ruptura de banda de EMA(144) sobre máximos y mínimos con órdenes stop",
+  "descripcion": "Se construye una banda con dos EMA de 144 periodos, una sobre los máximos y otra sobre los mínimos. Cuando el Bid está dentro de la banda, el EA coloca una orden Buy Stop por encima de la EMA de máximos (más spread y 25 pips) o, si ya hay larga, una Sell Stop por debajo de la EMA de mínimos (menos 25 pips). La entrada ocurre cuando el precio toca ese nivel. Las órdenes se recalculan y modifican en cada tick.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "102-123",
+    "descripcion": "Sin salida discrecional. El stop se arrastra hacia la banda contraria y hay un objetivo fijo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52,55,105-122",
+    "descripcion": "La orden larga lleva el stop un punto bajo la EMA de mínimos. La corta lo lleva un punto sobre la EMA de máximos más el spread. Se actualiza en cada tick.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "53,56",
+    "descripcion": "100 pips más la distancia de ruptura, medidos desde la EMA de máximos (largo) o de mínimos (corto).",
+    "parametros": {
+      "TakeProfit": 100,
+      "PipDifference": 25
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "132-158",
+      "descripcion": "El Bid debe estar dentro de la banda (entre la EMA de mínimos y la de máximos) para colocar la orden. Solo se coloca una orden por lado, y la corta solo si la larga ya no hace falta.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "40-44,126-130",
+      "descripcion": "Mínimo de 144 barras en el gráfico y margen libre de al menos 1000 por lote.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "16,46-47",
+      "nombre": "MA_Period",
+      "valor": 144,
+      "nota": "Declarado pero no usado: el código fija 144"
+    },
+    {
+      "fuente_lineas": "17,46-47",
+      "nombre": "MA_Method",
+      "valor": "MODE_EMA",
+      "nota": "Declarado pero no usado: el código fija MODE_EMA"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "TakeProfit",
+      "valor": 100,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "PipDifference",
+      "valor": 25,
+      "nota": "distancia de ruptura en pips"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "Lots",
+      "valor": 0.1,
+      "nota": "Se ignora si MaximumRisk > 0"
+    },
+    {
+      "fuente_lineas": "22,59-63",
+      "nombre": "MaximumRisk",
+      "valor": 2,
+      "nota": "Lote = margen libre * 2 / 50000"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": "El lote depende del margen libre, no de las pérdidas previas."
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "Los niveles de las órdenes usan el spread Ask-Bid del tick actual y se recalculan en cada tick."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Usa la EMA de la barra en formación (shift 0) y actúa en cada tick: habría que evaluarla al cierre de la barra.",
+    "La entrada es una orden stop pendiente: habría que sustituirla por una ruptura detectada con la barra cerrada."
+  ],
+  "ambiguedades": [
+    "La entrada es una orden Buy/Sell Stop en un nivel (EMA ± distancia + spread) y no una condición evaluable sobre barras cerradas (líneas 51-56, 138, 150).",
+    "MA_Period y MA_Method son inputs sin uso: el código fija 144 y MODE_EMA (líneas 16-17, 46-47).",
+    "La EMA se lee con shift 0, la barra en formación, y se redondea a Poin (líneas 46-47).",
+    "El nivel depende del spread instantáneo Ask-Bid, que no se reproduce con barras (línea 49)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "La entrada es una orden pendiente sin condición expresable al cierre de barra, y hay ambigüedades.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente con niveles recalculados cada tick, dependientes del spread, y ambigüedades.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "EarnForex__Binario.binario-mq4.8efa6738.01",
+  "fuente": {
+    "repo_id": "EarnForex__Binario",
+    "ruta": "Binario.mq4",
+    "url": "https://github.com/EarnForex/Binario",
+    "licencia": "Apache-2.0",
+    "sha256": "8efa673837a46fa697fe0b0dd60dabbbdb26f64e7f1c6b02ba75b8f105770355",
+    "primer_commit": "2022-04-20T20:09:55+03:00",
+    "ultimo_commit": "2022-04-20T20:09:55+03:00",
+    "fecha_publicacion": "2022-04-20T20:09:55+03:00",
+    "repo_commit": "7edcfac53bce409c26309024a057b5e94a37727f",
+    "licencia_cabecera": "//|                             Copyright © 2008-2022, EarnForex.com |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:13:44-04:00"
+  }
+}

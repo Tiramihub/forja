@@ -1,0 +1,131 @@
+{
+  "nombre": "MA-8 creciente con ADX-8 y dirección DI",
+  "descripcion": "En la primera tick de cada barra nueva compra si la EMA(8) sube dos barras seguidas, el cierre de la última barra cerrada está por encima de la EMA, el ADX(8) supera 22 y +DI es mayor que -DI. La venta es simétrica: EMA a la baja, cierre por debajo, ADX por encima de 22 y -DI mayor que +DI. Solo se admite una posición por símbolo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "15,46-52,172,211",
+    "descripcion": "Stop fijo de 30 pips (se multiplica por 10 en brókeres de 3 o 5 decimales) desde el precio de entrada",
+    "parametros": {
+      "StopLoss": 30
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16,46-52,173,212",
+    "descripcion": "Take profit fijo de 100 pips (se multiplica por 10 en brókeres de 3 o 5 decimales)",
+    "parametros": {
+      "TakeProfit": 100
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "StopLoss",
+      "valor": 30,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "TakeProfit",
+      "valor": 100,
+      "nota": "pips"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "ADX_Period",
+      "valor": 8,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18,37",
+      "nombre": "MA_Period",
+      "valor": 8,
+      "nota": "EMA sobre cierre"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "Adx_Min",
+      "valor": 22.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "Lot",
+      "valor": 0.1,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Las condiciones usan el índice 0 de los buffers de EMA, ADX y DI, que es la barra en formación en el primer tick, y esos valores cambian después."
+  },
+  "cambios": [
+    "La decisión usa valores de la barra en formación (índice 0) en el primer tick de la barra nueva; habría que reescribirla con la barra cerrada (desplazamiento 0) y comprobar que la lógica sigue igual."
+  ],
+  "ambiguedades": [
+    "Líneas 153 y 192: la pendiente de la EMA compara maVal[0], maVal[1] y maVal[2], donde el índice 0 es la barra en formación porque se decide en la apertura. El vocabulario no puede expresar un desplazamiento hacia la barra en formación.",
+    "Líneas 155-156 y 194-195: ADX, +DI y -DI usan el índice 0 (barra en formación), con el mismo problema.",
+    "Líneas 154 y 193: el cierre de la última barra cerrada se compara con maVal[1], que es la EMA de esa misma barra cerrada; esto sí es expresable, pero se mezcla con condiciones sobre la barra en formación."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Reescribir las condiciones con barras cerradas, o confirmar que se aceptan los valores de la barra en formación en el primer tick.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Reescribir las condiciones con barras cerradas, o confirmar que se aceptan los valores de la barra en formación en el primer tick.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-019-adx-ea-mq5.1fb3969c.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/019_ADX_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "1fb3969c840b85dcc9a008e0321fdc7aa45a544115957a07c10bff60dd42c582",
+    "primer_commit": "2026-01-07T15:57:04-05:00",
+    "ultimo_commit": "2026-01-07T15:57:04-05:00",
+    "fecha_publicacion": "2026-01-07T15:57:04-05:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:23:56-04:00"
+  }
+}

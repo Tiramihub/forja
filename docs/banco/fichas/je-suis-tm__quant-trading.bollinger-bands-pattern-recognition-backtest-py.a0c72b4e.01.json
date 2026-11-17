@@ -1,0 +1,121 @@
+{
+  "nombre": "Bollinger W de suelo (doble suelo)",
+  "descripcion": "Reconoce un doble suelo en forma de W sobre las bandas de Bollinger de 20 periodos y 2 desviaciones. Compra cuando el precio cierra por encima de la banda superior y, mirando hasta 75 barras atrás, encuentra un nodo medio cerca de la media, un primer suelo pegado a la banda inferior y un segundo suelo algo más alto, también cerca de esa banda. Solo opera largo y solo si no hay posición. Cierra cuando la desviación típica cae por debajo de un umbral.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "163-167",
+    "descripcion": "Cierra la posición larga (señal -1) cuando hay posición abierta y la desviación típica de 20 barras es menor que beta; la condición solo se comprueba si no se ha disparado entrada en esa misma barra.",
+    "parametros": {
+      "beta": 0.0001,
+      "ventana_std": 20
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "GBPUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "72",
+      "nombre": "period",
+      "valor": 75,
+      "nota": "Barras hacia atrás en que se busca el patrón"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "alpha",
+      "valor": 0.0001,
+      "nota": "Tolerancia absoluta en precio para los nodos"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "beta",
+      "valor": 0.0001,
+      "nota": "Umbral de contracción sobre la desviación típica"
+    },
+    {
+      "fuente_lineas": "42-43",
+      "nombre": "ventana_bollinger",
+      "valor": 20,
+      "nota": "Media y desviación móviles sobre la columna price"
+    },
+    {
+      "fuente_lineas": "44-45",
+      "nombre": "desviaciones",
+      "valor": 2,
+      "nota": "Multiplicador de la desviación para las bandas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada se basa en bucles que buscan hacia atrás los nodos j, k, l y m dentro de 75 barras, cada uno condicionado al anterior y con la posición de los índices como estado entre barras. No se puede expresar con el vocabulario de condiciones (líneas 110-152).",
+    "El bucle de la condición 3 recorre desde i hasta j y sus condiciones se evalúan sobre barras distintas de la de la señal; además, la condición 2 compara la media de la barra j con la banda superior de la barra i (líneas 116-117, 142-147).",
+    "La temporalidad no está en el código: se leen datos de un CSV (gbpusd.csv) sin indicar el marco, y price es la media de bid y ask según el comentario (líneas 223-225).",
+    "Las tolerancias alpha y beta son diferencias absolutas de precio (0.0001), que dependen de la escala del activo; la condición de salida std<beta es casi inalcanzable en la práctica (líneas 81-82, 164)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la búsqueda hacia atrás de los nodos j, k, l y m como condición del vocabulario cerrado, y fijar la temporalidad.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: la entrada no cabe en el vocabulario y falta la temporalidad.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.bollinger-bands-pattern-recognition-backtest-py.a0c72b4e.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Bollinger Bands Pattern Recognition backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "a0c72b4e68fd983634cb84dc620dfef575111cefa3c244c6e9e3ddd50309268f",
+    "primer_commit": "2018-07-07T03:16:48+08:00",
+    "ultimo_commit": "2019-03-13T14:13:54Z",
+    "fecha_publicacion": "2019-03-13T14:13:54Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:17:41-04:00"
+  }
+}

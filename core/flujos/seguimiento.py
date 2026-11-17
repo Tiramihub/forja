@@ -23,7 +23,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from core.binarias import contratos, equilibrio, resultados
-from core.binarias.seguimiento import Wald, estado, hipotesis_alternativa
+from core.binarias.seguimiento import ALFA, TOPE, Wald, estado, hipotesis_alternativa
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
 from core.data.ficha import fichas_ejemplo
@@ -68,10 +68,25 @@ def _leer(carpeta: Path) -> dict[str, Any]:
 
 
 def nuevo_seguimiento(
-    carpeta_binaria: Path, *, almacen: Almacen, registro: Registro
+    carpeta_binaria: Path,
+    *,
+    almacen: Almacen,
+    registro: Registro,
+    alfa: float = ALFA,
+    tope: int = TOPE,
 ) -> ResultadoSeguimiento:
+    """Congela la regla. `alfa` (nivel de error) y `tope` (contratos máximos) se fijan aquí, por
+    regla, y quedan en su prueba de Wald; por defecto, 0,05 y 800 como siempre."""
     origen = Path(carpeta_binaria).resolve()
     b = json.loads((origen / "binaria.json").read_text(encoding="utf-8"))
+    if b.get("contrato", "3") != "3":
+        raise ValueError(
+            "el seguimiento mide con el contrato 3: una regla medida con el contrato "
+            f"{b['contrato']} no se congela todavía. Se habilita cuando haya candidatas del banco "
+            "y se decida entonces lo exigido de la prueba de Wald"
+        )
+    if not 0.0 < alfa < 1.0 or tope < 1:
+        raise ValueError("el nivel de error va entre 0 y 1 y el tope es de al menos 1 contrato")
     g = cargar_fichero(origen / "estrategia.json")
     s, tf, v, pago, d = b["simbolo"], b["tf"], b["vencimiento"], b["pago"], b["direccion"]
     ident = _identidad(hash_logica(g), s, tf, v, pago)
@@ -86,7 +101,7 @@ def nuevo_seguimiento(
     congelado = int(ts[-1]) + TF_NS[tf_base]  # el final de la última barra del almacén
     base = b["medidas"]["todo"]["base"]
     p0 = max(equilibrio(pago), base if base is not None else 0.0)
-    w = Wald(p0, hipotesis_alternativa(p0))
+    w = Wald(p0, hipotesis_alternativa(p0), alfa=alfa, tope=tope)
     rel = Path("resultados") / f"{PREFIJO}{sha256_canonico(ident)[:16]}"
     carpeta = almacen.raiz / rel
     carpeta.mkdir(parents=True, exist_ok=True)

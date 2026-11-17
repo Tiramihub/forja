@@ -1,0 +1,156 @@
+{
+  "nombre": "HiLo + cruce de media móvil (T1)",
+  "descripcion": "Según la descripción del EA y el parámetro por defecto de entrada (HiLo/MM T1 por tick), entra cuando el HiLo de 13 periodos cambia de sentido y la EMA de 9 cruza la vela. La lógica real de entrada vive en clases que no se incluyen (LadinoBot::onTick, TradeOut, el HiLo), así que no se puede escribir el árbol sin inventarlo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "20-21,71-82",
+    "descripcion": "Cierre de posiciones por horario (cierre 16:00, salida 16:30), objetivos parciales y stops por vela anterior; la lógica no está visible.",
+    "parametros": {
+      "HorarioFechamento": "16:00",
+      "HorarioSaida": "16:30",
+      "ObjetivoPosicao1": 40
+    }
+  },
+  "stop": {
+    "fuente_lineas": "50-53",
+    "descripcion": "Stop inicial en la vela actual de T1, entre 30 y 50 más 20 extra.",
+    "parametros": {
+      "StopInicial": "STOP_T1_VELA_ATUAL",
+      "StopLossMin": 30,
+      "StopLossMax": 50,
+      "StopExtra": 20
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "71-82",
+    "descripcion": "Objetivo 1 fijo a 40 con volumen 1; objetivo 2 ninguno; objetivo 3 con volumen 0.",
+    "parametros": {
+      "ObjetivoPosicao1": 40,
+      "ObjetivoVolume1": 1
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "19,29,32,59-60",
+      "descripcion": "Horario de inicio a las 10:00; ganancia máxima diaria 400 y pérdida máxima diaria -30; línea de tendencia y HiLo como tendencia en T1.",
+      "parametros": {
+        "HorarioEntrada": "10:00",
+        "GanhoMaximo": 400,
+        "PerdaMaxima": -30,
+        "T1LinhaTendencia": true,
+        "T1HiloTendencia": true
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "indices",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "CondicaoEntrada",
+      "valor": "HILO_CRUZ_MM_T1_TICK",
+      "nota": "entrada por tick con T1"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "T1HiloPeriodo",
+      "valor": 13,
+      "nota": "periodo del HiLo"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "T1MM",
+      "valor": 9,
+      "nota": "EMA de precio de cierre (iMA MODE_EMA)"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "TipoOperacao",
+      "valor": "COMPRAR_VENDER",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "InicialVolume",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "GestaoRisco",
+      "valor": "RISCO_PROGRESSIVO",
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "duda",
+    "motivo": "Gestión de riesgo progresiva (RISCO_PROGRESSIVO) cuyo efecto sobre el volumen no es visible en el código dado."
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "La condición de entrada por defecto es HILO_CRUZ_MM_T1_TICK, que decide en cada tick."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "El HiLo es un indicador propio no visible y se evalúa sobre la vela en formación; se desconoce si reescribe valores."
+  },
+  "cambios": [
+    "Entra por tick con la vela en formación; habría que evaluar al cierre de la barra (modo HILO_CRUZ_MM_T1_FECHAMENTO)."
+  ],
+  "ambiguedades": [
+    "La lógica de entrada (cruce HiLo/MM, onTick de LadinoBot y TradeOut) no está en los ficheros dados; no se puede escribir el árbol (fichero principal líneas 25 y 177).",
+    "El HiLo no es un indicador del catálogo y su definición no está disponible (línea 31).",
+    "No se sabe si el cruce de la MM 'por la vela' es de cierre, de máximo o mínimo, ni qué desplazamientos usa (línea 33).",
+    "Hora de entrada: se desconoce cómo se aplica HorarioEntrada y en qué zona horaria; horarioCondicao usa la hora de la barra del gráfico (Utils.mqh 388-391)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Código de la lógica de entrada (LadinoBot/TradeOut/HiLo) para definir el árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Código de la lógica de entrada, y revisar ticks, repintado y gestión de riesgo progresiva.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "landim32__LadinoBot.experts-ladinobot-mq5.562a49ec.01",
+  "fuente": {
+    "repo_id": "landim32__LadinoBot",
+    "ruta": "Experts/LadinoBot.mq5",
+    "url": "https://github.com/landim32/LadinoBot",
+    "licencia": "GPL-3.0",
+    "sha256": "562a49ec758bcf702be825ce382a95561ee5a4f742e1f50a2e325460f4017db1",
+    "primer_commit": "2017-06-19T09:52:48-03:00",
+    "ultimo_commit": "2020-02-03T22:25:57-03:00",
+    "fecha_publicacion": "2020-02-03T22:25:57-03:00",
+    "repo_commit": "2aa804308568bdd0ef54a7ff40c33fafd44cb2b3",
+    "licencia_cabecera": "#property copyright     \"Rodrigo Landim\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:20:43-04:00"
+  }
+}

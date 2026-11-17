@@ -1,0 +1,193 @@
+{
+  "nombre": "Reversión en envolvente Nadaraya-Watson con RSI",
+  "descripcion": "Opera por símbolo, sin posición abierta ni operación reciente, desde un temporizador de 120 s. Compra si el mínimo de dos barras atrás perforó la banda inferior de la envolvente, la última vela cerrada es alcista, el precio actual está en la mitad inferior de la envolvente y el RSI(5) de dos barras atrás está por debajo de 30. La venta es el espejo, con RSI por encima de 70. El stop es la línea del indicador ATR SL Finder y el objetivo es 1,5 veces la distancia al stop.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "96-100,131-132,141,149",
+    "descripcion": "Valor del indicador personalizado AtrSlFinder (ATR 14, multiplicador 0,75): línea inferior para compras y superior para ventas, leído en la barra 1.",
+    "parametros": {
+      "AsfLength": 14,
+      "AsfMultiplier": 0.75
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "33,41,43,142,150",
+    "descripcion": "Entrada más 1,5 veces la distancia al stop, pero IgnoreTP es true por defecto, así que no se coloca. Además hay trailing stop al 50%.",
+    "parametros": {
+      "TPCoef": 1.5,
+      "IgnoreTP": true,
+      "TrailingStopLevel": 50
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "108,118-120",
+      "descripcion": "No abre si ya hay posición en el símbolo o hubo una operación reciente (MinPosInterval=4); límite de margen 4000%; límite de spread desactivado (-1); noticias desactivadas.",
+      "parametros": {
+        "MinPosInterval": 4,
+        "MarginLimit": 4000,
+        "SpreadLimit": -1,
+        "News": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "USDCAD",
+    "AUDUSD",
+    "EURCHF"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23",
+      "nombre": "NweBandWidth",
+      "valor": 8.0,
+      "nota": "ancho de banda NWE"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "NweMultiplier",
+      "valor": 3.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "NweWindowSize",
+      "valor": 500,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "RsiLength",
+      "valor": 5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "AsfLength",
+      "valor": 14,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "AsfMultiplier",
+      "valor": 0.75,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "TPCoef",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "MinPosInterval",
+      "valor": 4,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "rejilla activada por defecto"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "GridVolMult",
+      "valor": 1.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "GridMaxLvl",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "TimerInterval",
+      "valor": 120,
+      "nota": "segundos"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto y OnTimer llama a ea.CheckForGrid(), hasta 20 niveles."
+  },
+  "martingala": {
+    "valor": "duda",
+    "motivo": "GridVolMult=1.1 aumenta el volumen en los niveles de la rejilla; el detalle está en EAUtils.mqh, que no se ve."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla probablemente añade posiciones en contra; la lógica está en EAUtils.mqh, que no se ve."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "La envolvente Nadaraya-Watson personalizada (ventana 500) suele recalcularse y su código no está disponible."
+  },
+  "cambios": [
+    "La decisión usa el precio Ask/Bid actual desde un temporizador (dentro de la barra); habría que evaluarla al cierre de la barra.",
+    "Los desplazamientos de la fuente (1 y 2) equivaldrían a 0 y 1 en la ficha si las funciones auxiliares Close/Open/High/Low usan el índice MQL estándar."
+  ],
+  "ambiguedades": [
+    "Línea 136-137: la condición usa Ask/Bid actuales frente al punto medio de la envolvente; no hay operando de precio en vivo en el vocabulario, y sustituirlo por el cierre cambiaría la regla.",
+    "Líneas 126-129: los buffers 0 y 1 de NadarayaWatsonEnvelope se asumen banda superior e inferior, pero el indicador no está en el fichero y no se conoce el nombre de sus salidas.",
+    "Líneas 122-125,130: Close/Open/High/Low/Ask/Bid son funciones de EAUtils.mqh, que no se ve; su convención de índice no está verificada.",
+    "Línea 130: el RSI se lee dos barras atrás (shift 2) mientras las velas y la envolvente se leen en shift 1 y 2; sería intencionado, pero no está documentado."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Condición con precio en vivo (Ask/Bid) sin operando equivalente, indicador NWE personalizado fuera del catálogo con posible repintado y funciones auxiliares sin ver.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, más rejilla con multiplicador de volumen y posible promedio a la baja.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-nwersiasf-mq5.82a78804.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/NWERSIASF.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "82a78804d6c6aa056016987c2f7deec5b228af32df98f0384c6fc061bb71b6e1",
+    "primer_commit": "2023-10-22T22:33:42+03:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:13:21-04:00"
+  }
+}

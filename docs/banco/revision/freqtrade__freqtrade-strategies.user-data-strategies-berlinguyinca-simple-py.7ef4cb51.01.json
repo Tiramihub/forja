@@ -1,0 +1,58 @@
+{
+ "comprobaciones": [
+  {
+   "id": "zona_horaria",
+   "resultado": "ok",
+   "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+  },
+  {
+   "id": "ejecucion_dentro_barra",
+   "resultado": "ok",
+   "detalle": "Freqtrade evalúa sobre el dataframe vectorizado con velas cerradas y entra en la siguiente; las condiciones (líneas 60-63) usan la fila de la barra, sin Bid/Ask ni órdenes pendientes. 'cierre_barra' es correcto."
+  },
+  {
+   "id": "repintado",
+   "resultado": "ok",
+   "detalle": "MACD, RSI y Bollinger de qtpylib calculados sobre el cierre (líneas 40, 46, 49), sin ZigZag ni fractales ni lookahead. 'repinta: no' es correcto."
+  },
+  {
+   "id": "parametros_por_defecto",
+   "resultado": "ok",
+   "detalle": "RSI 7 (línea 46), Bollinger window 12 y stds 2 (línea 49), umbral 70 (línea 63), MACD por defecto de talib 12/26/9 (línea 40), salida 80 (línea 73), stoploss -0.25 (línea 33), ROI 0.01 (líneas 27-29), timeframe 5m (línea 36). Todos coinciden."
+  },
+  {
+   "id": "un_lado_o_dos",
+   "resultado": "ok",
+   "detalle": "Solo se asigna 'enter_long' (línea 66) y 'exit_long' (línea 75); no hay enter_short. Ficha: largo, entrada_corta null."
+  },
+  {
+   "id": "evento_o_estado",
+   "resultado": "ok",
+   "detalle": "Las cuatro condiciones (líneas 60-63) son comparaciones de posición con '>' estricto, sin cruces; es un estado. La condición de Bollinger ascendente compara con shift(1), correcto como desplazamiento 1."
+  },
+  {
+   "id": "periodos_y_desplazamientos",
+   "resultado": "ok",
+   "detalle": "MACD línea y señal con desplazamiento 0 (líneas 60-61), banda superior actual frente a shift(1) (línea 62), RSI(7) desplazamiento 0 (línea 63). Buffers 'linea', 'senal' y 'superior' correctos."
+  }
+ ],
+ "otras_discrepancias": [
+  {
+   "campo": "arbol.fuente_lineas",
+   "detalle": "Las hojas del árbol llevan fuente_lineas null; la cita está solo en los nodos de comparación. Es una omisión menor de trazabilidad.",
+   "gravedad": "baja",
+   "fuente_lineas": "60-63"
+  }
+ ],
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-simple-py.7ef4cb51.01",
+ "revisor": "claude-code:sonnet",
+ "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+ "fecha": "2026-11-16T12:45:57-04:00",
+ "resolucion": {
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16",
+  "fecha": "2026-11-16T00:00:00+00:00",
+  "texto": "Observación menor de cita o de prosa; el árbol refleja el código. Sin cambios."
+ }
+}

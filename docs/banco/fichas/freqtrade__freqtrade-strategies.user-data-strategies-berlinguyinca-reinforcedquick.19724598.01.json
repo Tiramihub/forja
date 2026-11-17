@@ -1,0 +1,152 @@
+{
+  "nombre": "Quickie reforzado: rebote en mínimo con tendencia horaria alcista",
+  "descripcion": "Compra en rebotes bajistas con dos disparadores alternativos. El primero es un cierre en el mínimo de 12 velas, bajo las EMA 5 y 12 y en o bajo la banda inferior de Bollinger. El segundo es un suelo en V de 5 velas descendentes y una ascendente, con CCI, RSI y MFI sobrevendidos en la vela anterior. Ambos exigen además una SMA(25) de una serie remuestreada a 60 minutos que esté por debajo del cierre y subiendo, y un volumen que no sea un pico anómalo frente a su media de 30 velas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "33-35,148-172",
+    "descripcion": "Sale con el cierre sobre las EMA 5 y 12, en o sobre el máximo de 12 velas y la banda superior de Bollinger con MFI>80, o tras 8 velas verdes seguidas con RSI(7)>70. También hay un ROI mínimo del 1%.",
+    "parametros": {
+      "minimal_roi": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "39",
+    "descripcion": "Stop fijo del 5%",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "33-35",
+    "descripcion": "ROI mínimo del 1% desde el inicio",
+    "parametros": {
+      "minimal_roi_0": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "resample_factor",
+      "valor": 12,
+      "nota": "60 minutos de remuestreo"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "EMA_SHORT_TERM",
+      "valor": 5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48,74-75",
+      "nombre": "EMA_MEDIUM_TERM",
+      "valor": 12,
+      "nota": "También es la ventana del mínimo y máximo (sobre cierres)"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "EMA_LONG_TERM",
+      "valor": 21,
+      "nota": "Se calcula pero no se usa en la entrada"
+    },
+    {
+      "fuente_lineas": "79",
+      "nombre": "rsi_periodo",
+      "valor": 7,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "67-72,85-88",
+      "nombre": "bollinger",
+      "valor": "20, 2 desviaciones",
+      "nota": "Los valores finales de las bandas salen de Bollinger sobre el cierre, que sobrescribe el cálculo con precio típico"
+    },
+    {
+      "fuente_lineas": "188",
+      "nombre": "resample_sma_periodo",
+      "valor": 25,
+      "nota": "SMA sobre velas de 60 minutos"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "La serie remuestreada usa etiqueta derecha e interpolación temporal entre puntos, así que el valor de una vela pasada incorpora información posterior (lookahead)."
+  },
+  "cambios": [
+    "La condición `volume > 0` no aparece, pero sí una condición real de volumen (volumen < 20 × media de 30 velas desplazada 1), que no está en el vocabulario.",
+    "La serie `resample_sma` necesitaría reconstruirse sin interpolación ni etiqueta derecha para evitar lookahead."
+  ],
+  "ambiguedades": [
+    "Línea 132: la condición de volumen frente a su media móvil de 30 velas (×20) no se puede expresar en el vocabulario; sin ella la regla no se reproduce.",
+    "Líneas 133-134, 175-195: `resample_sma` es una SMA(25) de velas de 60 minutos, etiquetadas a la derecha e interpoladas en el tiempo a M5; no se puede expresar fielmente y repinta.",
+    "Línea 122: `low.shift(1)` se compara con `bb_middleband` sin desplazar (barra actual), una mezcla de barras que obliga a revisar la intención.",
+    "Líneas 74-75: el MIN/MAX de talib usa por defecto el cierre; la intención no está documentada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Condición de volumen no expresable, serie remuestreada con interpolación (lookahead) y ambigüedades abiertas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Condición de volumen no expresable, serie remuestreada con interpolación (lookahead) y ambigüedades abiertas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-reinforcedquick.19724598.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/ReinforcedQuickie.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "19724598f9939ad3f01b3d926914274ace90f408b44c7a1f13aa3a0d13acfced",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:13:46-04:00"
+  }
+}

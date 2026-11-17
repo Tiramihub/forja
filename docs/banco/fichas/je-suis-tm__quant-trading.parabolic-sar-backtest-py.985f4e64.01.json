@@ -1,0 +1,128 @@
+{
+  "nombre": "Cambio de tendencia del Parabolic SAR (cierre sobre el SAR)",
+  "descripcion": "Se calcula un Parabolic SAR con factor de aceleración inicial 0,02, paso 0,02 y máximo 0,2. La posición larga es 1 cuando el SAR queda por debajo del cierre y 0 en caso contrario. La señal de compra aparece cuando el cierre pasa de estar en o por debajo del SAR a estar por encima. Cuando el SAR vuelve a quedar en o por encima del cierre, la posición pasa a 0 y el gráfico lo marca como SHORT.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "98-99",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "98",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "34-36,55-81",
+      "tipo": "indicador",
+      "nombre": "sar",
+      "en_catalogo": true,
+      "parametros": {
+        "paso": 0.02,
+        "maximo": 0.2
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "98-99,120",
+    "descripcion": "La posición larga se cierra cuando el SAR pasa a estar en o por encima del cierre (la posición vuelve a 0). El código no abre cortos: el marcador SHORT del gráfico es solo la salida.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "EA"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "34",
+      "nombre": "initial_af",
+      "valor": 0.02,
+      "nota": "factor de aceleración inicial"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "step_af",
+      "valor": 0.02,
+      "nota": "incremento del factor de aceleración"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "end_af",
+      "valor": 0.2,
+      "nota": "factor de aceleración máximo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "El SAR es una implementación propia con una inicialización particular (barras 0 y 1) que puede diferir ligeramente del indicador estándar al principio de la serie; converge después.",
+    "La salida (señal -1) usa la condición SAR >= cierre; el cruce_abajo estándar la trata de forma algo distinta solo en el caso de igualdad exacta.",
+    "La temporalidad diaria viene del valor por defecto de la descarga de Yahoo, no de un parámetro explícito."
+  ],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.parabolic-sar-backtest-py.985f4e64.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "Parabolic SAR backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "985f4e6492d000248e2f1ff5ace7e7f37648c0b9241a3729a6c223758b49a28a",
+    "primer_commit": "2018-07-06T20:17:20+01:00",
+    "ultimo_commit": "2019-03-13T14:05:28Z",
+    "fecha_publicacion": "2019-03-13T14:05:28Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:19:05-04:00"
+  }
+}

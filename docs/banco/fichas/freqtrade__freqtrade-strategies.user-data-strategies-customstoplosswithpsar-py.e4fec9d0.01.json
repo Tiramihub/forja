@@ -1,0 +1,136 @@
+{
+  "nombre": "SAR descendente respecto a la vela anterior",
+  "descripcion": "Entra en largo cuando el valor del SAR parabólico de la vela cerrada es menor que el de la vela anterior. El propio código admite que la regla es un marcador de posición sin sentido; el interés del fichero está en el stop dinámico basado en SAR.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "79",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "61,79",
+      "tipo": "indicador",
+      "nombre": "sar",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "79",
+      "tipo": "indicador",
+      "nombre": "sar",
+      "en_catalogo": true,
+      "parametros": {},
+      "salida": "valor",
+      "desplazamiento": 1,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "93",
+    "descripcion": "La señal de salida está desactivada (exit_long siempre 0); solo sale por el stop.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "28,30,34-58",
+    "descripcion": "Stop personalizado que sigue el SAR de la última vela; stop fijo de respaldo del 20 %.",
+    "parametros": {
+      "stoploss": -0.2,
+      "use_custom_stoploss": true
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "27",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "stop fijo de respaldo"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "startup_candle_count",
+      "valor": 199,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "SAR paso/maximo",
+      "valor": null,
+      "nota": "ta.SAR(dataframe) con los valores por defecto de TA-Lib (0.02 / 0.2); no se fijan en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-customstoplosswithpsar-py.e4fec9d0.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/CustomStoplossWithPSAR.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e4fec9d0a4d1ce0c55ae0e8ff560c6662c688ea01e6e2f01c8ae952dafd7e1e7",
+    "primer_commit": "2021-03-03T22:03:03+01:00",
+    "ultimo_commit": "2025-04-16T18:19:58+09:00",
+    "fecha_publicacion": "2025-04-16T18:19:58+09:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:06:46-04:00"
+  }
+}

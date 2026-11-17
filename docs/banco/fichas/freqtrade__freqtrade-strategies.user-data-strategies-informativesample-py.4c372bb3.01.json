@@ -1,0 +1,130 @@
+{
+  "nombre": "Tendencia EMA20/EMA50 con BTC/USDT sobre su SMA20 en M15",
+  "descripcion": "Compra cuando la EMA de 20 periodos está por encima de la EMA de 50 en el par operado y, además, el cierre de BTC/USDT en M15 está por encima de su media simple de 20 periodos. La segunda condición mira a un par de referencia distinto del que se opera, no al propio par.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "27-32,50-51,125-131",
+    "descripcion": "Cierra la posición larga cuando la EMA20 cae por debajo de la EMA50 y el cierre de BTC/USDT en M15 está por debajo de su SMA20. La señal de salida solo actúa si hay beneficio. También hay ROI escalonado: 1 % a partir de 60 min, 3 % a partir de 30 min, 4 % a partir de 20 min y 5 % desde el inicio.",
+    "parametros": {
+      "exit_profit_only": true,
+      "roi_0_min": 0.05,
+      "roi_20_min": 0.04,
+      "roi_30_min": 0.03,
+      "roi_60_min": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop loss fijo del 10 % sobre el precio de entrada",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "84",
+      "nombre": "ema20 (timeperiod)",
+      "valor": 20,
+      "nota": "EMA rápida sobre el cierre del par operado"
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "ema50 (timeperiod)",
+      "valor": 50,
+      "nota": "EMA lenta sobre el cierre del par operado"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "sma20 informativa (ventana)",
+      "valor": 20,
+      "nota": "SMA del cierre de BTC/USDT en M15"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "inf_tf",
+      "valor": "15m",
+      "nota": "Temporalidad del par informativo BTC/USDT"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La EMA100 se calcula pero no se usa en la entrada."
+  ],
+  "ambiguedades": [
+    "La condición de las líneas 113 y 90-94 compara el cierre y la SMA20 de BTC/USDT en M15, un símbolo distinto del par operado. El vocabulario de operandos no permite indicar un símbolo de referencia, así que esa condición no se puede expresar y el árbol de entrada no se escribe para no aproximarlo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Poder referenciar el cierre y la SMA(20) de BTC/USDT en M15 como operandos de otro símbolo; sin eso la condición de entrada queda incompleta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo: falta el operando de otro símbolo (BTC/USDT M15) para la segunda condición de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-informativesample-py.4c372bb3.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/InformativeSample.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4c372bb3d5ed5db0a3595c908682dce7ca710579c638974586e84dc2673e1325",
+    "primer_commit": "2019-03-24T09:35:30+01:00",
+    "ultimo_commit": "2022-10-01T16:25:55+02:00",
+    "fecha_publicacion": "2022-10-01T16:25:55+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:50-04:00"
+  }
+}

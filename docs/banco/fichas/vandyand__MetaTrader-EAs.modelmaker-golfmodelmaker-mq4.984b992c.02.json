@@ -1,0 +1,167 @@
+{
+ "nombre": "Versión 50: orden de ADX, +DI y -DI",
+ "descripcion": "Compra, si no hay posición, cuando el ADX es mayor o igual que +DI y +DI mayor o igual que -DI. En cualquier otro caso cierra la posición abierta. Solo opera en largo.",
+ "lados_fuente": "largo",
+ "entrada_larga": {
+  "fuente_lineas": "809-813",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "809",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "adx",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "mas_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   },
+   {
+    "fuente_lineas": "810",
+    "op": "mayor_igual",
+    "a": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "mas_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "indicador",
+     "nombre": "adx",
+     "en_catalogo": true,
+     "parametros": {
+      "periodo": 14
+     },
+     "salida": "menos_di",
+     "desplazamiento": 0,
+     "temporalidad": null
+    }
+   }
+  ]
+ },
+ "entrada_corta": null,
+ "tipo_senal": "estado",
+ "salida": {
+  "fuente_lineas": "814-818,825-827",
+  "descripcion": "Cierra la compra cuando no se cumple la condición ADX >= +DI >= -DI",
+  "parametros": {}
+ },
+ "stop": null,
+ "objetivo": null,
+ "filtros": [],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "11,303",
+   "nombre": "alg_vers",
+   "valor": 0,
+   "nota": "debe valer 50 para activar esta regla"
+  },
+  {
+   "fuente_lineas": "17,164",
+   "nombre": "adx_iterater",
+   "valor": 0,
+   "nota": "fila 0 de la tabla: orden ADX, +DI, -DI"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "adx_period",
+   "valor": 14,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "duda",
+  "motivo": "Usa el ADX de la barra en formación (shift 0)"
+ },
+ "cambios": [
+  "Se decide al abrir la barra con el índice 0 (barra en formación); habría que evaluar la barra cerrada"
+ ],
+ "ambiguedades": [
+  "alg_vers vale 0 por defecto y la regla solo se ejecuta con 50 (líneas 11,303)",
+  "El ADX se lee con shift 0, la barra en formación, no la recién cerrada (líneas 250-252)",
+  "El orden de comparación depende de adx_iterater; se ha tomado la fila 0 (0,1,2) (líneas 17,164)"
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Confirmar alg_vers=50 y el desplazamiento de las lecturas de ADX",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Confirmar alg_vers=50 y el desplazamiento de las lecturas de ADX",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.modelmaker-golfmodelmaker-mq4.984b992c.02",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "ModelMaker/GolfModelMaker.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "984b992c7d809a2f842c570094bbf1177fe4f7053a56803b8750239dfc300e38",
+  "primer_commit": "2018-05-12T21:48:38-04:00",
+  "ultimo_commit": "2018-05-12T21:48:38-04:00",
+  "fecha_publicacion": "2018-05-12T21:48:38-04:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:49:43-04:00"
+ }
+}

@@ -14,6 +14,7 @@ from cli.quantlab import ERRORES
 from core.binarias import PAGO, VENCIMIENTOS
 from core.data.almacen import Almacen
 from core.flujos.binarias import (
+    CONTRATO,
     TFS,
     ExamenBinarioNoPermitido,
     ResultadoBinarias,
@@ -43,6 +44,7 @@ def lanzar_binarias(
             vencimientos=tuple(args.vencimientos or VENCIMIENTOS),
             pago=args.pago,
             progreso=progreso,
+            contrato=args.contrato,
         )
 
 
@@ -73,7 +75,10 @@ def lanzar_binaria(args: argparse.Namespace, progreso: Progreso | None = None) -
     almacen = Almacen(raiz_almacen())
     with Registro(almacen.raiz / "forja.sqlite") as registro:
         if args.examen:
-            return examen_binario(Path(args.examen), almacen=almacen, registro=registro)
+            return examen_binario(
+                Path(args.examen), almacen=almacen, registro=registro,
+                n_candidatas=args.candidatas,
+            )  # fmt: skip
         return binaria_regla(
             Path(args.estrategia),
             args.data.upper(),
@@ -82,6 +87,7 @@ def lanzar_binaria(args: argparse.Namespace, progreso: Progreso | None = None) -
             registro=registro,
             vencimiento=args.vencimiento,
             pago=args.pago,
+            contrato=args.contrato,
         )
 
 
@@ -133,6 +139,7 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--tf", nargs="*", help="temporalidades (por defecto, M5 y M15)")
     p.add_argument("--vencimientos", nargs="*", type=int, help="en barras (por defecto, 1 3 5)")
     p.add_argument("--pago", type=float, default=PAGO, help="lo que paga un acierto (0,8 = 80 %%)")
+    p.add_argument("--contrato", choices=["3", "4"], default=CONTRATO, help="versión del contrato")
     p.set_defaults(func=_binarias)
 
     p = sub.add_parser("binaria", help="mide una regla propia como opción binaria")
@@ -142,4 +149,16 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     p.add_argument("--vencimiento", type=int, default=1, help="en barras")
     p.add_argument("--pago", type=float, default=PAGO, help="lo que paga un acierto (0,8 = 80 %%)")
     p.add_argument("--examen", help="carpeta de una medida: abre su holdout, una vez")
+    p.add_argument(
+        "--candidatas",
+        type=int,
+        default=1,
+        help="con --examen: candidatas examinadas; el umbral 0,05 se divide entre ellas",
+    )
+    p.add_argument(
+        "--contrato",
+        choices=["3", "4"],
+        default="3",
+        help="versión del contrato (3: la de siempre; 4: fase 15, ADR-0061)",
+    )
     p.set_defaults(func=_binaria)

@@ -1,0 +1,131 @@
+{
+  "nombre": "Orden de comparación de variables seleccionada por índice (por defecto precio de apertura sobre SMA 200)",
+  "descripcion": "El EA construye en OnInit una tabla de combinaciones sin repetición de 10 variables (precio de apertura, seis SMA sobre apertura y tres bandas de Bollinger). El parámetro iterater elige una fila. Con el valor por defecto 0 la fila es '01', es decir, precio de apertura de la barra nueva > SMA(200) de aperturas. Al abrirse cada barra nueva compra si toda la cadena de comparaciones es estrictamente decreciente y no hay orden abierta. Si la cadena no se cumple, cierra la compra abierta.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "231-249",
+    "descripcion": "Cierra la compra a mercado en la apertura de una barra nueva cuando la cadena de comparaciones deja de cumplirse (ExitCond).",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11,198",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "Índice de la fila de la tabla de combinaciones; con 0 y los valores por defecto da la fila '01'"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "num_input_types",
+      "valor": 40,
+      "nota": "Tipos de entrada posibles; solo hay 10 variables rellenas"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "Número de variables comparadas en la cadena"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "160",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "165",
+      "nombre": "BBPeriod",
+      "valor": 20,
+      "nota": "Solo se usa si la fila elegida incluye las bandas"
+    },
+    {
+      "fuente_lineas": "166",
+      "nombre": "BBStdDev",
+      "valor": 2,
+      "nota": "Solo se usa si la fila elegida incluye las bandas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva con el índice 0 (barra en formación), usando la apertura de esa barra; hay que reescribirlo para evaluar con la barra cerrada y desplazamientos coherentes.",
+    "La SMA se calcula sobre el precio de apertura (PRICE_OPEN), que no es el cálculo estándar del catálogo."
+  ],
+  "ambiguedades": [
+    "La regla efectiva depende de iterater (línea 11) y de la tabla generada en OnInit (líneas 56-78): con 0 sale la fila '01' (precio > SMA 200), pero es un selector de reglas y no una regla fija. La deducción de la fila exige seguir el bucle de generación (líneas 58-78, 92-144).",
+    "Las medias usan PRICE_OPEN con desplazamiento 0, es decir, incluyen la apertura de la barra en formación (líneas 181-186). El catálogo (sma con solo periodo) no puede expresar ni la fuente de precio ni ese desplazamiento sin mezclar con barras cerradas, así que no se escribe el árbol.",
+    "El array variables tiene 12 posiciones y solo 10 están asignadas (líneas 212-223); con num_input_types=40 los índices 10 a 39 de la tabla leerían valores no definidos o saldrían del array (línea 235).",
+    "La salida es el complemento de la entrada (cierra si no se cumple la cadena), no una condición propia; el cierre usa el ticket de la última orden enviada (línea 248)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Fijar una combinación concreta y definir las SMA sobre apertura con desplazamientos de barra cerrada; hoy hay ambigüedades y no hay árbol.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: regla dependiente de iterater y del precio base PRICE_OPEN con barra en formación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-new-model-maker-mq4.7d6f67fc.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/New_Model_Maker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "7d6f67fc6b054cad656f9d75fa8b5ec2b0954e6d5000708d75264598c27e710e",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:50:34-04:00"
+  }
+}

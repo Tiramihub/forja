@@ -1,0 +1,151 @@
+{
+  "nombre": "Estocástico sobrevendido/sobrecomprado con filtro de Heikin Ashi",
+  "descripcion": "En la apertura de cada barra nueva y sin posición abierta, el EA lee el estocástico de la barra recién cerrada y recuerda si ha estado sobrevendido (≤20) o sobrecomprado (≥80). Compra si la bandera de sobreventa sigue activa y la vela Heikin Ashi no es una bajista fuerte (vela bajista sin mecha superior, o con cierre menor que el anterior). Vende en el caso simétrico. La bandera se mantiene entre barras hasta que opera o aparece la señal contraria, por eso la entrada no se puede reducir a una condición sobre la barra de señal.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "151-152",
+    "descripcion": "Sin salida discrecional; solo se cierra por stop o por objetivo. Líneas del fichero Expert.mqh.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "145-146,155,162",
+    "descripcion": "Distancia igual al rango (máximo menos mínimo) de la vela Heikin Ashi recién cerrada, medida desde el precio de entrada y en contra de la posición. Líneas del fichero Expert.mqh.",
+    "parametros": {
+      "multiplo_rango_HA": 1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "156,163",
+    "descripcion": "Misma distancia que el stop (1:1), es decir, el rango de la vela Heikin Ashi recién cerrada. Líneas del fichero Expert.mqh.",
+    "parametros": {
+      "multiplo_rango_HA": 1
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "124-127",
+      "descripcion": "Solo opera con una posición como máximo a la vez, y solo en la apertura de una barra nueva. Líneas del fichero Expert.mqh.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "47",
+      "nombre": "InpKPeriod",
+      "valor": 5,
+      "nota": "Periodo K del estocástico (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "InpDPeriod",
+      "valor": 3,
+      "nota": "Periodo D (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "InpSlowing",
+      "valor": 3,
+      "nota": "Suavizado (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "InpStoMethod",
+      "valor": "MODE_SMA",
+      "nota": "Método de promedio (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "InpStoPrice",
+      "valor": "STO_LOWHIGH",
+      "nota": "Campo de precio (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "InpOverboughtLevel",
+      "valor": 80,
+      "nota": "Nivel de sobrecompra (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "InpOversoldLevel",
+      "valor": 20,
+      "nota": "Nivel de sobreventa (Heiken Ashi Stochastic.mqh)"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "InpVolume",
+      "valor": 0.0,
+      "nota": "Tamaño de la operación; con 0 no se opera realmente (Default Inputs.mqh)"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las banderas mOversold y mOverbought se arrastran entre barras: se activan al tocar el nivel, solo se actualizan cuando no hay posición abierta y se borran al operar o al llegar al nivel contrario (Expert.mqh 96-97,129-137,158,165). Es un estado con memoria que no cabe en el vocabulario de condiciones.",
+    "Los ficheros Framework_3.03 (CExpertBase, mNewBar, CIndicatorStochastic, CIndicatorHA) no se incluyen, así que no se sabe qué guardan los buffers HA_BUFFER_HILO y HA_BUFFER_LOHI ni la definición exacta de la vela Heikin Ashi (Expert.mqh 139-146).",
+    "DownTrend y UpTrend comparan con igualdad exacta de decimales (hi1 == open1, lo1 == open1) sobre valores calculados de Heikin Ashi (Expert.mqh 181,195), lo que depende de cómo el indicador calcule máximos y mínimos."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la bandera persistente de sobreventa/sobrecompra, que depende del historial de barras y de si había posición, y conocer el indicador Heikin Ashi del framework.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binaria: el estado con memoria entre barras no cabe en el árbol y falta el código del framework.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "OrchardForexTutorials__220220_heiken_ashi_stochast.experts-orchard-heiken-ashi-stochastic-heiken-ashi.daecba88.01",
+  "fuente": {
+    "repo_id": "OrchardForexTutorials__220220_heiken_ashi_stochastic_expert",
+    "ruta": "Experts/Orchard/Heiken Ashi Stochastic/Heiken Ashi Stochastic.mq5",
+    "url": "https://github.com/OrchardForexTutorials/220220_heiken_ashi_stochastic_expert",
+    "licencia": "GPL-3.0",
+    "sha256": "daecba8816a7f1c2e96a58e4d6484656b6e64037b1fa5aa582dd0ca8564d1887",
+    "primer_commit": "2022-02-19T10:16:31+11:00",
+    "ultimo_commit": "2022-02-19T10:16:31+11:00",
+    "fecha_publicacion": "2022-02-19T10:16:31+11:00",
+    "repo_commit": "a0080cab20143af7b8159d008c61ed40d29f508e",
+    "licencia_cabecera": "*\tCopyright 2022, Orchard Forex"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:14:49-04:00"
+  }
+}

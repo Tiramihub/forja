@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada (líneas 40-78). Por eso es correcto que `zona_horaria` sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre el dataframe de velas (líneas 56-61). La señal se evalúa sobre velas cerradas y no hay órdenes pendientes en ningún nivel, así que `ejecucion` = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa talib.MACD y talib.CCI (líneas 42-46) y qtpylib.crossed_above (línea 58). Ninguno mira al futuro ni reescribe valores pasados, así que `repinta` = no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ta.MACD(dataframe) en la línea 42 no recibe argumentos, y sus valores por defecto de talib son 12/26/9. ta.CCI(dataframe) en la línea 46 toma el periodo 14 por defecto. El umbral de -50.0 está en la línea 59 y el timeframe '5m' en la línea 38. Todo coincide con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo asigna 'enter_long' (línea 61) y 'exit_long' (línea 76) y no hay enter_short. Son correctos `lados_fuente` = largo y `entrada_corta` = null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 58) es un cruce, es decir, un evento, y lo combina con un estado CCI <= -50.0 (línea 59). El tipo evento y el operador `menor_igual` son correctos. La ficha sigue el `<=` del código y no el `<` del docstring (línea 17), que es lo adecuado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Las salidas están bien asignadas: macd['macd'] es la línea (línea 43) y macd['macdsignal'] es la señal (línea 44). El cruce compara macd contra macdsignal en ese orden (línea 58). El CCI es de periodo 14 (línea 46). El desplazamiento 0 corresponde a la vela recién cerrada y la temporalidad del timeframe base es M5."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[1].b.fuente_lineas",
+      "detalle": "La constante -50 tiene `fuente_lineas` en null, pero aparece explícitamente en la línea 59.",
+      "gravedad": "baja",
+      "fuente_lineas": "59"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-macdstrategy-cr.b8bcff13.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:47:10-04:00",
+  "resolucion": null
+}

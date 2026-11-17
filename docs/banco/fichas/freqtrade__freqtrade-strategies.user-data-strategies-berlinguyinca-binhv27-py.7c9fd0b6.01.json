@@ -1,0 +1,173 @@
+{
+  "nombre": "BinHV27 compra en sobreventa con régimen de tendencia",
+  "descripcion": "Compra cuando el cierre está por debajo de dos EMA largas (60 y 120), el DI negativo supera su media, el RSI(5) no baja respecto a la barra anterior y la media del RSI está en sobreventa. Hay cuatro combinaciones según el régimen de tendencia (diferencia entre SMA 120 y SMA 240, si la SMA lenta sube) y un umbral de ADX distinto en cada una (25, 30, 35, 30). Tiene una condición de seguridad para que la SMA 240 sea positiva.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "26-28,96-137",
+    "descripcion": "Salida por señal en exit_long: cinco combinaciones de régimen de tendencia, cierre sobre las EMA 60/120, media del RSI alta (75-80) y cambio de tendencia confirmado. También hay un ROI mínimo del 100 %.",
+    "parametros": {
+      "minimal_roi_0": 1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "30",
+    "descripcion": "Stop fijo del 50 % del precio de entrada",
+    "parametros": {
+      "stoploss": -0.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI mínimo del 100 % desde el inicio (en la práctica casi inalcanzable)",
+    "parametros": {
+      "minimal_roi_0": 1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "31",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "rsi timeperiod",
+      "valor": 5,
+      "nota": "RSI sobre el cierre"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "emarsi timeperiod",
+      "valor": 5,
+      "nota": "EMA(5) aplicada sobre el RSI, no sobre el precio"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "minusdiema timeperiod",
+      "valor": 25,
+      "nota": "EMA(25) aplicada sobre el DI negativo"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "lowsma (EMA)",
+      "valor": 60,
+      "nota": "EMA del cierre pese al nombre"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "highsma (EMA)",
+      "valor": 120,
+      "nota": "EMA del cierre pese al nombre"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "fastsma (SMA)",
+      "valor": 120,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "slowsma (SMA)",
+      "valor": 240,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "69,76,82,88",
+      "nombre": "umbrales ADX",
+      "valor": "25/30/35/30",
+      "nota": "uno por combinación de régimen"
+    },
+    {
+      "fuente_lineas": "71,78,84,90",
+      "nombre": "umbrales emarsi",
+      "valor": "20/20/20/25",
+      "nota": "uno por combinación de régimen"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "stoploss",
+      "valor": -0.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "26-28",
+      "nombre": "minimal_roi_0",
+      "valor": 1,
+      "nota": "ROI mínimo del 100 % desde el minuto 0 (minimal_roi = {\"0\": 1})"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Los indicadores sustituyen NaN por 0 (nan_to_num); la condición slowsma>0 descarta el calentamiento."
+  ],
+  "ambiguedades": [
+    "La condición usa una EMA(5) calculada sobre el RSI (emarsi) y una EMA(25) calculada sobre el DI negativo (minusdiema); el vocabulario solo permite medias sobre precio, así que no se puede expresar (líneas 34-40, 63, 71, 78, 84, 90).",
+    "Los booleanos de régimen (preparechangetrend, continueup, bigup) dependen de desplazamientos de series derivadas; se omite el árbol completo para no aproximar la regla (líneas 48-55)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Soporte para EMA aplicada sobre RSI y sobre DI negativo (media de un indicador).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Soporte para EMA aplicada sobre RSI y sobre DI negativo (media de un indicador).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-binhv27-py.7c9fd0b6.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/BinHV27.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7c9fd0b6d06cb4335d2595d3181f9d026b89f8039ae5eb3216cb0e8d72324fb5",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:11:30-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada. La ficha deja zona_horaria en null, y eso es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_entry_trend sobre velas cerradas (process_only_new_candles=True, línea 34) y entra en la vela siguiente. 'cierre_barra' es correcto. No hay órdenes pendientes disfrazadas de entrada a mercado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada solo usa ta.RSI (línea 52) sobre velas cerradas, que no repinta. Los kappa y volumen no intervienen en la señal de entrada. repinta='no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Timeframe 15m (31), stoploss -0.10 (32), minimal_roi 0.02 (33), twap_num_slices 10 (39), umbrales 45 y 55 (59 y 65) coinciden. ta.RSI(dataframe) en la línea 52 se llama sin argumentos, así que el periodo 14 es el valor por defecto de talib."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "can_short=True (36). Hay entrada larga con rsi<45 (58-61) y corta con rsi>55 (64-67). La lógica es espejo, con umbrales simétricos respecto a 50 y el mismo RSI(14)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones de nivel (<45, >55) sin cruce, así que es un estado. Los operadores 'menor' y 'mayor' son estrictos, como en el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI periodo 14, buffer único 'valor' y desplazamiento 0 (vela recién cerrada según la convención de Forja). No hay otros indicadores en la entrada. La guarda volume>0 está declarada en 'cambios'."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-almgrenchrissstrategy-py.29383b6d.01",
+  "revisor": "claude-code:sonnet",
+  "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+  "fecha": "2026-11-16T12:45:16-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,192 @@
+{
+  "nombre": "Orden stop en el último swing high/low de 10 barras",
+  "descripcion": "En cada barra nueva de M15, si no hay orden ni posición de ese lado, busca hacia atrás (hasta 200 barras) el primer máximo (o mínimo) que sea el más alto (o más bajo) de una ventana de 21 barras centrada en él y que supere a todas las barras más recientes. Coloca una orden BuyStop en ese máximo, o una SellStop en ese mínimo, si el precio actual aún está por debajo (o por encima) del nivel. La orden caduca a las 4 horas.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "237-273,292",
+    "descripcion": "Stop dinámico: cuando el precio supera la apertura en 10 puntos, el SL sigue al precio a 5 puntos. Las órdenes pendientes caducan a las 4 horas o se borran fuera del horario.",
+    "parametros": {
+      "TraillingStop": 5,
+      "TraillingTrigger": 10,
+      "ExpirationHours": 4
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22,289",
+    "descripcion": "100 puntos desde el nivel de entrada",
+    "parametros": {
+      "StopLoss": 100
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "21,286",
+    "descripcion": "260 puntos desde el nivel de entrada",
+    "parametros": {
+      "TakeProfit": 260
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "30-32,97-98,189-200",
+      "descripcion": "Filtro horario por hora del servidor: se activa al ver el minuto 07:00 y se desactiva al ver el minuto 21:30. Es una máquina de estados que depende de que llegue un tick en ese minuto exacto.",
+      "parametros": {
+        "useTimeFilter": true,
+        "StartTradingTime": 7,
+        "StopTradingTime": 21
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "18",
+      "nombre": "Lots",
+      "valor": 0.1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "SearchDepth",
+      "valor": 200,
+      "nota": "barras de búsqueda"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "TakeProfit",
+      "valor": 260,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "StopLoss",
+      "valor": 100,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "TraillingStop",
+      "valor": 5,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "TraillingTrigger",
+      "valor": 10,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "Timeframe",
+      "valor": "PERIOD_M15",
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "NumBars",
+      "valor": 10,
+      "nota": "barras a cada lado del swing"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "ExpirationHours",
+      "valor": 4,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "useTimeFilter",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "StartTradingTime",
+      "valor": 7,
+      "nota": "hora del servidor"
+    },
+    {
+      "fuente_lineas": "32,98",
+      "nombre": "StopTradingTime",
+      "valor": 21,
+      "nota": "se compara con 21:30"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "BufferDist",
+      "valor": 0,
+      "nota": "puntos"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La entrada es una orden pendiente en un nivel de swing; habría que convertirla en una entrada evaluada al cierre de la barra.",
+    "El filtro horario depende de ticks en minutos exactos y habría que reescribirlo como una franja de horas."
+  ],
+  "ambiguedades": [
+    "Líneas 326-339 y 344-357: el nivel de entrada sale de un bucle hacia atrás que busca el primer swing de ventana 21 que supera a todas las barras más recientes. No se puede expresar con el vocabulario cerrado y no coincide exactamente con los indicadores swings ni liquidez.",
+    "Líneas 189-200: el filtro horario es una máquina de estados que solo cambia si hay un tick en el minuto exacto 07:00 o 21:30. Empieza en falso y no equivale a una franja horaria fija.",
+    "Línea 283 y 307: la condición de precio actual (ask/bid) frente al nivel se evalúa con el precio del tick, no con una barra cerrada."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Entrada con orden pendiente en un nivel calculado por un bucle de búsqueda no expresable en el vocabulario, y filtro horario con estado.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Orden pendiente con nivel calculado por un bucle de búsqueda no expresable en el vocabulario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "handiko__TradingStrategy-Public.price-action-and-chart-pattern-scalper-scalper-v1-.c8b851fa.01",
+  "fuente": {
+    "repo_id": "handiko__TradingStrategy-Public",
+    "ruta": "Price Action and Chart Pattern/Scalper/Scalper V1.mq5",
+    "url": "https://github.com/handiko/TradingStrategy-Public",
+    "licencia": "GPL-3.0",
+    "sha256": "c8b851fa3e2029818c9c79fb1c3724560c90bbf4c0ae20f3dde858b884be46d6",
+    "primer_commit": "2023-04-30T02:01:16+07:00",
+    "ultimo_commit": "2023-05-05T18:49:20+07:00",
+    "fecha_publicacion": "2023-05-05T18:49:20+07:00",
+    "repo_commit": "3a071af6c1abe190945dbc5be9fd548a418dce97",
+    "licencia_cabecera": "//|                                   Copyright 2023, Handiko Gesang |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:16:53-04:00"
+  }
+}

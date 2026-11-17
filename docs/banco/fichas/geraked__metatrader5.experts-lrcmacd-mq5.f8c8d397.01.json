@@ -1,0 +1,169 @@
+{
+  "nombre": "Velas de regresión lineal con MACD y retroceso",
+  "descripcion": "Al abrir una barra nueva, compra si el MACD (34/144) es positivo en las dos últimas barras cerradas y la vela de regresión lineal pasa a ser alcista cerrando por encima de su señal tras haber estado por debajo o igual. Antes debe haber un retroceso de velas de regresión bajistas, con el MACD positivo todo el tiempo. El lado corto es el espejo. Solo abre si no hay posición en el símbolo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "32-34,267-269",
+    "descripcion": "Trailing stop al 50% y cierre por la lógica de rejilla de EAUtils; el TP se ignora por defecto.",
+    "parametros": {
+      "Trail": true,
+      "TrailingStopLevel": 50,
+      "IgnoreTP": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "24-25,157-161,213-217",
+    "descripcion": "Mínimo (compra) o máximo (venta) de las últimas 10 barras, desplazado 60 puntos. Con rejilla activa se ignora el SL.",
+    "parametros": {
+      "SLLookback": 10,
+      "SLDev": 60,
+      "Grid": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23,32,160,216",
+    "descripcion": "Distancia entrada-SL multiplicada por 1.0, pero se ignora por defecto (IgnoreTP=true).",
+    "parametros": {
+      "TPCoef": 1.0,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "44,53-54,285,287",
+      "descripcion": "Límite de margen del 300% si hay posiciones abiertas; spread desactivado (-1); noticias desactivadas.",
+      "parametros": {
+        "MarginLimit": 300,
+        "SpreadLimit": -1,
+        "News": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "LrLen",
+      "valor": 11,
+      "nota": "Periodo de las velas de regresión lineal"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "LrSmaLen",
+      "valor": 5,
+      "nota": "Periodo de la señal de las velas de regresión"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "MacdFast",
+      "valor": 34,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "18,101",
+      "nombre": "MacdSlow",
+      "valor": 144,
+      "nota": "Señal del MACD fijada en 1"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "PullbackLookback",
+      "valor": 4,
+      "nota": "Longitud de la búsqueda y de la ventana del retroceso"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "Invierte la señal dentro de EAUtils"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "Rejilla activada"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "GridVolMult",
+      "valor": 1.5,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "GridMaxLvl",
+      "valor": 20,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto; ea.CheckForGrid añade niveles con volumen multiplicado."
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "GridVolMult=1.5 aumenta el volumen en cada nivel de la rejilla."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla de EAUtils probablemente añade posiciones en contra, pero ese include no está disponible."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": "Se evalúa una vez por barra nueva."
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "Indicador personalizado LinearRegressionCandles cuyo código no se incluye; no se sabe si reescribe valores pasados."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 129-152 (compra) y 185-208 (venta): el retroceso se busca con un bucle que halla la primera vela de regresión contraria (índice j variable) y luego exige una ventana de PullbackLookback velas sin color a favor; no cabe en el vocabulario de condiciones.",
+    "Líneas 82-93: los buffers de LinearRegressionCandles (apertura, cierre, señal) vienen de un indicador personalizado cuyo código no se da, así que su definición exacta no es verificable.",
+    "Líneas 124 y 134: se usa -1 como valor de error; no queda claro cómo se trataría un valor legítimo igual a -1.",
+    "Línea 27: Reverse=false por defecto, pero su efecto está en EAUtils.mqh, que no se incluye."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar el retroceso con índice variable (bucle) y definir el indicador LinearRegressionCandles fuera del catálogo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Falta el árbol de entrada; además la rejilla con multiplicador de volumen impide el montaje en spot.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-lrcmacd-mq5.f8c8d397.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/LRCMACD.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "f8c8d3979e487c594795ec9677c447ba72031d1371e8c59f3ae0389f3250d21d",
+    "primer_commit": "2023-11-15T16:32:52+03:30",
+    "ultimo_commit": "2023-11-16T23:55:53+03:30",
+    "fecha_publicacion": "2023-11-16T23:55:53+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:12:52-04:00"
+  }
+}

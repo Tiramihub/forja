@@ -1,0 +1,176 @@
+{
+  "nombre": "Cruce de SMA 3/6 con filtro ADX",
+  "descripcion": "Compra cuando la media simple de 3 periodos cruza por encima de la de 6 y el ADX de 14 periodos está por encima de 25, es decir, hay tendencia con fuerza suficiente.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "44-50",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "46",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "37",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 25,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "47",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "38",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 3
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "39",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 6
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "26-28,53-61",
+    "descripcion": "Cierra la posición cuando la SMA de 6 cruza por encima de la SMA de 3 y el ADX está por debajo de 25; además ROI mínimo del 10 % desde el inicio.",
+    "parametros": {
+      "adx_umbral": 25,
+      "minimal_roi": 0.1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop loss fijo del 25 % sobre el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "Objetivo de ROI mínimo del 10 %.",
+    "parametros": {
+      "minimal_roi": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "timeperiod ADX",
+      "valor": 14,
+      "nota": "periodo del ADX"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "timeperiod SMA corta",
+      "valor": 3,
+      "nota": "media 'short'"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "timeperiod SMA larga",
+      "valor": 6,
+      "nota": "media 'long'"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "umbral ADX",
+      "valor": 25,
+      "nota": "constante en la condición de entrada"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-adxsmas-py.ff2d4298.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/berlinguyinca/AdxSmas.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ff2d42986978cbae39c2a57187dbf9bd41aef164482e8b47ced0cca00513ba85",
+    "primer_commit": "2018-06-27T09:42:54-07:00",
+    "ultimo_commit": "2022-07-10T15:14:30+02:00",
+    "fecha_publicacion": "2022-07-10T15:14:30+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:10:19-04:00"
+  }
+}

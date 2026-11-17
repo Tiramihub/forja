@@ -1,0 +1,279 @@
+{
+ "nombre": "Contrarian de la hora de inicio: apertura actual frente a la de hace StartHour barras",
+ "descripcion": "En la primera operación de la hora configurada (9, hora del servidor) compara la apertura de la barra actual con la apertura de la barra situada StartHour posiciones atrás. Compra si la apertura actual es menor (más un margen MinPipLimit, 0 por defecto) y vende si es mayor. Solo opera si no hay órdenes abiertas. Existe un filtro opcional de media simple de 100 periodos, desactivado por defecto.",
+ "lados_fuente": "ambos",
+ "entrada_larga": {
+  "fuente_lineas": "31,61",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "31",
+    "op": "entre",
+    "valor": {
+     "fuente_lineas": "31",
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "minimo": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 9,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    },
+    "maximo": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 9,
+     "minuto": 59,
+     "zona_horaria": "servidor"
+    },
+    "inclusivo": true
+   },
+   {
+    "fuente_lineas": "61",
+    "op": "menor",
+    "a": {
+     "fuente_lineas": "61",
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "resta",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "puntos"
+     }
+    }
+   }
+  ]
+ },
+ "entrada_corta": {
+  "fuente_lineas": "31,81",
+  "op": "y",
+  "args": [
+   {
+    "fuente_lineas": "31",
+    "op": "entre",
+    "valor": {
+     "fuente_lineas": "31",
+     "tipo": "hora",
+     "hora": null,
+     "minuto": null,
+     "zona_horaria": "servidor"
+    },
+    "minimo": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 9,
+     "minuto": 0,
+     "zona_horaria": "servidor"
+    },
+    "maximo": {
+     "fuente_lineas": null,
+     "tipo": "hora",
+     "hora": 9,
+     "minuto": 59,
+     "zona_horaria": "servidor"
+    },
+    "inclusivo": true
+   },
+   {
+    "fuente_lineas": "81",
+    "op": "mayor",
+    "a": {
+     "fuente_lineas": "81",
+     "tipo": "precio",
+     "campo": "apertura",
+     "desplazamiento": 0,
+     "temporalidad": null
+    },
+    "b": {
+     "fuente_lineas": null,
+     "tipo": "suma",
+     "a": {
+      "fuente_lineas": null,
+      "tipo": "precio",
+      "campo": "apertura",
+      "desplazamiento": 9,
+      "temporalidad": null
+     },
+     "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "puntos"
+     }
+    }
+   }
+  ]
+ },
+ "tipo_senal": "estado",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "14,66,86",
+  "descripcion": "Stop fijo de 40 puntos desde el Bid (compra) o el Ask (venta); StopLoss se multiplica por Point, por lo que son puntos y no pips.",
+  "parametros": {
+   "StopLoss": 40
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "13,66,86",
+  "descripcion": "Take profit fijo de 40 puntos desde el Bid (compra) o el Ask (venta).",
+  "parametros": {
+   "TakeProfit": 40
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "16,17,29,64,84",
+   "descripcion": "Filtro opcional de media simple (periodo 100, barra cerrada anterior, cierre): compra si Close[1] está bajo la media y vende si está sobre ella. Desactivado por defecto (UseMAFilter=false), por eso no entra en el árbol.",
+   "parametros": {
+    "UseMAFilter": false,
+    "MA_Period": 100
+   }
+  },
+  {
+   "fuente_lineas": "64,84",
+   "descripcion": "Solo entra si OrdersTotal()==0, es decir, sin órdenes abiertas.",
+   "parametros": {}
+  },
+  {
+   "fuente_lineas": "31-36,112",
+   "descripcion": "Solo se evalúa en la primera ejecución dentro de la hora StartHour; el indicador se reinicia al salir de esa hora.",
+   "parametros": {
+    "StartHour": 9
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": "servidor",
+ "ejecucion": "dentro_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "11",
+   "nombre": "StartHour",
+   "valor": 9,
+   "nota": "Hora del servidor y también el índice de barras en Open[StartHour]"
+  },
+  {
+   "fuente_lineas": "12",
+   "nombre": "MinPipLimit",
+   "valor": 0,
+   "nota": "Se multiplica por Point"
+  },
+  {
+   "fuente_lineas": "13",
+   "nombre": "TakeProfit",
+   "valor": 40,
+   "nota": "En puntos"
+  },
+  {
+   "fuente_lineas": "14",
+   "nombre": "StopLoss",
+   "valor": 40,
+   "nota": "En puntos"
+  },
+  {
+   "fuente_lineas": "15",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "16",
+   "nombre": "UseMAFilter",
+   "valor": false,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "MA_Period",
+   "valor": 100,
+   "nota": "SMA sobre cierre, desplazamiento 1"
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Entra con el primer tick de la hora 9 dentro de la barra en formación; hay que evaluarlo al cierre de la barra.",
+  "Open[0] es la apertura de la barra en formación y Open[9] la de 9 barras atrás: hay que reescribir los desplazamientos según la convención de barra cerrada.",
+  "Si se activa el filtro de media, Close[1] y la media con shift 1 corresponden a la última barra cerrada."
+ ],
+ "ambiguedades": [
+  "Línea 61 y 81: Open[StartHour] cuenta StartHour barras atrás, no horas; el código no fija la temporalidad (Period()), así que no se sabe qué momento del día es esa barra.",
+  "Línea 31 y 34: la condición horaria se cumple en todas las barras de la hora 9 si la temporalidad es menor que H1 y solo se actúa en el primer tick; no está claro qué barra es la de la señal.",
+  "Línea 31: Hour() es la hora del servidor, sin offset definido."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "no",
+  "falta": "Fijar la temporalidad y el significado de Open[StartHour] (barras o hora del día), y definir qué barra corresponde a la primera ejecución en la hora 9.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Las mismas ambigüedades que en binaria; además, la entrada se decide en el primer tick de la barra.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.simplesystem-my-simplesystem-v2-mq4.ad1ed795.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "SimpleSystem/My_SimpleSystem_v2.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "ad1ed79571fdc6c5854e285c24137b2cc936212e732c5216a71b33eabbd425f5",
+  "primer_commit": "2018-02-16T09:49:17-05:00",
+  "ultimo_commit": "2018-02-16T09:49:17-05:00",
+  "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                                        Copyright 2014, ForexBoat |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:52:51-04:00"
+ }
+}

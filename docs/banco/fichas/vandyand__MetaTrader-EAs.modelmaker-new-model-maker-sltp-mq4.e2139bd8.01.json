@@ -1,0 +1,170 @@
+{
+ "nombre": "Apertura por encima de la SMA(200) de aperturas (fila 0 de la tabla de comparaciones)",
+ "descripcion": "El EA genera una tabla de pares de variables distintos y, con iterater=0 y 2 comparadores, usa el primer par único: la apertura de la barra nueva y la SMA(200) calculada sobre aperturas. En cada barra nueva compra si la apertura es estrictamente mayor que esa media y no hay una orden abierta con su magic. Solo opera largos.",
+ "lados_fuente": "largo",
+ "entrada_larga": {
+  "fuente_lineas": "27-35,41-43,63-88,225-236",
+  "op": "mayor",
+  "a": {
+   "fuente_lineas": "148,182",
+   "tipo": "precio",
+   "campo": "apertura",
+   "desplazamiento": 0,
+   "temporalidad": null
+  },
+  "b": {
+   "fuente_lineas": "149,183",
+   "tipo": "indicador",
+   "nombre": "sma",
+   "en_catalogo": true,
+   "parametros": {
+    "periodo": 200
+   },
+   "salida": "valor",
+   "desplazamiento": 0,
+   "temporalidad": null
+  }
+ },
+ "entrada_corta": null,
+ "tipo_senal": "estado",
+ "salida": null,
+ "stop": {
+  "fuente_lineas": "237",
+  "descripcion": "Stop a StopLoss puntos bajo el Bid; con el valor por defecto 0 queda sin stop.",
+  "parametros": {
+   "StopLoss": 0
+  }
+ },
+ "objetivo": {
+  "fuente_lineas": "234,237",
+  "descripcion": "TakeProfit se iguala a StopLoss (0 por defecto), así que el objetivo queda en el Bid actual.",
+  "parametros": {
+   "TakeProfit": 0
+  }
+ },
+ "filtros": [
+  {
+   "fuente_lineas": "236,263-270",
+   "descripcion": "Solo entra si no hay ya una orden abierta de este símbolo y magic number.",
+   "parametros": {
+    "Magic": 200
+   }
+  }
+ ],
+ "temporalidad": null,
+ "clase_activo": "cualquiera",
+ "simbolos": [],
+ "zona_horaria": null,
+ "ejecucion": "cierre_barra",
+ "parametros": [
+  {
+   "fuente_lineas": "13",
+   "nombre": "iterater",
+   "valor": 0,
+   "nota": "Fila de la tabla de pares única usada; la fila 0 resulta ser (0,1)"
+  },
+  {
+   "fuente_lineas": "17",
+   "nombre": "num_input_types",
+   "valor": 25,
+   "nota": "Número de variables candidatas"
+  },
+  {
+   "fuente_lineas": "18",
+   "nombre": "num_comparers",
+   "valor": 2,
+   "nota": "Variables por fila de la tabla"
+  },
+  {
+   "fuente_lineas": "11",
+   "nombre": "StopLoss",
+   "valor": 0,
+   "nota": "En puntos"
+  },
+  {
+   "fuente_lineas": "12,234",
+   "nombre": "TakeProfit",
+   "valor": 0,
+   "nota": "Se sobrescribe con StopLoss"
+  },
+  {
+   "fuente_lineas": "127",
+   "nombre": "Lots",
+   "valor": 1,
+   "nota": ""
+  },
+  {
+   "fuente_lineas": "128",
+   "nombre": "Magic",
+   "valor": 200,
+   "nota": ""
+  }
+ ],
+ "rejilla": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "martingala": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "promedia_a_la_baja": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "arbitraje": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "usa_ticks": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "repinta": {
+  "valor": "no",
+  "motivo": ""
+ },
+ "cambios": [
+  "Decide en el primer tick de la barra nueva con Open[0] y la SMA con shift 0 (barra en formación); hay que reformularlo con barras cerradas o fijar que la señal usa la apertura de la barra de entrada.",
+  "La SMA se calcula sobre precios de apertura (PRICE_OPEN); el catálogo no indica precio aplicado."
+ ],
+ "ambiguedades": [
+  "Líneas 148-149: la apertura y la SMA(200) con PRICE_OPEN usan shift 0, es decir la barra en formación, cuya apertura entra en el cálculo de la media; no equivale a un desplazamiento 0 de barra cerrada.",
+  "Línea 149: la SMA se calcula sobre aperturas y el catálogo no permite indicar el precio aplicado.",
+  "Líneas 234-237: con StopLoss=0 el TakeProfit queda en el Bid, y el stop en 0; probablemente el broker rechaza la orden, así que el resultado con los valores por defecto es incierto.",
+  "Líneas 13-18, 27-88: el EA es un generador de reglas; la regla concreta depende de iterater y num_comparers, y aquí se resolvió la fila 0 con los valores por defecto (par 0,1)."
+ ],
+ "ambiguedades_resueltas": [],
+ "montable_binaria": {
+  "propuesta": "duda",
+  "falta": "Aclarar el desplazamiento de la barra en formación, el precio aplicado de la SMA y el efecto de TakeProfit=0.",
+  "decision": "no",
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16"
+ },
+ "montable_spot": {
+  "propuesta": "no",
+  "falta": "Hay ambigüedades, y con el TP/SL por defecto la orden puede ser inválida.",
+  "decision": null,
+  "decidido_por": null
+ },
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "id": "vandyand__MetaTrader-EAs.modelmaker-new-model-maker-sltp-mq4.e2139bd8.01",
+ "fuente": {
+  "repo_id": "vandyand__MetaTrader-EAs",
+  "ruta": "ModelMaker/New_Model_Maker_sltp.mq4",
+  "url": "https://github.com/vandyand/MetaTrader-EAs",
+  "licencia": "MIT",
+  "sha256": "e2139bd8cbcb41f97c62ab4bfd0925ac98c732ec0667cd9eafefb6c30dd2257b",
+  "primer_commit": "2018-02-16T09:49:17-05:00",
+  "ultimo_commit": "2018-02-16T09:49:17-05:00",
+  "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+  "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+  "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+ },
+ "procedencia": {
+  "modelo": "claude-code:sonnet",
+  "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+  "fecha": "2026-11-16T02:51:03-04:00"
+ }
+}

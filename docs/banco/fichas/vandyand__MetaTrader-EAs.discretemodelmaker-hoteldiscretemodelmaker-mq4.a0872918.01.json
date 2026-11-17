@@ -1,0 +1,138 @@
+{
+  "nombre": "Comparación de aperturas pasadas, largo/corto exclusivos",
+  "descripcion": "En la primera tick de cada barra nueva se calculan dos banderas. La bandera larga es verdadera si la apertura de la barra Long_Back_1 es mayor que la de la barra Long_Back_2. La corta se calcula igual con Short_Back_1 y Short_Back_2. Se compra solo si la larga es verdadera y la corta falsa, y se vende en el caso contrario. Con ambas iguales se cierra cualquier posición y no se opera. La posición se mantiene mientras las banderas sigan en el mismo estado. La regla solo actúa si Long_Back_1≠Long_Back_2 o Short_Back_1≠Short_Back_2.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "64-68,98-101",
+    "descripcion": "Cierra la posición al abrir una barra nueva cuando las dos banderas coinciden (ambas verdaderas o ambas falsas). También la cierra en la primera pasada tras la fecha de corte entre backtest y forward (split_datetime).",
+    "parametros": {
+      "split_datetime": 0
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "86,90,112-119",
+      "descripcion": "Solo una posición a la vez por símbolo y magic number (no abre si ya hay una abierta).",
+      "parametros": {
+        "Magic": 200
+      }
+    },
+    {
+      "fuente_lineas": "72,106",
+      "descripcion": "No actúa en la primera pasada tras iniciar el EA.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; lo fija el optimizador. En MQL4 valdría 0 por defecto, lo que anula la regla."
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; lo fija el optimizador."
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; lo fija el optimizador."
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado; lo fija el optimizador."
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La señal se calcula en el primer tick de la barra nueva; Open[0] es la apertura de la barra nueva, ya conocida. Hay que traducir cada índice a la convención de desplazamiento de la ficha (índice MQL k = desplazamiento k-1)."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 no tienen valor por defecto (líneas 26-29); son parámetros de optimización. Con el valor implícito 0 las dos comparaciones son idénticas y nunca se opera. Sin esos valores no se pueden fijar los desplazamientos del árbol (líneas 78-84).",
+    "El cierre por la condición del fork 'first_fore_pass' depende de una comparación de mes y día de split_datetime (línea 64) que es confusa y de una fecha no definida (por defecto 0); no está claro cuándo se activa.",
+    "Si Open_Bars-equivalentes o la selección del ticket (OrderSelect con ticket obsoleto, líneas 94-101) afectan al cierre es dudoso, pues se usa el último ticket aunque ya esté cerrado."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2 y Short_Back_1/2 (sin defecto) para fijar los desplazamientos; aclarar el cierre en el corte forward.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2 y Short_Back_1/2 (sin defecto); aclarar el cierre en el corte forward.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.discretemodelmaker-hoteldiscretemodelmaker-mq4.a0872918.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "DiscreteModelMaker/HotelDiscreteModelMaker.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "a08729188884ed2b05bfcd997a745b6e8f5a332ac17ef11459babc33bfb74fd7",
+    "primer_commit": "2018-08-29T20:18:54-04:00",
+    "ultimo_commit": "2018-09-19T19:36:37-04:00",
+    "fecha_publicacion": "2018-09-19T19:36:37-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:46:36-04:00"
+  }
+}

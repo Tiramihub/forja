@@ -1,0 +1,150 @@
+{
+  "nombre": "London Breakout sobre el rango de la última hora asiática",
+  "descripcion": "Se toma el máximo y el mínimo del precio (media bid/ask de 1 minuto) entre las 02:00 y las 03:00 hora de la fuente, justo antes de la apertura de Londres. Durante los primeros 30 minutos desde las 03:00 se compra si el precio supera el máximo, o se vende si pierde el mínimo. Solo cuenta la primera ruptura, y se descarta si el precio ya se ha alejado más de 0,01 del nivel.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "187-209",
+    "descripcion": "Con posición abierta, se cierra si el precio se aleja 0,005 (risky_stop/2) del precio de ejecución, hacia arriba o hacia abajo. A las 12:00 hora de la fuente se cierra cualquier posición abierta.",
+    "parametros": {
+      "risky_stop": 0.01,
+      "hora_cierre": 12
+    }
+  },
+  "stop": {
+    "fuente_lineas": "84,201-209",
+    "descripcion": "Salida simétrica a 0,005 del precio de entrada, que actúa como stop en el lado adverso.",
+    "parametros": {
+      "risky_stop": 0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "201-209",
+    "descripcion": "Salida simétrica a 0,005 del precio de entrada, que actúa como objetivo en el lado favorable.",
+    "parametros": {
+      "risky_stop": 0.01
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "124,140",
+      "descripcion": "Ventana de entrada: de las 03:01 a las 03:29 hora de la fuente. A las 03:00 solo se fijan los umbrales y no hay señal.",
+      "parametros": {
+        "open_minutes": 30
+      }
+    },
+    {
+      "fuente_lineas": "160,178",
+      "descripcion": "Se descarta la señal si el precio está a más de 0,01 del umbral roto (falsa alarma por exceso de volatilidad).",
+      "parametros": {
+        "risky_stop": 0.01
+      }
+    }
+  ],
+  "temporalidad": "M1",
+  "clase_activo": "divisas",
+  "simbolos": [
+    "GBPUSD"
+  ],
+  "zona_horaria": "Etc/GMT+5",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "84",
+      "nombre": "risky_stop",
+      "valor": 0.01,
+      "nota": "distancia máxima al umbral para aceptar la señal; la mitad se usa como stop y objetivo"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "open_minutes",
+      "valor": 30,
+      "nota": "minutos tras las 03:00 en que se aceptan señales"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "hora_rango",
+      "valor": 2,
+      "nota": "hora de la fuente cuyo precio define máximo y mínimo"
+    },
+    {
+      "fuente_lineas": "124,140",
+      "nombre": "hora_apertura",
+      "valor": 3,
+      "nota": "hora de la fuente a la que se fijan los umbrales y empiezan las señales"
+    },
+    {
+      "fuente_lineas": "191",
+      "nombre": "hora_cierre",
+      "valor": 12,
+      "nota": "hora de la fuente a la que se cierra todo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La condición de que solo la primera ruptura genere señal depende de un acumulado de señales previas (cumsum) y de falsas alarmas descartadas: es un estado entre barras que no cabe en el vocabulario de condiciones (líneas 152-164, 176-182).",
+    "El código dice que los datos están en hora de Nueva York UTC-5 'sin horario de verano', pero no indica cómo se tratan los días con DST ni si el CSV ya viene en EST fijo (líneas 38-42, 109-110).",
+    "Los umbrales upper/lower solo se asignan a las 03:00 con las variables locales del bucle: sin datos del tramo 02:00-02:59 del día, o si hay huecos, el comportamiento no está definido (líneas 124-130).",
+    "Los precios son una única serie 'price' (media bid/ask) sin OHLC; el campo cierre se usaría por analogía, no está en la fuente (líneas 35-36).",
+    "El bloque corto usa 'if' separado del largo, y el acumulado se recalcula sobre todas las señales incluidas las de salida, lo que puede dar señales inconsistentes (líneas 149-185).",
+    "Los umbrales 0,01 y 0,005 están en unidades de precio absolutas, mientras el comentario las llama puntos básicos (líneas 75, 81, 84); no se aclara la unidad prevista."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la condición de primera ruptura sin estado entre barras y aclarar la zona horaria y el DST.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Expresar la condición de primera ruptura sin estado entre barras y aclarar la zona horaria y el DST.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "je-suis-tm__quant-trading.london-breakout-backtest-py.71f0fbca.01",
+  "fuente": {
+    "repo_id": "je-suis-tm__quant-trading",
+    "ruta": "London Breakout backtest.py",
+    "url": "https://github.com/je-suis-tm/quant-trading",
+    "licencia": "Apache-2.0",
+    "sha256": "71f0fbca95a4956864823e19ca8f020c2bfa8818a7863827186a7887c243828f",
+    "primer_commit": "2018-04-14T19:02:21+08:00",
+    "ultimo_commit": "2019-03-13T14:54:45Z",
+    "fecha_publicacion": "2019-03-13T14:54:45Z",
+    "repo_commit": "611b73f2c3f577ac5b28aaa19ac8c43d3236c7a5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:18:09-04:00"
+  }
+}

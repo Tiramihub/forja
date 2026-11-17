@@ -1,0 +1,212 @@
+{
+  "nombre": "Señal semanal COT (posicionamiento de grandes operadores) sobre pares de divisas",
+  "descripcion": "Cada lunes o martes, a partir de las 03:00 hora del servidor, el EA consulta una base de datos local con los informes COT. Con dos informes (clase primaria 'dealer' y secundaria 'leveraged') elige las divisas con más posición larga y cambio neto positivo, y las divisas con más posición corta y cambio neto negativo, y las cruza en pares. Si existe el par verde+rojo compra; si solo existe el inverso, vende. Abre como máximo una operación por símbolo y semana. Un filtro SuperTrend opcional viene desactivado por defecto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "44-46",
+    "descripcion": "Trailing stop al 50% y cierre por TP ignorado por defecto (IgnoreTP=true). La gestión está en EAUtils.mqh, que no se incluye.",
+    "parametros": {
+      "Trail": true,
+      "TrailingStopLevel": 50,
+      "IgnoreTP": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35-37,152,160",
+    "descripcion": "Stop calculado con la función BuySL/SellSL, tipo SL_AR, con 6 barras D1 de lookback y 30 puntos de desviación. La definición de SL_AR no está disponible.",
+    "parametros": {
+      "SLType": "SL_AR",
+      "SLLookback": 6,
+      "SLDev": 30
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "34,44,153,161",
+    "descripcion": "TP a 2 veces la distancia al SL, aunque se ignora por defecto.",
+    "parametros": {
+      "TPCoef": 2.0,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "33,108,110",
+      "descripcion": "Solo opera lunes y martes, desde la hora indicada (03:00) según la hora del servidor.",
+      "parametros": {
+        "OpenTime": "03:00"
+      }
+    },
+    {
+      "fuente_lineas": "64-65,111-112,128-129",
+      "descripcion": "Una sola operación por símbolo y semana. Sin posiciones múltiples por defecto, con límite de margen del 1500%.",
+      "parametros": {
+        "MultipleOpenPos": false,
+        "MarginLimit": 1500
+      }
+    },
+    {
+      "fuente_lineas": "21-24,134-146",
+      "descripcion": "Filtro SuperTrend opcional, desactivado por defecto: descarta compras si el SuperTrend está por encima del cierre y ventas si está por debajo.",
+      "parametros": {
+        "StEnable": false,
+        "StPeriod": 10,
+        "StMultiplier": 3,
+        "IndTimeframe": "M15"
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "27",
+      "nombre": "CotPrimaryClass",
+      "valor": "COT_CLASS_CO_DEALER",
+      "nota": "clase COT primaria"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "CotPrimaryMode",
+      "valor": "COT_MODE_FO",
+      "nota": "modo COT primario"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "CotSecondaryClass",
+      "valor": "COT_CLASS_CO_LEV",
+      "nota": "clase COT secundaria"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "CotSecondaryMode",
+      "valor": "COT_MODE_FO",
+      "nota": "modo COT secundario"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "OpenTime",
+      "valor": "03:00",
+      "nota": "hora de apertura"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "TPCoef",
+      "valor": 2.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "SLType",
+      "valor": "SL_AR",
+      "nota": "definición no disponible"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "SLLookback",
+      "valor": 6,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "SLDev",
+      "valor": 30,
+      "nota": "puntos"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "StEnable",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "rejilla activada por defecto"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "GridVolMult",
+      "valor": 1.2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "GridMaxLvl",
+      "valor": 20,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto y ea.CheckForGrid añade niveles hasta 20."
+  },
+  "martingala": {
+    "valor": "si",
+    "motivo": "GridVolMult=1.2 multiplica el volumen en cada nivel de la rejilla (lógica en EAUtils.mqh, no visible)."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla probablemente añade posiciones en contra, pero su lógica está en EAUtils.mqh, que no se incluye."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "No se decide por barras sino por temporizador (cada 120 s) con TimeCurrent.",
+    "La señal depende de informes COT semanales en una base de datos externa; hay que aportar esos datos como serie."
+  ],
+  "ambiguedades": [
+    "La señal sale de una consulta SQL sobre informes COT (líneas 265-282) y de Cot.mqh, que no se incluye; no se puede expresar con el vocabulario de condiciones.",
+    "La consulta fija 8 contratos y ordena por porcentaje largo/corto con filtros de cambio neto; las funciones CotGetDateRange, CotIsAvailable y CotGetColClause no están disponibles (líneas 243-258).",
+    "Se ejecutan dos consultas (primaria y secundaria) y sus resultados se acumulan en la misma lista de señales sin intersección (líneas 116-119); no está claro cómo se combinan.",
+    "La definición de SL_AR y de las enumeraciones COT está en EAUtils.mqh y Cot.mqh, que no se incluyen (líneas 27-35)."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Entrada basada en datos COT externos y consulta SQL; no se puede expresar como condición sobre precio o indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Entrada no expresable, y además la rejilla con multiplicador de volumen impide el modo spot.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-cot1-mq5.507fb97b.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/COT1.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "507fb97bfe3e1bd0fff35b6705bb66033d05cf0e2c5df1d1d225a1c7d3e2132f",
+    "primer_commit": "2024-01-17T08:24:51+03:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2024, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:12:19-04:00"
+  }
+}

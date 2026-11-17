@@ -1,0 +1,64 @@
+{
+ "comprobaciones": [
+  {
+   "id": "zona_horaria",
+   "resultado": "ok",
+   "detalle": "El código no usa horas, días ni franjas; la ficha deja zona_horaria en null, lo cual es correcto."
+  },
+  {
+   "id": "ejecucion_dentro_barra",
+   "resultado": "ok",
+   "detalle": "La lógica se evalúa sobre el dataframe de velas cerradas (populate_entry_trend, líneas 50-67), sin Bid/Ask ni órdenes pendientes. 'cierre_barra' es correcto."
+  },
+  {
+   "id": "repintado",
+   "resultado": "ok",
+   "detalle": "Bollinger por rolling mean/std, shift, EMA y media de volumen son indicadores que no repintan. repinta='no' es correcto."
+  },
+  {
+   "id": "parametros_por_defecto",
+   "resultado": "ok",
+   "detalle": "Verificados contra el código: ventana 40 y 2 desviaciones (línea 36), 0,008 (54), 0,0175 (55), 0,25 (56) y timeframe 5m (28)."
+  },
+  {
+   "id": "un_lado_o_dos",
+   "resultado": "discrepancia",
+   "detalle": "El código solo opera largos, pero la entrada larga es un OR de dos ramas: BinHV45 (líneas 52-58) y ClucMay72018 (líneas 60-63). La ficha solo recoge la primera rama como 'y' y omite la segunda sin declararlo en cambios ni en ambigüedades. La señal medida es incompleta."
+  },
+  {
+   "id": "evento_o_estado",
+   "resultado": "ok",
+   "detalle": "Para la rama BinHV45 recogida, el 'evento' es razonable: exige una caída fuerte de una sola barra bajo la banda anterior. Los operadores menor, menor_igual y mayor coinciden con lt, le y gt (líneas 54-58). La rama Cluc omitida (61-63) sería un estado."
+  },
+  {
+   "id": "periodos_y_desplazamientos",
+   "resultado": "ok",
+   "detalle": "Bollinger(40,2) en barra 0 para bbdelta, cierre[1] para closedelta y lower.shift() = desplazamiento 1 en la línea 57 son correctos. Las guardas y los valores absolutos reescritos están declarados en cambios, y la diferencia de desviación típica está declarada en ambiguedades_resueltas."
+  }
+ ],
+ "otras_discrepancias": [
+  {
+   "campo": "entrada_larga",
+   "detalle": "Falta la rama ClucMay72018 del OR: close < ema_slow(50) sobre el cierre, close < 0,985 * banda inferior de Bollinger(20, 2) sobre el precio típico y volumen < media(30) del volumen desplazada 1 barra * 20. Esa rama es una entrada independiente que cambia por completo la señal medida. El nombre y la descripción de la ficha tampoco la mencionan.",
+   "gravedad": "alta",
+   "fuente_lineas": "60-64"
+  },
+  {
+   "campo": "montable_binaria / montable_spot",
+   "detalle": "Los veredictos se apoyan en una entrada incompleta (sin la rama Cluc). 'decision: si' es demasiado optimista mientras la señal no esté completa o la omisión no se declare. Con la rama Cluc, el árbol necesita además EMA, precio típico y volumen, y esa parte puede no caber en el vocabulario.",
+   "gravedad": "media",
+   "fuente_lineas": "60-64"
+  }
+ ],
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-combinedbinhand.320a9fa6.01",
+ "revisor": "claude-code:sonnet",
+ "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+ "fecha": "2026-11-16T12:45:31-04:00",
+ "resolucion": {
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16",
+  "fecha": "2026-11-16T00:00:00+00:00",
+  "texto": "Aceptado: falta una rama de la entrada. La ficha pasa a no montable."
+ }
+}

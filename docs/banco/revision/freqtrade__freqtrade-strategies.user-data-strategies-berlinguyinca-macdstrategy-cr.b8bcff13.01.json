@@ -1,0 +1,58 @@
+{
+ "comprobaciones": [
+  {
+   "id": "zona_horaria",
+   "resultado": "ok",
+   "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+  },
+  {
+   "id": "ejecucion_dentro_barra",
+   "resultado": "ok",
+   "detalle": "Freqtrade evalúa sobre el dataframe de velas cerradas (señal en la fila de la vela, entrada en la siguiente). Sin shift 0 en tick ni órdenes pendientes. 'cierre_barra' es correcto."
+  },
+  {
+   "id": "repintado",
+   "resultado": "ok",
+   "detalle": "MACD y CCI de talib son causales y no repintan en barras cerradas (líneas 42-46). Marca 'no' correcta."
+  },
+  {
+   "id": "parametros_por_defecto",
+   "resultado": "ok",
+   "detalle": "talib.MACD por defecto 12/26/9 (línea 42) y talib.CCI por defecto 14 (línea 46); no se pasan parámetros explícitos. Umbral -50.0 en línea 59; timeframe 5m en línea 38."
+  },
+  {
+   "id": "un_lado_o_dos",
+   "resultado": "ok",
+   "detalle": "Solo se rellena enter_long (líneas 56-61); no hay enter_short. lados_fuente 'largo' y entrada_corta null correctos."
+  },
+  {
+   "id": "evento_o_estado",
+   "resultado": "ok",
+   "detalle": "crossed_above es un evento en la barra del cruce, combinado con CCI <= -50.0 (línea 59, menor_igual correcto). tipo_senal 'evento' correcto."
+  },
+  {
+   "id": "periodos_y_desplazamientos",
+   "resultado": "ok",
+   "detalle": "MACD línea (buffer 'macd') frente a señal ('macdsignal'), CCI periodo 14, desplazamiento 0 = barra cerrada sin shift. Citas 42-44 y 46 corresponden."
+  }
+ ],
+ "otras_discrepancias": [
+  {
+   "campo": "entrada_larga.args[0].a/b fuente_lineas",
+   "detalle": "Cita menor: el nodo 'a' cita 42-43 y 'b' cita 42,44, correcto. Sin discrepancia material; el docstring (línea 17) dice 'CCI < -50' pero el código usa <= -50.0 (línea 59) y la ficha sigue el código, lo cual es correcto.",
+   "gravedad": "baja",
+   "fuente_lineas": "17,59"
+  }
+ ],
+ "aviso_inyeccion": null,
+ "version_esquema": 1,
+ "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-berlinguyinca-macdstrategy-cr.b8bcff13.01",
+ "revisor": "claude-code:sonnet",
+ "instruccion_sha256": "a57e6d56ab89277839d6593b0512664e6867132819f20187d07e3079fc86a06b",
+ "fecha": "2026-11-16T12:45:41-04:00",
+ "resolucion": {
+  "decidido_por": "coordinador (Claude Fable 5.2), 2026-11-16",
+  "fecha": "2026-11-16T00:00:00+00:00",
+  "texto": "Observación menor de cita o de prosa; el árbol refleja el código. Sin cambios."
+ }
+}

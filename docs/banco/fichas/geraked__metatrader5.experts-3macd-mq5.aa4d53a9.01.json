@@ -1,0 +1,172 @@
+{
+  "nombre": "Triple MACD con retroceso en cadena",
+  "descripcion": "Usa tres MACD (5/8, 13/21 y 34/144, con señal de periodo 1) y busca en las últimas 32 barras una secuencia de cruces de la línea cero y giros de la línea. La variante A para compras exige MACD3 y MACD2 positivos, un mínimo local reciente en MACD2, un cruce previo de MACD1 por encima de cero y un máximo local de MACD2 antes de ese cruce. La variante B exige un mínimo local de MACD3 y una cadena de cruces de MACD2, luego de MACD1, con un máximo local de MACD2. La venta es el espejo. La secuencia se busca con bucles hacia atrás con ruptura, y eso no cabe en el vocabulario del árbol.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "24-26,33,145,226",
+    "descripcion": "Stop por swing con 7 barras de lookback y desviación de 60 puntos. Con IgnoreSL activo, probablemente no se envía al bróker.",
+    "parametros": {
+      "SLType": "SL_SWING",
+      "SLLookback": 7,
+      "SLDev": 60,
+      "IgnoreSL": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23,34,146,227",
+    "descripcion": "Objetivo de 2 veces la distancia al stop. Con IgnoreTP activo, probablemente no se envía.",
+    "parametros": {
+      "TPCoef": 2.0,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "46,55-56,306-309",
+      "descripcion": "Solo una posición abierta a la vez (la rejilla está activa), límite de margen del 300 % y filtro de spread desactivado (-1). Las noticias están desactivadas por defecto.",
+      "parametros": {
+        "MarginLimit": 300,
+        "SpreadLimit": -1,
+        "News": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "AUDUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "M1Fast",
+      "valor": 5,
+      "nota": "MACD1 rápida"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "M1Slow",
+      "valor": 8,
+      "nota": "MACD1 lenta"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "M2Fast",
+      "valor": 13,
+      "nota": "MACD2 rápida"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "M2Slow",
+      "valor": 21,
+      "nota": "MACD2 lenta"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "M3Fast",
+      "valor": 34,
+      "nota": "MACD3 rápida"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "M3Slow",
+      "valor": 144,
+      "nota": "MACD3 lenta"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "BuffSize",
+      "valor": 32,
+      "nota": "Barras analizadas"
+    },
+    {
+      "fuente_lineas": "28,240",
+      "nombre": "Reverse",
+      "valor": true,
+      "nota": "Señal invertida, efecto en EAUtils.mqh"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "Rejilla activada"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "GridMaxLvl",
+      "valor": 50,
+      "nota": "Niveles máximos de rejilla"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid está activo por defecto, con hasta 50 niveles, y se gestiona en CheckForGrid."
+  },
+  "martingala": {
+    "valor": "duda",
+    "motivo": "GridVolMult es 1.0, así que no hay aumento de lote, pero la lógica de la rejilla está en EAUtils.mqh, que no se ve."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla suele añadir posiciones en contra, pero su implementación está en el include que no se ve."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La señal se evalúa una vez por barra nueva usando la barra recién cerrada (índice 1 de la serie), así que ya es compatible con cierre de barra.",
+    "Hay que reescribir la búsqueda con bucles hacia atrás como condiciones del vocabulario, y hoy no se puede."
+  ],
+  "ambiguedades": [
+    "Líneas 75-142 y 156-223: la entrada depende de bucles que buscan hacia atrás el primer cruce de cero o giro local dentro de 32 barras, con cortes si alguna lectura no cumple el signo. No se puede expresar con el vocabulario del árbol.",
+    "Línea 28 y 240: Reverse=true por defecto; ea.reverse se aplica en EAUtils.mqh, que no está disponible, y puede invertir el lado real de las operaciones respecto a BuySignal y SellSignal.",
+    "Línea 145 y 226: BuySL y SellSL vienen de EAUtils.mqh, no visible."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Expresar la búsqueda en cadena de cruces y giros con operadores del vocabulario, y aclarar el efecto de Reverse.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo, además de que la rejilla impide el montaje en spot.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-3macd-mq5.aa4d53a9.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/3MACD.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "aa4d53a900803bd6681c8f1d154d770b316d9b5a296a9977f987145821eda62a",
+    "primer_commit": "2023-09-27T10:40:20+03:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:10:58-04:00"
+  }
+}

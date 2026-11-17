@@ -1,0 +1,409 @@
+{
+  "nombre": "Dos MACD con cruce del estocástico en zona extrema",
+  "descripcion": "Compra cuando el MACD lento (34/144) está por encima de cero y el MACD rápido (13/21) por debajo de cero en la barra recién cerrada, con el %K del estocástico por debajo de 20 y por debajo o igual a %D, y %K cruza por encima de %D en la barra siguiente. La venta es la simétrica: MACD lento por debajo de cero, rápido por encima, %K por encima de 80 y cruce de %K por debajo de %D. Solo se evalúa al abrir una barra nueva y solo abre si no hay posición, porque la rejilla está activa.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "79",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "79",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 34,
+            "lenta": 144,
+            "senal": 1
+          },
+          "salida": "linea",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "79",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 13,
+            "lenta": 21,
+            "senal": 1
+          },
+          "salida": "linea",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "79",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "k",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 20,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "79",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "94",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "94",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 34,
+            "lenta": 144,
+            "senal": 1
+          },
+          "salida": "linea",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "94",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 13,
+            "lenta": 21,
+            "senal": 1
+          },
+          "salida": "linea",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "94",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "k",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 80,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "94",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 7,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "27-29,35,37-38,83,98",
+    "descripcion": "Stop en el swing de las últimas 7 barras con desviación de 60 puntos; por defecto se ignora (IgnoreSL=true) y no se envía a la orden. Hay además trailing stop al 50%.",
+    "parametros": {
+      "SLType": "SL_SWING",
+      "SLLookback": 7,
+      "SLDev": 60,
+      "IgnoreSL": true,
+      "Trail": true,
+      "TrailingStopLevel": 50
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26,36,84,99",
+    "descripcion": "Objetivo igual a la distancia al stop multiplicada por 1.0; por defecto se ignora (IgnoreTP=true).",
+    "parametros": {
+      "TPCoef": 1.0,
+      "IgnoreTP": true
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "57,183",
+      "descripcion": "Límite de margen: no abre si el nivel de margen es inferior al 300% con posiciones abiertas.",
+      "parametros": {
+        "MarginLimit": 300
+      }
+    },
+    {
+      "fuente_lineas": "184",
+      "descripcion": "Solo abre si no hay ninguna posición del EA abierta (la rejilla está activa).",
+      "parametros": {
+        "Grid": true,
+        "MultipleOpenPos": false
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "divisas",
+  "simbolos": [
+    "NZDUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "M1Fast",
+      "valor": 13,
+      "nota": "MACD1 rápida"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "M1Slow",
+      "valor": 21,
+      "nota": "MACD1 lenta"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "M2Fast",
+      "valor": 34,
+      "nota": "MACD2 rápida"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "M2Slow",
+      "valor": 144,
+      "nota": "MACD2 lenta"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "StoKPeriod",
+      "valor": 7,
+      "nota": "periodo %K"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "StoSlowing",
+      "valor": 3,
+      "nota": "suavizado"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "StoDPeriod",
+      "valor": 3,
+      "nota": "periodo %D"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "StoMethod",
+      "valor": "MODE_SMA",
+      "nota": "método de la media del estocástico"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "StoPrice",
+      "valor": "STO_LOWHIGH",
+      "nota": "precios mínimo/máximo"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "Reverse",
+      "valor": false,
+      "nota": "invertir señal"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "Grid",
+      "valor": true,
+      "nota": "rejilla activada"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "GridVolMult",
+      "valor": 1.0,
+      "nota": "multiplicador de volumen de la rejilla"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "GridMaxLvl",
+      "valor": 50,
+      "nota": "niveles máximos de la rejilla"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Grid=true por defecto y se llama a ea.CheckForGrid() en el temporizador; abre niveles adicionales hasta 50."
+  },
+  "martingala": {
+    "valor": "duda",
+    "motivo": "El multiplicador de volumen de la rejilla es 1.0 por defecto, pero la lógica está en EAUtils.mqh, que no se ve."
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La rejilla probablemente añade posiciones en contra, pero su lógica está en EAUtils.mqh, que no se ve."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "montable_binaria": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "La rejilla activada y la posible promediación a la baja impiden montarla en spot; la gestión está en EAUtils.mqh.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "geraked__metatrader5.experts-2macdsto-mq5.4614be52.01",
+  "fuente": {
+    "repo_id": "geraked__metatrader5",
+    "ruta": "Experts/2MACDSTO.mq5",
+    "url": "https://github.com/geraked/metatrader5",
+    "licencia": "MIT",
+    "sha256": "4614be5253ed1926a5e252c3770939c22f23cc5e1c9cf73fc19c49032f940a83",
+    "primer_commit": "2023-10-08T22:15:50+03:30",
+    "ultimo_commit": "2024-02-17T16:17:47+03:30",
+    "fecha_publicacion": "2024-02-17T16:17:47+03:30",
+    "repo_commit": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+    "licencia_cabecera": "//|                                          Copyright 2023, Geraked |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:10:35-04:00"
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "nombre": "Cruce de máximo desplazado sobre volumen escalado",
+  "descripcion": "Compra cuando el máximo, retrasado 7 barras, cruza hacia arriba una serie de referencia que es el volumen de la barra multiplicado por 0,942. Con los valores por defecto la regla compara un precio con un volumen, y el volumen no existe como operando en el vocabulario, por lo que la entrada no se puede escribir.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "69-74,142-155",
+    "descripcion": "Salida larga cuando el máximo retrasado 10 barras cruza hacia abajo el mínimo multiplicado por 1,184. Además hay ROI escalonado, stop y trailing.",
+    "parametros": {
+      "sell_fast_key": "high",
+      "sell_slow_key": "low",
+      "sell_horizontal_push": 10,
+      "sell_vertical_push": 1.184
+    }
+  },
+  "stop": {
+    "fuente_lineas": "85-91",
+    "descripcion": "Stop fijo del 27,1 % con trailing stop positivo del 1,1 % que se activa con un offset del 5,4 %.",
+    "parametros": {
+      "stoploss": -0.271,
+      "trailing_stop_positive": 0.011,
+      "trailing_stop_positive_offset": 0.054,
+      "trailing_only_offset_is_reached": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "77-82",
+    "descripcion": "Tabla ROI escalonada: 24,2 % al inicio, 4,4 % a los 13 min, 2 % a los 51 min y 0 % a los 170 min.",
+    "parametros": {
+      "0": 0.242,
+      "13": 0.044,
+      "51": 0.02,
+      "170": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "62,98",
+      "nombre": "buy_fast_key",
+      "valor": "high",
+      "nota": "Valor de buy_params, que prevalece sobre el default 'ma_fast'"
+    },
+    {
+      "fuente_lineas": "64,104",
+      "nombre": "buy_slow_key",
+      "valor": "volume",
+      "nota": "Valor de buy_params, que prevalece sobre el default 'ma_slow'"
+    },
+    {
+      "fuente_lineas": "63,97",
+      "nombre": "buy_horizontal_push",
+      "valor": 7,
+      "nota": "Valor de buy_params; es el desplazamiento aplicado a la serie rápida"
+    },
+    {
+      "fuente_lineas": "65,96",
+      "nombre": "buy_vertical_push",
+      "valor": 0.942,
+      "nota": "Valor de buy_params; es el multiplicador de la serie lenta"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "No hay guarda volume > 0 que omitir; el volumen aparece como operando de la propia condición de entrada."
+  ],
+  "ambiguedades": [
+    "La serie lenta de la entrada es el volumen (buy_slow_key='volume', líneas 64,131) y el volumen no está en el vocabulario de operandos; la condición no se puede expresar sin inventar un operando (líneas 127-133)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Operando de volumen en el vocabulario; sin él la entrada no se puede expresar.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Operando de volumen en el vocabulario; sin él la entrada no se puede expresar.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-diamond-py.1c72d96d.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Diamond.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1c72d96d58f10ce09a86e1d0a6396f3aea29c1a6ded93e7c1519b5ab6b16869d",
+    "primer_commit": "2021-08-20T16:28:14Z",
+    "ultimo_commit": "2022-07-10T11:44:41+02:00",
+    "fecha_publicacion": "2022-07-10T11:44:41+02:00",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "9dcb09ec1f70dc8ecc85696643715666b45d7aad6ab310628e427f12b269f820",
+    "fecha": "2026-11-16T08:07:02-04:00"
+  }
+}

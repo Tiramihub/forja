@@ -1,0 +1,126 @@
+{
+  "nombre": "Comparador de niveles generado por tabla (largo con salida independiente)",
+  "descripcion": "El EA arma una tabla de combinaciones de variables (precio de apertura, SMA, EMA, LWMA y Bandas de Bollinger, todas con precio de apertura) y elige la fila de entrada con `iterater` y la de salida con `sell_iterater`. Al abrir cada barra nueva compra si la fila de entrada forma una cadena estrictamente decreciente (cada variable mayor que la siguiente) y la fila de salida no se cumple. Cierra la compra si la fila de salida se cumple y la de entrada no. Con los valores por defecto ambas filas son la misma (índices 0 y 1, precio frente a SMA 200), así que entrada y salida son contradictorias y nunca se compra.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "272,280-284,290-292",
+    "descripcion": "Cierra la compra a mercado cuando la condición de la fila de salida se cumple y la de entrada no. Con los valores por defecto esto nunca ocurre.",
+    "parametros": {
+      "sell_iterater": 0
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "iterater",
+      "valor": 0,
+      "nota": "fila de la tabla única usada como condición de entrada"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "sell_iterater",
+      "valor": 0,
+      "nota": "fila de la tabla única usada como condición de salida"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "num_input_types",
+      "valor": 25,
+      "nota": "número de variables que entran en la tabla (índices 0 a 24)"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "num_comparers",
+      "valor": 2,
+      "nota": "variables por fila"
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "Lots",
+      "valor": 1,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "138",
+      "nombre": "Magic",
+      "valor": 200,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Decide en el primer tick de la barra nueva con Open[0] y medias sobre PRICE_OPEN con shift 0; se evaluaría con la apertura de la barra, no con el cierre de la anterior."
+  ],
+  "ambiguedades": [
+    "Líneas 13-14, 274-284: la condición de entrada depende de `iterater` y `sell_iterater`, que seleccionan una fila de una tabla generada en OnInit. No hay una regla fija que expresar con el vocabulario.",
+    "Líneas 271-286: con los valores por defecto (iterater=0, sell_iterater=0, fila 0 = precio > SMA 200 según la generación de la tabla, líneas 66-91) entrada y salida son idénticas y la condición LongCond && !ShortCond es imposible, así que el EA nunca abre posición.",
+    "Líneas 18 y 240-265: num_input_types=25 solo cubre los índices 0 a 24, aunque hay 27 variables definidas; las variables 25 y 26 (LWMA 25 y LWMA 5) quedan fuera con los valores por defecto.",
+    "Líneas 221-229: las bandas de Bollinger usan Symbol() y periodo 0, y las medias usan PRICE_OPEN con shift 0, lo que no coincide con la convención de la barra recién cerrada."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Una fila concreta de entrada y otra de salida distintas que formen una regla fija; con los valores por defecto nunca entra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Una fila concreta de entrada y otra de salida distintas que formen una regla fija; con los valores por defecto nunca entra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.modelmaker-betamodelmakerv2-1-mq4.8908de95.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "ModelMaker/BetaModelMakerV2-1.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "8908de9527910bd3d2b8a88838f538955615e0083a5986c2664f9792d3b00d34",
+    "primer_commit": "2018-02-16T09:49:17-05:00",
+    "ultimo_commit": "2018-02-16T09:49:17-05:00",
+    "fecha_publicacion": "2018-02-16T09:49:17-05:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:48:06-04:00"
+  }
+}

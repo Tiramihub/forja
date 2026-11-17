@@ -1,0 +1,241 @@
+{
+  "nombre": "Bandas de Bollinger con RSI en extremos",
+  "descripcion": "Señal de reversión a la media. Compra cuando el cierre queda por debajo de la banda inferior de Bollinger y el RSI está por debajo del nivel de sobreventa. Vende cuando el cierre queda por encima de la banda superior y el RSI supera el nivel de sobrecompra. El EA solo dibuja líneas y flechas y reproduce un sonido; no envía ninguna orden.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "169",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "169",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "122,169",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "131,144-148",
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "169",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "113",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "13",
+          "tipo": "constante",
+          "valor": 30.0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "178",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "178",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "122,178",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "131,138-142",
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "178",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "113",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "12",
+          "tipo": "constante",
+          "valor": 70.0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "172,181",
+    "descripcion": "Solo se dibuja, no se coloca ninguna orden. Distancia de 1,5 veces el ATR(14) desde el precio de entrada, por debajo en largos y por encima en cortos.",
+    "parametros": {
+      "atrPeriod": 14,
+      "atrMultiplier": 1.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "173,182",
+    "descripcion": "Solo se dibuja. Distancia de 3 veces el ATR(14) (1,5 x 2) desde la entrada, en la dirección de la operación.",
+    "parametros": {
+      "atrPeriod": 14,
+      "atrMultiplier": 1.5
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "rsiPeriod",
+      "valor": 14,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "overboughtLevel",
+      "valor": 70.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "oversoldLevel",
+      "valor": 30.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "bbPeriod",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "bbDeviation",
+      "valor": 2.0,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "atrPeriod",
+      "valor": 14,
+      "nota": "solo para dibujar stop y objetivo"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "atrMultiplier",
+      "valor": 1.5,
+      "nota": "solo para dibujar stop y objetivo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "Usa la barra en formación (índice 0) en cada tick, así que la señal puede aparecer y desaparecer antes del cierre."
+  },
+  "cambios": [
+    "Se evalúa en cada tick con la barra en formación (shift 0); hay que evaluarla al cierre de la barra, con cierre y bandas de la barra recién cerrada.",
+    "El EA no abre operaciones: solo dibuja y suena. Habría que añadir la ejecución de órdenes."
+  ],
+  "ambiguedades": [
+    "Línea 113: iRSI en MQL5 devuelve un handle y no el valor del RSI, pero el código lo trata como valor (rsiValue). La condición de RSI no tiene el significado previsto: un handle es un entero positivo, y la comparación con 30 o 70 depende del número de handle.",
+    "Líneas 169 y 178: el EA no envía ninguna orden, solo señales visuales; no está claro que la regla sea operable tal cual."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Corregir la lectura del RSI (usar CopyBuffer con el handle), evaluar al cierre de la barra y resolver las ambigüedades. La señal repinta en la barra 0.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Lo mismo que en binarias; además, el EA no gestiona órdenes reales.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "santiago-cruzlopez__MQL5.1-expert-advisors-ea-010-volatility-navigator-ea-m.459dec61.01",
+  "fuente": {
+    "repo_id": "santiago-cruzlopez__MQL5",
+    "ruta": "1_Expert_Advisors_EA/010_Volatility_Navigator_EA.mq5",
+    "url": "https://github.com/santiago-cruzlopez/MQL5",
+    "licencia": "MIT",
+    "sha256": "459dec61d511859b515cdb54885cb111fed96b2178ff8f15531a07db9ed78ec6",
+    "primer_commit": "2025-01-09T12:07:39-05:00",
+    "ultimo_commit": "2025-04-16T11:54:33-04:00",
+    "fecha_publicacion": "2025-04-16T11:54:33-04:00",
+    "repo_commit": "752b57e7bf245de282233fb9f9e5a6c1eb9fd4dd",
+    "licencia_cabecera": "#property copyright \"Santiago Cruz\""
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-15T22:22:41-04:00"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "nombre": "Comparación de aperturas pasadas (largo/corto)",
+  "descripcion": "En cada barra nueva, y solo dentro de las ventanas de tiempo back, fore o verify, compara dos aperturas pasadas para el lado largo (índices Long_Back_1 y Long_Back_2) y otras dos para el corto (Short_Back_1 y Short_Back_2). Compra si solo se cumple la condición larga (apertura del primer índice mayor que la del segundo) y vende si solo se cumple la corta. Si no hay posición abierta, abre una con lote fijo. Cierra la posición cuando ambas condiciones coinciden (las dos se cumplen o ninguna) o cuando cambia la fase de prueba.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "157-160",
+    "descripcion": "Cierra la posición abierta en la barra nueva si LongCond es igual a ShortCond, si empieza la fase fore o verify, o si ya no está en ninguna fase (back, fore, verify).",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "74-77,88-127,131,145,149",
+      "descripcion": "Solo opera si la hora del servidor está dentro de las ventanas back, fore o verify, calculadas a partir de now, go_back y las proporciones en días. Se necesita además que Long_Back_1 sea distinto de Long_Back_2, o Short_Back_1 distinto de Short_Back_2. Solo se opera con una posición a la vez.",
+      "parametros": {
+        "back_interval_proportion": 3,
+        "fore_interval_proportion": 1,
+        "verify_interval_proportion": 1,
+        "go_back": 0
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [],
+  "zona_horaria": "servidor",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "Long_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado; el usuario lo fija (optimización)"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "Long_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "Short_Back_1",
+      "valor": null,
+      "nota": "extern int sin valor asignado"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "Short_Back_2",
+      "valor": null,
+      "nota": "extern int sin valor asignado"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "now",
+      "valor": null,
+      "nota": "extern datetime sin valor asignado; define las ventanas back/fore/verify"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "go_back",
+      "valor": 0,
+      "nota": "días de desfase de las ventanas"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "back_interval_proportion",
+      "valor": 3,
+      "nota": "días de la fase back"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "fore_interval_proportion",
+      "valor": 1,
+      "nota": "días de la fase fore"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "verify_interval_proportion",
+      "valor": 1,
+      "nota": "días de la fase verify"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "Lots",
+      "valor": 0.01,
+      "nota": "tamaño fijo de lote"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "Se evalúa en la primera tick de la barra nueva con aperturas de barras ya conocidas; no hay que cambiar nada salvo convertir los índices MQL (0 = barra en formación) a desplazamientos de la ficha (índice − 1)."
+  ],
+  "ambiguedades": [
+    "Long_Back_1, Long_Back_2, Short_Back_1 y Short_Back_2 son extern sin valor asignado (líneas 25-28); sin sus valores no se pueden fijar los desplazamientos de las aperturas, por lo que no se escribe el árbol (líneas 137-143).",
+    "now es un extern datetime sin valor (línea 31): con él a 0, las ventanas back/fore/verify (líneas 74-77) quedan en el pasado y nunca se activan, por lo que no se abre ninguna operación.",
+    "Los índices usan la convención MQL en la barra nueva: Open[0] es la barra en formación, y la correspondencia con los desplazamientos de la ficha depende de valores no dados (líneas 137,141).",
+    "El EA es una herramienta de test que compara aperturas arbitrarias; no hay una lógica de entrada fija, solo una plantilla parametrizada por optimización."
+  ],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2, Short_Back_1/2 y now; sin ellos no se puede escribir el árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Valores de Long_Back_1/2, Short_Back_1/2 y now; sin ellos no se puede escribir el árbol de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "vandyand__MetaTrader-EAs.masterdatagetter-hotelmasterdatagetter-mq4.d9b986d3.01",
+  "fuente": {
+    "repo_id": "vandyand__MetaTrader-EAs",
+    "ruta": "MasterDataGetter/HotelMasterDataGetter.mq4",
+    "url": "https://github.com/vandyand/MetaTrader-EAs",
+    "licencia": "MIT",
+    "sha256": "d9b986d30101e1279065c0e4e08c128c7e9cbfccbb9236fabb8fdd7f3aea8b15",
+    "primer_commit": "2018-10-09T02:09:04-04:00",
+    "ultimo_commit": "2018-10-09T02:09:04-04:00",
+    "fecha_publicacion": "2018-10-09T02:09:04-04:00",
+    "repo_commit": "3c4335b64b1b1407bd3d3057883f5ac13e370ff3",
+    "licencia_cabecera": "//|                        Copyright 2017, MetaQuotes Software Corp. |"
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "f9572068dd960c3f1a303f80ac00e70255d12c5fecf4e033f6aaeed567fa6a7d",
+    "fecha": "2026-11-16T02:47:22-04:00"
+  }
+}

@@ -169,3 +169,18 @@ def test_la_cli(
     ]
     doble.write_text(__import__("json").dumps(datos), encoding="utf-8")
     assert main(["binaria", str(doble), "--data", "EURUSD"]) == 1  # dos órdenes: no es un contrato
+
+
+def test_el_umbral_del_examen_se_divide_entre_las_candidatas(
+    almacen: Almacen, tmp_path: Path
+) -> None:
+    ruta = _regla(tmp_path, "rachas:tras 3 barras al alza", "corto")
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        r = binaria_regla(ruta, "EURUSD", "M15", almacen=almacen, registro=reg, vencimiento=1)
+        with pytest.raises(ExamenBinarioNoPermitido):
+            examen_binario(r.carpeta, almacen=almacen, registro=reg, n_candidatas=0)
+        assert reg.aperturas("EURUSD") == 0  # el error va antes de abrir nada
+        ex = examen_binario(r.carpeta, almacen=almacen, registro=reg, n_candidatas=4)
+    e = ex.datos["examen"]
+    assert (e["n_candidatas"], e["umbral"]) == (4, 0.0125)
+    assert (e["veredicto"] == "superado") == (e["medida"]["p"] < 0.0125)
