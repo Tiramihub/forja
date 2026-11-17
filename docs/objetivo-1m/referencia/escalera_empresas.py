@@ -18,6 +18,10 @@ empresa, programa o tamaño queda fuera y la salida lo lista al principio. Tambi
 que este modelo de cierres diarios no sabe simular: pérdida máxima `trailing_intradia`, regla de
 consistencia, tarifa de EA aparte, EA prohibido, moneda distinta de la base, precio no verificado.
 
+Supuestos (`--supuestos`): solo rellenan datos `sin_verificar`; cada uno aplicado sale en la cabecera
+de la salida. Un programa cuyo perfil solo trae la fase 1 (marca «Fase 2 sin ver» en sus
+`aproximaciones`) queda fuera salvo que un supuesto `fase_2` aporte la segunda fase.
+
 Supuestos que se mantienen de `escalera.py`: rentabilidad diaria normal de media
 Sharpe*vol/raiz(252), igual para todas las cuentas; un solo movimiento de fase por día; la fondeada
 cobra el reparto del beneficio y el saldo vuelve al inicial; con la caja se compra el reto más
@@ -349,6 +353,28 @@ def _falta(d, nombre: str, faltas: list[str]) -> bool:
     return False
 
 
+FASE_2_SIN_VER = "Fase 2 sin ver"  # marca en `aproximaciones`: el perfil lleva solo la fase 1
+
+
+def _fase_extra(prog, sp, etq: str, aplicados: list[str] | None):
+    """(fase a añadir | None, motivo de exclusión | None) para un programa cuyo perfil está incompleto
+    (una `aproximaciones` que empieza por `FASE_2_SIN_VER`). Sin supuesto `fase_2` el programa queda
+    fuera; con él se añade esa fase (objetivo, días mínimos, días máximos) a todos sus tamaños. Un
+    programa completo no se toca nunca."""
+    if not any(a.startswith(FASE_2_SIN_VER) for a in prog.aproximaciones):
+        return None, None
+    s = sp.get("fase_2")
+    if not s:
+        return None, "fase 2 sin ver y sin supuesto (el perfil solo trae la fase 1)"
+    v = s["valor"]
+    f = Fase(v["objetivo_pct"] / 100, int(v.get("dias_min", 0)), int(v.get("dias_max", 0)))
+    if aplicados is not None:
+        aplicados.append(
+            f"{etq} fase 2 = objetivo {v['objetivo_pct']:g} %, mínimo {f.dias_min} días: {s['motivo']}"
+        )
+    return f, None
+
+
 def _devolucion(texto: str | None) -> bool | None:
     t = (texto or "").strip().lower()
     if t.startswith("se devuelve con el primer cobro"):
@@ -378,7 +404,9 @@ def preparar(
 
     `supuestos` (opcional, `--supuestos`): {nombre de empresa: {"empresa": {campo: {valor, motivo}},
     "programas": {programa: {"cobro.primer_dia": ..., "devolucion_cuota": ...,
-    "devolucion_interpretada": ..., "precios": {capital: ...}}}}}. Solo rellena lo `sin_verificar`;
+    "devolucion_interpretada": ..., "precios": {capital: ...}, "fase_2": {valor: {objetivo_pct,
+    dias_min, dias_max}, motivo}}}}. Solo rellena lo `sin_verificar`; `fase_2` completa un perfil
+    que lleva la marca `FASE_2_SIN_VER` en `aproximaciones` (sin supuesto, ese programa queda fuera);
     `devolucion_interpretada` solo da sentido (True/False) a un texto verificado que el guion no
     entiende, sin cambiarlo. Lo aplicado se anota en `aplicados`."""
     emp_sim: list[Empresa] = []
@@ -430,6 +458,9 @@ def preparar(
                         )
                 if dev is None:
                     fp.append(f"devolucion_cuota no interpretable: «{devc.valor}»")
+            f2, motivo_f2 = _fase_extra(prog, sp, etq, aplicados)
+            if motivo_f2:
+                fp.append(motivo_f2)
             if prog.ea.permitido.estado == "verificado" and prog.ea.permitido.valor is False:
                 fp.append("EA prohibido")
             if prog.ea.tarifa.estado == "verificado" and (prog.ea.tarifa.valor or 0) > 0:
@@ -450,6 +481,8 @@ def preparar(
                         ft.append("pérdida máxima trailing_intradia (no simulable con cierres diarios)")
                     if pf.consistencia_pct > 0:
                         ft.append(f"regla de consistencia del {pf.consistencia_pct:g} % (no simulada)")
+                    if f2 is not None and len(pf.fases) != 1:
+                        ft.append("el supuesto de la fase 2 solo completa un perfil de una fase")
                 tmax = prog.ea.tamano_max
                 if tmax.estado == "verificado" and t.capital > (tmax.valor or 0):
                     ft.append(f"por encima del tamaño máximo con EA ({tmax.valor:g})")
@@ -462,7 +495,8 @@ def preparar(
                 elegidos.append(
                     Producto(
                         e, pe.nombre, prog.nombre, float(t.capital), float(precio.valor),
-                        tuple(Fase(f.objetivo_pct / 100, f.dias_min, f.dias_habiles_max) for f in pf.fases),
+                        tuple(Fase(f.objetivo_pct / 100, f.dias_min, f.dias_habiles_max) for f in pf.fases)
+                        + ((f2,) if f2 is not None else ()),
                         pf.perdida_diaria_pct / 100, pf.diaria_sobre == "inicio_dia",
                         pf.perdida_total_pct / 100, pf.total_tipo == "trailing_cierre",
                         repa.valor / 100, int(primer.valor),

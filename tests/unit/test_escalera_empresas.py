@@ -246,3 +246,50 @@ def test_supuesto_no_pisa_dato_verificado_y_sale_en_la_cabecera():
     # sin supuestos el dato sin verificar deja la empresa fuera, como antes
     _, _, fuera2 = ee.preparar([PerfilEmpresa.model_validate(d)])
     assert fuera2
+
+
+def test_supuesto_fase_2_completa_un_perfil_de_una_fase_y_se_declara():
+    p = programa()
+    p["aproximaciones"] = ["Fase 2 sin ver: el perfil trae solo la fase 1"]
+    for t in p["tamanos"]:
+        t["perfil"]["fases"] = t["perfil"]["fases"][:1]
+    perfil = PerfilEmpresa.model_validate(empresa(programas=[p]))
+    # sin supuesto: el programa queda fuera, no se inventa la fase 2
+    mundo0, _, fuera0 = ee.preparar([perfil])
+    assert not mundo0.productos
+    assert "fase 2 sin ver y sin supuesto" in " ".join(m for _, ms in fuera0 for m in ms)
+    sup = {"Ficticia": {"programas": {"Dos fases": {"fase_2": {
+        "valor": {"objetivo_pct": 5, "dias_min": 4, "dias_max": 0}, "motivo": "prueba fase 2"}}}}}
+    aplicados: list[str] = []
+    mundo, _, fuera = ee.preparar([perfil], supuestos=sup, aplicados=aplicados)
+    assert not fuera and len(mundo.productos) == len(FEE)
+    assert all(len(x.fases) == 2 and x.fases[1].objetivo == 0.05 and x.fases[1].dias_min == 4
+               for x in mundo.productos)
+    assert len(aplicados) == 1 and "fase 2" in aplicados[0] and "prueba fase 2" in aplicados[0]
+
+
+def test_supuesto_fase_2_no_toca_un_perfil_completo():
+    sup = {"Ficticia": {"programas": {"Dos fases": {"fase_2": {
+        "valor": {"objetivo_pct": 9, "dias_min": 9, "dias_max": 0},
+        "motivo": "no debe aplicarse"}}}}}
+    aplicados: list[str] = []
+    perfil = PerfilEmpresa.model_validate(empresa())
+    mundo, _, _ = ee.preparar([perfil], supuestos=sup, aplicados=aplicados)
+    assert all(len(x.fases) == 2 and x.fases[1].objetivo == 0.05 for x in mundo.productos)
+    assert not aplicados
+
+
+def test_fxify_real_con_supuestos_entra_con_trailing_que_se_fija():
+    reales = validar_carpeta(REF.parents[2] / "docs" / "fondeo" / "empresas")
+    sup = json.loads((REF.parent / "supuestos.json").read_text(encoding="utf-8"))["empresas"]
+    mundo, _, _ = ee.preparar([reales["fxify"]], supuestos=sup)
+    por = {(x.programa, x.capital): x for x in mundo.productos}
+    std = por[("Two Phase Standard", 100_000.0)]
+    assert std.trailing and std.total == 0.10 and std.diaria == 0.04 and std.diaria_sobre_inicio
+    assert [f.objetivo for f in std.fases] == [0.10, 0.05]
+    assert len(por[("Two Phase Pro", 10_000.0)].fases) == 2
+    assert len(por[("One Phase Standard", 400_000.0)].fases) == 1
+    assert mundo.empresas[0].tope == 805_000 and mundo.empresas[0].incluye_retos
+    # sin supuestos no entra nada de Two Phase
+    sin, _, _ = ee.preparar([reales["fxify"]])
+    assert not sin.productos
