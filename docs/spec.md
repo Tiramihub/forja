@@ -1311,14 +1311,14 @@ spread anómalo. El seguimiento admite otro nivel de error y otro tope.
 
 ### Fase 16: preparación del objetivo 1 M (ADR-0062)
 
-- [ ] La lista de empresas, propuesta con criterios escritos y aprobada por Adrián
-- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con sus pruebas, incluidas las huellas fijas de los seis perfiles actuales
-- [ ] Un fichero por empresa de la lista en `docs/fondeo/empresas/`, cada dato con su estado, su URL, su fecha y su extracto, y `docs/fondeo/empresas.md`
-- [ ] Las preguntas a soporte escritas, y las respuestas que lleguen copiadas con su fecha
-- [ ] Puertas P0a y P0b contestadas por Adrián y guardadas en `docs/objetivo-1m/p0.md`
-- [ ] La escalera con las empresas aprobadas, y §2 y §3 del plan del objetivo actualizados
-- [ ] Los cuatro números previos al plan de la fase 17
-- [ ] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
+- [x] La lista de empresas, propuesta con criterios escritos y aprobada por Adrián
+- [x] `PerfilEmpresa`, aparte de `PerfilProp`, con sus pruebas, incluidas las huellas fijas de los seis perfiles actuales
+- [x] Un fichero por empresa de la lista en `docs/fondeo/empresas/` (seis de siete: FundedNext, sin datos ni respuesta), cada dato con su estado, su URL, su fecha y su extracto, y `docs/fondeo/empresas.md`
+- [x] Las preguntas a soporte escritas, y las respuestas que lleguen copiadas con su fecha
+- [x] Puertas P0a y P0b contestadas por Adrián y guardadas en `docs/objetivo-1m/p0.md`
+- [x] La escalera con las empresas aprobadas, y §2 y §3 del plan del objetivo actualizados
+- [x] Los cuatro números previos al plan de la fase 17
+- [x] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
 
 ### Fase 17: campaña spot con reglas generadas (ADR-0062)
 
