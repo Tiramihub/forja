@@ -58,8 +58,9 @@ los objetivos de cada fase y la pérdida diaria y máxima. Con eso basta para la
 lo contesta soporte. Se pega en `docs/fondeo/empresas/<empresa>-precios.txt` tal cual, con la fecha
 y la dirección de la página, y un agente lo pasa al formato.
 
-Empresas que hay que copiar a mano porque no se pueden leer: The5ers, FundedNext, Blue Guardian y
-E8 Markets. FundingPips se reintenta; FTMO y FXIFY se pueden leer.
+Empresas que hay que copiar a mano porque no se pueden leer: The5ers, FundedNext, Blue Guardian,
+E8 Markets y FundingPips (su servidor rechazó la lectura dos veces). FTMO y FXIFY se leyeron,
+pero sus páginas de precios no traen las cifras en el texto: también hay que copiarlas.
 
 ## Lo que falta para poder simular cada empresa (2026-11-17)
 
