@@ -1311,10 +1311,13 @@ spread anómalo. El seguimiento admite otro nivel de error y otro tope.
 
 ### Fase 16: preparación del objetivo 1 M (ADR-0062)
 
-- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con la prueba que valida todos los perfiles y la de que la huella de los actuales no cambia
-- [ ] Las reglas reales de las empresas, cada cifra con su URL y su fecha, en `docs/fondeo/empresas/` y `docs/fondeo/empresas.md`
-- [ ] Puerta P0: lo que cada empresa permite (varias cuentas iguales, varias empresas, EA, país y cobro), decidida por Adrián
-- [ ] La escalera de referencia, pasada otra vez con los topes reales
+- [ ] La lista de empresas, propuesta con criterios escritos y aprobada por Adrián
+- [ ] `PerfilEmpresa`, aparte de `PerfilProp`, con sus pruebas, incluidas las huellas fijas de los seis perfiles actuales
+- [ ] Un fichero por empresa de la lista en `docs/fondeo/empresas/`, cada dato con su estado, su URL, su fecha y su extracto, y `docs/fondeo/empresas.md`
+- [ ] Las preguntas a soporte escritas, y las respuestas que lleguen copiadas con su fecha
+- [ ] Puertas P0a y P0b contestadas por Adrián y guardadas en `docs/objetivo-1m/p0.md`
+- [ ] La escalera con las empresas aprobadas, y §2 y §3 del plan del objetivo actualizados
+- [ ] Los cuatro números previos al plan de la fase 17
 - [ ] Plan de la fase 17 escrito, auditado (hechos, método y diseño) y aprobado
 
 ### Fase 17: campaña spot con reglas generadas (ADR-0062)
