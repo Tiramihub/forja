@@ -231,3 +231,17 @@ reescritura y no un cambio de dos horas; faltaba el cuarto número; y qué pasa 
 
 **Sin comprobar:** el tiempo real de la escalera con empresas, y esta segunda versión, que no ha
 vuelto a auditarse.
+
+## Hallazgo al calcular los números (2026-11-17)
+
+**La comisión de las fichas se cobra en la divisa de beneficio, no en dólares.** El motor
+(`core/engine/nucleo.py`, `_costes`) aplica `comision` por lote en la divisa de beneficio y luego la
+convierte a la de la cuenta. Las fichas ponen `6.0` pensando en dólares, así que en USDJPY se
+cobran 6 yenes por lote (unos 0,04 $) en vez de unos 6 $; en los pares cotizados en libras, francos,
+dólares canadienses, australianos o neozelandeses la diferencia es pequeña pero existe.
+
+- **No afecta a las binarias:** se miden sobre el precio medio, sin comisión.
+- **Lo medido en spot hasta hoy** casi no lo nota (índices de EE. UU., oro y EURUSD cotizan en
+  dólares), y un coste de menos solo podía hacer que algo pareciera mejor: ningún rechazo cambia.
+- **Hay que corregirlo antes de la campaña de la fase 17**, que mide pares con yen. Es un cambio
+  del modelo de costes: lleva su ADR, sus pruebas y la comprobación de golden y paridad.
