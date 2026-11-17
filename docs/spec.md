@@ -1296,18 +1296,18 @@ barras de las mismas horas en que entra la regla, un contrato no vale si cruza u
 cada señal del banco se mide solo en su dirección y el examen del holdout excluye las barras de
 spread anómalo. El seguimiento admite otro nivel de error y otro tope.
 
-- [ ] Repositorios y PDF en `D:/forja_salidas/banco/`, con su inventario en `docs/banco/fuentes.json`
-- [ ] Una ficha y un fichero de revisión por regla del piloto, válidos contra su esquema
-- [ ] Muestra de 15 fichas revisada por Opus, con su informe
-- [ ] Generador de grafos de señal, con un caso conocido por familia
-- [ ] Recuento de montables y no montables por causa en `docs/banco/recuento.md`
-- [ ] Las cifras de la campaña anterior y de AUDNZD reproducidas con el contrato de hoy
-- [ ] Contrato versión 4 con sus pruebas, y cuánto cambia lo anterior
-- [ ] Registro previo del lote, con la matriz y su número de pruebas, en un commit anterior a la primera medida
-- [ ] Tiempos medidos con 20 reglas
-- [ ] Calibración: como mucho 1 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
-- [ ] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md`
-- [ ] Las candidatas, con su fecha de publicación y su tramo posterior, listas para el examen
+- [x] Repositorios en `D:/forja_salidas/banco/`, con su inventario en `docs/banco/fuentes.json` (30 con licencia y 1 excluido). **El PDF y la Strategy Library de QuantConnect, aplazados (ADR-0062)**
+- [x] Una ficha por regla (227) y un fichero de revisión por cada ficha montable, válidos contra su esquema. **Las descartadas por un motivo objetivo no se revisaron**
+- [x] Muestra de 15 fichas revisada por Opus, con su informe (`docs/banco/revision-opus.md`)
+- [x] Generador de grafos de señal, con un caso conocido por tipo de pieza
+- [x] Recuento de montables y no montables por causa en `docs/banco/recuento.md` (24 fichas, 39 reglas)
+- [x] Las cifras de la campaña anterior y de AUDNZD reproducidas con el contrato de hoy
+- [x] Contrato versión 4 con sus pruebas, y cuánto cambia lo anterior
+- [x] Registro previo del lote, con la matriz y su número de pruebas (4390), en un commit anterior a la primera medida (`d42d775`)
+- [x] Tiempos medidos con 20 reglas
+- [x] Calibración: 0 de 20 pasadas al azar con alguna confirmación, y la tabla de la ventaja plantada
+- [x] Campaña binaria: descubrimiento, hipótesis registradas, confirmación y su informe en `docs/banco/campana-binaria.md` (20 hipótesis, ninguna confirmada)
+- [x] Las candidatas, con su fecha de publicación y su tramo posterior: **ninguna**; las 20 hipótesis quedan solo para seguimiento
 
 ### Fase 16: preparación del objetivo 1 M (ADR-0062)
 

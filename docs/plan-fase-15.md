@@ -1,6 +1,6 @@
 # Plan de la fase 15: banco de reglas y campaña binaria
 
-**Estado:** aprobado por Adrián (2026-11-15), con el pago, los vencimientos, los activos y las
+**Estado:** cerrada (2026-11-16). Aprobada por Adrián el 2026-11-15, con el pago, los vencimientos, los activos y las
 fuentes del plan tal como están. Tercera versión: la primera y
 la segunda pasaron por los auditores y fueron rechazadas (al final).
 
@@ -322,6 +322,27 @@ cierran la fase.
 - **Lo que limita la fecha de publicación:** el tramo de confirmación empieza hacia 2014-2015 y el
   holdout entre 2022 y 2024 según el activo. Una regla publicada después solo puede ser candidata
   por su tramo posterior a la fecha, y si se publicó después del holdout, solo por el seguimiento.
+
+## Resultado (2026-11-16)
+
+- **Banco:** 235 ficheros leídos de 30 repositorios con licencia, 227 fichas, **24 montables (39
+  reglas contando cada lado)**. El plan pedía 50; Adrián decidió medir lo que hubiera.
+- **Campaña** (`docs/banco/campana-binaria.md`): 4390 pruebas, **20 hipótesis, ninguna confirmada
+  y ninguna candidata.** Todas quedan «solo seguimiento»: sus reglas se publicaron después del
+  inicio del tramo de confirmación y no tienen 300 contratos posteriores a su fecha.
+- **Qué son las 20:** dos reglas de reversión (el rebote en la banda de Bollinger de 2,5 con RSI
+  extremo, y el cruce del RSI por 30 y 70), en M5 y en cruces del AUD, el NZD y el CHF. Aciertan
+  del 59 al 61 % en el descubrimiento y del 52 al 59 % en la confirmación: casi todas se desinflan.
+- **La que mejor aguanta** es el rebote de Bollinger en AUDNZD M5 a 3 barras, largo: 61,1 % (2125
+  contratos) y 59,0 % (1520). Es el mismo efecto, en el mismo par y con la misma duración, que la
+  regla ya confirmada en la fase 10: una fuente pública independiente lo vuelve a encontrar, pero no
+  es una ventaja nueva.
+- **Calibración:** 0 de 20 pasadas al azar con alguna hipótesis. Una ventaja plantada del 60 % se
+  detecta 0, 6 y 10 veces de 10 con 1500, 7094 y 24 791 contratos; una del 58 %, casi nunca.
+- **Lo que enseña:** leer reglas públicas rinde poco (una de cada diez es montable) y lo que sale
+  no se puede confirmar por su fecha. La búsqueda sigue con reglas generadas (ADR-0062).
+- **Pendiente, fuera del cierre:** habilitar el seguimiento con el contrato 4 si Adrián quiere
+  seguir alguna de las 20; la convención de hora de los EA que miran `Hour()` dentro de la barra.
 
 ## Auditoría (2026-11-15)
 
