@@ -56,3 +56,30 @@ Sin leer: su página de condiciones generales (devolvió un error 404) y las pre
   suponía el plan del objetivo. Si se confirma, FXIFY no sirve para el primer escalón.
 
 Resultados sobre datos pasados.
+
+## Comprobación (2026-11-17)
+
+Un segundo modelo volvió a abrir cada URL de FTMO y FXIFY. Discrepancias con el informe del lector:
+
+- **FTMO, «Circumventing these limits through different registrations is strictly prohibited.»:**
+  no está en `https://ftmo.com/en/forbidden-trading-practices/`. En esa página sí se prohíbe operar
+  de concierto entre cuentas conectadas o de distintos proveedores con fines manipulativos. El
+  extracto del lector no se ha podido comprobar y no se usa.
+- **FTMO, EA:** las 2.000 peticiones al día están en `forbidden-trading-practices`, no en la página
+  de estrategias, que habla de «2000 max positions per day». MT5 no aparece en el cuerpo de la página
+  de estrategias, solo en un enlace del menú («How do I log in to MT5?»).
+- **FTMO, cobro (nuevo):** transferencia, Visa Direct / Mastercard Send, Skrill y cripto; desde el
+  día 14; mínimo 20 $ (50 $ en cripto); 80 % en 2-Step y 90 % en 1-Step. La página de precios no
+  trae cifras: los precios por tamaño siguen sin verificar.
+- **FXIFY, `faqs/general`:** no menciona retirada mínima ni Rise, contra lo que decía el informe. Salen
+  de `https://fxify.com/faqs/payouts` (50 $; Rise principal; cripto donde no hay Rise). La cifra de
+  36 jurisdicciones no se ha comprobado; el extracto sobre EE. UU. sí.
+- **FXIFY, 250 $:** «$250 For $5k account» está en las páginas de One Phase y de Two Phase (misma
+  cuadrícula): no se puede saber si el precio es de un programa o de ambos.
+- **FXIFY, copia entre cuentas propias:** confirmado, con más excepciones (Instant Funding LITE) y
+  la exigencia de 30 días de extracto.
+- **FXIFY, EA:** sigue sin aparecer en las categorías generales, de inicio, trading, reglas y pagos.
+  Nuevo: 2 Phase PRO tiene asignación máxima de 785.000 $, con una cuenta activa por tamaño.
+- **Anotación sobre contenido dirigido a una IA:** la lectura de `https://fxify.com/faqs/trading`
+  informó de «una línea en español dirigida a una IA». Lo más probable es que fuera mi propia
+  consulta devuelta por la herramienta de lectura, no texto de la página; no se obedeció nada.
