@@ -1,7 +1,6 @@
 # Plan de la fase 17: campaña spot con reglas generadas y una cartera para la cuenta
 
-**Estado:** borrador, segunda versión (2026-11-17), pendiente de que lo apruebe Adrián junto con
-ADR-0063. La primera versión pasó por dos auditores (método y hechos; diseño) y no se aprobó; esta
+**Estado:** aprobado por Adrián (2026-11-17), junto con ADR-0063 y P0b. Segunda versión. La primera versión pasó por dos auditores (método y hechos; diseño) y no se aprobó; esta
 incorpora sus correcciones (al final) y **no ha pasado una segunda vuelta**.
 
 > **Entrada:** no se programa nada de esta fase hasta que Adrián firme P0b
@@ -136,7 +135,7 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 
 ## Criterios de cierre
 
-- [ ] P0b firmada
+- [x] P0b firmada (`docs/objetivo-1m/p0.md`)
 - [ ] Comisión corregida con su ADR; golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
 - [ ] ADR-0063 aprobado

@@ -1,6 +1,6 @@
 # ADR-0063: la cartera de reglas como una sola cuenta
 
-**Fecha:** 2026-11-17. **Estado:** propuesta (pendiente de que Adrián apruebe el plan de la fase 17).
+**Fecha:** 2026-11-17. **Estado:** aceptada (Adrián aprobó el plan de la fase 17 el 2026-11-17).
 
 **Contexto.**
 - La escalera del objetivo 1 M pide una cuenta con un Sharpe que ninguna regla sola ha dado en
@@ -9,7 +9,7 @@
   uno, y pedía este ADR.
 - `forja cartera-fondeo` (ADR-0058) solo admite de 2 a 4 miembros ya validados uno a uno.
 
-**Decisión (si se aprueba).**
+**Decisión.**
 - **Modifica ADR-0062:** la cartera pasa de la fase 18 a la 17, con hasta 10 miembros.
 - **Validación de una cartera** (sustituye a la suite para este caso): los miembros se eligen en el
   descubrimiento con la regla mecánica de `docs/plan-fase-17.md` §3 y §4, escrita en el registro
