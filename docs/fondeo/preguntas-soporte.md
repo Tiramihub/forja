@@ -60,3 +60,16 @@ y la dirección de la página, y un agente lo pasa al formato.
 
 Empresas que hay que copiar a mano porque no se pueden leer: The5ers, FundedNext, Blue Guardian y
 E8 Markets. FundingPips se reintenta; FTMO y FXIFY se pueden leer.
+
+## Lo que falta para poder simular cada empresa (2026-11-17)
+
+Lo dice el programa de la escalera (`docs/objetivo-1m/referencia/escalera_empresas.py`), que deja
+fuera todo lo que no está verificado en vez de inventarlo:
+
+- **FTMO:** si el tope de 400.000 cuenta también los retos; cada cuánto se cobra después del primer
+  cobro; y, de cada tamaño, el precio, los objetivos de cada fase, los días mínimos y las pérdidas
+  diaria y máxima (su página de precios no trae las cifras en el texto: hay que copiarlas).
+- **FXIFY:** el tope por operador, si cuenta los retos, cuántas cuentas a la vez; el primer cobro,
+  la frecuencia, el reparto y cuándo devuelve la cuota; y los tamaños, precios y reglas del reto
+  de una y dos fases.
+- **Las otras cinco:** todo, porque no se pueden leer (ver arriba).
