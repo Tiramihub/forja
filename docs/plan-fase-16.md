@@ -1,6 +1,6 @@
 # Plan de la fase 16: preparación del objetivo 1 M
 
-**Estado:** borrador, segunda versión (2026-11-16), pendiente de que lo apruebe Adrián. La fase 15
+**Estado:** aprobado por Adrián (2026-11-16). Segunda versión. La fase 15
 está cerrada (`757716a`); esta empieza cuando se apruebe este plan. La primera versión pasó por
 dos auditores y no se aprobó tal cual; esta incorpora sus correcciones (al final) y **no ha pasado
 una segunda vuelta**. La escribió Fable 5.2 en su último día; la ejecutan Opus, Sonnet y Haiku.
