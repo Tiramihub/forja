@@ -48,7 +48,7 @@ se guardan en `docs/fondeo/empresas/capturas/<empresa>/` con la fecha en el nomb
 >    grid, high-frequency trading, latency arbitrage or tick scalping. Is it allowed on every
 >    program and every account size, in both the evaluation and the funded stage? Do you require
 >    prior approval, the source code, or an additional fee?
-> 5. **Country and payouts.** I am a resident of [country]. Can I open an account and receive
+> 5. **Country and payouts.** I am a resident of the Dominican Republic. Can I open an account and receive
 >    payouts? Which payout methods are available for my country, when can the first payout be
 >    requested, and how often after that?
 >
@@ -56,7 +56,7 @@ se guardan en `docs/fondeo/empresas/capturas/<empresa>/` con la fecha en el nomb
 >
 > Thank you very much.
 >
-> [Name]
+> Adrián Hidalgo
 
 ## El punto 6 de cada empresa
 
@@ -93,3 +93,17 @@ se guardan en `docs/fondeo/empresas/capturas/<empresa>/` con la fecha en el nomb
 
 Se pegan tal cual, con la fecha, en `docs/fondeo/empresas/respuestas/<empresa>.txt`. Un agente las
 pasa al fichero de la empresa con `url: "correo de soporte, AAAA-MM-DD"`.
+
+## Para los correos que ya salieron con «[country]» (2026-11-17)
+
+Responder en el mismo hilo:
+
+> Hello again,
+>
+> A quick correction to my previous email: in question 5, where it says "[country]", I meant the
+> Dominican Republic. I am a resident of the Dominican Republic. Can I open an account and receive
+> payouts from here, and which payout methods are available for my country?
+>
+> Thank you,
+>
+> Adrián Hidalgo
