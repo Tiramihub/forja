@@ -587,7 +587,7 @@ def test_el_informe_sale_del_programa(
 ) -> None:
     r = corrida["r"]
     salida = tmp_path / "campana-binaria.md"
-    fb.escribir_informe(r.carpeta, salida, recuento=None)
+    fb.escribir_informe(r.carpeta, salida, recuento=None, calibracion=None)
     texto = salida.read_text(encoding="utf-8")
     e = r.datos["embudo"]
     for k in ("matriz", "hipotesis", "confirmadas", "contaminadas", "candidatas"):
@@ -598,7 +598,7 @@ def test_el_informe_sale_del_programa(
     assert "fichas" in texto.lower()  # sin recuento, esa parte sale vacía (con un guion)
     recuento = tmp_path / "recuento.json"
     recuento.write_text(json.dumps({"fuentes": 29, "fichas": 87, "montables_binaria": 61}))
-    fb.escribir_informe(r.carpeta, salida, recuento=recuento)
+    fb.escribir_informe(r.carpeta, salida, recuento=recuento, calibracion=None)
     con = salida.read_text(encoding="utf-8")
     assert "87" in con and "61" in con and "29" in con
     assert con == fb.informe_md(json.loads((r.carpeta / "campana.json").read_text("utf-8")),
