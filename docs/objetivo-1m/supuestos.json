@@ -1,0 +1,89 @@
+{
+  "fecha": "2026-11-17",
+  "decidido_por": "Adrián Hidalgo",
+  "nota": "Supuestos prudentes para campos sin_verificar. Solo se aplican donde el perfil no tiene un dato verificado. No hay reglas de reto aquí: un programa sin PerfilProp sigue fuera. FXIFY queda sin supuestos: «una cuenta por tamaño» (tope de 805.000 con un tamaño de cada) no se modela y sus programas no tienen PerfilProp. E8 Markets y FundingPips tampoco llevan supuestos: sus programas no tienen PerfilProp (reglas de reto sin leer o sin precios) y seguirían fuera; añadirlos solo llenaría la cabecera.",
+  "empresas": {
+    "The5ers": {
+      "empresa": {
+        "tope_operador": {
+          "valor": 400000,
+          "motivo": "Supuesto de Adrián, 2026-11-17: el tope no consta; se toma 400.000"
+        },
+        "tope_incluye_retos": {
+          "valor": false,
+          "motivo": "Supuesto de Adrián, 2026-11-17: no consta si el tope incluye los retos; se toma que no los incluye"
+        },
+        "max_cuentas_retos": {
+          "valor": "sin_limite",
+          "motivo": "No consta un máximo de retos a la vez; se toma sin límite (Blue Guardian dice retos ilimitados). Supuesto del autor, a confirmar con Adrián"
+        },
+        "max_cuentas_fondeadas": {
+          "valor": "sin_limite",
+          "motivo": "Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa"
+        }
+      },
+      "programas": {
+        "High Stakes NEW": {
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días"
+          },
+          "cobro.frecuencia_dias": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: cobro cada 14 días"
+          },
+          "devolucion_interpretada": {
+            "valor": true,
+            "motivo": "Supuesto de Adrián, 2026-11-17: el dato verificado dice que se devuelve en la cuenta fondeada (Refund) sin decir cuándo; se interpreta como con el primer cobro"
+          }
+        }
+      }
+    },
+    "Blue Guardian": {
+      "empresa": {
+        "max_cuentas_fondeadas": {
+          "valor": "sin_limite",
+          "motivo": "Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa"
+        }
+      },
+      "programas": {
+        "2 Step Standard": {
+          "cobro.primer_dia": {
+            "valor": 14,
+            "motivo": "Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días"
+          },
+          "cobro.reparto": {
+            "valor": 80.0,
+            "motivo": "Supuesto de Adrián, 2026-11-17: el reparto solo dice «hasta el 90/100 %»; se toma el 80 % base"
+          },
+          "devolucion_cuota": {
+            "valor": "Se devuelve con el primer cobro",
+            "motivo": "Supuesto de Adrián, 2026-11-17: la cuota se devuelve con el primer cobro"
+          },
+          "precios": {
+            "10000": {
+              "valor": 75.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "25000": {
+              "valor": 154.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "50000": {
+              "valor": 232.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "100000": {
+              "valor": 463.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            },
+            "200000": {
+              "valor": 930.0,
+              "motivo": "Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17"
+            }
+          }
+        }
+      }
+    }
+  }
+}

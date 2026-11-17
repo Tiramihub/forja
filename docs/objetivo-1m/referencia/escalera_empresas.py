@@ -45,6 +45,7 @@ queda nada simulable.
 
 import argparse
 import hashlib
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -357,19 +358,42 @@ def _devolucion(texto: str | None) -> bool | None:
     return None
 
 
-def preparar(empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float = INICIAL):
+def _sup(d, sup, clave: str, etq: str, aplicados: list[str] | None):
+    """Rellena un dato `sin_verificar` con su supuesto, si lo hay. Un dato verificado (o que no
+    aplica) nunca se toca. Cada supuesto aplicado se anota en `aplicados`."""
+    if d.estado != "sin_verificar" or not sup or clave not in sup:
+        return d
+    s = sup[clave]
+    if aplicados is not None:
+        aplicados.append(f"{etq} = {s['valor']}: {s['motivo']}")
+    return d.model_copy(update={"estado": "verificado", "valor": s["valor"]})
+
+
+def preparar(
+    empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float = INICIAL,
+    supuestos: dict | None = None, aplicados: list[str] | None = None,
+):
     """De los perfiles al `Mundo` simulable. Devuelve (mundo, entran, fuera): `entran` son líneas
-    de texto y `fuera` pares (qué, [motivos]) de lo que no se simula y por qué."""
+    de texto y `fuera` pares (qué, [motivos]) de lo que no se simula y por qué.
+
+    `supuestos` (opcional, `--supuestos`): {nombre de empresa: {"empresa": {campo: {valor, motivo}},
+    "programas": {programa: {"cobro.primer_dia": ..., "devolucion_cuota": ...,
+    "devolucion_interpretada": ..., "precios": {capital: ...}}}}}. Solo rellena lo `sin_verificar`;
+    `devolucion_interpretada` solo da sentido (True/False) a un texto verificado que el guion no
+    entiende, sin cambiarlo. Lo aplicado se anota en `aplicados`."""
     emp_sim: list[Empresa] = []
     prods: list[Producto] = []
     entran: list[str] = []
     fuera: list[tuple[str, list[str]]] = []
     for pe in empresas:
         faltas: list[str] = []
+        sup_e = (supuestos or {}).get(pe.nombre, {})
         if pe.moneda != moneda:
             faltas.append(f"moneda {pe.moneda} (la simulación va en {moneda}, sin conversión)")
+        dat = {}
         for nombre in ("tope_operador", "tope_incluye_retos", "max_cuentas_retos", "max_cuentas_fondeadas"):
-            _falta(getattr(pe, nombre), nombre, faltas)
+            dat[nombre] = _sup(getattr(pe, nombre), sup_e.get("empresa"), nombre, f"{pe.nombre} {nombre}", aplicados)
+            _falta(dat[nombre], nombre, faltas)
         ok_emp = not faltas
         if not ok_emp:
             fuera.append((pe.nombre + " (empresa entera)", faltas))
@@ -378,20 +402,34 @@ def preparar(empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float 
             lim = lambda d: None if d.valor == "sin_limite" else int(d.valor)
             emp_sim.append(
                 Empresa(
-                    pe.nombre, float(pe.tope_operador.valor), bool(pe.tope_incluye_retos.valor),
-                    lim(pe.max_cuentas_retos), lim(pe.max_cuentas_fondeadas),
+                    pe.nombre, float(dat["tope_operador"].valor), bool(dat["tope_incluye_retos"].valor),
+                    lim(dat["max_cuentas_retos"]), lim(dat["max_cuentas_fondeadas"]),
                 )
             )
         for prog in pe.programas:
             fp: list[str] = []
-            _falta(prog.cobro.primer_dia, "cobro.primer_dia", fp)
-            _falta(prog.cobro.frecuencia_dias, "cobro.frecuencia_dias", fp)
-            _falta(prog.cobro.reparto, "cobro.reparto", fp)
+            sp = sup_e.get("programas", {}).get(prog.nombre, {})
+            etq = f"{pe.nombre} / {prog.nombre}"
+            primer = _sup(prog.cobro.primer_dia, sp, "cobro.primer_dia", f"{etq} cobro.primer_dia", aplicados)
+            frec = _sup(prog.cobro.frecuencia_dias, sp, "cobro.frecuencia_dias", f"{etq} cobro.frecuencia_dias", aplicados)
+            repa = _sup(prog.cobro.reparto, sp, "cobro.reparto", f"{etq} cobro.reparto", aplicados)
+            devc = _sup(prog.devolucion_cuota, sp, "devolucion_cuota", f"{etq} devolucion_cuota", aplicados)
+            _falta(primer, "cobro.primer_dia", fp)
+            _falta(frec, "cobro.frecuencia_dias", fp)
+            _falta(repa, "cobro.reparto", fp)
             dev = None
-            if not _falta(prog.devolucion_cuota, "devolucion_cuota", fp):
-                dev = _devolucion(prog.devolucion_cuota.valor)
+            if not _falta(devc, "devolucion_cuota", fp):
+                dev = _devolucion(devc.valor)
+                if dev is None and "devolucion_interpretada" in sp:
+                    s = sp["devolucion_interpretada"]
+                    dev = bool(s["valor"])
+                    if aplicados is not None:
+                        aplicados.append(
+                            f"{etq} devolucion_cuota (texto verificado «{devc.valor}») "
+                            f"interpretada como {'se devuelve con el primer cobro' if dev else 'no se devuelve'}: {s['motivo']}"
+                        )
                 if dev is None:
-                    fp.append(f"devolucion_cuota no interpretable: «{prog.devolucion_cuota.valor}»")
+                    fp.append(f"devolucion_cuota no interpretable: «{devc.valor}»")
             if prog.ea.permitido.estado == "verificado" and prog.ea.permitido.valor is False:
                 fp.append("EA prohibido")
             if prog.ea.tarifa.estado == "verificado" and (prog.ea.tarifa.valor or 0) > 0:
@@ -402,7 +440,8 @@ def preparar(empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float 
             elegidos: list[Producto] = []
             for t in prog.tamanos:
                 ft: list[str] = []
-                _falta(t.precio, "precio", ft)
+                precio = _sup(t.precio, sp.get("precios"), f"{t.capital:g}", f"{etq} {t.capital:g} precio", aplicados)
+                _falta(precio, "precio", ft)
                 if t.perfil is None:
                     ft.append("sin perfil (reglas del reto)")
                 else:
@@ -422,12 +461,12 @@ def preparar(empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float 
                 pf = t.perfil
                 elegidos.append(
                     Producto(
-                        e, pe.nombre, prog.nombre, float(t.capital), float(t.precio.valor),
+                        e, pe.nombre, prog.nombre, float(t.capital), float(precio.valor),
                         tuple(Fase(f.objetivo_pct / 100, f.dias_min, f.dias_habiles_max) for f in pf.fases),
                         pf.perdida_diaria_pct / 100, pf.diaria_sobre == "inicio_dia",
                         pf.perdida_total_pct / 100, pf.total_tipo == "trailing_cierre",
-                        prog.cobro.reparto.valor / 100, int(prog.cobro.primer_dia.valor),
-                        int(prog.cobro.frecuencia_dias.valor),
+                        repa.valor / 100, int(primer.valor),
+                        int(frec.valor),
                         None if minimo is None else float(minimo), bool(dev),
                     )
                 )
@@ -442,8 +481,11 @@ def preparar(empresas: list[PerfilEmpresa], moneda: str = "USD", inicial: float 
     return Mundo(tuple(emp_sim), tuple(prods)), entran, fuera
 
 
-def informe(nombres, entran, fuera, mundo, inicial) -> list[str]:
+def informe(nombres, entran, fuera, mundo, inicial, aplicados=None) -> list[str]:
     out = [f"Empresas leídas: {', '.join(nombres)}"]
+    if aplicados:
+        out.append("Supuestos aplicados (no son datos verificados):")
+        out += [f"  {x}" for x in aplicados]
     out.append("Entran en la simulación (programa: tamaños y precio):")
     out += [f"  {x}" for x in entran] or ["  ninguna"]
     out.append("Fuera por datos sin verificar o no simulables:")
@@ -472,6 +514,7 @@ def main(argv=None) -> int:
     ap.add_argument("--inicial", type=float, default=INICIAL)
     ap.add_argument("--mantener", type=int, default=MANTENER)
     ap.add_argument("--moneda", default="USD")
+    ap.add_argument("--supuestos", default="", help="JSON de supuestos para los campos sin verificar")
     a = ap.parse_args(argv)
     carpeta = Path(a.carpeta)
     nombres = [x.strip() for x in a.empresas.split(",") if x.strip()] or sorted(
@@ -485,8 +528,12 @@ def main(argv=None) -> int:
             print(f"No existe el perfil {ruta}", file=sys.stderr)
             return 2
         perfiles.append(cargar_empresa(ruta))
-    mundo, entran, fuera = preparar(perfiles, a.moneda, a.inicial)
-    cab = informe(nombres, entran, fuera, mundo, a.inicial)
+    sup = None
+    if a.supuestos:
+        sup = json.loads(Path(a.supuestos).read_text(encoding="utf-8")).get("empresas", {})
+    aplicados: list[str] = []
+    mundo, entran, fuera = preparar(perfiles, a.moneda, a.inicial, sup, aplicados)
+    cab = informe(nombres, entran, fuera, mundo, a.inicial, aplicados)
     simulable = bool(mundo.productos) and any(p.capital == a.inicial for p in mundo.productos)
     cab_tabla = [
         f"N={a.caminos} caminos por celda; RONDAS={a.rondas}; semilla base {a.semilla} (una por celda)",

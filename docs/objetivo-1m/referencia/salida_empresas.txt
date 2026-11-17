@@ -1,16 +1,25 @@
 Empresas leídas: the5ers, blueguardian, e8markets, fxify, fundingpips
+Supuestos aplicados (no son datos verificados):
+  The5ers tope_operador = 400000: Supuesto de Adrián, 2026-11-17: el tope no consta; se toma 400.000
+  The5ers tope_incluye_retos = False: Supuesto de Adrián, 2026-11-17: no consta si el tope incluye los retos; se toma que no los incluye
+  The5ers max_cuentas_retos = sin_limite: No consta un máximo de retos a la vez; se toma sin límite (Blue Guardian dice retos ilimitados). Supuesto del autor, a confirmar con Adrián
+  The5ers max_cuentas_fondeadas = sin_limite: Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa
+  The5ers / High Stakes NEW cobro.primer_dia = 14: Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días
+  The5ers / High Stakes NEW cobro.frecuencia_dias = 14: Supuesto de Adrián, 2026-11-17: cobro cada 14 días
+  The5ers / High Stakes NEW devolucion_cuota (texto verificado «Se devuelve en la cuenta fondeada (Refund); no consta cuándo») interpretada como se devuelve con el primer cobro: Supuesto de Adrián, 2026-11-17: el dato verificado dice que se devuelve en la cuenta fondeada (Refund) sin decir cuándo; se interpreta como con el primer cobro
+  Blue Guardian max_cuentas_fondeadas = sin_limite: Supuesto de Adrián, 2026-11-17: cuentas fondeadas a la vez = las que quepan en el tope de la empresa
+  Blue Guardian / 2 Step Standard cobro.primer_dia = 14: Supuesto de Adrián, 2026-11-17: primer cobro a los 14 días
+  Blue Guardian / 2 Step Standard cobro.reparto = 80.0: Supuesto de Adrián, 2026-11-17: el reparto solo dice «hasta el 90/100 %»; se toma el 80 % base
+  Blue Guardian / 2 Step Standard devolucion_cuota = Se devuelve con el primer cobro: Supuesto de Adrián, 2026-11-17: la cuota se devuelve con el primer cobro
+  Blue Guardian / 2 Step Standard 10000 precio = 75.0: Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17
+  Blue Guardian / 2 Step Standard 25000 precio = 154.0: Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17
+  Blue Guardian / 2 Step Standard 50000 precio = 232.0: Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17
+  Blue Guardian / 2 Step Standard 100000 precio = 463.0: Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17
+  Blue Guardian / 2 Step Standard 200000 precio = 930.0: Precio de lista (tachado) visto en el vídeo de Adrián, 2026-11-17
 Entran en la simulación (programa: tamaños y precio):
-  ninguna
+  The5ers / High Stakes NEW: 2500 (19), 5000 (35), 10000 (69), 25000 (176), 50000 (249), 100000 (405); mínimo de cobro sin verificar: no se aplica
+  Blue Guardian / 2 Step Standard: 5000 (32), 10000 (75), 25000 (154), 50000 (232), 100000 (463), 200000 (930); mínimo de cobro sin verificar: no se aplica
 Fuera por datos sin verificar o no simulables:
-  The5ers (empresa entera): tope_operador sin verificar; tope_incluye_retos sin verificar; max_cuentas_retos sin verificar; max_cuentas_fondeadas sin verificar
-  The5ers / High Stakes NEW (programa entero): cobro.primer_dia sin verificar; cobro.frecuencia_dias sin verificar; devolucion_cuota no interpretable: «Se devuelve en la cuenta fondeada (Refund); no consta cuándo»
-  Blue Guardian (empresa entera): max_cuentas_fondeadas sin verificar
-  Blue Guardian / 2 Step Standard 10000: precio sin verificar
-  Blue Guardian / 2 Step Standard 25000: precio sin verificar
-  Blue Guardian / 2 Step Standard 50000: precio sin verificar
-  Blue Guardian / 2 Step Standard 100000: precio sin verificar
-  Blue Guardian / 2 Step Standard 200000: precio sin verificar
-  Blue Guardian / 2 Step Standard (programa entero): cobro.primer_dia sin verificar; cobro.reparto sin verificar; devolucion_cuota sin verificar
   Blue Guardian / 1 Step Standard 5000: sin perfil (reglas del reto)
   Blue Guardian / 1 Step Standard (programa entero): cobro.primer_dia sin verificar; cobro.frecuencia_dias sin verificar; cobro.reparto sin verificar; devolucion_cuota sin verificar
   E8 Markets (empresa entera): max_cuentas_fondeadas sin verificar
@@ -41,4 +50,125 @@ Fuera por datos sin verificar o no simulables:
   FundingPips / 1 Step Flex 100000: precio sin verificar; sin perfil (reglas del reto)
   FundingPips / 1 Step Flex (programa entero): cobro.primer_dia sin verificar; cobro.frecuencia_dias sin verificar; cobro.reparto sin verificar; devolucion_cuota sin verificar
 
-No queda nada simulable con estos perfiles (ver arriba qué falta de cada empresa).
+N=2000 caminos por celda; RONDAS=3; semilla base 20261116 (una por celda)
+dias n0 sharpe vol | toca 1M | mantiene 20d | algun cobro | mediana max fondeado | bolsillo medio | bolsillo p90
+252  1 0.0 1.0% |   0.0% |   0.0% |  42.7% |     5000 |     73 |     96
+252  1 0.0 1.5% |   0.0% |   0.0% |  49.6% |     5000 |     91 |     96
+252  1 1.0 1.0% |   0.0% |   0.0% |  73.2% |     5000 |     57 |     96
+252  1 1.0 1.5% |   0.0% |   0.0% |  75.1% |     5000 |     80 |     96
+252  1 1.5 1.0% |   0.0% |   0.0% |  88.1% |     5000 |     49 |     96
+252  1 1.5 1.5% |   0.0% |   0.0% |  85.4% |    25000 |     73 |     96
+252  1 2.0 1.0% |   0.0% |   0.0% |  93.2% |    25000 |     43 |     64
+252  1 2.0 1.5% |   0.0% |   0.0% |  91.1% |    93750 |     65 |     96
+252  1 3.0 1.0% |   0.0% |   0.0% |  99.2% |   165000 |     36 |     64
+252  1 3.0 1.5% |   0.0% |   0.0% |  97.0% |   570000 |     51 |     96
+252  5 0.0 1.0% |   0.0% |   0.0% |  43.6% |    25000 |    370 |    480
+252  5 0.0 1.5% |   0.0% |   0.0% |  48.8% |    25000 |    453 |    480
+252  5 1.0 1.0% |   0.0% |   0.0% |  74.1% |    25000 |    286 |    480
+252  5 1.0 1.5% |   0.0% |   0.0% |  74.2% |    25000 |    398 |    480
+252  5 1.5 1.0% |   0.0% |   0.0% |  86.8% |    25000 |    241 |    480
+252  5 1.5 1.5% |   0.0% |   0.0% |  84.1% |   137500 |    364 |    480
+252  5 2.0 1.0% |   0.0% |   0.0% |  92.9% |   230000 |    216 |    320
+252  5 2.0 1.5% |   0.0% |   0.0% |  91.5% |   352500 |    325 |    480
+252  5 3.0 1.0% |   0.0% |   0.0% |  99.1% |   626250 |    182 |    320
+252  5 3.0 1.5% |   0.0% |   0.0% |  97.8% |   775000 |    252 |    480
+252 10 0.0 1.0% |   0.0% |   0.0% |  41.9% |    50000 |    747 |    960
+252 10 0.0 1.5% |   0.0% |   0.0% |  50.5% |    50000 |    904 |    960
+252 10 1.0 1.0% |   0.0% |   0.0% |  75.0% |    50000 |    561 |    960
+252 10 1.0 1.5% |   0.0% |   0.0% |  74.7% |    50000 |    789 |    960
+252 10 1.5 1.0% |   0.0% |   0.0% |  86.0% |    50000 |    490 |    960
+252 10 1.5 1.5% |   0.0% |   0.0% |  83.9% |   250000 |    718 |    960
+252 10 2.0 1.0% |   0.0% |   0.0% |  93.5% |   327500 |    428 |    640
+252 10 2.0 1.5% |   0.0% |   0.0% |  91.3% |   458750 |    637 |    960
+252 10 3.0 1.0% |   0.0% |   0.0% |  99.5% |   675000 |    357 |    640
+252 10 3.0 1.5% |   0.0% |   0.0% |  96.7% |   791250 |    503 |    960
+252 20 0.0 1.0% |   0.0% |   0.0% |  43.5% |   100000 |   1488 |   1920
+252 20 0.0 1.5% |   0.0% |   0.0% |  49.4% |   100000 |   1809 |   1920
+252 20 1.0 1.0% |   0.0% |   0.0% |  73.5% |   100000 |   1122 |   1920
+252 20 1.0 1.5% |   0.0% |   0.0% |  75.2% |   100000 |   1586 |   1920
+252 20 1.5 1.0% |   0.0% |   0.0% |  86.0% |   100000 |    974 |   1920
+252 20 1.5 1.5% |   0.0% |   0.0% |  83.9% |   300000 |   1439 |   1920
+252 20 2.0 1.0% |   0.0% |   0.0% |  94.8% |   435000 |    848 |   1280
+252 20 2.0 1.5% |   0.0% |   0.0% |  91.5% |   525000 |   1257 |   1920
+252 20 3.0 1.0% |   0.0% |   0.0% |  98.9% |   722500 |    729 |   1280
+252 20 3.0 1.5% |   0.0% |   0.0% |  97.8% |   797500 |   1004 |   1920
+190  1 0.0 1.0% |   0.0% |   0.0% |  33.7% |        0 |     66 |     96
+190  1 0.0 1.5% |   0.0% |   0.0% |  45.8% |     5000 |     86 |     96
+190  1 1.0 1.0% |   0.0% |   0.0% |  62.1% |     5000 |     52 |     96
+190  1 1.0 1.5% |   0.0% |   0.0% |  72.0% |     5000 |     76 |     96
+190  1 1.5 1.0% |   0.0% |   0.0% |  74.8% |     5000 |     46 |     64
+190  1 1.5 1.5% |   0.0% |   0.0% |  82.2% |     5000 |     68 |     96
+190  1 2.0 1.0% |   0.0% |   0.0% |  86.2% |     5000 |     42 |     64
+190  1 2.0 1.5% |   0.0% |   0.0% |  90.0% |    27500 |     61 |     96
+190  1 3.0 1.0% |   0.0% |   0.0% |  96.7% |    55000 |     36 |     64
+190  1 3.0 1.5% |   0.0% |   0.0% |  97.2% |   167500 |     50 |     96
+190  5 0.0 1.0% |   0.0% |   0.0% |  33.6% |        0 |    331 |    480
+190  5 0.0 1.5% |   0.0% |   0.0% |  45.6% |    25000 |    432 |    480
+190  5 1.0 1.0% |   0.0% |   0.0% |  60.6% |    25000 |    263 |    480
+190  5 1.0 1.5% |   0.0% |   0.0% |  72.8% |    25000 |    375 |    480
+190  5 1.5 1.0% |   0.0% |   0.0% |  74.5% |    25000 |    232 |    320
+190  5 1.5 1.5% |   0.0% |   0.0% |  82.7% |    25000 |    334 |    480
+190  5 2.0 1.0% |   0.0% |   0.0% |  85.5% |    25000 |    211 |    320
+190  5 2.0 1.5% |   0.0% |   0.0% |  89.2% |   206250 |    302 |    480
+190  5 3.0 1.0% |   0.0% |   0.0% |  96.4% |   333750 |    180 |    320
+190  5 3.0 1.5% |   0.0% |   0.0% |  97.0% |   560000 |    248 |    480
+190 10 0.0 1.0% |   0.0% |   0.0% |  30.9% |        0 |    672 |    960
+190 10 0.0 1.5% |   0.0% |   0.0% |  44.8% |    50000 |    869 |    960
+190 10 1.0 1.0% |   0.0% |   0.0% |  62.7% |    50000 |    515 |    960
+190 10 1.0 1.5% |   0.0% |   0.0% |  72.0% |    50000 |    744 |    960
+190 10 1.5 1.0% |   0.0% |   0.0% |  75.7% |    50000 |    466 |    640
+190 10 1.5 1.5% |   0.0% |   0.0% |  80.8% |    50000 |    682 |    960
+190 10 2.0 1.0% |   0.0% |   0.0% |  86.7% |    50000 |    414 |    640
+190 10 2.0 1.5% |   0.0% |   0.0% |  90.4% |   275000 |    604 |    960
+190 10 3.0 1.0% |   0.0% |   0.0% |  96.4% |   427500 |    357 |    640
+190 10 3.0 1.5% |   0.0% |   0.0% |  96.4% |   632500 |    493 |    960
+190 20 0.0 1.0% |   0.0% |   0.0% |  32.3% |        0 |   1338 |   1920
+190 20 0.0 1.5% |   0.0% |   0.0% |  46.7% |   100000 |   1730 |   1920
+190 20 1.0 1.0% |   0.0% |   0.0% |  61.7% |   100000 |   1032 |   1920
+190 20 1.0 1.5% |   0.0% |   0.0% |  72.7% |   100000 |   1495 |   1920
+190 20 1.5 1.0% |   0.0% |   0.0% |  74.7% |   100000 |    911 |   1280
+190 20 1.5 1.5% |   0.0% |   0.0% |  82.8% |   100000 |   1343 |   1920
+190 20 2.0 1.0% |   0.0% |   0.0% |  87.2% |   100000 |    814 |   1280
+190 20 2.0 1.5% |   0.0% |   0.0% |  89.5% |   400000 |   1204 |   1920
+190 20 3.0 1.0% |   0.0% |   0.0% |  96.9% |   480000 |    715 |   1280
+190 20 3.0 1.5% |   0.0% |   0.0% |  97.0% |   677500 |    988 |   1920
+165  1 0.0 1.0% |   0.0% |   0.0% |  28.8% |        0 |     63 |     96
+165  1 0.0 1.5% |   0.0% |   0.0% |  43.1% |     5000 |     84 |     96
+165  1 1.0 1.0% |   0.0% |   0.0% |  54.0% |     5000 |     49 |     96
+165  1 1.0 1.5% |   0.0% |   0.0% |  69.6% |     5000 |     72 |     96
+165  1 1.5 1.0% |   0.0% |   0.0% |  68.1% |     5000 |     45 |     64
+165  1 1.5 1.5% |   0.0% |   0.0% |  78.5% |     5000 |     66 |     96
+165  1 2.0 1.0% |   0.0% |   0.0% |  79.7% |     5000 |     41 |     64
+165  1 2.0 1.5% |   0.0% |   0.0% |  87.5% |     7500 |     59 |     96
+165  1 3.0 1.0% |   0.0% |   0.0% |  93.9% |    12500 |     36 |     64
+165  1 3.0 1.5% |   0.0% |   0.0% |  96.7% |   107500 |     50 |     96
+165  5 0.0 1.0% |   0.0% |   0.0% |  29.1% |        0 |    315 |    480
+165  5 0.0 1.5% |   0.0% |   0.0% |  45.5% |    25000 |    418 |    480
+165  5 1.0 1.0% |   0.0% |   0.0% |  53.1% |    25000 |    252 |    480
+165  5 1.0 1.5% |   0.0% |   0.0% |  69.8% |    25000 |    364 |    480
+165  5 1.5 1.0% |   0.0% |   0.0% |  67.4% |    25000 |    224 |    320
+165  5 1.5 1.5% |   0.0% |   0.0% |  78.9% |    25000 |    333 |    480
+165  5 2.0 1.0% |   0.0% |   0.0% |  80.5% |    25000 |    207 |    320
+165  5 2.0 1.5% |   0.0% |   0.0% |  88.1% |    35000 |    294 |    480
+165  5 3.0 1.0% |   0.0% |   0.0% |  95.2% |   188750 |    178 |    320
+165  5 3.0 1.5% |   0.0% |   0.0% |  96.2% |   422500 |    242 |    480
+165 10 0.0 1.0% |   0.0% |   0.0% |  28.4% |        0 |    634 |    960
+165 10 0.0 1.5% |   0.0% |   0.0% |  43.2% |    50000 |    846 |    960
+165 10 1.0 1.0% |   0.0% |   0.0% |  54.3% |    50000 |    502 |    960
+165 10 1.0 1.5% |   0.0% |   0.0% |  69.3% |    50000 |    725 |    960
+165 10 1.5 1.0% |   0.0% |   0.0% |  68.5% |    50000 |    453 |    640
+165 10 1.5 1.5% |   0.0% |   0.0% |  79.3% |    50000 |    653 |    960
+165 10 2.0 1.0% |   0.0% |   0.0% |  79.5% |    50000 |    408 |    640
+165 10 2.0 1.5% |   0.0% |   0.0% |  87.2% |    50000 |    602 |    960
+165 10 3.0 1.0% |   0.0% |   0.0% |  94.1% |   250000 |    354 |    320
+165 10 3.0 1.5% |   0.0% |   0.0% |  96.2% |   490000 |    480 |    960
+165 20 0.0 1.0% |   0.0% |   0.0% |  29.0% |        0 |   1262 |   1920
+165 20 0.0 1.5% |   0.0% |   0.0% |  42.0% |   100000 |   1680 |   1920
+165 20 1.0 1.0% |   0.0% |   0.0% |  54.1% |   100000 |   1014 |   1920
+165 20 1.0 1.5% |   0.0% |   0.0% |  68.3% |   100000 |   1434 |   1920
+165 20 1.5 1.0% |   0.0% |   0.0% |  69.8% |   100000 |    878 |   1280
+165 20 1.5 1.5% |   0.0% |   0.0% |  80.0% |   100000 |   1293 |   1920
+165 20 2.0 1.0% |   0.0% |   0.0% |  78.1% |   100000 |    823 |   1280
+165 20 2.0 1.5% |   0.0% |   0.0% |  87.6% |   300000 |   1188 |   1920
+165 20 3.0 1.0% |   0.0% |   0.0% |  93.2% |   325000 |    715 |   1280
+165 20 3.0 1.5% |   0.0% |   0.0% |  96.2% |   585000 |    954 |   1920

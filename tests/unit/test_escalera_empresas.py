@@ -215,3 +215,34 @@ def test_perfiles_reales_cargan_y_se_explican():
     reales = validar_carpeta(REF.parents[2] / "docs" / "fondeo" / "empresas")
     _, _, fuera = ee.preparar(list(reales.values()))
     assert all(ms for _, ms in fuera)
+
+
+def test_supuesto_no_pisa_dato_verificado_y_sale_en_la_cabecera():
+    d = empresa()
+    d["tope_operador"] = sv()  # sin verificar: el supuesto lo rellena
+    d["max_cuentas_retos"] = v(7)  # verificado: el supuesto no lo toca
+    sup = {
+        "Ficticia": {
+            "empresa": {
+                "tope_operador": {"valor": 400_000, "motivo": "prueba"},
+                "max_cuentas_retos": {"valor": 99, "motivo": "no debe aplicarse"},
+            },
+            "programas": {
+                "Dos fases": {"cobro.primer_dia": {"valor": 99, "motivo": "no debe aplicarse"}}
+            },
+        }
+    }
+    aplicados: list[str] = []
+    perfil = PerfilEmpresa.model_validate(d)
+    mundo, _, fuera = ee.preparar([perfil], supuestos=sup, aplicados=aplicados)
+    assert not fuera
+    assert mundo.empresas[0].tope == 400_000
+    assert mundo.empresas[0].max_retos == 7
+    assert mundo.productos[0].primer == 10
+    assert len(aplicados) == 1 and "tope_operador" in aplicados[0] and "prueba" in aplicados[0]
+    cab = ee.informe(["ficticia"], [], [], mundo, ee.INICIAL, aplicados)
+    assert any("Supuestos aplicados" in ln for ln in cab)
+    assert any("tope_operador" in ln for ln in cab)
+    # sin supuestos el dato sin verificar deja la empresa fuera, como antes
+    _, _, fuera2 = ee.preparar([PerfilEmpresa.model_validate(d)])
+    assert fuera2
