@@ -35,15 +35,18 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 from core.banco import cartera_spot as cs
+from core.banco.calibracion import senal_al_azar
 from core.banco.cartera_spot import Candidata, FiltrosDescubrimiento
 from core.banco.contraste_cartera import ComponenteSintetico, contraste_bloques
 from core.banco.cuenta_cartera import Barras, Operacion, ParametrosCuenta
 from core.banco.generador_spot import GrafoSpot
+from core.binarias import hora_de_entrada
+from core.campana.medir import Tramos
 from core.data.ficha import FichaSimbolo
 from core.data.formato import ts_a_iso
 from core.data.tiempo import Calendario
 from core.engine.mercado import Mercado
-from core.engine.motor import Config, Resultado
+from core.engine.motor import Config, Resultado, ejecutar_plan
 from core.flujos.backtest import costes_de, params_cuenta, params_de
 from core.graph.hash import hash_familia, hash_logica
 from core.trials.registro import Prueba, TipoPrueba
@@ -320,6 +323,21 @@ def _prueba(
     )
 
 
+def plan_barajado(m: Mercado, r: Resultado, semilla: int) -> Resultado:
+    """El nulo de la calibración (plan §6, «sin ventaja»): el mismo plan con la señal barajada en
+    el tiempo. Conserva el número de encendidos por hora de entrada, en posiciones al azar dentro
+    de cada hora y sin dos seguidas (`senal_al_azar`); todo lo demás del plan (distancias, salidas,
+    riesgo) es el del grafo real. El grafo de la campaña lleva una sola orden."""
+    plan = r.plan
+    if plan.senal.shape[0] != 1:
+        raise ValueError("el nulo barajado solo sirve para grafos con una orden")
+    n = m.barra.n
+    hora = hora_de_entrada(m)
+    todo = Tramos(hora >= 0, np.zeros(n, bool), 0)  # un solo tramo: el de la medida
+    senal = senal_al_azar(plan.senal[0], hora, todo, np.random.default_rng(semilla))
+    return replace(r, plan=replace(plan, senal=senal[None, :]))
+
+
 def medir_combinacion(
     ctx: Contexto,
     g: GrafoSpot,
@@ -333,14 +351,33 @@ def medir_combinacion(
     remuestreos: int = REMUESTREOS,
     con_spread_x15: bool = True,
     con_referencias: bool = True,
+    con_sin_costes: bool = True,
+    barajar: int | None = None,
 ) -> MedidaSpot:
     """Una combinación en `[desde, hasta)` de `ctx` (un activo, su ficha y sus datos antes del corte
     del holdout). `tramo`: la etiqueta del registro («is» el descubrimiento, «oos» la confirmación,
-    «simulado» la calibración); `seleccion`: si cuenta para la selección (ver la cabecera)."""
+    «simulado» la calibración); `seleccion`: si cuenta para la selección (ver la cabecera).
+
+    `barajar` (semilla): el nulo de la calibración, la misma medida con la señal del grafo
+    barajada en el tiempo (`plan_barajado`); se anota en los parámetros de cada prueba.
+    `con_sin_costes` en falso se salta la variante sin costes (el coste frente a la ganancia bruta
+    queda en infinito): solo para la calibración, que no filtra."""
     if g.simbolo != ctx.simbolo:
         raise ValueError(f"{g.clave} no es del activo del contexto ({ctx.simbolo})")
     cfg = ctx.motor
     m, r = ctx.ejecutar_motor(g.grafo, desde, hasta)
+    plan_r = r
+    extra_base: dict[str, object] | None = None
+    if barajar is not None:
+        plan_r = plan_barajado(m, r, barajar)
+        r = ejecutar_plan(plan_r.plan, m, cfg)
+        extra_base = {"calibracion.barajada": int(barajar)}
+
+    def correr(motor: Config) -> Resultado:
+        if barajar is None:
+            return ctx.ejecutar_motor(g.grafo, desde, hasta, motor=motor)[1]
+        return ejecutar_plan(plan_r.plan, m, motor)
+
     ej = ctx.ejecucion(m, r)
     dias, rend = ej.dias, ej.retornos
     posicion = _dias_con_posicion(m, r, dias)
@@ -353,9 +390,11 @@ def medir_combinacion(
 
     # Los filtros del plan §3: el coste frente a la ganancia bruta y el diferencial ×1,5.
     neto = float(r.operaciones.column("neto").to_numpy().sum()) if len(ops) else 0.0
-    sin = ctx.ejecutar_motor(g.grafo, desde, hasta, motor=replace(cfg, sin_costes=True))[1]
+    sin: Resultado | None = correr(replace(cfg, sin_costes=True)) if con_sin_costes else None
     neto_sin = (
-        float(sin.operaciones.column("neto").to_numpy().sum()) if sin.operaciones.num_rows else 0.0
+        float(sin.operaciones.column("neto").to_numpy().sum())
+        if sin is not None and sin.operaciones.num_rows
+        else 0.0
     )
     n = len(ops)
     bruta_media = neto_sin / n if n else 0.0
@@ -364,7 +403,7 @@ def medir_combinacion(
     positivo15: bool | None = None
     r15: Resultado | None = None
     if con_spread_x15:
-        r15 = ctx.ejecutar_motor(g.grafo, desde, hasta, motor=replace(cfg, spread_mult=1.5))[1]
+        r15 = correr(replace(cfg, spread_mult=1.5))
         t15 = r15.operaciones
         positivo15 = bool(t15.num_rows and t15.column("neto").to_numpy().sum() > 0)
 
@@ -374,18 +413,22 @@ def medir_combinacion(
             ctx, g, cfg, "backtest", tramo, desde, hasta, seleccion,
             {"n": mt.operaciones, "neto": mt.neto, "pf": mt.pf, "sharpe": mt.sharpe,
              "max_dd_pct": mt.max_dd_pct},
-            semilla,
-        ),
-        _prueba(
-            ctx, g, replace(cfg, sin_costes=True), "backtest", tramo, desde, hasta, False,
-            {"n": sin.operaciones.num_rows, "neto": neto_sin}, semilla,
+            semilla, extra_base,
         ),
     ]  # fmt: skip
+    if sin is not None:
+        pruebas.append(
+            _prueba(
+                ctx, g, replace(cfg, sin_costes=True), "backtest", tramo, desde, hasta, False,
+                {"n": sin.operaciones.num_rows, "neto": neto_sin}, semilla, extra_base,
+            )
+        )  # fmt: skip
     if r15 is not None:
         pruebas.append(
             _prueba(
                 ctx, g, replace(cfg, spread_mult=1.5), "backtest", tramo, desde, hasta, False,
                 {"n": r15.operaciones.num_rows, "positivo": bool(positivo15)}, semilla,
+                extra_base,
             )
         )  # fmt: skip
     if con_referencias and len(pos):
@@ -398,7 +441,7 @@ def medir_combinacion(
             _prueba(
                 ctx, g, cfg, "azar", tramo, desde, hasta, False,
                 {"n": len(pos), "p": referencias["azar"].p}, semilla,
-                {"referencia": "azar", "azar.sorteos": sorteos},
+                {"referencia": "azar", "azar.sorteos": sorteos} | (extra_base or {}),
             )
         )  # fmt: skip
         lg = lados(g.grafo)
@@ -413,7 +456,8 @@ def medir_combinacion(
                     _prueba(
                         ctx, g, cfg, "azar", tramo, desde, hasta, False,
                         {"n": len(k_ref), "p": referencias[tipo].p}, semilla,
-                        {"beta.referencia": tipo, "beta.hora": -1 if hora is None else hora},
+                        {"beta.referencia": tipo, "beta.hora": -1 if hora is None else hora}
+                        | (extra_base or {}),
                     )
                 )  # fmt: skip
             else:
