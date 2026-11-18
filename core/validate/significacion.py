@@ -122,6 +122,31 @@ def posiciones(m: Mercado, r: Resultado) -> Posiciones:
     )
 
 
+def gemelos_k(
+    m: Mercado,
+    r: Resultado,
+    cfg: Config,
+    k: np.ndarray,
+    d: np.ndarray,
+    dist_stop: np.ndarray,
+    dist_obj: np.ndarray,
+    orden: np.ndarray,
+    duracion: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Como `gemelos`, y además la barra base en que sale cada uno (para saber en qué día)."""
+    b = m.base
+    ao, ah, al, ac = (b.o, b.h, b.lo, b.c) if cfg.sin_costes else (b.ao, b.ah, b.al, b.ac)
+    slip = slippage(m, cfg)
+    pe = np.where(d > 0, ao[k] + slip[k], b.o[k] - slip[k])
+    with np.errstate(invalid="ignore"):
+        sl = np.where(np.isfinite(dist_stop), pe - d * dist_stop, -np.inf * d)
+        tp = pe + d * dist_obj
+    kt = limite_tiempo(r.plan, m, orden, k, duracion)
+    xp, xi, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac, slip)
+    res: np.ndarray = d * (xp - pe) / unidad(pe, dist_stop)
+    return res, xi
+
+
 def gemelos(
     m: Mercado,
     r: Resultado,
@@ -135,17 +160,7 @@ def gemelos(
 ) -> np.ndarray:
     """Resultado de entradas a mercado en la apertura de las barras base `k`, con la
     maquinaria de salida del motor (ADR-0005)."""
-    b = m.base
-    ao, ah, al, ac = (b.o, b.h, b.lo, b.c) if cfg.sin_costes else (b.ao, b.ah, b.al, b.ac)
-    slip = slippage(m, cfg)
-    pe = np.where(d > 0, ao[k] + slip[k], b.o[k] - slip[k])
-    with np.errstate(invalid="ignore"):
-        sl = np.where(np.isfinite(dist_stop), pe - d * dist_stop, -np.inf * d)
-        tp = pe + d * dist_obj
-    kt = limite_tiempo(r.plan, m, orden, k, duracion)
-    xp, _, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac, slip)
-    res: np.ndarray = d * (xp - pe) / unidad(pe, dist_stop)
-    return res
+    return gemelos_k(m, r, cfg, k, d, dist_stop, dist_obj, orden, duracion)[0]
 
 
 # --- azar estratificado -----------------------------------------------------------
@@ -336,6 +351,52 @@ class ResultadoBeta:
     referencia_tipo: str = "diaria"  # o «todas_las_barras» en una regla de calendario (ADR-0055)
 
 
+def referencia_diaria(
+    m: Mercado, r: Resultado, motor: Config, g: Grafo, pos: Posiciones, lg: set[str]
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, int | None, str]:
+    """La referencia del control de beta (ADR-0005, ADR-0055): (barras base de entrada, resultado
+    de cada una en R, barras base de salida, hora usada, tipo). Cada día, la primera barra base a
+    la hora mediana de las entradas reales, con las mismas salidas; en una regla de calendario
+    puro, la apertura de cada barra de la estrategia. `lg`: los lados de la regla (uno solo)."""
+    b = m.base
+    calendario = de_calendario(g)
+    hora: int | None = None
+    if calendario:
+        k_ref = np.unique(m.i0[m.i0 < b.n - 1])
+    else:
+        hora = int(np.median(b.hora_broker[pos.k] // 60))
+        cand = np.flatnonzero(b.hora_broker[: b.n - 1] // 60 == hora)
+        k_ref = cand[np.r_[True, b.dia[cand][1:] != b.dia[cand][:-1]]] if len(cand) else cand
+    tipo_ref = "todas_las_barras" if calendario else "diaria"
+    sentido = 1.0 if lg == {"largo"} else -1.0
+    n_ref = len(k_ref)
+    con_stop = np.isfinite(pos.dist_stop)
+    con_obj = np.isfinite(pos.dist_obj)
+    precio = b.o[k_ref]
+    ds = (
+        np.median(pos.dist_stop[con_stop] / pos.entrada[con_stop]) * precio
+        if con_stop.any()
+        else np.full(n_ref, np.nan)
+    )
+    do = (
+        np.median(pos.dist_obj[con_obj] / pos.entrada[con_obj]) * precio
+        if con_obj.any()
+        else np.full(n_ref, np.inf)
+    )
+    ref, k_sal = gemelos_k(
+        m,
+        r,
+        motor,
+        k_ref.astype(np.int64),
+        np.full(n_ref, sentido),
+        ds,
+        do,
+        np.full(n_ref, Counter(pos.orden.tolist()).most_common(1)[0][0], np.int64),
+        np.full(n_ref, int(np.median(pos.duracion)), np.int64),
+    )
+    return k_ref.astype(np.int64), ref, k_sal, hora, tipo_ref
+
+
 def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> ResultadoBeta:
     g = ctx.grafo_de(idx)
     m, r = ctx.ejecutar_motor(g, ctx.desde, ctx.fin)
@@ -372,41 +433,8 @@ def control_beta(ctx: Contexto, idx: Indice, cfg: ConfigSignificacion) -> Result
     # Referencia: cada día, la primera barra base a la hora mediana de las entradas reales. En una
     # regla de calendario puro, la apertura de cada barra de la estrategia (ADR-0055).
     b = m.base
-    calendario = de_calendario(g)
-    hora: int | None = None
-    if calendario:
-        k_ref = np.unique(m.i0[m.i0 < b.n - 1])
-    else:
-        hora = int(np.median(b.hora_broker[pos.k] // 60))
-        cand = np.flatnonzero(b.hora_broker[: b.n - 1] // 60 == hora)
-        k_ref = cand[np.r_[True, b.dia[cand][1:] != b.dia[cand][:-1]]] if len(cand) else cand
-    tipo_ref = "todas_las_barras" if calendario else "diaria"
-    sentido = 1.0 if lg == {"largo"} else -1.0
+    k_ref, ref, _, hora, tipo_ref = referencia_diaria(m, r, ctx.motor, g, pos, lg)
     n_ref = len(k_ref)
-    con_stop = np.isfinite(pos.dist_stop)
-    con_obj = np.isfinite(pos.dist_obj)
-    precio = b.o[k_ref]
-    ds = (
-        np.median(pos.dist_stop[con_stop] / pos.entrada[con_stop]) * precio
-        if con_stop.any()
-        else np.full(n_ref, np.nan)
-    )
-    do = (
-        np.median(pos.dist_obj[con_obj] / pos.entrada[con_obj]) * precio
-        if con_obj.any()
-        else np.full(n_ref, np.inf)
-    )
-    ref = gemelos(
-        m,
-        r,
-        ctx.motor,
-        k_ref.astype(np.int64),
-        np.full(n_ref, sentido),
-        ds,
-        do,
-        np.full(n_ref, Counter(pos.orden.tolist()).most_common(1)[0][0], np.int64),
-        np.full(n_ref, int(np.median(pos.duracion)), np.int64),
-    )
     t = float(ttest_ind(pos.resultado, ref, equal_var=False).statistic) if n_ref >= 2 else 0.0
     t = t if np.isfinite(t) else 0.0
     p = ctx.particion
