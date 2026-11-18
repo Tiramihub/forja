@@ -327,6 +327,63 @@ def test_comisiones() -> None:
     assert op["neto"] == pytest.approx(op["bruto"] - op["comision"])
 
 
+def _comision_en_cuenta(f: FichaSimbolo, filas: list[tuple[float, float, float, float]],
+                        conversion: SerieConversion | None = None) -> float:
+    """Lo que la comisión resta del neto, en la divisa de la cuenta (USD): el neto sin
+    comisión menos el neto con la ficha dada (mismo mercado, mismo spread)."""
+    g = grafo([stop(5.0)], umbral=150.5 if f.simbolo == "USDJPY" else 100.5)
+    netos = []
+    for ficha_i in (f.model_copy(update={"comision_modo": "ninguna", "comision": 0.0}), f):
+        m = construir(barras(filas, 0.0), "M15", "M15", ficha_i, conversion=conversion)
+        netos.append(unica(ejecutar(g, m, SIN_SLIP))["neto"])
+    return float(netos[0] - netos[1])
+
+
+def test_comision_por_lote_en_la_divisa_de_la_cuenta_usdjpy() -> None:
+    """ADR-0064: 6 por lote son 6 USD aunque el par gane en yenes (antes: 6 yenes, ~0,04 USD)."""
+    f = ficha(simbolo="USDJPY", divisa_base="USD", divisa_beneficio="JPY", punto=0.001,
+              digitos=3, comision_modo="por_lote_ida_vuelta", comision=6.0)  # fmt: skip
+    filas = [*plano(5, 150.0), (150.0, 151.0, 149.9, 151.0), (151.0, 152.0, 150.9, 152.0),
+             (152.0, 152.1, 151.9, 152.0)]  # fmt: skip
+    assert _comision_en_cuenta(f, filas) == pytest.approx(6.0)
+
+
+def test_comision_por_lote_con_el_par_ya_en_dolares_no_cambia() -> None:
+    """EURUSD gana en USD: la conversión es 1 y la comisión sigue siendo la de la ficha."""
+    f = ficha(simbolo="EURUSD", divisa_base="EUR", divisa_beneficio="USD",
+              comision_modo="por_lote_ida_vuelta", comision=6.0)  # fmt: skip
+    filas = [*SENAL, *plano(4, 101)]
+    assert _comision_en_cuenta(f, filas) == pytest.approx(6.0)
+    op = unica(correr(filas, grafo([stop(5.0)]), f))
+    assert op["comision"] == pytest.approx(6.0)  # en divisa de beneficio = USD
+
+
+def test_comision_por_lote_en_un_par_cotizado_en_libras() -> None:
+    """EURGBP gana en GBP: con la libra a 1,25 USD, 6 USD por lote son 4,8 GBP en la tabla y
+    6 USD en la cuenta."""
+    f = ficha(simbolo="EURGBP", divisa_base="EUR", divisa_beneficio="GBP",
+              comision_modo="por_lote_ida_vuelta", comision=6.0)  # fmt: skip
+    filas = [*SENAL, *plano(4, 101)]
+    conv = SerieConversion(np.array([T0 - M15], np.int64), np.array([1.25]))
+    assert _comision_en_cuenta(f, filas, conv) == pytest.approx(6.0)
+    m = construir(barras(filas, SPREAD), "M15", "M15", f, conversion=conv)
+    op = unica(ejecutar(grafo([stop(5.0)]), m, SIN_SLIP))
+    assert op["comision"] == pytest.approx(6.0 / 1.25)
+
+
+def test_comision_porcentual_sigue_en_la_divisa_de_beneficio() -> None:
+    """ADR-0064: el porcentaje del nominal es de la divisa de beneficio y se convierte con el
+    resto del neto; no cambia."""
+    f = ficha(simbolo="USDJPY", divisa_base="USD", divisa_beneficio="JPY", punto=0.001,
+              digitos=3, comision_modo="pct_nominal_ida_vuelta", comision=0.1)  # fmt: skip
+    filas = [*plano(5, 150.0), (150.0, 151.0, 149.9, 151.0), (151.0, 152.0, 150.9, 152.0),
+             (152.0, 152.1, 151.9, 152.0)]  # fmt: skip
+    m = construir(barras(filas, 0.0), "M15", "M15", f)
+    op = unica(ejecutar(grafo([stop(5.0)], umbral=150.5), m, SIN_SLIP))
+    assert op["comision"] == pytest.approx(0.1 / 100 * op["precio_entrada"])
+    assert op["neto"] == pytest.approx((op["bruto"] - op["comision"]) / 152.0)
+
+
 def test_riesgo_porcentaje_y_lotes() -> None:
     riesgo = {
         "id": "riesgo",
@@ -912,3 +969,13 @@ def test_retraso_de_una_barra() -> None:
     b = unica(correr(filas, g, config=Config(slippage_valor=0.0, retraso_barras=1)))
     assert (a["k_entrada"], b["k_entrada"]) == (6, 7)
     assert b["precio_entrada"] == pytest.approx(101.2 + SPREAD)
+
+
+def test_huella_de_costes_distingue_la_comision_corregida() -> None:
+    """ADR-0064: la identidad de los costes cambia solo donde el resultado cambia (par que no
+    gana en USD con comisión por lote); EURUSD conserva la suya."""
+    from core.flujos.backtest import costes_de
+
+    fichas = fichas_ejemplo()
+    assert costes_de(fichas["EURUSD"], Config()).comision == "por_lote_ida_vuelta 6.0"
+    assert costes_de(fichas["USDJPY"], Config()).comision == "por_lote_ida_vuelta 6.0 USD"

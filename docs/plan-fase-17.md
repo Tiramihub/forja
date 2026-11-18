@@ -136,7 +136,7 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 ## Criterios de cierre
 
 - [x] P0b firmada (`docs/objetivo-1m/p0.md`)
-- [ ] Comisión corregida con su ADR; golden y paridad comprobados
+- [x] Comisión corregida con su ADR (ADR-0064, propuesta); golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
 - [ ] ADR-0063 aprobado
 - [ ] Generador con caso conocido y prueba de lookahead por familia

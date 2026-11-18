@@ -488,7 +488,10 @@ backtest, en un núcleo.
   objetivo, ni en el stop out, que ya liquida al peor precio de la barra. **Cambio (ADR-0034):**
   por defecto es un cuarto del spread de la barra, así que cada activo tiene el suyo.
 - **Comisión y swap:** comisión por lote; swap diario con triple swap configurable; todo
-  convertido a la divisa de la cuenta.
+  convertido a la divisa de la cuenta. **Cambio (ADR-0064, propuesta):** la comisión por lote de la
+  ficha está en la divisa de la cuenta (USD), no en la de beneficio; en un par que no gana en USD el
+  motor la pasa a la divisa de beneficio dividiendo por la conversión. El porcentaje del nominal no
+  cambia.
 - **Reglas del broker:** lote mínimo, máximo y paso; nivel mínimo de stops; margen,
   apalancamiento y stop out. **Cambio (ADR-0060):** el motor tiene dos modos de lotes. Con lotes
   **reales** (por defecto: el backtest, la paridad, el EA y la simulación del challenge) aplica el
