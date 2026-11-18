@@ -77,6 +77,23 @@ Por azar, con Sharpe real 0, se esperan unas 2 o 3 candidatas de 416.
   que la cartera tenga la volatilidad diaria de P0b. Capital y redondeo de lote, fijados en el
   registro previo; la cartera se simula como **una cuenta** con capital y margen compartidos.
 
+### 4b. Todo opcional: Adrián elige (cambio del 2026-11-17)
+Adrián decide que **ninguna combinación se excluye** y que **él elige** las estrategias de la cartera.
+Para que la confirmación siga valiendo:
+- **Se miden las 416.** Las 8 parejas activo-familia ya miradas desde 2018 (`numeros.md`, versión 2:
+  52 combinaciones) se miden y se pueden elegir, pero van marcadas «ya mirada»: su resultado en la
+  confirmación es **descriptivo** y no cuenta para pasar P1-a ni P1-b.
+- **Benjamini-Hochberg sobre las 416**, no sobre 364: es lo más prudente con todas dentro.
+- **La regla mecánica de §4 queda como propuesta**, no como obligación. Adrián ve el informe del
+  descubrimiento (todas las combinaciones con sus métricas, solo del tramo de descubrimiento) y
+  elige la cartera: la propuesta, otra, o la propuesta con cambios. Cualquier combinación vale,
+  sea candidata o no; si no cumple los filtros de §3 o las restricciones de §4, el informe lo avisa.
+- **La elección se registra en un commit antes de abrir la confirmación.** La cartera que se
+  confirma una vez es la que eligió Adrián. Si después de ver la confirmación quiere cambiarla, la
+  nueva cartera es descriptiva: para confirmarla hace falta otro tramo (el holdout, con su permiso).
+- Si la cartera elegida lleva componentes «ya mirada», el contraste de P1-a se calcula también sin
+  ellos, y la puerta se juzga con esa versión.
+
 ### 5. La confirmación: una sola prueba y dos puertas
 La cartera se mide **una vez** en la confirmación. Contraste: la diferencia diaria entre la cartera
 y su **cartera de referencia** (los mismos componentes con sus referencias de ADR-0005), con

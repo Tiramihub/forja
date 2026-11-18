@@ -1,5 +1,15 @@
 # ruff: noqa
-"""Los tres primeros números de la sección 8 del plan de la fase 16 (docs/plan-fase-16.md).
+"""Los números de la fase 16 (versión 1) y su rehecho para la fase 17 (versión 2).
+
+Versión 2 (paso 3 de docs/plan-fase-17.md, comisión ya corregida por ADR-0064): se añaden los 4
+pares que faltaban (USDCHF, USDCAD, AUDUSD, NZDUSD), el «antes» del coste frente al ATR (la
+comisión sin convertir, como la cobraba el motor antes de ADR-0064) y el número 4: lo ya mirado
+desde 2018 por activo y por familia de las 7 de §2 del plan, asignando cada prueba del registro a
+una familia solo con su tipo y sus parámetros (`params_json`; nunca métricas ni resultados). Lo
+que no se puede asignar va a «sin familia» y se cuenta. Las parejas (activo, familia) con pruebas
+se LISTAN; no se decide aquí ninguna exclusión.
+
+Los tres números de la versión 1 (sección 8 del plan de la fase 16, docs/plan-fase-16.md):
 
 1. Lo ya mirado: pruebas del registro que evaluaron días posteriores a cada fecha de corte
    candidata, por solape de fechas, por activo y temporalidad.
@@ -49,8 +59,14 @@ from core.flujos.backtest import elegir_dataset  # noqa: E402
 from core.indicators.volatilidad import atr  # noqa: E402
 from core.validate.particion import recortar  # noqa: E402
 
-VERSION_GUION = 1
-ACTIVOS = ["EURUSD", "USDJPY", "GBPUSD", "XAUUSD", "ES", "NQ", "USA30.IDX"]
+VERSION_GUION = 2
+ACTIVOS_F17 = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "USDCAD", "AUDUSD", "NZDUSD", "XAUUSD"]
+ACTIVOS_V1 = ["EURUSD", "USDJPY", "GBPUSD", "XAUUSD", "ES", "NQ", "USA30.IDX"]
+# Los de la versión 1 se conservan (los índices no son de la fase 17 pero su cifra sigue valiendo).
+ACTIVOS = ACTIVOS_F17 + [a for a in ACTIVOS_V1 if a not in ACTIVOS_F17]
+FAMILIAS = ["cruce_medias", "ruptura_canal", "momento_roc", "reversion_bollinger", "rsi",
+            "barra_grande", "rango_asiatico"]
+TRAMO_CONFIRMACION_DESDE = "2018-01-01"
 TFS = ["M15", "H1"]
 CANDIDATAS = ["2015-01-01", "2018-01-01", "2020-01-01", "corte-2a"]
 POTENCIA_ANIOS = 7.6  # confirmación que suponía la tabla de potencia de docs/plan-objetivo-1m.md §4.1
@@ -61,7 +77,7 @@ DIR_JSON = RAIZ_REPO / "docs" / "objetivo-1m"
 # Frases «qué significa para la fase 17» (se escriben a mano tras leer la ejecución; ver numeros.md).
 # Se escribieron mirando la ejecución del 2026-11-17 (registro hasta el id 170251); si el registro o
 # los datos cambian, hay que revisarlas.
-INTERPRETACION: dict[str, str] = {
+INTERPRETACION: dict = {
     "n1": (
         "en divisas (EURUSD, USDJPY, GBPUSD) lo ya mirado termina casi todo en agosto de 2015 (las "
         "campañas quantlab, unas 2.650 pruebas de selección por activo); de 2018 al corte solo "
@@ -88,16 +104,59 @@ INTERPRETACION: dict[str, str] = {
     "n3": (
         "operar en H1 cuesta aproximadamente la mitad que en M15 respecto al movimiento en todos "
         "los activos (coste entre ATR de 0,03 a 0,15 en H1 frente a 0,07 a 0,31 en M15). "
-        "Los más baratos son EURUSD y USDJPY (en USDJPY con la comisión que da la ficha; con 6 USD "
-        "reales sube a 0,08 en H1 y 0,17 en M15, la misma clase que EURUSD); los más caros son "
+        "Los más baratos son EURUSD y GBPUSD (USDJPY ya con la comisión de 6 USD que corrige "
+        "ADR-0064: 0,084 en H1 y 0,172 en M15, no los 0,043 y 0,089 de la versión 1); los más caros son "
         "el oro en M15 (0,31 en todo el tramo, 0,23 en los últimos 3 años) y el NQ en M15 (0,26 y "
         "0,19). Los índices y el oro se abarataron frente a su movimiento en los últimos 3 años "
         "porque el ATR creció más que el coste, mientras que EURUSD en M15 se encareció (0,123 a "
         "0,141) porque el ATR bajó. Para la fase 17: M15 solo en divisas con stops de varios "
         "ATR, y H1 como temporalidad por defecto en oro e índices; las comisiones de ES, NQ y "
         "USA30.IDX (0,005 % heredado del oro) y la de las divisas son provisionales hasta que "
-        "esté verificada la de la empresa (F1)."
+        "esté verificada la de la empresa (F1). (Texto de la versión 1, 7 activos; los cuatro "
+        "pares añadidos en la versión 2 y el antes/después de la comisión están en el número 3 bis.)"
     ),
+    "n4": (
+        "de las 56 parejas (activo, familia) hay 8 con pruebas que ya miraron el tramo de "
+        "confirmación: EURUSD con cruce de medias (16 pruebas, todas en H1, 14 de selección) y con "
+        "barra grande (1), GBPUSD con barra grande (1, D1), USDCHF con barra grande (6, H4), NZDUSD "
+        "con RSI (7: H1 y M5) y con barra grande (3, H1), XAUUSD con cruce de medias (1) y con rango "
+        "asiático (46, todas en M15). Las otras 48 no tienen ninguna prueba asignable, aunque cada "
+        "activo tiene entre 24 y 102 pruebas en el tramo: 411 de las 492 (el 84 %) quedaron sin "
+        "familia, sobre todo campañas quantlab de hora del día, sesión, racha de barras y vela, y "
+        "pruebas con nodos de IA, que no son ninguna de las 7 familias. Esa clasificación es por "
+        "tipo y parámetros, no por el grafo: una prueba sin familia podría ser en la práctica una de "
+        "las 7 (cota inferior de lo ya mirado por familia). Dos matices de lo ya mirado: el rango "
+        "asiático del oro de esas 46 pruebas es una ruptura de apertura en M15 con rango de 00-02 h "
+        "a 07-08 h, parecida pero no igual a la regla de H1 del plan (rango 02-09 h, barras de 09 a 12 h), "
+        "y lo de cruce de medias de EURUSD son dos parejas de medias ((5, 13) y (9, 21)) con sus "
+        "gestiones de riesgo. A decidir por Adrián, no por este informe: (a) si una pareja con pruebas "
+        "se excluye de la campaña, se reparte con otro tramo o se mide igualmente y se descuenta el "
+        "mirado en el control de error; (b) si cuentan igual las pruebas de calibración (cal) que las "
+        "de selección (sel): hay parejas con solo cal (barra grande en GBPUSD, USDCHF, NZDUSD y EURUSD; "
+        "RSI en NZDUSD); (c) si «sin familia» exige antes mirar los grafos enlazados. Cada pareja "
+        "excluida quita 2 lados por 2 salidas por sus variantes de las 416 combinaciones."
+    ),
+    "f17": [
+        "La comisión corregida solo mueve tres de los ocho activos en H1: USDJPY sube de 0,043 a 0,084 "
+        "(+94 %) y USDCAD de 0,117 a 0,124 (+6 %), y USDCHF baja de 0,126 a 0,121 (-4 %); EURUSD, GBPUSD, "
+        "AUDUSD, NZDUSD y XAUUSD no cambian (ya ganan en USD). Los ocho quedan entre 0,067 (EURUSD) y "
+        "0,154 (NZDUSD) de coste entre ATR en H1; el filtro de coste del plan (menos del 15 % de la "
+        "ganancia bruta media) es otra medida y se evalúa con las operaciones.",
+        "USDJPY pasa de parecer el más barato de los ocho a ser el tercero, justo detrás de EURUSD y "
+        "GBPUSD y antes de AUDUSD, USDCHF, USDCAD, XAUUSD y NZDUSD. Cualquier cifra de USDJPY de las "
+        "fases 16 a 17 anterior a ADR-0064 está subestimada en coste.",
+        "Los datos completos al 95 % de densidad empiezan en 2004 en siete activos y en 2008 en AUDUSD "
+        "(14,2 años hasta el corte). El plan fija «divisas 2004» y «oro 2006» por activo; con el criterio "
+        "mecánico, AUDUSD no llega a 2004 y XAUUSD sale en 2004, no 2006. El registro previo debe fijar "
+        "el inicio fiable de AUDUSD (a decidir, no cambiado aquí).",
+        "De las 56 parejas, 8 ya tienen pruebas en el tramo de confirmación (lista arriba), concentradas "
+        "en EURUSD (cruce de medias) y en el oro (rango asiático, 46 pruebas en M15). Las 48 restantes "
+        "están sin pruebas asignables a su familia. No se ha excluido ninguna: falta la decisión de "
+        "Adrián sobre qué hacer con las 8 y con las pruebas de calibración.",
+        "La clasificación es por parámetros, y 411 de 492 pruebas quedaron sin familia: lo mirado por "
+        "familia es una cota inferior. Si Adrián quiere cerrar esa duda, hay que enlazar cada prueba "
+        "con su grafo (hash de lógica) antes del registro previo.",
+    ],
 }
 
 
@@ -200,6 +259,101 @@ def numero1(con: sqlite3.Connection, cortes: dict[str, str], max_id: int) -> dic
         }
     return res
 
+
+
+# --------------------------------------------------------------------------------------
+# Número 4: lo ya mirado desde 2018, por activo y familia (versión 2)
+
+_IA = ("agente", "enjambre", "lstm", "perceptron", "puerta", "baja_limite", "venta_ia")
+
+
+def familia_de(tipo: str, params: dict) -> str | None:
+    """Familia de las 7 del plan de la fase 17 (§2) a la que pertenece una prueba, o None.
+
+    Solo mira el tipo y los parámetros de la prueba (nombres de nodo y valores de configuración),
+    nunca métricas. Reglas, en este orden; todo lo que no encaje exactamente es None («sin
+    familia») en vez de adivinar:
+    - las que llevan nodos de IA (agente, enjambre, lstm, perceptron...) son mezclas: None;
+    - campañas quantlab con patrón: «senales:RSI...» es RSI; «rangos:barra ancha» y «momentum:tras
+      una barra grande...» son barra grande; el resto (hora, sesión, racha, vela...) es None;
+    - reglas importadas (`binaria.regla`): por el nombre de la regla, «rsi» es RSI;
+    - rango de sesión (`rango.*`) que empieza a las 0-2 h y acaba a las 7-9 h del reloj del
+      bróker es rango asiático; otros rangos (apertura de EE. UU., 7-11 h...) son None;
+    - nodos de EMA o media rápida/lenta (`ema_rapida`/`ema_lenta`, `rapida`/`lenta`): cruce de
+      medias (aunque lleve filtros o gestión de riesgo encima);
+    - nodos `roc` solos: momento; `bollinger`/`banda`: reversión; `canal`/`donchian`: ruptura;
+      `rsi` solo: RSI.
+    """
+    claves = {k.split(".")[0] for k in params}
+    if claves & set(_IA):
+        return None
+    patron = params.get("campana.patron") or params.get("binaria.patron")
+    if isinstance(patron, str):
+        base = patron.split("@")[0].lower()
+        if base.startswith("senales:rsi"):
+            return "rsi"
+        if base.startswith("rangos:barra ancha") or base.startswith("momentum:tras una barra grande"):
+            return "barra_grande"
+        return None
+    regla = params.get("binaria.regla")
+    if isinstance(regla, str):
+        return "rsi" if "rsi" in regla.lower() else None
+    if tipo == "quantlab":
+        return None
+    d0, h0 = params.get("rango.desde_hora"), params.get("rango.hasta_hora")
+    if d0 is not None and h0 is not None:
+        return "rango_asiatico" if 0 <= d0 <= 2 and 7 <= h0 <= 9 else None
+    if claves & {"ema_rapida", "ema_lenta"} or {"rapida", "lenta"} <= claves:
+        return "cruce_medias"
+    if claves & {"bollinger", "banda", "bandas"}:
+        return "reversion_bollinger"
+    if claves & {"canal", "donchian"}:
+        return "ruptura_canal"
+    if "roc" in claves:
+        return "momento_roc"
+    if "rsi" in claves:
+        return "rsi"
+    return None
+
+
+def numero4(con: sqlite3.Connection, cortes: dict[str, str], max_id: int) -> dict:
+    """Pruebas que miraron el tramo de confirmación [2018-01-01, corte del holdout) de cada activo
+    de la fase 17, por familia. Una prueba cuenta si desde < corte y hasta >= 2018-01-01 (cota
+    superior, como en el número 1). Las que no tienen fechas se cuentan aparte: no se pueden
+    colocar en el tramo."""
+    desde_ns = ns(TRAMO_CONFIRMACION_DESDE + "T00:00:00Z")
+    res: dict = {}
+    for s in ACTIVOS_F17:
+        corte = cortes.get(s)
+        if corte is None:
+            res[s] = {"corte": None, "motivo": "sin corte de holdout registrado: no se calcula"}
+            continue
+        corte_ns = ns(corte)
+        por_fam: dict[str, dict] = {}
+        sin_fechas = 0
+        total = 0
+        for tipo, tf, sel, d, h, pj in con.execute(
+            "SELECT tipo, timeframe, cuenta_seleccion, desde, hasta, params_json FROM prueba "
+            "WHERE simbolo = ? AND id <= ?", (s, max_id),
+        ):
+            if d is None or h is None:
+                sin_fechas += 1
+                continue
+            try:
+                dn, hn = ns(d), ns(h)
+            except ValueError:
+                sin_fechas += 1
+                continue
+            if not (dn < corte_ns and hn >= desde_ns):
+                continue
+            total += 1
+            fam = familia_de(tipo, json.loads(pj)) or "sin_familia"
+            e = por_fam.setdefault(fam, {"seleccion": 0, "calibracion": 0, "por_tf": {}})
+            e["seleccion" if sel == 1 else "calibracion"] += 1
+            e["por_tf"][tf] = e["por_tf"].get(tf, 0) + 1
+        res[s] = {"corte": corte, "total_en_tramo": total, "sin_fechas": sin_fechas,
+                  "por_familia": {k: por_fam[k] for k in sorted(por_fam)}}
+    return res
 
 # --------------------------------------------------------------------------------------
 # Números 2 y 3: datos y costes (solo barras anteriores al corte)
@@ -341,14 +495,18 @@ def estadisticas_coste(barras: dict, ficha, ventana_desde_ns: int | None) -> dic
             "coste_entre_atr": m_coste / m_atr,
             "comision_empresa_f1": None,
         }
-        if ficha.simbolo == "USDJPY":
-            # La ficha da 6 por lote en la divisa de beneficio (JPY), no 6 USD: el motor cobra
-            # 6 JPY (unos 0,04 USD). Con 6 USD reales: 6 * precio JPY por lote.
-            alt = 6.0 * b["o"][sel] / ficha.contrato
-            r["alternativa_6_usd_reales"] = {
-                "mediana_coste_precio": float(np.median(esp + alt)),
-                "coste_entre_atr": float(np.median(esp + alt)) / m_atr,
-            }
+        # «Antes» de ADR-0064: la comisión por lote se cobraba tal cual en la divisa de beneficio
+        # (6 JPY, 6 CHF...), sin pasarla desde la divisa de la cuenta. Solo difiere en los pares
+        # cuya divisa de beneficio no es USD y con comisión por lote.
+        if ficha.comision_modo == "por_lote_ida_vuelta" and ficha.divisa_beneficio != "USD":
+            c_antes = float(np.median(esp + ficha.comision / ficha.contrato))
+        else:
+            c_antes = m_coste
+        r["antes_adr0064"] = {
+            "mediana_coste_precio": c_antes,
+            "coste_entre_atr": c_antes / m_atr,
+            "cambia": bool(abs(c_antes - m_coste) > 1e-12 * max(1.0, abs(m_coste))),
+        }
         out[tf] = r
     return out
 
@@ -389,6 +547,7 @@ def numeros_2_3(almacen: Almacen, simbolo: str, corte: str, cache_dir: Path, usa
                 "comision": ficha.comision,
                 "clase": ficha.clase,
                 "punto": ficha.punto,
+                "divisa_beneficio": ficha.divisa_beneficio,
             },
             "ventana_reciente_desde": iso(ventana_ns),
             "barras_sin_diferencial": sin_spread,
@@ -413,7 +572,7 @@ def md(datos: dict, fecha: str) -> str:
     L: list[str] = []
     a = L.append
     meta = datos["meta"]
-    a("# Los tres números de la fase 16 (sin medir ninguna estrategia)\n")
+    a("# Los números de las fases 16 y 17 (sin medir ninguna estrategia)\n")
     a(f"Fecha de ejecución: {fecha}. Generado por `docs/objetivo-1m/referencia/numeros.py` "
       f"(versión {meta['version_guion']}); datos en `numeros.json`.\n")
     a(f"Registro de pruebas leído en solo lectura, **hasta el id {meta['registro_max_id']}** "
@@ -525,16 +684,91 @@ def md(datos: dict, fecha: str) -> str:
                   f"{e['mediana_coste_unidades']:.3f} {u} | {e['mediana_atr14_precio']:.6g} | "
                   f"{e['mediana_atr14_unidades']:.3f} {u} | **{e['coste_entre_atr']:.3f}** | |")
         a("")
-    r = datos["numero2_3"].get("USDJPY")
-    if r:
-        a("Nota USDJPY: la ficha da la comisión como 6 por lote en la divisa de beneficio (JPY), y el "
-          "motor la cobra así (unos 0,04 USD), no 6 USD. Con 6 USD reales, el coste/ATR sería: " +
-          "; ".join(
-              f"{tf} {ventana_n} {r['costes'][v][tf]['alternativa_6_usd_reales']['coste_entre_atr']:.3f}"
-              for v, ventana_n in (("todo_el_tramo_previo", "todo el tramo"), ("ultimos_3_anios", "últimos 3 años"))
-              for tf in TFS if "alternativa_6_usd_reales" in r["costes"][v][tf]
-          ) + ".\n")
     a(f"**Qué significa:** {INTERPRETACION.get('n3', '(pendiente)')}\n")
+
+    a("## Número 3 bis (versión 2). Coste frente al ATR en H1, antes y después de la comisión corregida\n")
+    a("Los 8 activos de la fase 17, solo barras anteriores al corte del holdout. «Antes» = la comisión "
+      "por lote cobrada tal cual en la divisa de beneficio (como hacía el motor antes de ADR-0064); "
+      "«después» = en la divisa de la cuenta, con `coste_operacion` ya corregido. El diferencial y "
+      "el ATR son los mismos. Se marca con `*` el activo donde la cifra cambia.\n")
+    for ventana, titulo in (("todo_el_tramo_previo", "Todo el tramo previo al corte"),
+                            ("ultimos_3_anios", "Últimos 3 años previos al corte")):
+        a(f"### {titulo} (H1)\n")
+        a("| Activo | Divisa de beneficio | Coste/ATR antes | Coste/ATR después | Cambio | Cambio relativo |")
+        a("|---|---|---|---|---|---|")
+        for s in ACTIVOS_F17:
+            r = datos["numero2_3"].get(s)
+            if r is None:
+                continue
+            e = r["costes"][ventana]["H1"]
+            if "antes_adr0064" not in e:
+                continue
+            ant, des = e["antes_adr0064"]["coste_entre_atr"], e["coste_entre_atr"]
+            marca = " *" if e["antes_adr0064"]["cambia"] else ""
+            rel = f"{(des / ant - 1) * 100:+.0f} %" if e["antes_adr0064"]["cambia"] else "0 %"
+            a(f"| {s}{marca} | {r['costes']['ficha'].get('divisa_beneficio', '')} | {ant:.4f} | "
+              f"**{des:.4f}** | {des - ant:+.4f} | {rel} |")
+        a("")
+
+    a("## Número 4 (versión 2). Lo ya mirado desde 2018, por activo y familia\n")
+    a(f"Pruebas del registro (hasta el id {meta['registro_max_id']}) cuyo intervalo se solapa con el "
+      f"tramo de confirmación [{TRAMO_CONFIRMACION_DESDE}, corte del holdout) de cada activo, sea "
+      "cual sea su temporalidad o su tipo. Cada prueba se asigna a una de las 7 familias del plan "
+      "(§2) **solo con su tipo y sus parámetros** (`params_json`, nunca métricas ni resultados; la "
+      "regla está en `familia_de` de `numeros.py`). Lo que no encaja exactamente va a «sin "
+      "familia»: no se adivina. Formato: `sel / cal` (selección / calibración). Es una cota "
+      "superior: una prueba de tramo completo cuenta aunque no usara todo ese tramo. Las pruebas "
+      "sin fechas no se pueden colocar en el tramo y se cuentan aparte.\n")
+    n4 = datos["numero4"]
+    cab = FAMILIAS + ["sin_familia"]
+    a("| Activo | Corte | " + " | ".join(cab) + " | Total en tramo | Sin fechas |")
+    a("|---|---|" + "---|" * (len(cab) + 2))
+    tot_sin = 0
+    tot_tramo = 0
+    for s in ACTIVOS_F17:
+        r = n4[s]
+        if r["corte"] is None:
+            a(f"| {s} | sin corte | " + " | ".join("" for _ in cab) + " | | |")
+            continue
+        celdas = []
+        for f in cab:
+            e = r["por_familia"].get(f)
+            celdas.append("0" if e is None else f"{e['seleccion']} / {e['calibracion']}")
+        sf = r["por_familia"].get("sin_familia")
+        if sf:
+            tot_sin += sf["seleccion"] + sf["calibracion"]
+        tot_tramo += r["total_en_tramo"]
+        a(f"| {s} | {r['corte'][:10]} | " + " | ".join(celdas) + f" | {r['total_en_tramo']} | {r['sin_fechas']} |")
+    a("")
+    a(f"**Sin familia: {tot_sin} de {tot_tramo} pruebas** en el tramo, sumando los 8 activos.\n")
+    a("### Parejas (activo, familia) ya miradas\n")
+    a("Listadas, sin decidir nada: el informe no excluye ninguna. Qué haría falta decidir está al "
+      "final de esta sección.\n")
+    a("| Activo | Familia | Pruebas (sel / cal) | Por temporalidad |")
+    a("|---|---|---|---|")
+    miradas = 0
+    for s in ACTIVOS_F17:
+        r = n4[s]
+        if r["corte"] is None:
+            continue
+        for f in FAMILIAS:
+            e = r["por_familia"].get(f)
+            if e is None:
+                continue
+            miradas += 1
+            tfs = ", ".join(f"{t}: {n}" for t, n in sorted(e["por_tf"].items()))
+            a(f"| {s} | {f} | {e['seleccion']} / {e['calibracion']} | {tfs} |")
+    if miradas == 0:
+        a("| (ninguna) | | | |")
+    a("")
+    a(f"Hay **{miradas}** parejas ya miradas de las {len(ACTIVOS_F17) * len(FAMILIAS)} posibles "
+      f"({len(ACTIVOS_F17)} activos por {len(FAMILIAS)} familias).\n")
+    a(f"**Qué significa y qué hay que decidir:** {INTERPRETACION.get('n4', '(pendiente)')}\n")
+
+    a("## Lo que esto cambia para la fase 17\n")
+    for linea in INTERPRETACION.get("f17", []):
+        a(f"- {linea}")
+    a("")
     a("Resultados sobre datos pasados.")
     return "\n".join(L) + "\n"
 
@@ -554,6 +788,7 @@ def main() -> int:
     max_id = args.hasta_id if args.hasta_id is not None else int(con.execute("SELECT max(id) FROM prueba").fetchone()[0])
     cortes = cortes_registro(con)
     n1 = numero1(con, cortes, max_id)
+    n4 = numero4(con, cortes, max_id)
     leidas = int(con.execute("SELECT count(*) FROM prueba WHERE id <= ?", (max_id,)).fetchone()[0])
     con.close()
 
@@ -573,6 +808,9 @@ def main() -> int:
             "registro_max_id": max_id,
             "registro_filas_leidas": leidas,
             "activos": ACTIVOS,
+            "activos_fase_17": ACTIVOS_F17,
+            "familias": FAMILIAS,
+            "tramo_confirmacion_desde": TRAMO_CONFIRMACION_DESDE,
             "candidatas": CANDIDATAS,
             "umbral_densidad": UMBRAL_DENSIDAD,
             "potencia_anios_supuestos": POTENCIA_ANIOS,
@@ -580,6 +818,7 @@ def main() -> int:
         },
         "numero1": n1,
         "numero2_3": n23,
+        "numero4": n4,
     }
     fecha = args.fecha or date.today().isoformat()
     (DIR_JSON / "numeros.json").write_text(json.dumps(datos, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
