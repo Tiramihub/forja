@@ -152,7 +152,16 @@ def test_tiempos_mide_la_muestra_como_no_seleccion(campana: dict[str, Any]) -> N
     assert filas(a, "SELECT count(*) FROM prueba WHERE tramo = 'is'")[0][0] > 0
 
 
-# --- Calibración ---------------------------------------------------------------------------------
+def test_con_trabajadores_en_paralelo_da_lo_mismo(campana: dict[str, Any]) -> None:
+    """Un proceso por activo (como la fase 15): la misma muestra y las mismas medidas."""
+    a, docs = campana["almacen"], campana["docs"]
+    t1 = json.loads((docs / "tiempos.json").read_text(encoding="utf-8"))
+    t2 = fs.tiempos(almacen=a, matriz_ruta=campana["mz_ruta"], salida=docs / "t3.json", workers=2)
+    assert t2["muestra"] == t1["muestra"] and t2["combinaciones_medidas"] == 3
+    assert filas(a, "SELECT count(*) FROM prueba WHERE tramo = 'is'")[0][0] > 0
+
+
+# --- Calibración -------------------------------------------------------------------------------
 
 
 def test_la_calibracion_solo_ve_el_descubrimiento_y_no_cuenta_como_seleccion(
