@@ -24,8 +24,8 @@ sintéticos; con datos reales (paso 9) se le dan los mismos universos desde el d
 partido: la cadena no cambia, solo cambia de dónde salen las series.
 """
 
-from collections.abc import Collection, Iterable
-from dataclasses import dataclass, field
+from collections.abc import Callable, Collection, Iterable
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 import numpy as np
@@ -234,6 +234,40 @@ def universo_sintetico(
     return out
 
 
+Fabrica = Callable[[int], list[ComponenteSintetico]]
+
+
+def plantar_en_universo(
+    universo: list[ComponenteSintetico], efecto: float, n_plantadas: int
+) -> list[ComponenteSintetico]:
+    """Una copia del universo con `efecto` (Sharpe anual, `plantar_efecto`) plantado en los
+    rendimientos de los `n_plantadas` primeros componentes, en el descubrimiento y en la
+    confirmación, con la volatilidad propia que cada uno tuvo **en el descubrimiento** (nada de la
+    confirmación entra en lo que se planta antes). La referencia no se toca. Los originales no
+    cambian: es una copia en memoria."""
+    out: list[ComponenteSintetico] = []
+    for k, c in enumerate(universo):
+        if k >= n_plantadas:
+            out.append(c)
+            continue
+        cand = c.candidata
+        vol = cand.vol
+        nueva = Candidata.de_serie(
+            cand.id, cand.simbolo, cand.lado, cand.familia, cand.dias,
+            plantar_efecto(cand.rend, efecto, vol=vol), cand.posicion, int(cand.dias[-1]),
+            cand.filtros, cand.ya_mirada,
+        )  # fmt: skip
+        out.append(
+            replace(
+                c,
+                candidata=nueva,
+                rend_conf=plantar_efecto(c.rend_conf, efecto, vol=vol),
+                plantada=True,
+            )
+        )
+    return out
+
+
 @dataclass
 class ResultadoCadena:
     elegidas: list[Candidata]
@@ -325,14 +359,21 @@ def calibrar_sin_ventaja(
     dias_desc: int = 1000,
     dias_conf: int = 500,
     vol_objetivo: float = 0.01,
+    fabrica: Fabrica | None = None,
 ) -> ResultadoSinVentaja:
     """Universos sin ventaja, una semilla cada uno: el p final tiene que salir uniforme (KS a
-    `ALFA_KS`). Si no pasa, el plan manda repetir una vez con 200 semillas nuevas escritas antes."""
+    `ALFA_KS`). Si no pasa, el plan manda repetir una vez con 200 semillas nuevas escritas antes.
+    `fabrica(semilla)` da el universo sin ventaja de una semilla (con datos reales y señales
+    barajadas, paso 9); sin ella, el sintético."""
     ps: list[float] = []
     vacias = 0
     for s in semillas:
-        u = universo_sintetico(
-            s, n_candidatas=n_candidatas, efecto=0.0, dias_desc=dias_desc, dias_conf=dias_conf
+        u = (
+            fabrica(s)
+            if fabrica is not None
+            else universo_sintetico(
+                s, n_candidatas=n_candidatas, efecto=0.0, dias_desc=dias_desc, dias_conf=dias_conf
+            )
         )
         r = cadena(u, vol_objetivo=vol_objetivo, remuestreos=remuestreos, semilla=s + 1_000_003)
         if r.contraste is None:
@@ -363,18 +404,24 @@ def calibrar_con_ventaja(
     dias_desc: int = 1000,
     dias_conf: int = 500,
     vol_objetivo: float = 0.01,
+    fabrica: Fabrica | None = None,
 ) -> list[FilaVentaja]:
     """La tabla del plan §6: con `efecto` plantado en `n_plantadas` de las candidatas, cuántas
     elige la selección, cuántas de ellas son las plantadas, con qué Sharpe sale la cartera y con
-    qué frecuencia el contraste la detecta."""
+    qué frecuencia el contraste la detecta. Con `fabrica`, el universo sin ventaja de cada semilla
+    sale de ella y el efecto se planta con `plantar_en_universo`."""
     semillas = list(semillas)
     filas = []
     for e in efectos:
         elegidas, plantadas, sharpes, ps = [], [], [], []
         for s in semillas:
-            u = universo_sintetico(
-                s, n_candidatas=n_candidatas, n_plantadas=n_plantadas, efecto=e,
-                dias_desc=dias_desc, dias_conf=dias_conf,
+            u = (
+                plantar_en_universo(fabrica(s), e, n_plantadas)
+                if fabrica is not None
+                else universo_sintetico(
+                    s, n_candidatas=n_candidatas, n_plantadas=n_plantadas, efecto=e,
+                    dias_desc=dias_desc, dias_conf=dias_conf,
+                )
             )  # fmt: skip
             r = cadena(u, vol_objetivo=vol_objetivo, remuestreos=remuestreos, semilla=s + 1_000_003)
             ids_plantados = {c.candidata.id for c in u if c.plantada}

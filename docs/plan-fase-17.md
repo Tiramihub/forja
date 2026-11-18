@@ -166,10 +166,31 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 - [ ] Números rehechos para los 8 activos
 - [x] ADR-0063 aprobado
 - [x] Generador con caso conocido y prueba de lookahead por familia (`core/banco/generador_spot.py`: 13 entradas, 52 grafos por activo, 416 con los ocho)
-- [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [x] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [x] El flujo de la campaña (`forja spot-campana`, pasos 7 a 10) programado con pruebas sobre un almacén sintético; sin ejecutar nada sobre datos reales
 - [ ] Registro previo en un commit anterior a la primera medida
 - [ ] Calibración con su tabla
 - [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+
+## El flujo de la campaña: `forja spot-campana`
+
+Programado y probado con un almacén sintético (`tests/unit/test_flujo_spot_campana.py`); todavía no
+se ha lanzado nada sobre datos reales. Cada paso lee solo de la matriz fijada y de lo que dejó el
+anterior (todos los JSON que enlazan pasos llevan su hash):
+
+| Comando | Qué escribe |
+|---|---|
+| `matriz` | `docs/spot/matriz.json`: las 416 combinaciones con el hash de su grafo, los tramos por activo (el corte del holdout sale de `asegurar_corte`), la marca «ya mirada» de las 52 de las 8 parejas y **todos los parámetros del registro previo**. No se puede sobrescribir con otra. |
+| `tiempos` | `docs/spot/tiempos.json`: 20 combinaciones con semilla, extrapolación a 416, a la calibración y a la confirmación. Como no selección. |
+| `calibrar` | `docs/spot/calibracion.json`: nulo barajado sobre el grafo real y efecto plantado, solo sobre el descubrimiento partido en 2011. `--repeticion`, una vez, con las semillas nuevas fijadas en la matriz. Como no selección. |
+| `descubrir` | `docs/spot/descubrimiento.{json,md}`: las 416 con sus métricas del descubrimiento (selección), filtros del §3, BH sobre las 416, candidatas, «ya mirada» y la cartera propuesta (con y sin «ya mirada»). |
+| `elegir` | `docs/spot/eleccion.json`, sellado, con avisos. Hay que commitearlo antes de confirmar. |
+| `confirmar` | `docs/spot/confirmacion.json`: contraste por bloques con y sin «ya mirada», cuenta única, `fondeo` con el perfil de P0b, P1-a y P1-b. Se niega sin la elección commiteada y si ya hay un resultado; `--segundo-uso` lo repite, marcado, y publica las dos. |
+| `informe` | `docs/spot/campana-spot.md`, con una sola nota. |
+
+**Lectura de §4b que hay que confirmar:** si la cartera elegida lleva «ya mirada», las puertas P1-a
+y P1-b se juzgan con **la cartera sin ellas** (contraste, cuenta con `fondeo`, Sharpe y escalera,
+con el riesgo reigualado); la cartera completa se publica como descriptiva.
 
 Resultados sobre datos pasados.
 

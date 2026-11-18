@@ -29,6 +29,7 @@ from cli import (
     proyeccion,
     quantlab,
     seguimiento,
+    spot_campana,
     validar,
     vigilar,
     web,
@@ -88,6 +89,7 @@ def construir_parser() -> argparse.ArgumentParser:
     campana.registrar(sub)
     binarias.registrar(sub)
     banco_campana.registrar(sub)
+    spot_campana.registrar(sub)
     seguimiento.registrar(sub)
     broker.registrar(sub)
     fondeo.registrar(sub)

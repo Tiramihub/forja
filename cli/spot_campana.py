@@ -1,0 +1,189 @@
+"""`forja spot-campana`: la campaña spot de la fase 17 (plan §5 a §7, ADR-0063).
+
+- `matriz`: fija las 416 combinaciones, los tramos, lo «ya mirado» y los parámetros del registro
+  previo en `docs/spot/matriz.json`. No mide nada. Se commitea antes de medir.
+- `tiempos`: mide 20 combinaciones y extrapola (`docs/spot/tiempos.json`).
+- `calibrar`: el nulo barajado y el efecto plantado sobre el descubrimiento partido
+  (`docs/spot/calibracion.json`); `--repeticion` es la vuelta única con semillas nuevas.
+- `descubrir`: las 416 en el descubrimiento, filtros, Benjamini-Hochberg, propuesta de cartera e
+  informe para elegir (`docs/spot/descubrimiento.{json,md}`).
+- `elegir`: la lista de Adrián (o `propuesta`) en `docs/spot/eleccion.json`, que hay que commitear.
+- `confirmar`: una sola vez; se niega sin la elección commiteada o si ya hay un resultado.
+- `informe`: `docs/spot/campana-spot.md`.
+
+Todo reanudable. Nada abre el holdout.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from cli.config import raiz_almacen
+from core.banco.campana_spot import ErrorSpot
+from core.data.almacen import Almacen
+from core.flujos import spot_campana as fs
+from core.trials.registro import Registro
+
+ERRORES = (ErrorSpot, OSError, KeyError)
+
+
+def _matriz(args: argparse.Namespace) -> int:
+    almacen = Almacen(raiz_almacen())
+    inicios = dict(x.split("=", 1) for x in (args.inicio or []))
+    parametros = json.loads(Path(args.parametros).read_text("utf-8")) if args.parametros else None
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        mz = fs.matriz(
+            almacen=almacen, registro=registro, salida=Path(args.salida),
+            activos=args.activos, inicios={k.upper(): v for k, v in inicios.items()},
+            parametros=parametros, entradas=args.entradas,
+            confirmacion_desde=args.confirmacion_desde,
+        )  # fmt: skip
+    t = mz["totales"]
+    print(f"  {t['combinaciones']} combinaciones, {t['ya_miradas']} «ya mirada»")
+    for a, x in mz["tramos"].items():
+        antes = x["inicio"] < x["primer_ts"][:10]
+        aviso = " (el inicio es anterior al primer dato)" if antes else ""
+        print(f"  {a}: {x['inicio']} a {x['confirmacion']['desde']} (descubrimiento), "
+              f"hasta {x['confirmacion']['hasta']} (confirmación){aviso}")  # fmt: skip
+    print(f"  hash {mz['hash'][:16]}; matriz: {args.salida}")
+    print("  Commitea la matriz antes de medir.")
+    return 0
+
+
+def _tiempos(args: argparse.Namespace) -> int:
+    r = fs.tiempos(almacen=Almacen(raiz_almacen()), matriz_ruta=Path(args.matriz),
+                   salida=Path(args.salida), workers=args.workers)  # fmt: skip
+    s, e = r["segundos_por_combinacion"], r["descubrimiento_estimado_s"]
+    print(f"  {r['combinaciones_medidas']} combinaciones: {s['media']:.1f} s de media")
+    print(f"  descubrimiento estimado: {e['secuencial'] / 3600:.1f} h secuencial, "
+          f"{e['8_trabajadores'] / 3600:.1f} h con 8; calibración: "
+          f"{r['calibracion_estimada_s'] / 3600:.1f} h")  # fmt: skip
+    print(f"  escrito en {args.salida}")
+    return 0
+
+
+def _calibrar(args: argparse.Namespace) -> int:
+    r = fs.calibrar(almacen=Almacen(raiz_almacen()), matriz_ruta=Path(args.matriz),
+                    salida=Path(args.salida), workers=args.workers,
+                    repeticion=args.repeticion)  # fmt: skip
+    it = r["intentos"][-1]
+    sv = it["sin_ventaja"]
+    print(f"  sin ventaja: KS p = {sv['ks_p']:.3f} ({'pasa' if sv['pasa'] else 'NO pasa'}); "
+          f"estado: {r['estado']}")  # fmt: skip
+    for f in it["con_ventaja"]:
+        print(f"  efecto {f['efecto']:g}: elige {f['elegidas_medias']:.1f}, Sharpe de la cartera "
+              f"{f['sharpe_medio']:.2f}, detecta {f['detecta']:.0%}")  # fmt: skip
+    print(f"  escrito en {args.salida}")
+    return 0
+
+
+def _descubrir(args: argparse.Namespace) -> int:
+    d = fs.descubrir(almacen=Almacen(raiz_almacen()), matriz_ruta=Path(args.matriz),
+                     salida=Path(args.salida), salida_md=Path(args.salida_md),
+                     workers=args.workers)  # fmt: skip
+    e = d["embudo"]
+    print(f"  {e['combinaciones']} combinaciones, {e['spread_x15']} candidatas; propuesta: "
+          f"{len(d['propuesta']['ids'])} componentes")  # fmt: skip
+    print(f"  informe para elegir: {args.salida_md}")
+    return 0
+
+
+def _elegir(args: argparse.Namespace) -> int:
+    el = fs.elegir(almacen=Almacen(raiz_almacen()), matriz_ruta=Path(args.matriz),
+                   componentes=args.componentes, descubrimiento_ruta=Path(args.descubrimiento),
+                   salida=Path(args.salida), confirmacion_ruta=Path(args.confirmacion))  # fmt: skip
+    for c in el["componentes"]:
+        marca = "  (ya mirada)" if c["ya_mirada"] else ""
+        print(f"  {c['id']}  factor {c['factor_riesgo']:.3f}{marca}")
+    for a in el["avisos"]:
+        print(f"  aviso: {a['texto']}")
+    print(f"  elección: {args.salida} (hash {el['hash'][:16]}). Commitéala antes de confirmar.")
+    return 0
+
+
+def _confirmar(args: argparse.Namespace) -> int:
+    almacen = Almacen(raiz_almacen())
+    with Registro(almacen.raiz / "forja.sqlite") as registro:
+        c = fs.confirmar(
+            almacen=almacen, registro=registro, matriz_ruta=Path(args.matriz),
+            descubrimiento_ruta=Path(args.descubrimiento), eleccion_ruta=Path(args.eleccion),
+            salida=Path(args.salida), repo=Path(args.repo), segundo_uso=args.segundo_uso,
+            workers=args.workers,
+        )  # fmt: skip
+    pu = c["puertas"]
+    print(f"  contraste (puerta): p = {c['p_contraste_p1a']:.4f}; "
+          f"Sharpe {c['sharpe_confirmacion']:.2f}")  # fmt: skip
+    print(f"  P1-a: {'sí' if pu['p1a'] else 'no'}; P1-b: {'sí' if pu['p1b'] else 'no'} "
+          f"({pu['estado']})")  # fmt: skip
+    print(f"  resultado: {args.salida}")
+    print("  Resultados sobre datos pasados.")
+    return 0
+
+
+def _informe(args: argparse.Namespace) -> int:
+    ruta = fs.escribir_informe(matriz_ruta=Path(args.matriz), salida=Path(args.salida))
+    print(f"  informe: {ruta}")
+    return 0
+
+
+def _despachar(args: argparse.Namespace) -> int:
+    try:
+        return {"matriz": _matriz, "tiempos": _tiempos, "calibrar": _calibrar,
+                "descubrir": _descubrir, "elegir": _elegir, "confirmar": _confirmar,
+                "informe": _informe}[args.accion](args)  # fmt: skip
+    except ERRORES as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+
+
+def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
+    p = sub.add_parser("spot-campana", help="campaña spot de la fase 17 (cartera como una cuenta)")
+    acciones = p.add_subparsers(dest="accion", required=True)
+
+    def comun(q: argparse.ArgumentParser, workers: bool = True) -> None:
+        q.add_argument("--matriz", default=str(fs.RUTA_MATRIZ))
+        if workers:
+            q.add_argument("--workers", type=int, default=1, help="procesos, uno por activo")
+
+    q = acciones.add_parser("matriz", help="fija la matriz y los parámetros, sin medir")
+    q.add_argument("--salida", default=str(fs.RUTA_MATRIZ))
+    q.add_argument("--activos", nargs="*", help="símbolos (por defecto, los 8 del plan)")
+    q.add_argument("--inicio", action="append", metavar="ACTIVO=AAAA-MM-DD",
+                   help="inicio fiable de un activo (por defecto, el del plan)")  # fmt: skip
+    q.add_argument("--confirmacion-desde", default="2018-01-01")
+    q.add_argument("--parametros", help="JSON con los parámetros que cambian los de por defecto")
+    q.add_argument("--entradas", nargs="*", help="solo para pruebas: nombres de entrada")
+    q = acciones.add_parser("tiempos", help="mide 20 combinaciones y extrapola")
+    comun(q)
+    q.add_argument("--salida", default=str(fs.RUTA_TIEMPOS))
+    q = acciones.add_parser("calibrar", help="nulo barajado y efecto plantado")
+    comun(q)
+    q.add_argument("--salida", default=str(fs.RUTA_CALIBRACION))
+    q.add_argument("--repeticion", action="store_true", help="la vuelta única con semillas nuevas")
+    q = acciones.add_parser("descubrir", help="las 416 en el descubrimiento, filtros y propuesta")
+    comun(q)
+    q.add_argument("--salida", default=str(fs.RUTA_DESCUBRIMIENTO))
+    q.add_argument("--salida-md", default=str(fs.RUTA_DESCUBRIMIENTO_MD))
+    q = acciones.add_parser("elegir", help="la cartera elegida (o «propuesta»), con su sello")
+    comun(q, workers=False)
+    q.add_argument("componentes", nargs="+", help="ids de combinación, o «propuesta»")
+    q.add_argument("--descubrimiento", default=str(fs.RUTA_DESCUBRIMIENTO))
+    q.add_argument("--salida", default=str(fs.RUTA_ELECCION))
+    q.add_argument("--confirmacion", default=str(fs.RUTA_CONFIRMACION))
+    q = acciones.add_parser("confirmar", help="la confirmación, una sola vez")
+    comun(q)
+    q.add_argument("--descubrimiento", default=str(fs.RUTA_DESCUBRIMIENTO))
+    q.add_argument("--eleccion", default=str(fs.RUTA_ELECCION))
+    q.add_argument("--salida", default=str(fs.RUTA_CONFIRMACION))
+    q.add_argument("--repo", default=str(fs.RAIZ_REPO),
+                   help="repositorio donde se comprueba el commit")  # fmt: skip
+    q.add_argument(
+        "--segundo-uso",
+        action="store_true",
+        help="repite una confirmación hecha: queda marcada, se publican las dos",
+    )
+    q = acciones.add_parser("informe", help="escribe docs/spot/campana-spot.md")
+    comun(q, workers=False)
+    q.add_argument("--salida", default=str(fs.RUTA_INFORME))
+    p.set_defaults(func=_despachar)
