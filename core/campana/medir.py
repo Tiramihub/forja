@@ -243,7 +243,10 @@ def coste_por_operacion(
     if ficha.comision_modo == "pct_nominal_ida_vuelta":
         comision = ficha.comision / 100.0
     elif ficha.comision_modo == "por_lote_ida_vuelta":
-        comision = ficha.comision / (ficha.contrato * float(np.median(precio)))
+        # La comisión por lote está en la divisa de la cuenta (ADR-0064): el nominal también.
+        comision = ficha.comision / (
+            ficha.contrato * float(np.median(precio)) * float(np.median(m.conversion[ke]))
+        )
     else:
         comision = 0.0
     return spread + comision
