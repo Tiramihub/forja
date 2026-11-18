@@ -24,8 +24,8 @@ sintéticos; con datos reales (paso 9) se le dan los mismos universos desde el d
 partido: la cadena no cambia, solo cambia de dónde salen las series.
 """
 
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Collection, Iterable
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -204,6 +204,7 @@ def universo_sintetico(
     dias_desc: int = 1000,
     dias_conf: int = 500,
     sigma: float = 0.01,
+    ya_miradas: Collection[int] = (),
 ) -> list[ComponenteSintetico]:
     """`n_candidatas` componentes independientes entre sí, con una referencia que comparte su
     ruido; `efecto` (Sharpe anual) plantado en las primeras `n_plantadas`, en los dos tramos."""
@@ -225,6 +226,7 @@ def universo_sintetico(
         cand = Candidata.de_serie(
             f"c{k:03d}", ACTIVOS[k % len(ACTIVOS)], lado, f"f{k}",  # type: ignore[arg-type]
             dias[:dias_desc], comp[:dias_desc], np.ones(dias_desc, bool), dias_desc - 1,
+            ya_mirada=k in ya_miradas,
         )  # fmt: skip
         out.append(
             ComponenteSintetico(cand, dias[dias_desc:], comp[dias_desc:], ref[dias_desc:], plantada)
@@ -238,10 +240,33 @@ class ResultadoCadena:
     factores: np.ndarray
     sharpe_conf: float
     contraste: ResultadoContraste | None  # None si no se elige ninguna
+    # Plan §4b: con componentes «ya mirada», el mismo contraste sin ellos (riesgo reigualado con
+    # el descubrimiento); la puerta P1-a se juzga con este. None si no hay ya miradas.
+    contraste_sin_ya_miradas: ResultadoContraste | None = None
+    factores_sin_ya_miradas: np.ndarray | None = None
+    ya_miradas: list[str] = field(default_factory=list)
 
     @property
     def p(self) -> float:
         return self.contraste.p if self.contraste is not None else 1.0
+
+    @property
+    def p_p1a(self) -> float:
+        """El p que cuenta para la puerta P1-a: sin los «ya mirada» si los hay (si todos lo son,
+        no queda nada que contraste: 1,0)."""
+        if not self.ya_miradas:
+            return self.p
+        c = self.contraste_sin_ya_miradas
+        return c.p if c is not None else 1.0
+
+
+def _contrastar(
+    comps: list[ComponenteSintetico], f: np.ndarray, bloque: int, remuestreos: int, semilla: int
+) -> tuple[float, ResultadoContraste]:
+    dc, rc = cs.combinar([(c.dias_conf, c.rend_conf) for c in comps], f)
+    dr, rr = cs.combinar([(c.dias_conf, c.ref_conf) for c in comps], f)
+    con = contraste_cartera(dc, rc, dr, rr, bloque=bloque, remuestreos=remuestreos, semilla=semilla)
+    return cs.sharpe_anual(rc), con
 
 
 def cadena(
@@ -251,20 +276,34 @@ def cadena(
     remuestreos: int,
     semilla: int,
     bloque: int = BLOQUE,
+    ids: list[str] | None = None,
 ) -> ResultadoCadena:
-    """Selección y riesgo con el descubrimiento; la cartera y su referencia en la confirmación
-    con esos mismos factores, y el contraste por bloques. Lo único de la confirmación que entra
-    es la medida final."""
+    """Riesgo con el descubrimiento; la cartera y su referencia en la confirmación con esos mismos
+    factores, y el contraste por bloques. Lo único de la confirmación que entra es la medida
+    final. Los componentes salen de la selección mecánica (`ids=None`) o de la lista dada a mano
+    (`ids`, en ese orden). Si entre ellos hay «ya mirada», se calcula además el contraste sin
+    ellos con la misma semilla."""
     por_id = {c.candidata.id: c for c in universo}
-    elegidas = cs.seleccionar([c.candidata for c in universo])
+    if ids is None:
+        elegidas = cs.seleccionar([c.candidata for c in universo])
+    else:
+        faltan = [i for i in ids if i not in por_id]
+        if faltan:
+            raise ValueError(f"componentes que no están en el universo: {', '.join(faltan)}")
+        elegidas = [por_id[i].candidata for i in ids]
     if not elegidas:
         return ResultadoCadena([], np.array([]), 0.0, None)
     f = cs.riesgo_igualado(elegidas, vol_objetivo)
-    comps = [por_id[c.id] for c in elegidas]
-    dc, rc = cs.combinar([(c.dias_conf, c.rend_conf) for c in comps], f)
-    dr, rr = cs.combinar([(c.dias_conf, c.ref_conf) for c in comps], f)
-    con = contraste_cartera(dc, rc, dr, rr, bloque=bloque, remuestreos=remuestreos, semilla=semilla)
-    return ResultadoCadena(elegidas, f, cs.sharpe_anual(rc), con)
+    sharpe, con = _contrastar([por_id[c.id] for c in elegidas], f, bloque, remuestreos, semilla)
+    r = ResultadoCadena(elegidas, f, sharpe, con)
+    r.ya_miradas = [c.id for c in elegidas if c.ya_mirada]
+    limpias = [c for c in elegidas if not c.ya_mirada]
+    if r.ya_miradas and limpias:
+        r.factores_sin_ya_miradas = cs.riesgo_igualado(limpias, vol_objetivo)
+        r.contraste_sin_ya_miradas = _contrastar(
+            [por_id[c.id] for c in limpias], r.factores_sin_ya_miradas, bloque, remuestreos, semilla
+        )[1]
+    return r
 
 
 @dataclass

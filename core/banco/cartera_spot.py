@@ -37,6 +37,16 @@ def sharpe_anual(r: np.ndarray) -> float:
     return float(np.mean(r)) / s * float(np.sqrt(DIAS_ANIO)) if s > 0 else 0.0
 
 
+@dataclass(frozen=True)
+class FiltrosDescubrimiento:
+    """Lo que mide el descubrimiento de cada combinación para los filtros del plan §3."""
+
+    operaciones: int
+    q_bh: float  # Benjamini-Hochberg sobre las 416
+    coste_pct_bruta: float  # coste / ganancia bruta media (0,15 = 15 %)
+    positivo_spread_x15: bool  # sigue en positivo con el diferencial x1,5
+
+
 @dataclass(frozen=True, eq=False)
 class Candidata:
     """Una combinación que pasó el descubrimiento, con sus rendimientos diarios **de ese tramo**
@@ -51,6 +61,8 @@ class Candidata:
     dias: np.ndarray  # ids de día, ordenados
     rend: np.ndarray
     posicion: np.ndarray  # bool: hubo posición ese día
+    filtros: FiltrosDescubrimiento | None = None  # solo para avisar; la selección no lo exige
+    ya_mirada: bool = False  # la pareja activo-familia ya se miró desde 2018 (plan §4b)
 
     @property
     def minimo_sharpe(self) -> float:
@@ -72,6 +84,8 @@ class Candidata:
         rend: np.ndarray,
         posicion: np.ndarray,
         hasta_dia: int,
+        filtros: FiltrosDescubrimiento | None = None,
+        ya_mirada: bool = False,
     ) -> Candidata:
         """Corta la serie en `hasta_dia` (incluido) y calcula el Sharpe de cada mitad del tramo
         cortado: lo posterior no se mira, ni siquiera para calcular un porcentaje."""
@@ -79,7 +93,8 @@ class Candidata:
         k = d <= hasta_dia
         d, r, p = d[k], np.asarray(rend, float)[k], np.asarray(posicion, bool)[k]
         m = len(d) // 2
-        return cls(id, simbolo, lado, familia, sharpe_anual(r[:m]), sharpe_anual(r[m:]), d, r, p)
+        return cls(id, simbolo, lado, familia, sharpe_anual(r[:m]), sharpe_anual(r[m:]), d, r, p,
+                   filtros, ya_mirada)  # fmt: skip
 
 
 def exposicion(simbolo: str, lado: Lado) -> dict[str, int]:
@@ -162,3 +177,110 @@ def riesgo_igualado(candidatas: list[Candidata], vol_objetivo: float) -> np.ndar
         raise ValueError("la cartera no tiene volatilidad: no se puede escalar")
     out: np.ndarray = f0 * (vol_objetivo / s)
     return out
+
+
+# --- Una lista elegida a mano (plan §4b): avisos, nunca errores --------------------------------
+
+MIN_OPERACIONES = 150
+MIN_SHARPE_MITAD = 0.3
+Q_BH_MAX = 0.10
+COSTE_MAX = 0.15
+
+
+@dataclass(frozen=True)
+class Aviso:
+    codigo: str
+    componentes: tuple[str, ...]
+    texto: str
+
+
+def validar_eleccion(
+    elegidas: list[Candidata],
+    *,
+    max_componentes: int = MAX_COMPONENTES,
+    corr_max: float = CORR_MAX,
+    max_divisa_neta: int = MAX_DIVISA_NETA,
+    minimo_dias: int = MINIMO_DIAS_COMUNES,
+) -> list[Aviso]:
+    """Valida una cartera elegida a mano y devuelve **avisos** (la elección sigue siendo de Adrián):
+    un componente que no cumple los filtros del plan §3 (más de 150 operaciones, Sharpe > 0,3 en
+    las dos mitades, q de BH < 0,10, coste < 15 % de la ganancia bruta y en positivo con el
+    diferencial x1,5, o sin esos datos), que está marcado «ya mirada», o una restricción del §4
+    rota: correlación ≥ `corr_max`, mismo activo-lado-familia, exposición neta a una divisa por
+    encima de `max_divisa_neta`, o más de `max_componentes`."""
+    av: list[Aviso] = []
+
+    def a(codigo: str, ids: tuple[str, ...], texto: str) -> None:
+        av.append(Aviso(codigo, ids, texto))
+
+    for c in elegidas:
+        f = c.filtros
+        if f is None:
+            a("sin_filtros", (c.id,), f"{c.id}: sin datos de los filtros del descubrimiento")
+        else:
+            if f.operaciones <= MIN_OPERACIONES:
+                a(
+                    "operaciones",
+                    (c.id,),
+                    f"{c.id}: {f.operaciones} operaciones (hacen falta más de {MIN_OPERACIONES})",
+                )
+            if f.q_bh >= Q_BH_MAX:
+                a(
+                    "q_bh",
+                    (c.id,),
+                    f"{c.id}: q de BH {f.q_bh:.3f} (hace falta menos de {Q_BH_MAX})",
+                )
+            if f.coste_pct_bruta >= COSTE_MAX:
+                a(
+                    "coste",
+                    (c.id,),
+                    f"{c.id}: el coste es el {f.coste_pct_bruta:.0%} de la ganancia bruta "
+                    f"(máximo {COSTE_MAX:.0%})",
+                )
+            if not f.positivo_spread_x15:
+                a("spread_x15", (c.id,), f"{c.id}: no sigue en positivo con el diferencial x1,5")
+        if c.sharpe_a <= MIN_SHARPE_MITAD or c.sharpe_b <= MIN_SHARPE_MITAD:
+            a(
+                "sharpe_mitades",
+                (c.id,),
+                f"{c.id}: Sharpe de las mitades {c.sharpe_a:.2f} y {c.sharpe_b:.2f} "
+                f"(hace falta más de {MIN_SHARPE_MITAD} en las dos)",
+            )
+        if c.ya_mirada:
+            a(
+                "ya_mirada",
+                (c.id,),
+                f"{c.id}: pareja activo-familia ya mirada desde 2018: confirmación descriptiva",
+            )
+    if len(elegidas) > max_componentes:
+        a(
+            "mas_de_diez",
+            tuple(c.id for c in elegidas),
+            f"{len(elegidas)} componentes (el máximo es {max_componentes})",
+        )
+    for i, x in enumerate(elegidas):
+        for y in elegidas[i + 1 :]:
+            if (x.simbolo, x.lado, x.familia) == (y.simbolo, y.lado, y.familia):
+                a("repetida", (x.id, y.id), f"{x.id} y {y.id}: mismo activo, lado y familia")
+            r = correlacion(x, y, minimo_dias)
+            if r >= corr_max:
+                a(
+                    "correlacion",
+                    (x.id, y.id),
+                    f"{x.id} y {y.id}: correlación {r:.2f} (o < {minimo_dias} días comunes), "
+                    f"el tope es {corr_max}",
+                )
+    neta: dict[str, int] = {}
+    quien: dict[str, list[str]] = {}
+    for c in elegidas:
+        for d, s in exposicion(c.simbolo, c.lado).items():
+            neta[d] = neta.get(d, 0) + s
+            quien.setdefault(d, []).append(c.id)
+    for d in sorted(neta):
+        if abs(neta[d]) > max_divisa_neta:
+            a(
+                "divisa",
+                tuple(quien[d]),
+                f"exposición neta a {d}: {neta[d]:+d} componentes (el tope es {max_divisa_neta})",
+            )
+    return av
