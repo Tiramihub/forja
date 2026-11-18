@@ -23,13 +23,15 @@ verdad**: aquí solo se escribe el grafo; el motor y el generador MQL lo leen ta
   La exclusión entre el largo y el corto del mismo activo (grafos distintos) la impone la cartera
   como una sola cuenta (paso 6 del plan, ADR-0063), no este módulo.
 
-**Lo que no se monta.** El rango asiático (00:00 a 07:00 hora de Londres, ruptura entre 07:00 y
-10:00) no se puede expresar con el motor actual sin sustituirlo por algo parecido:
-`nivel.rango_sesion` solo cuenta en el reloj del servidor, y la diferencia entre Londres y el
-servidor (Nueva York + 7) no es fija: cambia una hora durante unas cuatro semanas al año (los
-cambios de horario de EE. UU. y de la UE no coinciden). Una franja fija en hora del servidor
-(02:00 a 09:00) no es la de Londres esas semanas. Se anota en `PIEZAS_QUE_FALTAN`; no se monta
-ni se aproxima. Con ella, el plan da 13 × 2 × 2 = 52 grafos por activo; sin ella, 48.
+**El rango asiático** (decisión de Adrián, plan §2): las horas son nuestras y van en **hora del
+bróker** por definición (Nueva York + 7, `core/data/tiempo.py`), sin nodo nuevo. El rango es el de
+`nivel.rango_sesion` de 02:00 a 09:00 (existe cuando cierra la barra de las 08:00; antes está
+vacío) y la ruptura (el cierre cruza el máximo del rango, o el mínimo en el corto) solo cuenta en
+barras que abren de 09:00 a 12:00 (`filtro.horario` con el reloj del bróker). El bróker va
+a Londres + 2 salvo unas tres semanas al año en que los cambios de horario de EE. UU. y de
+Europa no coinciden: esas semanas la ventana va una hora corrida respecto a Londres, y se acepta.
+El guard de `generador.py` que exige la zona `servidor` es de las fichas del banco (fase 15) y no
+se toca. Con ella, el plan da 13 × 2 × 2 = 52 grafos por activo.
 """
 
 import json
@@ -58,12 +60,7 @@ RIESGO_PCT = 1.0
 # Lo que pide el plan (§2) y lo que este generador monta.
 ENTRADAS_DEL_PLAN = 13
 GRAFOS_POR_ACTIVO_DEL_PLAN = ENTRADAS_DEL_PLAN * len(LADOS) * len(SALIDAS)  # 52
-PIEZAS_QUE_FALTAN: dict[str, str] = {
-    "rango_asiatico": (
-        "00:00-07:00 hora de Londres: nivel.rango_sesion solo cuenta en el reloj del servidor "
-        "(Nueva York + 7) y su diferencia con Londres cambia una hora unas cuatro semanas al año"
-    ),
-}
+PIEZAS_QUE_FALTAN: dict[str, str] = {}  # todas las entradas del plan se montan
 
 
 @dataclass(frozen=True)
@@ -99,9 +96,10 @@ ENTRADAS: tuple[Entrada, ...] = (
     _e("rsi", "rsi2-10", periodo=2, umbral=10),
     _e("rsi", "rsi14-30", periodo=14, umbral=30),
     _e("barra_grande", "2.5atr", multiplo=2.5),
+    _e("rango_asiatico", "02-09_09-12"),
 )
 FAMILIAS = tuple(dict.fromkeys(e.familia for e in ENTRADAS))
-GRAFOS_POR_ACTIVO = len(ENTRADAS) * len(LADOS) * len(SALIDAS)  # 48 (el plan pide 52)
+GRAFOS_POR_ACTIVO = len(ENTRADAS) * len(LADOS) * len(SALIDAS)  # 52
 
 
 class _Montador:
@@ -208,6 +206,22 @@ def _barra_grande(c: _Montador, e: Entrada, lado: Lado) -> str:
     return c.y(grande, contra)
 
 
+def _rango_asiatico(c: _Montador, e: Entrada, lado: Lado) -> str:
+    """El cierre supera el máximo del rango de 02:00 a 09:00 del bróker (en el corto, rompe su
+    mínimo), solo en barras que abren de 09:00 a 12:00 del bróker. El rango no existe hasta que
+    cierra la barra de las 08:00: no mira el futuro."""
+    rango = c.nodo(
+        "rango", "nivel.rango_sesion",
+        desde_hora=2, desde_minuto=0, hasta_hora=9, hasta_minuto=0,
+    )  # fmt: skip
+    extremo = f"{rango}.{'maximo' if lado == 'largo' else 'minimo'}"
+    ventana = c.nodo(
+        "horario", "filtro.horario",
+        desde_hora=9, desde_minuto=0, hasta_hora=12, hasta_minuto=0, reloj="broker",
+    )  # fmt: skip
+    return c.y(c.cruce(lado, "precio.close", extremo), f"{ventana}.senal")
+
+
 _SENALES = {
     "cruce_ema": _cruce_ema,
     "canal": _canal,
@@ -215,6 +229,7 @@ _SENALES = {
     "bollinger": _bollinger,
     "rsi": _rsi,
     "barra_grande": _barra_grande,
+    "rango_asiatico": _rango_asiatico,
 }
 
 
@@ -312,5 +327,5 @@ def generar(simbolo: str, riesgo_pct: float = RIESGO_PCT) -> list[GrafoSpot]:
 def generar_todos(
     simbolos: tuple[str, ...] = ACTIVOS, riesgo_pct: float = RIESGO_PCT
 ) -> list[GrafoSpot]:
-    """Los grafos de todos los activos (48 por activo; el plan pide 52 con el rango asiático)."""
+    """Los grafos de todos los activos (52 por activo)."""
     return [g for s in simbolos for g in generar(s, riesgo_pct)]

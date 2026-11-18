@@ -138,6 +138,15 @@ def _barra_grande() -> tuple[list[float], int]:
     return [*([100.0] * 60), 98.0], 60
 
 
+def _rango_asiatico(ruptura: int = 57) -> tuple[list[float], int]:
+    """Plano en 100. La barra `i` abre en la hora `i % 24` del bróker (la serie arranca a las
+    00:00 del bróker). En el tercer día el rango de 02:00 a 09:00 (barras 50 a 56) tiene su máximo
+    en 100,5 (barra 52); la barra de las 09:00 (la 57) cierra en 100,6, por encima."""
+    c = [100.0] * ruptura
+    c[52] = 100.4
+    return [*c, 100.6], ruptura
+
+
 CASOS: dict[tuple[str, str], tuple[list[float], int]] = {
     ("cruce_ema", "10-50"): _cruce_ema(10, 50),
     ("cruce_ema", "20-100"): _cruce_ema(20, 100),
@@ -151,6 +160,7 @@ CASOS: dict[tuple[str, str], tuple[list[float], int]] = {
     ("rsi", "rsi2-10"): _rsi(),
     ("rsi", "rsi14-30"): _rsi(),
     ("barra_grande", "2.5atr"): _barra_grande(),
+    ("rango_asiatico", "02-09_09-12"): _rango_asiatico(),
 }
 IDS = [f"{f}-{v}" for f, v in CASOS]
 
@@ -319,14 +329,13 @@ def test_lookahead_la_entrada_usa_la_apertura_de_la_barra_siguiente(
 # --- el recuento, el determinismo y la simetría --------------------------------------------------
 
 
-def test_el_plan_pide_52_por_activo_y_el_generador_monta_48_con_el_resto_anotado() -> None:
-    """13 entradas × 2 lados × 2 salidas = 52. Falta el rango asiático (la hora de Londres), que
-    no se monta ni se aproxima: queda anotado con su motivo."""
+def test_el_plan_pide_52_por_activo_y_el_generador_los_monta() -> None:
+    """13 entradas × 2 lados × 2 salidas = 52, y 416 con los ocho activos."""
     assert GRAFOS_POR_ACTIVO_DEL_PLAN == 52
     assert len(ENTRADAS) + len(PIEZAS_QUE_FALTAN) == gs.ENTRADAS_DEL_PLAN == 13
-    assert set(PIEZAS_QUE_FALTAN) == {"rango_asiatico"}
-    assert len(FAMILIAS) == 6
-    assert GRAFOS_POR_ACTIVO == len(ENTRADAS) * len(LADOS) * len(SALIDAS) == 48
+    assert PIEZAS_QUE_FALTAN == {}
+    assert len(FAMILIAS) == 7
+    assert GRAFOS_POR_ACTIVO == len(ENTRADAS) * len(LADOS) * len(SALIDAS) == 52
 
 
 def test_cada_activo_tiene_sus_grafos_distintos_y_validados() -> None:
@@ -380,6 +389,7 @@ def test_el_corto_es_el_simetrico_del_largo(familia: str, variante: str, salida:
         "logica.cruza_abajo": "logica.cruza_arriba", "logica.cruza_arriba": "logica.cruza_abajo",
         "nivel.minimo_n": "nivel.maximo_n", "nivel.maximo_n": "nivel.minimo_n",
         "corto": "largo", "largo": "corto",
+        "rango1.maximo": "rango1.minimo", "rango1.minimo": "rango1.maximo",
         "bollinger1.superior": "bollinger1.inferior", "bollinger1.inferior": "bollinger1.superior",
     }  # fmt: skip
 
@@ -494,3 +504,44 @@ def test_cada_grafo_tiene_una_sola_orden_a_mercado(familia: str, variante: str) 
         assert len(ordenes) == 1
         assert ordenes[0]["tipo"] == "orden.mercado"
         assert ordenes[0]["params"]["direccion"]["valor"] == lado
+
+
+# --- el rango asiático, en hora del bróker ------------------------------------------------------
+
+
+def _rango(serie: list[float]) -> dict[str, np.ndarray]:
+    from core.engine.series import EVALUADORES
+
+    p = {"desde_hora": 2, "desde_minuto": 0, "hasta_hora": 9, "hasta_minuto": 0, "precio": "bid"}
+    return {
+        k: np.asarray(v)
+        for k, v in EVALUADORES["nivel.rango_sesion"](mercado(serie), {}, p).items()
+    }
+
+
+def test_el_rango_asiatico_no_existe_hasta_que_cierra_la_barra_de_las_0800() -> None:
+    """El rango de 02:00 a 09:00 del bróker vale desde la barra que abre a las 08:00 (la 56, que
+    cierra a las 09:00) hasta el final del día; antes y desde el día siguiente, vacío."""
+    serie, _ = _rango_asiatico()
+    r = _rango(serie)
+    assert np.isnan(r["maximo"][48:56]).all()  # el tercer día, hasta las 08:00 inclusive: vacío
+    assert r["maximo"][56] == pytest.approx(100.5) and r["minimo"][56] == pytest.approx(99.9)
+    # Cambiar lo que viene después de las 08:00 (la barra 56 es la última del rango) no lo cambia.
+    cambiado = _rango([*serie[:57], 150.0])
+    assert cambiado["maximo"][56] == r["maximo"][56]
+    # Cambiar una barra del rango antes de cerrar (la de las 07:00) sí lo cambia: usa solo eso.
+    otro = _rango([*serie[:55], 105.0, *serie[56:]])
+    assert otro["maximo"][56] > 105.0 and np.isnan(otro["maximo"][55])
+
+
+def test_la_ruptura_del_rango_solo_cuenta_de_0900_a_1200_del_broker() -> None:
+    g = _grafo("rango_asiatico", "02-09_09-12", "largo", "tiempo")
+
+    def senales(ruptura: int) -> list[int]:
+        serie, _ = _rango_asiatico(ruptura)
+        return [int(k) for k in np.flatnonzero(compilar(g.grafo, mercado(serie)).senal[0])]
+
+    assert senales(57) == [57]  # a las 09:00
+    assert senales(59) == [59]  # a las 11:00: todavía dentro
+    assert senales(60) == []  # a las 12:00: fuera
+    assert senales(55) == []  # a las 07:00: el rango aún no existe

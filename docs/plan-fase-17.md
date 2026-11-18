@@ -40,7 +40,16 @@ apertura de la siguiente:
 | Reversión a bandas | el cierre vuelve dentro de Bollinger (20, k) tras cerrar fuera por abajo | k = 2,0; 2,5 |
 | RSI | RSI(2) cruza 10 hacia arriba con el cierre sobre la SMA(200); RSI(14) cruza 30 hacia arriba con el mismo filtro | 2 |
 | Barra grande | la barra anterior tuvo un rango de más de 2,5 ATR(14) y cerró a la baja | 1 |
-| Rango asiático | el cierre supera el máximo del rango de 00:00 a 07:00 (hora de Londres), entre las 07:00 y las 10:00 | 1 |
+| Rango asiático | el cierre supera el máximo del rango de 02:00 a 09:00 (hora del bróker), en barras que abren de 09:00 a 12:00 | 1 |
+
+**Rango asiático, definición exacta (decisión de Adrián, 2026-11-17).** Las horas van en hora del
+bróker, que es Nueva York + 7 (`core/data/tiempo.py`) y equivale a Londres + 2 salvo unas 3 semanas
+al año, en que los cambios de horario de EE. UU. y de Europa no coinciden: esas semanas la ventana
+va una hora corrida respecto a Londres, y se acepta. El rango es el de `nivel.rango_sesion` de
+02:00 a 09:00 (vale desde que cierra la barra de las 08:00; antes está vacío). La ruptura es el
+cierre cruzando el máximo del rango (el mínimo, en el corto) y solo cuenta en barras que abren de
+09:00 a 12:00 del bróker. Sin nodo nuevo: `nivel.rango_sesion` y `filtro.horario` con el reloj del
+bróker.
 
 Salidas, iguales para todas: (a) stop 2 ATR y objetivo 3 ATR; (b) salida a las 24 barras con stop
 2 ATR. No puede haber a la vez una posición larga y otra corta en el mismo activo (cobertura): la
@@ -139,10 +148,7 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 - [ ] Comisión corregida con su ADR; golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
 - [ ] ADR-0063 aprobado
-- [ ] Generador con caso conocido y prueba de lookahead por familia (parcial, sin marcar:
-  `core/banco/generador_spot.py` monta 12 de las 13 entradas, 48 grafos por activo, con su caso
-  conocido y su lookahead; falta el rango asiático en hora de Londres, que `nivel.rango_sesion`
-  no puede dar con el cambio de horario: decide Adrián)
+- [x] Generador con caso conocido y prueba de lookahead por familia (`core/banco/generador_spot.py`: 13 entradas, 52 grafos por activo, 416 con los ocho)
 - [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
 - [ ] Registro previo en un commit anterior a la primera medida
 - [ ] Calibración con su tabla
