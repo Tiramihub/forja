@@ -147,7 +147,7 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 - [x] P0b firmada (`docs/objetivo-1m/p0.md`)
 - [x] Comisión corregida con su ADR (ADR-0064, propuesta); golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
-- [ ] ADR-0063 aprobado
+- [x] ADR-0063 aprobado
 - [x] Generador con caso conocido y prueba de lookahead por familia (`core/banco/generador_spot.py`: 13 entradas, 52 grafos por activo, 416 con los ocho)
 - [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
 - [ ] Registro previo en un commit anterior a la primera medida
