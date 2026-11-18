@@ -27,6 +27,7 @@ objetivo, la regla de tiempo de la orden o, si no la tiene, al cumplir la duraci
 """
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import combinations
 from math import ceil, e, sqrt
@@ -203,6 +204,34 @@ def _estratos(m: Mercado, con_hora: bool = True) -> np.ndarray:
     return estr
 
 
+def estratificador(
+    m: Mercado, pos: Posiciones, con_hora: bool = True
+) -> Callable[[np.random.Generator, int], np.ndarray]:
+    """El sorteo estratificado de ADR-0005: `sortear(rng, f)` da `f` juegos de barras base de
+    entrada, cada posición real con una al azar de su mismo trimestre y hora del bróker (la última
+    barra no da para salir). En una regla de calendario la hora es la regla: solo el trimestre
+    (ADR-0055)."""
+    estr = _estratos(m, con_hora)[: m.base.n - 1]
+    orden_k = np.argsort(estr, kind="stable")
+    codigos, inicios = np.unique(estr[orden_k], return_index=True)
+    fines = np.r_[inicios[1:], len(orden_k)]
+    est_pos = _estratos(m, con_hora)[pos.k]
+    grupos_pos = [(c, np.flatnonzero(est_pos == c)) for c in np.unique(est_pos)]
+
+    def sortear(rng: np.random.Generator, f: int) -> np.ndarray:
+        kk = np.empty((f, len(pos)), np.int64)
+        for c, cols in grupos_pos:
+            i = np.searchsorted(codigos, c)
+            if i < len(codigos) and codigos[i] == c:
+                pool = orden_k[inicios[i] : fines[i]]
+                kk[:, cols] = pool[rng.integers(0, len(pool), (f, len(cols)))]
+            else:
+                kk[:, cols] = pos.k[cols]
+        return kk
+
+    return sortear
+
+
 @dataclass
 class ResultadoAzar:
     operaciones: int
@@ -229,15 +258,8 @@ def azar(
     if not len(pos):
         return ResultadoAzar(0, 0.0, np.array([]), s, n_efectiva, alfa, 1.0, 0.0, False)
 
-    # Las barras base candidatas de cada estrato (la última no da para salir). En una regla de
-    # calendario la hora es la regla: solo el trimestre (ADR-0055).
     con_hora = not de_calendario(g)
-    estr = _estratos(m, con_hora)[: m.base.n - 1]
-    orden_k = np.argsort(estr, kind="stable")
-    codigos, inicios = np.unique(estr[orden_k], return_index=True)
-    fines = np.r_[inicios[1:], len(orden_k)]
-    est_pos = _estratos(m, con_hora)[pos.k]
-    grupos_pos = [(c, np.flatnonzero(est_pos == c)) for c in np.unique(est_pos)]
+    sortear = estratificador(m, pos, con_hora)
 
     rng = np.random.default_rng([semilla, 8])
     n_pos = len(pos)
@@ -245,14 +267,7 @@ def azar(
     medias = np.empty(s)
     for f0 in range(0, s, filas):
         f = min(filas, s - f0)
-        kk = np.empty((f, n_pos), np.int64)
-        for c, cols in grupos_pos:
-            i = np.searchsorted(codigos, c)
-            if i < len(codigos) and codigos[i] == c:
-                pool = orden_k[inicios[i] : fines[i]]
-                kk[:, cols] = pool[rng.integers(0, len(pool), (f, len(cols)))]
-            else:
-                kk[:, cols] = pos.k[cols]
+        kk = sortear(rng, f)
         res = gemelos(
             m,
             r,

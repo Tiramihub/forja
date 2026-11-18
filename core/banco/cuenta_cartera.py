@@ -312,7 +312,8 @@ def _serie_flotante(
     mejor = np.zeros(n)
     cierre_f = np.zeros(n)
     abiertas_n = np.zeros(n, np.int64)
-    realizado = np.zeros(n + 1)  # lo realizado, a partir de la barra siguiente a la de salida
+    al_inicio = np.zeros(n + 1)
+    al_final = np.zeros(n + 1)
     usar_cierre = p.modo_peor == "cierre"
     for o, lt in con_barras:
         b = barras[o.simbolo]
@@ -336,14 +337,21 @@ def _serie_flotante(
         g = g_de[o.simbolo][j0 - a : j1 - a + 1]
         peor[g] += d * (px_peor - pe) * vp
         mejor[g] += d * (px_mejor - pe) * vp
-        # Al cierre de la barra de salida ya está realizada: solo flota hasta la anterior.
-        cierre_f[g[:-1]] += d * (px_cierre[:-1] - pe) * vp[:-1]
+        # Sale en la apertura de la barra siguiente (salida por tiempo): al cierre de esta aún
+        # flota, y lo realizado entra en la siguiente. Si sale dentro de la barra (stop, objetivo),
+        # al cierre ya está realizada.
+        abre = j1 + 1 < len(b.ts) and o.t_salida == int(b.ts[j1 + 1])
+        k = len(g) if abre else len(g) - 1
+        cierre_f[g[:k]] += d * (px_cierre[:k] - pe) * vp[:k]
         abiertas_n[g] += 1
-        realizado[g[-1] + 1] += _pnl(o, lt)
-    saldo = p.capital + np.cumsum(realizado)  # saldo[g]: realizado al inicio de la barra g
-    eq_peor = saldo[:n] + peor
-    eq_mejor = saldo[:n] + mejor
-    eq_cierre = saldo[1 : n + 1] + cierre_f
+        pnl = _pnl(o, lt)
+        al_inicio[g[-1] + 1] += pnl  # al inicio de la barra siguiente, en los dos casos
+        al_final[g[-1] + 1 if abre else g[-1]] += pnl
+    saldo_ini = p.capital + np.cumsum(al_inicio)  # [g]: lo realizado al empezar la barra g
+    saldo_fin = p.capital + np.cumsum(al_final)  # [g]: lo realizado al terminar la barra g
+    eq_peor = saldo_ini[:n] + peor
+    eq_mejor = saldo_ini[:n] + mejor
+    eq_cierre = saldo_fin[:n] + cierre_f
     cambios = np.flatnonzero(np.diff(dia_g)) + 1
     ini = np.r_[0, cambios]
     fin = np.r_[cambios, n]

@@ -287,3 +287,14 @@ def test_barras_con_ts_desordenado_o_columna_corta_fallan() -> None:
     with pytest.raises(ValueError, match="longitud"):
         Barras(b.simbolo, b.ts, b.dia[:-1], b.o_bid, b.o_ask, b.hi_bid, b.lo_bid, b.hi_ask,
                b.lo_ask, b.c_bid, b.c_ask, b.valor_punto)  # fmt: skip
+
+
+def test_una_salida_en_la_apertura_siguiente_aun_flota_al_cierre_de_la_barra() -> None:
+    """Sale por tiempo a las 00:00 del día 1: el día 0 cierra con lo flotante a 1,1010, y lo que
+    falta hasta 1,1030 (la apertura del día 1) cuenta el día 1."""
+    barras = barras_planas(dias=2, cambios=lambda i: {"c": 1.1010} if 20 <= i < 24 else {})
+    largo = op(t_ent=1 * H, t_sal=24 * H, p_sal=1.1030, dist=0.0100)  # 1 lote
+    f = simular_cuenta([largo], P, {"EURUSD": barras}).flotante
+    assert f is not None and len(f.dias) == 2
+    assert f.cierre[0] == pytest.approx(0.0010 * VP / 100_000)
+    assert f.cierre[1] == pytest.approx(0.0020 * VP / (100_000 + 100))
