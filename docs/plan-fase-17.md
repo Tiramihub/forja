@@ -139,7 +139,10 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 - [ ] Comisión corregida con su ADR; golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
 - [ ] ADR-0063 aprobado
-- [ ] Generador con caso conocido y prueba de lookahead por familia
+- [ ] Generador con caso conocido y prueba de lookahead por familia (parcial, sin marcar:
+  `core/banco/generador_spot.py` monta 12 de las 13 entradas, 48 grafos por activo, con su caso
+  conocido y su lookahead; falta el rango asiático en hora de Londres, que `nivel.rango_sesion`
+  no puede dar con el cambio de horario: decide Adrián)
 - [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
 - [ ] Registro previo en un commit anterior a la primera medida
 - [ ] Calibración con su tabla
