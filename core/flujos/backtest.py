@@ -157,6 +157,10 @@ def costes_de(f: FichaSimbolo, c: Config) -> Costes:
         return Costes.crear(spread="sin costes", comision="0", swap="0", slippage="0")
     spread = "real (bid/ask de los datos)"
     comision = f"{f.comision_modo} {f.comision}"
+    if f.comision_modo == "por_lote_ida_vuelta" and f.divisa_beneficio != "USD":
+        # ADR-0064: en divisa de la cuenta (antes, en la de beneficio): otra identidad de costes
+        # solo donde el resultado cambia (los pares que ganan en USD conservan su huella).
+        comision += " USD"
     if c.spread_mult != 1.0:
         spread += f" ×{c.spread_mult:g}"
     if c.comision_mult != 1.0:

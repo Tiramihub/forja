@@ -209,12 +209,15 @@ def coste_operacion(
     swap_modo: int,
     swap_l: float,
     swap_c: float,
+    conv: float,
 ) -> tuple[float, float, float]:
     """(bruto, comisión, swap) en la divisa de beneficio. La comisión es un coste positivo;
-    el swap lleva el signo de la ficha (negativo = coste)."""
+    el swap lleva el signo de la ficha (negativo = coste). `conv` pasa la divisa de beneficio a la
+    de la cuenta: la comisión por lote de la ficha está en la divisa de la cuenta (ADR-0064), así
+    que se divide por `conv` y, al convertir el neto, queda exactamente `comision * lotes`."""
     bruto = d * (p_sal - p_ent) * contrato * lotes
     if com_modo == 1:
-        com = comision * lotes
+        com = comision * lotes / conv
     elif com_modo == 2:
         com = comision / 100.0 * p_ent * contrato * lotes
     else:
@@ -758,7 +761,7 @@ def simular(
                     )
                     bruto_p, com_p, sw_p = coste_operacion(
                         p_d[p], p_ent[p], marca, p_lot[p], peso_p, contrato, punto, com_modo,
-                        comision, swap_modo, swap_l, swap_c,
+                        comision, swap_modo, swap_l, swap_c, conv[k],
                     )  # fmt: skip
                     eq_abre += (bruto_p + sw_p - 0.5 * com_p) * conv[k]
             if prop[P_ACTIVO] > 0:
@@ -829,6 +832,7 @@ def simular(
                 swap_modo,
                 swap_l,
                 swap_c,
+                conv[k],
             )
             if p_papel[p]:
                 bruto_papel = bruto * conv[k]
@@ -1228,6 +1232,7 @@ def simular(
                     swap_modo,
                     swap_l,
                     swap_c,
+                    conv[k],
                 )
                 if p_papel[p]:
                     bruto_papel = bruto * conv[k]
@@ -1326,6 +1331,7 @@ def simular(
                     swap_modo,
                     swap_l,
                     swap_c,
+                    conv[k],
                 )
                 neto = (bruto - com + sw) * conv[k]
                 balance += neto
@@ -1397,6 +1403,7 @@ def simular(
                 swap_modo,
                 swap_l,
                 swap_c,
+                conv[k],
             )
             neto = (bruto - com + sw) * conv[k]
             balance += neto

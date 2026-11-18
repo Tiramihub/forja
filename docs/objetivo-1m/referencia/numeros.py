@@ -206,20 +206,29 @@ def numero1(con: sqlite3.Connection, cortes: dict[str, str], max_id: int) -> dic
 
 
 def comision_unitaria(ficha, precio: np.ndarray) -> np.ndarray:
-    """Comisión de ida y vuelta por unidad de contrato, en unidades de precio, con la función de
-    costes del motor (`coste_operacion`, un lote)."""
+    """Comisión de ida y vuelta por unidad de contrato, en unidades de precio (divisa de
+    beneficio), con la función de costes del motor (`coste_operacion`, un lote). La comisión por
+    lote de la ficha está en USD (ADR-0064): en un par que no gana en USD se pasa a la divisa de
+    beneficio con la conversión del motor (USDJPY: 1 / precio)."""
     modo = {"ninguna": 0, "por_lote_ida_vuelta": 1, "pct_nominal_ida_vuelta": 2}[ficha.comision_modo]
+    if ficha.divisa_beneficio == "USD":
+        conv = np.ones(len(precio))
+    elif ficha.divisa_base == "USD":
+        conv = 1.0 / precio
+    else:
+        raise ValueError(f"{ficha.simbolo}: sin conversión a USD en este guion")
     base = ficha.contrato * 1.0
-    if modo != 2:
+    if modo != 2 and ficha.divisa_beneficio == "USD":
         _, com, _ = coste_operacion(
-            1.0, 1.0, 1.0, 1.0, 0.0, ficha.contrato, ficha.punto, modo, ficha.comision, 0, 0.0, 0.0
+            1.0, 1.0, 1.0, 1.0, 0.0, ficha.contrato, ficha.punto, modo, ficha.comision, 0, 0.0,
+            0.0, 1.0,
         )
         return np.full(len(precio), com / base)
     out = np.empty(len(precio))
     for i, p in enumerate(precio):
         _, com, _ = coste_operacion(
             1.0, float(p), float(p), 1.0, 0.0, ficha.contrato, ficha.punto, modo, ficha.comision,
-            0, 0.0, 0.0,
+            0, 0.0, 0.0, float(conv[i]),
         )
         out[i] = com / base
     return out
