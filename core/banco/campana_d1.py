@@ -60,15 +60,12 @@ NOTA = cb.NOTA
 RUTA_NUMEROS = "docs/spot18/numeros.json"
 CONFIRMACION_DESDE = cb.CONFIRMACION_DESDE
 
-# Las familias de `numeros.json` con el nombre que les da el generador (las de la fase 17 y la de
-# calendario, que no tiene pruebas previas pero se deja nombrada).
-FAMILIA_NUMEROS = {**cb.FAMILIA_NUMEROS, "calendario_mes": "calendario_mes"}
-
 # El inicio fiable de cada activo (plan §1: divisas 2004, AUDUSD 2008, oro 2006). Los índices no
 # llevan uno por defecto: sus datos empiezan en 2011–2014 y lo fija `numeros` por densidad; sin él,
 # la matriz usa el día del primer dato (`matriz_d1` del flujo, y lo avisa).
 INICIOS_DEFECTO: dict[str, str] = {
     **cb.INICIOS_DEFECTO,
+    "XAUUSD": "2004-01-01",  # decisión de Adrián: el inicio fiable del oro es 2004 (no 2006)
     "EURGBP": "2004-01-01",
     "EURJPY": "2004-01-01",
 }
@@ -79,6 +76,7 @@ PARAMETROS_FASE18: dict[str, Any] = {
     "bloque": 20,  # días hábiles (plan §4: bloques de 20 en D1)
     "coste_max": cs.COSTE_MAX,  # plan §4: el 15 %, sin aflojarlo
     "temporalidad": gd.TEMPORALIDAD,
+    "min_dias_descubrimiento": 365,  # menos y el activo sale «sin descubrimiento»
     "medida": {
         "version": 3,  # `medida_spot.VERSION_MEDIDA_D1`
         "referencia_con_costes": True,
@@ -133,40 +131,47 @@ def temporalidad(mz: dict[str, Any]) -> str:
     return str(mz.get("parametros", {}).get("temporalidad", "H1"))
 
 
-# --- Lo ya mirado (docs/spot18/numeros.json) ------------------------------------------------------
+# --- Lo que dice numeros.json (docs/spot18/numeros.json) ------------------------------------------
 
 
 @dataclass(frozen=True)
-class YaMiradas:
+class Numeros:
+    """Lo que la matriz lee de `numeros.json`: las parejas (activo, hipótesis) «ya mirada», el
+    inicio fiable de cada activo (`coste_inicio.<a>.datos.primera_fecha_completa`, el primer año
+    de densidad completa) y la fecha de su primer dato (`coste_inicio.<a>.dataset.desde`)."""
+
     parejas: frozenset[tuple[str, str]] = frozenset()
     estado: str = "pendiente"  # «leido» o «pendiente» (el fichero no existe)
-    hash: str | None = None  # sha256 del fichero leído
-    sin_mapa: tuple[str, ...] = ()  # familias de `numeros` que el generador no conoce
+    hash: str | None = None  # sha256 canónico del contenido leído
+    inicios_fiables: dict[str, str] = field(default_factory=dict)
+    primeros_datos: dict[str, str] = field(default_factory=dict)
 
 
-def ya_miradas_de_numeros(ruta: Path | None) -> YaMiradas:
-    """Las parejas (activo, familia) con pruebas de selección o de calibración sobre 2018 o después,
-    leídas de `numeros.json` (`numero4.<activo>.por_familia.<familia>`: `seleccion`/`calibracion`).
-    Sin el fichero: nada marcado y el estado «pendiente» (la entrada queda preparada). Una familia
-    que el generador no conoce no marca nada y se lista en `sin_mapa`."""
+def leer_numeros(ruta: Path | None) -> Numeros:
+    """Lee `numeros.json`: una pareja es «ya mirada» si `parejas[].ya_mirada` es verdadero (tiene
+    pruebas de selección o de calibración sobre 2018 o después, en cualquier temporalidad), y se
+    marca por (activo, hipótesis) con `hipotesis_en_universo`. Sin el fichero, nada marcado y el
+    estado «pendiente» (la entrada queda preparada)."""
     if ruta is None or not Path(ruta).exists():
-        return YaMiradas()
+        return Numeros()
     import json
 
-    texto = Path(ruta).read_text(encoding="utf-8")
-    n = json.loads(texto)
-    parejas: set[tuple[str, str]] = set()
-    sin_mapa: set[str] = set()
-    for activo, v in n.get("numero4", {}).items():
-        for fam, x in v.get("por_familia", {}).items():
-            if fam == "sin_familia" or not (x.get("seleccion") or x.get("calibracion")):
-                continue
-            if fam in FAMILIA_NUMEROS:
-                parejas.add((activo, FAMILIA_NUMEROS[fam]))
-            else:
-                sin_mapa.add(fam)
-    return YaMiradas(frozenset(parejas), "leido", sha256_canonico(json.loads(texto)),
-                     tuple(sorted(sin_mapa)))  # fmt: skip
+    n = json.loads(Path(ruta).read_text(encoding="utf-8"))
+    parejas = {
+        (x["activo"], h)
+        for x in n.get("parejas", [])
+        if x.get("ya_mirada")
+        for h in x.get("hipotesis_en_universo", [])
+    }
+    ini, primero = {}, {}
+    for a, v in n.get("coste_inicio", {}).items():
+        fiable = v.get("datos", {}).get("primera_fecha_completa")
+        if fiable:
+            ini[a] = str(fiable)[:10]
+        desde = v.get("dataset", {}).get("desde")
+        if desde:
+            primero[a] = str(desde)[:10]
+    return Numeros(frozenset(parejas), "leido", sha256_canonico(n), ini, primero)
 
 
 # --- La matriz ------------------------------------------------------------------------------------
@@ -186,38 +191,73 @@ def construir_matriz_d1(
     *,
     activos: dict[str, dict[str, Any]],
     parametros: dict[str, Any],
-    ya_miradas: YaMiradas | None = None,
+    numeros: Numeros | None = None,
     confirmacion_desde: str = CONFIRMACION_DESDE,
     hipotesis: Sequence[str] | None = None,
     exigir_numeros: bool = False,
 ) -> dict[str, Any]:
-    """La matriz de las siete carteras, sellada. `activos[a]`: `inicio` (fecha), `dataset_id`,
-    `tf_base`, `corte` (el del holdout, ISO) y `primer_ts`. `hipotesis`: las que se miden (solo para
-    pruebas; la campaña real lleva las siete). Una hipótesis solo lleva los activos de su universo
-    que estén en `activos`."""
+    """La matriz de las siete carteras, sellada. `activos[a]`: `dataset_id`, `tf_base`, `corte` (el
+    del holdout, ISO), `primer_ts` (el primer dato) y, si se quieren fijar a mano, `inicio` (donde
+    empieza el descubrimiento) e `inicio_fiable`. `hipotesis`: las que se miden (solo para pruebas;
+    la campaña real lleva las siete).
+
+    **Los tramos de cada activo** (decisión de Adrián, plan §1):
+
+    - *Inicio fiable* (`inicio_fiable`): de `numeros.json`, o el de `INICIOS_DEFECTO`, o el primer
+      dato. Las divisas y el oro descubren desde ahí.
+    - *Los índices* descubren con **los datos que haya antes de 2018**, aunque no lleguen a la
+      densidad del inicio fiable: si empiezan antes, el tramo va marcado `poco_fiable`. Con menos de
+      `min_dias_descubrimiento` días (o ninguno) el activo sale `sin_descubrimiento`: sin métricas
+      ni calibración, y la hipótesis se puede elegir igual (su factor de riesgo es la media de los
+      demás miembros: el informe lo dice).
+    - *La confirmación* de cada activo empieza en `confirmacion_desde` o en su inicio fiable, lo que
+      sea más tarde, y acaba en el corte del holdout.
+    """
     malos = [a for a in activos if a not in gd.ACTIVOS]
     if malos:
         raise ErrorSpot(f"activos que no son del plan: {', '.join(malos)}")
-    ya = ya_miradas or YaMiradas()
-    if exigir_numeros and ya.estado != "leido":
+    num = numeros or Numeros()
+    if exigir_numeros and num.estado != "leido":
         raise ErrorSpot(
             f"no está {RUTA_NUMEROS}: sin lo ya mirado desde 2018 no se fija la matriz real"
         )
     cal = parametros["calibracion"]
+    minimo = int(parametros["min_dias_descubrimiento"])
     tramos: dict[str, dict[str, Any]] = {}
     for a in [x for x in gd.ACTIVOS if x in activos]:
         info = activos[a]
-        inicio, corte = info["inicio"], info["corte"]
-        if not _fecha(inicio) < _fecha(confirmacion_desde) < _fecha(corte):
-            raise ErrorSpot(f"{a}: hace falta inicio < confirmación ({confirmacion_desde}) < corte")
-        partida = not _fecha(inicio) < _fecha(cal["corte"]) < _fecha(confirmacion_desde)
-        corte_cal = _mitad(inicio, confirmacion_desde) if partida else cal["corte"]
+        corte = info["corte"]
+        primer_dia = info["primer_ts"][:10]
+        fiable = (
+            info.get("inicio_fiable")
+            or num.inicios_fiables.get(a)
+            or INICIOS_DEFECTO.get(a)
+            or primer_dia
+        )
+        es_indice = a in gd.ACTIVOS_INDICES
+        desde = info.get("inicio") or (primer_dia if es_indice else fiable)
+        conf_desde = max(confirmacion_desde, fiable)
+        if not _fecha(conf_desde) < _fecha(corte):
+            raise ErrorSpot(f"{a}: la confirmación ({conf_desde}) empieza tras el corte")
+        dias = (_fecha(confirmacion_desde) - _fecha(desde)).days
+        sin_desc = dias < minimo
+        partida = False
+        corte_cal = None
+        if not sin_desc:
+            partida = not _fecha(desde) < _fecha(cal["corte"]) < _fecha(confirmacion_desde)
+            corte_cal = _mitad(desde, confirmacion_desde) if partida else cal["corte"]
         tramos[a] = {
-            "inicio": inicio,
-            "descubrimiento": {"desde": inicio, "hasta": confirmacion_desde},
-            "confirmacion": {"desde": confirmacion_desde, "hasta": corte},  # hasta: el holdout
-            "calibracion": {
-                "descubrimiento": {"desde": inicio, "hasta": corte_cal},
+            "inicio": desde,
+            "inicio_fiable": fiable,
+            "primer_dato": primer_dia,
+            "poco_fiable": (not sin_desc) and _fecha(desde) < _fecha(fiable),
+            "sin_descubrimiento": sin_desc,
+            "descubrimiento": None if sin_desc else {"desde": desde, "hasta": confirmacion_desde},
+            "confirmacion": {"desde": conf_desde, "hasta": corte},  # hasta: el holdout
+            "calibracion": None
+            if sin_desc
+            else {
+                "descubrimiento": {"desde": desde, "hasta": corte_cal},
                 "confirmacion": {"desde": corte_cal, "hasta": confirmacion_desde},
                 "partida_a_la_mitad": partida,  # un activo corto: la calibración es ruido
             },
@@ -235,25 +275,28 @@ def construir_matriz_d1(
             if a not in tramos:
                 continue
             g = gd.montar(h, a, parametros["riesgo_pct"])
-            marca = (a, h.entrada.familia) in ya.parejas
             combos.append(
                 {
                     "id": g.clave, "hipotesis": h.id, "activo": a, "entrada": g.entrada.nombre,
                     "familia": h.entrada.familia, "lado": g.lado, "salida": g.salida,
-                    "hash_grafo": g.hash, "ya_mirada": marca,
+                    "hash_grafo": g.hash, "ya_mirada": (a, h.id) in num.parejas,
+                    "sin_descubrimiento": tramos[a]["sin_descubrimiento"],
+                    "poco_fiable": tramos[a]["poco_fiable"],
                 }
             )  # fmt: skip
             miembros.append(g.clave)
         if not miembros:
             continue
-        marcados = [c["id"] for c in combos if c["hipotesis"] == h.id and c["ya_mirada"]]
         if len(miembros) > cs.MAX_COMPONENTES:
             raise ErrorSpot(f"{h.id}: {len(miembros)} miembros (el máximo es {cs.MAX_COMPONENTES})")
+        propios = [c for c in combos if c["hipotesis"] == h.id]
         carteras.append(
             {
                 "hipotesis": h.id, "nombre": h.nombre, "fuente": h.fuente, "universo": h.universo,
                 "familia": h.entrada.familia, "lados": list(h.lados), "miembros": miembros,
-                "ya_miradas": marcados,
+                "ya_miradas": [c["id"] for c in propios if c["ya_mirada"]],
+                "sin_descubrimiento": [c["id"] for c in propios if c["sin_descubrimiento"]],
+                "poco_fiables": [c["id"] for c in propios if c["poco_fiable"]],
             }
         )  # fmt: skip
     ids = [c["id"] for c in combos]
@@ -272,17 +315,19 @@ def construir_matriz_d1(
             "tramos": tramos,
             "numeros": {
                 "ruta": RUTA_NUMEROS,
-                "estado": ya.estado,
-                "hash": ya.hash,
-                "familias_sin_mapa": list(ya.sin_mapa),
+                "estado": num.estado,
+                "hash": num.hash,
+                "inicios_fiables": dict(sorted(num.inicios_fiables.items())),
             },
-            "parejas_ya_miradas": sorted([a, f] for a, f in ya.parejas),
+            "parejas_ya_miradas": sorted([a, h] for a, h in num.parejas),
             "combinaciones": combos,
             "carteras": carteras,
             "totales": {
                 "combinaciones": len(combos),
                 "pruebas": len(carteras),  # las pruebas de la campaña: una por cartera
                 "ya_miradas": sum(c["ya_mirada"] for c in combos),
+                "sin_descubrimiento": sum(c["sin_descubrimiento"] for c in combos),
+                "poco_fiables": sum(c["poco_fiable"] for c in combos),
                 "por_activo": por_activo,
             },
             "reglas": {
@@ -296,6 +341,8 @@ def construir_matriz_d1(
                 "p_referencia": "H1–H5: la referencia de signo al azar; H6–H7: el mayor de los p "
                 "de las dos referencias de ADR-0005 (en D1, por trimestre y día de la semana)",
                 "eleccion": "una hipótesis o ninguna (ADR-0063: su cartera, hasta 10 miembros)",
+                "sin_descubrimiento": "sin métricas; factor de riesgo = la media de los demás "
+                "miembros de su cartera",
             },
         }
     )
@@ -322,6 +369,30 @@ def cartera_de(mz: dict[str, Any], hipotesis: str) -> dict[str, Any]:
         if c["hipotesis"] == hipotesis:
             return dict(c)
     raise ErrorSpot(f"{hipotesis}: no es una cartera de la matriz")
+
+
+def con_descubrimiento(mz: dict[str, Any]) -> list[dict[str, Any]]:
+    """Las combinaciones que se miden en el descubrimiento y la calibración (las que tienen
+    tramo de descubrimiento)."""
+    return [c for c in mz["combinaciones"] if not c.get("sin_descubrimiento")]
+
+
+def factores_cartera(
+    candidatas: dict[str, Candidata | None], ids: list[str], vol_objetivo: float
+) -> tuple[np.ndarray, list[str]]:
+    """El factor de riesgo de cada miembro (en el orden de `ids`): el riesgo igualado con lo del
+    descubrimiento para los que lo tienen (`cs.riesgo_igualado`) y, para los que no (sin
+    descubrimiento, o sin variación), la **media** de los demás. Sin ninguno con descubrimiento no
+    se puede igualar el riesgo. Da también el origen de cada factor."""
+    con = [i for i in ids if (c := candidatas.get(i)) is not None and c.vol > 0]
+    if not con:
+        raise ErrorSpot("ningún miembro tiene descubrimiento: no se puede igualar el riesgo")
+    f = cs.riesgo_igualado([candidatas[i] for i in con], vol_objetivo)  # type: ignore[misc]
+    por_id = dict(zip(con, (float(x) for x in f), strict=True))
+    relleno = float(np.mean(f))
+    out = np.array([por_id.get(i, relleno) for i in ids])
+    origen = ["descubrimiento" if i in por_id else "media de la cartera" for i in ids]
+    return out, origen
 
 
 # --- El contraste de una cartera ------------------------------------------------------------------
@@ -367,31 +438,39 @@ def _fila_cartera(
     p = mz["parametros"]
     vol = float(p["vol_objetivo"])
     ids = list(cart["miembros"])
-    faltan = [i for i in ids if i not in ligeras]
+    por_id = {c["id"]: c for c in mz["combinaciones"]}
+    sin_desc = [i for i in ids if por_id[i].get("sin_descubrimiento")]
+    medibles = [i for i in ids if i not in sin_desc]
+    faltan = [i for i in medibles if i not in ligeras]
     if faltan:
         raise ErrorSpot(
             f"faltan {len(faltan)} medidas del descubrimiento (la primera: {faltan[0]})"
         )
-    con_vol = [i for i in ids if float(np.std(ligeras[i].rend)) > 0]
-    sin_vol = [i for i in ids if i not in con_vol]
+    con_vol = [i for i in medibles if float(np.std(ligeras[i].rend)) > 0]
+    sin_vol = [i for i in medibles if i not in con_vol]
     fila: dict[str, Any] = {
         "hipotesis": cart["hipotesis"], "nombre": cart["nombre"], "universo": cart["universo"],
         "fuente": cart["fuente"], "n_miembros": len(ids), "sin_variacion": sin_vol,
+        "sin_descubrimiento": sin_desc, "poco_fiables": list(cart.get("poco_fiables", [])),
+        "ya_miradas": sorted(ya & set(ids)),
     }  # fmt: skip
     if not con_vol:
-        return {**fila, "miembros": [], "motivos": ["sin_miembros"], "candidata": False,
+        return {**fila, "miembros": [], "motivos": ["sin_descubrimiento"], "candidata": False,
                 "p": 1.0, "p_por_referencia": {}, "p_sin_ya_miradas": None, "q_bh": 1.0,
                 "n_operaciones": 0, "sharpe": 0.0, "sharpe_a": 0.0, "sharpe_b": 0.0,
                 "minimo_sharpe": 0.0, "coste_pct_bruta": float("inf"),
-                "positivo_spread_x15": False, "ya_miradas": [], "n_stops": 0,
+                "positivo_spread_x15": False, "n_stops": 0, "factores_sin_ya_miradas": None,
                 "comprar_y_mantener": None}  # fmt: skip
+    cand = {i: ligeras[i].candidata(ya_mirada=i in ya) if i in con_vol else None for i in ids}
+    f_todos, origen = factores_cartera(cand, ids, vol)
+    f_de = dict(zip(ids, (float(x) for x in f_todos), strict=True))
     lig = [ligeras[i] for i in con_vol]
-    cands = [ligeras[i].candidata(ya_mirada=i in ya) for i in con_vol]
-    f = cs.riesgo_igualado(cands, vol)
+    cands = [cand[i] for i in con_vol]
+    f = np.array([f_de[i] for i in con_vol])
     semilla = cb.semilla_de(p["semilla"], "descubrimiento", cart["hipotesis"])
     kw = {"bloque": int(p["bloque"]), "remuestreos": int(p["remuestreos_cartera"])}
     p_cart, por_tipo = _p_de_cartera(lig, f, semilla=semilla, **kw)
-    dias, rend = cs.combinar([(c.dias, c.rend) for c in cands], f)
+    dias, rend = cs.combinar([(c.dias, c.rend) for c in cands], f)  # type: ignore[union-attr]
     total = Candidata.de_serie(cart["hipotesis"], "", "ambos", cart["familia"], dias, rend,
                                np.ones(len(dias), bool), int(dias[-1]))  # fmt: skip
     # Coste y diferencial de la cartera entera: las sumas, ponderadas por el factor de riesgo.
@@ -404,33 +483,40 @@ def _fila_cartera(
         all(v is not None for v in netos)
         and float(np.sum(f * np.array([v if v is not None else 0.0 for v in netos]))) > 0
     )
-    # Sin las «ya mirada» (la puerta P1-a se juzga con la cartera sin ellas).
-    limpias = [i for i in con_vol if i not in ya]
+    # Sin las «ya mirada» (la puerta P1-a se juzga con la cartera sin ellas): se reigualan los
+    # que quedan, y los que no tienen descubrimiento llevan la media de esos.
+    limpias = [i for i in ids if i not in ya]
+    limpias_vol = [i for i in con_vol if i not in ya]
     p_sin: float | None = None
-    f_sin: list[float] | None = None
-    if ya & set(con_vol) and limpias:
-        cl = [ligeras[i].candidata() for i in limpias]
-        fl = cs.riesgo_igualado(cl, vol)
-        p_sin = _p_de_cartera([ligeras[i] for i in limpias], fl, semilla=semilla, **kw)[0]
-        f_sin = [float(x) for x in fl]
-    elif not (ya & set(con_vol)):
+    f_sin: dict[str, float] | None = None
+    if not (ya & set(ids)):
         p_sin = p_cart
+    elif limpias_vol:
+        fl, _ = factores_cartera({i: cand[i] for i in limpias}, limpias, vol)
+        f_sin = dict(zip(limpias, (float(x) for x in fl), strict=True))
+        p_sin = _p_de_cartera(
+            [ligeras[i] for i in limpias_vol], np.array([f_sin[i] for i in limpias_vol]),
+            semilla=semilla, **kw,
+        )[0]  # fmt: skip
     bh = None
     if all("comprar_y_mantener" in x.descriptivo for x in lig):
         _, r_bh = cs.combinar([(x.dias, x.descriptivo["comprar_y_mantener"]) for x in lig], f)
         bh = {"sharpe": cs.sharpe_anual(r_bh), "media_diaria": float(np.mean(r_bh))}
     fila |= {
         "miembros": [
-            {"id": i, "activo": ligeras[i].simbolo, "ya_mirada": i in ya, "factor_riesgo": float(x),
-             "n_operaciones": ligeras[i].n_operaciones, "sharpe": ligeras[i].sharpe,
-             "n_stops": ligeras[i].n_stops}
-            for i, x in zip(con_vol, f, strict=True)
+            {"id": i, "activo": por_id[i]["activo"], "ya_mirada": i in ya,
+             "sin_descubrimiento": i in sin_desc, "poco_fiable": bool(por_id[i].get("poco_fiable")),
+             "factor_riesgo": f_de[i], "origen_factor": o,
+             "n_operaciones": ligeras[i].n_operaciones if i in ligeras else 0,
+             "sharpe": ligeras[i].sharpe if i in ligeras else None,
+             "n_stops": ligeras[i].n_stops if i in ligeras else 0}
+            for i, o in zip(ids, origen, strict=True)
         ],
         "n_operaciones": int(n.sum()), "sharpe": cs.sharpe_anual(rend),
         "sharpe_a": total.sharpe_a, "sharpe_b": total.sharpe_b,
         "minimo_sharpe": total.minimo_sharpe, "vol_diaria": float(np.std(rend, ddof=1)),
         "p": p_cart, "p_por_referencia": por_tipo, "p_sin_ya_miradas": p_sin,
-        "factores_sin_ya_miradas": f_sin, "ya_miradas": sorted(ya & set(con_vol)),
+        "factores_sin_ya_miradas": f_sin,
         "coste_pct_bruta": coste_pct, "positivo_spread_x15": bool(positivo),
         "n_stops": int(sum(x.n_stops for x in lig)), "comprar_y_mantener": bh,
     }  # fmt: skip
@@ -439,8 +525,8 @@ def _fila_cartera(
 
 def motivos_cartera(fila: dict[str, Any], mz: dict[str, Any]) -> list[str]:
     """Los filtros del plan §4 que no pasa una cartera."""
-    if fila.get("motivos") == ["sin_miembros"]:
-        return ["sin_miembros"]
+    if fila.get("motivos") == ["sin_descubrimiento"]:
+        return ["sin_descubrimiento"]
     mot: list[str] = []
     if fila["sharpe_a"] <= cs.MIN_SHARPE_MITAD or fila["sharpe_b"] <= cs.MIN_SHARPE_MITAD:
         mot.append("sharpe_mitades")
@@ -549,6 +635,20 @@ def informe_descubrimiento_d1_md(d: dict[str, Any], mz: dict[str, Any]) -> str:
     if ya:
         out += ["", "## Miembros «ya mirada» (la puerta P1-a se juzga sin ellos)", ""]
         out += [f"- {f['hipotesis']}: {', '.join(f['ya_miradas'])}" for f in ya]
+    pf = [f for f in d["filas"] if f.get("poco_fiables")]
+    sd = [f for f in d["filas"] if f.get("sin_descubrimiento")]
+    if pf or sd:
+        out += ["", "## Descubrimiento de los índices (decisión de Adrián)", ""]
+        out += [
+            f"- {f['hipotesis']}: datos anteriores al inicio fiable (poco fiables): "
+            f"{', '.join(f['poco_fiables'])}"
+            for f in pf
+        ]
+        out += [
+            f"- {f['hipotesis']}: sin descubrimiento (sin métricas; su riesgo es la media de los "
+            f"demás): {', '.join(f['sin_descubrimiento'])}"
+            for f in sd
+        ]
     out += ["", NOTA, ""]
     return "\n".join(out)
 
@@ -560,8 +660,10 @@ def construir_eleccion_d1(
     mz: dict[str, Any], desc: dict[str, Any], hipotesis: str | None, origen: str = "manual"
 ) -> dict[str, Any]:
     """La elección sellada: **una** hipótesis (su cartera, con los factores de riesgo del
-    descubrimiento) o ninguna (`hipotesis: None`: la confirmación no se abre). Los avisos dicen lo
-    que la elegida no cumple (la elección sigue siendo de Adrián)."""
+    descubrimiento; los miembros sin descubrimiento llevan la media de los demás) o ninguna
+    (`hipotesis: None`: la confirmación no se abre). Los avisos dicen lo que la elegida no cumple
+    (la elección sigue siendo de Adrián). Sin ningún miembro con descubrimiento no se puede
+    igualar el riesgo."""
     comunes: dict[str, Any] = {
         "version": VERSION, "fase": FASE, "huella_matriz": mz["hash"],
         "huella_descubrimiento": desc["hash"], "origen": origen,
@@ -573,27 +675,34 @@ def construir_eleccion_d1(
     if fila is None:
         raise ErrorSpot(f"{hipotesis}: no es una cartera de la matriz")
     if not fila["miembros"]:
-        raise ErrorSpot(f"{hipotesis}: no tiene miembros con variación en el descubrimiento")
+        raise ErrorSpot(
+            f"{hipotesis}: ningún miembro tiene descubrimiento: no se puede igualar el riesgo"
+        )
     cart = cartera_de(mz, hipotesis)
     if len(fila["miembros"]) > cs.MAX_COMPONENTES:
         raise ErrorSpot(f"{hipotesis}: más de {cs.MAX_COMPONENTES} miembros")
     por_id = {c["id"]: c for c in mz["combinaciones"]}
     avisos: list[dict[str, Any]] = []
+
+    def aviso(codigo: str, comps: list[str], texto: str) -> None:
+        avisos.append({"codigo": codigo, "componentes": comps, "texto": texto})
+
     if fila["motivos"]:
-        avisos.append(
-            {"codigo": "no_candidata", "componentes": [], "texto":
-             f"{hipotesis} no es candidata del descubrimiento: {', '.join(fila['motivos'])}"}
-        )  # fmt: skip
+        aviso("no_candidata", [], f"{hipotesis} no es candidata del descubrimiento: "
+              f"{', '.join(fila['motivos'])}")  # fmt: skip
     for i in fila["ya_miradas"]:
-        avisos.append(
-            {"codigo": "ya_mirada", "componentes": [i], "texto":
-             f"{i}: pareja activo-familia ya mirada desde 2018: P1-a se juzga sin ella"}
-        )  # fmt: skip
+        aviso("ya_mirada", [i], f"{i}: pareja activo-hipótesis ya mirada desde 2018: P1-a se "
+              "juzga sin ella")  # fmt: skip
+    if fila["sin_descubrimiento"]:
+        sd = fila["sin_descubrimiento"]
+        aviso("sin_descubrimiento", sd, f"sin descubrimiento (sin métricas; su riesgo es la "
+              f"media de los demás): {sd}")  # fmt: skip
+    if fila["poco_fiables"]:
+        aviso("poco_fiable", fila["poco_fiables"], "descubrimiento con datos anteriores al inicio "
+              f"fiable (poco fiables): {fila['poco_fiables']}")  # fmt: skip
     if fila["sin_variacion"]:
-        avisos.append(
-            {"codigo": "sin_variacion", "componentes": fila["sin_variacion"], "texto":
-             f"sin variación en el descubrimiento (fuera de la cartera): {fila['sin_variacion']}"}
-        )  # fmt: skip
+        aviso("sin_variacion", fila["sin_variacion"], "sin variación en el descubrimiento: "
+              f"{fila['sin_variacion']}")  # fmt: skip
     return sellar(
         {
             **comunes,
@@ -601,7 +710,8 @@ def construir_eleccion_d1(
             "nombre": cart["nombre"],
             "componentes": [
                 {"id": m["id"], "hash_grafo": por_id[m["id"]]["hash_grafo"],
-                 "ya_mirada": bool(m["ya_mirada"]), "factor_riesgo": float(m["factor_riesgo"])}
+                 "ya_mirada": bool(m["ya_mirada"]), "factor_riesgo": float(m["factor_riesgo"]),
+                 "origen_factor": m["origen_factor"]}
                 for m in fila["miembros"]
             ],
             "factores_sin_ya_miradas": fila["factores_sin_ya_miradas"],
@@ -676,7 +786,7 @@ class CalibracionHipotesis:
         )
 
 
-def _p_con_efecto(
+def p_con_efecto(
     universo: list[ComponenteSintetico], ids: list[str], efecto: float, *, vol_objetivo: float,
     remuestreos: int, semilla: int, bloque: int,
 ) -> float:  # fmt: skip
@@ -694,3 +804,39 @@ def _p_con_efecto(
     rc = plantar_efecto(rc, efecto, vol=float(np.std(r_desc, ddof=1)))
     return contraste_cartera(dc, rc, dr, rr, bloque=bloque, remuestreos=remuestreos,
                              semilla=semilla).p  # fmt: skip
+
+
+def contraste_de_confirmacion(
+    conf: dict[str, Ligera],
+    ids: list[str],
+    factores: np.ndarray,
+    ya: set[str],
+    f_sin_ya: dict[str, float] | None,
+    tipo: str,
+    *,
+    bloque: int,
+    remuestreos: int,
+    semilla: int,
+) -> dict[str, Any]:
+    """El contraste de la cartera confirmada contra su referencia `tipo`, a los factores de riesgo
+    del descubrimiento (`factores`, en el orden de `ids`, con la media para los que no tienen), y,
+    si hay «ya mirada», el mismo sin ellas con sus factores reigualados (`f_sin_ya`); la puerta
+    P1-a usa ese. Da el p, el Sharpe de la confirmación y la diferencia diaria media."""
+    lig = [conf[i] for i in ids]
+    c = contraste_de_cartera(lig, factores, tipo, bloque=bloque, remuestreos=remuestreos,
+                             semilla=semilla)  # fmt: skip
+    _, rc = cs.combinar([(x.dias, x.rend) for x in lig], factores)
+    out: dict[str, Any] = {"p": c.p, "media_diaria": c.media, "dias": c.n,
+                           "sharpe": cs.sharpe_anual(rc)}  # fmt: skip
+    limpias = [i for i in ids if i not in ya]
+    if not (ya & set(ids)):
+        out |= {"p_sin_ya_miradas": c.p, "p_p1a": c.p, "sharpe_puerta": out["sharpe"]}
+    elif limpias and f_sin_ya is not None:
+        fl = np.array([f_sin_ya[i] for i in limpias])
+        cl = contraste_de_cartera([conf[i] for i in limpias], fl, tipo, bloque=bloque,
+                                  remuestreos=remuestreos, semilla=semilla)  # fmt: skip
+        _, rl = cs.combinar([(conf[i].dias, conf[i].rend) for i in limpias], fl)
+        out |= {"p_sin_ya_miradas": cl.p, "p_p1a": cl.p, "sharpe_puerta": cs.sharpe_anual(rl)}
+    else:  # todo lo elegido es «ya mirada»: no hay nada que juzgar
+        out |= {"p_sin_ya_miradas": None, "p_p1a": 1.0, "sharpe_puerta": None}
+    return out

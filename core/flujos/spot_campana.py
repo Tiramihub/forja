@@ -448,7 +448,7 @@ def tiempos(
     dos veces."""
     mz = leer_matriz(matriz_ruta)
     tp = mz["parametros"]["tiempos"]
-    ids = sorted(c["id"] for c in mz["combinaciones"])
+    ids = sorted(c["id"] for c in mz["combinaciones"] if not c.get("sin_descubrimiento"))
     n = min(int(tp["n"]), len(ids))
     elegidas = sorted(
         ids[i] for i in np.random.default_rng(tp["semilla"]).choice(len(ids), n, replace=False)
@@ -462,7 +462,7 @@ def tiempos(
     ctx = [r["contexto_s"] for r in res]
     media = float(np.mean(seg))
     ctx_medio = float(np.mean(ctx))
-    total = len(mz["combinaciones"])
+    total = len(ids)
     n_activos = len(mz["tramos"])
     sec = n_activos * ctx_medio + total * media
     cal = mz["parametros"]["calibracion"]
@@ -553,7 +553,9 @@ def calibrar(
     vuelta falló y no se repitió ya). Con una matriz de la fase 18, `calibrar_d1`: por cartera."""
     mz = leer_matriz(matriz_ruta)
     if cd.fase_de(mz) == 18:
-        return calibrar_d1(
+        from core.flujos import spot_d1
+
+        return spot_d1.calibrar_d1(
             almacen=almacen, mz=mz, salida=salida, workers=workers, repeticion=repeticion,
             progreso=progreso,
         )  # fmt: skip
@@ -682,10 +684,13 @@ def descubrir(
 ) -> dict[str, Any]:
     """Mide las 416 en el tramo de descubrimiento (cuentan como selección) y escribe el informe
     con todas las combinaciones, las candidatas, la marca «ya mirada» y la cartera propuesta.
-    Reanudable por combinación. Con una matriz de la fase 18 (siete carteras en D1), `descubrir_d1`."""
+    Reanudable por combinación. Con una matriz de la fase 18 (siete carteras en D1):
+    `descubrir_d1`."""
     mz = leer_matriz(matriz_ruta)
     if cd.fase_de(mz) == 18:
-        return descubrir_d1(
+        from core.flujos import spot_d1
+
+        return spot_d1.descubrir_d1(
             almacen=almacen, mz=mz, salida=salida, salida_md=salida_md, workers=workers,
             progreso=progreso,
         )  # fmt: skip
@@ -730,7 +735,9 @@ def elegir(
     mz = leer_matriz(matriz_ruta)
     desc = leer_descubrimiento(descubrimiento_ruta, mz)
     if cd.fase_de(mz) == 18:
-        return elegir_d1(
+        from core.flujos import spot_d1
+
+        return spot_d1.elegir_d1(
             almacen=almacen, mz=mz, desc=desc, componentes=componentes, salida=salida,
             confirmacion_ruta=confirmacion_ruta,
         )  # fmt: skip
@@ -959,12 +966,14 @@ def confirmar(
     Se niega si la elección no está en un commit sin cambios (`comprobar_commiteado`) o si ya hay
     un resultado de confirmación; con `segundo_uso` repite la medida en una carpeta aparte, la
     marca como segundo uso y publica las dos (`confirmacion-2.json`). Una confirmación cortada se
-    reanuda donde quedó: no cuenta como segundo uso hasta que escribe su resultado. Con una matriz de
-    la fase 18, `confirmar_d1` (con el swap de la ficha y con swap cero)."""
+    reanuda donde quedó: no cuenta como segundo uso hasta que escribe su resultado. Con una
+    matriz de la fase 18, `confirmar_d1` (con el swap de la ficha y con swap cero)."""
     mz = leer_matriz(matriz_ruta)
     desc = leer_descubrimiento(descubrimiento_ruta, mz)
     if cd.fase_de(mz) == 18:
-        return confirmar_d1(
+        from core.flujos import spot_d1
+
+        return spot_d1.confirmar_d1(
             almacen=almacen, registro=registro, mz=mz, desc=desc, eleccion_ruta=eleccion_ruta,
             salida=salida, repo=repo, segundo_uso=segundo_uso, workers=workers, progreso=progreso,
         )  # fmt: skip
@@ -1134,7 +1143,7 @@ def _registrar_cartera(
     el: dict[str, Any],
     medidas: dict[str, MedidaSpot],
     ids: list[str],
-    r: ResultadoCadena,
+    r: Any,  # algo con `.factores` (un `ResultadoCadena` en la fase 17)
     p: float,
     sharpe: float,
     uso: int,
@@ -1367,7 +1376,9 @@ def escribir_informe(
 ) -> Path:
     mz = leer_matriz(matriz_ruta)
     if cd.fase_de(mz) == 18:
-        return escribir_informe_d1(
+        from core.flujos import spot_d1
+
+        return spot_d1.escribir_informe_d1(
             mz=mz, salida=salida, tiempos_ruta=tiempos_ruta, calibracion_ruta=calibracion_ruta,
             descubrimiento_ruta=descubrimiento_ruta, eleccion_ruta=eleccion_ruta,
             confirmacion_ruta=confirmacion_ruta,
