@@ -142,6 +142,13 @@ def _d1(mz: dict[str, Any]) -> bool:
     return bool(mz.get("parametros", {}).get("medida", {}).get("d1", False))
 
 
+def _signo_permutacion(mz: dict[str, Any]) -> bool:
+    """`parametros.medida.referencia_signo == "permutacion"`: la referencia de H1–H5 reparte al azar
+    los signos de la propia regla (conserva su proporción de largos y cortos) en vez de sortearlos
+    al 50 %. Con `True` (lo de antes) es la moneda al 50 %."""
+    return bool(mz.get("parametros", {}).get("medida", {}).get("referencia_signo") == "permutacion")
+
+
 def _manifiesto(mz: dict[str, Any]) -> str:
     return "docs/spot18/matriz.json" if cd.fase_de(mz) == 18 else "docs/spot/matriz.json"
 
@@ -250,7 +257,7 @@ def _medir(ctx: Contexto, g: GrafoSpot, mz: dict[str, Any], it: dict[str, Any]) 
             ctx, g, desde, hasta, tramo=tramo, seleccion=False, semilla=it["semilla"],
             sorteos=c["sorteos"], remuestreos=c["remuestreos_combo"], con_spread_x15=False,
             con_referencias=not d, con_sin_costes=False, barajar=it["semilla"],
-            referencia_con_costes=con_costes, d1=_d1(mz),
+            referencia_con_costes=con_costes, d1=_d1(mz), permutacion=_signo_permutacion(mz),
         )  # fmt: skip
     if it["tipo"] == "confirmacion_sin_swap":  # el mismo tramo con el swap de la ficha a cero
         ctx = sin_swap(ctx)
@@ -258,6 +265,7 @@ def _medir(ctx: Contexto, g: GrafoSpot, mz: dict[str, Any], it: dict[str, Any]) 
         ctx, g, desde, hasta, tramo=tramo, seleccion=seleccion,
         semilla=cb.semilla_de(p["semilla"], "medida", g.clave), sorteos=p["sorteos"],
         remuestreos=p["remuestreos"], referencia_con_costes=con_costes, d1=_d1(mz),
+        permutacion=_signo_permutacion(mz),
     )  # fmt: skip
 
 

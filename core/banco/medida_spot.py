@@ -381,6 +381,7 @@ def _referencia_signo(
     sorteos: int,
     semilla: int,
     coste_r: float = 0.0,
+    permutacion: bool = False,
 ) -> np.ndarray:
     """La referencia de signo al azar (ADR-0065), día a día: las **mismas posiciones** (las mismas
     barras base de entrada, la distancia del stop del tamaño, la duración y el tamaño de la regla)
@@ -394,7 +395,10 @@ def _referencia_signo(
     escala = g.riesgo_pct / 100.0 / sorteos
     for f0 in range(0, sorteos, filas):
         f = min(filas, sorteos - f0)
-        signo = rng.integers(0, 2, (f, n_pos)) * 2.0 - 1.0
+        if permutacion:  # los mismos signos de la regla, repartidos al azar entre sus posiciones
+            signo = rng.permuted(np.tile(pos.d.astype(float), (f, 1)), axis=1)
+        else:
+            signo = rng.integers(0, 2, (f, n_pos)) * 2.0 - 1.0
         res, xi = gemelos_k(
             m, r, cfg, np.tile(pos.k, f), signo.ravel(), np.tile(pos.dist_stop, f),
             np.tile(pos.dist_obj, f), np.tile(pos.orden, f), np.tile(pos.duracion, f),
@@ -513,6 +517,7 @@ def medir_combinacion(
     barajar: int | None = None,
     referencia_con_costes: bool = False,
     d1: bool = False,
+    permutacion: bool = False,
 ) -> MedidaSpot:
     """Una combinación en `[desde, hasta)` de `ctx` (un activo, su ficha y sus datos antes del corte
     del holdout). `tramo`: la etiqueta del registro («is» el descubrimiento, «oos» la confirmación,
@@ -608,7 +613,9 @@ def medir_combinacion(
             marca_costes = marca_costes | {"referencia.d1": VERSION_MEDIDA_D1}
         lg = lados(g.grafo)
         if d1 and len(lg) == 2:  # dos lados: el signo al azar sustituye a ADR-0005 (ADR-0065)
-            r_signo = _referencia_signo(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r)
+            r_signo = _referencia_signo(
+                m, r, cfg, g, pos, dias, sorteos, semilla, coste_r, permutacion
+            )
             referencias["signo"] = SerieReferencia(
                 "signo", r_signo, len(pos), _p_contra(rend, r_signo, semilla + 1, remuestreos)
             )
@@ -616,7 +623,8 @@ def medir_combinacion(
                 _prueba(
                     ctx, g, cfg, "azar", tramo, desde, hasta, False,
                     {"n": len(pos), "p": referencias["signo"].p}, semilla,
-                    {"referencia": "signo", "signo.sorteos": sorteos} | marca_costes
+                    {"referencia": "signo", "signo.sorteos": sorteos}
+                    | ({"signo.permutacion": 1} if permutacion else {}) | marca_costes
                     | (extra_base or {}),
                 )
             )  # fmt: skip

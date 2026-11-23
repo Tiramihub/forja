@@ -80,7 +80,9 @@ PARAMETROS_FASE18: dict[str, Any] = {
     "medida": {
         "version": 3,  # `medida_spot.VERSION_MEDIDA_D1`
         "referencia_con_costes": True,
-        "referencia_signo": True,  # H1–H5: signo al azar; H6–H7: ADR-0005 en D1
+        # H1–H5: True = signo al azar al 50 %; "permutacion" = los signos de la regla repartidos al
+        # azar entre sus posiciones (plan §3, propuesta). H6–H7: ADR-0005 en D1.
+        "referencia_signo": True,
         "d1": True,
     },
 }
