@@ -28,6 +28,14 @@
   **20**, con las mismas condiciones: sin P1-a no hay fase 19.
 - El carry queda fuera mientras no haya tipos de interés históricos aprobados por Adrián.
 
+**Cambio (2026-11-23, aprobado por Adrián antes del registro previo).** La referencia de H1–H5
+deja de ser la moneda al 50 % y pasa a ser la **rotación**: el calendario de posiciones de la regla,
+con sus signos y duraciones, desplazado en bloque un número de días al azar. La moneda no conserva
+los días que la regla pasa larga frente a corta, y con deriva la regla le ganaba sin saber nada
+(7 % de rechazos a 0,01 con señales barajadas); la rotación cumple el criterio en los cuatro nulos
+sintéticos y detecta mejor un efecto real (92 % frente a 62 %). Detalle en `docs/plan-fase-18.md`
+§3b.
+
 **Consecuencias.**
 - §15 de la especificación marca el cambio, y ADR-0005 lleva una nota que remite aquí.
 - La probabilidad de pasar P1-a es baja (del orden del 5 % o menos) y P1-b es prácticamente

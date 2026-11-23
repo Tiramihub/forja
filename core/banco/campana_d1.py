@@ -82,8 +82,8 @@ PARAMETROS_FASE18: dict[str, Any] = {
         "referencia_con_costes": True,
         # H1–H5: True = signo al azar al 50 %; "permutacion" = los signos de la regla repartidos al
         # azar entre sus posiciones; "rotacion" = los gemelos conservan signo y duración y se
-        # desplazan juntos (plan §3b, propuesta). H6–H7: ADR-0005 en D1.
-        "referencia_signo": True,
+        # desplazan juntos (plan §3b; la que aprobó Adrián el 2026-11-23). H6–H7: ADR-0005 en D1.
+        "referencia_signo": "rotacion",
         "d1": True,
     },
 }

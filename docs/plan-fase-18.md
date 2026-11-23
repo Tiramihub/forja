@@ -102,7 +102,7 @@ entra unos días antes o después gana casi lo mismo, y la prueba no vería nada
 - **Swap:** las posiciones de semanas pagan swap, y solo existe el de hoy. Se mide con el swap de la
   ficha **y** con swap cero; P1-a tiene que pasar con los dos.
 
-#### 3b. Propuesta para Adrián: la referencia de H1–H5 pasa a ser una rotación
+#### 3b. La referencia de H1–H5 es una rotación (aprobada por Adrián el 2026-11-23)
 *(Calibración sintética, D1, 200 semillas por caso y 40 en los efectos; `tests/calibration/test_calibracion_signo_al_azar.py`. Nada sobre datos reales.)*
 
 **La opción.** `parametros.medida.referencia_signo`: `true` (por defecto: la moneda al 50 % por

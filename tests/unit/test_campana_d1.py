@@ -427,9 +427,9 @@ def test_p1a_exige_pasar_con_y_sin_swap() -> None:
 def test_la_matriz_elige_la_referencia_de_signo_y_cambia_la_huella() -> None:
     from core.flujos import spot_campana as fs
 
-    assert fs._signo_modo(matriz()) == "moneda"
-    rot = matriz(parametros=cd.con_parametros_d1({"medida": {"referencia_signo": "rotacion"}}))
+    assert fs._signo_modo(matriz()) == "rotacion"  # la que aprobó Adrián (plan §3b)
+    mon = matriz(parametros=cd.con_parametros_d1({"medida": {"referencia_signo": True}}))
     per = matriz(parametros=cd.con_parametros_d1({"medida": {"referencia_signo": "permutacion"}}))
-    assert fs._signo_modo(rot) == "rotacion" and fs._signo_modo(per) == "permutacion"
-    assert len({matriz()["hash"], rot["hash"], per["hash"]}) == 3
+    assert fs._signo_modo(mon) == "moneda" and fs._signo_modo(per) == "permutacion"
+    assert len({matriz()["hash"], mon["hash"], per["hash"]}) == 3
     assert fs._signo_modo({"parametros": {}}) == "moneda"  # la fase 17
