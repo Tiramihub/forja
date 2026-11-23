@@ -1330,14 +1330,18 @@ trae de la fase 18 la cartera, con hasta 10 miembros, validada como una sola cue
 `docs/plan-fase-17.md`.
 
 - [x] P0b firmada
-- [ ] Comisión corregida con su ADR; golden y paridad comprobados
-- [ ] Números rehechos para los 8 activos
+- [x] Comisión corregida con su ADR (ADR-0064, propuesta); golden y paridad comprobados
+- [x] Números rehechos para los 8 activos
 - [x] ADR-0063 aprobado
-- [ ] Generador con caso conocido y prueba de lookahead por familia
-- [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
-- [ ] Registro previo en un commit anterior a la primera medida
-- [ ] Calibración con su tabla
-- [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+- [x] Generador con caso conocido y prueba de lookahead por familia
+- [x] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [x] Registro previo en un commit anterior a la primera medida
+- [x] Calibración con su tabla (aceptada por el umbral, decisión de Adrián)
+- [x] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+
+**Resultado (2026-11-23):** 0 candidatas de 416; la confirmación no se abre (decisión de Adrián).
+P1 no se cumple: la fase 18 no va y el objetivo se replantea con Adrián.
+
 
 ### Fase 18: escalera y reto (ADR-0062)
 

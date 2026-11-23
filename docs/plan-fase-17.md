@@ -221,14 +221,14 @@ detecta el 76 %, 1,0 y 1,5 el 100 %.
 
 - [x] P0b firmada (`docs/objetivo-1m/p0.md`)
 - [x] Comisión corregida con su ADR (ADR-0064, propuesta); golden y paridad comprobados
-- [ ] Números rehechos para los 8 activos
+- [x] Números rehechos para los 8 activos (`numeros.md`, versión 2)
 - [x] ADR-0063 aprobado
 - [x] Generador con caso conocido y prueba de lookahead por familia (`core/banco/generador_spot.py`: 13 entradas, 52 grafos por activo, 416 con los ocho)
 - [x] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
 - [x] El flujo de la campaña (`forja spot-campana`, pasos 7 a 10) programado con pruebas sobre un almacén sintético; sin ejecutar nada sobre datos reales
-- [ ] Registro previo en un commit anterior a la primera medida
-- [ ] Calibración con su tabla
-- [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+- [x] Registro previo en un commit anterior a la primera medida (c319792; rehecho en daa9a78 con el método v2, antes del descubrimiento)
+- [x] Calibración con su tabla (dos intentos que no pasan KS; aceptada por el umbral por Adrián, §6)
+- [x] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas (0 candidatas; Adrián decide no abrir la confirmación: P1-a y P1-b, no)
 
 ## El flujo de la campaña: `forja spot-campana`
 
@@ -269,3 +269,29 @@ pasaba siempre; reglas demasiado vagas; largo y corto a la vez es cobertura; fal
 después de abrir la confirmación.
 
 Todo lo anterior está corregido en esta versión, salvo lo que depende de Adrián (P0b) y de ADR-0063.
+
+## Resultado (2026-11-23)
+
+**La fase 17 cierra sin estrategia.** Las 416 combinaciones (13 entradas de evento × 2 lados × 2
+salidas × 8 activos, H1, costes con la comisión corregida y swap) se midieron en el tramo de
+descubrimiento (inicio fiable a 2017-12-31): **ninguna pasa los filtros del §3**. 388 tienen más de
+150 operaciones; ninguna de ellas tiene Sharpe > 0,3 en las dos mitades. Solo 69 de 416 ganan
+dinero; la mediana del Sharpe es −0,36; en las mejores, el coste se come del 60 % al 100 % de la
+ganancia bruta. Lo más cercano (EURUSD, RSI(14) en corto, salida a las 24 barras: 0,52 y 0,73 por
+mitades) tiene 123 operaciones en 14 años y q de BH 0,195. Por azar se esperaban 2 o 3 candidatas
+falsas; salieron 0. Informe: `docs/spot/descubrimiento.md` y `docs/spot/campana-spot.md`.
+
+- **La confirmación no se abrió**, por decisión de Adrián: el tramo de 2018 al corte del holdout
+  queda limpio para la próxima hipótesis. P1-a y P1-b: no.
+- **Calibración:** el primer intento descubrió que la referencia no pagaba comisión ni swap (contraste
+  conservador); se corrigió antes de medir. La repetición no pasó KS (p = 0,001) pero rechaza el
+  0,5 % a p < 0,01 sin ventaja; Adrián la aceptó por el umbral (§6). Detecta un Sharpe 0,6 el 76 %.
+- **Lo que queda hecho y sirve después:** la comisión en divisa de la cuenta (ADR-0064, en propuesta),
+  el generador spot en H1, la cartera como una cuenta con flotante intradía, el contraste por bloques
+  con la referencia con costes, el flujo `forja spot-campana`, el límite de cuentas a la vez por
+  empresa en la escalera.
+- **Según ADR-0062**, la fase 18 (escalera y reto) solo va si la 17 cumple P1: no va. Se replantea
+  con Adrián.
+
+Resultados sobre datos pasados.
+
