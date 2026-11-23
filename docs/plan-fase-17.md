@@ -119,6 +119,53 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 - Si la calibración sin ventaja falla, se repite una vez con 200 semillas nuevas escritas antes; si
   vuelve a fallar, se para y se avisa.
 
+**Cambio tras el primer intento de calibración (2026-11-23).** *Qué falló:* la calibración sin
+ventaja, con las señales barajadas y 200 semillas, dio KS p = 5e-21: los p finales de la cadena
+salían sesgados hacia 1 (media 0,71; el 31 % por encima de 0,9; el 1 % por debajo de 0,05). *Por
+qué:* la referencia de ADR-0005 que construye `medida_spot` llevaba el diferencial y el slippage,
+pero no la comisión ni el swap, que la regla sí paga; con señales al azar la regla siempre perdía
+frente a su referencia (en las 40 primeras semillas de ese intento, la diferencia media diaria de la
+cartera contra su referencia era de -3,5e-4, un error estándar por debajo de cero) y el contraste salía
+conservador, no calibrado. *Qué se cambió:* la referencia (azar y diaria) paga ahora, en cada
+entrada y en las mismas unidades (R × riesgo), la **comisión más el swap medios por operación de su
+regla en el mismo tramo**, calculados de las operaciones del motor (`medida_spot.coste_medio_r`,
+opción `referencia_con_costes`). Se probó antes el coste de cada gemelo con sus noches y su stop: la
+comisión sale idéntica, pero el swap no, porque los gemelos de las reglas de stop y objetivo salen
+también por el tiempo que duró la posición real y pagan casi la mitad; la media por operación no
+depende de eso y iguala por construcción lo que paga la regla. El motor, el control de beta de las
+demás fases y la propia regla no cambian. *Cuándo:* antes de medir nada del descubrimiento (la
+calibración solo usa el descubrimiento partido; no hay descubrimiento, elección ni confirmación).
+*Cómo no se mezcla:* los parámetros de la matriz llevan `medida: {version: 2, referencia_con_costes:
+true}`, así que su huella cambia (una matriz sin esa clave es de la versión 1); `forja spot-campana
+matriz --rehacer` la rehace solo cuando cambia la versión y nada más, avisa y guarda la matriz, los
+tiempos y la calibración anteriores en `docs/spot/anteriores/`; se niega a rehacerla si ya hay
+descubrimiento, elección o confirmación. Las pruebas de las referencias llevan la versión anotada
+en el registro. *Qué sigue:* la calibración fallida (versión 1) cuenta como la primera vuelta del
+plan, y la repetición que este permite (`calibrar --repeticion`) se hace con las 200 semillas
+nuevas ya escritas en el registro previo (`semilla_base_repeticion` = 50000), con el método nuevo.
+**Si vuelve a fallar, se para** y se avisa: no hay tercera vuelta.
+
+*La prueba rápida* (`tests/unit/test_referencia_con_costes.py`, universo sintético con comisión y
+swap distintos de cero y señales barajadas, semilla fija, unos 20 s): con la referencia de antes, el
+p por combinación (media 0,72; KS 9e-5) y el de la cadena (media 0,80; KS 5e-9; el 42 % por encima
+de 0,9) salen sesgados hacia 1; con la nueva, uniformes (combinación: media 0,47, KS 0,30; cadena:
+media 0,55, KS 0,47). Anotación: la referencia diaria (el control de beta de ADR-0005, que no se
+toca) tiene un desvío propio en esos datos (la regla le gana en media, p medio 0,29), que ya estaba
+antes del cambio y no viene de los costes; como `p_referencia` es el mayor de los dos p, no vuelve
+liberal el filtro por combinación, y la cadena solo usa la referencia al azar.
+
+*Una rareza del primer intento, explicada.* Con efecto plantado de Sharpe 0,6 la cartera salió con
+Sharpe medio -0,10 y el contraste «detectaba» el 44 %. No es un error: (1) el Sharpe de la cartera es
+absoluto y las entradas al azar pierden por costes (con las señales barajadas, la cartera de 10 sale
+con Sharpe -1,2; cifras de las 40 primeras semillas); (2) plantar 0,6 en unos 5 de los 10 componentes sube el Sharpe de la cartera unos
++1,1, no 0,6, porque son componentes poco correlacionados (5,4 × 0,6 / √10 ≈ 1,0), así que
+-1,2 + 1,1 ≈ -0,1; (3) el contraste no mide el Sharpe, mide la diferencia con la referencia, que
+también pierde por diferencial y slippage (media diaria -8,7e-4; su «Sharpe» de -2,9 es solo que su
+desviación es tres veces menor): la diferencia pasa de -3,5e-4 (sin efecto) a +7,8e-4 (con efecto,
+t = 2,15), y de ahí el p mediano de 0,013. Con la referencia corregida, el efecto 0,6 se detectará
+más (la diferencia ya no parte de un déficit de costes): es lo que dirá la repetición, no lo que se
+supone aquí.
+
 ### 7. Después de abrir la confirmación
 - Los resultados de cada componente son **descriptivos**: no se quita ni se cambia nada con ellos.
 - Si aparece un error después de abrirla, la repetición cuenta como segundo uso y se publican las
@@ -180,7 +227,7 @@ anterior (todos los JSON que enlazan pasos llevan su hash):
 
 | Comando | Qué escribe |
 |---|---|
-| `matriz` | `docs/spot/matriz.json`: las 416 combinaciones con el hash de su grafo, los tramos por activo (el corte del holdout sale de `asegurar_corte`), la marca «ya mirada» de las 52 de las 8 parejas y **todos los parámetros del registro previo**. No se puede sobrescribir con otra. |
+| `matriz` | `docs/spot/matriz.json`: las 416 combinaciones con el hash de su grafo, los tramos por activo (el corte del holdout sale de `asegurar_corte`), la marca «ya mirada» de las 52 de las 8 parejas y **todos los parámetros del registro previo**, entre ellos la versión del método de medida. No se puede sobrescribir con otra, salvo `--rehacer` si solo cambia esa versión (guarda la anterior en `anteriores/`). |
 | `tiempos` | `docs/spot/tiempos.json`: 20 combinaciones con semilla, extrapolación a 416, a la calibración y a la confirmación. Como no selección. |
 | `calibrar` | `docs/spot/calibracion.json`: nulo barajado sobre el grafo real y efecto plantado, solo sobre el descubrimiento partido en 2011. `--repeticion`, una vez, con las semillas nuevas fijadas en la matriz. Como no selección. |
 | `descubrir` | `docs/spot/descubrimiento.{json,md}`: las 416 con sus métricas del descubrimiento (selección), filtros del §3, BH sobre las 416, candidatas, «ya mirada» y la cartera propuesta (con y sin «ya mirada»). |
