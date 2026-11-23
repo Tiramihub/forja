@@ -48,6 +48,17 @@ sobre 8 activos, **0 candidatas**, mediana del Sharpe −0,36, y unos costes que
   Todas las referencias se publicaron antes de 2018: la confirmación queda fuera de la muestra de
   los autores.
 
+**Decisión de Adrián sobre los índices (2026-11-23, tras `docs/spot18/numeros.md`):** H6 y H7 se
+mantienen. Los números dicen que casi no hay datos fiables de índices antes de 2018 (ES, NQ y GBR.IDX
+empiezan a ser densos en 2018; USA30.IDX y GDAXI en 2019; FRA.IDX, EUS.IDX y CHE.IDX tienen de 2 a 4
+años) y que 6 de los 8 están «ya mirados» para H6 y 7 de 8 para H7. Por eso, en los índices:
+- el descubrimiento usa los datos que haya antes de 2018 aunque no lleguen a la densidad, marcados
+  «poco fiables»; si un índice no tiene ninguno, sale «sin descubrimiento» y se puede elegir igual;
+- la confirmación empieza en 2018-01-01 o en el primer dato denso, lo que sea más tarde;
+- la regla de «ya mirada» se aplica igual: P1-a de H6 se juzgaría solo con USA30.IDX y GBR.IDX, y la
+  de H7 solo con GBR.IDX. Con uno o dos componentes y unos 5 años, pasar P1-a es casi imposible, y
+  el informe lo dice.
+
 ### 2. Las 7 hipótesis
 
 | # | Hipótesis | Regla (señal al cierre de *t*, entrada en la apertura de *t+1*) | Universo | Fuente |
