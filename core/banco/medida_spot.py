@@ -44,6 +44,28 @@ decide. Aviso: el coste medio sale de las operaciones de la propia regla en el t
 una operación ganadora (que dura más) pesa algo más que el de una perdedora; es un efecto de segundo
 orden y, si acaso, va en contra de la regla.
 
+**La campaña en D1 (fase 18, ADR-0065), con `d1=True`.** Cambia la referencia, no el motor:
+
+- **Reglas de dos lados (H1–H5, grafos «ambos»): el signo al azar.** La referencia son las mismas
+  posiciones (las mismas barras de entrada, el mismo tamaño y la misma duración) con la dirección
+  sorteada al 50 % (`_referencia_signo`: los gemelos del motor con el signo al azar, con su
+  diferencial y su slippage, y la comisión y el swap medios de la regla de la versión 2). La
+  pregunta es la de la hipótesis: ¿acierta la dirección más que una moneda? La referencia de
+  ADR-0005, que conserva la dirección, gana casi lo mismo que una tendencia de meses y no ve nada
+  (la calibración sintética lo muestra: `tests/calibration/test_calibracion_signo_al_azar.py`).
+  Aviso: un activo con deriva y una regla con más largos que cortos cobran la deriva frente a una
+  moneda al 50 %: es lo que la referencia mide, y la calibración con señales barajadas lo enseñará.
+- **Reglas de un lado (H6–H7): la referencia de ADR-0005** (más el control de beta), con los
+  gemelos estratificados por **trimestre y día de la semana** (`estratos_d1`; la hora se queda solo
+  para que los gemelos entren a la apertura del día, como la regla).
+- **Aparte y descriptivo:** `descriptivo["comprar_y_mantener"]`, el activo comprado y mantenido con
+  la misma exposición (la fracción de días con posición de la regla y la misma unidad de riesgo);
+  no cuenta en `p_referencia` ni en ningún filtro.
+- `n_stops`: cuántas operaciones cerró el stop del tamaño (`generador_d1.STOP_TAMANO_ATR`).
+
+**El swap, con y sin.** Solo existe el swap de hoy: `sin_swap(ctx)` da el mismo contexto con el
+swap de la ficha a cero, y P1-a pide pasar con los dos (`campana_d1`).
+
 **Registro.** Cada ejecución se anota: la de la regla como `backtest` con `cuenta_seleccion` el que
 diga quien llama (`seleccion=True` en el descubrimiento; `False` en la confirmación descriptiva y
 en la calibración), y las variantes (diferencial ×1,5, sin costes) y las referencias como pruebas
@@ -66,6 +88,7 @@ from core.campana.medir import Tramos
 from core.data.ficha import FichaSimbolo
 from core.data.formato import ts_a_iso
 from core.data.tiempo import Calendario
+from core.engine import nucleo as nu
 from core.engine.mercado import Mercado
 from core.engine.motor import Config, Resultado, ejecutar_plan
 from core.flujos.backtest import costes_de, params_cuenta, params_de
@@ -91,6 +114,9 @@ MIN_DIAS_CONTRASTE = 20
 # calibración); 2: la referencia paga los costes medios de su regla (`referencia_con_costes`).
 # Va en los parámetros de la matriz de la campaña: cambiarla cambia su huella.
 VERSION_MEDIDA = 2
+# La versión 3 es la de la campaña en D1 (fase 18): la referencia de signo al azar en las reglas de
+# dos lados y los gemelos estratificados por trimestre y día de la semana en las de un lado.
+VERSION_MEDIDA_D1 = 3
 
 
 def config_spot(**cambios: float | int | bool | str) -> Config:
@@ -127,6 +153,16 @@ class MedidaSpot:
     coste_medio_r: float = 0.0  # lo que la referencia paga por entrada, en R (0 sin la opción)
     descartes: dict[str, int] = field(default_factory=dict)
     avisos: list[str] = field(default_factory=list)
+    # Series aparte, solo descriptivas (no cuentan en `p_referencia` ni en los filtros): en D1,
+    # «comprar_y_mantener» con la misma exposición.
+    descriptivo: dict[str, np.ndarray] = field(default_factory=dict)
+    n_stops: int = 0  # operaciones cerradas por el stop del tamaño (D1)
+    # Para juntar los filtros de coste y de diferencial de varias medidas en una cartera (fase 18):
+    # ganancia bruta y coste medios por operación y neto con el diferencial ×1,5, en dinero del
+    # motor a riesgo base (None sin la variante).
+    bruta_media: float = 0.0
+    coste_medio: float = 0.0
+    neto_x15: float | None = None
 
     @property
     def id(self) -> str:
@@ -293,6 +329,16 @@ def coste_medio_r(m: Mercado, r: Resultado) -> float:
     return float(coste[ok].mean())
 
 
+def estratos_d1(m: Mercado) -> np.ndarray:
+    """Los estratos de la campaña en D1 (ADR-0065), uno por barra base: trimestre y día de la
+    semana del bróker (y la hora, que en D1 es siempre la apertura del día: solo sirve para que los
+    gemelos entren a la apertura, como la regla)."""
+    b = m.base
+    mes = b.dia.astype("datetime64[D]").astype("datetime64[M]").astype(np.int64)
+    estr: np.ndarray = ((mes // 3) * 7 + b.dia_semana) * 24 + b.hora_broker // 60
+    return estr
+
+
 def _referencia_azar(
     m: Mercado,
     r: Resultado,
@@ -303,11 +349,12 @@ def _referencia_azar(
     sorteos: int,
     semilla: int,
     coste_r: float = 0.0,
+    d1: bool = False,
 ) -> np.ndarray:
     """El valor esperado, día a día, de entradas estratificadas por trimestre y hora (ADR-0005):
     el promedio de `sorteos` juegos de gemelos. Cada gemelo paga además `coste_r` (R) de comisión
-    y swap (versión 2 de la medida)."""
-    sortear = estratificador(m, pos, not de_calendario(g.grafo))
+    y swap (versión 2 de la medida). En D1 (`d1`), por trimestre y día de la semana."""
+    sortear = estratificador(m, pos, not de_calendario(g.grafo), estratos_d1(m) if d1 else None)
     rng = np.random.default_rng([semilla, 17])
     n_pos = len(pos)
     filas = max(1, GEMELOS_POR_LOTE // n_pos)
@@ -322,6 +369,64 @@ def _referencia_azar(
         )  # fmt: skip
         total += _a_diario(m, dias, xi, res - coste_r, escala)
     return total
+
+
+def _referencia_signo(
+    m: Mercado,
+    r: Resultado,
+    cfg: Config,
+    g: GrafoSpot,
+    pos: Posiciones,
+    dias: np.ndarray,
+    sorteos: int,
+    semilla: int,
+    coste_r: float = 0.0,
+) -> np.ndarray:
+    """La referencia de signo al azar (ADR-0065), día a día: las **mismas posiciones** (las mismas
+    barras base de entrada, la distancia del stop del tamaño, la duración y el tamaño de la regla)
+    con la dirección sorteada al 50 %, en el promedio de `sorteos` sorteos. Cada gemelo lleva el
+    diferencial y el slippage del motor y paga además `coste_r` de comisión y swap (R), como la
+    referencia de la versión 2. Solo cambia el signo: lo que la regla gane de más es dirección."""
+    rng = np.random.default_rng([semilla, 18])
+    n_pos = len(pos)
+    filas = max(1, GEMELOS_POR_LOTE // n_pos)
+    total = np.zeros(len(dias))
+    escala = g.riesgo_pct / 100.0 / sorteos
+    for f0 in range(0, sorteos, filas):
+        f = min(filas, sorteos - f0)
+        signo = rng.integers(0, 2, (f, n_pos)) * 2.0 - 1.0
+        res, xi = gemelos_k(
+            m, r, cfg, np.tile(pos.k, f), signo.ravel(), np.tile(pos.dist_stop, f),
+            np.tile(pos.dist_obj, f), np.tile(pos.orden, f), np.tile(pos.duracion, f),
+        )  # fmt: skip
+        total += _a_diario(m, dias, xi, res - coste_r, escala)
+    return total
+
+
+def _comprar_y_mantener(
+    m: Mercado, r: Resultado, g: GrafoSpot, dias: np.ndarray, posicion: np.ndarray
+) -> np.ndarray:
+    """Descriptivo (ADR-0065): el activo comprado y mantenido, con la misma exposición que la regla
+    (la fracción de días con posición) y la misma unidad de riesgo (la distancia del stop del
+    tamaño, ATR(20) × `STOP_TAMANO_ATR`, de la barra anterior). Un valor por día de `dias`, en las
+    unidades de las referencias (R × riesgo). Sin costes: es solo la deriva del activo."""
+    b = m.barra
+    unidad = r.plan.s_val[0][:-1]
+    ok = np.isfinite(unidad) & (unidad > 0)
+    valor = np.where(ok, np.diff(b.c) / np.where(ok, unidad, 1.0), 0.0)
+    i = np.minimum(np.searchsorted(dias, b.dia[1:]), len(dias) - 1)
+    exposicion = float(np.mean(posicion)) if len(posicion) else 0.0
+    out: np.ndarray = (
+        np.bincount(i, weights=valor, minlength=len(dias)) * g.riesgo_pct / 100.0 * exposicion
+    )
+    return out
+
+
+def sin_swap(ctx: Contexto) -> Contexto:
+    """El mismo contexto con el swap de la ficha a cero (solo existe el swap de hoy: P1-a se mide
+    con el de la ficha y sin él). El hash de costes de las pruebas cambia: no se mezclan."""
+    ficha = ctx.ficha.model_copy(update={"swap_largo": 0.0, "swap_corto": 0.0})
+    return replace(ctx, ficha=ficha)
 
 
 def _p_contra(rend: np.ndarray, ref: np.ndarray, semilla: int, remuestreos: int) -> float:
@@ -372,15 +477,23 @@ def plan_barajado(m: Mercado, r: Resultado, semilla: int) -> Resultado:
     """El nulo de la calibración (plan §6, «sin ventaja»): el mismo plan con la señal barajada en
     el tiempo. Conserva el número de encendidos por hora de entrada, en posiciones al azar dentro
     de cada hora y sin dos seguidas (`senal_al_azar`); todo lo demás del plan (distancias, salidas,
-    riesgo) es el del grafo real. El grafo de la campaña lleva una sola orden."""
+    riesgo) es el del grafo real. En un grafo de varias órdenes (la campaña en D1, H1–H5: largo y
+    corto) cada orden baraja su entrada, y su salida por señal contraria si la lleva: una salida
+    real daría información de la tendencia a unas entradas al azar. Con una sola orden y sin señal
+    contraria (la fase 17) es lo de siempre, con la misma semilla."""
     plan = r.plan
-    if plan.senal.shape[0] != 1:
-        raise ValueError("el nulo barajado solo sirve para grafos con una orden")
     n = m.barra.n
     hora = hora_de_entrada(m)
     todo = Tramos(hora >= 0, np.zeros(n, bool), 0)  # un solo tramo: el de la medida
-    senal = senal_al_azar(plan.senal[0], hora, todo, np.random.default_rng(semilla))
-    return replace(r, plan=replace(plan, senal=senal[None, :]))
+    rng = np.random.default_rng(semilla)
+    senal = plan.senal.copy()
+    co = plan.co_senal.copy()
+    for o in range(plan.senal.shape[0]):
+        senal[o] = senal_al_azar(plan.senal[o], hora, todo, rng)
+    for o in range(plan.senal.shape[0]):
+        if plan.o_int[o, nu.I_CONTRARIA] == 1:
+            co[o] = senal_al_azar(plan.co_senal[o], hora, todo, rng)
+    return replace(r, plan=replace(plan, senal=senal, co_senal=co))
 
 
 def medir_combinacion(
@@ -399,6 +512,7 @@ def medir_combinacion(
     con_sin_costes: bool = True,
     barajar: int | None = None,
     referencia_con_costes: bool = False,
+    d1: bool = False,
 ) -> MedidaSpot:
     """Una combinación en `[desde, hasta)` de `ctx` (un activo, su ficha y sus datos antes del corte
     del holdout). `tramo`: la etiqueta del registro («is» el descubrimiento, «oos» la confirmación,
@@ -450,13 +564,16 @@ def medir_combinacion(
     coste_medio = (neto_sin - neto) / n if n else 0.0
     coste_pct = coste_medio / bruta_media if bruta_media > 0 else float("inf")
     positivo15: bool | None = None
+    neto15: float | None = None
     r15: Resultado | None = None
     if con_spread_x15:
         r15 = correr(replace(cfg, spread_mult=1.5))
         t15 = r15.operaciones
-        positivo15 = bool(t15.num_rows and t15.column("neto").to_numpy().sum() > 0)
+        neto15 = float(t15.column("neto").to_numpy().sum()) if t15.num_rows else 0.0
+        positivo15 = bool(t15.num_rows and neto15 > 0)
 
     referencias: dict[str, SerieReferencia] = {}
+    descriptivo: dict[str, np.ndarray] = {}
     coste_r = 0.0
     marca_costes: dict[str, object] = {}
     pruebas = [
@@ -487,35 +604,54 @@ def medir_combinacion(
         coste_r = coste_medio_r(m, r) if referencia_con_costes else 0.0
         if referencia_con_costes:
             marca_costes = {"referencia.con_costes": VERSION_MEDIDA}
-        r_azar = _referencia_azar(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r)
-        referencias["azar"] = SerieReferencia(
-            "azar", r_azar, len(pos), _p_contra(rend, r_azar, semilla + 1, remuestreos)
-        )
-        pruebas.append(
-            _prueba(
-                ctx, g, cfg, "azar", tramo, desde, hasta, False,
-                {"n": len(pos), "p": referencias["azar"].p}, semilla,
-                {"referencia": "azar", "azar.sorteos": sorteos} | marca_costes | (extra_base or {}),
-            )
-        )  # fmt: skip
+        if d1:
+            marca_costes = marca_costes | {"referencia.d1": VERSION_MEDIDA_D1}
         lg = lados(g.grafo)
-        if len(lg) == 1 and len(pos) >= 2:
-            k_ref, res_ref, k_sal, hora, tipo = referencia_diaria(m, r, cfg, g.grafo, pos, lg)
-            if len(k_ref):
-                r_dia = _a_diario(m, dias, k_sal, res_ref - coste_r, escala)
-                referencias[tipo] = SerieReferencia(
-                    tipo, r_dia, len(k_ref), _p_contra(rend, r_dia, semilla + 2, remuestreos)
+        if d1 and len(lg) == 2:  # dos lados: el signo al azar sustituye a ADR-0005 (ADR-0065)
+            r_signo = _referencia_signo(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r)
+            referencias["signo"] = SerieReferencia(
+                "signo", r_signo, len(pos), _p_contra(rend, r_signo, semilla + 1, remuestreos)
+            )
+            pruebas.append(
+                _prueba(
+                    ctx, g, cfg, "azar", tramo, desde, hasta, False,
+                    {"n": len(pos), "p": referencias["signo"].p}, semilla,
+                    {"referencia": "signo", "signo.sorteos": sorteos} | marca_costes
+                    | (extra_base or {}),
                 )
-                pruebas.append(
-                    _prueba(
-                        ctx, g, cfg, "azar", tramo, desde, hasta, False,
-                        {"n": len(k_ref), "p": referencias[tipo].p}, semilla,
-                        {"beta.referencia": tipo, "beta.hora": -1 if hora is None else hora}
-                        | marca_costes | (extra_base or {}),
+            )  # fmt: skip
+        else:
+            r_azar = _referencia_azar(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r, d1)
+            referencias["azar"] = SerieReferencia(
+                "azar", r_azar, len(pos), _p_contra(rend, r_azar, semilla + 1, remuestreos)
+            )
+            pruebas.append(
+                _prueba(
+                    ctx, g, cfg, "azar", tramo, desde, hasta, False,
+                    {"n": len(pos), "p": referencias["azar"].p}, semilla,
+                    {"referencia": "azar", "azar.sorteos": sorteos} | marca_costes
+                    | (extra_base or {}),
+                )
+            )  # fmt: skip
+            if len(lg) == 1 and len(pos) >= 2:
+                k_ref, res_ref, k_sal, hora, tipo = referencia_diaria(m, r, cfg, g.grafo, pos, lg)
+                if len(k_ref):
+                    r_dia = _a_diario(m, dias, k_sal, res_ref - coste_r, escala)
+                    referencias[tipo] = SerieReferencia(
+                        tipo, r_dia, len(k_ref), _p_contra(rend, r_dia, semilla + 2, remuestreos)
                     )
-                )  # fmt: skip
-            else:
-                avisos.append("la referencia diaria no tiene entradas")
+                    pruebas.append(
+                        _prueba(
+                            ctx, g, cfg, "azar", tramo, desde, hasta, False,
+                            {"n": len(k_ref), "p": referencias[tipo].p}, semilla,
+                            {"beta.referencia": tipo, "beta.hora": -1 if hora is None else hora}
+                            | marca_costes | (extra_base or {}),
+                        )
+                    )  # fmt: skip
+                else:
+                    avisos.append("la referencia diaria no tiene entradas")
+        if d1:
+            descriptivo["comprar_y_mantener"] = _comprar_y_mantener(m, r, g, dias, posicion)
     elif con_referencias:
         avisos.append("sin operaciones: no hay referencia")
     ctx.registro.registrar_varias(pruebas)
@@ -526,5 +662,8 @@ def medir_combinacion(
         sharpe=cs.sharpe_anual(finito), coste_pct_bruta=coste_pct,
         positivo_spread_x15=positivo15, referencias=referencias, coste_medio_r=coste_r,
         descartes=dict(r.descartes),
-        avisos=avisos,
+        avisos=avisos, descriptivo=descriptivo, bruta_media=bruta_media, coste_medio=coste_medio,
+        neto_x15=neto15,
+        n_stops=int(sum(x == "stop" for x in r.operaciones.column("motivo").to_pylist()))
+        if len(ops) else 0,
     )  # fmt: skip

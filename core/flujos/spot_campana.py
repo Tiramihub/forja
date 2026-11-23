@@ -44,6 +44,7 @@ from typing import Any
 
 import numpy as np
 
+from core.banco import campana_d1 as cd
 from core.banco import campana_spot as cb
 from core.banco import cartera_spot as cs
 from core.banco.campana import escribir_json, leer_json
@@ -56,13 +57,14 @@ from core.banco.contraste_cartera import (
     calibrar_sin_ventaja,
 )
 from core.banco.cuenta_cartera import ParametrosCuenta, simular_cuenta
-from core.banco.generador_spot import ACTIVOS, TEMPORALIDAD, GrafoSpot
+from core.banco.generador_spot import ACTIVOS, GrafoSpot  # ACTIVOS: los de la fase 17
 from core.banco.medida_spot import (
     MedidaSpot,
     con_factor,
     config_spot,
     medir_combinacion,
     parametros_cuenta,
+    sin_swap,
 )
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
@@ -93,6 +95,26 @@ RUTA_CONFIRMACION = CARPETA_DOCS / "confirmacion.json"
 RUTA_INFORME = CARPETA_DOCS / "campana-spot.md"
 NOTA = cb.NOTA
 
+# La fase 18 (`docs/spot18/`) lleva los mismos ficheros: lo que cambia entre fases sale de la matriz
+# (`fase`, `parametros.temporalidad`, `bloque`, `coste_max`...), no de constantes de este módulo.
+CARPETA_DOCS18 = RAIZ_REPO / "docs" / "spot18"
+RUTAS: dict[int, dict[str, Path]] = {
+    17: {
+        "matriz": RUTA_MATRIZ, "tiempos": RUTA_TIEMPOS, "calibracion": RUTA_CALIBRACION,
+        "descubrimiento": RUTA_DESCUBRIMIENTO, "descubrimiento_md": RUTA_DESCUBRIMIENTO_MD,
+        "eleccion": RUTA_ELECCION, "confirmacion": RUTA_CONFIRMACION, "informe": RUTA_INFORME,
+    },
+    18: {
+        "matriz": CARPETA_DOCS18 / "matriz.json", "tiempos": CARPETA_DOCS18 / "tiempos.json",
+        "calibracion": CARPETA_DOCS18 / "calibracion.json",
+        "descubrimiento": CARPETA_DOCS18 / "descubrimiento.json",
+        "descubrimiento_md": CARPETA_DOCS18 / "descubrimiento.md",
+        "eleccion": CARPETA_DOCS18 / "eleccion.json",
+        "confirmacion": CARPETA_DOCS18 / "confirmacion.json",
+        "informe": CARPETA_DOCS18 / "campana-spot-d1.md",
+    },
+}  # fmt: skip
+
 
 # --- Preparación común ----------------------------------------------------------------------------
 
@@ -104,8 +126,24 @@ def leer_matriz(ruta: Path) -> dict[str, Any]:
         raise ErrorSpot(
             f"no existe la matriz {ruta}: se fija antes de medir (`spot-campana matriz`)"
         )
-    cb.verificar_matriz(mz)
+    if cd.fase_de(mz) == 18:
+        cd.verificar_matriz_d1(mz)
+    else:
+        cb.verificar_matriz(mz)
     return dict(mz)
+
+
+def grafo_de(mz: dict[str, Any], c: dict[str, Any]) -> GrafoSpot:
+    """El grafo de una combinación de la matriz, de la campaña que sea."""
+    return cd.grafo_de_d1(mz, c) if cd.fase_de(mz) == 18 else cb.grafo_de(mz, c)
+
+
+def _d1(mz: dict[str, Any]) -> bool:
+    return bool(mz.get("parametros", {}).get("medida", {}).get("d1", False))
+
+
+def _manifiesto(mz: dict[str, Any]) -> str:
+    return "docs/spot18/matriz.json" if cd.fase_de(mz) == 18 else "docs/spot/matriz.json"
 
 
 def carpeta_de(almacen: Almacen, mz: dict[str, Any]) -> Path:
@@ -159,13 +197,13 @@ def contexto_activo(
         simbolo=simbolo,
         ficha=ficha,
         tf_base=tf_base,
-        tf=TEMPORALIDAD,
+        tf=cd.temporalidad(mz),
         registro=registro,
         raiz=almacen.raiz,
         corte_ns=corte_ns,
         dataset_id=t["dataset_id"],
         motor=config_spot(),
-        manifiesto_ruta="docs/spot/matriz.json",
+        manifiesto_ruta=_manifiesto(mz),
         conversion=serie_conversion(almacen, ficha),
     )
 
@@ -192,7 +230,7 @@ def _tramo_de(mz: dict[str, Any], simbolo: str, it: dict[str, Any]) -> tuple[int
     if tipo in ("descubrimiento", "tiempos"):
         r = t["descubrimiento"]
         return _ns(r["desde"]), _ns(r["hasta"]), "is", tipo == "descubrimiento"
-    if tipo == "confirmacion":
+    if tipo in ("confirmacion", "confirmacion_sin_swap"):
         r = t["confirmacion"]
         return _ns(r["desde"]), _ns(r["hasta"]), "oos", False
     r = t["calibracion"]["descubrimiento" if it["segmento"] == "d" else "confirmacion"]
@@ -212,12 +250,14 @@ def _medir(ctx: Contexto, g: GrafoSpot, mz: dict[str, Any], it: dict[str, Any]) 
             ctx, g, desde, hasta, tramo=tramo, seleccion=False, semilla=it["semilla"],
             sorteos=c["sorteos"], remuestreos=c["remuestreos_combo"], con_spread_x15=False,
             con_referencias=not d, con_sin_costes=False, barajar=it["semilla"],
-            referencia_con_costes=con_costes,
+            referencia_con_costes=con_costes, d1=_d1(mz),
         )  # fmt: skip
+    if it["tipo"] == "confirmacion_sin_swap":  # el mismo tramo con el swap de la ficha a cero
+        ctx = sin_swap(ctx)
     return medir_combinacion(
         ctx, g, desde, hasta, tramo=tramo, seleccion=seleccion,
         semilla=cb.semilla_de(p["semilla"], "medida", g.clave), sorteos=p["sorteos"],
-        remuestreos=p["remuestreos"], referencia_con_costes=con_costes,
+        remuestreos=p["remuestreos"], referencia_con_costes=con_costes, d1=_d1(mz),
     )  # fmt: skip
 
 
@@ -229,14 +269,14 @@ def trabajar(t: Tarea) -> dict[str, Any]:
     t0 = time.perf_counter()
     medidas: list[dict[str, Any]] = []
     with Registro(almacen.raiz / "forja.sqlite") as registro:
-        g0 = cb.grafo_de(t.mz, por_id[t.items[0]["id"]])
+        g0 = grafo_de(t.mz, por_id[t.items[0]["id"]])
         ctx = contexto_activo(almacen, registro, t.simbolo, t.mz, g0)
         contexto_s = time.perf_counter() - t0
         for it in t.items:
             salida = Path(it["salida"]) if it.get("salida") else None
             if salida is not None and salida.exists():
                 continue
-            g = cb.grafo_de(t.mz, por_id[it["id"]])
+            g = grafo_de(t.mz, por_id[it["id"]])
             t1 = time.perf_counter()
             m = _medir(ctx, g, t.mz, it)
             segundos = time.perf_counter() - t1
@@ -408,7 +448,7 @@ def tiempos(
     dos veces."""
     mz = leer_matriz(matriz_ruta)
     tp = mz["parametros"]["tiempos"]
-    ids = sorted(c["id"] for c in mz["combinaciones"])
+    ids = sorted(c["id"] for c in mz["combinaciones"] if not c.get("sin_descubrimiento"))
     n = min(int(tp["n"]), len(ids))
     elegidas = sorted(
         ids[i] for i in np.random.default_rng(tp["semilla"]).choice(len(ids), n, replace=False)
@@ -422,7 +462,7 @@ def tiempos(
     ctx = [r["contexto_s"] for r in res]
     media = float(np.mean(seg))
     ctx_medio = float(np.mean(ctx))
-    total = len(mz["combinaciones"])
+    total = len(ids)
     n_activos = len(mz["tramos"])
     sec = n_activos * ctx_medio + total * media
     cal = mz["parametros"]["calibracion"]
@@ -446,7 +486,7 @@ def tiempos(
                 for w in (2, 4, 8)
             },
         },
-        "calibracion_estimada_s": cal["semillas"] * cal["n_combos"] * media,
+        "calibracion_estimada_s": cal["semillas"] * (cal.get("n_combos") or total) * media,
         "confirmacion_estimada_s": 10 * media,
         "nota": "Cada combinación mide la regla, sin costes, el diferencial ×1,5 y 2 referencias.",
     }
@@ -510,8 +550,15 @@ def calibrar(
     grafo real, `medir_combinacion(barajar=...)`) con `calibrar_sin_ventaja` y el efecto plantado
     (`plantar_efecto`) con `calibrar_con_ventaja`. Escribe la tabla en `salida`. Todo como no
     selección. Con `repeticion`, las 200 semillas nuevas fijadas en la matriz (solo si la primera
-    vuelta falló y no se repitió ya)."""
+    vuelta falló y no se repitió ya). Con una matriz de la fase 18, `calibrar_d1`: por cartera."""
     mz = leer_matriz(matriz_ruta)
+    if cd.fase_de(mz) == 18:
+        from core.flujos import spot_d1
+
+        return spot_d1.calibrar_d1(
+            almacen=almacen, mz=mz, salida=salida, workers=workers, repeticion=repeticion,
+            progreso=progreso,
+        )  # fmt: skip
     cal = mz["parametros"]["calibracion"]
     previo = leer_json(Path(salida)) or {}
     intentos: list[dict[str, Any]] = list(previo.get("intentos", []))
@@ -637,8 +684,16 @@ def descubrir(
 ) -> dict[str, Any]:
     """Mide las 416 en el tramo de descubrimiento (cuentan como selección) y escribe el informe
     con todas las combinaciones, las candidatas, la marca «ya mirada» y la cartera propuesta.
-    Reanudable por combinación."""
+    Reanudable por combinación. Con una matriz de la fase 18 (siete carteras en D1):
+    `descubrir_d1`."""
     mz = leer_matriz(matriz_ruta)
+    if cd.fase_de(mz) == 18:
+        from core.flujos import spot_d1
+
+        return spot_d1.descubrir_d1(
+            almacen=almacen, mz=mz, salida=salida, salida_md=salida_md, workers=workers,
+            progreso=progreso,
+        )  # fmt: skip
     carpeta = carpeta_de(almacen, mz)
     idx = _indices(mz)
     items = [
@@ -675,9 +730,17 @@ def elegir(
 ) -> dict[str, Any]:
     """La elección de Adrián: una lista de ids, o «propuesta» (la mecánica del §4) o
     «propuesta-sin-ya-miradas». La valida (solo avisos) y escribe el fichero sellado. Después de
-    la confirmación ya no se puede cambiar: la nueva cartera sería descriptiva."""
+    la confirmación ya no se puede cambiar: la nueva cartera sería descriptiva. Con una matriz de la
+    fase 18, `elegir_d1`: una sola hipótesis o «ninguna»."""
     mz = leer_matriz(matriz_ruta)
     desc = leer_descubrimiento(descubrimiento_ruta, mz)
+    if cd.fase_de(mz) == 18:
+        from core.flujos import spot_d1
+
+        return spot_d1.elegir_d1(
+            almacen=almacen, mz=mz, desc=desc, componentes=componentes, salida=salida,
+            confirmacion_ruta=confirmacion_ruta,
+        )  # fmt: skip
     carpeta = carpeta_de(almacen, mz)
     if (carpeta / "confirmacion-1").exists() or Path(confirmacion_ruta).exists():
         raise ErrorSpot(
@@ -752,7 +815,12 @@ def _parametros_de_cuenta(
     cu = mz["parametros"]["cuenta"]
     exactos = cu["redondeo_lote"] == "exacto"
     p = parametros_cuenta(
-        fichas[0], perfil.capital, calendario, exactos=exactos, margen_max=cu["margen_max"]
+        fichas[0],
+        perfil.capital,
+        calendario,
+        exactos=exactos,
+        margen_max=cu["margen_max"],
+        max_divisa_neta=cu.get("max_divisa_neta"),  # fase 18: el límite al dólar (3)
     )
     avisos: list[str] = []
     if not exactos and len({(f.lote_paso, f.lote_min, f.lote_max) for f in fichas}) > 1:
@@ -898,9 +966,17 @@ def confirmar(
     Se niega si la elección no está en un commit sin cambios (`comprobar_commiteado`) o si ya hay
     un resultado de confirmación; con `segundo_uso` repite la medida en una carpeta aparte, la
     marca como segundo uso y publica las dos (`confirmacion-2.json`). Una confirmación cortada se
-    reanuda donde quedó: no cuenta como segundo uso hasta que escribe su resultado."""
+    reanuda donde quedó: no cuenta como segundo uso hasta que escribe su resultado. Con una
+    matriz de la fase 18, `confirmar_d1` (con el swap de la ficha y con swap cero)."""
     mz = leer_matriz(matriz_ruta)
     desc = leer_descubrimiento(descubrimiento_ruta, mz)
+    if cd.fase_de(mz) == 18:
+        from core.flujos import spot_d1
+
+        return spot_d1.confirmar_d1(
+            almacen=almacen, registro=registro, mz=mz, desc=desc, eleccion_ruta=eleccion_ruta,
+            salida=salida, repo=repo, segundo_uso=segundo_uso, workers=workers, progreso=progreso,
+        )  # fmt: skip
     el = leer_json(Path(eleccion_ruta))
     if el is None:
         raise ErrorSpot(f"no existe la elección {eleccion_ruta}: `spot-campana elegir`")
@@ -1067,14 +1143,20 @@ def _registrar_cartera(
     el: dict[str, Any],
     medidas: dict[str, MedidaSpot],
     ids: list[str],
-    r: ResultadoCadena,
+    r: Any,  # algo con `.factores` (un `ResultadoCadena` en la fase 17)
     p: float,
     sharpe: float,
     uso: int,
     manifiesto: str,
+    *,
+    tipo_semilla: str = "azar",
+    seleccion: bool = True,
+    extra: dict[str, Any] | None = None,
 ) -> int:
     """La cartera como una prueba (tipo `portafolio`, tramo `oos`) y sus miembros enlazados como
-    familias madre: sus pruebas cuentan en la N de la cartera (ADR-0051, ADR-0063)."""
+    familias madre: sus pruebas cuentan en la N de la cartera (ADR-0051, ADR-0063). Fase 18:
+    `tipo_semilla` (la referencia de la semilla del contraste), `seleccion` (falso en la variante
+    con el swap a cero, que no cuenta) y `extra` (parámetros que la distinguen)."""
     ms = [medidas[i] for i in ids]
     g0 = ms[0].grafo
     fam = sha256_canonico({"cartera_spot": mz["hash"], "eleccion": el["hash"]})
@@ -1092,7 +1174,7 @@ def _registrar_cartera(
         "cartera.vol_objetivo": float(el["vol_objetivo"]),
         "cartera.remuestreos": int(mz["parametros"]["remuestreos_cartera"]),
         "cartera.bloque": int(mz["parametros"]["bloque"]),
-    }
+    } | (extra or {})
     desde = min(m.desde for m in ms)
     hasta = max(m.hasta for m in ms)
     ficha = fichas_ejemplo()[g0.simbolo]
@@ -1103,23 +1185,24 @@ def _registrar_cartera(
         hash_familia=fam,
         dataset_id="+".join(sorted({mz["tramos"][m.grafo.simbolo]["dataset_id"] for m in ms})),
         simbolo="CARTERA",
-        timeframe=TEMPORALIDAD,
+        timeframe=cd.temporalidad(mz),
         tramo="oos",
         desde=ts_a_iso(desde),
         hasta=ts_a_iso(hasta),
         tipo="portafolio",
-        cuenta_seleccion=True,  # una sola prueba de una cartera fija: la que se abre una vez
+        cuenta_seleccion=seleccion,  # una sola prueba de una cartera fija: la que se abre una vez
         params=params,
         costes_hash=costes_de(ficha, config_spot()).hash,
-        semilla=cb.semilla_de(mz["parametros"]["semilla"], "contraste", "azar"),
+        semilla=cb.semilla_de(mz["parametros"]["semilla"], "contraste", tipo_semilla),
         metricas={"p": p, "sharpe": sharpe, "miembros": len(ids)},
         manifiesto_ruta=manifiesto,
     )
     pid = registro.registrar(prueba)
     for m in ms:
         registro.enlazar_familia(
-            fam, hash_familia(m.grafo.grafo), "cartera spot de la fase 17 (ADR-0063)"
-        )
+            fam, hash_familia(m.grafo.grafo),
+            f"cartera spot de la fase {cd.fase_de(mz)} (ADR-0063)",
+        )  # fmt: skip
     return pid
 
 
@@ -1292,6 +1375,14 @@ def escribir_informe(
     confirmacion_ruta: Path = RUTA_CONFIRMACION,
 ) -> Path:
     mz = leer_matriz(matriz_ruta)
+    if cd.fase_de(mz) == 18:
+        from core.flujos import spot_d1
+
+        return spot_d1.escribir_informe_d1(
+            mz=mz, salida=salida, tiempos_ruta=tiempos_ruta, calibracion_ruta=calibracion_ruta,
+            descubrimiento_ruta=descubrimiento_ruta, eleccion_ruta=eleccion_ruta,
+            confirmacion_ruta=confirmacion_ruta,
+        )  # fmt: skip
     confs = []
     uso = 1
     while True:
