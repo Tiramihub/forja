@@ -538,7 +538,10 @@ def calibrar_d1(
         por_hip[cart["hipotesis"]] = {
             "referencias": tipos, "semillas_con_cartera": len(ps), "sin_cartera": vacias,
             "rechazo_001": r01, "rechazo_005": r05, "ks_p": ks,
-            "pasa": bool(len(x) and r01 <= 0.01 + 1e-9 and r05 <= 0.05 + 1e-9 and ks > ALFA_KS),
+            # Criterio del plan §6 (el de la fase 17, decisión de Adrián): por el umbral; la
+            # prueba KS se informa, no decide.
+            "pasa": bool(len(x) and r01 <= 0.01 + 1e-9 and r05 <= 0.05 + 1e-9),
+            "ks_pasa": bool(ks > ALFA_KS),
             "ruido_por_pocos_datos": any(
                 mz["tramos"][a]["calibracion"]["partida_a_la_mitad"] for a in parte
             ),
