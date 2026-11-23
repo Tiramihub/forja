@@ -102,41 +102,43 @@ entra unos días antes o después gana casi lo mismo, y la prueba no vería nada
 - **Swap:** las posiciones de semanas pagan swap, y solo existe el de hoy. Se mide con el swap de la
   ficha **y** con swap cero; P1-a tiene que pasar con los dos.
 
-#### 3b. Propuesta para Adrián: permutación de signos, y un riesgo abierto de la calibración
-*(Calibración sintética, D1, 200 semillas por caso, 40 en los efectos; `tests/calibration/test_calibracion_signo_al_azar.py`. Nada sobre datos reales.)*
+#### 3b. Propuesta para Adrián: la referencia de H1–H5 pasa a ser una rotación
+*(Calibración sintética, D1, 200 semillas por caso y 40 en los efectos; `tests/calibration/test_calibracion_signo_al_azar.py`. Nada sobre datos reales.)*
 
-**La opción.** `parametros.medida.referencia_signo`: `true` (por defecto, la moneda al 50 %) o
-`"permutacion"`: los signos de la propia regla repartidos al azar entre sus posiciones (mismas
-fechas, tamaños y costes; conserva la proporción de largos y cortos). No cambia nada hasta que se
-elija: la matriz no está fijada.
+**La opción.** `parametros.medida.referencia_signo`: `true` (por defecto: la moneda al 50 % por
+posición), `"permutacion"` (los signos de la regla repartidos entre sus posiciones) o
+`"rotacion"` (propuesta). Rotación: los gemelos conservan el **signo y la duración de cada
+posición** y se mueven todos juntos un desplazamiento circular al azar de días dentro de los
+datos. Conserva la exposición neta en días (largos menos cortos) y solo rompe la alineación con el
+precio. No cambia nada hasta que se elija: la matriz no está fijada.
 
-| Caso (H2, rechazo a 0,01 / a 0,05 / KS p) | Moneda 50 % | Permutación |
-|---|---|---|
-| Sin información (signo sorteado en cada revisión), con deriva y costes | 0 % / 3 % / 0,27 | 0 % / 4 % / 0,16 |
-| Regímenes de deriva plantados (Sharpe 3), 40 semillas | 62 % / 100 % | 57 % / 90 % |
-| Lo mismo con la referencia de ADR-0005 | 0 % / 0 % | 0 % / 0 % |
-| Nulo barajado conservando conteos, **sin** deriva | 1 % / 7,5 % / 0,006 | 0 % / 8 % / 0,004 |
-| Nulo barajado conservando conteos, **con** deriva del 6 % | 7 % / 20 % / ~0 | 5 % / 19 % / ~0 |
+**La causa del nulo barajado** (el contraste rechazaba el 7 % a 0,01 con deriva). El barajado
+conserva los conteos de la regla real, y con ellos su **exposición neta en días**: con deriva la
+regla real pasa más días largos que cortos (los largos duran más), y el barajado lo mantiene. La
+moneda al 50 % no lo reproduce (su exposición neta es cero) y la permutación tampoco (reparte los
+signos entre posiciones de duraciones distintas: conserva la proporción de posiciones, no la de
+días). La regla «gana» entonces la deriva del activo frente a su referencia sin saber nada. Se
+aisló así: con **una sola orden** (200 semillas, deriva del 6 %) el largo solo rechaza el 20 % a
+0,01 (diferencia media +4,0·10⁻⁶ al día), el corto solo, el 0,5 % (−2,2·10⁻⁶), y con las dos
++1,7·10⁻⁶; con un camino aditivo, sin deriva aritmética, pasa. No eran las unidades ni el
+bootstrap: una prueba de aleatorización exacta tampoco lo corregía.
 
-**Lo que dice.** La permutación mantiene la calibración con señales sin información y detecta el
-efecto plantado algo peor (el 90 % frente al 100 % a 0,05). **No arregla el nulo barajado:** esa
-hipótesis (la deriva con más largos que cortos) no es la causa, porque falla igual **sin** deriva
-y porque la permutación conserva justo esa proporción.
+| Caso (H2; rechazo a 0,01 / a 0,05 / KS p) | Moneda 50 % | Permutación | **Rotación** |
+|---|---|---|---|
+| Sin información (signo sorteado), con deriva y costes | 0 / 3 % / 0,27 | 0 / 4 % / 0,16 | 0,5 / 3 % / 0,43 |
+| Nulo barajado conservando conteos, **sin** deriva | 1 / 7,5 % / 0,006 | 0 / 8 % / 0,004 | **0,5 / 5 % / 0,63** |
+| Nulo barajado conservando conteos, **con** deriva del 6 % | 7 / 20 % / ~0 | 5 / 19 % / ~0 | **0 / 1,5 % / 0,80** |
+| Regímenes de deriva plantados (Sharpe 3), 40 semillas | 62 / 100 % | 57 / 90 % | **92 / 98 %** |
+| Lo mismo con la referencia de ADR-0005 | 0 / 0 % | 0 / 0 % | 0 / 0 % |
 
-**Qué se sabe de la causa (sin cerrar).** (1) Con un camino aditivo, sin la deriva aritmética que
-tiene un precio lognormal, el contraste pasa (moneda 1 % / 7 %, KS 0,25; permutación 1 % / 4,5 %,
-KS 0,35). (2) Las posiciones del nulo barajado ganan en media +0,0017 R, más cuanto más duran, y
-más las largas que las cortas; la diferencia con la referencia (+4 × 10⁻⁷ diarios, 2,7 errores
-típicos) equivale a un desplazamiento de 0,2 desviaciones del estadístico, justo lo que da el
-7 % a 0,05. (3) Una prueba de aleatorización exacta (el total de la regla contra el de 400
-reparticiones de sus signos, sin bootstrap) tampoco lo corrige con deriva (6,5 % a 0,05, mediana
-de p de 0,3): no es que el bootstrap por bloques subestime la varianza. Por tanto, en el nulo
-barajado la regla gana algo que ningún reparto de signos de sus posiciones reproduce; no sé aún
-si viene del barajado de varias órdenes (entradas y salidas barajadas por separado dejan largos y
-cortos con duraciones distintas y solapados) o de las unidades de comparación (equity marcada de
-la regla contra R en el día de salida de los gemelos). **Riesgo:** la calibración real (`calibrar_d1`)
-puede fallar por esto aunque la referencia sea correcta. Hay que localizar la causa antes de
-fijarla; lo que está documentado en las pruebas como fallo conocido (`xfail`).
+**Lo que dice.** Solo la rotación cumple el criterio (≤1 % a 0,01 y ≤5 % a 0,05, KS informado) en
+los cuatro nulos, y además detecta mejor el efecto plantado (el 92 % frente al 62 % a 0,01),
+porque la referencia ya no regala la deriva que la regla comparte con ella. La de ADR-0005 sigue
+sin ver nada. El `xfail` de las moneda y permutación queda como fallo conocido y el de rotación
+pasa. **Pendiente de Adrián:** elegir la rotación para H1–H5 antes de fijar la matriz (cambia la
+huella: `medida.referencia_signo`). Efecto secundario a tener en cuenta: con la rotación, ganar
+a la referencia pide acertar *cuándo* se está largo o corto, no solo tener más largos que cortos
+en un activo que sube.
 
 ### 4. El descubrimiento
 - Contraste por bloques de 20 días hábiles, 10.000 remuestreos, una cola, semilla registrada.

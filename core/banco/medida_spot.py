@@ -381,26 +381,46 @@ def _referencia_signo(
     sorteos: int,
     semilla: int,
     coste_r: float = 0.0,
-    permutacion: bool = False,
+    modo: str = "moneda",
 ) -> np.ndarray:
     """La referencia de signo al azar (ADR-0065), día a día: las **mismas posiciones** (las mismas
     barras base de entrada, la distancia del stop del tamaño, la duración y el tamaño de la regla)
     con la dirección sorteada al 50 %, en el promedio de `sorteos` sorteos. Cada gemelo lleva el
     diferencial y el slippage del motor y paga además `coste_r` de comisión y swap (R), como la
-    referencia de la versión 2. Solo cambia el signo: lo que la regla gane de más es dirección."""
+    referencia de la versión 2. Solo cambia el signo: lo que la regla gane de más es dirección.
+
+    `modo` (`parametros.medida.referencia_signo`): «moneda» (el 50 % por posición), «permutacion»
+    (los signos de la regla repartidos al azar entre sus posiciones) o «rotacion»: los gemelos
+    **conservan el signo y la duración de cada posición** y se mueven todos juntos un desplazamiento
+    al azar de días (circular, dentro de los datos). Conserva la exposición neta en días (largos
+    menos cortos) y rompe solo la alineación con el precio: una regla sin información la conserva
+    (aunque el activo tenga deriva y la regla pase más días largos que cortos), y una que sigue
+    regímenes la pierde."""
     rng = np.random.default_rng([semilla, 18])
     n_pos = len(pos)
+    if modo == "rotacion":
+        cand = m.i0[m.i0 < m.base.n - 1]
+        tope = int(np.searchsorted(cand, m.base.n - 2 - int(pos.duracion.max())))
+        if tope < 2:
+            modo = "permutacion"  # no hay sitio para desplazar: lo más parecido
+        else:
+            j0 = np.searchsorted(cand, pos.k) % tope
     filas = max(1, GEMELOS_POR_LOTE // n_pos)
     total = np.zeros(len(dias))
     escala = g.riesgo_pct / 100.0 / sorteos
     for f0 in range(0, sorteos, filas):
         f = min(filas, sorteos - f0)
-        if permutacion:  # los mismos signos de la regla, repartidos al azar entre sus posiciones
+        ks = np.tile(pos.k, f)
+        if modo == "rotacion":
+            desp = rng.integers(1, tope, (f, 1))
+            ks = cand[(j0[None, :] + desp) % tope].ravel()
+            signo = np.tile(pos.d.astype(float), (f, 1))
+        elif modo == "permutacion":  # los signos de la regla, repartidos entre sus posiciones
             signo = rng.permuted(np.tile(pos.d.astype(float), (f, 1)), axis=1)
         else:
             signo = rng.integers(0, 2, (f, n_pos)) * 2.0 - 1.0
         res, xi = gemelos_k(
-            m, r, cfg, np.tile(pos.k, f), signo.ravel(), np.tile(pos.dist_stop, f),
+            m, r, cfg, ks, signo.ravel(), np.tile(pos.dist_stop, f),
             np.tile(pos.dist_obj, f), np.tile(pos.orden, f), np.tile(pos.duracion, f),
         )  # fmt: skip
         total += _a_diario(m, dias, xi, res - coste_r, escala)
@@ -517,7 +537,7 @@ def medir_combinacion(
     barajar: int | None = None,
     referencia_con_costes: bool = False,
     d1: bool = False,
-    permutacion: bool = False,
+    signo: str = "moneda",
 ) -> MedidaSpot:
     """Una combinación en `[desde, hasta)` de `ctx` (un activo, su ficha y sus datos antes del corte
     del holdout). `tramo`: la etiqueta del registro («is» el descubrimiento, «oos» la confirmación,
@@ -613,9 +633,7 @@ def medir_combinacion(
             marca_costes = marca_costes | {"referencia.d1": VERSION_MEDIDA_D1}
         lg = lados(g.grafo)
         if d1 and len(lg) == 2:  # dos lados: el signo al azar sustituye a ADR-0005 (ADR-0065)
-            r_signo = _referencia_signo(
-                m, r, cfg, g, pos, dias, sorteos, semilla, coste_r, permutacion
-            )
+            r_signo = _referencia_signo(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r, signo)
             referencias["signo"] = SerieReferencia(
                 "signo", r_signo, len(pos), _p_contra(rend, r_signo, semilla + 1, remuestreos)
             )
@@ -624,7 +642,7 @@ def medir_combinacion(
                     ctx, g, cfg, "azar", tramo, desde, hasta, False,
                     {"n": len(pos), "p": referencias["signo"].p}, semilla,
                     {"referencia": "signo", "signo.sorteos": sorteos}
-                    | ({"signo.permutacion": 1} if permutacion else {}) | marca_costes
+                    | ({"signo.modo": signo} if signo != "moneda" else {}) | marca_costes
                     | (extra_base or {}),
                 )
             )  # fmt: skip
