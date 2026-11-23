@@ -17,6 +17,13 @@ falta, y **no toca el motor**: recibe las operaciones que el motor ya dio a cada
   misma equity con que se dimensiona).
 - **Sin cobertura:** si hay abierta una posición del sentido contrario en el mismo activo, la nueva
   se ignora. Del mismo sentido en el mismo activo sí se permite (componentes distintos).
+- **Límite al dólar (fase 18, plan §2, `max_divisa_neta`):** la exposición neta a cada divisa no
+  pasa de N posiciones abiertas en el mismo sentido. Cada posición de un par `BASE+COTIZADA` suma +1 en
+  la divisa que compra y −1 en la que vende (el oro, XAUUSD, también: compra XAU y vende USD); una
+  entrada que dejaría una divisa en más de N de valor absoluto, **y** que aumenta su exposición
+  neta, no se abre (se cuenta como `divisa`); la que la reduce se abre siempre. Los activos que no
+  son un par de seis letras (los índices) no tienen exposición. Sin el parámetro (por defecto, la
+  fase 17), no hay límite.
 - Entradas simultáneas: por componente (orden de nombre). Las salidas con `t_salida ≤ t_entrada`
   se procesan antes de decidir cada entrada.
 
@@ -87,6 +94,9 @@ class ParametrosCuenta:
     calendario: Calendario | None = None
     # Con barras: «peor» (el peor precio de cada barra) o «cierre» (como la equity del motor).
     modo_peor: Literal["peor", "cierre"] = "peor"
+    # Tope a la exposición neta a cada divisa, en posiciones abiertas en el mismo sentido (fase 18:
+    # 3). None: sin límite.
+    max_divisa_neta: int | None = None
 
 
 @dataclass(frozen=True)
@@ -166,6 +176,30 @@ class ResultadoCuenta:
         )  # fmt: skip
 
 
+def exposicion_divisas(simbolo: str, direccion: int) -> dict[str, int]:
+    """+1 en la divisa que se compra y −1 en la que se vende, para un par de seis letras
+    (`BASE+COTIZADA`, también XAUUSD). Un índice u otro activo no tiene exposición a divisas."""
+    if len(simbolo) != 6 or not simbolo.isalpha():
+        return {}
+    return {simbolo[:3]: direccion, simbolo[3:]: -direccion}
+
+
+def supera_limite_divisa(
+    abiertas: list[tuple[Operacion, float]], nueva: Operacion, limite: int
+) -> bool:
+    """Si abrir `nueva` dejaría alguna divisa con más de `limite` posiciones netas en el mismo
+    sentido y aumentando su exposición (la que la reduce se abre siempre)."""
+    neta: Counter[str] = Counter()
+    for o, _ in abiertas:
+        for d, s in exposicion_divisas(o.simbolo, o.direccion).items():
+            neta[d] += s
+    for d, s in exposicion_divisas(nueva.simbolo, nueva.direccion).items():
+        despues = neta[d] + s
+        if abs(despues) > limite and abs(despues) > abs(neta[d]):
+            return True
+    return False
+
+
 def _validar(o: Operacion) -> None:
     if o.dist_stop <= 0:
         raise ValueError(f"{o.componente}: la distancia al stop tiene que ser positiva")
@@ -243,6 +277,9 @@ def simular_cuenta(
             continue
         if any(a.simbolo == o.simbolo and a.direccion != o.direccion for a, _ in abiertas):
             rechazadas["cobertura"] += 1
+            continue
+        if p.max_divisa_neta is not None and supera_limite_divisa(abiertas, o, p.max_divisa_neta):
+            rechazadas["divisa"] += 1
             continue
         crudo = o.riesgo * eq / (o.dist_stop * o.valor_punto)
         lotes = min(floor(crudo / p.paso_lote + 1e-9) * p.paso_lote, p.lote_max)
