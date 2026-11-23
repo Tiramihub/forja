@@ -33,6 +33,9 @@ Lo nuevo:
   a igual tamaño, la empresa con más margen bajo su tope; luego el precio menor; luego el orden.
   Cabe si hay margen (tope menos lo comprometido) para su tamaño, y menos retos que el máximo. Lo
   comprometido son todas las cuentas si el tope cuenta los retos, o solo las fondeadas si no.
+- Cuentas a la vez (`limites_cuentas` del perfil, si está verificado): una cuenta cuenta, de reto o
+  fondeada, en cada límite con el que casa (empresa, tamaño y, si lo dice, programa); no se compra
+  si alguno está lleno. Sin el dato no se limita y la cabecera lo dice (optimista).
 - Si al pasar el último escalón no hay hueco (máximo de fondeadas, o tope que no cuenta los retos),
   la cuenta se queda en esa fase, expuesta a las reglas, hasta que lo haya.
 - `trailing_cierre`: suelo = mínimo(máximo de cierre - pérdida máxima, 0); como `core/propfirm`.
@@ -116,9 +119,25 @@ class Producto:
 
 
 @dataclass(frozen=True, slots=True)
+class Limite:
+    """Cuentas a la vez (retos y fondeadas) de unos tamaños de una empresa (`LimiteCuentas`)."""
+
+    e: int
+    programas: frozenset[str]  # vacío: todos los programas de la empresa
+    capitales: frozenset[float]
+    maximo: int
+
+    def casa(self, p: "Producto") -> bool:
+        return p.e == self.e and p.capital in self.capitales and (
+            not self.programas or p.programa in self.programas
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Mundo:
     empresas: tuple[Empresa, ...]
     productos: tuple[Producto, ...]
+    limites: tuple[Limite, ...] = ()
 
 
 class _Cuenta:
@@ -173,18 +192,29 @@ def camino(
     toca, seguidos, mantiene, max_fond = False, 0, False, 0.0
     iniciales = [p for p in prods if p.capital == inicial]
     precio_min = min((p.precio for p in prods), default=float("inf"))
+    lims = mundo.limites
+    n_lim = [0] * len(lims)  # cuentas vivas (retos y fondeadas) de cada límite
+    lims_de = {id(p): tuple(j for j, lm in enumerate(lims) if lm.casa(p)) for p in prods}
 
     def cabe(p: Producto) -> bool:
         e = emp[p.e]
         if e.max_retos is not None and n_retos[p.e] >= e.max_retos:
+            return False
+        if any(n_lim[j] >= lims[j].maximo for j in lims_de[id(p)]):
             return False
         return e.tope - usado[p.e] >= p.capital
 
     def alta(p: Producto):
         cuentas.append(_Cuenta(p))
         n_retos[p.e] += 1
+        for j in lims_de[id(p)]:
+            n_lim[j] += 1
         if emp[p.e].incluye_retos:
             usado[p.e] += p.capital
+
+    def baja(p: Producto):
+        for j in lims_de[id(p)]:
+            n_lim[j] -= 1
 
     def comprar_bolsillo():
         nonlocal bolsillo, cuotas
@@ -243,6 +273,7 @@ def camino(
                     n_retos[e] -= 1
                 if contada:
                     usado[e] -= p.capital
+                baja(p)
                 continue
             if c.fase < k:
                 f = p.fases[c.fase]
@@ -268,6 +299,7 @@ def camino(
                     n_retos[e] -= 1
                     if contada:
                         usado[e] -= p.capital
+                    baja(p)
                     continue
             else:
                 umbral = p.frecuencia if c.cobrada else p.primer
@@ -411,6 +443,7 @@ def preparar(
     entiende, sin cambiarlo. Lo aplicado se anota en `aplicados`."""
     emp_sim: list[Empresa] = []
     prods: list[Producto] = []
+    limites: list[Limite] = []
     entran: list[str] = []
     fuera: list[tuple[str, list[str]]] = []
     for pe in empresas:
@@ -427,6 +460,18 @@ def preparar(
             fuera.append((pe.nombre + " (empresa entera)", faltas))
         e = len(emp_sim)
         if ok_emp:
+            lc = pe.limites_cuentas
+            if lc is not None and lc.estado == "verificado" and lc.valor:
+                for x in lc.valor:
+                    limites.append(Limite(e, frozenset(x.programas), frozenset(float(c) for c in x.capitales), x.maximo))
+                txt = "; ".join(
+                    f"{x.maximo} a la vez de {'/'.join(f'{c:g}' for c in x.capitales)}"
+                    + (f" ({', '.join(x.programas)})" if x.programas else "")
+                    for x in lc.valor
+                )
+                entran.append(f"{pe.nombre}: cuentas a la vez: {txt}")
+            else:
+                entran.append(f"{pe.nombre}: límite de cuentas a la vez sin leer; no se limita (optimista)")
             lim = lambda d: None if d.valor == "sin_limite" else int(d.valor)
             emp_sim.append(
                 Empresa(
@@ -512,7 +557,7 @@ def preparar(
                 nota = "" if minimo is not None else "; mínimo de cobro sin verificar: no se aplica"
                 entran.append(f"{pe.nombre} / {prog.nombre}: {tams}{nota}")
     # Una empresa sin productos no pinta nada en la compra, pero se queda: sus índices valen.
-    return Mundo(tuple(emp_sim), tuple(prods)), entran, fuera
+    return Mundo(tuple(emp_sim), tuple(prods), tuple(limites)), entran, fuera
 
 
 def informe(nombres, entran, fuera, mundo, inicial, aplicados=None) -> list[str]:

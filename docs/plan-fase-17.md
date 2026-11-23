@@ -40,7 +40,16 @@ apertura de la siguiente:
 | Reversión a bandas | el cierre vuelve dentro de Bollinger (20, k) tras cerrar fuera por abajo | k = 2,0; 2,5 |
 | RSI | RSI(2) cruza 10 hacia arriba con el cierre sobre la SMA(200); RSI(14) cruza 30 hacia arriba con el mismo filtro | 2 |
 | Barra grande | la barra anterior tuvo un rango de más de 2,5 ATR(14) y cerró a la baja | 1 |
-| Rango asiático | el cierre supera el máximo del rango de 00:00 a 07:00 (hora de Londres), entre las 07:00 y las 10:00 | 1 |
+| Rango asiático | el cierre supera el máximo del rango de 02:00 a 09:00 (hora del bróker), en barras que abren de 09:00 a 12:00 | 1 |
+
+**Rango asiático, definición exacta (decisión de Adrián, 2026-11-17).** Las horas van en hora del
+bróker, que es Nueva York + 7 (`core/data/tiempo.py`) y equivale a Londres + 2 salvo unas 3 semanas
+al año, en que los cambios de horario de EE. UU. y de Europa no coinciden: esas semanas la ventana
+va una hora corrida respecto a Londres, y se acepta. El rango es el de `nivel.rango_sesion` de
+02:00 a 09:00 (vale desde que cierra la barra de las 08:00; antes está vacío). La ruptura es el
+cierre cruzando el máximo del rango (el mínimo, en el corto) y solo cuenta en barras que abren de
+09:00 a 12:00 del bróker. Sin nodo nuevo: `nivel.rango_sesion` y `filtro.horario` con el reloj del
+bróker.
 
 Salidas, iguales para todas: (a) stop 2 ATR y objetivo 3 ATR; (b) salida a las 24 barras con stop
 2 ATR. No puede haber a la vez una posición larga y otra corta en el mismo activo (cobertura): la
@@ -67,6 +76,23 @@ Por azar, con Sharpe real 0, se esperan unas 2 o 3 candidatas de 416.
 - **El mismo riesgo por componente**, igualando su volatilidad en el descubrimiento, escalado para
   que la cartera tenga la volatilidad diaria de P0b. Capital y redondeo de lote, fijados en el
   registro previo; la cartera se simula como **una cuenta** con capital y margen compartidos.
+
+### 4b. Todo opcional: Adrián elige (cambio del 2026-11-17)
+Adrián decide que **ninguna combinación se excluye** y que **él elige** las estrategias de la cartera.
+Para que la confirmación siga valiendo:
+- **Se miden las 416.** Las 8 parejas activo-familia ya miradas desde 2018 (`numeros.md`, versión 2:
+  52 combinaciones) se miden y se pueden elegir, pero van marcadas «ya mirada»: su resultado en la
+  confirmación es **descriptivo** y no cuenta para pasar P1-a ni P1-b.
+- **Benjamini-Hochberg sobre las 416**, no sobre 364: es lo más prudente con todas dentro.
+- **La regla mecánica de §4 queda como propuesta**, no como obligación. Adrián ve el informe del
+  descubrimiento (todas las combinaciones con sus métricas, solo del tramo de descubrimiento) y
+  elige la cartera: la propuesta, otra, o la propuesta con cambios. Cualquier combinación vale,
+  sea candidata o no; si no cumple los filtros de §3 o las restricciones de §4, el informe lo avisa.
+- **La elección se registra en un commit antes de abrir la confirmación.** La cartera que se
+  confirma una vez es la que eligió Adrián. Si después de ver la confirmación quiere cambiarla, la
+  nueva cartera es descriptiva: para confirmarla hace falta otro tramo (el holdout, con su permiso).
+- Si la cartera elegida lleva componentes «ya mirada», el contraste de P1-a se calcula también sin
+  ellos, y la puerta se juzga con esa versión.
 
 ### 5. La confirmación: una sola prueba y dos puertas
 La cartera se mide **una vez** en la confirmación. Contraste: la diferencia diaria entre la cartera
@@ -136,14 +162,35 @@ remuestreo en bloques de 10 días hábiles, 10.000 remuestreos, una cola.
 ## Criterios de cierre
 
 - [x] P0b firmada (`docs/objetivo-1m/p0.md`)
-- [ ] Comisión corregida con su ADR; golden y paridad comprobados
+- [x] Comisión corregida con su ADR (ADR-0064, propuesta); golden y paridad comprobados
 - [ ] Números rehechos para los 8 activos
-- [ ] ADR-0063 aprobado
-- [ ] Generador con caso conocido y prueba de lookahead por familia
-- [ ] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [x] ADR-0063 aprobado
+- [x] Generador con caso conocido y prueba de lookahead por familia (`core/banco/generador_spot.py`: 13 entradas, 52 grafos por activo, 416 con los ocho)
+- [x] Cartera como cuenta, contraste por bloques y calibración programados con pruebas
+- [x] El flujo de la campaña (`forja spot-campana`, pasos 7 a 10) programado con pruebas sobre un almacén sintético; sin ejecutar nada sobre datos reales
 - [ ] Registro previo en un commit anterior a la primera medida
 - [ ] Calibración con su tabla
 - [ ] Descubrimiento, cartera y confirmación, con su informe y las puertas P1-a y P1-b contestadas
+
+## El flujo de la campaña: `forja spot-campana`
+
+Programado y probado con un almacén sintético (`tests/unit/test_flujo_spot_campana.py`); todavía no
+se ha lanzado nada sobre datos reales. Cada paso lee solo de la matriz fijada y de lo que dejó el
+anterior (todos los JSON que enlazan pasos llevan su hash):
+
+| Comando | Qué escribe |
+|---|---|
+| `matriz` | `docs/spot/matriz.json`: las 416 combinaciones con el hash de su grafo, los tramos por activo (el corte del holdout sale de `asegurar_corte`), la marca «ya mirada» de las 52 de las 8 parejas y **todos los parámetros del registro previo**. No se puede sobrescribir con otra. |
+| `tiempos` | `docs/spot/tiempos.json`: 20 combinaciones con semilla, extrapolación a 416, a la calibración y a la confirmación. Como no selección. |
+| `calibrar` | `docs/spot/calibracion.json`: nulo barajado sobre el grafo real y efecto plantado, solo sobre el descubrimiento partido en 2011. `--repeticion`, una vez, con las semillas nuevas fijadas en la matriz. Como no selección. |
+| `descubrir` | `docs/spot/descubrimiento.{json,md}`: las 416 con sus métricas del descubrimiento (selección), filtros del §3, BH sobre las 416, candidatas, «ya mirada» y la cartera propuesta (con y sin «ya mirada»). |
+| `elegir` | `docs/spot/eleccion.json`, sellado, con avisos. Hay que commitearlo antes de confirmar. |
+| `confirmar` | `docs/spot/confirmacion.json`: contraste por bloques con y sin «ya mirada», cuenta única, `fondeo` con el perfil de P0b, P1-a y P1-b. Se niega sin la elección commiteada y si ya hay un resultado; `--segundo-uso` lo repite, marcado, y publica las dos. |
+| `informe` | `docs/spot/campana-spot.md`, con una sola nota. |
+
+**Lectura de §4b que hay que confirmar:** si la cartera elegida lleva «ya mirada», las puertas P1-a
+y P1-b se juzgan con **la cartera sin ellas** (contraste, cuenta con `fondeo`, Sharpe y escalera,
+con el riesgo reigualado); la cartera completa se publica como descriptiva.
 
 Resultados sobre datos pasados.
 

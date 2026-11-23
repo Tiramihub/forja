@@ -181,6 +181,18 @@ def _datos(obj: object) -> list[Dato[Any]]:
     return []
 
 
+class LimiteCuentas(_Modelo):
+    """Cuántas cuentas a la vez (retos y fondeadas sumados) admite la empresa de unos tamaños.
+
+    `programas` vacío: cuenta en todos los programas de la empresa. Una cuenta cuenta en todos los
+    límites con los que casa (p. ej. FXIFY: una por tamaño en toda la empresa; The5ers: tres de 5k
+    en High Stakes NEW). Varios capitales en un límite: «una de 50k o de 100k»."""
+
+    programas: list[str] = Field(default_factory=list)
+    capitales: list[float] = Field(min_length=1)
+    maximo: int = Field(ge=1)
+
+
 class PerfilEmpresa(_Modelo):
     nombre: str = Field(min_length=1)
     moneda: str = Field(pattern=r"^[A-Z]{3}$")
@@ -195,6 +207,8 @@ class PerfilEmpresa(_Modelo):
     paises_excluidos: Dato[list[str]]
     metodos_cobro: Dato[list[str]]
     programas: list[Programa] = Field(min_length=1)
+    # Cuentas a la vez por programa y tamaño; None si no se ha leído (la escalera no limita).
+    limites_cuentas: Dato[list[LimiteCuentas]] | None = None
 
     @model_validator(mode="after")
     def _coherencia(self) -> Self:
@@ -204,6 +218,13 @@ class PerfilEmpresa(_Modelo):
         nombres = [p.nombre for p in self.programas]
         if len(set(nombres)) != len(nombres):
             raise ValueError("hay programas con el mismo nombre")
+        if self.limites_cuentas is not None and self.limites_cuentas.valor:
+            for lim in self.limites_cuentas.valor:
+                for nombre in lim.programas:
+                    if nombre not in nombres:
+                        raise ValueError(
+                            f"límite de cuentas de un programa que no existe: «{nombre}»"
+                        )
         for d in _datos(self):
             if d.estado != "verificado" or d.url is None:
                 continue

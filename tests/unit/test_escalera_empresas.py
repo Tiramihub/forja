@@ -293,3 +293,62 @@ def test_fxify_real_con_supuestos_entra_con_trailing_que_se_fija():
     # sin supuestos no entra nada de Two Phase
     sin, _, _ = ee.preparar([reales["fxify"]])
     assert not sin.productos
+
+
+def _con_limites(d, limites):
+    d = dict(d)
+    d["limites_cuentas"] = {
+        "estado": "verificado", "valor": limites, "url": "correo de soporte, 2026-11-17",
+        "fecha": "2026-11-17", "extracto": "x",
+    }
+    return d
+
+
+def test_limite_de_cuentas_a_la_vez_reparte_entre_empresas():
+    # A tiene más margen, pero solo admite una de 5.000 a la vez: las otras tres van a B.
+    a = _con_limites(empresa("A", tope=1_000_000), [{"capitales": [5000], "maximo": 1}])
+    mundo, entran, _ = mundo_de(a, empresa("B", tope=100_000))
+    assert any("A: cuentas a la vez: 1 a la vez de 5000" in x for x in entran)
+    assert any("B: límite de cuentas a la vez sin leer" in x for x in entran)
+    vistos = []
+    ee.camino(mundo, np.random.default_rng(1), 0.0, 0.0001, 4, 1,
+              auditar=lambda d, cs, caja: vistos.append(sorted(c.p.empresa for c in cs)))
+    assert vistos[0] == ["A", "B", "B", "B"]
+
+
+def test_limite_por_programa_y_grupo_de_tamanos():
+    progs = [programa("P1"), programa("P2")]
+    a = _con_limites(
+        empresa("A", programas=progs),
+        [{"programas": ["P1"], "capitales": [5000], "maximo": 2}],
+    )
+    mundo, _, _ = mundo_de(a)
+    vistos = []
+    ee.camino(mundo, np.random.default_rng(1), 0.0, 0.0001, 5, 1,
+              auditar=lambda d, cs, caja: vistos.append(sorted(c.p.programa for c in cs)))
+    assert vistos[0].count("P1") <= 2 and len(vistos[0]) == 5
+
+
+def test_limite_nunca_se_supera_y_se_libera_al_morir():
+    a = _con_limites(empresa("A", tope=1_000_000), [{"capitales": [5000, 10000], "maximo": 3}])
+    mundo, _, _ = mundo_de(a, empresa("B", tope=60_000))
+    maximo = 0
+    altas_a = []
+
+    def aud(d, cs, caja):
+        nonlocal maximo
+        n = sum(1 for c in cs if c.p.empresa == "A" and c.p.capital in (5000, 10000))
+        maximo = max(maximo, n)
+        altas_a.append(n)
+
+    for sd in range(20):
+        ee.camino(mundo, np.random.default_rng(sd), 2.0, 0.02, 10, 190, auditar=aud)
+    assert maximo == 3
+    assert 0 in altas_a  # alguna vez se vacía (mueren) y se vuelve a llenar
+    assert altas_a.count(3) > 0
+
+
+def test_limite_de_un_programa_inexistente_falla():
+    a = _con_limites(empresa("A"), [{"programas": ["No existe"], "capitales": [5000], "maximo": 1}])
+    with pytest.raises(ValueError, match="programa que no existe"):
+        PerfilEmpresa.model_validate(a)

@@ -27,3 +27,10 @@
 **Consecuencias.**
 - §12 y §15 de la especificación marcan el cambio.
 - La cartera de la fase 18 (escalera y reto) usa esta definición.
+
+## Cambio del 2026-11-17 (decisión de Adrián)
+La regla mecánica de selección pasa a ser una **propuesta**: Adrián elige los componentes (hasta 10)
+sobre el informe del descubrimiento y la elección se registra en un commit antes de abrir la
+confirmación; la confirmación prueba la cartera elegida, una vez. Nada se excluye: las combinaciones
+ya miradas desde 2018 se miden y se pueden elegir, marcadas, y no cuentan para las puertas. Detalle
+en `docs/plan-fase-17.md` §4b.
