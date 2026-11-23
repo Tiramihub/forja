@@ -274,3 +274,36 @@ def test_el_barajado_de_dos_ordenes_conserva_los_encendidos_de_cada_una_y_es_det
     assert not np.array_equal(a.senal, r.plan.senal)  # y se movieron
     c = ms.plan_barajado(m, r, 4).plan
     assert not np.array_equal(a.senal, c.senal)
+
+
+# --- la permutación de signos (opción de la matriz, plan §3) ------------------------------------
+
+
+def test_la_permutacion_reparte_los_signos_de_la_regla_entre_sus_posiciones(
+    reg: tuple[Registro, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Cada sorteo usa los mismos signos que la regla (misma proporción de largos y cortos),
+    en otro orden; la moneda al 50 % no los conserva."""
+    visto: list[np.ndarray] = []
+    real = ms.gemelos_k
+
+    def espia(m, r, cfg, k, d, *a):  # type: ignore[no-untyped-def]
+        visto.append(np.asarray(d).copy())
+        return real(m, r, cfg, k, d, *a)
+
+    monkeypatch.setattr(ms, "gemelos_k", espia)
+    ctx = contexto(reg, H3, tabla(serie_con_tendencia(12), 12))
+    perm = medir(ctx, H3, permutacion=True, sorteos=6)
+    n = perm.n_operaciones
+    d = np.array([o.direccion for o in perm.operaciones], float)
+    filas = visto[-1].reshape(-1, n)  # el último llamado es el de la referencia de signo
+    assert len(filas) == 6
+    for f in filas:
+        assert sorted(f) == sorted(d)  # los mismos signos, repartidos
+    assert any(not np.array_equal(f, d) for f in filas)
+    visto.clear()
+    medir(ctx, H3, sorteos=6)  # la moneda
+    assert any(sorted(f) != sorted(d) for f in visto[-1].reshape(-1, n))
+    # y se anota en el registro de pruebas
+    assert any('"signo.permutacion":1' in x[0].replace(" ", "") for x in reg[0]._con.execute(
+        "SELECT params_json FROM prueba").fetchall())  # fmt: skip

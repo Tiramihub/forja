@@ -179,3 +179,67 @@ def test_un_efecto_direccional_plantado_lo_detecta_el_signo_al_azar_y_no_adr0005
     )
     assert s05 >= 0.9 and s01 >= 0.5  # el signo al azar lo detecta
     assert a05 <= 0.1 and mediana > 0.3  # la referencia vieja no ve nada
+
+
+# --- la permutación de signos como referencia alternativa (plan §3, propuesta) ----------------
+
+
+def _medir_perm(ctx: Contexto, semilla: int, barajar: int | None = None) -> MedidaSpot:
+    ts = ctx.tabla.column("ts").to_numpy()
+    return medir_combinacion(
+        ctx, H2, int(ts[0]), ctx.corte_ns, tramo="simulado", seleccion=False, semilla=semilla,
+        sorteos=SORTEOS, remuestreos=REMUESTREOS, con_spread_x15=False, con_sin_costes=False,
+        barajar=barajar, referencia_con_costes=True, d1=True, permutacion=True,
+    )  # fmt: skip
+
+
+def test_permutacion_sin_informacion_sigue_pasando(
+    registro: tuple[Registro, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(ms, "plan_barajado", con_signo_al_azar)
+    p = [
+        _medir_perm(contexto(registro, tabla(serie_con_tendencia(s), s)), s, s + 1)
+        .referencias["signo"].p
+        for s in range(SEMILLAS_NULO)
+    ]  # fmt: skip
+    r01, r05, ks = _tasas(p)
+    print(f"\npermutación, sin información: p<0,01 {r01:.1%}, p<0,05 {r05:.1%}, KS p = {ks:.3f}")
+    assert r01 <= 0.01 + 1e-9 and r05 <= 0.05 + 1e-9 and ks > 0.01
+
+
+def test_permutacion_detecta_el_efecto_plantado_y_adr0005_no(
+    registro: tuple[Registro, Path],
+) -> None:
+    p_perm, p_azar = [], []
+    for s in range(SEMILLAS_EFECTO):
+        ctx = contexto(registro, tabla(serie_con_regimenes(s), s))
+        p_perm.append(_medir_perm(ctx, s).referencias["signo"].p)
+        p_azar.append(medir(ctx, s, False).referencias["azar"].p)
+    s01, s05, _ = _tasas(p_perm)
+    a01, a05, _ = _tasas(p_azar)
+    print(f"\nefecto plantado: permutación p<0,01 {s01:.0%}, p<0,05 {s05:.0%}; ADR-0005 "
+          f"{a01:.0%} y {a05:.0%}")  # fmt: skip
+    assert s05 >= 0.85 and s01 >= 0.4
+    assert a05 <= 0.1
+
+
+@pytest.mark.xfail(
+    strict=False,
+    reason="Conocido (plan §3): con las señales barajadas conservando los conteos y deriva en el "
+    "activo, el contraste rechaza de más con la moneda al 50 % y con la permutación.",
+)
+@pytest.mark.parametrize("permutacion", [False, True])
+@pytest.mark.parametrize("deriva", [0.0, DERIVA_ANUAL])
+def test_el_nulo_barajado_conservando_conteos_pasa_el_criterio(
+    registro: tuple[Registro, Path], deriva: float, permutacion: bool
+) -> None:
+    p = []
+    for s in range(SEMILLAS_NULO):
+        rng = np.random.default_rng([s, 1])
+        t = tabla(rng.normal(deriva / 260, VOL, DIAS), s)
+        ctx = contexto(registro, t)
+        m = _medir_perm(ctx, s, s + 1) if permutacion else medir(ctx, s, True, barajar=s + 1)
+        p.append(m.referencias["signo"].p)
+    r01, r05, ks = _tasas(p)
+    print(f"\nbarajado deriva={deriva} permutación={permutacion}: {r01:.1%} {r05:.1%} KS {ks:.4f}")
+    assert r01 <= 0.01 + 1e-9 and r05 <= 0.05 + 1e-9 and ks > 0.01

@@ -102,6 +102,42 @@ entra unos días antes o después gana casi lo mismo, y la prueba no vería nada
 - **Swap:** las posiciones de semanas pagan swap, y solo existe el de hoy. Se mide con el swap de la
   ficha **y** con swap cero; P1-a tiene que pasar con los dos.
 
+#### 3b. Propuesta para Adrián: permutación de signos, y un riesgo abierto de la calibración
+*(Calibración sintética, D1, 200 semillas por caso, 40 en los efectos; `tests/calibration/test_calibracion_signo_al_azar.py`. Nada sobre datos reales.)*
+
+**La opción.** `parametros.medida.referencia_signo`: `true` (por defecto, la moneda al 50 %) o
+`"permutacion"`: los signos de la propia regla repartidos al azar entre sus posiciones (mismas
+fechas, tamaños y costes; conserva la proporción de largos y cortos). No cambia nada hasta que se
+elija: la matriz no está fijada.
+
+| Caso (H2, rechazo a 0,01 / a 0,05 / KS p) | Moneda 50 % | Permutación |
+|---|---|---|
+| Sin información (signo sorteado en cada revisión), con deriva y costes | 0 % / 3 % / 0,27 | 0 % / 4 % / 0,16 |
+| Regímenes de deriva plantados (Sharpe 3), 40 semillas | 62 % / 100 % | 57 % / 90 % |
+| Lo mismo con la referencia de ADR-0005 | 0 % / 0 % | 0 % / 0 % |
+| Nulo barajado conservando conteos, **sin** deriva | 1 % / 7,5 % / 0,006 | 0 % / 8 % / 0,004 |
+| Nulo barajado conservando conteos, **con** deriva del 6 % | 7 % / 20 % / ~0 | 5 % / 19 % / ~0 |
+
+**Lo que dice.** La permutación mantiene la calibración con señales sin información y detecta el
+efecto plantado algo peor (el 90 % frente al 100 % a 0,05). **No arregla el nulo barajado:** esa
+hipótesis (la deriva con más largos que cortos) no es la causa, porque falla igual **sin** deriva
+y porque la permutación conserva justo esa proporción.
+
+**Qué se sabe de la causa (sin cerrar).** (1) Con un camino aditivo, sin la deriva aritmética que
+tiene un precio lognormal, el contraste pasa (moneda 1 % / 7 %, KS 0,25; permutación 1 % / 4,5 %,
+KS 0,35). (2) Las posiciones del nulo barajado ganan en media +0,0017 R, más cuanto más duran, y
+más las largas que las cortas; la diferencia con la referencia (+4 × 10⁻⁷ diarios, 2,7 errores
+típicos) equivale a un desplazamiento de 0,2 desviaciones del estadístico, justo lo que da el
+7 % a 0,05. (3) Una prueba de aleatorización exacta (el total de la regla contra el de 400
+reparticiones de sus signos, sin bootstrap) tampoco lo corrige con deriva (6,5 % a 0,05, mediana
+de p de 0,3): no es que el bootstrap por bloques subestime la varianza. Por tanto, en el nulo
+barajado la regla gana algo que ningún reparto de signos de sus posiciones reproduce; no sé aún
+si viene del barajado de varias órdenes (entradas y salidas barajadas por separado dejan largos y
+cortos con duraciones distintas y solapados) o de las unidades de comparación (equity marcada de
+la regla contra R en el día de salida de los gemelos). **Riesgo:** la calibración real (`calibrar_d1`)
+puede fallar por esto aunque la referencia sea correcta. Hay que localizar la causa antes de
+fijarla; lo que está documentado en las pruebas como fallo conocido (`xfail`).
+
 ### 4. El descubrimiento
 - Contraste por bloques de 20 días hábiles, 10.000 remuestreos, una cola, semilla registrada.
 - **Candidata si:** Sharpe > 0,3 en las dos mitades del descubrimiento; q de Benjamini-Hochberg
