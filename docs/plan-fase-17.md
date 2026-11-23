@@ -166,6 +166,17 @@ t = 2,15), y de ahí el p mediano de 0,013. Con la referencia corregida, el efec
 más (la diferencia ya no parte de un déficit de costes): es lo que dirá la repetición, no lo que se
 supone aquí.
 
+**Decisión de Adrián tras la repetición (2026-11-23).** La repetición, con la referencia con costes
+y las semillas nuevas, tampoco pasa la prueba de Kolmogorov-Smirnov (p = 0,001; media del p 0,44),
+y la fase se paró como manda el plan. Adrián decide **aceptar la calibración por el umbral**: el
+criterio pasa a ser que, sin ventaja, el contraste no rechace más del 1 % a p < 0,01 ni más del 5 %
+a p < 0,05. En la repetición rechaza el 0,5 % (1 de 200) y el 1 % (2 de 200): se cumple. El
+desajuste está en el centro de la distribución (sobran p entre 0,1 y 0,3), no en la cola que decide
+P1-a; además las 200 semillas comparten los mismos precios y sus p no son independientes, lo que
+endurece la prueba KS. La decisión se toma **después de ver la calibración y antes de medir nada
+del descubrimiento o de la confirmación**, y queda dicha en el informe. Con ventaja: Sharpe 0,6 se
+detecta el 76 %, 1,0 y 1,5 el 100 %.
+
 ### 7. Después de abrir la confirmación
 - Los resultados de cada componente son **descriptivos**: no se quita ni se cambia nada con ellos.
 - Si aparece un error después de abrirla, la repetición cuenta como segundo uso y se publican las
