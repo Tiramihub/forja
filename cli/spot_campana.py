@@ -1,7 +1,8 @@
 """`forja spot-campana`: la campaña spot de la fase 17 (plan §5 a §7, ADR-0063).
 
 - `matriz`: fija las 416 combinaciones, los tramos, lo «ya mirado» y los parámetros del registro
-  previo en `docs/spot/matriz.json`. No mide nada. Se commitea antes de medir.
+  previo en `docs/spot/matriz.json`. No mide nada. Se commitea antes de medir. Con `--rehacer`, y
+  solo si la fijada es de una versión anterior del método de medida, la guarda en `anteriores/`.
 - `tiempos`: mide 20 combinaciones y extrapola (`docs/spot/tiempos.json`).
 - `calibrar`: el nulo barajado y el efecto plantado sobre el descubrimiento partido
   (`docs/spot/calibracion.json`); `--repeticion` es la vuelta única con semillas nuevas.
@@ -32,13 +33,16 @@ def _matriz(args: argparse.Namespace) -> int:
     almacen = Almacen(raiz_almacen())
     inicios = dict(x.split("=", 1) for x in (args.inicio or []))
     parametros = json.loads(Path(args.parametros).read_text("utf-8")) if args.parametros else None
+    avisos: list[str] = []
     with Registro(almacen.raiz / "forja.sqlite") as registro:
         mz = fs.matriz(
             almacen=almacen, registro=registro, salida=Path(args.salida),
             activos=args.activos, inicios={k.upper(): v for k, v in inicios.items()},
             parametros=parametros, entradas=args.entradas,
-            confirmacion_desde=args.confirmacion_desde,
+            confirmacion_desde=args.confirmacion_desde, rehacer=args.rehacer, avisos=avisos,
         )  # fmt: skip
+    for a in avisos:
+        print(f"  AVISO: {a}")
     t = mz["totales"]
     print(f"  {t['combinaciones']} combinaciones, {t['ya_miradas']} «ya mirada»")
     for a, x in mz["tramos"].items():
@@ -154,6 +158,12 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     q.add_argument("--confirmacion-desde", default="2018-01-01")
     q.add_argument("--parametros", help="JSON con los parámetros que cambian los de por defecto")
     q.add_argument("--entradas", nargs="*", help="solo para pruebas: nombres de entrada")
+    q.add_argument(
+        "--rehacer",
+        action="store_true",
+        help="solo si la matriz fijada es de una versión anterior del método de medida: la "
+        "guarda en anteriores/ y escribe la nueva (otra huella)",
+    )
     q = acciones.add_parser("tiempos", help="mide 20 combinaciones y extrapola")
     comun(q)
     q.add_argument("--salida", default=str(fs.RUTA_TIEMPOS))
