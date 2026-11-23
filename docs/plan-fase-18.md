@@ -1,147 +1,193 @@
 # Plan de la fase 18: segunda campaña spot, en D1, con pocas hipótesis fundadas
 
-**Estado:** borrador para Adrián (2026-11-23), **sin auditar todavía**. Va con ADR-0065 (propuesta),
-que cambia §15: esta fase sustituye a la «escalera y reto» de ADR-0062, que pasa a la 19.
+**Estado:** segunda versión para Adrián (2026-11-23). La primera pasó por los dos auditores (diseño;
+hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una
+segunda vuelta**. Va con ADR-0065 (propuesta), que cambia §15 y amplía ADR-0005.
 
 ## Por qué esta fase y no otra
 
 Las fases 15, 16 y 17 no encontraron nada en spot. La 17 lo dejó claro: 416 reglas técnicas en H1
-sobre 8 activos, **0 candidatas**, mediana del Sharpe −0,36 y unos costes que se comían del 60 al
-100 % de la ganancia bruta de las mejores. Hay dos lecciones, y esta fase cambia solo esas dos cosas:
+sobre 8 activos, **0 candidatas**, mediana del Sharpe −0,36, y unos costes que se comían del 60 al
+100 % de la ganancia bruta de las mejores. Esta fase cambia solo dos cosas:
 
-1. **El marco temporal.** En H1, una operación media mueve poco frente al diferencial. En D1 mueve
-   del orden de diez veces más con el mismo coste. La fase 17 también enseñó que la referencia tiene
-   que pagar los mismos costes que la regla (§6 de su plan); eso ya está en el código.
-2. **El número de hipótesis.** Con 416 pruebas, la corrección por comparaciones múltiples se come
-   cualquier efecto pequeño. Aquí van **8 hipótesis**, cada una con una razón económica escrita y
-   publicada antes de 2018, y cada una se mide **como una cartera** sobre su universo, no regla a
-   regla. Ocho pruebas, no cuatrocientas.
+1. **El marco temporal:** D1. Una operación de días o semanas mueve mucho más que su coste.
+2. **El número de pruebas:** **7 hipótesis** con razón económica publicada antes de 2018, cada una
+   medida **como una cartera** de su universo. Siete pruebas, no cuatrocientas.
 
 ## Lo que se puede esperar, dicho antes
 
-- La literatura da al seguimiento de tendencia en divisas un Sharpe de 0,3 a 0,6 por mercado antes
-  de 2010, y peor después; diversificado entre mercados, de 0,5 a 0,9. Las estacionalidades de
-  calendario en índices son pequeñas y discutidas. **Nada de esto se acerca al Sharpe de más de 2
-  que pide el millón** (P0b con límite de cuentas: Sharpe 2 da el 17,4 % con 190 días).
-- **La potencia es el problema.** La confirmación dura de 4 a 6 años según el activo. Con p < 0,01
-  en una cola, una cartera necesita un Sharpe real de alrededor de 1,0 a 1,2 en la confirmación para
-  pasar P1-a la mitad de las veces. Con 0,6, casi nunca.
-- **Lo más probable (del orden del 80 al 90 %) es que la fase cierre sin cartera.** Lo que puede dar
-  es una cartera diversificada de Sharpe cercano a 1 para **una** cuenta de fondeo, si existe en estos
-  datos. El millón queda como segunda puerta y solo se mira si P1-a pasa.
+- La literatura da al seguimiento de tendencia en divisas un Sharpe de 0,3 a 0,5 por mercado después
+  de 2010, y de 0,5 a 0,9 diversificado antes de esa fecha. Las estacionalidades de calendario en
+  índices son pequeñas y discutidas.
+- **La potencia es el problema.** La confirmación dura de 4 a 6 años. Con p < 0,01 en una cola, una
+  cartera necesita un Sharpe real de alrededor de 1,0 a 1,2 en la confirmación para pasar P1-a la
+  mitad de las veces.
+- **Lo más probable, con diferencia, es que la fase cierre sin cartera: la probabilidad de pasar P1-a
+  es del orden del 5 % o menos.** P1-b (el millón) es prácticamente inalcanzable con estas hipótesis:
+  incluso con Sharpe 2, la escalera con el límite de cuentas da el 17,4 % (190 días), por debajo del
+  20 % de P0b.
+- Lo que la fase sí deja, pase o no: una prueba honesta de las ideas de tendencia más conocidas con
+  el método corregido de la fase 17, y el tramo de confirmación intacto si no se elige nada.
 
 ## El diseño
 
-### 1. El universo
-- **Divisas y metales (10):** EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD, EURGBP, XAUUSD y
-  XAGUSD. Los mismos 8 de la fase 17, más un cruce líquido y la plata. Desde su inicio fiable
-  (divisas 2004, AUDUSD 2008, oro 2006; la plata se fija por densidad en `numeros`).
-- **Índices (para H6 y H7):** los 10 de `data_m15_otros` con datos desde 2013 (DJI, NDX, SPC, GDAXI,
-  FTSE, FCHI, SX5E, N225, AS51, HSI). Descubrimiento corto (2013–2017): sus hipótesis tienen menos
-  potencia y se dice.
-- **Temporalidad:** D1 con el día del bróker (17:00 de Nueva York), salvo H8, que necesita H4.
+### 1. El universo (los datos ya están en el almacén)
+- **Divisas y oro (10):** EURUSD, GBPUSD, USDJPY, USDCHF, USDCAD, AUDUSD, NZDUSD, EURGBP, EURJPY y
+  XAUUSD. Todos tienen datasets en `data_store` desde 2003; el inicio fiable de cada uno lo fija
+  `numeros` por densidad (en la fase 17: divisas 2004, AUDUSD 2008, oro 2006).
+- **Índices (8, para H6 y H7):** los que hay en el almacén: ES, NQ, USA30.IDX, GDAXI, EUS.IDX,
+  CHE.IDX, FRA.IDX y GBR.IDX, con datos desde 2011–2014. **Su descubrimiento dura unos 4 años**:
+  sus hipótesis tienen muy poca potencia y se dice en el informe.
+- **Sin datos nuevos:** la plata y los índices de `data_m15_otros` que no están importados se quedan
+  fuera; importarlos sería una decisión aparte.
+- **Que se puedan operar:** antes del registro previo se comprueba en el perfil de FXIFY qué
+  instrumentos admite y con qué costes. Lo que no pueda operarse ahí queda como descriptivo.
+- **Temporalidad:** D1 con el día del bróker (17:00 de Nueva York).
 - **Tramos:** descubrimiento hasta 2017-12-31; confirmación de 2018-01-01 al corte del holdout de
-  cada activo (los que aún no lo tienen lo fijan con `asegurar_corte`, el último 20 %); holdout intacto.
+  cada activo (los índices que aún no lo tengan lo fijan con `asegurar_corte`); holdout intacto.
+  Todas las referencias se publicaron antes de 2018: la confirmación queda fuera de la muestra de
+  los autores.
 
-### 2. Las 8 hipótesis (todas por activo, sumadas como una cartera de su universo)
+### 2. Las 7 hipótesis
 
-| # | Hipótesis | Regla (señal al cierre de *t*, entrada en la apertura de *t+1*) | Universo | Por qué |
+| # | Hipótesis | Regla (señal al cierre de *t*, entrada en la apertura de *t+1*) | Universo | Fuente |
 |---|---|---|---|---|
-| H1 | Momento de 12 meses | Largo si el rendimiento de 252 días es positivo, corto si es negativo; se revisa el primer día de cada mes | Divisas y metales | Moskowitz, Ooi y Pedersen (2012) |
-| H2 | Momento de 3 meses | Igual con 63 días | Divisas y metales | Mismo trabajo; horizonte corto |
-| H3 | Cruce lento | Largo con EMA 50 > EMA 200 en D1, corto al revés; siempre en el mercado | Divisas y metales | Reglas de tendencia clásicas (Faith, 2003) |
-| H4 | Ruptura de 55 días | Entra al superar el máximo (mínimo) de 55 días; sale al tocar el mínimo (máximo) de 20 días | Divisas y metales | Reglas tortuga |
-| H5 | Ruptura de 20 días | Entra al superar 20 días; sale con 10 | Divisas y metales | Variante corta de las tortuga |
+| H1 | Momento de 12 meses | Largo si el rendimiento de 252 días es positivo, corto si es negativo; se revisa el primer día hábil de cada mes | Divisas y oro | Moskowitz, Ooi y Pedersen (2012) |
+| H2 | Momento de 3 meses | Igual con 63 días | Divisas y oro | Mismo trabajo |
+| H3 | Cruce lento | Largo con EMA 50 > EMA 200, corto al revés; siempre en el mercado | Divisas y oro | Faith (2003) |
+| H4 | Ruptura de 55 días | Entra al superar el máximo (mínimo) de 55 días; sale al tocar el mínimo (máximo) de 20 días | Divisas y oro | Reglas tortuga |
+| H5 | Ruptura de 20 días | Entra con 20 días; sale con 10 | Divisas y oro | Reglas tortuga |
 | H6 | Cambio de mes en índices | Largo del último día hábil del mes al tercero del siguiente | Índices | Ariel (1987); Lakonishok y Smidt (1988) |
 | H7 | Reversión corta en índices | Largo cuando RSI(2) < 10 con el cierre sobre la SMA(200); sale con RSI(2) > 70 o a los 5 días | Índices | Connors y Alvarez (2008) |
-| H8 | Flujo de fin de mes en divisas | En H4, el último día hábil del mes: corto del USD frente a cada divisa si el S&P 500 subió en el mes, largo si bajó; sale al cierre del día | Las 7 divisas contra el dólar | Rebalanceo de carteras internacionales (Melvin y Prins, 2015) |
 
-- **Riesgo:** cada posición arriesga lo mismo en volatilidad (ATR(20) de D1); la cartera de cada
-  hipótesis se escala a la volatilidad diaria de P0b (1,5 %). Sin stop fijo en H1–H3 (salen por la
-  propia señal); con stop de emergencia de 3 ATR en todas, para la regla de pérdida diaria.
-- **H8 necesita leer otro activo** (el S&P 500 desde el gráfico de una divisa). El motor no tiene
-  hoy un nodo así: es la única pieza nueva de la fase (ver §5). Si no se puede hacer bien, H8 sale
-  de la matriz antes del registro previo y se dice.
-- **Carry: fuera.** Cobrar el diferencial de tipos es la hipótesis con más fundamento en divisas,
-  pero las fichas solo tienen el swap de hoy, no el histórico: usarlo sería mirar el futuro. Si
-  Adrián quiere, se puede añadir con una fuente de tipos de interés históricos aprobada por él
-  (decisión aparte, con su ADR por ADR-0008).
+- **Las reglas son las publicadas:** sin stop añadido, porque cambiaría la estrategia. El riesgo se
+  controla con el tamaño y con el límite al dólar (abajo).
+- **«Último día hábil» no mira el futuro:** `filtro.calendario` con `habil_mes` cuenta los días de
+  lunes a viernes por calendario (`core/engine/series.py`, `_en_habil_mes`), sin mirar si mañana hay
+  barras. Los festivos cuentan como hábiles; es una aproximación conocida.
+- **Riesgo:** cada posición arriesga lo mismo en volatilidad (ATR(20) de D1); la cartera se escala a
+  la volatilidad diaria de P0b (1,5 %).
+- **Límite al dólar (propuesto; lo decide Adrián antes del registro previo):** 8 de los 10 activos
+  llevan USD, así que una cartera de tendencia es en buena parte una apuesta al dólar. La exposición
+  neta a cada divisa no pasa de 3 posiciones en el mismo sentido (como §4 de la fase 17); las que
+  sobran no se abren.
+- **Fuera:** el carry (no hay tipos de interés históricos; añadirlo exige una fuente aprobada por
+  Adrián) y el flujo de fin de mes en divisas de la primera versión (necesitaba un nodo nuevo para
+  leer otro activo y tenía unos 60 fines de mes de datos).
 
-### 3. La prueba: una por hipótesis
-- Cada hipótesis es **una prueba**: su cartera (simulada como una cuenta, con el flotante intradía de
-  la fase 17) contra su **cartera de referencia** de ADR-0005 (las mismas posiciones con las entradas
-  repartidas al azar por mes y día de la semana, pagando los mismos costes medios).
-- **Descubrimiento:** contraste por bloques de 20 días hábiles, 10.000 remuestreos, una cola.
-  Candidata si: Sharpe > 0,3 en las dos mitades del descubrimiento, q de Benjamini-Hochberg < 0,10
-  sobre las 8, el coste por debajo del 25 % de la ganancia bruta y en positivo con el diferencial ×1,5.
-- **Todo opcional (como en la 17, §4b):** Adrián ve las 8 con sus métricas del descubrimiento y elige
-  qué hipótesis confirmar (una, varias como una sola cartera, o ninguna). La elección se commitea
-  antes de abrir la confirmación. Si no elige ninguna, la confirmación no se abre y el tramo queda
-  limpio.
+### 3. La referencia: lo que tiene que batir cada hipótesis (cambio de ADR-0005, en ADR-0065)
+La referencia de ADR-0005 mueve la entrada dentro de su estrato y conserva la dirección y la duración
+de cada posición. En una tendencia de meses toda la ventaja está **en la dirección**: un gemelo que
+entra unos días antes o después gana casi lo mismo, y la prueba no vería nada. Por eso:
 
-### 4. La confirmación y las puertas
-- Lo elegido se mide **una vez** en la confirmación, como una prueba del registro con sus miembros.
-- **P1-a, «la cuenta que cobra» (la puerta principal):** p < 0,01 contra la referencia **y**
-  `forja fondeo` con el perfil de P0b (FXIFY Two Phase Classic de 5.000) la da por apta.
-- **P1-b, «el millón» (secundaria):** solo si pasa P1-a; la escalera con empresas y límite de cuentas
-  da con el Sharpe de la confirmación la probabilidad mínima de P0b (20 %).
+- **H1–H5 (de dos lados): signo al azar.** La referencia son las mismas posiciones (mismas fechas de
+  entrada y salida, mismo tamaño, mismos costes) con la dirección sorteada al 50 %. La pregunta es
+  justo la de la hipótesis: ¿acierta la dirección más que una moneda?
+- **H6–H7 (solo largos, la ventaja está en el momento): la referencia de ADR-0005** con el mismo
+  número de entradas y la misma duración, repartidas al azar por trimestre y día de la semana (la
+  hora no significa nada en D1), pagando los mismos costes medios.
+- **Aparte y descriptivo:** comprar y mantener cada activo con la misma exposición, para saber cuánto
+  del resultado es la deriva del activo.
+- **Swap:** las posiciones de semanas pagan swap, y solo existe el de hoy. Se mide con el swap de la
+  ficha **y** con swap cero; P1-a tiene que pasar con los dos.
+
+### 4. El descubrimiento
+- Contraste por bloques de 20 días hábiles, 10.000 remuestreos, una cola, semilla registrada.
+- **Candidata si:** Sharpe > 0,3 en las dos mitades del descubrimiento; q de Benjamini-Hochberg
+  < 0,10 sobre las 7; el coste por debajo del **15 %** de la ganancia bruta (el mismo umbral de la
+  fase 17, sin aflojarlo); y en positivo con el diferencial ×1,5.
+- **«Ya mirada» (como §4b de la fase 17):** un activo de una hipótesis cuya familia tenga pruebas de
+  selección sobre 2018 o después (en cualquier temporalidad, según `numeros`) va marcado; se mide y
+  se puede elegir, pero P1-a se juzga con la cartera sin él.
+- **Todo opcional:** Adrián ve las 7 con sus métricas del descubrimiento y la tabla de potencia, y
+  elige **una** hipótesis para confirmar, o ninguna. La elección se commitea antes de abrir la
+  confirmación. Si no elige, la confirmación no se abre.
+
+### 5. La confirmación y las puertas
+- La hipótesis elegida (su cartera, hasta 10 miembros como manda ADR-0063) se mide **una vez**, como
+  una prueba del registro con sus miembros enlazados.
+- **P1-a, «la cuenta que cobra» (la puerta principal):** p < 0,01 contra su referencia, con el swap
+  de la ficha y con swap cero, **y** `forja fondeo` con el perfil de P0b (FXIFY Two Phase Classic de
+  5.000) la da por apta, con el flotante intradía y el peor día con hueco de fin de semana a la vista.
+- **P1-b, «el millón»:** solo si pasa P1-a; la escalera con empresas y límite de cuentas da con el
+  Sharpe de la confirmación la probabilidad mínima de P0b (20 %).
 - Sharpe de confirmación > 2 dispara una auditoría de artefactos antes de dar nada por bueno.
-- Después de abrirla, los resultados por activo son descriptivos; una repetición por error cuenta
-  como segundo uso y se publican las dos.
-
-### 5. Lo que hay que construir
-- **Generador D1** (`generador_spot` ampliado o uno hermano) para H1–H7 con nodos que ya existen
-  (ROC, EMA, máximo y mínimo de N, RSI, SMA, calendario, `logica.primera_barra_dia`), caso conocido y
-  prueba de lookahead por hipótesis. Comprobar que «primer día del mes» y «último día hábil» se
-  pueden expresar con `filtro.calendario`; si no, es un nodo nuevo con sus pruebas, plantilla MQL,
-  golden y paridad.
-- **Nodo «otro activo»** para H8 (`datos.otro_activo`: la serie de cierre de otro símbolo alineada al
-  día del bróker, sin mirar el futuro): prueba de lookahead, plantilla MQL (`iClose` de otro
-  símbolo), golden y paridad. Es la parte cara.
-- **Carteras por hipótesis**: la cartera como una cuenta de la fase 17 ya admite hasta 10 miembros;
-  los índices son 10 y las divisas y metales también.
-- **Flujo** `forja spot-campana` reutilizado con una matriz nueva (8 hipótesis en vez de 416
-  combinaciones) y bloques de 20 días.
+- Después de abrirla, todo lo demás es descriptivo; una repetición por error cuenta como segundo uso
+  y se publican las dos.
 
 ### 6. La calibración
-- Igual que en la 17, con su criterio final: sobre el descubrimiento partido en 2011 (índices: en
-  2016), señales barajadas y 200 semillas; sin ventaja, el contraste no rechaza más del 1 % a
-  p < 0,01 ni más del 5 % a p < 0,05 (y se informa la prueba KS). Con ventaja: efecto plantado de
-  Sharpe 0,5, 0,8 y 1,2 en la cartera; cuántas veces lo detecta.
-- **Potencia de la confirmación, antes de abrirla:** con la duración real del tramo de cada
-  hipótesis, qué Sharpe hace falta para pasar P1-a el 50 % y el 80 % de las veces. Va en el informe
-  para que Adrián elija sabiendo lo que puede salir.
+- Sobre el descubrimiento partido en 2011, con señales barajadas y 200 semillas, con la referencia
+  nueva. Criterio (el de la fase 17): sin ventaja, el contraste no rechaza más del 1 % a p < 0,01 ni
+  más del 5 % a p < 0,05; se informa también la prueba KS. Con ventaja: efecto plantado de Sharpe
+  0,5, 0,8 y 1,2 en la cartera.
+- **Índices:** partir 4 años en dos da tramos de 2 años; su calibración es ruido y se dice. Se
+  calibran con el mismo criterio, pero el informe avisa de que su resultado no es fiable.
+- **Tabla de potencia** (`docs/spot18/potencia.md`): por hipótesis, con la duración real de su
+  confirmación, el Sharpe real que hace falta para pasar P1-a el 50 % y el 80 % de las veces.
+
+### 7. Lo que hay que construir
+- **Generador D1** (`core/banco/generador_d1.py`) para H1–H7 con nodos que ya existen
+  (`indicador.roc`, `indicador.ema`, `indicador.sma`, `indicador.rsi`, `nivel.maximo_n`,
+  `nivel.minimo_n`, `filtro.calendario` con `habil_mes`), caso conocido y prueba de lookahead por
+  hipótesis. Si la revisión mensual de H1–H2 o las salidas de H4–H5 no se pueden expresar con lo que
+  hay, es un nodo nuevo con sus pruebas, plantilla MQL, golden y paridad, y se para a avisar.
+- **La referencia de signo al azar** en `medida_spot`, con su prueba (sin ventaja, p uniforme en un
+  universo sintético con tendencia y costes).
+- **El flujo** `forja spot-campana` generalizado: activos, temporalidad, fecha de confirmación y
+  número de pruebas salen de la matriz (hoy están fijos a la fase 17 en `generador_spot.py` y
+  `campana_spot.py`), y la matriz de la fase 18 son 7 carteras.
 
 ## Lo que hay que hacer, en orden
 
-1. **ADR-0065 y este plan, aprobados por Adrián.** ADR-0064 (comisión) también, que sigue en propuesta.
-2. **Números:** lo ya mirado desde 2018 por hipótesis y activo (H1–H7 en D1, H8 en H4); el coste
-   frente al ATR en D1 para los 20 activos; el inicio fiable de la plata y de los índices.
-3. **Generador D1** con caso conocido y lookahead por hipótesis.
-4. **Nodo `datos.otro_activo`** con sus pruebas, plantilla MQL, golden y paridad (o H8 fuera).
-5. **Matriz y registro previo** en un commit, antes de cualquier medida.
-6. **Tiempos y calibración**, con la tabla de potencia.
-7. **Descubrimiento** y el informe para que Adrián elija.
-8. **Confirmación**, una vez, si Adrián elige algo.
+1. **ADR-0065 y este plan, aprobados por Adrián**, con sus tres decisiones: el universo, el límite al
+   dólar y que P1-a pida pasar con y sin swap. ADR-0064 (comisión) también, que sigue en propuesta.
+2. **Números** (`docs/spot18/numeros.md`): lo ya mirado desde 2018 por familia y activo; el coste
+   frente al ATR en D1 de los 18 activos; el inicio fiable de cada uno; qué admite FXIFY.
+3. **Generador D1**, la referencia de signo al azar y el flujo generalizado, con pruebas primero.
+4. **Matriz y registro previo** en un commit, antes de cualquier medida.
+5. **Tiempos, calibración y tabla de potencia.**
+6. **Descubrimiento** y el informe para que Adrián elija.
+7. **Confirmación**, una vez, si Adrián elige una hipótesis.
 
 ## Quién hace qué
 
 | Trabajo | Quién |
 |---|---|
 | El plan, ADR-0065, revisar lo entregado | Opus (coordinador) |
-| Generador, nodo nuevo, matriz, calibración | Sonnet, con pruebas primero |
+| Generador, referencia nueva, flujo, calibración | Sonnet, con pruebas primero |
 | Auditar antes de medir | auditor-hechos y auditor-diseno |
 | Aprobar el plan y los ADR, elegir qué confirmar, el holdout y la demo | **Adrián** |
 
 ## Criterios de cierre
 
-- [ ] ADR-0065 y el plan aprobados; ADR-0064 aprobado
-- [ ] Números rehechos para el universo nuevo
+- [ ] ADR-0065 y el plan aprobados (con el universo, el límite al dólar y el swap); ADR-0064 aprobado
+- [ ] `docs/spot18/numeros.md` con lo ya mirado por familia y activo, coste/ATR en D1, inicio fiable
+  y lo que admite FXIFY
 - [ ] Generador D1 con caso conocido y prueba de lookahead por hipótesis
-- [ ] `datos.otro_activo` con lookahead, plantilla MQL, golden y paridad (o H8 fuera, dicho)
+- [ ] Referencia de signo al azar con su prueba de calibración sintética
 - [ ] Registro previo en un commit anterior a la primera medida
-- [ ] Calibración y tabla de potencia
-- [ ] Descubrimiento con su informe, la elección de Adrián y, si la hay, la confirmación con P1-a y
-  P1-b contestadas
+- [ ] Calibración con su tabla y `docs/spot18/potencia.md`
+- [ ] Descubrimiento con su informe y la elección de Adrián (una hipótesis o ninguna); si la hay, la
+  confirmación con P1-a (con y sin swap) y P1-b contestadas
+
+## Auditoría de la primera versión (2026-11-23)
+
+Dos auditores (diseño; hechos) la revisaron. Lo que cambió:
+
+- **La referencia no podía ver la ventaja de una tendencia** (conservaba la dirección): signo al azar
+  para H1–H5 (§3).
+- **El swap tenía el mismo fallo que el carry:** P1-a con y sin swap.
+- **Juntar varias hipótesis rompía el límite de 10 miembros** de ADR-0063: se confirma una sola.
+- **H8 fuera:** nodo caro y unos 60 fines de mes de datos.
+- **El umbral de coste se había aflojado** del 15 % al 25 % después de ver la fase 17: vuelve al 15 %.
+- **El stop de emergencia cambiaba las reglas publicadas:** fuera; el riesgo va por tamaño y límite al
+  dólar, y `fondeo` enseña el peor día con hueco.
+- **La expectativa era optimista:** pasar P1-a, del orden del 5 % o menos; P1-b, prácticamente
+  inalcanzable.
+- **Hechos corregidos:** los índices del almacén son otros (no SPC, DJI ni NDX: ES, NQ, USA30.IDX,
+  GDAXI y los .IDX); la plata no está importada (fuera); el límite de 10 miembros está en
+  `cartera_spot.py`; el flujo de la fase 17 no se reutiliza sin generalizarlo.
+- **Un hallazgo del auditor que no se aplica:** decía que «último día hábil» mira el futuro. No es
+  así: `habil_mes` se calcula por calendario, no por las barras (§2).
 
 Resultados sobre datos pasados.
