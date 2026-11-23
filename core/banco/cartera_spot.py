@@ -21,7 +21,7 @@ from typing import Literal
 
 import numpy as np
 
-Lado = Literal["largo", "corto"]
+Lado = Literal["largo", "corto", "ambos"]  # «ambos»: una regla de los dos lados (fase 18)
 DIAS_ANIO = 252
 MAX_COMPONENTES = 10
 CORR_MAX = 0.3
@@ -98,7 +98,11 @@ class Candidata:
 
 
 def exposicion(simbolo: str, lado: Lado) -> dict[str, int]:
-    """+1 en la divisa que se compra y −1 en la que se vende (el activo es BASE+COTIZADA)."""
+    """+1 en la divisa que se compra y −1 en la que se vende (el activo es BASE+COTIZADA). Una
+    regla «ambos» (largo y corto según el momento) no tiene exposición fija: la cuenta la mira
+    abierta a abierta (`ParametrosCuenta.max_divisa_neta`)."""
+    if lado == "ambos":
+        return {}
     base, cotizada = simbolo[:3], simbolo[3:6]
     s = 1 if lado == "largo" else -1
     return {base: s, cotizada: -s}
