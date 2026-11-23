@@ -26,3 +26,7 @@ dice cómo estratificarlas.
 **Consecuencias.** Es un requisito de diseño del motor desde la Fase 1: tiene que poder
 simular en lote, vectorizado, entradas arbitrarias con la misma maquinaria de salida que
 la estrategia.
+
+> **Cambio (ADR-0065, 2026-11-23):** para las reglas de dos lados cuya ventaja es la dirección, la
+> referencia es la misma posición con el signo al azar, pagando los mismos costes. Para las de un
+> solo lado sigue esta referencia (en D1, por trimestre y día de la semana) y el control de beta.

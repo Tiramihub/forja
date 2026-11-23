@@ -1343,11 +1343,24 @@ trae de la fase 18 la cartera, con hasta 10 miembros, validada como una sola cue
 P1 no se cumple: la fase 18 no va y el objetivo se replantea con Adrián.
 
 
-### Fase 18: escalera y reto (ADR-0062)
+### Fase 18: segunda campaña spot en D1 (ADR-0065)
 
-Solo si la fase 17 cumple P1. `forja escalera`, el riesgo por fase y la cartera, con su ADR.
+> **Cambio (ADR-0065):** sustituye a la «escalera y reto» de ADR-0062, que pasa a la fase 19.
+> Plan: `docs/plan-fase-18.md`.
 
-### Fase 19: operación (ADR-0062)
+- [x] ADR-0065 y el plan aprobados; ADR-0064 aprobado
+- [ ] Números del universo nuevo (`docs/spot18/numeros.md`)
+- [ ] Generador D1 con caso conocido y prueba de lookahead por hipótesis
+- [ ] Referencia de signo al azar con su prueba de calibración sintética
+- [ ] Registro previo en un commit anterior a la primera medida
+- [ ] Calibración con su tabla y la tabla de potencia
+- [ ] Descubrimiento, elección de Adrián y, si la hay, confirmación con P1-a y P1-b contestadas
+
+### Fase 19: escalera y reto (ADR-0062, ADR-0065)
+
+Solo si la fase 18 cumple P1-a. `forja escalera`, el riesgo por fase y la cartera.
+
+### Fase 20: operación (ADR-0062, ADR-0065)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 

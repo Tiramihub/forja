@@ -1,6 +1,6 @@
 # ADR-0065: segunda campaña spot en D1 con pocas hipótesis; referencia de signo al azar; la escalera pasa a la fase 19
 
-**Fecha:** 2026-11-23. **Estado:** propuesta (para Adrián). Segunda versión tras la auditoría.
+**Fecha:** 2026-11-23. **Estado:** aceptada (Adrián la aprobó el 2026-11-23, con el plan de la fase 18). Segunda versión tras la auditoría.
 
 **Contexto.**
 - La fase 17 (ADR-0062, ADR-0063) cerró con 0 candidatas de 416 reglas técnicas en H1: los costes se

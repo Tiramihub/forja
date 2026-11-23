@@ -1,6 +1,6 @@
 # Plan de la fase 18: segunda campaña spot, en D1, con pocas hipótesis fundadas
 
-**Estado:** segunda versión para Adrián (2026-11-23). La primera pasó por los dos auditores (diseño;
+**Estado:** aprobado por Adrián (2026-11-23), con ADR-0065 y ADR-0064, el universo, el límite al dólar y P1-a con y sin swap. Segunda versión. La primera pasó por los dos auditores (diseño;
 hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una
 segunda vuelta**. Va con ADR-0065 (propuesta), que cambia §15 y amplía ADR-0005.
 
@@ -160,7 +160,7 @@ entra unos días antes o después gana casi lo mismo, y la prueba no vería nada
 
 ## Criterios de cierre
 
-- [ ] ADR-0065 y el plan aprobados (con el universo, el límite al dólar y el swap); ADR-0064 aprobado
+- [x] ADR-0065 y el plan aprobados (con el universo, el límite al dólar y el swap); ADR-0064 aprobado
 - [ ] `docs/spot18/numeros.md` con lo ya mirado por familia y activo, coste/ATR en D1, inicio fiable
   y lo que admite FXIFY
 - [ ] Generador D1 con caso conocido y prueba de lookahead por hipótesis

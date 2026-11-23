@@ -1,6 +1,6 @@
 # ADR-0064: la comisión por lote se expresa en la divisa de la cuenta
 
-**Fecha:** 2026-11-17. **Estado:** propuesta (pendiente de que Adrián la apruebe).
+**Fecha:** 2026-11-17. **Estado:** aceptada (Adrián la aprobó el 2026-11-23).
 
 **Contexto.**
 - El motor (`core/engine/nucleo.py`, `coste_operacion`) cobraba `comision * lotes` (modo
