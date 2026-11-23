@@ -157,6 +157,12 @@ class MedidaSpot:
     # «comprar_y_mantener» con la misma exposición.
     descriptivo: dict[str, np.ndarray] = field(default_factory=dict)
     n_stops: int = 0  # operaciones cerradas por el stop del tamaño (D1)
+    # Para juntar los filtros de coste y de diferencial de varias medidas en una cartera (fase 18):
+    # ganancia bruta y coste medios por operación y neto con el diferencial ×1,5, en dinero del
+    # motor a riesgo base (None sin la variante).
+    bruta_media: float = 0.0
+    coste_medio: float = 0.0
+    neto_x15: float | None = None
 
     @property
     def id(self) -> str:
@@ -558,11 +564,13 @@ def medir_combinacion(
     coste_medio = (neto_sin - neto) / n if n else 0.0
     coste_pct = coste_medio / bruta_media if bruta_media > 0 else float("inf")
     positivo15: bool | None = None
+    neto15: float | None = None
     r15: Resultado | None = None
     if con_spread_x15:
         r15 = correr(replace(cfg, spread_mult=1.5))
         t15 = r15.operaciones
-        positivo15 = bool(t15.num_rows and t15.column("neto").to_numpy().sum() > 0)
+        neto15 = float(t15.column("neto").to_numpy().sum()) if t15.num_rows else 0.0
+        positivo15 = bool(t15.num_rows and neto15 > 0)
 
     referencias: dict[str, SerieReferencia] = {}
     descriptivo: dict[str, np.ndarray] = {}
@@ -654,7 +662,8 @@ def medir_combinacion(
         sharpe=cs.sharpe_anual(finito), coste_pct_bruta=coste_pct,
         positivo_spread_x15=positivo15, referencias=referencias, coste_medio_r=coste_r,
         descartes=dict(r.descartes),
-        avisos=avisos, descriptivo=descriptivo,
+        avisos=avisos, descriptivo=descriptivo, bruta_media=bruta_media, coste_medio=coste_medio,
+        neto_x15=neto15,
         n_stops=int(sum(x == "stop" for x in r.operaciones.column("motivo").to_pylist()))
         if len(ops) else 0,
     )  # fmt: skip

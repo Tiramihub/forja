@@ -313,6 +313,12 @@ def grafo_de(mz: dict[str, Any], c: dict[str, Any]) -> GrafoSpot:
     )
 
 
+def coste_max(mz: dict[str, Any]) -> float:
+    """El umbral de coste frente a la ganancia bruta de la matriz (`parametros.coste_max`); una
+    matriz de la fase 17, que no lo lleva, usa el 15 %."""
+    return float(mz.get("parametros", {}).get("coste_max", cs.COSTE_MAX))
+
+
 def semilla_de(base: int, *partes: object) -> int:
     """Una semilla estable por (base, partes): no depende del orden ni de los procesos."""
     h = sha256_canonico({"base": int(base), "partes": [str(p) for p in partes]})
@@ -352,6 +358,10 @@ class Ligera:
     avisos: list[str] = field(default_factory=list)
     descriptivo: dict[str, np.ndarray] = field(default_factory=dict)  # fase 18: comprar y mantener
     n_stops: int = 0  # fase 18: cierres por el stop del tamaño
+    # Fase 18: para el coste y el diferencial ×1,5 de una cartera entera (dinero del motor)
+    bruta_media: float = 0.0
+    coste_medio: float = 0.0
+    neto_x15: float | None = None
 
     @property
     def p_referencia(self) -> float:
@@ -395,6 +405,9 @@ def ligera_de(m: Any) -> Ligera:
         avisos=list(m.avisos),
         descriptivo={k: np.asarray(v, float) for k, v in getattr(m, "descriptivo", {}).items()},
         n_stops=int(getattr(m, "n_stops", 0)),
+        bruta_media=float(getattr(m, "bruta_media", 0.0)),
+        coste_medio=float(getattr(m, "coste_medio", 0.0)),
+        neto_x15=getattr(m, "neto_x15", None),
     )  # fmt: skip
 
 
@@ -411,6 +424,9 @@ def guardar_ligera(ruta: Path, lig: Ligera) -> None:
     }  # fmt: skip
     if lig.n_stops:
         meta["n_stops"] = lig.n_stops
+    if lig.bruta_media or lig.coste_medio or lig.neto_x15 is not None:  # fase 18
+        meta |= {"bruta_media": lig.bruta_media, "coste_medio": lig.coste_medio,
+                 "neto_x15": lig.neto_x15}  # fmt: skip
     ruta.parent.mkdir(parents=True, exist_ok=True)
     tmp = ruta.with_name(ruta.stem + ".tmp.npz")
     arrays = {f"ref_{t}": r.rend for t, r in lig.referencias.items()}
@@ -443,15 +459,21 @@ def leer_ligera(ruta: Path) -> Ligera:
             avisos=list(meta["avisos"]),
             descriptivo={k[5:]: np.asarray(z[k], float) for k in z.files if k.startswith("desc_")},
             n_stops=int(meta.get("n_stops", 0)),
+            bruta_media=float(meta.get("bruta_media", 0.0)),
+            coste_medio=float(meta.get("coste_medio", 0.0)),
+            neto_x15=meta.get("neto_x15"),
         )  # fmt: skip
 
 
 # --- El descubrimiento ----------------------------------------------------------------------------
 
 
-def motivos_filtros(c: Candidata) -> list[str]:
-    """Los filtros del plan §3 que no pasa (los códigos de `validar_eleccion`, sin «ya_mirada»)."""
-    return [a.codigo for a in cs.validar_eleccion([c]) if a.codigo != "ya_mirada"]
+def motivos_filtros(c: Candidata, coste_max: float = cs.COSTE_MAX) -> list[str]:
+    """Los filtros del plan §3 que no pasa (los códigos de `validar_eleccion`, sin «ya_mirada»).
+    `coste_max`: el umbral de coste de la matriz (`parametros.coste_max`; la fase 17, el 15 %)."""
+    return [
+        a.codigo for a in cs.validar_eleccion([c], coste_max=coste_max) if a.codigo != "ya_mirada"
+    ]
 
 
 def _p_de(lig: Ligera, tipo: str) -> float | None:
@@ -481,7 +503,7 @@ def resumen_descubrimiento(
         lig = ligeras[c["id"]]
         cand = lig.candidata(q_bh=float(qq), ya_mirada=c["ya_mirada"])
         cands[c["id"]] = cand
-        mot = motivos_filtros(cand)
+        mot = motivos_filtros(cand, coste_max(mz))
         filas.append(
             {
                 **c,
