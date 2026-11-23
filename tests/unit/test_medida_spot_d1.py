@@ -293,7 +293,7 @@ def test_la_permutacion_reparte_los_signos_de_la_regla_entre_sus_posiciones(
 
     monkeypatch.setattr(ms, "gemelos_k", espia)
     ctx = contexto(reg, H3, tabla(serie_con_tendencia(12), 12))
-    perm = medir(ctx, H3, permutacion=True, sorteos=6)
+    perm = medir(ctx, H3, signo="permutacion", sorteos=6)
     n = perm.n_operaciones
     d = np.array([o.direccion for o in perm.operaciones], float)
     filas = visto[-1].reshape(-1, n)  # el último llamado es el de la referencia de signo
@@ -305,5 +305,33 @@ def test_la_permutacion_reparte_los_signos_de_la_regla_entre_sus_posiciones(
     medir(ctx, H3, sorteos=6)  # la moneda
     assert any(sorted(f) != sorted(d) for f in visto[-1].reshape(-1, n))
     # y se anota en el registro de pruebas
-    assert any('"signo.permutacion":1' in x[0].replace(" ", "") for x in reg[0]._con.execute(
+    assert any('"signo.modo":"permutacion"' in x[0].replace(" ", "") for x in reg[0]._con.execute(
         "SELECT params_json FROM prueba").fetchall())  # fmt: skip
+
+
+def test_la_rotacion_conserva_signo_y_duracion_de_cada_posicion_y_las_mueve_juntas(
+    reg: tuple[Registro, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Cada sorteo desplaza **todas** las posiciones el mismo número de días (circular, dentro de
+    los datos), con su mismo signo y duración: conserva la exposición neta en días."""
+    visto: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+    real = ms.gemelos_k
+
+    def espia(m, r, cfg, k, d, ds, do, o, dur):  # type: ignore[no-untyped-def]
+        visto.append((np.asarray(k).copy(), np.asarray(d).copy(), np.asarray(dur).copy()))
+        return real(m, r, cfg, k, d, ds, do, o, dur)
+
+    monkeypatch.setattr(ms, "gemelos_k", espia)
+    ctx = contexto(reg, H3, tabla(serie_con_regimenes(3), 3))
+    rot = medir(ctx, H3, signo="rotacion", sorteos=5)
+    n = rot.n_operaciones
+    d0 = np.array([o.direccion for o in rot.operaciones], float)
+    k, d, dur = (x.reshape(-1, n) for x in visto[-1])
+    assert len(k) == 5
+    for fila in d:
+        np.testing.assert_array_equal(fila, d0)  # los mismos signos, en las mismas posiciones
+    for fila in dur:
+        np.testing.assert_array_equal(fila, dur[0])  # y las mismas duraciones
+    assert len({tuple(f) for f in k}) == 5  # cada sorteo, un desplazamiento distinto
+    assert all(f @ dur[0] == d0 @ dur[0] for f in d)  # la exposición neta en días no cambia
+    assert rot.referencias["signo"].entradas == n
