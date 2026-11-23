@@ -205,17 +205,19 @@ def _estratos(m: Mercado, con_hora: bool = True) -> np.ndarray:
 
 
 def estratificador(
-    m: Mercado, pos: Posiciones, con_hora: bool = True
+    m: Mercado, pos: Posiciones, con_hora: bool = True, estratos: np.ndarray | None = None
 ) -> Callable[[np.random.Generator, int], np.ndarray]:
     """El sorteo estratificado de ADR-0005: `sortear(rng, f)` da `f` juegos de barras base de
     entrada, cada posición real con una al azar de su mismo trimestre y hora del bróker (la última
     barra no da para salir). En una regla de calendario la hora es la regla: solo el trimestre
-    (ADR-0055)."""
-    estr = _estratos(m, con_hora)[: m.base.n - 1]
+    (ADR-0055). `estratos` (un valor por barra base) sustituye a esos estratos: la campaña en D1
+    (ADR-0065) estratifica por trimestre y día de la semana."""
+    todos = _estratos(m, con_hora) if estratos is None else np.asarray(estratos)
+    estr = todos[: m.base.n - 1]
     orden_k = np.argsort(estr, kind="stable")
     codigos, inicios = np.unique(estr[orden_k], return_index=True)
     fines = np.r_[inicios[1:], len(orden_k)]
-    est_pos = _estratos(m, con_hora)[pos.k]
+    est_pos = todos[pos.k]
     grupos_pos = [(c, np.flatnonzero(est_pos == c)) for c in np.unique(est_pos)]
 
     def sortear(rng: np.random.Generator, f: int) -> np.ndarray:

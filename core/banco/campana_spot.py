@@ -350,6 +350,8 @@ class Ligera:
     positivo_spread_x15: bool | None
     referencias: dict[str, RefLigera] = field(default_factory=dict)
     avisos: list[str] = field(default_factory=list)
+    descriptivo: dict[str, np.ndarray] = field(default_factory=dict)  # fase 18: comprar y mantener
+    n_stops: int = 0  # fase 18: cierres por el stop del tamaño
 
     @property
     def p_referencia(self) -> float:
@@ -391,6 +393,8 @@ def ligera_de(m: Any) -> Ligera:
             for t, r in m.referencias.items()
         },
         avisos=list(m.avisos),
+        descriptivo={k: np.asarray(v, float) for k, v in getattr(m, "descriptivo", {}).items()},
+        n_stops=int(getattr(m, "n_stops", 0)),
     )  # fmt: skip
 
 
@@ -405,9 +409,12 @@ def guardar_ligera(ruta: Path, lig: Ligera) -> None:
         "referencias": {t: {"entradas": r.entradas, "p": r.p} for t, r in lig.referencias.items()},
         "avisos": lig.avisos,
     }  # fmt: skip
+    if lig.n_stops:
+        meta["n_stops"] = lig.n_stops
     ruta.parent.mkdir(parents=True, exist_ok=True)
     tmp = ruta.with_name(ruta.stem + ".tmp.npz")
     arrays = {f"ref_{t}": r.rend for t, r in lig.referencias.items()}
+    arrays |= {f"desc_{t}": v for t, v in lig.descriptivo.items()}
     np.savez_compressed(
         tmp,
         dias=lig.dias,
@@ -434,6 +441,8 @@ def leer_ligera(ruta: Path) -> Ligera:
             sharpe=float(meta["sharpe"]), coste_pct_bruta=float(meta["coste_pct_bruta"]),
             positivo_spread_x15=meta["positivo_spread_x15"], referencias=refs,
             avisos=list(meta["avisos"]),
+            descriptivo={k[5:]: np.asarray(z[k], float) for k in z.files if k.startswith("desc_")},
+            n_stops=int(meta.get("n_stops", 0)),
         )  # fmt: skip
 
 
