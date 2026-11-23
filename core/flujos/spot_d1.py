@@ -652,23 +652,23 @@ def informe_md_d1(
         out += ["Pendiente.", ""]
     out += ["## Calibración (no mira la confirmación)", ""]
     if calibracion:
+        efectos = [float(e) for e in calibracion["parametros"]["efectos"]]
+        cols = " | ".join(f"Efecto {_p(e, 1)}" for e in efectos)
         for k, it in enumerate(calibracion["intentos"], 1):
             out += [
                 f"**Intento {k}{' (repetición)' if it['repeticion'] else ''}**, {it['semillas']} "
                 f"semillas: {'pasa' if it['pasa'] else 'NO pasa'}.",
                 "",
-                "| Hipótesis | Rechazo a 0,01 | Rechazo a 0,05 | KS p | Pasa | Efecto 0,5 | 0,8 "
-                "| 1,2 | Nota |",
-                "|---|---|---|---|---|---|---|---|---|",
+                f"| Hipótesis | Rechazo a 0,01 | Rechazo a 0,05 | KS p | Pasa | {cols} | Nota |",
+                "|---|---|---|---|---|" + "---|" * len(efectos) + "---|",
             ]
             for h, x in it["hipotesis"].items():
                 v = {f["efecto"]: f for f in x["con_ventaja"]}
                 aviso = "ruido: pocos datos" if x["ruido_por_pocos_datos"] else ""
+                detecta = " | ".join(_pct(v[e]["detecta"]) for e in efectos)
                 out.append(
                     f"| {h} | {_pct(x['rechazo_001'])} | {_pct(x['rechazo_005'])} | "
-                    f"{_p(x['ks_p'])} | {'sí' if x['pasa'] else 'NO'} | "
-                    f"{_pct(v[0.5]['detecta'])} | {_pct(v[0.8]['detecta'])} | "
-                    f"{_pct(v[1.2]['detecta'])} | {aviso} |"
+                    f"{_p(x['ks_p'])} | {'sí' if x['pasa'] else 'NO'} | {detecta} | {aviso} |"
                 )
             out.append("")
         out += [f"Estado: {calibracion['estado']}. {calibracion['que_valida']}.", ""]

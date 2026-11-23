@@ -206,7 +206,16 @@ def _confirmar(args: argparse.Namespace) -> int:
 
 
 def _informe(args: argparse.Namespace) -> int:
-    ruta = fs.escribir_informe(matriz_ruta=Path(args.matriz), salida=Path(args.salida))
+    r = fs.RUTAS[int(args.fase)]  # los demás ficheros, los de la fase
+    ruta = fs.escribir_informe(
+        matriz_ruta=Path(args.matriz),
+        salida=Path(args.salida),
+        tiempos_ruta=r["tiempos"],
+        calibracion_ruta=r["calibracion"],
+        descubrimiento_ruta=r["descubrimiento"],
+        eleccion_ruta=r["eleccion"],
+        confirmacion_ruta=r["confirmacion"],
+    )
     print(f"  informe: {ruta}")
     return 0
 
