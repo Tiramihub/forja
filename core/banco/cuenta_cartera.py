@@ -18,12 +18,12 @@ falta, y **no toca el motor**: recibe las operaciones que el motor ya dio a cada
 - **Sin cobertura:** si hay abierta una posición del sentido contrario en el mismo activo, la nueva
   se ignora. Del mismo sentido en el mismo activo sí se permite (componentes distintos).
 - **Límite al dólar (fase 18, plan §2, `max_divisa_neta`):** la exposición neta a cada divisa no
-  pasa de N posiciones abiertas en el mismo sentido. Cada posición de un par `BASE+COTIZADA` suma +1 en
-  la divisa que compra y −1 en la que vende (el oro, XAUUSD, también: compra XAU y vende USD); una
-  entrada que dejaría una divisa en más de N de valor absoluto, **y** que aumenta su exposición
-  neta, no se abre (se cuenta como `divisa`); la que la reduce se abre siempre. Los activos que no
-  son un par de seis letras (los índices) no tienen exposición. Sin el parámetro (por defecto, la
-  fase 17), no hay límite.
+  pasa de N posiciones abiertas en el mismo sentido. Cada posición de un par `BASE+COTIZADA` suma
+  +1 en la divisa que compra y −1 en la que vende (el oro, XAUUSD, también: compra XAU y vende
+  USD); una entrada que dejaría una divisa en más de N de valor absoluto, **y** que aumenta su
+  exposición neta, no se abre (se cuenta como `divisa`); la que la reduce se abre siempre. Los
+  activos que no son un par de seis letras (los índices) no tienen exposición. Sin el parámetro
+  (por defecto, la fase 17), no hay límite.
 - Entradas simultáneas: por componente (orden de nombre). Las salidas con `t_salida ≤ t_entrada`
   se procesan antes de decidir cada entrada.
 
