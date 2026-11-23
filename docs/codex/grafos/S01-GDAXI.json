@@ -1,0 +1,436 @@
+{
+ "schema_version": "1.1",
+ "id": "codex-s01-1375c90cf166",
+ "nombre": "Codex S01 Double 7s largo GDAXI",
+ "timeframe": "D1",
+ "simbolo_por_defecto": "GDAXI",
+ "nodos": [
+  {
+   "id": "sma1",
+   "tipo": "indicador.sma",
+   "params": {
+    "periodo": {
+     "valor": 200
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "hace1",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 1
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp1",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace1.valor"
+   }
+  },
+  {
+   "id": "hace2",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 2
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp2",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace2.valor"
+   }
+  },
+  {
+   "id": "hace3",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 3
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp3",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace3.valor"
+   }
+  },
+  {
+   "id": "hace4",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 4
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp4",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace4.valor"
+   }
+  },
+  {
+   "id": "hace5",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 5
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp5",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace5.valor"
+   }
+  },
+  {
+   "id": "hace6",
+   "tipo": "logica.hace_n",
+   "params": {
+    "barras": {
+     "valor": 6
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp6",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace6.valor"
+   }
+  },
+  {
+   "id": "cmp7",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace1.valor"
+   }
+  },
+  {
+   "id": "cmp8",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace2.valor"
+   }
+  },
+  {
+   "id": "cmp9",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace3.valor"
+   }
+  },
+  {
+   "id": "cmp10",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace4.valor"
+   }
+  },
+  {
+   "id": "cmp11",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace5.valor"
+   }
+  },
+  {
+   "id": "cmp12",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">="
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "hace6.valor"
+   }
+  },
+  {
+   "id": "cmp13",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">"
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "sma1.valor"
+   }
+  },
+  {
+   "id": "y1",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "cmp1.senal",
+    "b": "cmp2.senal"
+   }
+  },
+  {
+   "id": "y2",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y1.senal",
+    "b": "cmp3.senal"
+   }
+  },
+  {
+   "id": "y3",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y2.senal",
+    "b": "cmp4.senal"
+   }
+  },
+  {
+   "id": "y4",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y3.senal",
+    "b": "cmp5.senal"
+   }
+  },
+  {
+   "id": "y5",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y4.senal",
+    "b": "cmp6.senal"
+   }
+  },
+  {
+   "id": "y6",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "cmp13.senal",
+    "b": "y5.senal"
+   }
+  },
+  {
+   "id": "y7",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "cmp7.senal",
+    "b": "cmp8.senal"
+   }
+  },
+  {
+   "id": "y8",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y7.senal",
+    "b": "cmp9.senal"
+   }
+  },
+  {
+   "id": "y9",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y8.senal",
+    "b": "cmp10.senal"
+   }
+  },
+  {
+   "id": "y10",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y9.senal",
+    "b": "cmp11.senal"
+   }
+  },
+  {
+   "id": "y11",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "y10.senal",
+    "b": "cmp12.senal"
+   }
+  },
+  {
+   "id": "orden",
+   "tipo": "orden.mercado",
+   "entradas": {
+    "senal": "y6.senal"
+   },
+   "params": {
+    "direccion": {
+     "valor": "largo"
+    }
+   }
+  },
+  {
+   "id": "stop",
+   "tipo": "salida.stop_atr",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "multiplo": {
+     "valor": 2.0
+    },
+    "periodo_atr": {
+     "valor": 14
+    }
+   }
+  },
+  {
+   "id": "dur",
+   "tipo": "salida.tiempo",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "modo": {
+     "valor": "barras"
+    },
+    "barras": {
+     "valor": 10
+    }
+   }
+  },
+  {
+   "id": "riesgo",
+   "tipo": "riesgo.porcentaje",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "riesgo_pct": {
+     "valor": 1.0
+    }
+   }
+  },
+  {
+   "id": "contraria",
+   "tipo": "salida.senal_contraria",
+   "entradas": {
+    "orden": "orden",
+    "senal": "y11.senal"
+   },
+   "params": {}
+  }
+ ],
+ "lienzo": {
+  "notas": [
+   {
+    "id": "codex",
+    "posicion": [
+     0,
+     0
+    ],
+    "texto": "{\"fuente\": \"Codex (reglas.json), reescrita para Forja\", \"regla\": \"S01\", \"simbolo\": \"GDAXI\"}"
+   }
+  ]
+ }
+}
