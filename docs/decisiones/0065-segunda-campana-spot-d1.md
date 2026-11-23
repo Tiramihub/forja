@@ -1,0 +1,29 @@
+# ADR-0065: segunda campaña spot en D1 con pocas hipótesis; la escalera pasa a la fase 19
+
+**Fecha:** 2026-11-23. **Estado:** propuesta (para Adrián).
+
+**Contexto.**
+- La fase 17 (ADR-0062, ADR-0063) cerró con 0 candidatas de 416 reglas técnicas en H1: los costes se
+  comían la ganancia y la corrección por 416 pruebas no dejaba pasar efectos pequeños. Adrián decidió
+  no abrir la confirmación, que sigue limpia.
+- ADR-0062 decía que sin P1 no hay fase 18 («escalera y reto») y que el objetivo se replantea con
+  Adrián. Adrián pide preparar una segunda campaña con la dirección propuesta tras la fase 17.
+
+**Decisión.**
+- La **fase 18** pasa a ser una segunda campaña spot: D1 (H4 para una hipótesis), 8 hipótesis con
+  razón económica publicada antes de 2018, cada una medida como **una cartera** de su universo
+  (como una cuenta, ADR-0063), con el mismo método de la fase 17 (referencia con costes, contraste
+  por bloques, calibración por el umbral, todo opcional y elegido por Adrián antes de confirmar).
+  Plan: `docs/plan-fase-18.md`.
+- **P1-a es la puerta principal** (una cuenta de fondeo que cobre); P1-b (el millón) solo se mira si
+  P1-a pasa.
+- La antigua fase 18 («escalera y reto») pasa a ser la **19**, y la antigua 19 («operación») la
+  **20**, con las mismas condiciones: sin P1-a no hay fase 19.
+- El carry queda fuera mientras no haya tipos de interés históricos aprobados por Adrián.
+
+**Consecuencias.**
+- §15 de la especificación marca el cambio.
+- La fecha de ADR-0062 para replantear el objetivo (2027-02-28 sin ninguna estrategia que cumpla
+  P1) sigue en pie.
+- Si la fase 18 tampoco da nada, el siguiente paso no es otra campaña parecida sino replantear con
+  Adrián qué se busca (otros datos, otros mercados o dejar el spot).
