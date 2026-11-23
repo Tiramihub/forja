@@ -20,8 +20,29 @@ que piden `cartera_spot`, `cuenta_cartera` y `contraste_cartera`:
 
 **Unidades de la referencia.** Cada entrada de la referencia vale `R × riesgo_pct / 100` el día en
 que sale (la regla, con su equity marcada, mueve lo mismo de otra manera: el día de salida frente
-al flotante, ceros de media). La referencia lleva el diferencial y el slippage, no la comisión ni el
-swap (como en `significacion`): la regla paga más que su referencia, lo que juega en su contra.
+al flotante, ceros de media). La referencia lleva el diferencial y el slippage (van en `R`, como en
+`significacion`).
+
+**La referencia paga los costes de su regla (versión 2 de la medida, 2026-11-23).** En la versión 1
+la referencia no llevaba la comisión ni el swap y la regla sí los pagaba: con señales al azar la
+regla perdía siempre frente a su referencia y el contraste salía sesgado hacia 1 (la calibración dio
+KS p = 5e-21, con el 31 % de los p por encima de 0,9). Con `referencia_con_costes`, cada entrada de
+cada referencia (azar y diaria) paga además, en las mismas unidades (R × riesgo), la **comisión más
+el swap medios por operación de su regla en ese mismo tramo**: `coste_medio_r`, calculado de las
+operaciones del motor como `(comisión − swap) × conv(salida) / riesgo` (es lo que el motor cobró y
+anotó). Así la referencia paga, por construcción, lo mismo que la regla en media.
+
+Por qué la media y no el coste de cada gemelo con sus propias noches y su propio stop: se probó
+(cada gemelo con las fórmulas del motor) y la comisión sale idéntica, pero el swap no: en las reglas
+de stop y objetivo los gemelos de ADR-0005 salen, además, por el tiempo que duró la posición real
+(`limite_tiempo`), de modo que duran menos que la regla y pagan casi la mitad de swap (en la
+referencia diaria, que usa la duración mediana, ninguno). El coste por gemelo habría dejado la
+referencia más barata que su regla y el sesgo, al revés, en contra del contraste. La media por
+operación de la regla no depende de cómo duren los gemelos. Lo que se pierde es que el coste de una
+entrada no varía con su stop ni con sus noches: no mueve la media del contraste, que es lo que
+decide. Aviso: el coste medio sale de las operaciones de la propia regla en el tramo, y el swap de
+una operación ganadora (que dura más) pesa algo más que el de una perdedora; es un efecto de segundo
+orden y, si acaso, va en contra de la regla.
 
 **Registro.** Cada ejecución se anota: la de la regla como `backtest` con `cuenta_seleccion` el que
 diga quien llama (`seleccion=True` en el descubrimiento; `False` en la confirmación descriptiva y
@@ -66,6 +87,10 @@ from core.validate.tramos import metricas_tramo
 SORTEOS = 100  # entradas estratificadas por posición real: el valor esperado de la referencia
 REMUESTREOS = 1000  # del contraste de cada combinación (el de la cartera usa 10.000)
 MIN_DIAS_CONTRASTE = 20
+# La versión del método de medida. 1: la referencia sin comisión ni swap (primer intento de la
+# calibración); 2: la referencia paga los costes medios de su regla (`referencia_con_costes`).
+# Va en los parámetros de la matriz de la campaña: cambiarla cambia su huella.
+VERSION_MEDIDA = 2
 
 
 def config_spot(**cambios: float | int | bool | str) -> Config:
@@ -99,6 +124,7 @@ class MedidaSpot:
     coste_pct_bruta: float  # coste medio por operación / ganancia bruta media (inf si no gana)
     positivo_spread_x15: bool | None  # None si no se midió
     referencias: dict[str, SerieReferencia] = field(default_factory=dict)
+    coste_medio_r: float = 0.0  # lo que la referencia paga por entrada, en R (0 sin la opción)
     descartes: dict[str, int] = field(default_factory=dict)
     avisos: list[str] = field(default_factory=list)
 
@@ -250,6 +276,23 @@ def _a_diario(
     return out
 
 
+def coste_medio_r(m: Mercado, r: Resultado) -> float:
+    """La comisión menos el swap medios por operación de la regla, en R: `(comisión − swap) ×
+    conv(salida) / riesgo` de cada operación (el dinero que cobró el motor entre el riesgo que
+    anotó). Es lo que paga cada entrada de la referencia en la versión 2 de la medida."""
+    t = r.operaciones
+    if t.num_rows == 0:
+        return 0.0
+    col = {n: t.column(n).to_numpy(zero_copy_only=False) for n in t.column_names}
+    riesgo = col["riesgo"]
+    ok = riesgo > 0
+    if not ok.any():
+        return 0.0
+    k_s = col["k_salida"].astype(np.int64)
+    coste = (col["comision"] - col["swap"]) * m.conversion[k_s] / np.where(ok, riesgo, 1.0)
+    return float(coste[ok].mean())
+
+
 def _referencia_azar(
     m: Mercado,
     r: Resultado,
@@ -259,9 +302,11 @@ def _referencia_azar(
     dias: np.ndarray,
     sorteos: int,
     semilla: int,
+    coste_r: float = 0.0,
 ) -> np.ndarray:
     """El valor esperado, día a día, de entradas estratificadas por trimestre y hora (ADR-0005):
-    el promedio de `sorteos` juegos de gemelos."""
+    el promedio de `sorteos` juegos de gemelos. Cada gemelo paga además `coste_r` (R) de comisión
+    y swap (versión 2 de la medida)."""
     sortear = estratificador(m, pos, not de_calendario(g.grafo))
     rng = np.random.default_rng([semilla, 17])
     n_pos = len(pos)
@@ -275,7 +320,7 @@ def _referencia_azar(
             m, r, cfg, kk.ravel(), np.tile(pos.d, f), np.tile(pos.dist_stop, f),
             np.tile(pos.dist_obj, f), np.tile(pos.orden, f), np.tile(pos.duracion, f),
         )  # fmt: skip
-        total += _a_diario(m, dias, xi, res, escala)
+        total += _a_diario(m, dias, xi, res - coste_r, escala)
     return total
 
 
@@ -353,6 +398,7 @@ def medir_combinacion(
     con_referencias: bool = True,
     con_sin_costes: bool = True,
     barajar: int | None = None,
+    referencia_con_costes: bool = False,
 ) -> MedidaSpot:
     """Una combinación en `[desde, hasta)` de `ctx` (un activo, su ficha y sus datos antes del corte
     del holdout). `tramo`: la etiqueta del registro («is» el descubrimiento, «oos» la confirmación,
@@ -361,7 +407,10 @@ def medir_combinacion(
     `barajar` (semilla): el nulo de la calibración, la misma medida con la señal del grafo
     barajada en el tiempo (`plan_barajado`); se anota en los parámetros de cada prueba.
     `con_sin_costes` en falso se salta la variante sin costes (el coste frente a la ganancia bruta
-    queda en infinito): solo para la calibración, que no filtra."""
+    queda en infinito): solo para la calibración, que no filtra.
+    `referencia_con_costes` (versión 2 de la medida): las referencias pagan la comisión y el swap
+    medios de la regla (cabecera); la campaña spot lo activa desde su matriz. Se anota en las
+    pruebas de las referencias, para no confundirlas con las de la versión 1."""
     if g.simbolo != ctx.simbolo:
         raise ValueError(f"{g.clave} no es del activo del contexto ({ctx.simbolo})")
     cfg = ctx.motor
@@ -408,6 +457,8 @@ def medir_combinacion(
         positivo15 = bool(t15.num_rows and t15.column("neto").to_numpy().sum() > 0)
 
     referencias: dict[str, SerieReferencia] = {}
+    coste_r = 0.0
+    marca_costes: dict[str, object] = {}
     pruebas = [
         _prueba(
             ctx, g, cfg, "backtest", tramo, desde, hasta, seleccion,
@@ -433,7 +484,10 @@ def medir_combinacion(
         )  # fmt: skip
     if con_referencias and len(pos):
         escala = g.riesgo_pct / 100.0
-        r_azar = _referencia_azar(m, r, cfg, g, pos, dias, sorteos, semilla)
+        coste_r = coste_medio_r(m, r) if referencia_con_costes else 0.0
+        if referencia_con_costes:
+            marca_costes = {"referencia.con_costes": VERSION_MEDIDA}
+        r_azar = _referencia_azar(m, r, cfg, g, pos, dias, sorteos, semilla, coste_r)
         referencias["azar"] = SerieReferencia(
             "azar", r_azar, len(pos), _p_contra(rend, r_azar, semilla + 1, remuestreos)
         )
@@ -441,14 +495,14 @@ def medir_combinacion(
             _prueba(
                 ctx, g, cfg, "azar", tramo, desde, hasta, False,
                 {"n": len(pos), "p": referencias["azar"].p}, semilla,
-                {"referencia": "azar", "azar.sorteos": sorteos} | (extra_base or {}),
+                {"referencia": "azar", "azar.sorteos": sorteos} | marca_costes | (extra_base or {}),
             )
         )  # fmt: skip
         lg = lados(g.grafo)
         if len(lg) == 1 and len(pos) >= 2:
             k_ref, res_ref, k_sal, hora, tipo = referencia_diaria(m, r, cfg, g.grafo, pos, lg)
             if len(k_ref):
-                r_dia = _a_diario(m, dias, k_sal, res_ref, escala)
+                r_dia = _a_diario(m, dias, k_sal, res_ref - coste_r, escala)
                 referencias[tipo] = SerieReferencia(
                     tipo, r_dia, len(k_ref), _p_contra(rend, r_dia, semilla + 2, remuestreos)
                 )
@@ -457,7 +511,7 @@ def medir_combinacion(
                         ctx, g, cfg, "azar", tramo, desde, hasta, False,
                         {"n": len(k_ref), "p": referencias[tipo].p}, semilla,
                         {"beta.referencia": tipo, "beta.hora": -1 if hora is None else hora}
-                        | (extra_base or {}),
+                        | marca_costes | (extra_base or {}),
                     )
                 )  # fmt: skip
             else:
@@ -470,6 +524,7 @@ def medir_combinacion(
         grafo=g, desde=desde, hasta=hasta, tramo=tramo, dias=dias, rend=rend, posicion=posicion,
         operaciones=ops, barras=barras, n_operaciones=n, neto=neto, capital=cfg.capital,
         sharpe=cs.sharpe_anual(finito), coste_pct_bruta=coste_pct,
-        positivo_spread_x15=positivo15, referencias=referencias, descartes=dict(r.descartes),
+        positivo_spread_x15=positivo15, referencias=referencias, coste_medio_r=coste_r,
+        descartes=dict(r.descartes),
         avisos=avisos,
     )  # fmt: skip

@@ -124,6 +124,16 @@ def _semilla(mz: dict[str, Any], *partes: object) -> int:
     return cb.semilla_de(mz["parametros"]["semilla"], *partes)
 
 
+def version_medida(mz: dict[str, Any]) -> int:
+    """La versión del método de medida de una matriz (sin la clave `medida`, la 1: la referencia
+    de antes del 2026-11-23, sin comisión ni swap)."""
+    return int(mz.get("parametros", {}).get("medida", {}).get("version", 1))
+
+
+def referencia_con_costes(mz: dict[str, Any]) -> bool:
+    return bool(mz.get("parametros", {}).get("medida", {}).get("referencia_con_costes", False))
+
+
 def contexto_activo(
     almacen: Almacen, registro: Registro, simbolo: str, mz: dict[str, Any], grafo: GrafoSpot
 ) -> Contexto:
@@ -194,6 +204,7 @@ def _medir(ctx: Contexto, g: GrafoSpot, mz: dict[str, Any], it: dict[str, Any]) 
     if hasta > ctx.corte_ns:  # nunca el holdout (ADR-0003)
         raise ErrorSpot(f"{g.clave}: el tramo pasa del corte del holdout")
     p = mz["parametros"]
+    con_costes = referencia_con_costes(mz)
     if it["tipo"] == "calibracion":
         c = p["calibracion"]
         d = it["segmento"] == "d"
@@ -201,11 +212,12 @@ def _medir(ctx: Contexto, g: GrafoSpot, mz: dict[str, Any], it: dict[str, Any]) 
             ctx, g, desde, hasta, tramo=tramo, seleccion=False, semilla=it["semilla"],
             sorteos=c["sorteos"], remuestreos=c["remuestreos_combo"], con_spread_x15=False,
             con_referencias=not d, con_sin_costes=False, barajar=it["semilla"],
+            referencia_con_costes=con_costes,
         )  # fmt: skip
     return medir_combinacion(
         ctx, g, desde, hasta, tramo=tramo, seleccion=seleccion,
         semilla=cb.semilla_de(p["semilla"], "medida", g.clave), sorteos=p["sorteos"],
-        remuestreos=p["remuestreos"],
+        remuestreos=p["remuestreos"], referencia_con_costes=con_costes,
     )  # fmt: skip
 
 
@@ -283,10 +295,18 @@ def matriz(
     parametros: dict[str, Any] | None = None,
     entradas: list[str] | None = None,
     confirmacion_desde: str = cb.CONFIRMACION_DESDE,
+    rehacer: bool = False,
+    avisos: list[str] | None = None,
 ) -> dict[str, Any]:
     """Escribe la matriz y la devuelve. Lee del almacén solo el dataset, el timeframe base y el
     corte del holdout de cada activo (`asegurar_corte`, que lo fija si aún no hay): no mide nada.
-    Si ya hay otra matriz distinta en `salida`, se niega: la matriz se fija una vez."""
+    Si ya hay otra matriz distinta en `salida`, se niega: la matriz se fija una vez.
+
+    **Una sola excepción:** que la de `salida` sea de una versión anterior del método de medida
+    (`parametros.medida.version`) y la nueva solo se distinga en eso. Entonces, con `rehacer`, la
+    anterior y lo que dejó (tiempos, calibración) se guardan en `anteriores/` junto a la matriz y
+    se escribe la nueva, con otra huella; en `avisos` queda el texto para quien llama. No se
+    rehace si ya se midió el descubrimiento, se eligió o se confirmó con el método anterior."""
     pedidos = {x.upper() for x in activos} if activos else None
     nombres = [a for a in ACTIVOS if pedidos is None or a in pedidos]
     info: dict[str, dict[str, Any]] = {}
@@ -309,12 +329,66 @@ def matriz(
     )  # fmt: skip
     previa = leer_json(Path(salida))
     if previa is not None and previa.get("hash") != mz["hash"]:
-        raise ErrorSpot(
-            f"ya hay otra matriz fijada en {salida} ({str(previa.get('hash'))[:16]}): "
-            "la matriz se fija antes de medir y no se cambia"
-        )
+        _rehacer_o_negarse(previa, mz, Path(salida), rehacer, avisos)
     escribir_json(Path(salida), mz)
     return dict(mz)
+
+
+def _sin_medida(mz: dict[str, Any]) -> dict[str, Any]:
+    """La matriz sin su sello ni la clave `medida`: lo que tiene que coincidir para que la nueva
+    sea «la misma, con otra versión del método»."""
+    d = {k: v for k, v in mz.items() if k != "hash"}
+    d["parametros"] = {k: v for k, v in mz.get("parametros", {}).items() if k != "medida"}
+    return d
+
+
+def _rehacer_o_negarse(
+    previa: dict[str, Any], nueva: dict[str, Any], salida: Path, rehacer: bool,
+    avisos: list[str] | None,
+) -> None:  # fmt: skip
+    vieja_v, nueva_v = version_medida(previa), version_medida(nueva)
+    ruta = f"{salida} ({str(previa.get('hash'))[:16]})"
+    if nueva_v <= vieja_v or _sin_medida(previa) != _sin_medida(nueva):
+        raise ErrorSpot(
+            f"ya hay otra matriz fijada en {ruta}: la matriz se fija antes de medir y no se "
+            "cambia (solo se rehace cuando cambia la versión del método de medida y nada más)"
+        )
+    if not rehacer:
+        raise ErrorSpot(
+            f"la matriz fijada en {ruta} es de la versión {vieja_v} del método de medida y la de "
+            f"hoy es la {nueva_v} (la referencia paga la comisión y el swap de su regla): para "
+            "rehacerla, `--rehacer`. Se guarda la anterior en `anteriores/` y las medidas de una "
+            "y otra no se mezclan (huella distinta)"
+        )
+    medidos = [n for n in ("descubrimiento", "eleccion", "confirmacion")
+               if (salida.parent / f"{n}.json").exists()]  # fmt: skip
+    if medidos:
+        raise ErrorSpot(
+            f"no se rehace la matriz: ya hay {', '.join(medidos)} del método anterior (versión "
+            f"{vieja_v}), y la selección y la confirmación no se repiten con otra medida"
+        )
+    destino = salida.parent / "anteriores"
+    destino.mkdir(parents=True, exist_ok=True)
+    h = str(previa["hash"])[:16]
+    guardados: list[str] = []
+    for nombre in (salida.name, "tiempos.json", "calibracion.json"):
+        origen = salida.parent / nombre
+        d = leer_json(origen)
+        if d is None or (nombre != salida.name and d.get("huella_matriz") != previa["hash"]):
+            continue
+        copia = destino / f"{origen.stem}-v{vieja_v}-{h}{origen.suffix}"
+        copia.write_bytes(origen.read_bytes())
+        if nombre != salida.name:
+            origen.unlink()
+        guardados.append(copia.name)
+    if avisos is not None:
+        avisos.append(
+            f"matriz rehecha: versión {vieja_v} -> {nueva_v} del método de medida (la referencia "
+            f"paga la comisión y el swap medios de su regla). Anterior ({h}) guardada en "
+            f"{destino}: {', '.join(guardados)}. Las medidas de la anterior no se usan. "
+            "Si la calibración de la anterior falló, la repetición (`calibrar --repeticion`, "
+            "semillas nuevas de la matriz) es la que permite el plan"
+        )
 
 
 # --- 2. Tiempos -----------------------------------------------------------------------------------
@@ -443,10 +517,19 @@ def calibrar(
     intentos: list[dict[str, Any]] = list(previo.get("intentos", []))
     if previo and previo.get("huella_matriz") != mz["hash"]:
         raise ErrorSpot("la calibración escrita es de otra matriz")
+    if not previo:
+        heredado = _intento_heredado(Path(salida).parent / "anteriores", mz)
+        if heredado is not None:
+            intentos = [heredado]
     if repeticion:
         if len(intentos) != 1 or intentos[0]["sin_ventaja"]["pasa"]:
             raise ErrorSpot("la repetición solo vale una vez, tras una primera vuelta que falló")
     elif intentos:
+        if intentos[0].get("heredado"):
+            raise ErrorSpot(
+                "la primera vuelta ya se hizo con el método anterior (y falló): lo que permite el "
+                "plan es la repetición, con las semillas nuevas de la matriz (`--repeticion`)"
+            )
         raise ErrorSpot("la calibración ya está hecha (la repetición es `--repeticion`)")
     base = cal["semilla_base_repeticion"] if repeticion else cal["semilla_base"]
     semillas = [base + k for k in range(int(cal["semillas"]))]
@@ -478,6 +561,9 @@ def calibrar(
     )  # fmt: skip
     intento = {
         "repeticion": repeticion,
+        "metodo": {
+            "version": version_medida(mz), "referencia_con_costes": referencia_con_costes(mz)
+        },
         "semilla_base": base,
         "semillas": len(semillas),
         "sin_ventaja": {
@@ -509,6 +595,22 @@ def calibrar(
     }
     escribir_json(Path(salida), datos)
     return dict(leer_json(Path(salida)))
+
+
+def _intento_heredado(carpeta: Path, mz: dict[str, Any]) -> dict[str, Any] | None:
+    """El primer intento fallido de una calibración de una versión anterior del método de medida,
+    guardada en `anteriores/` al rehacer la matriz: cuenta como la primera vuelta del plan §6, de
+    modo que lo que sigue es la repetición con las semillas nuevas (y, si falla, se para)."""
+    for ruta in sorted(carpeta.glob("calibracion-v*.json")):
+        d = leer_json(ruta)
+        its = (d or {}).get("intentos", [])
+        if d is None or d.get("huella_matriz") == mz["hash"] or len(its) != 1:
+            continue
+        v = int(d.get("metodo", {}).get("version", 1))
+        if its[0].get("repeticion") or its[0]["sin_ventaja"]["pasa"] or v >= version_medida(mz):
+            continue
+        return {**its[0], "heredado": {"huella_matriz": d["huella_matriz"], "version_medida": v}}
+    return None
 
 
 # --- 4. Descubrimiento ----------------------------------------------------------------------------

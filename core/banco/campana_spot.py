@@ -38,7 +38,7 @@ from core.banco.generador_spot import (
     generar,
     montar,
 )
-from core.banco.medida_spot import REMUESTREOS, SORTEOS
+from core.banco.medida_spot import REMUESTREOS, SORTEOS, VERSION_MEDIDA
 from core.canonico import sha256_canonico
 from core.quantlab.mercado import benjamini_hochberg
 
@@ -101,6 +101,11 @@ PARAMETROS_DEFECTO: dict[str, Any] = {
     "sorteos": SORTEOS,  # entradas estratificadas de la referencia de ADR-0005
     "remuestreos": REMUESTREOS,  # contraste de cada combinación contra sus referencias
     "remuestreos_cartera": 10_000,
+    # El método de medida. Versión 2 (2026-11-23): la referencia de ADR-0005 paga la comisión y el
+    # swap medios de su regla (`medida_spot`, «La referencia paga los costes de su regla»). Una
+    # matriz sin esta clave es de la versión 1 (referencia sin comisión ni swap). Cambiar la
+    # versión cambia la huella: no se mezclan medidas de un método y de otro.
+    "medida": {"version": VERSION_MEDIDA, "referencia_con_costes": True},
     "bloque": 10,
     "vol_objetivo": 0.015,  # volatilidad diaria de la cartera (P0b)
     "cuenta": {
