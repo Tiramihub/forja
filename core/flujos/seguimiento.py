@@ -22,7 +22,14 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from core.binarias import contratos, equilibrio, resultados
+from core.binarias import (
+    CONTRATO_3,
+    RETRASO,
+    contratos,
+    equilibrio,
+    resultados,
+    resultados_degradados,
+)
 from core.binarias.seguimiento import ALFA, TOPE, Wald, estado, hipotesis_alternativa
 from core.canonico import sha256_canonico
 from core.data.almacen import Almacen
@@ -237,6 +244,18 @@ def actualizar_seguimiento(
          "vence": ts_a_iso(int(ts[r.fin[t]])), "gana": bool(x)}
         for t, x in zip(sel, gana, strict=True)
     ]  # fmt: skip
+    # Fase 19 (ADR-0066): los mismos contratos con ejecución degradada (1 min tarde y medio
+    # diferencial en contra), descriptivo; el Wald sigue con el precio exacto. Pide M1 de base.
+    if datos["tf_base"] == "M1":
+        rd = resultados_degradados(m, v, CONTRATO_3)
+        gd = (rd.gana_largo if d > 0 else rd.gana_corto)[sel]
+        ok = rd.valido[sel]
+        for c, x, o in zip(datos["contratos"], gd, ok, strict=True):
+            c["gana_degradada"] = bool(x) if o else None
+        n_d = int(ok.sum())
+        datos["degradada"] = {"retraso_min": RETRASO, "medio_diferencial": True, "n": n_d,
+                              "aciertos": int(gd[ok].sum()),
+                              "acierto": float(gd[ok].mean()) if n_d else None}  # fmt: skip
     datos["anomalos"] = anomalos
     datos["estado"] = e.a_dict()
     datos["datos_hasta"] = ts_a_iso(int(ts[-1]) + TF_NS[tf]) if len(ts) else datos["congelado"]
