@@ -20,6 +20,9 @@ DIA_NS = 86_400 * 10**9
 class Calendario:
     zona: str = "America/New_York"
     cierre: str = "17:00"
+    # El mercado cotiza también el sábado y el domingo (el cripto; ADR-0067, fase 21): el remuestreo
+    # no los quita. Opcional y explícito: por defecto, como siempre, se quitan.
+    siete_dias: bool = False
 
     @property
     def desplazamiento_ns(self) -> int:
@@ -47,4 +50,7 @@ class Calendario:
         return (self.dia(ts_ns) + 3) % 7  # 1970-01-01 fue jueves
 
     def fin_de_semana(self, ts_ns: np.ndarray) -> np.ndarray:
+        """Las barras que quita el remuestreo: sábado y domingo del bróker, salvo `siete_dias`."""
+        if self.siete_dias:
+            return np.zeros(len(np.asarray(ts_ns)), bool)
         return np.asarray(self.dia_semana(ts_ns) >= 5)
