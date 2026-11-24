@@ -1371,8 +1371,12 @@ replantea con Adrián.
 - [x] AUDNZD degradada (descriptivo): 44,2 %, no operable
 - [x] Tokio con contrato 4 y degradada antes del corte; examen del holdout de USDJPY: superado al
   precio exacto (64,4 %), 50,7 % con ejecución degradada
-- [ ] Números del fixing de Londres y la puerta de potencia; si da paso, la campaña con el método de
-  la fase 18
+- [x] Números del fixing de Londres y la puerta de potencia: solo L1 en binaria la pasa; Adrián cierra
+  la parte B sin construirla
+
+**Resultado (2026-11-24):** Tokio supera su holdout al precio exacto (64,4 %), pero da 50,7 % con
+ejecución degradada; AUDNZD, 44,2 %. No hay ninguna ventaja que aguante una ejecución real: la fase 20
+no va. Lo siguiente es medir la ejecución del bróker en Tokio.
 
 ### Fase 20: escalera y reto (ADR-0062, ADR-0065, ADR-0066)
 
