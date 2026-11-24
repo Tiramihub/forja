@@ -8,9 +8,11 @@
   `ddof = 1`, √252) y un tope de nominal bruto. Todo con barras anteriores a la apertura del lunes.
 - **Costes:** el diferencial (ida y vuelta) sobre lo negociado en cada cambio de peso y el swap
   anual sobre el nominal abierto, por día de calendario.
-- **Veredicto:** la media semanal neta frente a la **rotación** (todo el calendario de pesos
-  desplazado en barras, común a todas las monedas, con los mismos costes), solo en las semanas de
-  `miradas`, con su `alfa`.
+- **Veredicto (decisión de Adrián tras la calibración, 2026-11-24):** el **alfa** de la regresión
+  de los rendimientos semanales netos de K1 sobre los de **comprar y mantener con el mismo riesgo**
+  (los mismos pesos en valor absoluto, todos largos, con los mismos costes), con errores de
+  Newey-West (4 retardos), a una cola; solo en las semanas de `miradas`, con su `alfa`. La
+  rotación (todo el calendario desplazado, común a las monedas) se informa como descriptiva.
 - **Datos:** velas D1 cerradas de Binance, guardadas en la carpeta; una barra pasada que cambia para
   la actualización (`BarraRevisada`).
 """
@@ -267,6 +269,29 @@ def rotacion(p: Panel, w: np.ndarray, cfg: ConfigPapel, desde: int,
     return float((1 + (m >= real).sum()) / (1 + len(m))), len(m)
 
 
+RETARDOS_NW = 4
+
+
+def alfa_nw(
+    y: np.ndarray, x: np.ndarray, retardos: int = RETARDOS_NW
+) -> tuple[float, float, float]:
+    """(alfa, t, p a una cola) de y = alfa + beta · x + e, con la varianza de Newey-West."""
+    from scipy import stats
+
+    n = len(y)
+    xm = np.column_stack([np.ones(n), x])
+    b = np.linalg.lstsq(xm, y, rcond=None)[0]
+    e = y - xm @ b
+    inv = np.linalg.inv(xm.T @ xm)
+    s = (xm * e[:, None]).T @ (xm * e[:, None])
+    for k in range(1, retardos + 1):
+        g = (xm[k:] * e[k:, None]).T @ (xm[:-k] * e[:-k, None])
+        s += (1 - k / (retardos + 1)) * (g + g.T)
+    v = inv @ s @ inv
+    t_ = float(b[0] / np.sqrt(v[0, 0])) if v[0, 0] > 0 else 0.0
+    return float(b[0]), t_, float(1 - stats.t.cdf(t_, n - 2))
+
+
 def reto_fxify(r_dia: np.ndarray, objetivo: float = 0.09, diario: float = 0.03,
                arrastre: float = 0.06) -> str:  # fmt: skip
     """El camino real en el reto de FXIFY Crypto con barras D1 (optimista: no ve el intradía)."""
@@ -412,11 +437,15 @@ def actualizar_papel(
         }))  # fmt: skip
     datos["semanas"] = filas
     veredictos = []
+    k1 = por_semana(r, sem)
+    cym = por_semana(neto(p, np.abs(w), cfg), sem)  # comprar y mantener con el mismo riesgo
     for mir, alfa in zip(cfg.miradas, cfg.alfas, strict=True):
         if len(sem) >= mir:
-            pv, n_rot = rotacion(p, w, cfg, i0, sem[:mir])
-            veredictos.append({"semana": mir, "p": pv, "alfa": alfa, "rotaciones": n_rot,
-                               "verificada": pv < alfa})  # fmt: skip
+            a_, t_, pv = alfa_nw(k1[:mir], cym[:mir])
+            p_rot, n_rot = rotacion(p, w, cfg, i0, sem[:mir])
+            veredictos.append({"semana": mir, "p": pv, "alfa": alfa, "alfa_semanal": a_, "t": t_,
+                               "verificada": pv < alfa,
+                               "rotacion": {"p": p_rot, "desplazamientos": n_rot}})  # fmt: skip
     datos["veredictos"] = veredictos
     if any(v["verificada"] for v in veredictos):
         datos["estado"] = "verificada"

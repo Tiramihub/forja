@@ -1400,9 +1400,9 @@ sigue limpio.
 
 Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 
-- [ ] `forja papel-cartera` con su grafo K1, pruebas y calibración de la rotación
+- [x] `forja papel-cartera` con su grafo K1, pruebas y calibración (el veredicto pasa al alfa)
 - [ ] Congelado en un commit; el primer lunes medido es el siguiente
-- [ ] Veredicto en la semana 52 (p < 0,01) y en la 104 (p < 0,04) frente a la rotación
+- [ ] Veredicto en la semana 52 (p < 0,01) y en la 104 (p < 0,04): alfa frente a comprar y mantener
 
 ### Fase 21: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
 

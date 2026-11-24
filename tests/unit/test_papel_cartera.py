@@ -146,7 +146,8 @@ def test_congelar_actualizar_idempotente_y_veredicto(tmp_path: Path) -> None:
         assert len(d6["semanas"]) == 12
         assert [v["semana"] for v in d6["veredictos"]] == [9, 12]
         assert d6["estado"] in ("verificada", "no_verificada")
-        assert all(0 < v["p"] <= 1 and v["rotaciones"] > 0 for v in d6["veredictos"])
+        assert all(0 < v["p"] <= 1 and v["rotacion"]["desplazamientos"] > 0
+                   for v in d6["veredictos"])  # fmt: skip
         assert d6["veredictos"][0] == d9["veredictos"][0]  # la mirada de la semana 9 no cambia
         assert d6["semanas"][:9] == d9["semanas"]  # las semanas pasadas no cambian
         for f in d6["semanas"]:
@@ -179,3 +180,15 @@ def test_la_cli(
     assert main(["papel-cartera", "nuevo"]) == 0
     assert "congelado" in capsys.readouterr().out
     assert main(["papel-cartera", "nuevo"]) == 1  # el mismo día, el mismo papel: ya existe
+
+
+def test_alfa_nw_a_mano() -> None:
+    from core.flujos.papel_cartera import alfa_nw
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(0, 0.02, 500)
+    y = 0.004 + 0.5 * x + rng.normal(0, 0.01, 500)  # alfa del 0,4 % semanal: se ve
+    a_, t_, p = alfa_nw(y, x)
+    assert a_ == pytest.approx(0.004, abs=0.001) and t_ > 5 and p < 1e-6
+    a0, _, p0 = alfa_nw(0.5 * x + rng.normal(0, 0.01, 500), x)  # sin alfa: no se ve
+    assert abs(a0) < 0.002 and p0 > 0.01
