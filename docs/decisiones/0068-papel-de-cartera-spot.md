@@ -15,9 +15,10 @@ hacia delante).
   - el tamaño, por volatilidad con un tope de nominal;
   - los datos, públicos y solo con velas cerradas;
   - cada lunes, una actualización que va al registro.
-- **El veredicto** compara la media semanal neta con la **rotación** (ADR-0005 y ADR-0065), con
-  desplazamiento común, y solo mira dos veces: p < 0,01 a las 52 semanas y p < 0,04 a las 104.
-  Ninguna otra mirada cuenta.
+- **El veredicto** es el alfa de la regresión de los rendimientos semanales netos sobre los de
+  comprar y mantener con el mismo riesgo, con errores de Newey-West, y solo mira dos veces: p < 0,01
+  a las 52 semanas y p < 0,04 a las 104. Ninguna otra mirada cuenta. (Cambio de Adrián tras la
+  calibración: la rotación se pasaba a 0,05 en la semana 52; queda como descriptiva.)
 - **Los costes son mínimos que nunca bajan.** La variante con ejecución un día tarde se informa siempre
   al lado (ADR-0066).
 - **Calendario:** la ficha de cripto de Forja (día UTC, sin fin de semana en el remuestreo). Se aparta

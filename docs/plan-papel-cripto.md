@@ -77,13 +77,19 @@ La primera semana medida empieza el **lunes siguiente a ese commit**.
 
 ## El veredicto
 
-- **Estadístico:** la media semanal neta de la cartera K1.
-- **Referencia:** la **rotación**, con un desplazamiento en días común a las diez monedas y los mismos
-  costes. Con 52 semanas hay unos 260 desplazamientos, así que la p mínima queda muy por debajo de 0,01.
-  La rotación conserva el signo y la duración de cada posición, y así la deriva del cripto no cuenta
-  como ventaja (ADR-0005, en la redacción de ADR-0065).
-- **Calibración antes de congelar:** con datos sintéticos con deriva plantada y colas gordas, ≤ 1 % de
-  rechazos a 0,01 y ≤ 5 % a 0,05.
+> **Cambio (decisión de Adrián, 2026-11-24, tras la calibración):** el veredicto pasa de la rotación
+> al alfa. La rotación se pasaba del criterio a 0,05 en la semana 52 (7,5 %, `docs/papel-cripto/calibracion.md`);
+> el alfa cumple los dos criterios en las dos miradas. La rotación queda como descriptiva.
+
+- **Estadístico:** el **alfa** de la regresión de los rendimientos semanales netos de K1 sobre los de
+  **comprar y mantener con el mismo riesgo** (los mismos pesos en valor absoluto, todos largos, con
+  los mismos costes), con errores de Newey-West (4 retardos), a una cola.
+- **Por qué controla la deriva:** lo que K1 gane por estar más tiempo largo en un mercado que sube va
+  a la beta, no al alfa (el control de beta de ADR-0005).
+- **Calibración antes de congelar (hecha):** con datos sintéticos con deriva constante, colas gordas,
+  volatilidad en racimos y correlación de 0,8, el alfa rechaza el 0,5 % y el 2,5 % a 0,01 y a 0,05 en
+  la semana 52, y el 0 % y el 2 % en la 104. Con regímenes de tendencia, la potencia es del 2 al 4 %:
+  muy baja, y está dicho.
 - **Dos miradas, con Bonferroni (error total ≤ 0,05):**
   - a las **52 semanas**, verificada si p < 0,01;
   - a las **104 semanas**, si p < 0,04.
