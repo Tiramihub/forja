@@ -214,9 +214,9 @@ vuelta**. Va con ADR-0066 (aceptada), que cambia el objetivo de ADR-0062, amplí
 - [x] AUDNZD degradada, con informe (`docs/fase19/parte-a.md`)
 - [x] Tokio: contrato 4 y degradada antes del corte; examen hecho (o no autorizado o no recomendado),
   con informe
-- [ ] `docs/sesiones19/numeros.md` con lo ya mirado, el universo, coste frente a amplitud y la puerta
+- [x] `docs/sesiones19/numeros.md` con lo ya mirado, el universo, coste frente a amplitud y la puerta
   de potencia
-- [ ] Si B2 da paso: registro previo antes de la primera medida, calibración, descubrimiento, elección
+- [x] Si B2 da paso (solo L1 en binaria; Adrián decidió no construirla): registro previo antes de la primera medida, calibración, descubrimiento, elección
   y, si la hay, confirmación con sus puertas contestadas
 
 ## Resultado de la parte A (2026-11-24)
@@ -227,6 +227,23 @@ vuelta**. Va con ADR-0066 (aceptada), que cambia el objetivo de ADR-0062, amplí
   146 contratos, p 0,019. Con ejecución degradada, 50,7 %: por debajo del equilibrio. No operable con
   ejecución manual normal; queda por comprobar la ejecución real del bróker (`forja broker` o la demo).
 - Informe: `docs/fase19/parte-a.md`.
+
+## Resultado de la parte B y cierre de la fase (2026-11-24)
+
+- **B2** (`docs/sesiones19/numeros.md`): tres divisas limpias (USDCHF, USDCAD y NZDUSD), con 4,15 años
+  de confirmación. Solo L1 en binaria pasa la puerta de potencia (89–99,7 % con un acierto del 60 %).
+  L2 en binaria y las dos formas spot no la pasan (spot, 39 % con Sharpe 1,0).
+- **Con ejecución degradada,** L1 en binaria necesitaría acertar la dirección un 61–67 % de las veces
+  para no perder. **Adrián cierra la parte B sin construirla.** Ni el tramo de confirmación ni el
+  holdout de estas divisas se han tocado.
+- **La fase 19 se cierra:**
+  - Forja mide la ejecución degradada de las binarias.
+  - Las dos binarias con ventaja al precio exacto (Tokio y AUDNZD) no la sostienen con 1 minuto de
+    retraso y medio diferencial.
+  - No hay ninguna ventaja verificada que aguante una ejecución real, así que la fase 20 no va
+    (ADR-0066).
+- **Siguiente paso natural:** medir la ejecución real del bróker en Tokio (`forja broker` con el
+  historial de Adrián, o la demo del bróker anotando la hora de entrada y el precio de ejercicio).
 
 ## Auditoría de la primera versión (2026-11-24)
 
