@@ -210,14 +210,36 @@ en un activo que sube.
 ## Criterios de cierre
 
 - [x] ADR-0065 y el plan aprobados (con el universo, el límite al dólar y el swap); ADR-0064 aprobado
-- [ ] `docs/spot18/numeros.md` con lo ya mirado por familia y activo, coste/ATR en D1, inicio fiable
+- [x] `docs/spot18/numeros.md` con lo ya mirado por familia y activo, coste/ATR en D1, inicio fiable
   y lo que admite FXIFY
-- [ ] Generador D1 con caso conocido y prueba de lookahead por hipótesis
-- [ ] Referencia de signo al azar con su prueba de calibración sintética
-- [ ] Registro previo en un commit anterior a la primera medida
-- [ ] Calibración con su tabla y `docs/spot18/potencia.md`
-- [ ] Descubrimiento con su informe y la elección de Adrián (una hipótesis o ninguna); si la hay, la
+- [x] Generador D1 con caso conocido y prueba de lookahead por hipótesis
+- [x] Referencia de la tendencia (rotación, §3b; sustituye al signo al azar) con su prueba de
+  calibración sintética
+- [x] Registro previo en un commit anterior a la primera medida
+- [x] Calibración con su tabla y `docs/spot18/potencia.md`
+- [x] Descubrimiento con su informe y la elección de Adrián (una hipótesis o ninguna); si la hay, la
   confirmación con P1-a (con y sin swap) y P1-b contestadas
+
+## Resultado (2026-11-23)
+
+- **Descubrimiento:** 0 candidatas de 7. La más cercana, H2 (momento de 3 meses), con Sharpe 0,29,
+  p 0,06 y q 0,42; no pasaba las mitades, BH ni el coste.
+- **Elección:** Adrián eligió H2 igualmente (`docs/spot18/eleccion.json`, commit `f616377`).
+- **Confirmación (uso 1, pruebas 263537 y 263538 del registro):** 2018 al corte del holdout, 1.563
+  días. Sharpe −0,21 con swap y −0,16 sin swap; p 0,72 en los dos contra la rotación (el informe la
+  llama «signo», el nombre de la clave). La cuenta de 5.000 de FXIFY acaba en unos 3.790 $ y no es
+  apta (pasa el 38 %, rompe una regla de pérdida más del 15 % de las veces, coste por pase por encima
+  del primer pago).
+- **P1-a: no. P1-b: no.** El momento de 3 meses de 2004–2017 no se sostuvo después: fue azar del
+  descubrimiento, como anticipaba la tabla de potencia.
+- **Consecuencia:** P1 no se cumple; la fase 19 (escalera y reto) no va. Tras dos campañas spot sin
+  ventaja (416 reglas en H1 y 7 hipótesis fundadas en D1), el objetivo se replantea con Adrián. El
+  tramo de 2018 en adelante queda usado para el momento de 3 meses en estas 10 divisas y el oro; el
+  holdout sigue intacto.
+
+Informe completo: `docs/spot18/campana-spot-d1.md`.
+
+Resultados sobre datos pasados.
 
 ## Auditoría de la primera versión (2026-11-23)
 

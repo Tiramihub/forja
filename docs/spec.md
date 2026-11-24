@@ -1349,12 +1349,16 @@ P1 no se cumple: la fase 18 no va y el objetivo se replantea con Adrián.
 > Plan: `docs/plan-fase-18.md`.
 
 - [x] ADR-0065 y el plan aprobados; ADR-0064 aprobado
-- [ ] Números del universo nuevo (`docs/spot18/numeros.md`)
-- [ ] Generador D1 con caso conocido y prueba de lookahead por hipótesis
-- [ ] Referencia de signo al azar con su prueba de calibración sintética
-- [ ] Registro previo en un commit anterior a la primera medida
-- [ ] Calibración con su tabla y la tabla de potencia
-- [ ] Descubrimiento, elección de Adrián y, si la hay, confirmación con P1-a y P1-b contestadas
+- [x] Números del universo nuevo (`docs/spot18/numeros.md`)
+- [x] Generador D1 con caso conocido y prueba de lookahead por hipótesis
+- [x] Referencia de la tendencia (rotación, que sustituye al signo al azar) con su prueba de calibración sintética
+- [x] Registro previo en un commit anterior a la primera medida
+- [x] Calibración con su tabla y la tabla de potencia
+- [x] Descubrimiento, elección de Adrián y, si la hay, confirmación con P1-a y P1-b contestadas
+
+**Resultado (2026-11-23):** 0 candidatas de 7; Adrián eligió H2 (momento de 3 meses) igualmente y la
+confirmación dio Sharpe −0,21, p 0,72. P1-a no, P1-b no: la fase 19 no va y el objetivo se
+replantea con Adrián.
 
 ### Fase 19: escalera y reto (ADR-0062, ADR-0065)
 
