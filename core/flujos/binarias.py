@@ -28,6 +28,7 @@ from core.binarias import (
     CONTRATO_3,
     CONTRATO_4,
     PAGO,
+    RETRASO,
     VENCIMIENTOS,
     MedidaBinaria,
     MedidaV4,
@@ -37,6 +38,7 @@ from core.binarias import (
     medir_de,
     resultados,
     resultados_de,
+    resultados_degradados,
     sensibilidad_al_pago,
 )
 from core.binarias import campana as cb
@@ -467,6 +469,27 @@ def senal_y_direccion(g: Grafo, m: Mercado) -> tuple[np.ndarray, int]:
     return np.isfinite(v) & (v != 0.0), 1 if valor == "largo" else -1
 
 
+def _degradadas(
+    m: Mercado,
+    senal: np.ndarray,
+    direccion: int,
+    vencimiento: int,
+    pago: float,
+    tramos: dict[str, np.ndarray],
+    contrato: str,
+    avisos: list[str],
+) -> dict[str, Any] | None:
+    """La medida con ejecución degradada (fase 19, ADR-0066) en cada tramo: un minuto de retraso y
+    medio diferencial en contra. Sin M1 de base no se puede medir y se avisa."""
+    if m.tf_base != "M1":
+        avisos.append(f"sin ejecución degradada: los datos de base son {m.tf_base}, no M1")
+        return None
+    rd = resultados_degradados(m, vencimiento, contrato)
+    medidas = {k: medir_de(m, rd, senal, direccion, pago, v, contrato).a_dict()
+               for k, v in tramos.items()}  # fmt: skip
+    return {"retraso_min": RETRASO, "medio_diferencial": True, "medidas": medidas}
+
+
 def binaria_regla(
     estrategia: Path,
     simbolo: str,
@@ -513,6 +536,7 @@ def binaria_regla(
         # (fase 11): si cambia mucho, la regla depende de la cotización y no del mercado.
         r_limpio = resultados(m, vencimiento, sin_anomalas=True)
         limpias = {k: medir(r_limpio, senal, d, pago, v).a_dict() for k, v in tramos.items()}
+    degradada = _degradadas(m, senal, d, vencimiento, pago, tramos, contrato, avisos)
     sel = contratos(senal, r.valido, vencimiento)
     anomalos = float(r.anomalo[sel].mean()) if r.anomalo is not None and sel.any() else 0.0
     cotizacion = {
@@ -573,6 +597,7 @@ def binaria_regla(
             "corte": corte,
             "frontera": ts_a_iso(t.frontera_ns),
             "medidas": medidas,
+            **({"degradada": degradada} if degradada is not None else {}),
             "cotizacion": cotizacion,
             "sensibilidad_pago": sens,
             "pruebas_familia": registro.contar(hash_familia(g)),
@@ -605,6 +630,23 @@ def medida_examen(
     r = resultados_de(m, vencimiento, contrato)
     tramo = (m.barra.ts >= corte_ns) & r.valido
     return medir_de(m, r, senal, direccion, pago, tramo, contrato)
+
+
+def medida_examen_degradada(
+    m: Mercado,
+    senal: np.ndarray,
+    direccion: int,
+    vencimiento: int,
+    pago: float,
+    corte_ns: int,
+    contrato: str = CONTRATO_3,
+) -> MedidaBinaria:
+    """La medida del examen con ejecución degradada (fase 19, ADR-0066): los mismos contratos del
+    tramo desde el corte, con un minuto de retraso y medio diferencial en contra. Descriptiva: el
+    veredicto del examen no cambia."""
+    rd = resultados_degradados(m, vencimiento, contrato)
+    tramo = (m.barra.ts >= corte_ns) & rd.valido
+    return medir_de(m, rd, senal, direccion, pago, tramo, contrato)
 
 
 def examen_binario(
@@ -652,6 +694,7 @@ def examen_binario(
         s, tf, hash_logica(g), familia=hash_familia(g)
     )
     x = medida_examen(m, senal, d, v, pago, corte, contrato)
+    xd = medida_examen_degradada(m, senal, d, v, pago, corte, contrato) if tf_base == "M1" else None
     umbral = 0.05 / n_candidatas
     supera = x.p < umbral
     veredicto = "superado" if supera else "rechazado"
@@ -672,7 +715,14 @@ def examen_binario(
             | ({"binaria.contrato": contrato} if contrato != CONTRATO_3 else {}),
             costes_hash=costes_de(ficha, Config()).hash,
             semilla=0,
-            metricas=_limpio({"n": x.n, "acierto": x.acierto, "p": x.p}),
+            metricas=_limpio(
+                {"n": x.n, "acierto": x.acierto, "p": x.p}
+                | (
+                    {"degradada_n": xd.n, "degradada_acierto": xd.acierto, "degradada_p": xd.p}
+                    if xd is not None
+                    else {}
+                )
+            ),
             manifiesto_ruta=manifiesto,
         )
     )
@@ -684,6 +734,17 @@ def examen_binario(
             "aperturas": apertura.previas + 1,
             "n_candidatas": n_candidatas,
             "umbral": umbral,
+            **(
+                {
+                    "degradada": {
+                        "retraso_min": RETRASO,
+                        "medio_diferencial": True,
+                        "medida": xd.a_dict(),
+                    }
+                }
+                if xd is not None
+                else {}
+            ),
         }
     )
     _escribir(carpeta, "binaria.json", datos)

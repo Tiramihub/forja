@@ -313,6 +313,59 @@ def medir_de(m: Mercado, r: Resultados, senal: np.ndarray, direccion: int, pago:
     raise ValueError(f"contrato binario desconocido: {contrato!r}")
 
 
+RETRASO = 1  # minutos de retraso de la ejecución degradada (fase 19, ADR-0066)
+
+
+def resultados_degradados(
+    m: Mercado,
+    vencimiento: int,
+    contrato: str,
+    *,
+    retraso: int = RETRASO,
+    medio_diferencial: bool = True,
+) -> Resultados:
+    """La ejecución degradada (fase 19, ADR-0066).
+
+    El contrato de *t* entra `retraso` minutos después de la apertura de *t + 1* (en la apertura de
+    esa M1 de la serie base) pagando medio diferencial en contra: el largo compra a medio +
+    diferencial/2 y el corto a medio − diferencial/2. Vence `vencimiento` barras después de **esa**
+    entrada y se liquida al cierre medio de la M1 que acaba al vencer. Vale donde el contrato vale
+    con las reglas de `contrato` y existen las dos M1 (la de entrada y la de vencimiento) a su hora
+    exacta. No mira ninguna barra posterior al vencimiento. Pide una serie base M1."""
+    if m.tf_base != "M1":
+        raise ValueError(f"la ejecución degradada pide datos M1 de base, no {m.tf_base}")
+    r = resultados_de(m, vencimiento, contrato)
+    b = m.base
+    n = m.barra.n
+    ts_b = np.asarray(b.ts, np.int64)
+    minuto = TF_NS["M1"]
+    mo, mc = b.mo(), b.mc()
+    medio = (b.ao - b.o) / 2 if medio_diferencial else np.zeros(len(ts_b))
+    gana_l = np.zeros(n, bool)
+    gana_c = np.zeros(n, bool)
+    valido = np.zeros(n, bool)
+    t = np.flatnonzero(r.valido)
+    if len(t):
+        i_ent = np.asarray(m.i1, np.int64)[t]  # primera M1 tras el cierre de t: la de t + 1
+        ok = i_ent < len(ts_b)
+        quiero_e = ts_b[np.minimum(i_ent, len(ts_b) - 1)] + retraso * minuto
+        e = np.searchsorted(ts_b, quiero_e)
+        ok &= (e < len(ts_b)) & (ts_b[np.minimum(e, len(ts_b) - 1)] == quiero_e)
+        e = np.minimum(e, len(ts_b) - 1)
+        quiero_j = ts_b[e] + vencimiento * TF_NS[m.tf] - minuto  # la M1 que cierra al vencer
+        j = np.searchsorted(ts_b, quiero_j)
+        ok &= (j < len(ts_b)) & (ts_b[np.minimum(j, len(ts_b) - 1)] == quiero_j)
+        j = np.minimum(j, len(ts_b) - 1)
+        entrada, salida, md = mo[e], mc[j], medio[e]
+        ok &= np.isfinite(entrada) & np.isfinite(salida) & np.isfinite(md)
+        tv = t[ok]
+        valido[tv] = True
+        gana_l[tv] = salida[ok] > entrada[ok] + md[ok]
+        gana_c[tv] = salida[ok] < entrada[ok] - md[ok]
+    return Resultados(gana_l, gana_c, valido, r.fin, vencimiento, r.anomalo,
+                      None if r.huecos is None else r.huecos, r.sin_anomalas)  # fmt: skip
+
+
 def pago_de_equilibrio(acierto: float) -> float:
     """El pago con el que un acierto dado queda justo en el equilibrio: (1 − acierto) / acierto."""
     return (1.0 - acierto) / acierto if acierto > 0 else float("inf")

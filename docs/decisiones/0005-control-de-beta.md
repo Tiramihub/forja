@@ -27,6 +27,10 @@ dice cómo estratificarlas.
 simular en lote, vectorizado, entradas arbitrarias con la misma maquinaria de salida que
 la estrategia.
 
+> **Cambio (ADR-0066, 2026-11-24):** para las reglas con la hora fija cuya ventaja está en el signo
+> (el fixing de Londres de la fase 19), la referencia son los signos barajados entre días dentro de
+> cada activo, con los mismos costes; la calibración tiene que mostrar que no es anticonservadora.
+
 > **Cambio (ADR-0065, 2026-11-23):** para las reglas de dos lados cuya ventaja es la dirección, la
 > referencia es la misma posición con el signo al azar, pagando los mismos costes. Para las de un
 > solo lado sigue esta referencia (en D1, por trimestre y día de la semana) y el control de beta.

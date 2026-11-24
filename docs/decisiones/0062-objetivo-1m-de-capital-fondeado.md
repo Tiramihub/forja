@@ -1,5 +1,9 @@
 # ADR-0062: el objetivo 1 M de capital fondeado y las fases 16 a 19
 
+> **Cambio (ADR-0066, 2026-11-24):** el objetivo se replantea: primero una ventaja verificada que
+> aguante una ejecución real; el millón sigue como meta sin fecha y no se compran retos sin esa
+> ventaja. La escalera pasa a la fase 20 y la operación a la 21.
+
 **Fecha:** 2026-11-16. **Estado:** aceptada (Adrián aprobó `docs/plan-objetivo-1m.md` el
 2026-11-16).
 

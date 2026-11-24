@@ -1360,11 +1360,25 @@ P1 no se cumple: la fase 18 no va y el objetivo se replantea con Adrián.
 confirmación dio Sharpe −0,21, p 0,72. P1-a no, P1-b no: la fase 19 no va y el objetivo se
 replantea con Adrián.
 
-### Fase 19: escalera y reto (ADR-0062, ADR-0065)
+### Fase 19: ejecución real de las binarias, examen de Tokio y fixing de Londres (ADR-0066)
 
-Solo si la fase 18 cumple P1-a. `forja escalera`, el riesgo por fase y la cartera.
+> **Cambio (ADR-0066):** el objetivo de ADR-0062 se replantea (primero una ventaja verificada que
+> aguante una ejecución real; el millón, sin fecha). La «escalera y reto» pasa a la fase 20 y la
+> «operación» a la 21. Plan: `docs/plan-fase-19.md`.
 
-### Fase 20: operación (ADR-0062, ADR-0065)
+- [x] ADR-0066 y el plan aprobados, con sus cuatro decisiones
+- [x] Medida de ejecución degradada para binarias, commiteada antes de abrir ningún holdout
+- [x] AUDNZD degradada (descriptivo): 44,2 %, no operable
+- [x] Tokio con contrato 4 y degradada antes del corte; examen del holdout de USDJPY: superado al
+  precio exacto (64,4 %), 50,7 % con ejecución degradada
+- [ ] Números del fixing de Londres y la puerta de potencia; si da paso, la campaña con el método de
+  la fase 18
+
+### Fase 20: escalera y reto (ADR-0062, ADR-0065, ADR-0066)
+
+Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
+
+### Fase 21: operación (ADR-0062, ADR-0065, ADR-0066)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 
