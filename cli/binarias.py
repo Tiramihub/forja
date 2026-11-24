@@ -116,6 +116,13 @@ def _binaria(args: argparse.Namespace) -> int:
                 f"  barras de spread anómalo: {_pct(c['anomalos'])} de los contratos ({marca}); "
                 f"sin ellas, {_pct(x['acierto'])} en {x['n']} contratos (p {x['p']:.3g})"
             )
+        if dg := d.get("degradada"):
+            for tramo, x in dg["medidas"].items():
+                print(
+                    f"  {tramo}, con {dg['retraso_min']} min de retraso y medio diferencial: "
+                    f"{_pct(x['acierto'])} en {x['n']} contratos frente a {_pct(x['exigido'])} "
+                    f"(p {x['p']:.3g})"
+                )
         if s := d.get("sensibilidad_pago"):
             minimo = _pct(s["minimo"]) if s["minimo"] is not None else "ninguno"
             print(
@@ -128,6 +135,13 @@ def _binaria(args: argparse.Namespace) -> int:
             f"  holdout: {d['examen']['veredicto']} ({_pct(x['acierto'])} en {x['n']} contratos "
             f"frente a {_pct(x['exigido'])})"
         )
+        if dg := d["examen"].get("degradada"):
+            x = dg["medida"]
+            print(
+                f"  holdout con {dg['retraso_min']} min de retraso y medio diferencial: "
+                f"{_pct(x['acierto'])} en {x['n']} contratos frente a {_pct(x['exigido'])} "
+                f"(p {x['p']:.3g}; descriptivo)"
+            )
     print(f"  resultado: {r.carpeta / 'binaria.json'}")
     print("  Resultados sobre datos pasados.")
     return 0

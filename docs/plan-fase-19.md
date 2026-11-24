@@ -66,10 +66,13 @@ vuelta**. Va con ADR-0066 (aceptada), que cambia el objetivo de ADR-0062, amplí
 - Si esto cambia la definición de un contrato, es un contrato 5 con su ADR. Si es una medida aparte,
   basta ADR-0066. Se decide al programarla, mirando `core/binarias`.
 
-### A2. AUDNZD (su holdout ya está abierto: todo es descriptivo)
+### A2. AUDNZD (descriptivo, antes del corte)
 
-- La medida degradada sobre todo el tramo de la medida y sobre el holdout ya abierto. No se gasta nada
-  nuevo: la apertura de 2026-11-12 ya está registrada.
+- La medida degradada sobre todo el tramo anterior al corte (más de 2.000 contratos), midiendo la regla
+  otra vez con `forja binaria`, que la registra como una prueba más.
+- **Cambio al programarla (2026-11-24):** su holdout no se vuelve a mirar. El registro admite una sola
+  prueba del holdout por estrategia y activo (la 34622), y esa regla no se toca. El tramo anterior al
+  corte basta para saber si la ventaja aguanta una ejecución real.
 - **Recomendación a Adrián (operar o no es suya):** si el acierto degradado queda por debajo del
   equilibrio, no operarla y parar su seguimiento.
 

@@ -1,6 +1,7 @@
 """Los flujos binarios (plan de la fase 10): la campaña encuentra lo plantado y se reanuda sin
 contar dos veces; una regla propia se mide, se anota y su holdout se abre una sola vez."""
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -184,3 +185,38 @@ def test_el_umbral_del_examen_se_divide_entre_las_candidatas(
     e = ex.datos["examen"]
     assert (e["n_candidatas"], e["umbral"]) == (4, 0.0125)
     assert (e["veredicto"] == "superado") == (e["medida"]["p"] < 0.0125)
+
+
+
+def test_la_degradada_en_la_medida_y_en_el_examen(tmp_path: Path) -> None:
+    """Fase 19 (ADR-0066): con datos M1 de base, la medida trae la ejecución degradada por tramo y
+    el examen la apunta en su apertura (en el informe y en la misma prueba del registro)."""
+    a = Almacen(tmp_path / "almacen")
+    m1 = serie_sintetica(dias=150, semilla=4, tf="M1", sub=4, precio0=1.1, spread=0.00002)
+    a.escribir({("EURUSD", "M1"): con_reversion_tras_racha(m1, 3, 0.0004)}, fuente="dukascopy")
+    p = next(x for x in patrones("M1") if x.clave == "rachas:tras 3 barras al alza")
+    ruta = tmp_path / "regla.json"
+    ruta.write_text(grafo(p, "corto", "M1").model_dump_json(exclude_none=True), encoding="utf-8")
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        r = binaria_regla(ruta, "EURUSD", "M1", almacen=a, registro=reg, vencimiento=1)
+        dg = r.datos["degradada"]
+        assert dg["retraso_min"] == 1 and set(dg["medidas"]) == set(r.datos["medidas"])
+        assert 0 < dg["medidas"]["todo"]["n"] <= r.datos["medidas"]["todo"]["n"]
+        antes = _n_pruebas(reg)
+        ex = examen_binario(r.carpeta, almacen=a, registro=reg)
+        assert _n_pruebas(reg) == antes + 1  # una sola prueba del holdout
+        x = ex.datos["examen"]["degradada"]["medida"]
+        assert x["n"] > 0 and ex.datos["examen"]["veredicto"] in ("superado", "rechazado")
+        fila = reg._con.execute(
+            "SELECT metricas_json FROM prueba WHERE tramo = 'holdout'"
+        ).fetchone()
+        met = json.loads(fila[0])
+        assert met["degradada_n"] == x["n"] and met["degradada_acierto"] == x["acierto"]
+
+
+def test_sin_m1_de_base_no_hay_degradada_y_se_avisa(almacen: Almacen, tmp_path: Path) -> None:
+    ruta = _regla(tmp_path, "rachas:tras 3 barras al alza", "corto")
+    with Registro(almacen.raiz / "forja.sqlite") as reg:
+        r = binaria_regla(ruta, "EURUSD", "M15", almacen=almacen, registro=reg, vencimiento=1)
+    assert "degradada" not in r.datos
+    assert any("degradada" in a for a in r.datos["avisos"])
