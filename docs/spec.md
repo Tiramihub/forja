@@ -1364,7 +1364,7 @@ replantea con Adrián.
 
 > **Cambio (ADR-0066):** el objetivo de ADR-0062 se replantea (primero una ventaja verificada que
 > aguante una ejecución real; el millón, sin fecha). La «escalera y reto» pasa a la fase 20 y la
-> «operación» a la 21. Plan: `docs/plan-fase-19.md`.
+> «operación» a la 21 (ADR-0067 las vuelve a mover, a la 21 y la 22). Plan: `docs/plan-fase-19.md`.
 
 - [x] ADR-0066 y el plan aprobados, con sus cuatro decisiones
 - [x] Medida de ejecución degradada para binarias, commiteada antes de abrir ningún holdout
@@ -1375,14 +1375,40 @@ replantea con Adrián.
   la parte B sin construirla
 
 **Resultado (2026-11-24):** Tokio supera su holdout al precio exacto (64,4 %), pero da 50,7 % con
-ejecución degradada; AUDNZD, 44,2 %. No hay ninguna ventaja que aguante una ejecución real: la fase 20
-no va. Lo siguiente es medir la ejecución del bróker en Tokio.
+ejecución degradada; AUDNZD, 44,2 %. No hay ninguna ventaja que aguante una ejecución real: la escalera no
+va (pasa a la fase 21, ADR-0067). Lo siguiente es medir la ejecución del bróker en Tokio. El
+rescate de las 73 binarias candidatas con ejecución degradada da 0 supervivientes
+(`docs/fase19/rescate.md`).
 
-### Fase 20: escalera y reto (ADR-0062, ADR-0065, ADR-0066)
+### Fase 20: campaña de tendencia en criptomonedas en D1 (ADR-0067)
+
+> **Cambio (ADR-0067):** la «escalera y reto» pasa a la fase 21 y la «operación» a la 22.
+> Plan: `docs/plan-fase-20.md`.
+
+- [x] ADR-0067 y el plan aprobados
+- [x] Paso 0: la ficha de cripto de la empresa y las cuentas de coste y potencia con BTC y ETH; si no
+  pasa su puerta, la fase cierra
+
+**Resultado (2026-11-24):** la fase cierra en el paso 0. Con Sharpe real 1,0 y 2,92 años de
+confirmación, la potencia es del 27 %, por debajo del 50 % de la puerta. FXIFY Crypto va en DXtrade,
+sin diferencial ni swap publicados (`docs/cripto20/paso0.md`). El tramo de confirmación del cripto
+sigue limpio.
+- [ ] Si da paso: universo a 2021-12-31, calendario de 7 días, calibración, descubrimiento, elección y,
+  si la hay, confirmación con P1-a contestada
+
+### Seguimiento fuera de fase: papel de cartera de cripto (ADR-0068)
+
+Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
+
+- [ ] `forja papel-cartera` con su grafo K1, pruebas y calibración de la rotación
+- [ ] Congelado en un commit; el primer lunes medido es el siguiente
+- [ ] Veredicto en la semana 52 (p < 0,01) y en la 104 (p < 0,04) frente a la rotación
+
+### Fase 21: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
 
-### Fase 21: operación (ADR-0062, ADR-0065, ADR-0066)
+### Fase 22: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 
