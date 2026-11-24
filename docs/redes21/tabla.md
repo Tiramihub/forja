@@ -11,7 +11,7 @@ en cripto). Las fichas están en `fichas/`.
 | Bots comunitarios (`freqtrade-strategies`, piloto de 20) | 20 | 0 | 0 | — |
 | QuantConnect, Strategy Library (las 8 que encajan con los datos) | 8 | 0 | 0 | — |
 | *151 Trading Strategies* (índice) | ~150 | 0 | 0 | — |
-| Estudios académicos de cripto (búsqueda propia) | 2 | 2 | 2 | **1, sin significación** |
+| Estudios académicos de cripto (búsqueda propia) | 3 | 2 | 2 | **1, sin significación** |
 | Lo que pase Adrián | — | — | — | — |
 
 ## Las medidas
@@ -71,6 +71,18 @@ en cripto). Las fichas están en `fichas/`.
     sería muy baja (t esperado ≈ 0,8).
 
 ## Las no montables (con su motivo)
+
+- **Shen, Urquhart y Wang (2021), *Bitcoin intraday time-series momentum* (Financial Review, en línea
+  el 2021-09-16).** El signo de la primera media hora predice la última (cierre a las 17:00 «EST»).
+  - **Lo que dice:** Sharpe de 0,65 a 1,72 y acierto del 52 al 58 %, de 2013 a 2020, en cinco bolsas.
+    **Ellos mismos** calculan el punto de equilibrio de costes: **3, 7 y 10 puntos básicos** sin
+    apalancamiento.
+  - **No montable:**
+    - la apertura de cada bolsa se fija por su volumen (de 9:00 a 9:40), y Binance no está entre ellas;
+    - «EST» tiene dos lecturas (con o sin horario de verano).
+  - **Aun sin medirla, su propio artículo responde:** Binance cobra unos 20 puntos básicos ida y
+    vuelta, de dos a siete veces su punto de equilibrio. Es el caso De Nicola otra vez: la ventaja
+    existe y es más pequeña que lo que cuesta.
 
 - **Bots comunitarios:** les falta el objetivo de beneficio en %, el ADX de Wilder o la medida en M5;
   4 tienen dos lecturas y una mira el futuro (`piloto.md`).
