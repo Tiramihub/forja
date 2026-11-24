@@ -1,6 +1,7 @@
 # ADR-0068: papel hacia delante de una cartera spot (cripto), con veredicto en las semanas 52 y 104
 
-**Fecha:** 2026-11-24. **Estado:** propuesta (la decide Adrián con `docs/plan-papel-cripto.md`).
+**Fecha:** 2026-11-24. **Estado:** aceptada (Adrián la aprobó el 2026-11-24 con `docs/plan-papel-cripto.md`, opción A: solo
+hacia delante).
 
 **Contexto.**
 - La fase 20 cerró en el paso 0: el histórico del cripto no tiene potencia para confirmar una
@@ -8,7 +9,7 @@
 - Forja ya sigue hacia delante las binarias (ADR-0057), pero no tiene nada para una cartera spot.
 - Adrián pidió el 2026-11-24 el papel de cripto hacia delante.
 
-**Decisión (propuesta).**
+**Decisión.**
 - Forja añade un **papel de cartera spot hacia delante** (`forja papel-cartera`):
   - la regla es un grafo con su hash;
   - el tamaño, por volatilidad con un tope de nominal;
@@ -26,4 +27,4 @@
 
 **Consecuencias.**
 - §15 añade una línea de seguimiento fuera de las fases. La tarea de los lunes actualiza el papel.
-- Si Adrián elige la opción B del plan, se gasta una vez el tramo de confirmación de BTC y ETH.
+- Opción A: el tramo de confirmación de BTC y ETH (2022 a 2024-12) sigue sin usar.

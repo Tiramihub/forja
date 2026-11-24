@@ -1396,6 +1396,14 @@ sigue limpio.
 - [ ] Si da paso: universo a 2021-12-31, calendario de 7 días, calibración, descubrimiento, elección y,
   si la hay, confirmación con P1-a contestada
 
+### Seguimiento fuera de fase: papel de cartera de cripto (ADR-0068)
+
+Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
+
+- [ ] `forja papel-cartera` con su grafo K1, pruebas y calibración de la rotación
+- [ ] Congelado en un commit; el primer lunes medido es el siguiente
+- [ ] Veredicto en la semana 52 (p < 0,01) y en la 104 (p < 0,04) frente a la rotación
+
 ### Fase 21: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.

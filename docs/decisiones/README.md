@@ -74,3 +74,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0065](0065-segunda-campana-spot-d1.md) | Segunda campaña spot en D1 con 7 hipótesis; referencia de signo al azar; la escalera pasa a la fase 19 |
 | [0066](0066-objetivo-replanteado-tokio-y-sesiones.md) | El objetivo replanteado (primero una ventaja verificada); fase 19: ejecución real de las binarias, examen de Tokio y fixing de Londres |
 | [0067](0067-campana-cripto-d1.md) | La fase 20: campaña de tendencia en criptomonedas en D1, con paso 0; la escalera pasa a la 21 |
+| [0068](0068-papel-de-cartera-spot.md) | Papel hacia delante de una cartera spot (cripto), veredicto en las semanas 52 y 104 |

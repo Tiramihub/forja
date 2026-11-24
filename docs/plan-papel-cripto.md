@@ -1,7 +1,8 @@
 # Plan: papel hacia delante de una cartera de tendencia en cripto (tras la fase 20)
 
-**Estado:** borrador, segunda versión (2026-11-24). La primera pasó por auditor-diseno y no se dio por
-buena; esta incorpora sus correcciones (al final). Va con ADR-0068 (propuesta), porque es una capacidad
+**Estado:** aprobado por Adrián (2026-11-24), **opción A** (solo hacia delante). Segunda versión
+(2026-11-24). La primera pasó por auditor-diseno y no se dio por
+buena; esta incorpora sus correcciones (al final). Va con ADR-0068 (aceptada), porque es una capacidad
 nueva fuera de §15, como lo fue ADR-0057 para las binarias.
 
 ## Por qué
