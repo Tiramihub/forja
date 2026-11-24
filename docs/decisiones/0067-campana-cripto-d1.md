@@ -1,7 +1,7 @@
 # ADR-0067: la fase 20 es una campaña de tendencia en criptomonedas en D1; la escalera pasa a la 21
 
-**Fecha:** 2026-11-24. **Estado:** propuesta, segunda versión tras la auditoría (la decide Adrián con el plan de la
-fase 20).
+**Fecha:** 2026-11-24. **Estado:** aceptada (Adrián la aprobó el 2026-11-24, con el plan de la fase 20; la ficha de cripto
+de FXIFY la lee el agente de su página oficial). Segunda versión tras la auditoría.
 
 **Contexto.**
 - Las fases 17 y 18 no encontraron ninguna ventaja spot en divisas, oro ni índices. La fase 19 mostró
@@ -11,7 +11,7 @@ fase 20).
 - La literatura anterior a 2022 documenta un momento fuerte en cripto (Liu y Tsyvinski, 2021).
 - Adrián pidió el 2026-11-24 buscar en cripto después del rescate de las binarias.
 
-**Decisión (propuesta).**
+**Decisión.**
 - La **fase 20** empieza con un **paso 0** barato: la ficha de cripto de la empresa y las cuentas de
   coste y potencia con BTC y ETH, sin medir ninguna regla. Si no hay sitio para un Sharpe neto de 1,0
   o la potencia con Sharpe 1,0 no llega al 50 %, la fase cierra ahí.

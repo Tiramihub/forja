@@ -1,8 +1,9 @@
 # Plan de la fase 20: campaña de tendencia en criptomonedas, en D1, para cuentas de fondeo
 
-**Estado:** borrador, segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
+**Estado:** aprobado por Adrián (2026-11-24): el paso 0 con su puerta, y la ficha de cripto de FXIFY la
+leo yo de su página oficial. Segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
 hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una
-segunda vuelta**. Va con ADR-0067 (propuesta).
+segunda vuelta**. Va con ADR-0067 (aceptada).
 
 ## Por qué esta fase y no otra
 
@@ -166,7 +167,7 @@ Codex), como en ADR-0066.
 
 ## Criterios de cierre
 
-- [ ] ADR-0067 y el plan aprobados
+- [x] ADR-0067 y el plan aprobados
 - [ ] Paso 0 con la ficha de la empresa y las cuentas de BTC y ETH (`docs/cripto20/paso0.md`)
 - [ ] Si da paso: universo, descarga y cortes; calendario de 7 días con lookahead y paridad;
   calibración; descubrimiento; elección; y, si la hay, confirmación con P1-a contestada
