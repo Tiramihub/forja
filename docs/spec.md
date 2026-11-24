@@ -1386,8 +1386,13 @@ rescate de las 73 binarias candidatas con ejecución degradada da 0 supervivient
 > Plan: `docs/plan-fase-20.md`.
 
 - [x] ADR-0067 y el plan aprobados
-- [ ] Paso 0: la ficha de cripto de la empresa y las cuentas de coste y potencia con BTC y ETH; si no
+- [x] Paso 0: la ficha de cripto de la empresa y las cuentas de coste y potencia con BTC y ETH; si no
   pasa su puerta, la fase cierra
+
+**Resultado (2026-11-24):** la fase cierra en el paso 0. Con Sharpe real 1,0 y 2,92 años de
+confirmación, la potencia es del 27 %, por debajo del 50 % de la puerta. FXIFY Crypto va en DXtrade,
+sin diferencial ni swap publicados (`docs/cripto20/paso0.md`). El tramo de confirmación del cripto
+sigue limpio.
 - [ ] Si da paso: universo a 2021-12-31, calendario de 7 días, calibración, descubrimiento, elección y,
   si la hay, confirmación con P1-a contestada
 

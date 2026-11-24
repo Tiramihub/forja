@@ -168,9 +168,23 @@ Codex), como en ADR-0066.
 ## Criterios de cierre
 
 - [x] ADR-0067 y el plan aprobados
-- [ ] Paso 0 con la ficha de la empresa y las cuentas de BTC y ETH (`docs/cripto20/paso0.md`)
+- [x] Paso 0 con la ficha de la empresa y las cuentas de BTC y ETH (`docs/cripto20/paso0.md`)
 - [ ] Si da paso: universo, descarga y cortes; calendario de 7 días con lookahead y paridad;
   calibración; descubrimiento; elección; y, si la hay, confirmación con P1-a contestada
+
+## Resultado (2026-11-24): la fase cierra en el paso 0
+
+- **La ficha de FXIFY Crypto**, leída de su web:
+  - solo en las cuentas Crypto, en DXtrade y no en MT5;
+  - 81 monedas, con apalancamiento de 5:1 en BTC, ETH y SOL y de 2:1 en el resto;
+  - objetivo del 9 %, pérdida diaria del 3 % y drawdown del 6 % que se arrastra;
+  - el diferencial y el swap no están publicados.
+- **Coste:** con un swap supuesto del 20 % anual, un Sharpe neto de 1,0 pide uno bruto de alrededor de
+  1,25. No cierra la fase.
+- **Potencia:** con un Sharpe real de 1,0 en 2,92 años, la prueba lo detecta el 27 % de las veces, por
+  debajo del 50 % de la puerta. **Cierra la fase**, sin descargar ni construir nada. El tramo de
+  confirmación (2022 a 2024-12) del cripto sigue limpio.
+- Informe: `docs/cripto20/paso0.md`.
 
 ## Auditoría de la primera versión (2026-11-24)
 
