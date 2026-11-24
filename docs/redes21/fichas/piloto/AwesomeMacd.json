@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-awesomemacd",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/AwesomeMacd.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (convertida de la estrategia AwesomeMacd de Mynt, C#)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "H1 (1h)",
+    "lado": "largo",
+    "entrada": "MACD (12, 26, 9) por encima de cero, oscilador Awesome por encima de cero y con valor negativo en la vela anterior.",
+    "salida": "Señal de salida: MACD por debajo de cero, oscilador Awesome por debajo de cero y con valor positivo en la vela anterior.",
+    "stop": "25 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 10 % de beneficio.",
+    "otras": "Sin trailing. Calcula el ADX pero no lo usa. El oscilador Awesome viene de qtpylib (no está en el clon); se supone su definición habitual (SMA(5) menos SMA(34) del precio mediano), que se compone con nodos existentes: el revisor debe confirmarlo."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI de un tramo. El resto se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

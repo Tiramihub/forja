@@ -1,0 +1,27 @@
+{
+  "id": "quantconnect-04-dynamic-breakout-ii",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/04%20The%20Dynamic%20Breakout%20II%20Strategy",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-06-04",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "EURUSD, seis años (2010 a 2016): rendimiento anual 2,3 %, Sharpe 0,31, drawdown máximo de unos 14 % (el resumen del mismo texto dice 20 %). GBPUSD en el mismo periodo: rendimiento anual negativo, drawdown de unos 19 %. Dice que funciona mejor en mercado con tendencia.",
+  "regla": {
+    "activo": "EURUSD y GBPUSD (declarados, uno por prueba). Están en el almacén.",
+    "temporalidad": "D1",
+    "lado": "largo y corto",
+    "entrada": "El periodo N parte de 20 días y se recalcula cada día en proporción al cambio relativo de la volatilidad (desviación de los cierres de los últimos 30 días, hoy frente a ayer), redondeado y acotado entre 20 y 60. Compra: el cierre de ayer por encima de la banda superior de Bollinger (N periodos, k = 2) y el precio ask por encima del máximo de las últimas N jornadas. Venta: lo simétrico con la banda inferior y el mínimo.",
+    "salida": "Se cierra el largo cuando el precio cae por debajo de la media simple de los cierres de las últimas N jornadas (y a la inversa en el corto).",
+    "stop": "Sin stop declarado.",
+    "otras": "En el código las bandas de Bollinger usan media exponencial, mientras el texto habla de una media móvil sin más. El cálculo de la volatilidad usa en el código ventanas ligadas a N, no fijas de 30 días como dice el texto."
+  },
+  "montable": false,
+  "motivo": "Convención 6: el periodo es variable cada día (los nodos de Forja tienen periodos enteros fijos). Convención 1: hay dos lecturas razonables de la media de las bandas (simple del texto o exponencial del código), de la ventana de volatilidad (30 días fijos o ligada a N) y del momento en que se mira el ask frente al máximo de N jornadas.",
+  "piezas_que_faltan": [
+    "Periodo adaptativo: N que cambia cada día con el cambio relativo de la volatilidad, redondeado y acotado a 20-60 (los nodos de Bollinger, máximo/mínimo de N y media simple tienen periodo fijo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible en el texto: usa el cierre de ayer y las N jornadas anteriores. El instante en que se compara el ask con el máximo de N jornadas no está claro (si incluye la jornada en curso), no verificado. Los backtests embebidos son iframes que no están en el clon; no se ha ejecutado nada."
+}

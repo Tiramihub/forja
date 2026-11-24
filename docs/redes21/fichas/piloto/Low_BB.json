@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-low_bb",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/Low_BB.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2025-12-01",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring dice: comprar al cruzar 0,98 x la banda inferior y vender si salta el trailing stop)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M1 (1m)",
+    "lado": "largo",
+    "entrada": "Cierre <= 0,98 x la banda inferior de Bollinger (20, 2). El fichero calcula las bandas dos veces: primero sobre el precio típico y luego sobre el cierre, y la segunda sobrescribe a la primera, así que valen las del cierre.",
+    "salida": "Ninguna señal efectiva: la línea de salida usa un selector vacío.",
+    "stop": "1,5 % bajo el precio de entrada.",
+    "roi": "Escalonado e irregular: minuto 0, 90 %; 1-9 min, 5 %; 10-14 min, 4 %; desde 15 min, 50 %.",
+    "otras": "El docstring habla de 'cruce' y de trailing stop, y el código ni cruza (es un estado) ni tiene trailing. Calcula un MACD que no usa."
+  },
+  "montable": false,
+  "motivo": "Convenciones 1 y 6: dos lecturas razonables de la salida (el selector vacío de .loc[()] puede no marcar ninguna vela o marcarlas todas, y el docstring dice trailing stop que no existe) y de la entrada (cruce según el docstring, estado según el código). Además, falta el ROI escalonado (que además sube de 4 % a 50 % a los 15 minutos).",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

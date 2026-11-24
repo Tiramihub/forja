@@ -1,0 +1,28 @@
+{
+  "id": "quantconnect-118-momentum-series-temporales",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/118%20Time%20Series%20Momentum%20Effect",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2019-06-03",
+    "primer_commit": "2019-05-15",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el texto no da rendimiento, Sharpe ni periodo; el backtest está en un iframe externo que no está en el clon).",
+  "regla": {
+    "activo": "Futuros de materias primas líquidos de CME, ICE y CBOT, con datos continuos sin ajustar de Quandl. Los símbolos concretos no aparecen en el texto.",
+    "temporalidad": "D1; rebalanceo mensual.",
+    "lado": "largo y corto",
+    "entrada": "Cada mes, por cada contrato: largo si la tasa de cambio de 252 días (12 meses) es positiva, corto si es negativa. El tamaño es inversamente proporcional a la volatilidad histórica de los retornos diarios de ese contrato (pesos normalizados entre todos) y se multiplica por 0,5.",
+    "salida": "Se liquida todo y se vuelve a calcular cada mes.",
+    "stop": "Sin stop declarado.",
+    "otras": "El texto habla de «retorno en exceso» de los últimos 12 meses y el código usa la tasa de cambio del precio, sin restar nada. El factor 0,5 del código no se explica en el texto. Los datos continuos sin ajustar llevan saltos en los cambios de contrato."
+  },
+  "montable": false,
+  "motivo": "Convención 2 y 6: los activos no están declarados y son futuros de materias primas que el almacén no tiene (como mucho el oro, XAUUSD, que no se puede suponer que sea uno de ellos). Falta además la cartera con pesos por volatilidad inversa entre varios activos; el signo de indicador.roc sí existe.",
+  "piezas_que_faltan": [
+    "Activos: futuros de materias primas no declarados y que el almacén no tiene",
+    "Cartera de varios activos con pesos inversos a la volatilidad, normalizados entre ellos (no hay nodo; el grafo de Forja opera un activo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: la tasa de cambio y la volatilidad usan solo los 252 días anteriores. No se ha ejecutado nada."
+}

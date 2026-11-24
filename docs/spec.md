@@ -1404,11 +1404,21 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [ ] Congelado en un commit; el primer lunes medido es el siguiente
 - [ ] Veredicto en la semana 52 (p < 0,01) y en la 104 (p < 0,04): alfa frente a comprar y mantener
 
-### Fase 21: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
+### Fase 21: lo que prometen las redes, medido con la vara de Forja (ADR-0069)
+
+> **Cambio (ADR-0069):** la «escalera y reto» pasa a la fase 22 y la «operación» a la 23.
+> Plan: `docs/plan-fase-21.md`.
+
+- [x] ADR-0069 y el plan aprobados
+- [ ] Paso 0: convención, recuento de las fuentes estructuradas, 20 fichas piloto, potencia y la puerta
+- [ ] Fichas con «lo que dice», su origen y su fecha; registro previo; la tabla «lo que dicen / lo que da»
+- [ ] Si el paso 0 da paso: calibración, candidatas, elección y confirmación
+
+### Fase 22: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
 
-### Fase 22: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067)
+### Fase 23: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 

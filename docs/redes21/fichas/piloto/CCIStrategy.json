@@ -1,0 +1,30 @@
+{
+  "id": "freqtrade-berlinguyinca-ccistrategy",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/CCIStrategy.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M1 (1m), con una remuestra interna a 5 minutos",
+    "lado": "largo",
+    "entrada": "CCI(170) < -100, CCI(34) < -100, flujo de dinero de Chaikin (20) < -0,1, MFI(14) < 25, la SMA(50) de la remuestra a 5 min por encima de su SMA(25) y la SMA(200) de esa remuestra por debajo del cierre.",
+    "salida": "Señal de salida: CCI(170) > 100, CCI(34) > 100, Chaikin > 0,3 y SMA(100) < SMA(50) < SMA(25) de la remuestra a 5 min.",
+    "stop": "2 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 10 % de beneficio.",
+    "otras": "La remuestra a 5 min vuelve a M1 con interpolación temporal. Calcula Bollinger pero no lo usa. El comentario del autor llama 'insurance' a las medias de la remuestra."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI de un tramo, el Chaikin Money Flow con la división por rango cero rellena a 0, y la remuestra a 5 minutos con interpolación temporal (datos.otro_timeframe solo da M30, H1, H4 y D1, y alineada al cierre). Además esa interpolación usa el futuro (ver nota).",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)",
+    "Chaikin Money Flow con relleno a 0 de la división por rango cero (no hay nodo; la división de Forja devuelve NaN)",
+    "Remuestra a 5 minutos con interpolación temporal (usa el futuro; datos.otro_timeframe solo M30, H1, H4, D1)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "SÍ: resample(...).interpolate(method='time') rellena los minutos intermedios mezclando el valor de la vela remuestreada anterior y el de la siguiente (futura). Hasta cuatro de cada cinco filas usan información que aún no existe. Es una lectura a partir de la regla de interpolación de pandas; no se ha ejecutado."
+}

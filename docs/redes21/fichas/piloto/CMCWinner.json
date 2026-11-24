@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-cmcwinner",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/CMCWinner.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring es el texto genérico de estrategia de ejemplo de freqtrade)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M15 (15m)",
+    "lado": "largo",
+    "entrada": "Usando los valores de la vela anterior: CCI(14) < -100, MFI(14) < 20 y CMO(14) < -50.",
+    "salida": "Señal de salida con los valores de la vela anterior: CCI(14) > 100, MFI(14) > 80 y CMO(14) > 50.",
+    "stop": "5 % bajo el precio de entrada.",
+    "roi": "Escalonado: 0-19 min, 5 %; 20-29 min, 3 %; 30-39 min, 2 %; desde 40 min, 0 % (sale con cualquier beneficio).",
+    "otras": "Sin trailing. El desplazamiento de una vela retrasa la señal una barra más. El MFI de Forja (MT5, con el volumen de la barra de Binance) coincide en fórmula con el de TA-Lib. CMO no existe como nodo; se podría componer como 2xRSI(14)-100 solo si TA-Lib lo suaviza como Wilder, cosa que no se ha verificado aquí."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI escalonado por tiempo y el CMO (sin nodo; equivalencia con 2xRSI-100 no verificada).",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)",
+    "CMO (Chande Momentum Oscillator): no hay nodo"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno: shift(1) es hacia atrás y retrasa la señal."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-multirsi",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/MultiRSI.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2026-08-05",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring dice 'basada en trabajo de Creslin')",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m), con dos remuestras internas a 10 y 40 minutos",
+    "lado": "largo",
+    "entrada": "SMA(5) >= SMA(200) del cierre y RSI(14) de las velas de 5 min menor que el RSI(14) de la remuestra de 40 min menos 20.",
+    "salida": "Señal de salida: RSI(14) de 5 min mayor que el RSI(14) de la remuestra de 10 min y mayor que el de la remuestra de 40 min.",
+    "stop": "5 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 1 % de beneficio.",
+    "otras": "El comentario del autor dice 'must be bearish' sobre una condición SMA(5) >= SMA(200), que es alcista. Los RSI remuestreados se unen a las velas de 5 min con una función de la librería technical (resampled_merge) y luego un relleno hacia delante. El último commit (2026-08-05) solo arregla compatibilidad con pandas 3."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI de un tramo y la remuestra a 10 y 40 minutos con su fusión (datos.otro_timeframe solo da M30, H1, H4 y D1). Además la unión depende de código de la librería technical que no está en el clon.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)",
+    "Remuestra a 10 y 40 minutos con fusión a las velas de 5 min (datos.otro_timeframe solo M30, H1, H4, D1)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "No comprobable: depende de resample_to_interval y resampled_merge de la librería technical, que no está en el clon (si la fusión no desplaza una vela, miraría al futuro). El ffill final es hacia delante y no mira al futuro."
+}

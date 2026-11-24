@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-asdtsrockwelltrading",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/ASDTSRockwellTrading.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (cita un vídeo de YouTube como origen del concepto; el docstring dice que es una estrategia MACD muy simple que deja la entrada y salida finas al bot)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "MACD (12, 26, 9) por encima de cero y por encima de su señal.",
+    "salida": "Señal de salida: MACD por debajo de su señal.",
+    "stop": "30 % bajo el precio de entrada.",
+    "roi": "Escalonado por minutos abierta: 0-19 min, 5 %; 20-29 min, 4 %; 30-59 min, 3 %; desde 60 min, 1 %.",
+    "otras": "Sin trailing. La señal del MACD de TA-Lib es una EMA(9) de la línea; el nodo macd de Forja usa SMA, pero se compone con indicador.ema sobre la línea (el evaluador salta el NaN inicial)."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI escalonado por tiempo (cuatro tramos). El resto de la regla se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

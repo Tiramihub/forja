@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-combinedbinhandcluc",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/CombinedBinHAndCluc.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "Sin cifra de rendimiento. Los comentarios dicen, sin números, que 'según un backtest' lo mejor es max_open_trades = 2 y subir el tamaño por operación, y que si el mercado es verde constante (como enero de 2018) lo mejor es max_open_trades = 2 con ROI de 0,01.",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "Una de dos: (A) regla BinHV45 con Bollinger (40, 2) sobre el cierre, factores fijos 0,008, 0,0175 y 0,25; (B) regla Cluc: cierre por debajo de la EMA(50), por debajo de 0,985 x banda inferior (20, 2 sobre precio típico) y volumen menor que 20 veces la media de 30 velas anteriores.",
+    "salida": "Señal de salida: cierre por encima de la banda media de Bollinger (precio típico), y solo si la operación va en beneficio (exit_profit_only).",
+    "stop": "5 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 5 % de beneficio.",
+    "otras": "use_exit_signal activo, exit_profit_only activo, ignore_roi_if_entry_signal desactivado. Los comentarios mencionan ROI 0,01 para un mercado concreto; el valor del código es 0,05 y es el que se toma. Los comentarios de max_open_trades no son parte de la regla."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI de un tramo y la condición 'salir por señal solo si va en beneficio' (no hay nodo que condicione la salida por señal al beneficio).",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)",
+    "Salida por señal solo con la operación en beneficio (exit_profit_only): no hay nodo"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}
