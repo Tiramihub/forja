@@ -209,15 +209,24 @@ vuelta**. Va con ADR-0066 (aceptada), que cambia el objetivo de ADR-0062, amplí
 ## Criterios de cierre
 
 - [x] ADR-0066 y el plan aprobados, con las cuatro decisiones
-- [ ] Medida degradada con caso conocido, equivalencia sin retraso y prueba de lookahead, commiteada
+- [x] Medida degradada con caso conocido, equivalencia sin retraso y prueba de lookahead, commiteada
   antes de abrir nada
-- [ ] AUDNZD degradada, con informe
-- [ ] Tokio: contrato 4 y degradada antes del corte; examen hecho (o no autorizado o no recomendado),
+- [x] AUDNZD degradada, con informe (`docs/fase19/parte-a.md`)
+- [x] Tokio: contrato 4 y degradada antes del corte; examen hecho (o no autorizado o no recomendado),
   con informe
 - [ ] `docs/sesiones19/numeros.md` con lo ya mirado, el universo, coste frente a amplitud y la puerta
   de potencia
 - [ ] Si B2 da paso: registro previo antes de la primera medida, calibración, descubrimiento, elección
   y, si la hay, confirmación con sus puertas contestadas
+
+## Resultado de la parte A (2026-11-24)
+
+- **AUDNZD:** 60,5 % al precio exacto y 44,2 % con ejecución degradada antes del corte (lo hunde el
+  diferencial). No operable según el criterio acordado.
+- **Tokio:** holdout de USDJPY abierto una vez (prueba 263540). Superado al precio exacto: 64,4 % en
+  146 contratos, p 0,019. Con ejecución degradada, 50,7 %: por debajo del equilibrio. No operable con
+  ejecución manual normal; queda por comprobar la ejecución real del bróker (`forja broker` o la demo).
+- Informe: `docs/fase19/parte-a.md`.
 
 ## Auditoría de la primera versión (2026-11-24)
 

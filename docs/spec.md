@@ -1367,9 +1367,10 @@ replantea con Adrián.
 > «operación» a la 21. Plan: `docs/plan-fase-19.md`.
 
 - [x] ADR-0066 y el plan aprobados, con sus cuatro decisiones
-- [ ] Medida de ejecución degradada para binarias, commiteada antes de abrir ningún holdout
-- [ ] AUDNZD degradada (descriptivo)
-- [ ] Tokio con contrato 4 y degradada antes del corte; examen del holdout de USDJPY si procede
+- [x] Medida de ejecución degradada para binarias, commiteada antes de abrir ningún holdout
+- [x] AUDNZD degradada (descriptivo): 44,2 %, no operable
+- [x] Tokio con contrato 4 y degradada antes del corte; examen del holdout de USDJPY: superado al
+  precio exacto (64,4 %), 50,7 % con ejecución degradada
 - [ ] Números del fixing de Londres y la puerta de potencia; si da paso, la campaña con el método de
   la fase 18
 
