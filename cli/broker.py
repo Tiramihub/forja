@@ -24,7 +24,11 @@ def _importar(args: argparse.Namespace) -> int:
     fuente = None if args.sin_descargar else fuente_dukascopy(almacen.raiz)
     try:
         carpeta, d = br.importar_historial(
-            Path(args.historial), Path(args.mapa), almacen=almacen, fuente=fuente
+            Path(args.historial),
+            Path(args.mapa),
+            almacen=almacen,
+            fuente=fuente,
+            regla=Path(args.regla) if args.regla else None,
         )
     except (br.MapaInvalido, OSError, ValueError, TypeError) as e:
         print(f"error: {e}", file=sys.stderr)
@@ -44,6 +48,25 @@ def _importar(args: argparse.Namespace) -> int:
         f"  pago mediano {_pct(p['mediano'])}; tu acierto {_pct(a['acierto'])} en {a['n']} "
         f"operaciones frente al {_pct(a['exigido'])} exigido (p {a['p']:.3g})"
     )
+    if g := d.get("regla"):
+        rs, pe, ac = g["retraso_s"], g["precio_ejercicio"], g["acierto"]
+        print(
+            f"  regla {g['medida']} ({g['simbolo']}, {g['vencimiento_min']} min): "
+            f"{g['casadas']} de {g['senales']} señales operadas, {g['sin_casar']} operaciones "
+            f"que no son de la regla"
+        )
+        if g["casadas"]:
+            print(
+                f"    retraso: mediana {rs['mediana']:.0f} s, el 90 % por debajo de "
+                f"{rs['p90']:.0f} s; duración de la regla en el {_pct(g['duracion_igual'])}"
+            )
+        if pe["n"]:
+            print(
+                f"    precio de ejercicio en contra: mediana {pe['en_contra_pips_mediana']:.2f} "
+                f"pips (medio diferencial de Dukascopy: {pe['medio_diferencial_pips_mediana']:.2f})"
+            )
+        if ac["n"]:
+            print(f"    acierto en el bróker: {_pct(ac['acierto'])} en {ac['n']}")
     for aviso in d["avisos"][:5]:
         print(f"  aviso: {aviso}")
     print(f"  resultado: {carpeta / 'broker.json'}")
@@ -61,5 +84,9 @@ def registrar(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
         "--sin-descargar",
         action="store_true",
         help="no pide a Dukascopy los días que no están en el almacén",
+    )
+    i.add_argument(
+        "--regla",
+        help="carpeta de la medida de una binaria: cómo se ejecuta esa regla en el bróker",
     )
     i.set_defaults(func=_importar)

@@ -338,9 +338,11 @@ def importar_historial(
     *,
     almacen: Almacen,
     fuente: Fuente | None = None,
+    regla: Path | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """Guarda el CSV y su mapa en `data_store/broker/<huella>/` y deja la comparación en
-    `resultados/broker-<huella>/broker.json`."""
+    `resultados/broker-<huella>/broker.json`. Con `regla` (la carpeta de la medida de una binaria),
+    también cómo se ejecuta esa regla en el bróker (`ejecucion_regla`)."""
     crudo = Path(csv_ruta).read_bytes()
     texto = crudo.decode("utf-8-sig")
     mapa = Mapa.leer(mapa_ruta)
@@ -361,6 +363,7 @@ def importar_historial(
             "desde": min(o.apertura for o in ops).isoformat(),
             "hasta": max(o.apertura for o in ops).isoformat(),
             **comparar(ops, refs),
+            **({"regla": ejecucion_regla(almacen, ops, regla, fuente)} if regla else {}),
             "avisos": avisos[:50],
         }
     )
@@ -368,3 +371,145 @@ def importar_historial(
     carpeta.mkdir(parents=True, exist_ok=True)
     _escribir(carpeta, "broker.json", datos)
     return carpeta, datos
+
+
+TOLERANCIA_S = 180  # una operación es de la regla si entra hasta 3 minutos después de su señal
+
+
+def _m1_periodo(
+    almacen: Almacen, simbolo: str, desde: date, hasta: date, fuente: Fuente | None
+) -> pa.Table | None:
+    """El M1 de `simbolo` de `desde` a `hasta` (incluidos): el del almacén y, lo que falte al final,
+    de `fuente`. Ordenado y sin minutos repetidos."""
+    tablas = [t for t in [_m1_de(almacen, simbolo)] if t is not None]
+    cubierto = int(tablas[0].column("ts").to_numpy()[-1]) if tablas else -1
+    fin_ns = _minuto(datetime(hasta.year, hasta.month, hasta.day, tzinfo=UTC) + timedelta(days=1))
+    if cubierto < fin_ns and fuente is not None:
+        ini = max(desde, datetime.fromtimestamp(max(cubierto, 0) / 1e9, UTC).date())
+        with contextlib.suppress(KeyError, ValueError, OSError, ErrorDescarga):
+            tablas.append(fuente(simbolo, ini, hasta + timedelta(days=1)))
+    if not tablas:
+        return None
+    t = pa.concat_tables([x.select(tablas[0].column_names) for x in tablas])
+    ts = t.column("ts").to_numpy()
+    ini_ns = _minuto(datetime(desde.year, desde.month, desde.day, tzinfo=UTC) - timedelta(days=3))
+    orden = np.argsort(ts, kind="stable")
+    ts_o = ts[orden]
+    unicos = np.r_[True, ts_o[1:] != ts_o[:-1]]
+    sel = orden[unicos & (ts_o >= ini_ns) & (ts_o < fin_ns)]
+    return t.take(pa.array(sel)) if len(sel) else None
+
+
+def _cuantiles(x: list[float]) -> dict[str, float | None]:
+    if not x:
+        return {"mediana": None, "p90": None, "max": None}
+    a = np.asarray(x, float)
+    return {"mediana": float(np.median(a)), "p90": float(np.percentile(a, 90)),
+            "max": float(a.max())}  # fmt: skip
+
+
+def ejecucion_regla(
+    almacen: Almacen, ops: list[Operacion], medida: Path, fuente: Fuente | None
+) -> dict[str, Any]:
+    """Cómo se ejecuta en el bróker una regla binaria ya medida (fase 19, ADR-0066).
+
+    `medida` es la carpeta de su medida (`binaria.json` y `estrategia.json`). Con el M1 de
+    Dukascopy del periodo del historial se calculan sus señales (la entrada es la apertura de la
+    barra siguiente a la señal), y se casan con las operaciones del mismo activo y dirección que
+    entran hasta `TOLERANCIA_S` segundos después. De las casadas se mide:
+    - el retraso en segundos, y si la duración es la de la regla;
+    - el precio de ejercicio frente al medio de Dukascopy al abrir ese minuto, en pips y **en contra
+      de la apuesta** (positivo = peor), junto a medio diferencial de ese minuto;
+    - el acierto en el bróker.
+    Es una aproximación de un minuto: el bróker cotiza al segundo."""
+    from core.binarias import encendidos
+    from core.data.ficha import fichas_ejemplo
+    from core.engine.mercado import construir
+    from core.flujos.binarias import senal_y_direccion
+    from core.graph.migrar import cargar_fichero
+
+    medida = Path(medida)
+    datos = json.loads((medida / "binaria.json").read_text(encoding="utf-8"))
+    s, tf, v, d = datos["simbolo"], datos["tf"], int(datos["vencimiento"]), int(datos["direccion"])
+    from core.data.remuestreo import TF_NS
+
+    paso_min = TF_NS[tf] // (60 * 10**9)
+    base: dict[str, Any] = {
+        "medida": medida.name,
+        "simbolo": s,
+        "direccion": d,
+        "vencimiento_min": v * paso_min,
+        "tolerancia_s": TOLERANCIA_S,
+    }
+    mias = [o for o in ops if o.activo == s and not o.otc and o.direccion == d]
+    vacio = {
+        "senales": 0,
+        "casadas": 0,
+        "sin_casar": len(mias),
+        "sin_operar": 0,
+        "retraso_s": _cuantiles([]),
+        "duracion_igual": None,
+        "precio_ejercicio": {"n": 0},
+        "acierto": {"n": 0, "aciertos": 0, "acierto": None},
+    }
+    if not mias:
+        return base | vacio
+    desde = min(o.apertura for o in mias).date()
+    hasta = max(o.cierre for o in mias).date()
+    tabla = _m1_periodo(almacen, s, desde, hasta, fuente)
+    if tabla is None:
+        return base | vacio | {"aviso": "sin datos M1 de Dukascopy para el periodo"}
+    ficha = fichas_ejemplo()[s]
+    m = construir(tabla, "M1", tf, ficha)
+    g = cargar_fichero(medida / "estrategia.json")
+    senal, _ = senal_y_direccion(g, m)
+    t_on = np.flatnonzero(encendidos(senal))
+    t_on = t_on[t_on + 1 < m.barra.n]
+    entradas = m.barra.ts[t_on + 1].astype(np.int64)
+    ini = _minuto(datetime(desde.year, desde.month, desde.day, tzinfo=UTC))
+    fin = _minuto(datetime(hasta.year, hasta.month, hasta.day, tzinfo=UTC) + timedelta(days=1))
+    entradas = entradas[(entradas >= ini) & (entradas < fin)]
+    b = m.base
+    ts_b = np.asarray(b.ts, np.int64)
+    medio, medio_dif = b.mo(), (b.ao - b.o) / 2
+    pip = ficha.punto * 10
+    usadas: set[int] = set()
+    retrasos: list[float] = []
+    en_contra: list[float] = []
+    mdif: list[float] = []
+    duracion_ok = 0
+    casadas: list[Operacion] = []
+    for o in sorted(mias, key=lambda x: x.apertura):
+        ns_o = int(o.apertura.timestamp() * 1e9)
+        k = int(np.searchsorted(entradas, ns_o, side="right")) - 1
+        if k < 0 or k in usadas or ns_o - int(entradas[k]) > TOLERANCIA_S * 10**9:
+            continue
+        usadas.add(k)
+        casadas.append(o)
+        retrasos.append((ns_o - int(entradas[k])) / 1e9)
+        duracion_ok += int(o.vencimiento_min == v * paso_min)
+        j = int(np.searchsorted(ts_b, _minuto(o.apertura)))
+        if o.precio_entrada is not None and j < len(ts_b) and ts_b[j] == _minuto(o.apertura):
+            en_contra.append(d * (o.precio_entrada - float(medio[j])) / pip)
+            mdif.append(float(medio_dif[j]) / pip)
+    decididas = [o for o in casadas if o.resultado != "empate"]
+    ganadas = sum(o.resultado == "gana" for o in decididas)
+    return base | {
+        "senales": len(entradas),
+        "casadas": len(casadas),
+        "sin_casar": len(mias) - len(casadas),
+        "sin_operar": len(entradas) - len(casadas),
+        "retraso_s": _cuantiles(retrasos),
+        "duracion_igual": duracion_ok / len(casadas) if casadas else None,
+        "precio_ejercicio": {
+            "n": len(en_contra),
+            "en_contra_pips_mediana": float(np.median(en_contra)) if en_contra else None,
+            "en_contra_pips_p90": float(np.percentile(en_contra, 90)) if en_contra else None,
+            "medio_diferencial_pips_mediana": float(np.median(mdif)) if mdif else None,
+        },
+        "acierto": {
+            "n": len(decididas),
+            "aciertos": ganadas,
+            "acierto": ganadas / len(decididas) if decididas else None,
+        },
+    }
