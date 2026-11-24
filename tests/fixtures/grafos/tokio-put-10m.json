@@ -1,0 +1,307 @@
+{
+  "schema_version": "1.1",
+  "id": "usdjpy-tokio-calendario-put-10m",
+  "nombre": "Tokio · USD/JPY PUT a las 09:55 JST · 10 minutos",
+  "simbolo_por_defecto": "USDJPY",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "dia5",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 5,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 5,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "dia10",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 10,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 10,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "dia15",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 15,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 15,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "dia20",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 20,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "dia25",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 25,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 25,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "dia30",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_mes",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 30,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 30,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "fechas1",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "dia5.senal",
+        "b": "dia10.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "fechas2",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "dia15.senal",
+        "b": "dia20.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "fechas3",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "dia25.senal",
+        "b": "dia30.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "fechas4",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "fechas1.senal",
+        "b": "fechas2.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "fechas5",
+      "tipo": "logica.o",
+      "entradas": {
+        "a": "fechas4.senal",
+        "b": "fechas3.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "laborable",
+      "tipo": "filtro.calendario",
+      "entradas": {},
+      "params": {
+        "campo": {
+          "valor": "dia_semana",
+          "optimizable": false
+        },
+        "desde": {
+          "valor": 0,
+          "optimizable": false
+        },
+        "hasta": {
+          "valor": 4,
+          "optimizable": false
+        },
+        "barra": {
+          "valor": "siguiente",
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "fecha",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "fechas5.senal",
+        "b": "laborable.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "hora",
+      "tipo": "filtro.horario",
+      "entradas": {},
+      "params": {
+        "desde_hora": {
+          "valor": 0,
+          "optimizable": false
+        },
+        "desde_minuto": {
+          "valor": 50,
+          "optimizable": false
+        },
+        "hasta_hora": {
+          "valor": 0,
+          "optimizable": false
+        },
+        "hasta_minuto": {
+          "valor": 55,
+          "optimizable": false
+        },
+        "reloj": {
+          "valor": "utc",
+          "optimizable": false
+        }
+      },
+      "nota": "La vela M5 abre a las 00:50 UTC. Su cierre permite entrar a las 00:55 UTC, 09:55 en Japón."
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "fecha.senal",
+        "b": "hora.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto",
+          "optimizable": false
+        }
+      },
+      "nota": "En modo binario, corto corresponde a PUT."
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "optimizable": false
+        }
+      }
+    },
+    {
+      "id": "salida",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras",
+          "optimizable": false
+        },
+        "barras": {
+          "valor": 2,
+          "optimizable": false
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "Medir en modo opciones binarias con vencimiento fijo de dos barras M5 y apuesta fija.",
+  "propietario": "Codex / ChatGPT"
+}
