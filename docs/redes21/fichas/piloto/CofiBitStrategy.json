@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-cofibitstrategy",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/CofiBitStrategy.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring dice 'tomada de Slack, del usuario CofiBit')",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "Apertura por debajo de la EMA(5) de los mínimos; %K del estocástico rápido (5, 3) cruza por encima de %D; %K < 25 y %D < 25; ADX(14) > 25.",
+    "salida": "Señal de salida: apertura >= EMA(5) de los máximos, o %K cruza por encima de 75, o %D cruza por encima de 75.",
+    "stop": "25 % bajo el precio de entrada.",
+    "roi": "Escalonado: 0-19 min, 10 %; 20-29 min, 7 %; 30-39 min, 6 %; desde 40 min, 5 %.",
+    "otras": "Los umbrales 25, 25 y 75 coinciden en buy_params, sell_params y valores por defecto (los rangos 20-30 y 70-80 son el espacio de hyperopt). La llamada STOCHF(5, 3, 0, 3, 0) pasa cinco números a una función de tres parámetros: lectura probable fastk 5, fastd 3 media simple; el estocástico de Forja con lento=1 da el mismo %K. Duda anotada, no verificada."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI escalonado por tiempo y el ADX de Wilder.",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)",
+    "ADX, +DI y -DI con suavizado de Wilder como TA-Lib (el nodo indicador.adx de Forja suaviza con EMA 2/(n+1) de MT5: otro cálculo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

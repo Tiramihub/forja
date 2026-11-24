@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-averagestrategy",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/AverageStrategy.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el autor dice que cruza medias, que no rinde muy bien y que es solo una prueba de concepto)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "H4 (4h)",
+    "lado": "largo",
+    "entrada": "La EMA(8) del cierre cruza por encima de la EMA(21) y el volumen es mayor que 0.",
+    "salida": "Señal de salida: la EMA(21) cruza por encima de la EMA(8) y el volumen es mayor que 0.",
+    "stop": "20 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 50 % de beneficio.",
+    "otras": "Los periodos son IntParameter con rango (5-20 y 20-120) y valor por defecto 8 y 21, sin buy_params: se toma el valor por defecto como el del autor (el rango es el espacio de hyperopt). Criterio a confirmar por el revisor. H4 se obtiene de las barras M1 de BTC/ETH por remuestreo; el flujo spot actual solo mide H1 y D1."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI de un tramo. El resto se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

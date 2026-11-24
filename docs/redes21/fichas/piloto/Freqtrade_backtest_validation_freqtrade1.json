@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-freqtrade_backtest_validation_freqtrade1",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/Freqtrade_backtest_validation_freqtrade1.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el fichero dice que es una de dos estrategias gemelas, la otra de TradingView, para comprobar que el backtest de freqtrade da resultados parecidos a los de TradingView con la misma moneda, periodo y resolución)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "H1 (1h)",
+    "lado": "largo",
+    "entrada": "La SMA(14) del cierre por encima de la SMA(28) (estado, no cruce).",
+    "salida": "Señal de salida: la SMA(14) por debajo de la SMA(28).",
+    "stop": "90 % bajo el precio de entrada.",
+    "roi": "Escalonado con umbrales enormes: 0-19 min, 204 %; 20-29 min, 202 %; 30-39 min, 201 %; desde 40 min, 200 %.",
+    "otras": "Sin trailing. No nombra moneda ni periodo. La entrada es un estado: tras una salida por stop o ROI vuelve a entrar en la vela siguiente si sigue cumpliéndose."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI escalonado por tiempo (cuatro tramos). El resto se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

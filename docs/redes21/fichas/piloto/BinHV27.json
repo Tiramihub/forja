@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-binhv27",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/BinHV27.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring solo dice que la estrategia la patrocina el usuario BinH de Slack)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "Cuatro combinaciones largas de: cierre por debajo de la EMA(60) y de la EMA(120); -DI(14) por encima de su EMA(25); RSI(5) no menor que el de la vela anterior; EMA(5) del RSI(5) <= 20 o <= 25; ADX(14) > 25, 30 o 35; y el estado de tendencia (SMA(120) frente a SMA(240) con margen de cierre/300, y pendiente de la SMA(240) en las dos últimas velas).",
+    "salida": "Cinco combinaciones de: cierre por encima de la EMA(60), la EMA(120) o la SMA(240); EMA(5) del RSI(5) >= 75 u 80; ADX > 30; estado de tendencia y desaceleración de la SMA(120); +DI(14) frente a -DI(14).",
+    "stop": "50 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 100 % de beneficio.",
+    "otras": "Sin trailing. Todos los indicadores pasan por nan_to_num (el calentamiento vale 0). Regla larga con muchos casos: se compone con lógica y comparaciones existentes, pero el ADX y los DI de Wilder no existen."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan el ROI de un tramo (aunque el umbral sea muy alto, forma parte de la regla) y el ADX/+DI/-DI de Wilder.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)",
+    "ADX, +DI y -DI con suavizado de Wilder como TA-Lib (el nodo indicador.adx de Forja suaviza con EMA 2/(n+1) de MT5: otro cálculo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo shift positivo. nan_to_num pone 0 en el calentamiento, sin mirar el futuro."
+}

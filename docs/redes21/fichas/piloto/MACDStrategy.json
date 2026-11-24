@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-macdstrategy",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/MACDStrategy.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring describe la idea: tendencia alcista = MACD sobre su señal y CCI < -50; bajista = MACD bajo su señal y CCI > 100; y dice que solo se optimiza el CCI)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "MACD (12, 26, 9) por encima de su señal, CCI(14) <= umbral de compra y volumen mayor que 0.",
+    "salida": "Señal de salida: MACD por debajo de su señal, CCI(14) >= umbral de venta y volumen mayor que 0.",
+    "stop": "30 % bajo el precio de entrada.",
+    "roi": "Escalonado por minutos abierta: 0-19 min, 5 %; 20-29 min, 4 %; 30-59 min, 3 %; desde 60 min, 1 %.",
+    "otras": "Umbrales: el docstring y los valores por defecto dicen -50 y 100; buy_params y sell_params dicen -48 y 687; y los rangos de hyperopt son -700 a 0 y 0 a 700."
+  },
+  "montable": false,
+  "motivo": "Convenciones 1 y 5: tres valores para los umbrales del CCI (-50 y 100 del docstring y por defecto; -48 y 687 de buy_params y sell_params; y los rangos), dos lecturas razonables. Además, convención 6: falta el ROI escalonado.",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

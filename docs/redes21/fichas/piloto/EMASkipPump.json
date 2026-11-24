@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-emaskippump",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/EMASkipPump.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring dice que intenta evitar condiciones de 'pump and dump', compartida en el Slack de TradingView)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "Volumen menor que 20 veces la media de las 30 velas anteriores; cierre por debajo de la EMA(5) y de la EMA(12); cierre igual al mínimo de los cierres de las últimas 12 velas; cierre por debajo o igual a la banda inferior de Bollinger (20, 2 sobre el precio típico).",
+    "salida": "Señal de salida: cierre por encima de la EMA(5) y de la EMA(12); cierre >= máximo de los cierres de las últimas 12 velas; cierre >= banda superior de Bollinger.",
+    "stop": "5 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: el valor del código es un 10 % de beneficio.",
+    "otras": "El comentario sobre el ROI dice 'solo vendemos tras el 100 %' pero el valor es 0,1; el comentario del stop dice que habría que convertirlo en trailing, y no lo es. Mínimo y máximo de 12 cierres: nivel.minimo_n y maximo_n usan mínimos y máximos de la barra, no cierres; se compondrían con 11 logica.hace_n y matematica.min_max (no verificado)."
+  },
+  "montable": false,
+  "motivo": "Convenciones 1 y 6: dos lecturas del ROI (10 % del código frente a 100 % del comentario) y, aparte, falta el ROI de un tramo.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

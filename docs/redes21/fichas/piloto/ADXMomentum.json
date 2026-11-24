@@ -1,0 +1,29 @@
+{
+  "id": "freqtrade-berlinguyinca-adxmomentum",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/ADXMomentum.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring solo dice que está convertida de la estrategia AdxMomentum de Mynt, C#)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "H1 (1h)",
+    "lado": "largo",
+    "entrada": "ADX(14) > 25, momento (MOM 14, cierre menos cierre de hace 14 velas) > 0, +DI(25) > 25 y +DI(25) > -DI(25).",
+    "salida": "Señal de salida: ADX(14) > 25, momento < 0, -DI(25) > 25 y +DI(25) < -DI(25).",
+    "stop": "25 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 1 % de beneficio.",
+    "otras": "Sin trailing. Calcula el SAR pero no lo usa. MOM de TA-Lib es resta; el nodo momentum de Forja es cociente x100, y 'MOM > 0' equivale a 'momentum > 100' (equivalente)."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan dos piezas sin nodo. (1) el ROI de un tramo; (2) ADX/+DI/-DI de Wilder (el de Forja es el de MT5, otro cálculo).",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)",
+    "ADX, +DI y -DI con suavizado de Wilder como TA-Lib (el nodo indicador.adx de Forja suaviza con EMA 2/(n+1) de MT5: otro cálculo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

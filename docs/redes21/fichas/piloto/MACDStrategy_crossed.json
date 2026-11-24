@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-macdstrategy_crossed",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/MACDStrategy_crossed.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2019-07-11",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring solo describe la regla)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "El MACD (12, 26, 9) cruza por encima de su señal y el CCI(14) <= -50.",
+    "salida": "Señal de salida: el MACD cruza por debajo de su señal y el CCI(14) >= 100.",
+    "stop": "30 % bajo el precio de entrada.",
+    "roi": "Escalonado por minutos abierta: 0-19 min, 5 %; 20-29 min, 4 %; 30-59 min, 3 %; desde 60 min, 1 %.",
+    "otras": "El docstring dice CCI < -50 y > 100 (estricto) y el código usa <= y >= : se toma el código, la diferencia solo importa si el CCI vale exactamente -50 o 100."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI escalonado por tiempo (cuatro tramos). El resto se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI escalonado por tiempo: objetivo en % que cambia con los minutos abiertos (no hay nodo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}

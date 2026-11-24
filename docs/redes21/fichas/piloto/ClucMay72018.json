@@ -1,0 +1,28 @@
+{
+  "id": "freqtrade-berlinguyinca-clucmay72018",
+  "fuente": {
+    "url": "https://github.com/freqtrade/freqtrade-strategies/blob/main/user_data/strategies/berlinguyinca/ClucMay72018.py",
+    "licencia": "GPL-3.0",
+    "fecha_publicacion": "2022-07-10",
+    "primer_commit": "2018-06-27",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (el docstring dice que funciona en la rama 'objectify' nueva)",
+  "regla": {
+    "activo": "No declarado en el fichero (los pares los pone la configuración de freqtrade, una plataforma de cripto). Por la convención 4 serían BTC y ETH: supuesto que debe confirmar el revisor.",
+    "temporalidad": "M5 (5m)",
+    "lado": "largo",
+    "entrada": "Cierre por debajo de la EMA(50) (la columna se llama ema100 pero el periodo es 50), cierre por debajo de 0,985 x la banda inferior de Bollinger (20, 2) sobre el precio típico, y volumen menor que 20 veces la media de las 30 velas anteriores.",
+    "salida": "Señal de salida: cierre por encima de la banda media de Bollinger (SMA(20) del precio típico).",
+    "stop": "5 % bajo el precio de entrada.",
+    "roi": "Un solo tramo: sale con un 1 % de beneficio.",
+    "otras": "Sin trailing. Calcula RSI, MACD y ADX pero no los usa. Bandas muestrales (ver BbandRsi). La media de volumen se compone con sma sobre volumen_ticks y hace_n(1); en Binance ese volumen es el real."
+  },
+  "montable": false,
+  "motivo": "Convención 6: falta el ROI de un tramo. El resto se compone con nodos que existen.",
+  "piezas_que_faltan": [
+    "ROI de un solo tramo: salida por objetivo en % del precio de entrada (no hay nodo; objetivo_fijo es una distancia en precio o puntos)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: solo desplazamientos hacia atrás (shift positivo) y señales al cierre de la vela."
+}
