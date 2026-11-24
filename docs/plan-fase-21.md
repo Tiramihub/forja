@@ -1,8 +1,10 @@
 # Plan de la fase 21: lo que prometen las redes, medido con la vara de Forja
 
-**Estado:** borrador, segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
+**Estado:** aprobado por Adrián (2026-11-24, «Apruebo todo»), con sus cinco decisiones, y con el
+encargo de que el agente haga también su propia búsqueda (la fuente 2, sin esperar a los enlaces).
+Segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
 hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una segunda
-vuelta**. Va con ADR-0069 (propuesta), que pasa la escalera a la fase 22 y la operación a la 23.
+vuelta**. Va con ADR-0069 (aceptada), que pasa la escalera a la fase 22 y la operación a la 23.
 
 ## Por qué esta fase
 
@@ -153,7 +155,7 @@ vuelta**. Va con ADR-0069 (propuesta), que pasa la escalera a la fase 22 y la op
 
 ## Criterios de cierre
 
-- [ ] ADR-0069 y el plan aprobados
+- [x] ADR-0069 y el plan aprobados
 - [ ] Paso 0: convención commiteada, recuento de las fuentes estructuradas, 20 fichas piloto, tabla de
   potencia y la decisión de la puerta
 - [ ] Fichas con «lo que dice», el origen, la fecha y su revisión; constancia de las condiciones de cada

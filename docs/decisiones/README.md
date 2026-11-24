@@ -75,4 +75,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0066](0066-objetivo-replanteado-tokio-y-sesiones.md) | El objetivo replanteado (primero una ventaja verificada); fase 19: ejecución real de las binarias, examen de Tokio y fixing de Londres |
 | [0067](0067-campana-cripto-d1.md) | La fase 20: campaña de tendencia en criptomonedas en D1, con paso 0; la escalera pasa a la 21 |
 | [0068](0068-papel-de-cartera-spot.md) | Papel hacia delante de una cartera spot (cripto), veredicto en las semanas 52 y 104 |
-| [0069](0069-fase-21-redes.md) | La fase 21: lo que prometen las redes, medido con la vara de Forja (propuesta) |
+| [0069](0069-fase-21-redes.md) | La fase 21: lo que prometen las redes, medido con la vara de Forja |

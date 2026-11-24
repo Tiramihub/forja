@@ -1,6 +1,7 @@
 # ADR-0069: la fase 21 mide las estrategias de redes y las fuentes pendientes; la escalera pasa a la 22
 
-**Fecha:** 2026-11-24. **Estado:** propuesta, segunda versión tras la auditoría (la decide Adrián con el plan de la fase 21).
+**Fecha:** 2026-11-24. **Estado:** aceptada (Adrián la aprobó el 2026-11-24, con el plan de la fase 21). Segunda versión
+tras la auditoría.
 
 **Contexto.**
 - Las fases 15 a 20 no encontraron ninguna ventaja que aguante los costes, la ejecución real y la
@@ -9,7 +10,7 @@
 - Las condiciones de X y de Reddit prohíben el rastreo automático sin permiso, y sus API piden
   cuenta. Forja no rastrea sitios que lo prohíben ni crea cuentas.
 
-**Decisión (propuesta).**
+**Decisión.**
 - La **fase 21** empieza con un **paso 0**:
   - una convención de lectura commiteada antes de leer (dos lecturas razonables: no montable);
   - el recuento de las fuentes estructuradas;
