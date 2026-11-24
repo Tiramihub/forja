@@ -182,8 +182,11 @@ def construir(
     conversion: Any = None,
     spread_puntos: float | None = None,
     dataset_id: str | None = None,
+    siete_dias: bool = False,
 ) -> Mercado:
-    cal = Calendario(ficha.zona_sesion, ficha.cierre_diario)
+    """`siete_dias` (ADR-0067): conserva el sábado y el domingo del bróker (el cripto). Por defecto
+    se quitan, como siempre."""
+    cal = Calendario(ficha.zona_sesion, ficha.cierre_diario, siete_dias)
     ag = remuestrear(tabla_base, tf_base, tf, cal)
     base, rell = _serie(ag.base, cal, ficha.punto, spread_puntos)
     barra, _ = _serie(ag.tabla, cal, ficha.punto, spread_puntos) if tf != tf_base else (base, 0)

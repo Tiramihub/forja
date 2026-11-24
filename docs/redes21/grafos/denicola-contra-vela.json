@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.1",
+  "id": "denicola-2021-contra-vela-umbral-0",
+  "nombre": "De Nicola (2021): contra la vela anterior, una vela (umbral 0)",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "sube",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "baja",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "orden_corto",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "sube.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "tiempo_corto",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden_corto.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "lote_corto",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden_corto.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    },
+    {
+      "id": "orden_largo",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "baja.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "tiempo_largo",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden_largo.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "lote_largo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden_largo.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    }
+  ],
+  "excepcion_sin_stop": "La regla publicada (De Nicola, 2021) no tiene stop: sale a la vela siguiente."
+}

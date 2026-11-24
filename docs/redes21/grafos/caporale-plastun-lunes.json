@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.1",
+  "id": "caporale-plastun-2017-lunes-btc",
+  "nombre": "Caporale y Plastun (2017): largo en BitCoin el lunes, cierre al final del día",
+  "timeframe": "D1",
+  "simbolo_por_defecto": "BTCUSDT",
+  "excepcion_sin_stop": "La regla publicada no tiene stop: abre el lunes y cierra al final del día.",
+  "nodos": [
+    {"id": "domingo", "tipo": "filtro.calendario", "entradas": {}, "params": {"campo": {"valor": "dia_semana"}, "desde": {"valor": 6}, "hasta": {"valor": 6}, "barra": {"valor": "esta"}}},
+    {"id": "orden", "tipo": "orden.mercado", "entradas": {"senal": "domingo.senal"}, "params": {"direccion": {"valor": "largo"}}},
+    {"id": "sale", "tipo": "salida.tiempo", "entradas": {"orden": "orden.orden"}, "params": {"modo": {"valor": "barras"}, "barras": {"valor": 1}}},
+    {"id": "lote", "tipo": "riesgo.lote_fijo", "entradas": {"orden": "orden.orden"}, "params": {"lotes": {"valor": 0.01}}}
+  ]
+}

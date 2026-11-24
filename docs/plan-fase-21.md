@@ -132,6 +132,10 @@ vuelta**. Va con ADR-0069 (aceptada), que pasa la escalera a la fase 22 y la ope
   con el recuento del paso 0.
 - La tabla en `docs/redes21/tabla.md`.
 - **Fuera de esta fase:** nodos nuevos y la vista en la web.
+- **Cambio (decisión de Adrián, 2026-11-24):** el calendario de 7 días, como opción explícita
+  (`Calendario(siete_dias=True)`, `construir(..., siete_dias=True)`), con sus pruebas de lookahead,
+  para medir reglas de calendario del cripto. Ya lo decía ADR-0067. Por defecto nada cambia: ni lo
+  registrado ni el papel cripto congelado.
 
 ## Lo que hay que hacer, en orden
 
