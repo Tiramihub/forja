@@ -5,7 +5,9 @@ import sys, json
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy import stats
-sys.path.insert(0, r"D:\forja"); sys.path.insert(0, r"D:\forja\docs\papel-cripto")
+from pathlib import Path
+RAIZ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RAIZ)); sys.path.insert(0, str(RAIZ / "docs" / "papel-cripto"))
 import calibracion as cal
 from core.flujos.papel_cartera import ConfigPapel, panel, pesos, neto, semanas, por_semana
 
