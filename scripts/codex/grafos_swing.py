@@ -15,9 +15,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from core.banco.generador_spot import _Montador  # noqa: E402
-from core.graph.hash import hash_logica  # noqa: E402
-from core.graph.migrar import cargar  # noqa: E402
+from core.banco.generador_spot import _Montador
+from core.graph.hash import hash_logica
+from core.graph.migrar import cargar
 
 RIESGO_PCT = 1.0
 STOP_ATR, PERIODO_ATR, DIAS_MAX = 2.0, 14, 10
@@ -52,7 +52,12 @@ def _entrada_salida(c: _Montador, regla: str) -> tuple[str, str, int | None]:
         entra = c.y(c.comparar(cierre, sma200, ">"), c.comparar(rsi, c.cte(5.0), "<"))
         return entra, c.comparar(cierre, sma5, ">"), DIAS_MAX
     if regla == "S03":
-        ibs = _op(c, _op(c, cierre, "precio.low", "resta"), _op(c, "precio.high", "precio.low", "resta"), "division")
+        ibs = _op(
+            c,
+            _op(c, cierre, "precio.low", "resta"),
+            _op(c, "precio.high", "precio.low", "resta"),
+            "division",
+        )
         return c.comparar(ibs, c.cte(0.20), "<="), "", 1
     raise ValueError(regla)
 
@@ -66,23 +71,58 @@ def datos(regla: str, simbolo: str) -> dict:
         entra, sale, dias = _entrada_salida(c, regla)
         o = {"orden": "orden"}
         nodos = [
-            {"id": "orden", "tipo": "orden.mercado", "entradas": {"senal": entra},
-             "params": {"direccion": {"valor": "largo"}}},
-            {"id": "stop", "tipo": "salida.stop_atr", "entradas": o,
-             "params": {"multiplo": {"valor": STOP_ATR}, "periodo_atr": {"valor": PERIODO_ATR}}},
-            {"id": "dur", "tipo": "salida.tiempo", "entradas": o,
-             "params": {"modo": {"valor": "barras"}, "barras": {"valor": int(dias)}}},
-            {"id": "riesgo", "tipo": "riesgo.porcentaje", "entradas": o,
-             "params": {"riesgo_pct": {"valor": RIESGO_PCT}}},
+            {
+                "id": "orden",
+                "tipo": "orden.mercado",
+                "entradas": {"senal": entra},
+                "params": {"direccion": {"valor": "largo"}},
+            },
+            {
+                "id": "stop",
+                "tipo": "salida.stop_atr",
+                "entradas": o,
+                "params": {"multiplo": {"valor": STOP_ATR}, "periodo_atr": {"valor": PERIODO_ATR}},
+            },
+            {
+                "id": "dur",
+                "tipo": "salida.tiempo",
+                "entradas": o,
+                "params": {"modo": {"valor": "barras"}, "barras": {"valor": int(dias)}},
+            },
+            {
+                "id": "riesgo",
+                "tipo": "riesgo.porcentaje",
+                "entradas": o,
+                "params": {"riesgo_pct": {"valor": RIESGO_PCT}},
+            },
         ]
         if sale:
-            nodos.append({"id": "contraria", "tipo": "salida.senal_contraria",
-                          "entradas": {**o, "senal": sale}, "params": {}})
-        nota = json.dumps({"regla": regla, "fuente": "Codex (reglas.json), reescrita para Forja",
-                           "simbolo": simbolo}, ensure_ascii=False, sort_keys=True)
-        return {"schema_version": "1.1", "id": id_, "nombre": f"Codex {regla} {NOMBRES[regla]} {simbolo}",
-                "timeframe": "D1", "simbolo_por_defecto": simbolo, "nodos": [*c.nodos, *nodos],
-                "lienzo": {"notas": [{"id": "codex", "posicion": [0, 0], "texto": nota}]}}
+            nodos.append(
+                {
+                    "id": "contraria",
+                    "tipo": "salida.senal_contraria",
+                    "entradas": {**o, "senal": sale},
+                    "params": {},
+                }
+            )
+        nota = json.dumps(
+            {
+                "regla": regla,
+                "fuente": "Codex (reglas.json), reescrita para Forja",
+                "simbolo": simbolo,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+        )
+        return {
+            "schema_version": "1.1",
+            "id": id_,
+            "nombre": f"Codex {regla} {NOMBRES[regla]} {simbolo}",
+            "timeframe": "D1",
+            "simbolo_por_defecto": simbolo,
+            "nodos": [*c.nodos, *nodos],
+            "lienzo": {"notas": [{"id": "codex", "posicion": [0, 0], "texto": nota}]},
+        }
 
     hl = hash_logica(cargar(armar("codex")))
     return armar(f"codex-{regla.lower()}-{hl[:12]}")
@@ -95,5 +135,7 @@ if __name__ == "__main__":
         for s in ("NQ", "ES", "GDAXI", "USA30.IDX"):
             d = datos(regla, s)
             cargar(d)  # valida
-            (salida / f"{regla}-{s}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+            (salida / f"{regla}-{s}.json").write_text(
+                json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8"
+            )
             print(regla, s, d["id"])

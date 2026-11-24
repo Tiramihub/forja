@@ -16,17 +16,17 @@ import numpy as np
 import pyarrow as pa
 
 sys.path.insert(0, ".")
-from cli.config import raiz_almacen  # noqa: E402
-from core.data.almacen import Almacen  # noqa: E402
-from core.data.ficha import fichas_ejemplo  # noqa: E402
-from core.data.remuestreo import TF_NS  # noqa: E402
-from core.engine.motor import Config  # noqa: E402
-from core.flujos.backtest import a_ns, asegurar_corte, elegir_dataset, serie_conversion  # noqa: E402
-from core.graph.migrar import cargar_fichero  # noqa: E402
-from core.trials.registro import Registro  # noqa: E402
-from core.validate.config import ConfigValidacion  # noqa: E402
-from core.validate.contexto import Contexto  # noqa: E402
-from core.validate.significacion import control_beta  # noqa: E402
+from cli.config import raiz_almacen
+from core.data.almacen import Almacen
+from core.data.ficha import fichas_ejemplo
+from core.data.remuestreo import TF_NS
+from core.engine.motor import Config
+from core.flujos.backtest import a_ns, asegurar_corte, elegir_dataset, serie_conversion
+from core.graph.migrar import cargar_fichero
+from core.trials.registro import Registro
+from core.validate.config import ConfigValidacion
+from core.validate.contexto import Contexto
+from core.validate.significacion import control_beta
 
 
 def main(ruta: str, simbolo: str, hasta: str, salida: str) -> None:
@@ -73,9 +73,20 @@ def main(ruta: str, simbolo: str, hasta: str, salida: str) -> None:
                  "reparto": {k: dataclasses.asdict(v) for k, v in beta.reparto.items()},
                  "espejo_sharpe": getattr(beta.espejo, "sharpe", None)},
     }  # fmt: skip
-    Path(salida).write_text(json.dumps(out, indent=1, ensure_ascii=False, default=float), encoding="utf-8")
-    print(json.dumps({k: out[k] for k in ("simbolo", "desde", "hasta")}), "n", total.operaciones,
-          "PF", total.pf, "Sharpe", total.sharpe, "t_beta", beta.t)
+    Path(salida).write_text(
+        json.dumps(out, indent=1, ensure_ascii=False, default=float), encoding="utf-8"
+    )
+    print(
+        json.dumps({k: out[k] for k in ("simbolo", "desde", "hasta")}),
+        "n",
+        total.operaciones,
+        "PF",
+        total.pf,
+        "Sharpe",
+        total.sharpe,
+        "t_beta",
+        beta.t,
+    )
 
 
 if __name__ == "__main__":

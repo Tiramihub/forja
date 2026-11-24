@@ -1,5 +1,7 @@
 """Vuelca un .xlsx a texto (solo lectura; no ejecuta nada del fichero)."""
+
 import sys
+
 import openpyxl
 
 ruta = sys.argv[1]

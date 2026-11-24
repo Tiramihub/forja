@@ -1,5 +1,9 @@
 """Vuelca cada hoja de cada .xlsx a un .txt en un directorio de salida (solo lectura)."""
-import sys, os, re
+
+import os
+import re
+import sys
+
 import openpyxl
 
 salida = sys.argv[1]

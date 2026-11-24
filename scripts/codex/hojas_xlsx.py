@@ -1,5 +1,7 @@
 """Lista hojas y dimensiones de uno o varios .xlsx (solo lectura)."""
+
 import sys
+
 import openpyxl
 
 for ruta in sys.argv[1:]:
