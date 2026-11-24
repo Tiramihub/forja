@@ -23,6 +23,7 @@ from cli import (
     multiregimen,
     optimizar,
     papel,
+    papel_cartera,
     paridad,
     portafolio,
     propfirm,
@@ -91,6 +92,7 @@ def construir_parser() -> argparse.ArgumentParser:
     banco_campana.registrar(sub)
     spot_campana.registrar(sub)
     seguimiento.registrar(sub)
+    papel_cartera.registrar(sub)
     broker.registrar(sub)
     fondeo.registrar(sub)
     cartera_fondeo.registrar(sub)
