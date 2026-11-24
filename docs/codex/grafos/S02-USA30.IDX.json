@@ -1,0 +1,177 @@
+{
+ "schema_version": "1.1",
+ "id": "codex-s02-59f1f24ee177",
+ "nombre": "Codex S02 RSI(2) largo USA30.IDX",
+ "timeframe": "D1",
+ "simbolo_por_defecto": "USA30.IDX",
+ "nodos": [
+  {
+   "id": "sma1",
+   "tipo": "indicador.sma",
+   "params": {
+    "periodo": {
+     "valor": 200
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "sma2",
+   "tipo": "indicador.sma",
+   "params": {
+    "periodo": {
+     "valor": 5
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "rsi1",
+   "tipo": "indicador.rsi",
+   "params": {
+    "periodo": {
+     "valor": 2
+    }
+   },
+   "entradas": {
+    "serie": "precio.close"
+   }
+  },
+  {
+   "id": "cmp1",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">"
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "sma1.valor"
+   }
+  },
+  {
+   "id": "cte1",
+   "tipo": "matematica.constante",
+   "params": {
+    "valor": {
+     "valor": 5.0
+    }
+   }
+  },
+  {
+   "id": "cmp2",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<"
+    }
+   },
+   "entradas": {
+    "a": "rsi1.valor",
+    "b": "cte1.valor"
+   }
+  },
+  {
+   "id": "y1",
+   "tipo": "logica.y",
+   "params": {},
+   "entradas": {
+    "a": "cmp1.senal",
+    "b": "cmp2.senal"
+   }
+  },
+  {
+   "id": "cmp3",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": ">"
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "sma2.valor"
+   }
+  },
+  {
+   "id": "orden",
+   "tipo": "orden.mercado",
+   "entradas": {
+    "senal": "y1.senal"
+   },
+   "params": {
+    "direccion": {
+     "valor": "largo"
+    }
+   }
+  },
+  {
+   "id": "stop",
+   "tipo": "salida.stop_atr",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "multiplo": {
+     "valor": 2.0
+    },
+    "periodo_atr": {
+     "valor": 14
+    }
+   }
+  },
+  {
+   "id": "dur",
+   "tipo": "salida.tiempo",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "modo": {
+     "valor": "barras"
+    },
+    "barras": {
+     "valor": 10
+    }
+   }
+  },
+  {
+   "id": "riesgo",
+   "tipo": "riesgo.porcentaje",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "riesgo_pct": {
+     "valor": 1.0
+    }
+   }
+  },
+  {
+   "id": "contraria",
+   "tipo": "salida.senal_contraria",
+   "entradas": {
+    "orden": "orden",
+    "senal": "cmp3.senal"
+   },
+   "params": {}
+  }
+ ],
+ "lienzo": {
+  "notas": [
+   {
+    "id": "codex",
+    "posicion": [
+     0,
+     0
+    ],
+    "texto": "{\"fuente\": \"Codex (reglas.json), reescrita para Forja\", \"regla\": \"S02\", \"simbolo\": \"USA30.IDX\"}"
+   }
+  ]
+ }
+}

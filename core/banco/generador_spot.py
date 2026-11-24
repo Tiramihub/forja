@@ -43,9 +43,11 @@ from core.graph.esquema import Grafo
 from core.graph.hash import hash_logica
 from core.graph.migrar import cargar
 
-Lado = Literal["largo", "corto"]
+# «ambos» y «regla» son de la campaña en D1 (`generador_d1`): un grafo con las dos órdenes y la
+# salida que trae la propia regla. La campaña en H1 solo usa los otros.
+Lado = Literal["largo", "corto", "ambos"]
 LADOS: tuple[Lado, ...] = ("largo", "corto")
-Salida = Literal["stop_objetivo", "tiempo"]
+Salida = Literal["stop_objetivo", "tiempo", "regla"]
 SALIDAS: tuple[Salida, ...] = ("stop_objetivo", "tiempo")
 
 TEMPORALIDAD = "H1"

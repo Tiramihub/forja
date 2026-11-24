@@ -21,7 +21,7 @@ from typing import Literal
 
 import numpy as np
 
-Lado = Literal["largo", "corto"]
+Lado = Literal["largo", "corto", "ambos"]  # «ambos»: una regla de los dos lados (fase 18)
 DIAS_ANIO = 252
 MAX_COMPONENTES = 10
 CORR_MAX = 0.3
@@ -98,7 +98,11 @@ class Candidata:
 
 
 def exposicion(simbolo: str, lado: Lado) -> dict[str, int]:
-    """+1 en la divisa que se compra y −1 en la que se vende (el activo es BASE+COTIZADA)."""
+    """+1 en la divisa que se compra y −1 en la que se vende (el activo es BASE+COTIZADA). Una
+    regla «ambos» (largo y corto según el momento) no tiene exposición fija: la cuenta la mira
+    abierta a abierta (`ParametrosCuenta.max_divisa_neta`)."""
+    if lado == "ambos":
+        return {}
     base, cotizada = simbolo[:3], simbolo[3:6]
     s = 1 if lado == "largo" else -1
     return {base: s, cotizada: -s}
@@ -201,13 +205,14 @@ def validar_eleccion(
     corr_max: float = CORR_MAX,
     max_divisa_neta: int = MAX_DIVISA_NETA,
     minimo_dias: int = MINIMO_DIAS_COMUNES,
+    coste_max: float = COSTE_MAX,
 ) -> list[Aviso]:
     """Valida una cartera elegida a mano y devuelve **avisos** (la elección sigue siendo de Adrián):
     un componente que no cumple los filtros del plan §3 (más de 150 operaciones, Sharpe > 0,3 en
-    las dos mitades, q de BH < 0,10, coste < 15 % de la ganancia bruta y en positivo con el
-    diferencial x1,5, o sin esos datos), que está marcado «ya mirada», o una restricción del §4
-    rota: correlación ≥ `corr_max`, mismo activo-lado-familia, exposición neta a una divisa por
-    encima de `max_divisa_neta`, o más de `max_componentes`."""
+    las dos mitades, q de BH < 0,10, coste < `coste_max` (15 %) de la ganancia bruta y en positivo
+    con el diferencial x1,5, o sin esos datos), que está marcado «ya mirada», o una restricción
+    del §4 rota: correlación ≥ `corr_max`, mismo activo-lado-familia, exposición neta a una divisa
+    por encima de `max_divisa_neta`, o más de `max_componentes`."""
     av: list[Aviso] = []
 
     def a(codigo: str, ids: tuple[str, ...], texto: str) -> None:
@@ -230,12 +235,12 @@ def validar_eleccion(
                     (c.id,),
                     f"{c.id}: q de BH {f.q_bh:.3f} (hace falta menos de {Q_BH_MAX})",
                 )
-            if f.coste_pct_bruta >= COSTE_MAX:
+            if f.coste_pct_bruta >= coste_max:
                 a(
                     "coste",
                     (c.id,),
                     f"{c.id}: el coste es el {f.coste_pct_bruta:.0%} de la ganancia bruta "
-                    f"(máximo {COSTE_MAX:.0%})",
+                    f"(máximo {coste_max:.0%})",
                 )
             if not f.positivo_spread_x15:
                 a("spread_x15", (c.id,), f"{c.id}: no sigue en positivo con el diferencial x1,5")

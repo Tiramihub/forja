@@ -1,0 +1,392 @@
+{
+  "schema_version": "1.1",
+  "id": "campana-a14-largo-h3",
+  "nombre": "Campaña: Cuerpo bajista de 2 σ + RSI(14) < 30 + Posición del cierre < 0.12 del rango (largo, a 3 barras)",
+  "simbolo_por_defecto": "AUDNZD",
+  "timeframe": "M5",
+  "nodos": [
+    {
+      "id": "p1_cuerpo",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.open"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_ret",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "p1_cuerpo.valor",
+        "b": "precio.open"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_desv",
+      "tipo": "indicador.desviacion",
+      "entradas": {
+        "serie": "p1_ret.valor"
+      },
+      "params": {
+        "periodo": {
+          "valor": 100,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_previa",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "p1_desv.valor"
+      },
+      "params": {
+        "barras": {
+          "valor": 1,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_dos",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": -2,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_umbral",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "p1_previa.valor",
+        "b": "p1_dos.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "producto",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p1_senal",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "p1_ret.valor",
+        "b": "p1_umbral.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p2_rsi",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p2_k",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 30,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p2_senal",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "p2_rsi.valor",
+        "b": "p2_k.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p3_dif",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.close",
+        "b": "precio.low"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p3_ran",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "precio.high",
+        "b": "precio.low"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p3_pos",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "p3_dif.valor",
+        "b": "p3_ran.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "division",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p3_k",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.12,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "p3_senal",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "p3_pos.valor",
+        "b": "p3_k.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "y1",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "p1_senal.senal",
+        "b": "p2_senal.senal"
+      },
+      "params": {},
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "senal",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "y1.senal",
+        "b": "p3_senal.senal"
+      },
+      "params": {},
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo",
+          "optimizable": false,
+          "candidatos": null
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "riesgo",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_atr",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "multiplo": {
+          "valor": 2.0,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        },
+        "periodo_atr": {
+          "valor": 14,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    },
+    {
+      "id": "salida",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras",
+          "optimizable": false,
+          "candidatos": null
+        },
+        "barras": {
+          "valor": 3,
+          "min": null,
+          "max": null,
+          "paso": null,
+          "optimizable": false
+        }
+      },
+      "nota": null,
+      "posicion": null,
+      "modelo": null
+    }
+  ],
+  "excepcion_sin_stop": null,
+  "propietario": null,
+  "lienzo": null
+}

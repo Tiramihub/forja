@@ -1,0 +1,136 @@
+{
+ "schema_version": "1.1",
+ "id": "codex-s03-9d981d3f69fe",
+ "nombre": "Codex S03 IBS largo NQ",
+ "timeframe": "D1",
+ "simbolo_por_defecto": "NQ",
+ "nodos": [
+  {
+   "id": "op1",
+   "tipo": "matematica.operacion",
+   "params": {
+    "operacion": {
+     "valor": "resta"
+    }
+   },
+   "entradas": {
+    "a": "precio.close",
+    "b": "precio.low"
+   }
+  },
+  {
+   "id": "op2",
+   "tipo": "matematica.operacion",
+   "params": {
+    "operacion": {
+     "valor": "resta"
+    }
+   },
+   "entradas": {
+    "a": "precio.high",
+    "b": "precio.low"
+   }
+  },
+  {
+   "id": "op3",
+   "tipo": "matematica.operacion",
+   "params": {
+    "operacion": {
+     "valor": "division"
+    }
+   },
+   "entradas": {
+    "a": "op1.valor",
+    "b": "op2.valor"
+   }
+  },
+  {
+   "id": "cte1",
+   "tipo": "matematica.constante",
+   "params": {
+    "valor": {
+     "valor": 0.2
+    }
+   }
+  },
+  {
+   "id": "cmp1",
+   "tipo": "logica.comparar",
+   "params": {
+    "operador": {
+     "valor": "<="
+    }
+   },
+   "entradas": {
+    "a": "op3.valor",
+    "b": "cte1.valor"
+   }
+  },
+  {
+   "id": "orden",
+   "tipo": "orden.mercado",
+   "entradas": {
+    "senal": "cmp1.senal"
+   },
+   "params": {
+    "direccion": {
+     "valor": "largo"
+    }
+   }
+  },
+  {
+   "id": "stop",
+   "tipo": "salida.stop_atr",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "multiplo": {
+     "valor": 2.0
+    },
+    "periodo_atr": {
+     "valor": 14
+    }
+   }
+  },
+  {
+   "id": "dur",
+   "tipo": "salida.tiempo",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "modo": {
+     "valor": "barras"
+    },
+    "barras": {
+     "valor": 1
+    }
+   }
+  },
+  {
+   "id": "riesgo",
+   "tipo": "riesgo.porcentaje",
+   "entradas": {
+    "orden": "orden"
+   },
+   "params": {
+    "riesgo_pct": {
+     "valor": 1.0
+    }
+   }
+  }
+ ],
+ "lienzo": {
+  "notas": [
+   {
+    "id": "codex",
+    "posicion": [
+     0,
+     0
+    ],
+    "texto": "{\"fuente\": \"Codex (reglas.json), reescrita para Forja\", \"regla\": \"S03\", \"simbolo\": \"NQ\"}"
+   }
+  ]
+ }
+}

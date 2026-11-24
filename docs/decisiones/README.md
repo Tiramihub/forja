@@ -70,4 +70,5 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0061](0061-fase-15-banco-de-reglas-y-campana-binaria.md) | La fase 15: banco de reglas y campaña binaria (contrato binario versión 4) |
 | [0062](0062-objetivo-1m-de-capital-fondeado.md) | El objetivo 1 M de capital fondeado y las fases 16 a 19 |
 | [0063](0063-cartera-como-una-cuenta.md) | La cartera de reglas como una sola cuenta |
-| [0064](0064-comision-en-divisa-de-la-cuenta.md) | La comisión por lote se expresa en la divisa de la cuenta (propuesta) |
+| [0064](0064-comision-en-divisa-de-la-cuenta.md) | La comisión por lote se expresa en la divisa de la cuenta |
+| [0065](0065-segunda-campana-spot-d1.md) | Segunda campaña spot en D1 con 7 hipótesis; referencia de signo al azar; la escalera pasa a la fase 19 |

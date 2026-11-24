@@ -1,0 +1,1793 @@
+{
+  "version": 1,
+  "fase": 18,
+  "parametros": {
+    "riesgo_pct": 1.0,
+    "semilla": 20261123,
+    "sorteos": 100,
+    "remuestreos": 1000,
+    "remuestreos_cartera": 10000,
+    "medida": {
+      "version": 3,
+      "referencia_con_costes": true,
+      "referencia_signo": "rotacion",
+      "d1": true
+    },
+    "bloque": 20,
+    "vol_objetivo": 0.015,
+    "cuenta": {
+      "capital": 5000.0,
+      "redondeo_lote": "ficha",
+      "margen_max": 1.0,
+      "simulaciones": 5000,
+      "semilla": 20261118,
+      "max_divisa_neta": 3
+    },
+    "perfil": {
+      "empresa": "fxify",
+      "programa": "Two Phase Classic",
+      "capital": 5000.0
+    },
+    "puertas": {
+      "p1a_p": 0.01,
+      "p1b_prob_min": 0.2,
+      "auditoria_sharpe": 2.0,
+      "con_y_sin_swap": true
+    },
+    "escalera": {
+      "dias": 190,
+      "cuentas": 10,
+      "vol": 0.015,
+      "caminos": 2000,
+      "semilla": 20261116,
+      "carpeta_empresas": "docs/fondeo/empresas",
+      "supuestos": "docs/objetivo-1m/supuestos.json"
+    },
+    "tiempos": {
+      "n": 20,
+      "semilla": 18
+    },
+    "calibracion": {
+      "corte": "2011-01-01",
+      "semillas": 200,
+      "semilla_base": 18000,
+      "semilla_base_repeticion": 58000,
+      "efectos": [
+        0.5,
+        0.8,
+        1.2
+      ],
+      "remuestreos": 999,
+      "sorteos": 100,
+      "remuestreos_combo": 99
+    },
+    "coste_max": 0.15,
+    "temporalidad": "D1",
+    "min_dias_descubrimiento": 365
+  },
+  "tramos": {
+    "EURUSD": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-05-04",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-10-21T14:42:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "c6b78483425d139f",
+      "tf_base": "M1",
+      "primer_ts": "2003-05-04T21:00:00Z"
+    },
+    "GBPUSD": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-05-04",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-10-21T14:42:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "ec23b405818c12bc",
+      "tf_base": "M1",
+      "primer_ts": "2003-05-04T21:00:00Z"
+    },
+    "USDJPY": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-05-04",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-08-22T19:12:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "aeb492f6ab14fb4b",
+      "tf_base": "M1",
+      "primer_ts": "2003-05-04T21:00:00Z"
+    },
+    "USDCHF": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-05-04",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-02-25T04:11:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "1a10d96d04a7a491",
+      "tf_base": "M1",
+      "primer_ts": "2003-05-04T21:00:00Z"
+    },
+    "USDCAD": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-08-03",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-03-15T08:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "5cc61c211e40425f",
+      "tf_base": "M1",
+      "primer_ts": "2003-08-03T21:00:00Z"
+    },
+    "AUDUSD": {
+      "inicio": "2008-01-01",
+      "inicio_fiable": "2008-01-01",
+      "primer_dato": "2003-08-03",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2008-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-03-13T16:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2008-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "ea825ca4ebff069b",
+      "tf_base": "M1",
+      "primer_ts": "2003-08-03T21:00:00Z"
+    },
+    "NZDUSD": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-08-03",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-03-15T08:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "1536b4d6c43e7eea",
+      "tf_base": "M1",
+      "primer_ts": "2003-08-03T21:00:00Z"
+    },
+    "EURGBP": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-08-03",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-03-15T08:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "fa61053c0459cbca",
+      "tf_base": "M1",
+      "primer_ts": "2003-08-03T21:00:00Z"
+    },
+    "EURJPY": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-08-03",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2022-03-15T08:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "9052069e7f484bc7",
+      "tf_base": "M1",
+      "primer_ts": "2003-08-03T21:00:00Z"
+    },
+    "XAUUSD": {
+      "inicio": "2004-01-01",
+      "inicio_fiable": "2004-01-01",
+      "primer_dato": "2003-05-05",
+      "poco_fiable": false,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2004-01-01",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2024-01-04T04:36:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2004-01-01",
+          "hasta": "2011-01-01"
+        },
+        "confirmacion": {
+          "desde": "2011-01-01",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": false
+      },
+      "dataset_id": "2389404e8cf598c6",
+      "tf_base": "M1",
+      "primer_ts": "2003-05-05T00:01:00Z"
+    },
+    "ES": {
+      "inicio": "2011-09-19",
+      "inicio_fiable": "2018-01-01",
+      "primer_dato": "2011-09-19",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2011-09-19",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2024-01-04T01:08:48Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2011-09-19",
+          "hasta": "2014-11-10"
+        },
+        "confirmacion": {
+          "desde": "2014-11-10",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "ed4dda82b824f1fb",
+      "tf_base": "M1",
+      "primer_ts": "2011-09-19T06:31:00Z"
+    },
+    "NQ": {
+      "inicio": "2011-09-19",
+      "inicio_fiable": "2018-01-01",
+      "primer_dato": "2011-09-19",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2011-09-19",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2024-01-04T01:08:48Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2011-09-19",
+          "hasta": "2014-11-10"
+        },
+        "confirmacion": {
+          "desde": "2014-11-10",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "3c17305c23e44ef9",
+      "tf_base": "M1",
+      "primer_ts": "2011-09-19T13:30:00Z"
+    },
+    "USA30.IDX": {
+      "inicio": "2013-09-30",
+      "inicio_fiable": "2019-01-01",
+      "primer_dato": "2013-09-30",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2013-09-30",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2019-01-01",
+        "hasta": "2024-03-29T17:06:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2013-09-30",
+          "hasta": "2015-11-16"
+        },
+        "confirmacion": {
+          "desde": "2015-11-16",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "4f101c9c6e7d1c9d",
+      "tf_base": "M1",
+      "primer_ts": "2013-09-30T13:34:00Z"
+    },
+    "GDAXI": {
+      "inicio": "2013-09-30",
+      "inicio_fiable": "2019-01-01",
+      "primer_dato": "2013-09-30",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2013-09-30",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2019-01-01",
+        "hasta": "2024-01-04T01:06:00Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2013-09-30",
+          "hasta": "2015-11-16"
+        },
+        "confirmacion": {
+          "desde": "2015-11-16",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "be9e6ab995bdc5cc",
+      "tf_base": "M1",
+      "primer_ts": "2013-09-30T15:13:00Z"
+    },
+    "EUS.IDX": {
+      "inicio": "2014-06-02",
+      "inicio_fiable": "2015-01-01",
+      "primer_dato": "2014-06-02",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2014-06-02",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2024-05-12T17:59:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2014-06-02",
+          "hasta": "2016-03-17"
+        },
+        "confirmacion": {
+          "desde": "2016-03-17",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "397aa8c2ad552bb7",
+      "tf_base": "M1",
+      "primer_ts": "2014-06-02T06:00:00Z"
+    },
+    "CHE.IDX": {
+      "inicio": "2011-09-19",
+      "inicio_fiable": "2016-01-01",
+      "primer_dato": "2011-09-19",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2011-09-19",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-10-28T08:35:36Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2011-09-19",
+          "hasta": "2014-11-10"
+        },
+        "confirmacion": {
+          "desde": "2014-11-10",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "b26c6558d3d388d1",
+      "tf_base": "M1",
+      "primer_ts": "2011-09-19T07:02:00Z"
+    },
+    "FRA.IDX": {
+      "inicio": "2011-09-19",
+      "inicio_fiable": "2014-01-01",
+      "primer_dato": "2011-09-19",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2011-09-19",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-10-28T08:35:12Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2011-09-19",
+          "hasta": "2014-11-10"
+        },
+        "confirmacion": {
+          "desde": "2014-11-10",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "c5260a9883bc475d",
+      "tf_base": "M1",
+      "primer_ts": "2011-09-19T07:00:00Z"
+    },
+    "GBR.IDX": {
+      "inicio": "2011-09-19",
+      "inicio_fiable": "2018-01-01",
+      "primer_dato": "2011-09-19",
+      "poco_fiable": true,
+      "sin_descubrimiento": false,
+      "descubrimiento": {
+        "desde": "2011-09-19",
+        "hasta": "2018-01-01"
+      },
+      "confirmacion": {
+        "desde": "2018-01-01",
+        "hasta": "2023-11-02T05:12:24Z"
+      },
+      "calibracion": {
+        "descubrimiento": {
+          "desde": "2011-09-19",
+          "hasta": "2014-11-10"
+        },
+        "confirmacion": {
+          "desde": "2014-11-10",
+          "hasta": "2018-01-01"
+        },
+        "partida_a_la_mitad": true
+      },
+      "dataset_id": "c902c9de0a399919",
+      "tf_base": "M1",
+      "primer_ts": "2011-09-19T02:06:00Z"
+    }
+  },
+  "numeros": {
+    "ruta": "docs/spot18/numeros.json",
+    "estado": "leido",
+    "hash": "6b6c69c16213e742859dfffc96a8408028f6e394b1dd66c6d9bac5adf0248be2",
+    "inicios_fiables": {
+      "AUDUSD": "2008-01-01",
+      "CHE.IDX": "2016-01-01",
+      "ES": "2018-01-01",
+      "EURGBP": "2004-01-01",
+      "EURJPY": "2004-01-01",
+      "EURUSD": "2004-01-01",
+      "EUS.IDX": "2015-01-01",
+      "FRA.IDX": "2014-01-01",
+      "GBPUSD": "2004-01-01",
+      "GBR.IDX": "2018-01-01",
+      "GDAXI": "2019-01-01",
+      "NQ": "2018-01-01",
+      "NZDUSD": "2004-01-01",
+      "USA30.IDX": "2019-01-01",
+      "USDCAD": "2004-01-01",
+      "USDCHF": "2004-01-01",
+      "USDJPY": "2004-01-01",
+      "XAUUSD": "2004-01-01"
+    }
+  },
+  "parejas_ya_miradas": [
+    [
+      "CHE.IDX",
+      "H6"
+    ],
+    [
+      "CHE.IDX",
+      "H7"
+    ],
+    [
+      "ES",
+      "H6"
+    ],
+    [
+      "ES",
+      "H7"
+    ],
+    [
+      "EURUSD",
+      "H3"
+    ],
+    [
+      "EUS.IDX",
+      "H6"
+    ],
+    [
+      "EUS.IDX",
+      "H7"
+    ],
+    [
+      "FRA.IDX",
+      "H6"
+    ],
+    [
+      "FRA.IDX",
+      "H7"
+    ],
+    [
+      "GDAXI",
+      "H6"
+    ],
+    [
+      "GDAXI",
+      "H7"
+    ],
+    [
+      "NQ",
+      "H6"
+    ],
+    [
+      "NQ",
+      "H7"
+    ],
+    [
+      "USA30.IDX",
+      "H7"
+    ],
+    [
+      "XAUUSD",
+      "H3"
+    ]
+  ],
+  "combinaciones": [
+    {
+      "id": "EURUSD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "EURUSD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "ee8034b1362a5b301fbbf8016428bcd76ea5998a6d0141b9b8475df748aebffe",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "GBPUSD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "GBPUSD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "d6e142d5328272f1e5a7d3719422df768630bffe5c808bb6ea6c5a6aaeefa839",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDJPY|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "USDJPY",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "348e91949d63cf15aeecf251c1e74268f40d699ca2f6629de865b2cca59f99e5",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCHF|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "USDCHF",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "83ed78f157ed40434c9c91bb730aea8aaf32dc7f1b7c0cf306be99b88242fc73",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCAD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "USDCAD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "4c7c59bdb6ddd195659b5161ebc1824cf2d5c9c4a84a32cc1a89be817d0ae982",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "AUDUSD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "AUDUSD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "9b82cf4c09a52c0619eefe8d00e2b015e4e96949f927f9efa8a51ba0f035dc3e",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "NZDUSD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "NZDUSD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "9f0e0f2495f2db2ee97ceecd27d9137a724b5c908ddab50aff22065ffe7af763",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURGBP|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "EURGBP",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "68b2e3b44a805f6927a41363f13b57db4b5e4792872ffb32ce49cb8e06564292",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURJPY|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "EURJPY",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "6b08133eddc56c2fcc9a95ad681af6862072a6390ad8c3516ddcb437f96ef050",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "XAUUSD|momento H1 N252|ambos|regla",
+      "hipotesis": "H1",
+      "activo": "XAUUSD",
+      "entrada": "momento H1 N252",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "764df166a4b4bfc718e8b6594b7a4507779c866f2f3b1a92840ab4187b95bd1e",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURUSD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "EURUSD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "380100fb407d9d65dda338ae03cdef109e335f0b6677d237c4cecb89df7fe54f",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "GBPUSD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "GBPUSD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "f325698566b90ed8e110d29f2e73e5c9983c39ff7e15bc0ad111623cbcdcc9e1",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDJPY|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "USDJPY",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "1719a13bdbedccf5e14ec6be474451600e46a6299fa98d08038c4898b572ebd6",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCHF|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "USDCHF",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "5b245bd966c7456ae024b7849d87e0ec86729a9b3d52b72efc348442b4078b46",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCAD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "USDCAD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "b2a4ac23bec3df6669c9477032588a51f371924653f62229f619756c2d67bedb",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "AUDUSD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "AUDUSD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "ab4e6778138010e2542c6f64b6c04a5c7f9f8ec05084698985ae6e43919d18f1",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "NZDUSD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "NZDUSD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "c0ed9ad420003c503a04b1b7ec8f810de2eb05a9dde5da5b5a580596de1f037b",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURGBP|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "EURGBP",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "26095a2141931b3c6d7a6aff1c81e4fdc997951aeebedfcdcb0ea26dcbd3c98c",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURJPY|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "EURJPY",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "e209e9603d01bb39d68eb8e311fa8871103985560c4a1f0a9c32a0dbba8cb273",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "XAUUSD|momento H2 N63|ambos|regla",
+      "hipotesis": "H2",
+      "activo": "XAUUSD",
+      "entrada": "momento H2 N63",
+      "familia": "momento",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "9886cb1fde5995f455d857a768e94b2193abfbcf7f4590635850ae970c383a57",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURUSD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "EURUSD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "bb944732c3678cd9fad9ef69cc0908e38a9979588710cc119add85a1a541f9c6",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "GBPUSD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "GBPUSD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "3f75df773d45cb4fa6ef5cb7a13ba4bf7faf35280dc76cbf5799295b18a4c549",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDJPY|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "USDJPY",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "267bdb8d96e76068790e38991ce39bb3541a83aef10391977c6653d4b3207731",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCHF|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "USDCHF",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "5789bbba38fb31d842953924d774c833ed2ad3ed6ddcd7ce64905b42eb845d0e",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCAD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "USDCAD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "b040daaa267eee7e09dad53beda2ddb86238772c907efb1712bc4b3e0090283d",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "AUDUSD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "AUDUSD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "24d7b9a3dda0020ba4bd165b2c9ee8b18090c63e5075dd148968f52a95da613d",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "NZDUSD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "NZDUSD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "e0c1f3dd0564e624d021bebe6f2dd1838280001f0a3c56b0005aed9ea704b179",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURGBP|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "EURGBP",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "65b19bc4e9c9fd5e9531cc80317c30fca30d12f311c57f1f40d26297a192d407",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURJPY|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "EURJPY",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "38114f03205dbc3ef43d79c13a277f7bb8e01678f54aa253461153e0db32281c",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "XAUUSD|cruce_ema H3 50-200|ambos|regla",
+      "hipotesis": "H3",
+      "activo": "XAUUSD",
+      "entrada": "cruce_ema H3 50-200",
+      "familia": "cruce_ema",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "49df5080bb06267e77a9498e52e4dd2b60fc6e5cc275460fafdea30a61f9a391",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURUSD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "EURUSD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "d804433335433a56cfcae3d8bfbb665d1d329b1cf8de0b0933911029470e346b",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "GBPUSD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "GBPUSD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "e411bd84ed11641f0ebc021e9dfa888c1cf1d8456ad3dd7382decf0a7e6cc612",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDJPY|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "USDJPY",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "3a81eaea95c0793805512aa3bbb1714f7cb1f398789a2fd1b94dd8cb8e181788",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCHF|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "USDCHF",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "98667070619ce4a73099f9105cc84c13a81bb9ab0ddd5fbc97e7a2e9686d689f",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCAD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "USDCAD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "6350fc147c2466accb182c146e2e6a7ce1642dd823fc27301c686e58cfae4cd9",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "AUDUSD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "AUDUSD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "5ee531a2f635b8ec419d2cb6b912cc2872c7df3ab8dae63a44f55dd028a80d85",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "NZDUSD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "NZDUSD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "9851f6050f5f93d7164576900428ce69a651490512c985dae22e10051604e3ae",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURGBP|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "EURGBP",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "b7d5e243cd34625072c99628f31af45bb40246b62fd35c7cdd32dd0d7eef21c8",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURJPY|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "EURJPY",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "9bddcfd944b9b088526842b19784b62e2396b37fae107acc1ac7ccf5b484b0a4",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "XAUUSD|canal H4 N55-20|ambos|regla",
+      "hipotesis": "H4",
+      "activo": "XAUUSD",
+      "entrada": "canal H4 N55-20",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "2e4a296390fa9065529d7fc7f65d9fe14cd00c53f282abcaad9e591b107b136d",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURUSD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "EURUSD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "11bf801e0756b3e436253301a6f61aa34efeff35156d1d2e7c9ff16b436b372c",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "GBPUSD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "GBPUSD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "5849af71b6c91428540bf31d2a66ccf10dbd29f49a0f45b80ef45f2211df3bbd",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDJPY|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "USDJPY",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "8409b438a349201ec4566d3ab32e55f81a8cde45e56ca60a2f6067b2cca4d333",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCHF|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "USDCHF",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "320bbbdcf073a55ebdfd92e7e74c6a9dc6a48f4b7d18ab86f365fc8e326eae98",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "USDCAD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "USDCAD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "94d14ef17101d71778dc23c6bc884a0c00e4448897176bc71b0b47f90f0fa3f1",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "AUDUSD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "AUDUSD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "7665a77c6b7e8a06c04bbaa7bb9333b37cff8611ef0dc1049f86d9e8ee259bb9",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "NZDUSD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "NZDUSD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "bd4b7c5a619d4beb81c63c9e359e2c528c491824afacd4b82f0afc830d870929",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURGBP|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "EURGBP",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "2e71178eafd5697f08a4a84c140e005a0b2854ce9c8321f067d7d2b107dde155",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "EURJPY|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "EURJPY",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "e0f551d777bb16bd1b43d5766ce32f77dba3f4827fd051fd4033a4aa6fef4527",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "XAUUSD|canal H5 N20-10|ambos|regla",
+      "hipotesis": "H5",
+      "activo": "XAUUSD",
+      "entrada": "canal H5 N20-10",
+      "familia": "canal",
+      "lado": "ambos",
+      "salida": "regla",
+      "hash_grafo": "13192b66306f1b661a06804f3e5e4af1e59efd59e8f1607bba2b9be561257da7",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": false
+    },
+    {
+      "id": "ES|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "ES",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "5f6ef738ae2a9737761811e85bf8f35807d1a6a7bcfa1e88a5ecbe2acf997e72",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "NQ|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "NQ",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "6630dba67e22bec335eb003931513e8c201495441b110ebca64c2a67ffee102b",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "USA30.IDX|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "USA30.IDX",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "211d5afbb952ff42ef9169937da68e9a7dec19649245600bc7bbbeaa4d993e16",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "GDAXI|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "GDAXI",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "8fb30f1e632d7f058c3e1370a97eca94c3987b3ff23389e419f92f969cb6b42d",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "EUS.IDX|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "EUS.IDX",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "c89da20f0d4bc2ee0dd82b90e23359d3a97b07f823f6f985c75a6017e1ee538b",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "CHE.IDX|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "CHE.IDX",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "7c33a69e0270a14042cd2d6fc0e553fd17846df5c5ba115a92ae770d342ea45e",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "FRA.IDX|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "FRA.IDX",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "f555b07ee381ffe6bb1f7575ac7b42dc7e30e90abe01d0ea9ec68a6ea3bcac4f",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "GBR.IDX|calendario_mes H6 -1a3|largo|regla",
+      "hipotesis": "H6",
+      "activo": "GBR.IDX",
+      "entrada": "calendario_mes H6 -1a3",
+      "familia": "calendario_mes",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "8ca3368b48ea25b88d13e9368ac458fc0a16f8bc0068b2e71632ca406cab7668",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "ES|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "ES",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "9b2ea777c3ab6107248f4aa1c1608119f69284a350eb56139dc1ea1c875aae69",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "NQ|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "NQ",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "bc86a03db5b2f1696ed2c3816f22eaccc79265cc9533e0fcaa10ab0a26947382",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "USA30.IDX|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "USA30.IDX",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "e87c65f727f87db1786dcd17bb492d60bbfe44e047667cd438234d7a017eb798",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "GDAXI|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "GDAXI",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "b1345903e7bd8a2207e061e127149a5da94243fd6d7b33217a923d9616d5da83",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "EUS.IDX|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "EUS.IDX",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "cba9c4a4f92cbaba4b2d357a6c4ce369e01cdfd9090ceec9258f9ba39508fbc8",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "CHE.IDX|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "CHE.IDX",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "a8b526f2425c4c4c1bd2b22af44814bd6f236fabfaff06ea232add1ee654411d",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "FRA.IDX|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "FRA.IDX",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "19d7ef7de8f41dc95d457dec3f55352fd85b88a7b6d95f363f97bea51006870e",
+      "ya_mirada": true,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    },
+    {
+      "id": "GBR.IDX|rsi H7 rsi2-10|largo|regla",
+      "hipotesis": "H7",
+      "activo": "GBR.IDX",
+      "entrada": "rsi H7 rsi2-10",
+      "familia": "rsi",
+      "lado": "largo",
+      "salida": "regla",
+      "hash_grafo": "90cb0dde01969769bc89adb1f78a3f9238add02b60e7c14a0d34dd201d5231b5",
+      "ya_mirada": false,
+      "sin_descubrimiento": false,
+      "poco_fiable": true
+    }
+  ],
+  "carteras": [
+    {
+      "hipotesis": "H1",
+      "nombre": "Momento de 12 meses",
+      "fuente": "Moskowitz, Ooi y Pedersen (2012)",
+      "universo": "fx",
+      "familia": "momento",
+      "lados": [
+        "largo",
+        "corto"
+      ],
+      "miembros": [
+        "EURUSD|momento H1 N252|ambos|regla",
+        "GBPUSD|momento H1 N252|ambos|regla",
+        "USDJPY|momento H1 N252|ambos|regla",
+        "USDCHF|momento H1 N252|ambos|regla",
+        "USDCAD|momento H1 N252|ambos|regla",
+        "AUDUSD|momento H1 N252|ambos|regla",
+        "NZDUSD|momento H1 N252|ambos|regla",
+        "EURGBP|momento H1 N252|ambos|regla",
+        "EURJPY|momento H1 N252|ambos|regla",
+        "XAUUSD|momento H1 N252|ambos|regla"
+      ],
+      "ya_miradas": [],
+      "sin_descubrimiento": [],
+      "poco_fiables": []
+    },
+    {
+      "hipotesis": "H2",
+      "nombre": "Momento de 3 meses",
+      "fuente": "Moskowitz, Ooi y Pedersen (2012)",
+      "universo": "fx",
+      "familia": "momento",
+      "lados": [
+        "largo",
+        "corto"
+      ],
+      "miembros": [
+        "EURUSD|momento H2 N63|ambos|regla",
+        "GBPUSD|momento H2 N63|ambos|regla",
+        "USDJPY|momento H2 N63|ambos|regla",
+        "USDCHF|momento H2 N63|ambos|regla",
+        "USDCAD|momento H2 N63|ambos|regla",
+        "AUDUSD|momento H2 N63|ambos|regla",
+        "NZDUSD|momento H2 N63|ambos|regla",
+        "EURGBP|momento H2 N63|ambos|regla",
+        "EURJPY|momento H2 N63|ambos|regla",
+        "XAUUSD|momento H2 N63|ambos|regla"
+      ],
+      "ya_miradas": [],
+      "sin_descubrimiento": [],
+      "poco_fiables": []
+    },
+    {
+      "hipotesis": "H3",
+      "nombre": "Cruce lento",
+      "fuente": "Faith (2003)",
+      "universo": "fx",
+      "familia": "cruce_ema",
+      "lados": [
+        "largo",
+        "corto"
+      ],
+      "miembros": [
+        "EURUSD|cruce_ema H3 50-200|ambos|regla",
+        "GBPUSD|cruce_ema H3 50-200|ambos|regla",
+        "USDJPY|cruce_ema H3 50-200|ambos|regla",
+        "USDCHF|cruce_ema H3 50-200|ambos|regla",
+        "USDCAD|cruce_ema H3 50-200|ambos|regla",
+        "AUDUSD|cruce_ema H3 50-200|ambos|regla",
+        "NZDUSD|cruce_ema H3 50-200|ambos|regla",
+        "EURGBP|cruce_ema H3 50-200|ambos|regla",
+        "EURJPY|cruce_ema H3 50-200|ambos|regla",
+        "XAUUSD|cruce_ema H3 50-200|ambos|regla"
+      ],
+      "ya_miradas": [
+        "EURUSD|cruce_ema H3 50-200|ambos|regla",
+        "XAUUSD|cruce_ema H3 50-200|ambos|regla"
+      ],
+      "sin_descubrimiento": [],
+      "poco_fiables": []
+    },
+    {
+      "hipotesis": "H4",
+      "nombre": "Ruptura de 55 días",
+      "fuente": "Reglas tortuga",
+      "universo": "fx",
+      "familia": "canal",
+      "lados": [
+        "largo",
+        "corto"
+      ],
+      "miembros": [
+        "EURUSD|canal H4 N55-20|ambos|regla",
+        "GBPUSD|canal H4 N55-20|ambos|regla",
+        "USDJPY|canal H4 N55-20|ambos|regla",
+        "USDCHF|canal H4 N55-20|ambos|regla",
+        "USDCAD|canal H4 N55-20|ambos|regla",
+        "AUDUSD|canal H4 N55-20|ambos|regla",
+        "NZDUSD|canal H4 N55-20|ambos|regla",
+        "EURGBP|canal H4 N55-20|ambos|regla",
+        "EURJPY|canal H4 N55-20|ambos|regla",
+        "XAUUSD|canal H4 N55-20|ambos|regla"
+      ],
+      "ya_miradas": [],
+      "sin_descubrimiento": [],
+      "poco_fiables": []
+    },
+    {
+      "hipotesis": "H5",
+      "nombre": "Ruptura de 20 días",
+      "fuente": "Reglas tortuga",
+      "universo": "fx",
+      "familia": "canal",
+      "lados": [
+        "largo",
+        "corto"
+      ],
+      "miembros": [
+        "EURUSD|canal H5 N20-10|ambos|regla",
+        "GBPUSD|canal H5 N20-10|ambos|regla",
+        "USDJPY|canal H5 N20-10|ambos|regla",
+        "USDCHF|canal H5 N20-10|ambos|regla",
+        "USDCAD|canal H5 N20-10|ambos|regla",
+        "AUDUSD|canal H5 N20-10|ambos|regla",
+        "NZDUSD|canal H5 N20-10|ambos|regla",
+        "EURGBP|canal H5 N20-10|ambos|regla",
+        "EURJPY|canal H5 N20-10|ambos|regla",
+        "XAUUSD|canal H5 N20-10|ambos|regla"
+      ],
+      "ya_miradas": [],
+      "sin_descubrimiento": [],
+      "poco_fiables": []
+    },
+    {
+      "hipotesis": "H6",
+      "nombre": "Cambio de mes en índices",
+      "fuente": "Ariel (1987); Lakonishok y Smidt (1988)",
+      "universo": "indices",
+      "familia": "calendario_mes",
+      "lados": [
+        "largo"
+      ],
+      "miembros": [
+        "ES|calendario_mes H6 -1a3|largo|regla",
+        "NQ|calendario_mes H6 -1a3|largo|regla",
+        "USA30.IDX|calendario_mes H6 -1a3|largo|regla",
+        "GDAXI|calendario_mes H6 -1a3|largo|regla",
+        "EUS.IDX|calendario_mes H6 -1a3|largo|regla",
+        "CHE.IDX|calendario_mes H6 -1a3|largo|regla",
+        "FRA.IDX|calendario_mes H6 -1a3|largo|regla",
+        "GBR.IDX|calendario_mes H6 -1a3|largo|regla"
+      ],
+      "ya_miradas": [
+        "ES|calendario_mes H6 -1a3|largo|regla",
+        "NQ|calendario_mes H6 -1a3|largo|regla",
+        "GDAXI|calendario_mes H6 -1a3|largo|regla",
+        "EUS.IDX|calendario_mes H6 -1a3|largo|regla",
+        "CHE.IDX|calendario_mes H6 -1a3|largo|regla",
+        "FRA.IDX|calendario_mes H6 -1a3|largo|regla"
+      ],
+      "sin_descubrimiento": [],
+      "poco_fiables": [
+        "ES|calendario_mes H6 -1a3|largo|regla",
+        "NQ|calendario_mes H6 -1a3|largo|regla",
+        "USA30.IDX|calendario_mes H6 -1a3|largo|regla",
+        "GDAXI|calendario_mes H6 -1a3|largo|regla",
+        "EUS.IDX|calendario_mes H6 -1a3|largo|regla",
+        "CHE.IDX|calendario_mes H6 -1a3|largo|regla",
+        "FRA.IDX|calendario_mes H6 -1a3|largo|regla",
+        "GBR.IDX|calendario_mes H6 -1a3|largo|regla"
+      ]
+    },
+    {
+      "hipotesis": "H7",
+      "nombre": "Reversión corta en índices",
+      "fuente": "Connors y Alvarez (2008)",
+      "universo": "indices",
+      "familia": "rsi",
+      "lados": [
+        "largo"
+      ],
+      "miembros": [
+        "ES|rsi H7 rsi2-10|largo|regla",
+        "NQ|rsi H7 rsi2-10|largo|regla",
+        "USA30.IDX|rsi H7 rsi2-10|largo|regla",
+        "GDAXI|rsi H7 rsi2-10|largo|regla",
+        "EUS.IDX|rsi H7 rsi2-10|largo|regla",
+        "CHE.IDX|rsi H7 rsi2-10|largo|regla",
+        "FRA.IDX|rsi H7 rsi2-10|largo|regla",
+        "GBR.IDX|rsi H7 rsi2-10|largo|regla"
+      ],
+      "ya_miradas": [
+        "ES|rsi H7 rsi2-10|largo|regla",
+        "NQ|rsi H7 rsi2-10|largo|regla",
+        "USA30.IDX|rsi H7 rsi2-10|largo|regla",
+        "GDAXI|rsi H7 rsi2-10|largo|regla",
+        "EUS.IDX|rsi H7 rsi2-10|largo|regla",
+        "CHE.IDX|rsi H7 rsi2-10|largo|regla",
+        "FRA.IDX|rsi H7 rsi2-10|largo|regla"
+      ],
+      "sin_descubrimiento": [],
+      "poco_fiables": [
+        "ES|rsi H7 rsi2-10|largo|regla",
+        "NQ|rsi H7 rsi2-10|largo|regla",
+        "USA30.IDX|rsi H7 rsi2-10|largo|regla",
+        "GDAXI|rsi H7 rsi2-10|largo|regla",
+        "EUS.IDX|rsi H7 rsi2-10|largo|regla",
+        "CHE.IDX|rsi H7 rsi2-10|largo|regla",
+        "FRA.IDX|rsi H7 rsi2-10|largo|regla",
+        "GBR.IDX|rsi H7 rsi2-10|largo|regla"
+      ]
+    }
+  ],
+  "totales": {
+    "combinaciones": 66,
+    "pruebas": 7,
+    "ya_miradas": 15,
+    "sin_descubrimiento": 0,
+    "poco_fiables": 16,
+    "por_activo": {
+      "EURUSD": 5,
+      "GBPUSD": 5,
+      "USDJPY": 5,
+      "USDCHF": 5,
+      "USDCAD": 5,
+      "AUDUSD": 5,
+      "NZDUSD": 5,
+      "EURGBP": 5,
+      "EURJPY": 5,
+      "XAUUSD": 5,
+      "ES": 2,
+      "NQ": 2,
+      "USA30.IDX": 2,
+      "GDAXI": 2,
+      "EUS.IDX": 2,
+      "CHE.IDX": 2,
+      "FRA.IDX": 2,
+      "GBR.IDX": 2
+    }
+  },
+  "reglas": {
+    "mitades": "primera y segunda mitad de los días con barras del tramo de la cartera",
+    "candidata": {
+      "sharpe_mitades": "mayor que 0.3 en las dos",
+      "bh": "q < 0.1 sobre el p de las 7 carteras",
+      "coste": "menos del 15% de la ganancia bruta media",
+      "spread_x15": "en positivo con el diferencial ×1,5"
+    },
+    "p_referencia": "H1–H5: la referencia de signo al azar; H6–H7: el mayor de los p de las dos referencias de ADR-0005 (en D1, por trimestre y día de la semana)",
+    "eleccion": "una hipótesis o ninguna (ADR-0063: su cartera, hasta 10 miembros)",
+    "sin_descubrimiento": "sin métricas; factor de riesgo = la media de los demás miembros de su cartera"
+  },
+  "hash": "7228b955e7cbd6885e55323ac35f9f170a10cc145efa63e16c7d47df121a8cdd"
+}
