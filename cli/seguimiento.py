@@ -38,6 +38,10 @@ def _linea(d: dict[str, Any]) -> str:
         texto += f"; decidido en el contrato {e['decidido_en']}"
     if d["anomalos"]:
         texto += f"; {d['anomalos']} fuera por spread anómalo"
+    if (g := d.get("degradada")) and g["n"]:
+        texto += (
+            f"; con {g['retraso_min']} min de retraso y medio diferencial, {_pct(g['acierto'])}"
+        )
     return texto
 
 

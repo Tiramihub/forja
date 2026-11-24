@@ -185,3 +185,27 @@ def test_un_fallo_de_descarga_no_para_los_demas(
     monkeypatch.setattr(sg, "fuente_dukascopy", lambda raiz: sin_red)
     assert main(["seguimiento", "--hasta", "2030-01-01"]) == 1
     assert "sin red" in capsys.readouterr().err
+
+
+def test_con_m1_de_base_lleva_la_degradada(tmp_path: Path) -> None:
+    """Fase 19 (ADR-0066): con M1 de base, cada contrato del seguimiento lleva también si habría
+    ganado con ejecución degradada, y el resumen su acierto; el Wald no cambia por ello."""
+    t = serie_sintetica(dias=200, semilla=9, tf="M1", sub=4, precio0=1.1, spread=0.00002)
+    hist, futuro = _partir(con_reversion_tras_racha(t, 3, 0.0004), 150)
+    a = Almacen(tmp_path / "almacen")
+    a.escribir({("EURUSD", "M1"): hist}, fuente="dukascopy")
+    p = next(x for x in patrones("M1") if x.clave == "rachas:tras 3 barras al alza")
+    ruta = tmp_path / "regla.json"
+    ruta.write_text(grafo(p, "corto", "M1").model_dump_json(exclude_none=True), encoding="utf-8")
+    fuente = Fuente(futuro)
+    with Registro(a.raiz / "forja.sqlite") as reg:
+        b = binaria_regla(ruta, "EURUSD", "M1", almacen=a, registro=reg, vencimiento=1)
+        s = nuevo_seguimiento(b.carpeta, almacen=a, registro=reg)
+        u = actualizar_seguimiento(s.carpeta, almacen=a, registro=reg, fuente=fuente,
+                                   hasta=_fin(fuente))  # fmt: skip
+    dg = u.datos["degradada"]
+    assert dg["retraso_min"] == 1 and 0 < dg["n"] <= len(u.datos["contratos"])
+    cs = u.datos["contratos"]
+    marcados = [c["gana_degradada"] for c in cs if c["gana_degradada"] is not None]
+    assert len(marcados) == dg["n"] and sum(marcados) == dg["aciertos"]
+    assert u.datos["estado"]["n"] == len(u.datos["contratos"])
