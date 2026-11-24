@@ -72,3 +72,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0063](0063-cartera-como-una-cuenta.md) | La cartera de reglas como una sola cuenta |
 | [0064](0064-comision-en-divisa-de-la-cuenta.md) | La comisión por lote se expresa en la divisa de la cuenta |
 | [0065](0065-segunda-campana-spot-d1.md) | Segunda campaña spot en D1 con 7 hipótesis; referencia de signo al azar; la escalera pasa a la fase 19 |
+| [0066](0066-objetivo-replanteado-tokio-y-sesiones.md) | El objetivo replanteado (primero una ventaja verificada); fase 19: ejecución real de las binarias, examen de Tokio y fixing de Londres (propuesta) |
