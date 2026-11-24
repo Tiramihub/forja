@@ -1,7 +1,8 @@
 # ADR-0066: el objetivo replanteado (primero una ventaja verificada); la fase 19 mide la ejecución real de las binarias, examina Tokio y prueba el fixing de Londres
 
-**Fecha:** 2026-11-24. **Estado:** propuesta, segunda versión tras la auditoría (la decide Adrián con el
-plan de la fase 19).
+**Fecha:** 2026-11-24. **Estado:** aceptada (Adrián la aprobó el 2026-11-24, con el plan de la fase 19 y sus cuatro
+decisiones: el objetivo, el permiso para el holdout de USDJPY de la regla de Tokio, el umbral 0,05 y
+la parte B con su puerta). Segunda versión tras la auditoría.
 
 **Contexto.**
 - ADR-0062 fijó llegar a 1.000.000 $ fondeado antes del 2027-11-16. Su propia simulación decía que hacía
@@ -17,7 +18,7 @@ plan de la fase 19).
 - Forja mide las binarias al precio exacto de la barra y no tiene medida de ejecución degradada.
 - Adrián, el 2026-11-23, pide las dos cosas: binarias primero y buscar efectos de sesión en spot.
 
-**Decisión (propuesta).**
+**Decisión.**
 - **El objetivo cambia de orden.** Primero, **una ventaja verificada en datos que nadie ha mirado**
   (holdout o hacia delante) **que aguante una ejecución real**, en binaria o en spot. Después, y solo
   con esa ventaja:

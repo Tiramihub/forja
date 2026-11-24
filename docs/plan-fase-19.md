@@ -1,8 +1,10 @@
 # Plan de la fase 19: la ejecución real de las binarias, el examen de Tokio y una campaña corta del fixing de Londres
 
-**Estado:** borrador, segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
+**Estado:** aprobado por Adrián (2026-11-24, «Apruebo todo»): el objetivo nuevo, el permiso para abrir
+el holdout de USDJPY para la regla de Tokio una vez (después de A1 y del paso 1 de A3), el umbral
+`--candidatas 1` y la parte B con su puerta. Segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
 hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una segunda
-vuelta**. Va con ADR-0066 (propuesta), que cambia el objetivo de ADR-0062, amplía ADR-0005 y renumera
+vuelta**. Va con ADR-0066 (aceptada), que cambia el objetivo de ADR-0062, amplía ADR-0005 y renumera
 §15.
 
 ## Por qué esta fase y no otra
@@ -203,7 +205,7 @@ vuelta**. Va con ADR-0066 (propuesta), que cambia el objetivo de ADR-0062, ampl�
 
 ## Criterios de cierre
 
-- [ ] ADR-0066 y el plan aprobados, con las cuatro decisiones
+- [x] ADR-0066 y el plan aprobados, con las cuatro decisiones
 - [ ] Medida degradada con caso conocido, equivalencia sin retraso y prueba de lookahead, commiteada
   antes de abrir nada
 - [ ] AUDNZD degradada, con informe

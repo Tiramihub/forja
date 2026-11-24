@@ -1,5 +1,9 @@
 # Plan del objetivo 1 M: de retos de 5.000 a 1.000.000 de capital fondeado en un año
 
+> **Histórico (ADR-0066, 2026-11-24):** tras las fases 17 y 18 sin ventaja, el objetivo se replantea:
+> primero una ventaja verificada que aguante una ejecución real; el millón, sin fecha. Plan vigente:
+> `docs/plan-fase-19.md`.
+
 **Estado:** aprobado por Adrián (2026-11-16), junto con ADR-0062. Segunda versión. La primera versión pasó por dos auditores y no se aprobó; esta incorpora sus
 correcciones (al final) y **no ha pasado una segunda vuelta**. Lo escribió el modelo que coordina
 (Fable 5.2) en su último día, para que lo ejecuten Opus, Sonnet y Haiku sin él.
