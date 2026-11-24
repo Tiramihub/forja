@@ -1,0 +1,29 @@
+{
+  "id": "quantconnect-02-reversion-momentum-divisas",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/02%20Combining%20Mean%20Reversion%20and%20Momentum%20in%20Forex%20Market",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-06-04",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "Rendimiento anual estable del 11 %, Sharpe 0,8 y drawdown del 11 % (EURUSD, GBPUSD, USDCAD y USDJPY, rebalanceo mensual). El propio texto aclara que los rendimientos y los Sharpe quedan por debajo de los del artículo original. El código prueba de 2013-06 a 2016-06; la tabla de sensibilidad 2015-2018 que anuncia el texto es una imagen que no está en el clon.",
+  "regla": {
+    "activo": "EURUSD, GBPUSD, USDCAD y USDJPY (los cuatro, declarados). Están en el almacén.",
+    "temporalidad": "D1 (cierres diarios, de los que se toma el último de cada mes); rebalanceo mensual el primer día hábil, a las 9:31.",
+    "lado": "largo y corto, según el signo de los retornos esperados",
+    "entrada": "Cada mes se estima el retorno esperado de cada par con una regresión por mínimos cuadrados (retorno ~ factor de reversión + factor de momentum). Reversión: (cierre del mes anterior - media histórica) / desviación histórica. Momentum: cierre del mes anterior - cierre de hace tres meses. Se compra el par con mayor retorno esperado y se vende el de menor; si todos son positivos solo se compra, si todos son negativos solo se vende.",
+    "salida": "Se cierra todo al principio de cada mes y se vuelve a calcular (mantiene un mes).",
+    "stop": "Sin stop declarado.",
+    "otras": "Los coeficientes se estiman una sola vez con todo el histórico anterior a la fecha de inicio (hasta 20 años, con datos desde 2004) y se usan fijos durante toda la prueba; la media y la desviación también quedan fijas. Cada pata lleva el 100 % del capital (SetHoldings 1 y -1). El texto habla de logaritmos, el código usa el cierre sin logaritmo."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan la regresión por mínimos cuadrados con coeficientes entrenados fuera de la prueba y el ranking entre los cuatro pares (cartera de sección cruzada, con dos patas a la vez); ninguno tiene nodo. El calendario mensual sí existe (filtro.calendario, habil_mes).",
+  "piezas_que_faltan": [
+    "Regresión por mínimos cuadrados (retorno esperado a partir de dos factores) con coeficientes fijos entrenados antes del inicio (no hay nodo)",
+    "Ranking entre activos: elegir el de mayor y el de menor retorno esperado entre cuatro pares (no hay nodo de sección cruzada)",
+    "Cartera de dos patas simultáneas en activos distintos, con la regla de solo largo o solo corto cuando todos tienen el mismo signo (el grafo de Forja opera un activo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: el modelo se ajusta solo con datos anteriores al inicio y en la predicción se descarta el mes en curso. Los backtests embebidos del tutorial son iframes que no están en el clon, y no se ha ejecutado nada."
+}

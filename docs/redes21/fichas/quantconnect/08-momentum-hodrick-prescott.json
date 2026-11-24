@@ -1,0 +1,27 @@
+{
+  "id": "quantconnect-08-momentum-hodrick-prescott",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/08%20The%20Momentum%20Strategy%20Based%20on%20the%20Low%20Frequency%20Component%20of%20Forex%20Market",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-06-04",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "De enero de 2011 a mayo de 2017, por par (Sharpe / rendimiento anual / drawdown máximo / operaciones): USDCAD 0,361 / 3,128 % / 10,3 % / 14; EURUSD 0,375 / 3,272 % / 8,3 % / 11; USDCHF 0,131 / 1,162 % / 24,8 % / 12; EURGBP 0,337 / 2,689 % / 17,6 % / 11; CADUSD 0,052 / 0,043 % / 22,5 % / 6; USDNOK 0,054 / 0,093 % / 30,3 % / 16; USDZAR 0,195 / 2,201 % / 23 % / 9. Dice que el rendimiento es muy sensible a los parámetros y que no genera beneficios estables.",
+  "regla": {
+    "activo": "Siete pares declarados: USDCAD, EURUSD, USDCHF, EURGBP, CADUSD, USDNOK y USDZAR. Algunos (CADUSD, USDNOK, USDZAR) no constan en el almacén.",
+    "temporalidad": "D1",
+    "lado": "largo y corto",
+    "entrada": "Cada día se vuelve a calcular el filtro de Hodrick-Prescott (lambda = 100) sobre los últimos 1.800 cierres (360 × 5), y se toma la componente de tendencia. Regla MA(1, 2) sobre esa tendencia: media de 1 valor menos media de 2. Compra cuando el valor de hoy es positivo y el de ayer negativo; venta al revés. El texto, en cambio, dice que se compra cuando la tendencia de hoy es mayor que la de ayer y se vende cuando es menor.",
+    "salida": "Revierte con la señal contraria.",
+    "stop": "Sin stop declarado.",
+    "otras": "El texto dice que la estimación inicial usa 3 años de historia y el código 5 años."
+  },
+  "montable": false,
+  "motivo": "Convención 6: no hay nodo del filtro de Hodrick-Prescott. Convención 1: texto y código dan dos lecturas (señal por cambio de signo o por pendiente de la tendencia; 3 o 5 años de historia). Además, tres de los siete pares no constan en el almacén.",
+  "piezas_que_faltan": [
+    "Filtro de Hodrick-Prescott recalculado cada día sobre una ventana (no hay nodo; es un filtro de dos lados, que en la última barra de la ventana pierde precisión)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "No en esta versión: el filtro, de dos lados, se recalcula cada día solo con cierres hasta hoy, así que no ve el futuro. Pero la tendencia de las barras anteriores cambia al añadir cada dato nuevo (el propio autor lo dice), y una versión calculada de una sola vez sobre toda la serie sí miraría el futuro. Lectura del texto; no se ha ejecutado nada."
+}

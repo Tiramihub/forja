@@ -1,0 +1,28 @@
+{
+  "id": "quantconnect-102-semana-vencimiento-opciones",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/102%20Option%20Expiration%20Week%20Effect",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-08-08",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra de rendimiento propia (prueba de 2007-01 a 2018-08, capital de 10.000). Cita la investigación de Chris y Licheng: las acciones de gran capitalización con opciones muy negociadas rinden más, en media, en las semanas de vencimiento.",
+  "regla": {
+    "activo": "OEF (ETF del S&P 100, declarado). No está en el almacén.",
+    "temporalidad": "Datos por minuto; la regla opera por días y semanas.",
+    "lado": "largo",
+    "entrada": "Cada lunes se compra el ETF con todo el capital si el vencimiento de opciones más próximo está a 5 días o menos (es decir, si esa semana es la del vencimiento).",
+    "salida": "Se cierra el día del vencimiento (el tercer viernes del mes, o el jueves anterior si es festivo); el resto del tiempo se está en efectivo.",
+    "stop": "Sin stop declarado.",
+    "otras": "La hora de la compra del lunes y de la venta el día del vencimiento no está declarada. El vencimiento sale del calendario de opciones de QuantConnect."
+  },
+  "montable": false,
+  "motivo": "Convención 4 y regla de activos: OEF no está en el almacén. Además, el calendario: el tercer viernes se puede escribir con filtro.calendario (día del mes 15 a 21) y filtro.dia_semana, pero «la semana de ese viernes» pide una ventana distinta para cada día de la semana, y el desplazamiento al jueves por festivo no se expresa (habil_mes cuenta los festivos como días). Convención 1: la hora de entrada y de salida admite varias lecturas.",
+  "piezas_que_faltan": [
+    "Activo OEF (no está en el almacén)",
+    "Calendario de vencimiento de opciones con la regla del festivo (el tercer viernes sí se compone; el jueves por festivo no)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: el calendario de vencimientos se conoce con antelación. La salida el día del vencimiento depende de la hora, no declarada. No se ha ejecutado nada."
+}

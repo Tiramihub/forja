@@ -1,0 +1,29 @@
+{
+  "id": "quantconnect-17-forex-momentum",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/17%20Forex%20Momentum",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-06-21",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra (periodo 2006 a 2018, universo de 15 pares de divisas).",
+  "regla": {
+    "activo": "15 pares de divisas, no enumerados en el texto.",
+    "temporalidad": "No declarada (momentum de 12 meses; la frecuencia de rebalanceo no se dice).",
+    "lado": "largo y corto",
+    "entrada": "Se compran las 3 divisas con mayor momentum de 12 meses frente al dólar y se venden las 3 con menor.",
+    "salida": "No declarada (se entiende que al rebalancear).",
+    "stop": "Sin stop declarado.",
+    "otras": "Fuente de la idea: Quantpedia, «FX Momentum». El código está en un iframe externo que no está en el clon."
+  },
+  "montable": false,
+  "motivo": "Convención 6: es una cartera de sección cruzada (ranking de 15 pares, 3 largos y 3 cortos a la vez) y no hay nodo de ranking. Convención 2: faltan los 15 pares, la frecuencia de rebalanceo y la salida, y no se completan con valores típicos.",
+  "piezas_que_faltan": [
+    "Ranking entre activos con selección de los 3 mejores y los 3 peores (no hay nodo de sección cruzada)",
+    "Cartera de seis patas simultáneas en activos distintos (el grafo de Forja opera un activo)",
+    "Universo de 15 pares y frecuencia de rebalanceo (no declarados)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "No se puede comprobar: el texto no trae código ni detalle de la medición del momentum. No se ha ejecutado nada."
+}

@@ -1,0 +1,28 @@
+{
+  "id": "quantconnect-16-overnight-anomaly",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/16%20Overnight%20Anomaly",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2022-06-15",
+    "primer_commit": "2018-06-21",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "sin cifra de rendimiento. Dice que hace muchas operaciones y que los retornos se anulan al incluir costos: con el modelo de Interactive Brokers, las comisiones de una prueba de 20 años son casi el 25 % del capital inicial.",
+  "regla": {
+    "activo": "SPY (ETF del S&P 500, declarado). No está en el almacén; la convención no permite sustituirlo por ES.",
+    "temporalidad": "Diaria: una operación por noche.",
+    "lado": "largo",
+    "entrada": "Compra al precio de cierre de cada día.",
+    "salida": "Vende a la apertura del día siguiente.",
+    "stop": "Sin stop declarado.",
+    "otras": "Fuente de la idea: Quantpedia, «Overnight Anomaly». El código del backtest está en un iframe externo que no está en el clon."
+  },
+  "montable": false,
+  "motivo": "Convención 4 y regla de activos: SPY no está en el almacén y no se sustituye por ES. Además la entrada es al cierre de t, y el motor de Forja ejecuta en la apertura de t+1 (spec, modelo de ejecución): no hay forma de comprar al cierre sin cambiar la regla (por ejemplo, entrar en la apertura de la última barra del día), y eso sería una segunda lectura.",
+  "piezas_que_faltan": [
+    "Activo SPY (no está en el almacén)",
+    "Entrada al cierre de la barra y salida en la apertura de la siguiente (el motor ejecuta las señales de t en la apertura de t+1)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno: la regla no usa información, compra siempre al cierre. El problema es de ejecución, no de mirar el futuro. No se ha ejecutado nada."
+}

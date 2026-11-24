@@ -1,0 +1,27 @@
+{
+  "id": "quantconnect-05-dual-thrust",
+  "fuente": {
+    "url": "https://github.com/QuantConnect/Tutorials/tree/master/04%20Strategy%20Library/05%20Dual%20Thrust%20Trading%20Algorithm",
+    "licencia": "Apache-2.0",
+    "fecha_publicacion": "2019-02-25",
+    "primer_commit": "2018-06-04",
+    "origen": "busqueda"
+  },
+  "lo_que_dice": "SPY de 2004 a 2017: Sharpe -0,37 y drawdown del 65,7 % (conclusión). El resumen del mismo texto dice que «el resultado sugiere que la estrategia superó al mercado», lo que contradice la conclusión.",
+  "regla": {
+    "activo": "SPY (ETF del S&P 500, declarado). No está en el almacén; la convención no permite sustituirlo por ES.",
+    "temporalidad": "Datos horarios, con decisión una vez al día a la apertura. El texto la llama «intradía» pero el sistema mantiene la posición hasta que se revierte.",
+    "lado": "largo y corto (sistema de reversión)",
+    "entrada": "Rango = máximo entre (máximo más alto - cierre más bajo) y (cierre más alto - mínimo más bajo) de las últimas N = 4 jornadas. Nivel superior = apertura de hoy + K1 × rango; nivel inferior = apertura de hoy - K2 × rango, con K1 = K2 = 0,5. Se compra al romper el nivel superior y se vende al romper el inferior.",
+    "salida": "Se revierte: al romper el nivel contrario se cierra y se abre en sentido opuesto.",
+    "stop": "Sin stop declarado.",
+    "otras": "El código mostrado compara el precio con un solo nivel (selltrig) para los dos lados, y el texto habla de dos niveles (cap y floor): las líneas de cálculo de los niveles no aparecen en la página."
+  },
+  "montable": false,
+  "motivo": "Convención 4 y regla de activos: SPY no está en el almacén y no se sustituye por ES. Convención 1: el código compara con un solo nivel y el texto con dos, y no queda claro a qué hora se evalúa el precio con datos horarios. El rango de 4 jornadas se compondría probablemente con nodos de nivel (máximo y mínimo de N jornadas), sin verificar.",
+  "piezas_que_faltan": [
+    "Activo SPY (no está en el almacén)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno visible: usa la apertura de hoy y las 4 jornadas anteriores. La hora exacta del cruce con datos horarios no queda clara; no verificado. El backtest embebido no está en el clon; no se ha ejecutado nada."
+}
