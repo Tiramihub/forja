@@ -87,7 +87,7 @@ en cripto). Las fichas están en `fichas/`.
 
 - **Veredicto:** **lo que dice se reproduce antes de costes** (Sharpe bruto de 1,0 y 1,4). **Con costes
   pierde:** en un CFD, cada noche paga la financiación de los largos (el 5,5 % anual de la ficha), que
-  sola ya es dos tercios de lo que gana la noche, y encima el diferencial.
+  sola se come entre el 40 % (NQ) y dos tercios (ES) de lo que gana la noche, y encima el diferencial.
 
 ### Boyarchenko, Larsen y Whelan (2020, revisado en 2022), *The Overnight Drift* (Fed de Nueva York, Staff Report 917)
 
@@ -109,7 +109,7 @@ en cripto). Las fichas están en `fichas/`.
 
 - **Veredicto:** **comparable** (mismo índice, periodo dentro del suyo). La deriva existe y es la que
   dicen (Sharpe bruto de 1,0 a 1,6), pero es de **una centésima de punto por día** y el diferencial de
-  madrugada del CFD es de tres a ocho veces eso. Lo mismo que concluyen los autores con el futuro, que
+  madrugada del CFD, con la comisión, cuesta de cinco a nueve veces eso. Lo mismo que concluyen los autores con el futuro, que
   es más barato.
 
 ### Wei (2026), *Who Moves the Price? Trading-Session Return Decomposition and Cross-Session Momentum in Gold and Silver Markets* (SSRN 7257240, 2026-08-13)
