@@ -1,0 +1,29 @@
+{
+  "id": "youtube-jack-crt-oro-d1",
+  "fuente": {
+    "url": "https://www.youtube.com/watch?v=ZsORCSZml7s",
+    "canal": "Jack's Backtesting (@jacksbacktest)",
+    "fecha_publicacion": "2026-11-19",
+    "origen": "Adrián",
+    "lectura": "Transcripción automática leída en el panel de YouTube del navegador de la app (2026-11-25, con permiso de Adrián)"
+  },
+  "lo_que_dice": "Oro, D1, 10,5 años: factor de beneficio 1,40 (operaciones en días al azar con los mismos stops y objetivos: 0,90 de media y 1,25 de máximo); acierto del 52-54 %; beneficio/riesgo medio de 1,5; unas 12 operaciones al año; 10.000 $ → +4.900 $ arriesgando el 5 % por operación; drawdown de casi el 40 %; 6 pérdidas seguidas; gana 6 de 11 años. Es la única variante de unas 49.700 (8 filtros de vela, 8 entradas, 3 objetivos, de M15 a W1, 21 pares) que pasó su filtro de ajuste y forward con costes reales; pasaron «unas cientas» y eligió esta.",
+  "regla": {
+    "activo": "XAUUSD (solo oro). Está en el almacén.",
+    "temporalidad": "D1",
+    "lado": "largo y corto",
+    "entrada": "Vela 1: doji, con el cuerpo como mucho del 40 % de su rango (máximo − mínimo). Vela 2 (el día siguiente): rompe un extremo de la vela 1 sin tocar el otro y cierra dentro de la vela 1. Si barrió el mínimo, compra; si barrió el máximo, vende. Entrada en la apertura de la vela 3.",
+    "salida": "Objetivo en la mitad del rango de la vela 1. Si el objetivo está a menos de la mitad de lo que se arriesga, no se entra. Si en 3 días no toca ni el stop ni el objetivo, se cierra.",
+    "stop": "Dicho en la regla: «en el lado opuesto, el máximo o el mínimo de la vela número uno». En los dos ejemplos en vivo: «justo por encima del máximo del barrido» y «debajo del barrido» (el extremo de la vela 2).",
+    "otras": "Riesgo del 5 % por operación en su backtest."
+  },
+  "montable": false,
+  "motivo": "Convención 6: faltan nodos. Forja no tiene stop ni objetivo puestos en un precio que da el grafo (solo a una distancia fija, en ATR o en R), ni aritmética para el cuerpo de la vela (|cierre − apertura| ≤ 0,4 × rango) o para el filtro objetivo ≥ 0,5 × riesgo. Convención 1, además: el stop tiene dos lecturas (extremo de la vela 1 en la regla dicha, extremo de la vela 2 en los ejemplos).",
+  "piezas_que_faltan": [
+    "Stop en un nivel de precio del grafo (el extremo de la vela 1 o de la vela 2), no a una distancia",
+    "Objetivo en un nivel de precio del grafo (la mitad de la vela 1)",
+    "Aritmética de series: valor absoluto, resta y multiplicación por una constante (cuerpo ≤ 0,4 × rango; objetivo ≥ 0,5 × riesgo)"
+  ],
+  "pruebas": 0,
+  "nota_lookahead": "Ninguno en la regla: todo se decide al cierre de la vela 2 y se entra en la apertura de la 3. La cifra sí está inflada por la selección: es la mejor de unas 49.700 y la elige tras ver el forward."
+}
