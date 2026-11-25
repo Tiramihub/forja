@@ -240,7 +240,7 @@ Todas descriptivas (`cuenta_seleccion` = falso).
 - [x] La CRT (A y B, por lado) en la tabla de la fase 21, con los descartes por motivo, las barras que
   tocan los dos y lo que dice el autor (`docs/fase22/informe.md`)
 - [x] La ficha CRT, `jacksbacktest.md` y la tabla corregidos (la aritmética existía)
-- [ ] Número de pruebas anotado en el registro; batería local en verde y fusión en `main`
+- [x] Número de pruebas anotado en el registro; batería local en verde (2.260) y fusión en `main`
 
 ## Auditoría de la primera versión (2026-11-25)
 
