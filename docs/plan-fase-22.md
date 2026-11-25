@@ -229,15 +229,17 @@ Todas descriptivas (`cuenta_seleccion` = falso).
 ## Criterios de cierre
 
 - [x] ADR-0070 y el plan aprobados, con las cinco decisiones
-- [ ] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, cada
-  uno con su lookahead, su plantilla MQL y su golden
-- [ ] Los tres hashes del registro y de los papeles congelados, idénticos; las golden y los EA de la
-  suite, idénticos byte a byte
-- [ ] Paridad real de A y B en el Strategy Tester (≥ 100 operaciones, `como_tester`, criterios de §11)
-- [ ] Registro previo (grafos, hashes y la elección de la principal) en un commit anterior a la medida
-- [ ] La CRT (A y B, por lado) en la tabla de la fase 21, con los descartes por motivo, las barras que
-  tocan los dos y lo que dice el autor
-- [ ] La ficha CRT, `jacksbacktest.md` y la tabla corregidos (la aritmética existía)
+- [x] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, cada
+  uno con su lookahead, su plantilla MQL y su golden (el golden del SL y el TP, en la paridad real)
+- [x] Los tres hashes del registro y de los papeles congelados, idénticos (1.317 grafos); las golden y
+  los EA de la suite, idénticos byte a byte
+- [ ] Paridad real de A y B en el Strategy Tester (≥ 100 operaciones, `como_tester`, criterios de §11).
+  **Pendiente:** el terminal arranca sin la cuenta guardada; Adrián tiene que entrar en MT5 con «Guardar
+  contraseña». Los dos EA compilan sin errores ni avisos.
+- [x] Registro previo (grafos, hashes y la elección de la principal) en un commit anterior a la medida
+- [x] La CRT (A y B, por lado) en la tabla de la fase 21, con los descartes por motivo, las barras que
+  tocan los dos y lo que dice el autor (`docs/fase22/informe.md`)
+- [x] La ficha CRT, `jacksbacktest.md` y la tabla corregidos (la aritmética existía)
 - [ ] Número de pruebas anotado en el registro; batería local en verde y fusión en `main`
 
 ## Auditoría de la primera versión (2026-11-25)

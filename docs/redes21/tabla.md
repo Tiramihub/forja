@@ -13,7 +13,7 @@ en cripto). Las fichas están en `fichas/`.
 | *151 Trading Strategies* (índice) | ~150 | 0 | 0 | — |
 | Estudios académicos de cripto (búsqueda propia) | 3 | 2 | 2 | **1, sin significación** |
 | Estudios académicos de índices y oro (búsqueda propia) | 4 | 3 (4 reglas) | 4 reglas, 7 medidas | 0 |
-| Lo que pasa Adrián: canal de YouTube Jack's Backtesting | 24 títulos, 2 transcripciones | 0 (faltan nodos) | 0 | — |
+| Lo que pasa Adrián: canal de YouTube Jack's Backtesting | 24 títulos, 2 transcripciones | 1 (con los nodos de la fase 22) | 1 (2 lecturas) | 0 (antes de costes, sí) |
 
 ## Las medidas
 
@@ -132,6 +132,28 @@ en cripto). Las fichas están en `fichas/`.
   las 00:00 UTC cae poco después de la pausa diaria, con el diferencial ancho, y la operación cuesta
   unas 2,5 veces lo que gana. Su 0,02 % por cambio es un coste de futuro institucional, no de CFD.
 
+### Jack's Backtesting (YouTube, 2026-11-19), CRT en oro D1 (medida en la fase 22)
+
+- **Regla:** doji, barrido del día siguiente con cierre dentro, entrada en contra el tercer día,
+  objetivo en la mitad de la primera vela (beneficio/riesgo mínimo 0,5) y salida a los 3 días.
+  - Grafos `grafos/crt-oro-d1-a.json` y `crt-oro-d1-b.json`.
+  - Se puede montar con los nodos de la fase 22 (ADR-0070).
+  - El stop tiene dos lecturas, y se miden las dos. La principal, elegida sin mirar resultados, es la
+    **B** (stop detrás del barrido).
+- **Lo que dice:** factor de beneficio de 1,40 en 10,5 años, acierto del 52-54 %, gana 6 de 11 años. Es
+  la mejor de unas 49.700 variantes.
+- **Lo que da** (XAUUSD de 2004 a 2017, años que el autor no usó; `docs/fase22/informe.md`):
+
+| Lectura | Operaciones | Factor sin costes | Factor con costes | Media en R con costes | Acierto | Frente al azar (con costes) |
+|---|---|---|---|---|---|---|
+| **B (principal)** | 169 | 1,24 | **0,79** | −0,12 | 43 % | percentil 95 |
+| A | 220 | 0,96 | 0,34 | −0,61 | 21 % | percentil 30 |
+
+- **Veredicto:** **comparable** (mismo activo y temporalidad, otros años). **Lo que dice se reproduce a
+  medias antes de costes,** mejor que el azar, **y con costes pierde.** El stop es pequeño (un 0,4 % del
+  precio) y el diferencial de la apertura del día se come unos 0,24 R por operación. Los largos solos
+  aguantan (factor 1,27), pero es un reparto mirado después: no cuenta.
+
 ## Las no montables (con su motivo)
 
 - **Shen, Urquhart y Wang (2021), *Bitcoin intraday time-series momentum* (Financial Review, en línea
@@ -150,16 +172,6 @@ en cripto). Las fichas están en `fichas/`.
   oro se mueve en los 4 minutos tras el inicio del fixing de Londres de la tarde, y las primeras
   operaciones predicen su dirección. **No montable:** hace falta saber hacia dónde va el fixing (el
   flujo de órdenes del propio fixing), y el fixing cambió en 2015.
-- **Jack's Backtesting (YouTube), CRT en oro D1 (2026-11-19).** Regla completa: doji, barrido al día
-  siguiente con cierre dentro, entrada en contra el tercer día, objetivo en la mitad de la primera
-  vela, cierre a los 3 días.
-  - **Lo que dice:** factor de beneficio de 1,40 en 10,5 años, acierto del 52-54 %, gana 6 de 11 años.
-    Es la mejor de unas 49.700 variantes.
-  - **No montable:** faltan el stop y el objetivo en un precio del grafo y el filtro de
-    beneficio/riesgo mínimo (la aritmética sí existe). El plan de la fase 22 los propone. El stop
-    tiene dos lecturas (vela 1 o barrido).
-  - Es la regla de redes que mejor encaja con Forja (oro, D1, una operación al mes): con esos nodos
-    se podría medir (`fichas/youtube/jack-crt-oro-d1.json`).
 - **Jack's Backtesting, los 10 indicadores de TradingView (2026-11-22).** Su propio resultado: los
   10, de serie y con costes, pierden (factor de 0,74 a 0,88), aunque varios ganan antes de comisiones.
   El ganador (LuxAlgo, oro H1, factor 1,25, el mejor de 300) es de TradingView y le faltan nodos

@@ -1429,11 +1429,12 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 > Plan: `docs/plan-fase-22.md`.
 
 - [x] ADR-0070 y el plan aprobados, con las cinco decisiones
-- [ ] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
+- [x] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
   lookahead, plantilla MQL y golden
-- [ ] Hashes, golden y EA de la suite idénticos
-- [ ] Paridad real de la CRT (A y B)
-- [ ] Registro previo y medida de la CRT en la tabla de la fase 21
+- [x] Hashes, golden y EA de la suite idénticos
+- [ ] Paridad real de la CRT (A y B). **Pendiente de que Adrián entre en MT5.**
+- [x] Registro previo y medida de la CRT en la tabla de la fase 21 (B: factor 0,79 con costes; no
+  aguanta)
 
 ### Fase 23: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070)
 

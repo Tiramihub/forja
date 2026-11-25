@@ -46,4 +46,7 @@ legalidad de `plan-fase-21.md`, autorizado por Adrián ese día. Fichas en `fich
   LuxAlgo, oro H1, factor 1,25) es el mejor de 300 pruebas, sale de TradingView (fuera desde la fase
   15) y le faltan nodos.
 
+**Medida en la fase 22** (`docs/fase22/informe.md`): la lectura principal (B) da un factor de 1,24
+sin costes y de 0,79 con ellos. No aguanta los costes.
+
 Resultados sobre datos pasados.
