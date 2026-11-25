@@ -1,6 +1,6 @@
 # ADR-0070: la fase 22 añade el stop y el objetivo en un precio y el beneficio/riesgo mínimo; cambia la convención 1 de la fase 21 y la numeración de ADR-0069
 
-**Fecha:** 2026-11-25. **Estado:** propuesta (pendiente de Adrián, con el plan de la fase 22).
+**Fecha:** 2026-11-25. **Estado:** aceptada (Adrián la aprobó el 2026-11-25, con el plan de la fase 22).
 Segunda versión tras la auditoría.
 
 **Contexto.**

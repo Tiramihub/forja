@@ -1,6 +1,7 @@
 # Plan de la fase 22: stop y objetivo en un precio, para medir la CRT del oro
 
-**Estado:** borrador para Adrián (2026-11-25), segunda versión. Lo pidió Adrián («Sí, escribe el
+**Estado:** aprobado por Adrián (2026-11-25, «Apruebo todo»), con sus cinco decisiones (la fase 21 se
+cierra como tabla descriptiva). Segunda versión. Lo pidió Adrián («Sí, escribe el
 plan») tras las transcripciones de Jack's Backtesting. La primera versión pasó por los dos auditores
 (diseño y hechos) y no se dio por buena. Esta incorpora sus correcciones (al final) y **no ha pasado
 una segunda vuelta**. Va con ADR-0070 (propuesta).
@@ -227,7 +228,7 @@ Todas descriptivas (`cuenta_seleccion` = falso).
 
 ## Criterios de cierre
 
-- [ ] ADR-0070 y el plan aprobados, con las cinco decisiones
+- [x] ADR-0070 y el plan aprobados, con las cinco decisiones
 - [ ] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, cada
   uno con su lookahead, su plantilla MQL y su golden
 - [ ] Los tres hashes del registro y de los papeles congelados, idénticos; las golden y los EA de la

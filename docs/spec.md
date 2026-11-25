@@ -367,6 +367,11 @@ de 3 estados, Market Cipher, TDI, WaveTrend, TTM Squeeze, Supertrend con triple 
 dashboard multitemporal y Pattern Scalp. Cada nodo nuevo llega con su prueba de
 lookahead y su plantilla MQL.
 
+**Cambio (ADR-0070):** el «stop por estructura» llega como `salida.stop_nivel`, y se añaden
+`salida.objetivo_nivel` (objetivo en un precio del grafo), `guardian.rr_minimo` (no entrar si el
+objetivo queda a menos de N veces el riesgo, con el precio de llenado) y la salida `medio` de
+`nivel.dia`. Los niveles son PRECIO y solo valen con `orden.mercado`.
+
 **Cambio (ADR-0059):** nivel `rango_sesion` (máximo, mínimo y rango de una franja horaria del día
 del bróker, fijos desde que la franja cierra) y el campo `habil_mes` del filtro de calendario (el
 n-ésimo día hábil del mes, desde el principio o desde el final).
@@ -1410,15 +1415,31 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 > Plan: `docs/plan-fase-21.md`.
 
 - [x] ADR-0069 y el plan aprobados
-- [ ] Paso 0: convención, recuento de las fuentes estructuradas, 20 fichas piloto, potencia y la puerta
-- [ ] Fichas con «lo que dice», su origen y su fecha; registro previo; la tabla «lo que dicen / lo que da»
-- [ ] Si el paso 0 da paso: calibración, candidatas, elección y confirmación
+- [x] Paso 0: convención, recuento de las fuentes estructuradas, 20 fichas piloto, potencia y la puerta
+  (cerrada: solo tabla descriptiva)
+- [x] Fichas con «lo que dice», su origen y su fecha; registro previo; la tabla «lo que dicen / lo que da»
+- [x] Si el paso 0 da paso: calibración, candidatas, elección y confirmación. **No dio paso.**
 
-### Fase 22: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069)
+> **Cambio (ADR-0070, 2026-11-25):** la fase 21 se cierra como tabla descriptiva. Lo que pase Adrián
+> después se añade a su tabla (`docs/redes21/tabla.md`) sin reabrirla.
+
+### Fase 22: stop y objetivo en un precio, para medir la CRT del oro (ADR-0070)
+
+> **Cambio (ADR-0070):** fase nueva; la «escalera y reto» pasa a la 23 y la «operación» a la 24.
+> Plan: `docs/plan-fase-22.md`.
+
+- [x] ADR-0070 y el plan aprobados, con las cinco decisiones
+- [ ] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
+  lookahead, plantilla MQL y golden
+- [ ] Hashes, golden y EA de la suite idénticos
+- [ ] Paridad real de la CRT (A y B)
+- [ ] Registro previo y medida de la CRT en la tabla de la fase 21
+
+### Fase 23: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
 
-### Fase 23: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069)
+### Fase 24: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 
