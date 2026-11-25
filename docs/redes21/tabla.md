@@ -12,7 +12,8 @@ en cripto). Las fichas están en `fichas/`.
 | QuantConnect, Strategy Library (las 8 que encajan con los datos) | 8 | 0 | 0 | — |
 | *151 Trading Strategies* (índice) | ~150 | 0 | 0 | — |
 | Estudios académicos de cripto (búsqueda propia) | 3 | 2 | 2 | **1, sin significación** |
-| Lo que pase Adrián | — | — | — | — |
+| Estudios académicos de índices y oro (búsqueda propia) | 4 | 3 (4 reglas) | 4 reglas, 7 medidas | 0 |
+| Lo que pasa Adrián: canal de YouTube Jack's Backtesting | 24 títulos | — (faltan las transcripciones) | 0 | — |
 
 ## Las medidas
 
@@ -70,6 +71,67 @@ en cripto). Las fichas están en `fichas/`.
     del cripto (2022 a 2024-12, unos 150 lunes). Con este efecto y la volatilidad de BTC, la potencia
     sería muy baja (t esperado ≈ 0,8).
 
+### Cooper, Cliff y Gulen (2008), *Return Differences between Trading and Non-Trading Hours: Like Night and Day* (SSRN 1004081)
+
+- **Regla:** largo en el S&P 500 del cierre (16:00 de Nueva York) a la apertura (9:30) y nada durante
+  el día. Grafo: `grafos/ccg-noche.json` (M30; sale con `salida.senal_contraria` en la apertura de las
+  9:30).
+- **Lo que dice:** en los diez años anteriores a 2008, toda la prima de la bolsa de EE. UU. llega de
+  noche; el día da cerca de cero. Lo actualiza la Fed de Nueva York (abajo): 3,6 % al año de noche.
+- **Lo que da** (CFD de Dukascopy, ES y NQ, de 2011-09 a 2017; script `medir_noche.py`):
+
+| Activo | Noches | Sin costes, por noche | Con costes, por noche | De ello, financiación | Acierto con costes | Sesión de día con costes | p (noche > día) |
+|---|---|---|---|---|---|---|---|
+| ES (S&P 500) | 975 | +0,040 % | **−0,029 %** | 0,027 % | 47 % | +0,007 % | 0,90 |
+| NQ (Nasdaq 100) | 963 | +0,074 % | **−0,014 %** | 0,029 % | 49 % | −0,012 % | 0,52 |
+
+- **Veredicto:** **lo que dice se reproduce antes de costes** (Sharpe bruto de 1,0 y 1,4). **Con costes
+  pierde:** en un CFD, cada noche paga la financiación de los largos (el 5,5 % anual de la ficha), que
+  sola ya es dos tercios de lo que gana la noche, y encima el diferencial.
+
+### Boyarchenko, Larsen y Whelan (2020, revisado en 2022), *The Overnight Drift* (Fed de Nueva York, Staff Report 917)
+
+- **Regla:** largo en el futuro del S&P 500 de 2:00 a 3:00 de Nueva York (la hora en que abre
+  Europa). Su variante: de 1:30 a 3:30. Grafos: `grafos/nyfed-deriva-2a3.json` y
+  `grafos/nyfed-deriva-130a330.json`. Es dentro de la noche: no cruza el cierre diario y no paga
+  financiación.
+- **Lo que dice** (ES, de 1998 a 2020): **antes de costes,** 3,75 % al año y Sharpe 1,1. **Ellos
+  mismos** añaden que con el diferencial el Sharpe baja a **−0,5** (la variante: de 1,3 a 0,3).
+- **Lo que da** (CFD de Dukascopy, de 2011-09 a 2017; solo los días con velas a esas horas, sobre todo
+  2013-2015, porque antes de 2017 el CFD casi no cotiza de noche):
+
+| Activo | Regla | Días | Sin costes, por día | Con costes, por día | Sharpe sin costes | Sharpe con costes |
+|---|---|---|---|---|---|---|
+| ES | 2:00 a 3:00 | 450 | +0,009 % | **−0,035 %** | 1,6 | −6,0 |
+| ES | 1:30 a 3:30 | 372 | +0,009 % | **−0,035 %** | 1,0 | −3,9 |
+| NQ | 2:00 a 3:00 | 443 | +0,010 % | **−0,081 %** | 1,6 | −13,7 |
+| NQ | 1:30 a 3:30 | 392 | +0,012 % | **−0,083 %** | 1,2 | −9,0 |
+
+- **Veredicto:** **comparable** (mismo índice, periodo dentro del suyo). La deriva existe y es la que
+  dicen (Sharpe bruto de 1,0 a 1,6), pero es de **una centésima de punto por día** y el diferencial de
+  madrugada del CFD es de tres a ocho veces eso. Lo mismo que concluyen los autores con el futuro, que
+  es más barato.
+
+### Wei (2026), *Who Moves the Price? Trading-Session Return Decomposition and Cross-Session Momentum in Gold and Silver Markets* (SSRN 7257240, 2026-08-13)
+
+- **Lo que dice** (XAU/USD, de 2024-07 a 2026-08, dos años de subida): la sesión de Asia (00:00 a
+  08:00 UTC) hace el **77 %** del rendimiento del oro y **es positiva todos los años**. Su estrategia
+  de momentum entre sesiones, solo largo, da un Sharpe neto de 1,68 con un coste del 0,02 % por cambio.
+- **Lo montable:** la lectura directa, largo en oro de 00:00 a 08:00 UTC (grafo
+  `grafos/wei-oro-asia.json`, lote 0,01). La estrategia de momentum tiene dos lecturas (qué sesión
+  predice cuál) y el PDF no se puede leer de forma automática (SSRN reserva la minería de textos): no
+  montable.
+- **Lo que da** (Dukascopy, de 2003-05 a 2017, **años que el autor no vio**; `medir_oro_asia.py`):
+
+| Días | Sin costes, por día | Con costes, por día | Sharpe sin costes | Sharpe con costes | Años positivos sin costes | Otras 8 horas del día, con costes | p (Asia > resto) |
+|---|---|---|---|---|---|---|---|
+| 3.155 | +0,030 % | **−0,044 %** | 1,0 | −1,4 | **12 de 15** (pierde 2008, 2013 y 2017) | −0,052 % | 0,16 |
+
+- **Veredicto:** **lo que dice se sostiene antes de costes fuera de su muestra:** Asia es la mejor
+  sesión del oro también de 2003 a 2017, aunque no todos los años. **Con costes pierde:** la entrada a
+  las 00:00 UTC cae poco después de la pausa diaria, con el diferencial ancho, y la operación cuesta
+  unas 2,5 veces lo que gana. Su 0,02 % por cambio es un coste de futuro institucional, no de CFD.
+
 ## Las no montables (con su motivo)
 
 - **Shen, Urquhart y Wang (2021), *Bitcoin intraday time-series momentum* (Financial Review, en línea
@@ -83,6 +145,13 @@ en cripto). Las fichas están en `fichas/`.
   - **Aun sin medirla, su propio artículo responde:** Binance cobra unos 20 puntos básicos ida y
     vuelta, de dos a siete veces su punto de equilibrio. Es el caso De Nicola otra vez: la ventaja
     existe y es más pequeña que lo que cuesta.
+
+- **Caminschi y Heaney (2014), *Fixing a leaky fixing* (Journal of Futures Markets).** El precio del
+  oro se mueve en los 4 minutos tras el inicio del fixing de Londres de la tarde, y las primeras
+  operaciones predicen su dirección. **No montable:** hace falta saber hacia dónde va el fixing (el
+  flujo de órdenes del propio fixing), y el fixing cambió en 2015.
+- **Jack's Backtesting (YouTube):** las reglas están en el audio; espera a que Adrián copie las
+  transcripciones (`jacksbacktest.md`).
 
 - **Bots comunitarios:** les falta el objetivo de beneficio en %, el ADX de Wilder o la medida en M5;
   4 tienen dos lecturas y una mira el futuro (`piloto.md`).

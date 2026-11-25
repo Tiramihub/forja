@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.1",
+  "id": "wei-oro-asia",
+  "nombre": "Oro largo en la sesión de Asia (00:00 a 08:00 UTC)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "M30",
+  "excepcion_sin_stop": "Lectura directa de Wei (2026): la sesión de Asia hace el 77 % del rendimiento del oro y es positiva todos los años. Sin stop.",
+  "nodos": [
+    {
+      "id": "hora",
+      "tipo": "filtro.horario",
+      "entradas": {},
+      "params": {
+        "desde_hora": {
+          "valor": 23
+        },
+        "desde_minuto": {
+          "valor": 30
+        },
+        "hasta_hora": {
+          "valor": 24
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "utc"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "hora.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "sale",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 16
+        }
+      }
+    },
+    {
+      "id": "lote",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.01
+        }
+      }
+    }
+  ]
+}
