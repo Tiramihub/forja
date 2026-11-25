@@ -155,8 +155,9 @@ en cripto). Las fichas están en `fichas/`.
   vela, cierre a los 3 días.
   - **Lo que dice:** factor de beneficio de 1,40 en 10,5 años, acierto del 52-54 %, gana 6 de 11 años.
     Es la mejor de unas 49.700 variantes.
-  - **No montable:** faltan el stop y el objetivo en un precio del grafo y la aritmética del cuerpo
-    de la vela. El stop tiene dos lecturas (vela 1 o barrido).
+  - **No montable:** faltan el stop y el objetivo en un precio del grafo y el filtro de
+    beneficio/riesgo mínimo (la aritmética sí existe). El plan de la fase 22 los propone. El stop
+    tiene dos lecturas (vela 1 o barrido).
   - Es la regla de redes que mejor encaja con Forja (oro, D1, una operación al mes): con esos nodos
     se podría medir (`fichas/youtube/jack-crt-oro-d1.json`).
 - **Jack's Backtesting, los 10 indicadores de TradingView (2026-11-22).** Su propio resultado: los

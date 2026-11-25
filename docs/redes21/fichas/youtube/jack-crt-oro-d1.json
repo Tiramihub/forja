@@ -18,11 +18,11 @@
     "otras": "Riesgo del 5 % por operación en su backtest."
   },
   "montable": false,
-  "motivo": "Convención 6: faltan nodos. Forja no tiene stop ni objetivo puestos en un precio que da el grafo (solo a una distancia fija, en ATR o en R), ni aritmética para el cuerpo de la vela (|cierre − apertura| ≤ 0,4 × rango) o para el filtro objetivo ≥ 0,5 × riesgo. Convención 1, además: el stop tiene dos lecturas (extremo de la vela 1 en la regla dicha, extremo de la vela 2 en los ejemplos).",
+  "motivo": "Convención 6: faltan piezas. Forja no tiene stop ni objetivo puestos en un precio que da el grafo (solo a una distancia fija, en ATR, en % o en R), ni el filtro de no entrar si el objetivo queda a menos de la mitad del riesgo. La aritmética del cuerpo de la vela sí existe (matematica.operacion, absoluto, constante). Convención 1, además: el stop tiene dos lecturas (extremo de la vela 1 en la regla dicha, extremo de la vela 2 en los ejemplos). Corregido el 2026-11-25 tras la auditoría del plan de la fase 22, que propone esas piezas.",
   "piezas_que_faltan": [
     "Stop en un nivel de precio del grafo (el extremo de la vela 1 o de la vela 2), no a una distancia",
     "Objetivo en un nivel de precio del grafo (la mitad de la vela 1)",
-    "Aritmética de series: valor absoluto, resta y multiplicación por una constante (cuerpo ≤ 0,4 × rango; objetivo ≥ 0,5 × riesgo)"
+    "No entrar si la distancia al objetivo es menor que 0,5 × la distancia al stop, con el precio de llenado"
   ],
   "pruebas": 0,
   "nota_lookahead": "Ninguno en la regla: todo se decide al cierre de la vela 2 y se entra en la apertura de la 3. La cifra sí está inflada por la selección: es la mejor de unas 49.700 y la elige tras ver el forward."
