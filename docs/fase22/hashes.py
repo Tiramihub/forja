@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 """Fase 22: los tres hashes de cada grafo, antes y después de los nodos nuevos (ADR-0070).
 
 Recorre los grafos del repo (docs, tests) y los `estrategia.json` del almacén (los congelados y los
@@ -31,9 +32,13 @@ def _grafos(base: Path, patrones: list[str]) -> dict[str, list[str]]:
         for f in sorted(base.glob(pat)):
             try:
                 g = cargar_fichero(f)
-            except Exception:  # noqa: BLE001 - no es un grafo (o no se carga): no cuenta
+            except Exception:  # no es un grafo (o no se carga): no cuenta
                 continue
-            out[f.relative_to(base).as_posix()] = [hash_logica(g), hash_familia(g), hash_completo(g)]
+            out[f.relative_to(base).as_posix()] = [
+                hash_logica(g),
+                hash_familia(g),
+                hash_completo(g),
+            ]
     return out
 
 
@@ -51,8 +56,12 @@ def main() -> int:
     args = ap.parse_args()
     actual = {"repo": repo(), "almacen": almacen()}
     if args.guardar:
-        REPO.write_text(json.dumps(actual["repo"], indent=0, sort_keys=True) + "\n", encoding="utf-8")
-        ALMACEN.write_text(json.dumps(actual["almacen"], indent=0, sort_keys=True) + "\n", encoding="utf-8")
+        REPO.write_text(
+            json.dumps(actual["repo"], indent=0, sort_keys=True) + "\n", encoding="utf-8"
+        )
+        ALMACEN.write_text(
+            json.dumps(actual["almacen"], indent=0, sort_keys=True) + "\n", encoding="utf-8"
+        )
         print(f"repo: {len(actual['repo'])} grafos; almacén: {len(actual['almacen'])}")
         return 0
     malos = 0
