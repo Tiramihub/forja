@@ -1,0 +1,382 @@
+{
+  "schema_version": "1.1",
+  "id": "crt-oro-d1-b",
+  "nombre": "CRT en oro D1 (Jack's Backtesting), lectura B: stop en el extremo del barrido (sus ejemplos en vivo)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "D1",
+  "nodos": [
+    {
+      "id": "v1",
+      "tipo": "nivel.dia",
+      "entradas": {},
+      "params": {
+        "cual": {
+          "valor": "anterior"
+        },
+        "precio": {
+          "valor": "bid"
+        }
+      }
+    },
+    {
+      "id": "v1_apertura",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.open"
+      },
+      "params": {
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "v1_cierre",
+      "tipo": "logica.hace_n",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "barras": {
+          "valor": 1
+        }
+      }
+    },
+    {
+      "id": "cuerpo_signo",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "v1_cierre.valor",
+        "b": "v1_apertura.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "resta"
+        }
+      }
+    },
+    {
+      "id": "cuerpo",
+      "tipo": "matematica.absoluto",
+      "entradas": {
+        "serie": "cuerpo_signo.valor"
+      },
+      "params": {}
+    },
+    {
+      "id": "cuarenta",
+      "tipo": "matematica.constante",
+      "entradas": {},
+      "params": {
+        "valor": {
+          "valor": 0.4
+        }
+      }
+    },
+    {
+      "id": "tope_cuerpo",
+      "tipo": "matematica.operacion",
+      "entradas": {
+        "a": "v1.rango",
+        "b": "cuarenta.valor"
+      },
+      "params": {
+        "operacion": {
+          "valor": "producto"
+        }
+      }
+    },
+    {
+      "id": "doji",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "cuerpo.valor",
+        "b": "tope_cuerpo.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<="
+        }
+      }
+    },
+    {
+      "id": "cierra_sobre_minimo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "v1.minimo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "cierra_bajo_maximo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.close",
+        "b": "v1.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "cierra_dentro",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "cierra_sobre_minimo.senal",
+        "b": "cierra_bajo_maximo.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "rompe_minimo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.low",
+        "b": "v1.minimo"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "no_toca_maximo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.high",
+        "b": "v1.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "barre_minimo",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "rompe_minimo.senal",
+        "b": "no_toca_maximo.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "largo_a",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "doji.senal",
+        "b": "barre_minimo.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "senal_largo",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "largo_a.senal",
+        "b": "cierra_dentro.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "rompe_maximo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.high",
+        "b": "v1.maximo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "no_toca_minimo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "precio.low",
+        "b": "v1.minimo"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "barre_maximo",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "rompe_maximo.senal",
+        "b": "no_toca_minimo.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "corto_a",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "doji.senal",
+        "b": "barre_maximo.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "senal_corto",
+      "tipo": "logica.y",
+      "entradas": {
+        "a": "corto_a.senal",
+        "b": "cierra_dentro.senal"
+      },
+      "params": {}
+    },
+    {
+      "id": "orden_largo",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal_largo.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "stop_largo",
+      "tipo": "salida.stop_nivel",
+      "entradas": {
+        "orden": "orden_largo.orden",
+        "nivel_largo": "precio.low"
+      },
+      "params": {}
+    },
+    {
+      "id": "objetivo_largo",
+      "tipo": "salida.objetivo_nivel",
+      "entradas": {
+        "orden": "orden_largo.orden",
+        "nivel_largo": "v1.medio"
+      },
+      "params": {}
+    },
+    {
+      "id": "rr_largo",
+      "tipo": "guardian.rr_minimo",
+      "entradas": {
+        "orden": "orden_largo.orden"
+      },
+      "params": {
+        "minimo": {
+          "valor": 0.5
+        }
+      }
+    },
+    {
+      "id": "tiempo_largo",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden_largo.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "riesgo_largo",
+      "tipo": "riesgo.porcentaje",
+      "entradas": {
+        "orden": "orden_largo.orden"
+      },
+      "params": {
+        "riesgo_pct": {
+          "valor": 1.0
+        }
+      }
+    },
+    {
+      "id": "orden_corto",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "senal_corto.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "corto"
+        }
+      }
+    },
+    {
+      "id": "stop_corto",
+      "tipo": "salida.stop_nivel",
+      "entradas": {
+        "orden": "orden_corto.orden",
+        "nivel_corto": "precio.high"
+      },
+      "params": {}
+    },
+    {
+      "id": "objetivo_corto",
+      "tipo": "salida.objetivo_nivel",
+      "entradas": {
+        "orden": "orden_corto.orden",
+        "nivel_corto": "v1.medio"
+      },
+      "params": {}
+    },
+    {
+      "id": "rr_corto",
+      "tipo": "guardian.rr_minimo",
+      "entradas": {
+        "orden": "orden_corto.orden"
+      },
+      "params": {
+        "minimo": {
+          "valor": 0.5
+        }
+      }
+    },
+    {
+      "id": "tiempo_corto",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden_corto.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 3
+        }
+      }
+    },
+    {
+      "id": "riesgo_corto",
+      "tipo": "riesgo.porcentaje",
+      "entradas": {
+        "orden": "orden_corto.orden"
+      },
+      "params": {
+        "riesgo_pct": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}

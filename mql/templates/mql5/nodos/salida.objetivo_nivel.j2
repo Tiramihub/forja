@@ -1,0 +1,2 @@
+{# Objetivo en un nivel (ADR-0070): la distancia desde la entrada hasta el nivel de la barra cerrada, por delante de la entrada; -1 si falta o queda detras (no se entra). #}
+{% macro distancia(n) %}DistanciaNivel({{ n.extra["direccion"] }} == "largo" ? 1.0 : -1.0, entrada, {{ n.e.get("nivel_largo", "s_vacio") }}[0], {{ n.e.get("nivel_corto", "s_vacio") }}[0], false){% endmacro %}

@@ -156,6 +156,10 @@ EXPORTABLES = frozenset(
         "salida.stop_pct",
         "salida.tiempo",
         "salida.trailing_atr",
+        # Fase 22 (ADR-0070)
+        "salida.stop_nivel",
+        "salida.objetivo_nivel",
+        "guardian.rr_minimo",
     }
 )
 
@@ -287,7 +291,8 @@ def _nodos() -> list[TipoNodo]:
         TipoNodo(
             tipo="nivel.dia",
             categoria="nivel",
-            salidas={"maximo": P.PRECIO, "minimo": P.PRECIO, "rango": P.SERIE},
+            # «medio» (fase 22, ADR-0070): la mitad del día, PRECIO, para un objetivo en un nivel.
+            salidas={"maximo": P.PRECIO, "minimo": P.PRECIO, "rango": P.SERIE, "medio": P.PRECIO},
             params={
                 "cual": _opcion(
                     ("anterior", "en_curso"),
@@ -296,7 +301,10 @@ def _nodos() -> list[TipoNodo]:
                 ),
                 "precio": _precio(),
             },
-            descripcion="Máximo, mínimo y rango de un día del bróker, sobre la serie base.",
+            descripcion=(
+                "Máximo, mínimo, rango y mitad ((máximo + mínimo) / 2) de un día del bróker, "
+                "sobre la serie base."
+            ),
         )
     )
     n.append(
@@ -640,6 +648,27 @@ def _nodos() -> list[TipoNodo]:
             descripcion="Cierra en la apertura siguiente a la barra en que la señal es cierta.",
         )
     )
+    # Fase 22 (ADR-0070): stop y objetivo en un precio del grafo. Solo con orden.mercado (G17).
+    for nombre, es_stop, que in (
+        ("stop_nivel", True, "Stop"),
+        ("objetivo_nivel", False, "Objetivo"),
+    ):
+        n.append(
+            TipoNodo(
+                tipo=f"salida.{nombre}",
+                categoria="salida",
+                entradas={"orden": P.ORDEN},
+                entradas_opcionales={"nivel_largo": P.PRECIO, "nivel_corto": P.PRECIO},
+                es_stop=es_stop,
+                descripcion=(
+                    f"{que} en el precio del nivel, leído al cierre de la barra de la señal y fijo "
+                    "durante la operación (nivel_largo para los largos, nivel_corto para los "
+                    "cortos). Solo con orden.mercado. Si al llenar queda del lado equivocado (el "
+                    "stop en la entrada o más allá; el objetivo en la entrada o detrás), la orden "
+                    "no entra y se cuenta como «nivel del lado equivocado»."
+                ),
+            )
+        )
 
     # --- riesgo -----------------------------------------------------------------------
     n.append(
@@ -649,6 +678,21 @@ def _nodos() -> list[TipoNodo]:
             entradas={"orden": P.ORDEN},
             params={"lotes": _float(0.0001, 10_000.0, 0.1)},
             descripcion="Siempre el mismo tamaño.",
+        )
+    )
+    # Fase 22 (ADR-0070): beneficio/riesgo mínimo al llenar. Un nodo aparte (no un parámetro de
+    # la orden) para no cambiar el hash de ningún grafo registrado. Pide stop y objetivo (G17).
+    n.append(
+        TipoNodo(
+            tipo="guardian.rr_minimo",
+            categoria="guardian",
+            entradas={"orden": P.ORDEN},
+            params={"minimo": _float(0.01, 100.0, 1.0)},
+            descripcion=(
+                "No entra si, con el precio real de llenado y el stop ya ajustado al nivel mínimo "
+                "del bróker, la distancia al objetivo es menor que «minimo» veces la distancia al "
+                "stop. Se cuenta como «beneficio/riesgo mínimo». Solo con orden.mercado."
+            ),
         )
     )
     n.append(

@@ -6,6 +6,9 @@ Segunda versión (2026-11-24). La primera pasó por los dos auditores (diseño;
 hechos) y no se dio por buena; esta incorpora sus correcciones (al final) y **no ha pasado una segunda
 vuelta**. Va con ADR-0069 (aceptada), que pasa la escalera a la fase 22 y la operación a la 23.
 
+**Cerrada (2026-11-25, ADR-0070):** como tabla descriptiva; la puerta del paso 0 no dio paso. Lo que
+pase Adrián después se añade a `docs/redes21/tabla.md`.
+
 ## Por qué esta fase
 
 - Adrián ve en redes y en cursos a mucha gente que dice ganar, mientras que en Forja nada pasa. Quiere

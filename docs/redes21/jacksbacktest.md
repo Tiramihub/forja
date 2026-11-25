@@ -36,13 +36,17 @@ legalidad de `plan-fase-21.md`, autorizado por Adrián ese día. Fichas en `fich
   mitad del riesgo), cierre a los 3 días.
   - Dice: factor de beneficio de 1,40, acierto del 52-54 %, gana 6 de 11 años y drawdown del 40 % con
     un riesgo del 5 %.
-  - **No montable hoy:** Forja no tiene stop ni objetivo en un precio del grafo, ni aritmética para el
-    cuerpo de la vela. Además, el stop tiene dos lecturas: el extremo de la vela 1 en la regla
+  - **No montable hoy:** Forja no tiene stop ni objetivo en un precio del grafo, ni el filtro de
+    beneficio/riesgo mínimo. La aritmética del cuerpo de la vela sí existe (corregido el 2026-11-25).
+    El plan de la fase 22 propone esas piezas. Además, el stop tiene dos lecturas: el extremo de la vela 1 en la regla
     dicha y el del barrido en los ejemplos.
 - **Los 10 indicadores** (`jack-sr-rupturas-oro-h1.json`). **Su propio resultado es el patrón de la
   fase:** los 10, de serie, pierden con costes (factor de 0,74 a 0,88); varios ganan antes de
   comisiones y cuanto más baja la temporalidad, más pierden. El ganador (soportes y resistencias de
   LuxAlgo, oro H1, factor 1,25) es el mejor de 300 pruebas, sale de TradingView (fuera desde la fase
   15) y le faltan nodos.
+
+**Medida en la fase 22** (`docs/fase22/informe.md`): la lectura principal (B) da un factor de 1,24
+sin costes y de 0,79 con ellos. No aguanta los costes.
 
 Resultados sobre datos pasados.

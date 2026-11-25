@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G16).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G17).
 
 | Código | Regla |
 |---|---|
@@ -19,6 +19,7 @@
 | G14 | la coma en papel del Self-Healer solo va en órdenes a mercado con stop y objetivo |
 | G15 | un modelo congelado es de su tipo de nodo y tiene tantos rasgos como entradas conectadas |
 | G16 | los escalones del kill switch con umbral van de menor a mayor y tienen acción |
+| G17 | niveles y beneficio/riesgo mínimo solo con orden.mercado y su dirección (ADR-0070) |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -162,7 +163,7 @@ class _Contexto:
 
 
 def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
-    """Aplica las reglas G01-G16 a un grafo que ya pasó el esquema Pydantic."""
+    """Aplica las reglas G01-G17 a un grafo que ya pasó el esquema Pydantic."""
     ctx = _Contexto(grafo, catalogo)
     _g01_ids(ctx)
     _g02_tipos(ctx)
@@ -177,6 +178,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g14_coma(ctx)
     _g15_modelo(ctx)
     _g16_kill_switch(ctx)
+    _g17_niveles(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -457,6 +459,48 @@ def _g16_kill_switch(ctx: _Contexto) -> None:
             if a is not None and getattr(a, "valor", None) == "ninguna":
                 ctx.error("G16", n.id, f"el escalón {i} tiene umbral y ninguna acción")
             previo = max(previo, umbral)
+
+
+_NIVELES = ("salida.stop_nivel", "salida.objetivo_nivel")
+_OBJETIVOS = ("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r",
+              "salida.objetivo_nivel")  # fmt: skip
+
+
+def _g17_niveles(ctx: _Contexto) -> None:
+    """Fase 22 (ADR-0070): el stop y el objetivo en un nivel y el beneficio/riesgo mínimo solo con
+    orden.mercado (una pendiente se llena barras después y el EA no puede aplicar el mínimo antes);
+    cada nivel con la entrada que pide la dirección de la orden; el mínimo, con stop y objetivo."""
+    colgados: dict[str, list[Nodo]] = {}
+    for n in ctx.grafo.nodos:
+        ref = n.entradas.get("orden")
+        origen = ctx.origen_en_grafo(ref) if ref is not None else None
+        if origen is not None:
+            colgados.setdefault(origen, []).append(n)
+    for orden, nodos in sorted(colgados.items()):
+        nuevos = [n for n in nodos if n.tipo in (*_NIVELES, "guardian.rr_minimo")]
+        if not nuevos:
+            continue
+        o = ctx.nodos.get(orden)
+        if o is None or o.tipo != "orden.mercado":
+            for n in nuevos:
+                ctx.error("G17", n.id, f"{n.tipo} solo vale con orden.mercado")
+            continue
+        p = o.params.get("direccion")
+        direccion = str(p.valor) if p is not None else "largo"
+        pide = {"largo": ("nivel_largo",), "corto": ("nivel_corto",),
+                "ambos": ("nivel_largo", "nivel_corto")}.get(direccion, ())  # fmt: skip
+        for n in nuevos:
+            if n.tipo in _NIVELES:
+                for e in pide:
+                    if e not in n.entradas:
+                        ctx.error("G17", n.id, f"la orden {orden} es {direccion}: falta {e}")
+        if any(n.tipo == "guardian.rr_minimo" for n in nuevos):
+            tiene_stop = any((t := ctx.tipos.get(n.id)) is not None and t.es_stop for n in nodos)
+            tiene_objetivo = any(n.tipo in _OBJETIVOS for n in nodos)
+            if not (tiene_stop and tiene_objetivo):
+                rr = next(n for n in nuevos if n.tipo == "guardian.rr_minimo")
+                ctx.error("G17", rr.id, f"guardian.rr_minimo pide un stop y un objetivo en la "
+                          f"orden {orden}")  # fmt: skip
 
 
 def _g08_g09_ordenes(ctx: _Contexto) -> None:

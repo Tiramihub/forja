@@ -174,24 +174,15 @@ def test_g05_serie_en_senal(grafo_valido: dict[str, Any]) -> None:
 
 
 def test_g05_oscilador_no_es_precio(grafo_valido: dict[str, Any]) -> None:
-    """Una SERIE (p. ej. un RSI) no puede alimentar una entrada PRECIO."""
-    catalogo = CATALOGO.copia()
-    catalogo.registrar(
-        TipoNodo(
-            tipo="salida.stop_nivel",
-            categoria="salida",
-            entradas={"orden": TipoPuerto.ORDEN, "nivel": TipoPuerto.PRECIO},
-            es_stop=True,
-            descripcion="Stop en un nivel de precio (prueba)",
-        )
-    )
+    """Una SERIE (p. ej. una EMA) no puede alimentar una entrada PRECIO: el nivel de
+    `salida.stop_nivel` (ADR-0013, ADR-0070)."""
     stop = nodo(grafo_valido, "stop")
     stop["tipo"] = "salida.stop_nivel"
     stop["params"] = {}
-    stop["entradas"]["nivel"] = "ema_lenta"
-    assert codigos(grafo_valido, catalogo) == ["G05"]
-    stop["entradas"]["nivel"] = "precio.low"
-    assert codigos(grafo_valido, catalogo) == []
+    stop["entradas"]["nivel_largo"] = "ema_lenta"
+    assert codigos(grafo_valido) == ["G05"]
+    stop["entradas"]["nivel_largo"] = "precio.low"
+    assert codigos(grafo_valido) == []
 
 
 def test_g06_informa_del_recorrido() -> None:

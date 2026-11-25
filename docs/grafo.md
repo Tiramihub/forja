@@ -102,6 +102,7 @@ español). `cargar(dict | texto)` migra, valida y lanza `GrafoInvalido` con todo
 | G09 | Cada orden tiene al menos un stop (`es_stop` en el catálogo), o el grafo tiene `excepcion_sin_stop` no vacío. Un riesgo con `requiere_stop` (como `riesgo.porcentaje`, que calcula el tamaño desde la distancia al stop) exige stop aunque haya excepción. |
 | G10 | Parámetros: conocidos, del tipo correcto, enteros si el catálogo lo pide, dentro del rango del catálogo (valor, min y max) y coherentes consigo mismos. Un parámetro sin valor por defecto es obligatorio. Los números van dentro de ±1e12. Un optimizable necesita al menos dos puntos en su rejilla y un paso que se pueda representar con exactitud (como mucho 2^52 · 1e-9 pasos). |
 | G11 | Ningún nodo que repinta. El catálogo obliga a declarar su variante confirmada, y el error la nombra. |
+| G17 | **(ADR-0070)** `salida.stop_nivel`, `salida.objetivo_nivel` y `guardian.rr_minimo` solo cuelgan de un `orden.mercado`; cada nivel lleva la entrada que pide la dirección de su orden (`nivel_largo` para los largos, `nivel_corto` para los cortos); `guardian.rr_minimo` exige un stop y un objetivo en la misma orden. |
 
 **Evitar errores en cadena:**
 - Un nodo de tipo desconocido no genera además errores de puertos.
@@ -123,6 +124,22 @@ En la Fase 0 solo están:
   `riesgo.porcentaje`.
 
 Las fórmulas llegan en la fase 1.
+
+### Stop y objetivo en un precio (fase 22, ADR-0070)
+
+- **`salida.stop_nivel` y `salida.objetivo_nivel`:** el stop o el objetivo en el precio que da un puerto
+  PRECIO del grafo (ADR-0013: nunca un oscilador), leído al cierre de la barra de la señal y fijo
+  durante la operación. Solo con `orden.mercado`.
+  - Si al llenar queda del lado equivocado (un largo con el stop en la entrada o por encima; un
+    objetivo en la entrada o detrás), la orden no entra: descarte `nivel_del_lado_equivocado`.
+  - Sin valor (el calentamiento): descarte `orden_sin_nivel`, como hasta ahora.
+  - El nivel mínimo de stops del bróker se aplica como en los demás stops.
+- **`guardian.rr_minimo`** (`minimo`): no entra si la distancia al objetivo es menor que `minimo` veces la
+  distancia al stop, con el precio real de llenado y el stop ya ajustado. Descarte
+  `beneficio_riesgo_minimo`. Es un nodo aparte, no un parámetro de la orden, para no cambiar el hash
+  de ningún grafo.
+- **`nivel.dia.medio`:** (máximo + mínimo) / 2 del día, PRECIO. El EA solo lo calcula si alguien lo
+  lee.
 
 ## Hashes
 

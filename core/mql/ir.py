@@ -192,6 +192,7 @@ class OrdenIR:
     sanador: NodoIR | None = None  # Guardian: Self-Healer (ADR-0044)
     prop: NodoIR | None = None  # Guardian: límites de prop firm (de toda la estrategia)
     ks: NodoIR | None = None  # Guardian: kill switch en escalones (de toda la cuenta)
+    rr: NodoIR | None = None  # beneficio/riesgo mínimo al llenar (ADR-0070); no es una pausa
 
     @property
     def guardian(self) -> bool:
@@ -227,6 +228,16 @@ class EaIR:
     ventanas: list[str]  # inputs que se suman a la profundidad al iniciar
     magico: int
     gestion: list[NodoIR] = field(default_factory=list)  # si no está vacío, el EA es un gestor
+
+    @property
+    def usa_niveles(self) -> bool:
+        """Alguna orden con el stop o el objetivo en un nivel (ADR-0070): solo entonces el EA
+        lleva sus funciones, y los EA de antes no cambian."""
+        return any(
+            (o.stop is not None and o.stop.tipo == "salida.stop_nivel")
+            or (o.objetivo is not None and o.objetivo.tipo == "salida.objetivo_nivel")
+            for o in self.ordenes
+        )
 
 
 def _array(nodo: str, puerto: str) -> str:
@@ -273,6 +284,10 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
 
     fuentes: dict[str, str] = {}
     nodos: dict[str, NodoIR] = {}
+    # Los puertos que alguien lee: «medio» de nivel.dia (ADR-0070) solo existe si se usa, para que
+    # los EA de antes no cambien.
+    leidos = {partes for m in grafo.nodos for ref in m.entradas.values()
+              if (partes := partir_referencia(ref)) is not None}  # fmt: skip
     for n in orden_topologico(grafo):
         _comprobar_sin_equivalente(n)
         tipo = catalogo.obtener(n.tipo)
@@ -297,6 +312,8 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             salidas = {"atr": _array(n.id, "atr")}
         if n.tipo in GUARDIAN_SERIE:
             salidas = {p: _array(n.id, p) for p in GUARDIAN_SERIE[n.tipo]}
+        if n.tipo == "nivel.dia" and (n.id, "medio") not in leidos:
+            salidas.pop("medio", None)
         nodos[n.id] = NodoIR(
             id=n.id,
             tipo=n.tipo,
@@ -352,8 +369,15 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 nodo=nodos[n.id],
                 indice=len(ordenes),
                 riesgo=nodos[riesgo.id],
-                stop=uno("salida.stop_fijo", "salida.stop_atr", "salida.stop_pct"),
-                objetivo=uno("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r"),
+                stop=uno(
+                    "salida.stop_fijo", "salida.stop_atr", "salida.stop_pct", "salida.stop_nivel"
+                ),
+                objetivo=uno(
+                    "salida.objetivo_fijo",
+                    "salida.objetivo_atr",
+                    "salida.objetivo_r",
+                    "salida.objetivo_nivel",
+                ),
                 trailing=uno("salida.trailing_atr"),
                 breakeven=uno("salida.breakeven"),
                 parcial=uno("salida.parcial"),
@@ -369,8 +393,12 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                 sanador=uno("guardian.self_healer"),
                 prop=uno("guardian.prop_firm"),
                 ks=uno("guardian.kill_switch"),
+                rr=uno("guardian.rr_minimo"),
             )
         )
+        for m in enganchados:  # el nivel de su dirección (ADR-0070)
+            if m.tipo in ("salida.stop_nivel", "salida.objetivo_nivel"):
+                nodos[m.id].extra["direccion"] = nodos[n.id].p["direccion"]
 
     series = [
         nodos[n.id]

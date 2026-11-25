@@ -60,11 +60,15 @@ SIN_CASILLA = 9
 GUARDIAN = 10
 PAPEL_ENTRADA = 11  # Self-Healer en coma (ADR-0044): la entrada va en papel
 PAPEL_CIERRE = 12  # y su cierre, con el bruto en papel
+# Fase 22 (ADR-0070): un stop o un objetivo en un nivel del lado equivocado al llenar, y una
+# entrada con el beneficio/riesgo por debajo del mínimo de guardian.rr_minimo.
+NIVEL_LADO = 13
+RR_MINIMO = 14
 # Contadores (plan de la fase 14, §2): las últimas N_CONT filas de la tabla de eventos no son
 # eventos. La fila `código` cuenta cada evento de ese código, quepa o no en la tabla; las dos
 # últimas, los episodios de rechazo por lote y por margen (una señal que se reintenta barra tras
 # barra es un solo episodio).
-N_COD = 13
+N_COD = 15
 C_EPI_LOTE = N_COD
 C_EPI_MARGEN = N_COD + 1
 N_CONT = N_COD + 2
@@ -81,6 +85,8 @@ EVENTOS = {
     GUARDIAN: "pausa_del_guardian",
     PAPEL_ENTRADA: "entrada_en_papel",
     PAPEL_CIERRE: "cierre_en_papel",
+    NIVEL_LADO: "nivel_del_lado_equivocado",
+    RR_MINIMO: "beneficio_riesgo_minimo",
 }
 
 # Columnas de la tabla de operaciones.
@@ -123,7 +129,8 @@ R_K_FRACCION, R_K_PISO = 9, 10  # Kelly: la fracción y el riesgo mínimo, en %
 # Self-Healer: profit factor y acierto mínimos, y los factores del lote y del stop si se degrada.
 R_SH_PF, R_SH_ACIERTO, R_SH_LOTE, R_SH_STOP = 11, 12, 13, 14
 R_SH_COMA = 15  # profit factor por debajo del cual pasa a coma en papel; 0: sin coma
-N_REAL = 16
+R_RR_MIN = 16  # guardian.rr_minimo (ADR-0070); 0: sin él
+N_REAL = 17
 # Los cierres de cada orden que se guardan para el Kelly (la ventana máxima del nodo).
 K_MAX = 500
 
@@ -1059,6 +1066,16 @@ def simular(
                 dist = s_val[o, j_sen]
             elif s_modo == 2:
                 dist = s_val[o, j_sen] / 100.0 * entrada
+            elif s_modo == 3:
+                # Stop en un nivel (ADR-0070): el precio de la barra de la señal, fijo.
+                nivel_sl = s_val[o, j_sen]
+                if not np.isfinite(nivel_sl):
+                    n_ev = _evento(ev, n_ev, k, SIN_NIVEL, o, entrada)
+                    continue
+                dist = dd * (entrada - nivel_sl)
+                if dist <= 0:
+                    n_ev = _evento(ev, n_ev, k, NIVEL_LADO, o, entrada)
+                    continue
             if degradada:
                 dist *= o_real[o, R_SH_STOP]  # el Self-Healer ajusta el stop
             sl = -INF * dd
@@ -1082,6 +1099,17 @@ def simular(
                 tp = entrada + dd * t_val[o, j_sen]
             elif t_modo == 2 and s_modo > 0:
                 tp = entrada + dd * t_val[o, j_sen] * dist
+            elif t_modo == 3:
+                # Objetivo en un nivel (ADR-0070): tiene que quedar por delante de la entrada.
+                tp = t_val[o, j_sen]
+                if dd * (tp - entrada) <= 0:
+                    n_ev = _evento(ev, n_ev, k, NIVEL_LADO, o, entrada)
+                    continue
+            rr_min = o_real[o, R_RR_MIN]
+            if rr_min > 0.0 and dd * (tp - entrada) < rr_min * dist:
+                # Con el llenado real y el stop ya ajustado al nivel mínimo (ADR-0070).
+                n_ev = _evento(ev, n_ev, k, RR_MINIMO, o, entrada)
+                continue
             r_modo = o_int[o, I_R_MODO]
             r_val = o_real[o, R_R_VAL]
             if r_modo == 0:

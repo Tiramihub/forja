@@ -17,13 +17,14 @@
     "stop": "Dicho en la regla: «en el lado opuesto, el máximo o el mínimo de la vela número uno». En los dos ejemplos en vivo: «justo por encima del máximo del barrido» y «debajo del barrido» (el extremo de la vela 2).",
     "otras": "Riesgo del 5 % por operación en su backtest."
   },
-  "montable": false,
-  "motivo": "Convención 6: faltan nodos. Forja no tiene stop ni objetivo puestos en un precio que da el grafo (solo a una distancia fija, en ATR o en R), ni aritmética para el cuerpo de la vela (|cierre − apertura| ≤ 0,4 × rango) o para el filtro objetivo ≥ 0,5 × riesgo. Convención 1, además: el stop tiene dos lecturas (extremo de la vela 1 en la regla dicha, extremo de la vela 2 en los ejemplos).",
+  "montable": true,
+  "motivo": "Montable desde la fase 22 (ADR-0070) con salida.stop_nivel, salida.objetivo_nivel y guardian.rr_minimo. El stop tiene dos lecturas: se miden las dos (cambio de la convención 1) y la principal, elegida sin mirar resultados, es la B (stop detrás del barrido). Antes de la fase 22: no montable por falta de esas piezas.",
   "piezas_que_faltan": [
     "Stop en un nivel de precio del grafo (el extremo de la vela 1 o de la vela 2), no a una distancia",
     "Objetivo en un nivel de precio del grafo (la mitad de la vela 1)",
-    "Aritmética de series: valor absoluto, resta y multiplicación por una constante (cuerpo ≤ 0,4 × rango; objetivo ≥ 0,5 × riesgo)"
+    "No entrar si la distancia al objetivo es menor que 0,5 × la distancia al stop, con el precio de llenado"
   ],
-  "pruebas": 0,
-  "nota_lookahead": "Ninguno en la regla: todo se decide al cierre de la vela 2 y se entra en la apertura de la 3. La cifra sí está inflada por la selección: es la mejor de unas 49.700 y la elige tras ver el forward."
+  "pruebas": 4,
+  "nota_lookahead": "Ninguno en la regla: todo se decide al cierre de la vela 2 y se entra en la apertura de la 3. La cifra sí está inflada por la selección: es la mejor de unas 49.700 y la elige tras ver el forward.",
+  "resultado": "docs/fase22/informe.md: B con costes, factor 0,79 y −0,12 R (169 operaciones, 2004-2017); sin costes, factor 1,24 (percentil 97 frente al azar). A pierde incluso sin costes."
 }

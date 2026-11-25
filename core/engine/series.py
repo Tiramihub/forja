@@ -239,7 +239,7 @@ def _nivel_dia(m: Mercado, e: dict[str, np.ndarray], p: dict[str, Any]) -> Salid
             acum_h[a:b] = np.maximum.accumulate(h[a:b])
             acum_l[a:b] = np.minimum.accumulate(lo[a:b])
         alto, bajo = acum_h[u], acum_l[u]
-    return {"maximo": alto, "minimo": bajo, "rango": alto - bajo}
+    return {"maximo": alto, "minimo": bajo, "rango": alto - bajo, "medio": (alto + bajo) / 2.0}
 
 
 @evaluador("nivel.rango_sesion")
