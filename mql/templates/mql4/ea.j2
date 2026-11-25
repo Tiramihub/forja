@@ -76,6 +76,23 @@ bool Valido(const double x)
   {
    return x != EMPTY_VALUE && MathIsValidNumber(x);
   }
+{% if ea.usa_niveles %}
+
+//+------------------------------------------------------------------+
+//| Distancia a un stop o a un objetivo en un nivel (ADR-0070): el   |
+//| nivel de la barra cerrada en la direccion de la orden; -1 si     |
+//| falta o queda del lado equivocado, y entonces no se entra.       |
+//+------------------------------------------------------------------+
+double DistanciaNivel(const double sentido, const double entrada, const double nivel_largo,
+                      const double nivel_corto, const bool es_stop)
+  {
+   double nivel = sentido > 0.0 ? nivel_largo : nivel_corto;
+   if(!Valido(nivel))
+      return -1.0;
+   double d = es_stop ? sentido * (entrada - nivel) : sentido * (nivel - entrada);
+   return d > 0.0 ? d : -1.0;
+  }
+{% endif %}
 
 long DiaDe(const datetime t)
   {
@@ -686,6 +703,11 @@ void Entradas()
       dist = AjustarStop(dist_stop);
       dist_objetivo = {{ macro(o.objetivo, "distancia") if o.objetivo and o.objetivo.tipo != "salida.objetivo_r" else "0.0" }};
       r_objetivo = {{ o.objetivo.p["multiplo"] if o.objetivo and o.objetivo.tipo == "salida.objetivo_r" else "0.0" }};
+{% if o.rr %}
+      // beneficio/riesgo minimo con el llenado y el stop ya ajustado (ADR-0070)
+      if(dist_stop >= 0.0 && dist_objetivo >= 0.0 && (r_objetivo > 0.0 ? r_objetivo * dist : dist_objetivo) < {{ o.rr.p["minimo"] }} * dist)
+         dist_objetivo = -1.0;
+{% endif %}
       if(dist_stop >= 0.0 && dist_objetivo >= 0.0)  // sin el stop o el objetivo pedidos no se entra
         {
 {% if o.clase == "mercado" %}

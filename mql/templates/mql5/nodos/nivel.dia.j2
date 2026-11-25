@@ -48,6 +48,9 @@
        {{ n.salidas["maximo"] }}[i] = alto;
        {{ n.salidas["minimo"] }}[i] = bajo;
        {{ n.salidas["rango"] }}[i] = (Valido(alto) && Valido(bajo)) ? alto - bajo : EMPTY_VALUE;
+{% if "medio" in n.salidas %}
+       {{ n.salidas["medio"] }}[i] = (Valido(alto) && Valido(bajo)) ? (alto + bajo) / 2.0 : EMPTY_VALUE;
+{% endif %}
       }
    }
 {% endmacro %}

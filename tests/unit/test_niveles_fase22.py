@@ -71,7 +71,7 @@ def _grafo(stop: str | None, objetivo: str | None, rr: float | None = None,
          "params": {"direccion": {"valor": direccion}}},
         {"id": "riesgo", "tipo": "riesgo.porcentaje", "entradas": {"orden": "entrada.orden"},
          "params": {"riesgo_pct": {"valor": 1.0}}},
-        {"id": "tiempo", "tipo": "salida.tiempo", "entradas": {"orden": "entrada.orden"},
+        {"id": "sale", "tipo": "salida.tiempo", "entradas": {"orden": "entrada.orden"},
          "params": {"modo": {"valor": "barras"}, "barras": {"valor": 6}}},
     ]  # fmt: skip
     if orden != "orden.mercado":
@@ -169,7 +169,8 @@ def test_un_nivel_del_lado_equivocado_no_entra_y_se_cuenta() -> None:
     r2 = ejecutar(cargar(json.dumps(_grafo("v1.minimo", "v1.minimo"))), m, Config())
     assert r2.operaciones.num_rows == 0
     assert r2.descartes["nivel_del_lado_equivocado"] > 0
-    assert r2.descartes["orden_sin_nivel"] == 0
+    # «sin nivel» solo en el calentamiento (el primer día no hay día anterior), igual en los dos
+    assert r2.descartes["orden_sin_nivel"] == r.descartes["orden_sin_nivel"]
 
 
 def test_el_beneficio_riesgo_minimo_descarta_y_se_cuenta() -> None:

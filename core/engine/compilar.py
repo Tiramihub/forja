@@ -235,6 +235,15 @@ def anomalias(m: Mercado, q: dict[str, Any]) -> np.ndarray:
     return fuera
 
 
+def _nivel_de(nodo: Nodo, direccion: int, resolver: Any) -> np.ndarray:
+    """El nivel de un stop u objetivo en un precio (ADR-0070) para la dirección de su orden a
+    mercado: nivel_largo para los largos, nivel_corto para los cortos (G17)."""
+    entrada = {1: "nivel_largo", -1: "nivel_corto"}.get(int(direccion))
+    if entrada is None or entrada not in nodo.entradas:
+        raise ErrorCompilacion(f"{nodo.id}: falta el nivel de la dirección de su orden")
+    return np.asarray(resolver(nodo.entradas[entrada]), dtype=np.float64)
+
+
 def compilar(
     grafo: Grafo,
     m: Mercado,
@@ -305,7 +314,8 @@ def compilar(
         for nodo in enganchados[orden.id]:
             q = _params(nodo)
             nombre = nodo.tipo
-            if nombre in ("salida.stop_fijo", "salida.stop_atr", "salida.stop_pct"):
+            if nombre in ("salida.stop_fijo", "salida.stop_atr", "salida.stop_pct",
+                          "salida.stop_nivel"):  # fmt: skip
                 if stop_inicial is not None:
                     raise ErrorCompilacion(f"{orden.id}: solo admite un stop inicial")
                 stop_inicial = nodo
@@ -316,10 +326,14 @@ def compilar(
                 elif nombre == "salida.stop_atr":
                     o_int[i, nu.I_S_MODO] = 1
                     s_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
+                elif nombre == "salida.stop_nivel":
+                    o_int[i, nu.I_S_MODO] = 3  # el nivel de cada barra (ADR-0070)
+                    s_val[i] = _nivel_de(nodo, o_int[i, nu.I_DIR], resolver)
                 else:
                     o_int[i, nu.I_S_MODO] = 2
                     s_val[i] = float(q["pct"])
-            elif nombre in ("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r"):
+            elif nombre in ("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r",
+                            "salida.objetivo_nivel"):  # fmt: skip
                 if o_int[i, nu.I_T_MODO] != 0:
                     raise ErrorCompilacion(f"{orden.id}: solo admite un objetivo")
                 if nombre == "salida.objetivo_fijo":
@@ -329,6 +343,9 @@ def compilar(
                 elif nombre == "salida.objetivo_atr":
                     o_int[i, nu.I_T_MODO] = 1
                     t_val[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
+                elif nombre == "salida.objetivo_nivel":
+                    o_int[i, nu.I_T_MODO] = 3  # el nivel de cada barra (ADR-0070)
+                    t_val[i] = _nivel_de(nodo, o_int[i, nu.I_DIR], resolver)
                 else:
                     o_int[i, nu.I_T_MODO] = 2
                     t_val[i] = float(q["multiplo"])
@@ -377,6 +394,8 @@ def compilar(
                 if q["cerrar"] == "si":  # sale en la apertura de la primera barra de la ventana
                     o_int[i, nu.I_CONTRARIA] = 1
                     co_senal[i] |= en_ventana
+            elif nombre == "guardian.rr_minimo":
+                o_real[i, nu.R_RR_MIN] = float(q["minimo"])
             elif nombre == "guardian.anomalias":
                 g_bloqueo[i] |= anomalias(m, q)
             elif nombre == "riesgo.lote_fijo":

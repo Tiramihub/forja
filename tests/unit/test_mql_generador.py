@@ -80,6 +80,8 @@ CUBIERTAS = {
     "45_pattern_scalp",
     "46_filtro_calendario",
     "47_rango_sesion",
+    "48_crt_niveles_a",
+    "49_crt_niveles_b",
 }
 # Lo que solo se exporta a MQL5, de momento (MQL4 lo rechaza con un error claro).
 SOLO_MQL5 = {"36_self_healer", "37_coma_en_papel", "40_lstm"}

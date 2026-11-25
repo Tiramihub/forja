@@ -30,7 +30,7 @@ ModoLotes = Literal["reales", "exactos"]
 LOTE_EXACTO = 1e-9  # el mínimo y el paso con lotes exactos
 # Lo que el motor descarta y hay que enseñar: el nombre de cada evento que cuenta.
 DESCARTES = (nu.RECHAZO_LOTE, nu.RECHAZO_MARGEN, nu.OCO_AMBIGUO, nu.SIN_NIVEL, nu.MAX_POS,
-             nu.CANCELADA)  # fmt: skip
+             nu.CANCELADA, nu.NIVEL_LADO, nu.RR_MINIMO)  # fmt: skip
 # El valor de cada modo si no se dice otro: el de `spread` es el de por defecto de la cuenta
 # (ADR-0034); los demás, el de siempre.
 SLIPPAGE_VALOR: dict[str, float] = {"spread": 0.25, "fijo": 1.0, "aleatorio": 1.0, "atr": 1.0}
@@ -293,6 +293,12 @@ def aviso_descartes(d: dict[str, int]) -> str | None:
         partes.append(f"{d['oco_ambiguo_descartado']} OCO con los dos niveles tocados")
     if d.get("orden_sin_nivel"):
         partes.append(f"{d['orden_sin_nivel']} órdenes sin nivel")
+    if d.get("nivel_del_lado_equivocado"):
+        partes.append(f"{d['nivel_del_lado_equivocado']} órdenes con el stop o el objetivo del "
+                      "lado equivocado")  # fmt: skip
+    if d.get("beneficio_riesgo_minimo"):
+        partes.append(f"{d['beneficio_riesgo_minimo']} entradas por debajo del beneficio/riesgo "
+                      "mínimo")  # fmt: skip
     return f"El motor descartó {', '.join(partes)}." if partes else None
 
 

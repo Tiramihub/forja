@@ -1,4 +1,3 @@
-# ruff: noqa: E501
 """Fase 22: los tres hashes de cada grafo, antes y después de los nodos nuevos (ADR-0070).
 
 Recorre los grafos del repo (docs, tests) y los `estrategia.json` del almacén (los congelados y los
