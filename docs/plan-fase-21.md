@@ -191,5 +191,8 @@ Dos auditores (diseño; hechos). Lo que cambió:
   de cripto** gastarían el tramo limpio: fuera.
 - **Legalidad:** las transcripciones de YouTube las copia Adrián a mano; los cursos, solo los suyos y
   copiados por él; la licencia de arXiv se comprueba antes.
+  - **Cambio (2026-11-25, lo pide Adrián):** el agente puede leer la transcripción de un vídeo que
+    pase Adrián en el panel «Transcripción» de YouTube, en el navegador de la app, como la vería quien
+    mira el vídeo. Vídeo a vídeo, sin yt-dlp, sin API y sin recorrer canales enteros.
 - **Hechos:** el corte de 2018 es el del spot de la fase 18 (no tenía fuente en la primera versión).
   TradingView y MQL5 estaban fuera por la fase 15, no por la 16. El flujo spot no mide M5 todavía.

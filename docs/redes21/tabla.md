@@ -13,7 +13,7 @@ en cripto). Las fichas están en `fichas/`.
 | *151 Trading Strategies* (índice) | ~150 | 0 | 0 | — |
 | Estudios académicos de cripto (búsqueda propia) | 3 | 2 | 2 | **1, sin significación** |
 | Estudios académicos de índices y oro (búsqueda propia) | 4 | 3 (4 reglas) | 4 reglas, 7 medidas | 0 |
-| Lo que pasa Adrián: canal de YouTube Jack's Backtesting | 24 títulos | — (faltan las transcripciones) | 0 | — |
+| Lo que pasa Adrián: canal de YouTube Jack's Backtesting | 24 títulos, 2 transcripciones | 0 (faltan nodos) | 0 | — |
 
 ## Las medidas
 
@@ -150,8 +150,19 @@ en cripto). Las fichas están en `fichas/`.
   oro se mueve en los 4 minutos tras el inicio del fixing de Londres de la tarde, y las primeras
   operaciones predicen su dirección. **No montable:** hace falta saber hacia dónde va el fixing (el
   flujo de órdenes del propio fixing), y el fixing cambió en 2015.
-- **Jack's Backtesting (YouTube):** las reglas están en el audio; espera a que Adrián copie las
-  transcripciones (`jacksbacktest.md`).
+- **Jack's Backtesting (YouTube), CRT en oro D1 (2026-11-19).** Regla completa: doji, barrido al día
+  siguiente con cierre dentro, entrada en contra el tercer día, objetivo en la mitad de la primera
+  vela, cierre a los 3 días.
+  - **Lo que dice:** factor de beneficio de 1,40 en 10,5 años, acierto del 52-54 %, gana 6 de 11 años.
+    Es la mejor de unas 49.700 variantes.
+  - **No montable:** faltan el stop y el objetivo en un precio del grafo y la aritmética del cuerpo
+    de la vela. El stop tiene dos lecturas (vela 1 o barrido).
+  - Es la regla de redes que mejor encaja con Forja (oro, D1, una operación al mes): con esos nodos
+    se podría medir (`fichas/youtube/jack-crt-oro-d1.json`).
+- **Jack's Backtesting, los 10 indicadores de TradingView (2026-11-22).** Su propio resultado: los
+  10, de serie y con costes, pierden (factor de 0,74 a 0,88), aunque varios ganan antes de comisiones.
+  El ganador (LuxAlgo, oro H1, factor 1,25, el mejor de 300) es de TradingView y le faltan nodos
+  (`fichas/youtube/jack-sr-rupturas-oro-h1.json`).
 
 - **Bots comunitarios:** les falta el objetivo de beneficio en %, el ADX de Wilder o la medida en M5;
   4 tienen dos lecturas y una mira el futuro (`piloto.md`).
