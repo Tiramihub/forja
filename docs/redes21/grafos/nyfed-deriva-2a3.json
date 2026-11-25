@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.1",
+  "id": "nyfed-deriva-2a3",
+  "nombre": "S&P 500 largo de 2:00 a 3:00 (Nueva York)",
+  "simbolo_por_defecto": "ES",
+  "timeframe": "M30",
+  "excepcion_sin_stop": "Regla de los autores (Boyarchenko, Larsen y Whelan, 2020): largo una hora, sin stop.",
+  "nodos": [
+    {
+      "id": "hora",
+      "tipo": "filtro.horario",
+      "entradas": {},
+      "params": {
+        "desde_hora": {
+          "valor": 1
+        },
+        "desde_minuto": {
+          "valor": 30
+        },
+        "hasta_hora": {
+          "valor": 2
+        },
+        "hasta_minuto": {
+          "valor": 0
+        },
+        "reloj": {
+          "valor": "nueva_york"
+        }
+      }
+    },
+    {
+      "id": "orden",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "hora.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "sale",
+      "tipo": "salida.tiempo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "modo": {
+          "valor": "barras"
+        },
+        "barras": {
+          "valor": 2
+        }
+      }
+    },
+    {
+      "id": "lote",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "orden.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 1.0
+        }
+      }
+    }
+  ]
+}
