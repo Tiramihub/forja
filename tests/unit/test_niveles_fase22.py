@@ -248,3 +248,19 @@ def test_los_hashes_de_los_grafos_del_repo_no_cambian() -> None:
     for rel, (hl, hf, hc) in antes.items():
         g = cargar_fichero(RAIZ / rel)
         assert (hash_logica(g), hash_familia(g), hash_completo(g)) == (hl, hf, hc), rel
+
+
+def test_sin_el_nivel_del_otro_lado_no_hay_espejo() -> None:
+    """La suite mide el espejo (ADR-0005) cambiando largo por corto: un stop en un nivel con solo
+    el nivel de su lado no tiene espejo, como una pendiente de un solo lado."""
+    from core.validate.significacion import tiene_espejo
+
+    assert not tiene_espejo(cargar(json.dumps(_grafo("v1.minimo", "v1.maximo"))))
+    assert not tiene_espejo(cargar_fichero(CRT["b"]))
+    con_los_dos = _grafo("v1.minimo", "v1.maximo")
+    for n in con_los_dos["nodos"]:
+        if n["tipo"] == "salida.stop_nivel":
+            n["entradas"]["nivel_corto"] = "v1.maximo"
+        if n["tipo"] == "salida.objetivo_nivel":
+            n["entradas"]["nivel_corto"] = "v1.minimo"
+    assert tiene_espejo(cargar(json.dumps(con_los_dos)))

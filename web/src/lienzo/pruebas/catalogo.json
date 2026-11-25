@@ -1612,6 +1612,31 @@
   },
   {
    "categoria": "guardian",
+   "descripcion": "No entra si, con el precio real de llenado y el stop ya ajustado al nivel mínimo del bróker, la distancia al objetivo es menor que «minimo» veces la distancia al stop. Se cuenta como «beneficio/riesgo mínimo». Solo con orden.mercado.",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "minimo": {
+     "descripcion": "",
+     "max": 100.0,
+     "min": 0.01,
+     "opciones": null,
+     "por_defecto": 1.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "guardian.rr_minimo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "guardian",
    "descripcion": "Self-Healer (ADR-0018, ADR-0044), sin reoptimizar: con los últimos «ventana» cierres de la orden, si el profit factor, el acierto o la racha se degradan, recorta el lote, ajusta el stop y desactiva la condición desactivable (c1 a c3) que más pierde: no se abre nada con ella activa. Con el profit factor por debajo de «pf_coma», pasa a coma: opera en papel hasta recuperar «pf_min».",
    "entradas": {
     "orden": "orden"
@@ -3945,7 +3970,7 @@
   },
   {
    "categoria": "nivel",
-   "descripcion": "Máximo, mínimo y rango de un día del bróker, sobre la serie base.",
+   "descripcion": "Máximo, mínimo, rango y mitad ((máximo + mínimo) / 2) de un día del bróker, sobre la serie base.",
    "entradas": {},
    "entradas_opcionales": {},
    "es_stop": false,
@@ -3978,6 +4003,7 @@
    "requiere_stop": false,
    "salidas": {
     "maximo": "precio",
+    "medio": "precio",
     "minimo": "precio",
     "rango": "serie"
    },
@@ -4871,6 +4897,25 @@
   },
   {
    "categoria": "salida",
+   "descripcion": "Objetivo en el precio del nivel, leído al cierre de la barra de la señal y fijo durante la operación (nivel_largo para los largos, nivel_corto para los cortos). Solo con orden.mercado. Si al llenar queda del lado equivocado (el stop en la entrada o más allá; el objetivo en la entrada o detrás), la orden no entra y se cuenta como «nivel del lado equivocado».",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {
+    "nivel_corto": "precio",
+    "nivel_largo": "precio"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.objetivo_nivel",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
    "descripcion": "Objetivo a un múltiplo de la distancia al stop (R).",
    "entradas": {
     "orden": "orden"
@@ -5011,6 +5056,25 @@
    "requiere_stop": false,
    "salidas": {},
    "tipo": "salida.stop_fijo",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Stop en el precio del nivel, leído al cierre de la barra de la señal y fijo durante la operación (nivel_largo para los largos, nivel_corto para los cortos). Solo con orden.mercado. Si al llenar queda del lado equivocado (el stop en la entrada o más allá; el objetivo en la entrada o detrás), la orden no entra y se cuenta como «nivel del lado equivocado».",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {
+    "nivel_corto": "precio",
+    "nivel_largo": "precio"
+   },
+   "es_stop": true,
+   "exportable": true,
+   "params": {},
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.stop_nivel",
    "variante_confirmada": null
   },
   {

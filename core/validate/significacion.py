@@ -335,11 +335,26 @@ def espejo(g: Grafo) -> Grafo:
 
 def tiene_espejo(g: Grafo) -> bool:
     """Una pendiente de un solo lado suele tener conectado solo su nivel (la compra límite en el
-    mínimo de N barras): el del otro lado no se puede deducir, y no hay espejo que medir."""
+    mínimo de N barras): el del otro lado no se puede deducir, y no hay espejo que medir. Lo mismo
+    un stop o un objetivo en un nivel (ADR-0070)."""
     cambio = {"largo": "corto", "corto": "largo"}
+    lados = {}
     for n in g.nodos:
-        if n.tipo.startswith("orden.") and n.tipo != "orden.mercado":
+        if n.tipo.startswith("orden."):
             lado = str(n.params["direccion"].valor) if "direccion" in n.params else "largo"
+            lados[n.id] = lado
+            if (
+                n.tipo != "orden.mercado"
+                and lado in cambio
+                and f"nivel_{cambio[lado]}" not in n.entradas
+            ):
+                return False
+    # Igual con el stop y el objetivo en un nivel (ADR-0070): sin el nivel del otro lado, no hay
+    # espejo que medir.
+    for n in g.nodos:
+        if n.tipo in ("salida.stop_nivel", "salida.objetivo_nivel"):
+            orden = (n.entradas.get("orden") or "").split(".")[0]
+            lado = lados.get(orden, "largo")
             if lado in cambio and f"nivel_{cambio[lado]}" not in n.entradas:
                 return False
     return True

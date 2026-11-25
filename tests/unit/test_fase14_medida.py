@@ -129,6 +129,7 @@ def test_los_descartes_nombran_todos_los_tipos() -> None:
     assert set(r.descartes) == {
         "rechazo_lote_minimo", "rechazo_margen", "oco_ambiguo_descartado", "orden_sin_nivel",
         "maximo_de_posiciones", "orden_cancelada", "episodios_lote", "episodios_margen",
+        "nivel_del_lado_equivocado", "beneficio_riesgo_minimo",  # ADR-0070
     }  # fmt: skip
     assert not any(r.descartes.values())
     assert len(nu.EVENTOS) + 1 + 2 == nu.N_CONT  # un contador por código (el 0 no se usa) y dos

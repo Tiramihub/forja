@@ -17,7 +17,10 @@ def test_son_al_menos_20_y_validas() -> None:
     assert len(ESTRATEGIAS) >= 20
     for f in ESTRATEGIAS:
         g = cargar_fichero(f)
-        assert g.timeframe == "H1" and g.simbolo_por_defecto in ("XAUUSD", "EURUSD"), f.name
+        # La CRT (ADR-0070) es una regla de D1: su paridad real va en docs/fase22/paridad_crt.py,
+        # con al menos 100 operaciones.
+        tf = ("H1", "D1") if f.stem.startswith(("48_crt", "49_crt")) else ("H1",)
+        assert g.timeframe in tf and g.simbolo_por_defecto in ("XAUUSD", "EURUSD"), f.name
 
 
 def test_cubren_todos_los_nodos() -> None:
