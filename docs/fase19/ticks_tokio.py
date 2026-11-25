@@ -101,8 +101,8 @@ def main() -> int:
     m = catalogo.buscar(catalogo.cargar(), "USDJPY", "dukascopy")
     # Los ticks horarios solo responden en `datafeed` (jetta da 403 en ticks): a ritmo prudente.
     d = desc.Descargador(m.codigo, almacen.raiz / "descargas", escala_esperada=m.escala,
-                         opciones=desc.Opciones(backend="datafeed", intervalo_s=20.0,
-                                                reintentos=6, espera_base_s=15.0,
+                         opciones=desc.Opciones(backend="datafeed", intervalo_s=90.0,
+                                                reintentos=4, espera_base_s=120.0,
                                                 saltar_sabados=True))  # fmt: skip
     d.escala_vista = m.escala
     ticks = {}
