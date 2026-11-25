@@ -34,3 +34,10 @@ probable es que no haya veredicto: el papel sirve para ver si el lunes sigue por
 nuevos, no como prueba fuerte. No cuesta dinero.
 
 Resultados sobre datos pasados.
+
+## Congelado
+
+- **Carpeta:** `data_store/resultados/papel-regla-8ec0ed1902fa014f/` (fuera de git).
+- **Código:** `03b05b3` (`forja papel-regla nuevo docs/redes21/grafos/caporale-plastun-lunes.json --data BTCUSDT`).
+- **Primer lunes medido:** 2026-11-30. Verdicto con 52 lunes (hacia 2027-11-22) y con 104 (hacia 2028-11-20).
+- **Cada lunes:** `uv run forja papel-regla`, dentro de la tarea semanal.
