@@ -43,3 +43,16 @@ barra de la señal):
 - Todo va al registro como descriptivo (`cuenta_seleccion` = falso).
 
 Resultados sobre datos pasados.
+
+## La principal (calculada el 2026-11-25, antes de medir; `principal.py`, `principal.json`)
+
+| Lectura | `hash_logica` | Señales al año que pasan el filtro | Beneficio/riesgo planeado medio |
+|---|---|---|---|
+| A (vela 1) | `8cce0fe6badb…` | 18,9 | 11,4 |
+| **B (barrido)** | `f031a033b808…` | **14,8** | **1,41** |
+
+- **Principal: B.** Su beneficio/riesgo planeado (1,41) queda a un 6 % del 1,5 que da el autor; el de
+  la A (11,4) queda muy lejos.
+- Con el stop en la vela 1, el cierre de la vela 2 suele quedar casi encima del stop, así que el
+  riesgo planeado es diminuto. No cuadra con lo que el autor cuenta de su propia regla.
+- **Secundaria: A,** que se mide y se publica igual.
