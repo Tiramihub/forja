@@ -1432,7 +1432,7 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [x] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
   lookahead, plantilla MQL y golden
 - [x] Hashes, golden y EA de la suite idénticos
-- [ ] Paridad real de la CRT (A y B). **Aparcada (ADR-0071, decisión 1):** se lanza cuando Adrián entre
+- [ ] Paridad real de la CRT (A y B). **Aparcada (decisión 1 del plan de la fase 23, aprobada por Adrián el 2026-11-29):** se lanza cuando Adrián entre
   en MT5 con la contraseña guardada. La fase 22 se cierra con ella pendiente.
 - [x] Registro previo y medida de la CRT en la tabla de la fase 21 (B: factor 0,79 con costes; no
   aguanta)
