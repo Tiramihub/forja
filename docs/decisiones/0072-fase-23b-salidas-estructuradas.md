@@ -1,6 +1,6 @@
 # ADR-0072: la fase 23 añade las salidas de los autores (ROI escalonado, trailing en %, salida solo con beneficio) y el esquema de fichas 2; cambia ADR-0071
 
-**Fecha:** 2026-11-29. **Estado:** propuesta (pendiente de Adrián, con `docs/plan-fase-23b.md`).
+**Fecha:** 2026-11-29. **Estado:** aceptada (Adrián la aprobó el 2026-11-29, con `docs/plan-fase-23b.md`).
 Segunda versión tras la auditoría.
 
 **Contexto.**

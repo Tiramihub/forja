@@ -1,6 +1,6 @@
 # Plan de la fase 23, parte B: las salidas de los autores, estructuradas
 
-**Estado:** borrador para Adrián (2026-11-29), segunda versión. Lo pidió Adrián («Ampliar las
+**Estado:** aprobado por Adrián (2026-11-29, «Apruebo todo»), con sus seis decisiones. Segunda versión. Lo pidió Adrián («Ampliar las
 salidas») tras el paso 0 de la fase 23 (`docs/bots23/paso0.md`). La primera versión pasó por los dos
 auditores y no se dio por buena. Esta incorpora sus correcciones (al final) y **no ha pasado una
 segunda vuelta**. Va con ADR-0072 (propuesta), que **cambia ADR-0071** en el umbral de las piezas.
@@ -165,8 +165,8 @@ Es una parte de la fase 23: la medida de los bots espera a que cierre.
 
 ## Criterios de cierre
 
-- [ ] ADR-0072 y el plan aprobados, con las seis decisiones
-- [ ] `docs/bots23/lectura-freqtrade.md` commiteado antes del código
+- [x] ADR-0072 y el plan aprobados, con las seis decisiones
+- [x] `docs/bots23/lectura-freqtrade.md` commiteado antes del código
 - [ ] `salida.roi`, `salida.trailing_pct` y `salida.senal_con_beneficio`, con lookahead, MQL, golden y
   un caso de prueba por regla de la lectura de freqtrade; regla G18
 - [ ] `simular_lote` con el ROI y el trailing en %, probado
