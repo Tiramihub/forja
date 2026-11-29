@@ -160,6 +160,10 @@ EXPORTABLES = frozenset(
         "salida.stop_nivel",
         "salida.objetivo_nivel",
         "guardian.rr_minimo",
+        # Fase 23, parte B (ADR-0072)
+        "salida.roi",
+        "salida.trailing_pct",
+        "salida.senal_con_beneficio",
     }
 )
 
@@ -669,6 +673,67 @@ def _nodos() -> list[TipoNodo]:
                 ),
             )
         )
+
+    # Fase 23, parte B (ADR-0072): las salidas de freqtrade con la ejecución de Forja (§7).
+    # Las proporciones van en fracción, como en freqtrade (0,02 = 2 %).
+    sino = ("si", "no")
+    roi_params = {
+        "pct_0": _float(-1.0, 100.0, 0.05, "Beneficio desde la entrada (fracción; −1 = salir)"),
+        "neto": _opcion(sino, "no", "si: beneficio neto de la comisión de la ficha"),
+    }
+    for i in range(1, 6):
+        roi_params[f"minutos_{i}"] = _int(0, 1_000_000, 0, f"Minutos del escalón {i} (0 = apagado)")
+        roi_params[f"pct_{i}"] = _float(-1.0, 100.0, 0.0, f"Beneficio del escalón {i} (fracción)")
+    n.append(
+        TipoNodo(
+            tipo="salida.roi",
+            categoria="salida",
+            entradas={"orden": P.ORDEN},
+            entradas_opcionales={"mantener": P.SENAL},
+            params=roi_params,
+            descripcion=(
+                "Objetivo que cambia con el tiempo (el minimal_roi de freqtrade). En cada "
+                "barra de la estrategia vale el escalón de mayor minutos con apertura ≥ entrada "
+                "+ minutos; su precio es entrada × (1 + pct), o el que deja ese beneficio neto de "
+                "la comisión de la ficha con neto = si. −1 sale en esa barra a cualquier precio. "
+                "Con «mantener» cierta en la barra cerrada, no sale por ROI en la siguiente. Se "
+                "revisa con la base como cualquier objetivo (§7). Pares apagados: (0, 0) (G18)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="salida.trailing_pct",
+            categoria="salida",
+            entradas={"orden": P.ORDEN},
+            params={
+                "pct": _float(0.0001, 1.0, 0.02, "Distancia tras activar (fracción del cierre)"),
+                "activar_pct": _float(0.0, 100.0, 0.0, "Beneficio que lo activa (fracción)"),
+                "solo_tras_activar": _opcion(sino, "no", "si: no se mueve antes de activar"),
+            },
+            es_stop=True,
+            descripcion=(
+                "Trailing en %, con las dos distancias de freqtrade. Al cierre de cada barra de "
+                "la estrategia: si el beneficio de ese cierre supera activar_pct, el stop pasa a "
+                "cierre × (1 − pct) (y solo sube); antes de activar, sin solo_tras_activar, sigue "
+                "al cierre a la distancia del stop inicial (salida.stop_pct). Actúa desde la barra "
+                "siguiente: no se mueve con el máximo de la barra (más prudente que freqtrade)."
+            ),
+        )
+    )
+    n.append(
+        TipoNodo(
+            tipo="salida.senal_con_beneficio",
+            categoria="salida",
+            entradas={"orden": P.ORDEN, "senal": P.SENAL},
+            params={"margen_pct": _float(-1.0, 100.0, 0.0, "Beneficio neto mínimo (fracción)")},
+            descripcion=(
+                "Sale en la apertura siguiente a la barra en que la señal es cierta, solo si el "
+                "beneficio neto de la comisión al cierre de esa barra supera el margen "
+                "(exit_profit_only con exit_profit_offset de freqtrade)."
+            ),
+        )
+    )
 
     # --- riesgo -----------------------------------------------------------------------
     n.append(

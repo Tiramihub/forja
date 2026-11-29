@@ -121,7 +121,11 @@ I_G_PERD, I_G_PBARRAS, I_G_DDBARRAS = 18, 19, 20
 I_K_VENTANA, I_K_MINIMO = 21, 22  # Kelly (ADR-0018): cierres que mira y mínimo para usarlo
 # Self-Healer (ADR-0044): cierres que mira (0: sin él), mínimo, racha máxima y condiciones.
 I_SH_VENTANA, I_SH_MINIMO, I_SH_RACHA, I_SH_NC = 23, 24, 25, 26
-N_INT = 27
+# Fase 23, parte B (ADR-0072): los minutos de los escalones 1 a 5 de salida.roi (0 = apagado)
+# y si el trailing en % solo se mueve tras activarse.
+I_ROI_M1 = 27  # ... I_ROI_M1 + 4
+I_TR_SOLO = 32
+N_INT = 33
 R_BE_ACT, R_BE_MARGEN, R_PA_FRAC, R_PA_R, R_R_VAL = 0, 1, 2, 3, 4
 R_G_DDD, R_G_DDT = 5, 6  # drawdown diario y total del balance, en %; 0: sin esa regla
 R_REC_DD, R_REC_FACTOR = 7, 8  # modo recuperación: drawdown que lo activa y factor del riesgo
@@ -130,7 +134,13 @@ R_K_FRACCION, R_K_PISO = 9, 10  # Kelly: la fracción y el riesgo mínimo, en %
 R_SH_PF, R_SH_ACIERTO, R_SH_LOTE, R_SH_STOP = 11, 12, 13, 14
 R_SH_COMA = 15  # profit factor por debajo del cual pasa a coma en papel; 0: sin coma
 R_RR_MIN = 16  # guardian.rr_minimo (ADR-0070); 0: sin él
-N_REAL = 17
+# Fase 23, parte B (ADR-0072): el beneficio de los escalones 0 a 5 de salida.roi, si es neto de la
+# comisión, el trailing en % (distancia y activación) y el margen de la salida con beneficio.
+R_ROI_P0 = 17  # ... R_ROI_P0 + 5
+R_ROI_NETO = 23
+R_TR_PCT, R_TR_ACT = 24, 25
+R_CO_MARGEN = 26
+N_REAL = 27
 # Los cierres de cada orden que se guardan para el Kelly (la ventana máxima del nodo).
 K_MAX = 500
 
@@ -240,6 +250,67 @@ def coste_operacion(
 
 
 @njit(cache=True)
+def fraccion_comision(
+    com_modo: int, comision: float, p_ent: float, contrato: float, conv: float
+) -> float:
+    """La comisión de ida y vuelta como fracción del nominal de entrada (ADR-0072)."""
+    if com_modo == 1:
+        nominal = p_ent * contrato * conv
+        return comision / nominal if nominal > 0 else 0.0
+    if com_modo == 2:
+        return comision / 100.0
+    return 0.0
+
+
+@njit(cache=True)
+def objetivo_roi(
+    o: int,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    minutos: float,
+    ent: float,
+    d: float,
+    fcom: float,
+) -> float:
+    """El precio del escalón vigente de salida.roi tras `minutos` desde la entrada (ADR-0072):
+    el de mayor minutos <= `minutos`. Con neto, el que deja ese beneficio neto de la comisión de
+    ida y vuelta `fcom`. Con -1, un precio que sale a cualquier precio."""
+    pct = o_real[o, R_ROI_P0]
+    for i in range(1, 6):
+        mm = o_int[o, I_ROI_M1 + i - 1]
+        if mm > 0 and minutos >= mm:
+            pct = o_real[o, R_ROI_P0 + i]
+    f = fcom / 2.0 if o_real[o, R_ROI_NETO] > 0 else 0.0
+    if d > 0:
+        return float(ent * (1.0 + pct) * (1.0 + f) / (1.0 - f))
+    return float(ent * (1.0 - pct) * (1.0 - f) / (1.0 + f))
+
+
+@njit(cache=True)
+def nuevo_trailing_pct(
+    o: int,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    d: float,
+    ent: float,
+    cierre: float,
+    activo: bool,
+    dfrac: float,
+) -> tuple[float, bool]:
+    """El stop del trailing en % con el cierre de una barra de la estrategia (ADR-0072): tras
+    activarse, a pct del cierre; antes, sin solo_tras_activar, a la distancia del stop inicial.
+    Devuelve (nivel, o NaN si no se mueve; activo)."""
+    ganancia = d * (cierre - ent) / ent
+    if not activo and ganancia > 0.0 and ganancia >= o_real[o, R_TR_ACT]:
+        activo = True
+    if activo:
+        return cierre * (1.0 - d * o_real[o, R_TR_PCT]), True
+    if o_int[o, I_TR_SOLO] == 0 and np.isfinite(dfrac):
+        return cierre * (1.0 - d * dfrac), False
+    return np.nan, False
+
+
+@njit(cache=True)
 def simular_lote(
     k_ent: np.ndarray,
     d: np.ndarray,
@@ -283,6 +354,89 @@ def simular_lote(
                 break
         if not hecho:
             xp[t] = bc[n - 1] - slip[n - 1] if d[t] > 0 else ac[n - 1] + slip[n - 1]
+            xi[t] = n - 1
+            mot[t] = FIN_DATOS
+    return xp, xi, mot
+
+
+@njit(cache=True)
+def simular_lote_salidas(
+    k_ent: np.ndarray,
+    d: np.ndarray,
+    pe: np.ndarray,
+    sl: np.ndarray,
+    tp: np.ndarray,
+    k_tiempo: np.ndarray,
+    orden: np.ndarray,
+    fcom: np.ndarray,
+    bo: np.ndarray,
+    bh: np.ndarray,
+    bl: np.ndarray,
+    bc: np.ndarray,
+    ao: np.ndarray,
+    ah: np.ndarray,
+    al: np.ndarray,
+    ac: np.ndarray,
+    slip: np.ndarray,
+    o_int: np.ndarray,
+    o_real: np.ndarray,
+    t_min: np.ndarray,
+    accion: np.ndarray,
+    sc: np.ndarray,
+    sac: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Como `simular_lote`, con el ROI escalonado y el trailing en % de cada orden (ADR-0072),
+    en el mismo orden que el motor: salida por tiempo en la apertura, luego el trailing y el
+    escalón del ROI al empezar cada barra de la estrategia, luego el stop y el objetivo dentro de
+    la barra. La salida por señal y «mantener» dependen de las señales: no se simulan."""
+    m = k_ent.shape[0]
+    n = bo.shape[0]
+    xp = np.empty(m)
+    xi = np.empty(m, np.int64)
+    mot = np.empty(m, np.int64)
+    for t in range(m):
+        o = orden[t]
+        dd = d[t]
+        ent = pe[t]
+        sl_t = sl[t]
+        tp_t = tp[t]
+        roi = o_int[o, I_T_MODO] == 4
+        trail = o_int[o, I_TRAIL] == 2
+        if roi:
+            tp_t = objetivo_roi(o, o_int, o_real, 0.0, ent, dd, fcom[t])
+        dfrac = dd * (ent - sl_t) / ent if np.isfinite(sl_t) else np.nan
+        activo = False
+        hecho = False
+        for k in range(k_ent[t], n):
+            if k >= k_tiempo[t] and k > k_ent[t]:
+                xp[t] = bo[k] - slip[k] if dd > 0 else ao[k] + slip[k]
+                xi[t] = k
+                mot[t] = TIEMPO
+                hecho = True
+                break
+            if k > k_ent[t] and accion[k] >= 0:
+                j = accion[k]
+                cierre = sc[j] if dd > 0 else sac[j]
+                if trail:
+                    nivel, activo = nuevo_trailing_pct(
+                        o, o_int, o_real, dd, ent, cierre, activo, dfrac
+                    )
+                    if np.isfinite(nivel):
+                        sl_t = max(sl_t, nivel) if dd > 0 else min(sl_t, nivel)
+                if roi:
+                    tp_t = objetivo_roi(o, o_int, o_real, t_min[k] - t_min[k_ent[t]], ent, dd,
+                                        fcom[t])  # fmt: skip
+            motivo, precio = revisar_barra(
+                dd, sl_t, tp_t, k, k == k_ent[t], bo, bh, bl, ao, ah, al, slip[k]
+            )
+            if motivo >= 0:
+                xp[t] = precio
+                xi[t] = k
+                mot[t] = motivo
+                hecho = True
+                break
+        if not hecho:
+            xp[t] = bc[n - 1] - slip[n - 1] if dd > 0 else ac[n - 1] + slip[n - 1]
             xi[t] = n - 1
             mot[t] = FIN_DATOS
     return xp, xi, mot
@@ -634,6 +788,8 @@ def simular(
     ks: np.ndarray,
     cuenta: np.ndarray,
     abierto: np.ndarray,
+    t_min: np.ndarray,
+    mantener: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, int, int]:
     """Motor completo sobre la serie base. Devuelve (operaciones, eventos, equity por barra
     base, número de operaciones, número de eventos).
@@ -682,6 +838,9 @@ def simular(
     p_margen = np.zeros(cap_p)
     p_lim = np.zeros(cap_p, np.bool_)  # entró con una orden límite
     p_cerrar = np.zeros(cap_p, np.bool_)  # señal contraria con el mercado cerrado: sale al abrir
+    p_tract = np.zeros(cap_p, np.bool_)  # trailing en % activado (ADR-0072)
+    p_dfrac = np.zeros(cap_p)  # distancia del stop inicial en fracción de la entrada (ADR-0072)
+    p_fcom = np.zeros(cap_p)  # comisión de ida y vuelta en fracción de la entrada (ADR-0072)
 
     cap_q = 256
     q_act = np.zeros(cap_q, np.bool_)
@@ -793,6 +952,12 @@ def simular(
             o = p_ord[p]
             if o_int[o, I_CONTRARIA] == 1 and j_acc >= 0 and co_senal[o, j_acc]:
                 p_cerrar[p] = True
+            elif o_int[o, I_CONTRARIA] == 2 and j_acc >= 0 and co_senal[o, j_acc]:
+                # Solo con beneficio neto al cierre de la barra de la señal (ADR-0072).
+                cierre = sc[j_acc] if p_d[p] > 0 else sac[j_acc]
+                ganancia = p_d[p] * (cierre - p_ent[p]) / p_ent[p] - p_fcom[p]
+                if ganancia > o_real[o, R_CO_MARGEN]:
+                    p_cerrar[p] = True
             if not abierto[k]:
                 continue
             motivo = -1
@@ -905,6 +1070,28 @@ def simular(
                             p_sl[p] = max(p_sl[p], sc[j_acc] - dist)
                         else:
                             p_sl[p] = min(p_sl[p], sac[j_acc] + dist)
+                elif p_act[p] and p_kent[p] < k and o_int[p_ord[p], I_TRAIL] == 2:
+                    cierre = sc[j_acc] if p_d[p] > 0 else sac[j_acc]
+                    nivel, act = nuevo_trailing_pct(
+                        p_ord[p], o_int, o_real, p_d[p], p_ent[p], cierre, p_tract[p], p_dfrac[p]
+                    )
+                    p_tract[p] = act
+                    if np.isfinite(nivel):
+                        p_sl[p] = max(p_sl[p], nivel) if p_d[p] > 0 else min(p_sl[p], nivel)
+                if p_act[p] and p_kent[p] < k and o_int[p_ord[p], I_T_MODO] == 4:
+                    # El escalón del ROI en la apertura de esta barra de la estrategia (ADR-0072).
+                    if mantener[p_ord[p], j_acc]:
+                        p_tp[p] = INF * p_d[p]
+                    else:
+                        p_tp[p] = objetivo_roi(
+                            p_ord[p],
+                            o_int,
+                            o_real,
+                            t_min[k] - t_min[p_kent[p]],
+                            p_ent[p],
+                            p_d[p],
+                            p_fcom[p],
+                        )
 
         # 3. Señales nuevas: entradas a mercado y órdenes pendientes. Una orden se decide al
         # cierre de su barra (colocación "senal") o en la apertura de la primera barra de cada
@@ -1099,6 +1286,15 @@ def simular(
                 tp = entrada + dd * t_val[o, j_sen]
             elif t_modo == 2 and s_modo > 0:
                 tp = entrada + dd * t_val[o, j_sen] * dist
+            elif t_modo == 4:
+                # ROI (ADR-0072): el escalón de 0 minutos, salvo que «mantener» siga cierta.
+                if mantener[o, j_sen]:
+                    tp = INF * dd
+                else:
+                    tp = objetivo_roi(
+                        o, o_int, o_real, 0.0, entrada, dd,
+                        fraccion_comision(com_modo, comision, entrada, contrato, conv[k]),
+                    )  # fmt: skip
             elif t_modo == 3:
                 # Objetivo en un nivel (ADR-0070): tiene que quedar por delante de la entrada.
                 tp = t_val[o, j_sen]
@@ -1186,6 +1382,9 @@ def simular(
                 n_ev = _evento(ev, n_ev, k, PAPEL_ENTRADA, o, entrada)
             p_sl[p] = sl
             p_tp[p] = tp
+            p_tract[p] = False
+            p_dfrac[p] = dist / entrada if s_modo > 0 else np.nan
+            p_fcom[p] = fraccion_comision(com_modo, comision, entrada, contrato, conv[k])
             p_r[p] = dist if s_modo > 0 else np.nan
             p_riesgo[p] = dist * contrato * lotes * conv[k] if s_modo > 0 else 0.0
             p_be[p] = False

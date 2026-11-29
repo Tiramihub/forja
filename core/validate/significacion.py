@@ -123,6 +123,28 @@ def posiciones(m: Mercado, r: Resultado) -> Posiciones:
     )
 
 
+def _fraccion_comision(m: Mercado, cfg: Config, pe: np.ndarray, k: np.ndarray) -> np.ndarray:
+    """La comisión de ida y vuelta de cada gemelo en fracción de su entrada, como el motor."""
+    f = m.ficha
+    if cfg.sin_costes or f.comision_modo == "ninguna":
+        return np.zeros(len(pe))
+    com = f.comision * cfg.comision_mult
+    if f.comision_modo == "pct_nominal_ida_vuelta":
+        return np.full(len(pe), com / 100.0)
+    nominal = pe * f.contrato * m.conversion[k]
+    return np.where(nominal > 0, com / nominal, 0.0)
+
+
+def _accion_y_jbar(m: Mercado) -> tuple[np.ndarray, np.ndarray]:
+    """La barra de la estrategia que actúa en cada barra base (la misma que usa el motor)."""
+    b = m.base
+    accion = np.full(b.n, -1, np.int64)
+    validos = m.i1 < b.n
+    accion[m.i1[validos]] = np.flatnonzero(validos)
+    jbar = (np.searchsorted(m.i0, np.arange(b.n), side="right") - 1).astype(np.int64)
+    return accion, jbar
+
+
 def gemelos_k(
     m: Mercado,
     r: Resultado,
@@ -143,7 +165,18 @@ def gemelos_k(
         sl = np.where(np.isfinite(dist_stop), pe - d * dist_stop, -np.inf * d)
         tp = pe + d * dist_obj
     kt = limite_tiempo(r.plan, m, orden, k, duracion)
-    xp, xi, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac, slip)
+    oi = r.plan.o_int
+    if len(orden) and ((oi[orden, nu.I_T_MODO] == 4).any() or (oi[orden, nu.I_TRAIL] == 2).any()):
+        # El ROI escalonado y el trailing en % (ADR-0072), igual que el motor.
+        fcom = _fraccion_comision(m, cfg, pe, k)
+        accion, _ = _accion_y_jbar(m)
+        xp, xi, _ = nu.simular_lote_salidas(
+            k, d, pe, sl, tp, kt, orden.astype(np.int64), fcom, b.o, b.h, b.lo, b.c, ao, ah, al,
+            ac, slip, oi, r.plan.o_real, (b.ts // 60_000_000_000).astype(np.float64), accion,
+            m.barra.c, m.barra.ac if not cfg.sin_costes else m.barra.c,
+        )  # fmt: skip
+    else:
+        xp, xi, _ = nu.simular_lote(k, d, sl, tp, kt, b.o, b.h, b.lo, b.c, ao, ah, al, ac, slip)
     res: np.ndarray = d * (xp - pe) / unidad(pe, dist_stop)
     return res, xi
 

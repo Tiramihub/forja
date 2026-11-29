@@ -8,7 +8,7 @@ from pathlib import Path
 from cli.config import raiz_almacen
 from core.graph.hash import hash_completo
 from core.graph.migrar import GrafoInvalido, cargar_fichero
-from core.mql.generador import ErrorExportacion, generar
+from core.mql.generador import ErrorExportacion, aviso_paridad, generar
 from core.mql.terminal import ErrorCompilacionMql, compilar
 from core.progreso import Progreso
 
@@ -35,6 +35,9 @@ def lanzar(args: argparse.Namespace, progreso: Progreso | None = None) -> Export
         )
     grafo = cargar_fichero(ruta)
     texto = generar(grafo, lenguaje)
+    aviso = aviso_paridad(grafo)
+    if aviso:
+        print(aviso, file=sys.stderr)
     destino = (
         Path(args.salida)
         if args.salida

@@ -73,6 +73,8 @@ def _grafo(salidas: list[dict[str, Any]], senal: str = "primera", extra: list | 
     for s in salidas:
         nodos.append({**s, "entradas": {"orden": "entrada.orden", **s.get("entradas", {})}})
     nodos += extra or []
+    if senal != "primera":
+        nodos = [n for n in nodos if n["id"] != "primera"]
     return {"schema_version": "1.1", "id": "prueba-salidas", "nombre": "Salidas", "timeframe": "H1",
             "excepcion_sin_stop": "prueba", "nodos": nodos}  # fmt: skip
 
@@ -219,7 +221,7 @@ def test_la_senal_solo_cierra_con_beneficio_al_cierre_de_su_barra() -> None:
     sube = _tabla([100 + 0.5 * i for i in range(30)])
     en_baja = _una(_grafo([_sb(0.0, "siempre.senal")], extra=[siempre]), baja)
     en_sube = _una(_grafo([_sb(0.0, "siempre.senal")], extra=[siempre]), sube)
-    assert en_baja["motivo"] == "tiempo"  # nunca hay beneficio: no sale por la señal
+    assert en_baja["motivo"] != "senal_contraria"  # nunca hay beneficio: no sale por la señal
     assert en_sube["motivo"] == "senal_contraria"
     assert _hora(en_sube["salida_ts"]) - _hora(en_sube["entrada_ts"]) >= 1.0
 

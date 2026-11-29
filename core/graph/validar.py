@@ -1,4 +1,4 @@
-"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G17).
+"""Reglas de validación del grafo que no caben en Pydantic (códigos G00-G18).
 
 | Código | Regla |
 |---|---|
@@ -20,6 +20,7 @@
 | G15 | un modelo congelado es de su tipo de nodo y tiene tantos rasgos como entradas conectadas |
 | G16 | los escalones del kill switch con umbral van de menor a mayor y tienen acción |
 | G17 | niveles y beneficio/riesgo mínimo solo con orden.mercado y su dirección (ADR-0070) |
+| G18 | salida.roi: minutos crecientes entre los escalones encendidos; apagados (0, 0) (ADR-0072) |
 
 Cada error lleva su código, el id del nodo y un mensaje en español. Las reglas intentan no
 encadenarse: un nodo con tipo desconocido no genera además errores de puertos.
@@ -179,6 +180,7 @@ def validar(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> list[ErrorGrafo]:
     _g15_modelo(ctx)
     _g16_kill_switch(ctx)
     _g17_niveles(ctx)
+    _g18_roi(ctx)
     return [e for _, e in sorted(ctx.errores, key=lambda x: (x[1].codigo, x[0], x[1].mensaje))]
 
 
@@ -459,6 +461,29 @@ def _g16_kill_switch(ctx: _Contexto) -> None:
             if a is not None and getattr(a, "valor", None) == "ninguna":
                 ctx.error("G16", n.id, f"el escalón {i} tiene umbral y ninguna acción")
             previo = max(previo, umbral)
+
+
+def _g18_roi(ctx: _Contexto) -> None:
+    """Fase 23, parte B (ADR-0072): los escalones encendidos de salida.roi con los minutos
+    estrictamente crecientes, y los apagados exactamente (0, 0), para que dos grafos que hacen lo
+    mismo tengan el mismo hash."""
+    for n in ctx.grafo.nodos:
+        if n.tipo != "salida.roi":
+            continue
+        previo = 0
+        for i in range(1, 6):
+            pm, pp = n.params.get(f"minutos_{i}"), n.params.get(f"pct_{i}")
+            m = int(pm.valor) if pm is not None else 0
+            v = float(pp.valor) if pp is not None else 0.0
+            if m == 0:
+                if v != 0.0:
+                    ctx.error(
+                        "G18", n.id, f"el escalón {i} está apagado (0 minutos) y su pct no es 0"
+                    )
+                continue
+            if m <= previo:
+                ctx.error("G18", n.id, f"los minutos del escalón {i} ({m}) no crecen")
+            previo = m
 
 
 _NIVELES = ("salida.stop_nivel", "salida.objetivo_nivel")

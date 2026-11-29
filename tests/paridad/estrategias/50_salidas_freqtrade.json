@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.1",
+  "id": "ref-salidas-freqtrade",
+  "nombre": "Referencia: ROI escalonado, trailing en % y salida con beneficio (ADR-0072)",
+  "simbolo_por_defecto": "XAUUSD",
+  "timeframe": "H1",
+  "nodos": [
+    {
+      "id": "rsi",
+      "tipo": "indicador.rsi",
+      "entradas": {
+        "serie": "precio.close"
+      },
+      "params": {
+        "periodo": {
+          "valor": 14
+        }
+      }
+    },
+    {
+      "id": "c30",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 30.0
+        }
+      }
+    },
+    {
+      "id": "c70",
+      "tipo": "matematica.constante",
+      "params": {
+        "valor": {
+          "valor": 70.0
+        }
+      }
+    },
+    {
+      "id": "bajo",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi.valor",
+        "b": "c30.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": "<"
+        }
+      }
+    },
+    {
+      "id": "alto",
+      "tipo": "logica.comparar",
+      "entradas": {
+        "a": "rsi.valor",
+        "b": "c70.valor"
+      },
+      "params": {
+        "operador": {
+          "valor": ">"
+        }
+      }
+    },
+    {
+      "id": "entrada",
+      "tipo": "orden.mercado",
+      "entradas": {
+        "senal": "bajo.senal"
+      },
+      "params": {
+        "direccion": {
+          "valor": "largo"
+        }
+      }
+    },
+    {
+      "id": "stop",
+      "tipo": "salida.stop_pct",
+      "entradas": {
+        "orden": "entrada.orden"
+      },
+      "params": {
+        "pct": {
+          "valor": 1.0
+        }
+      }
+    },
+    {
+      "id": "roi",
+      "tipo": "salida.roi",
+      "entradas": {
+        "orden": "entrada.orden",
+        "mantener": "bajo.senal"
+      },
+      "params": {
+        "pct_0": {
+          "valor": 0.01
+        },
+        "minutos_1": {
+          "valor": 240
+        },
+        "pct_1": {
+          "valor": 0.005
+        },
+        "minutos_2": {
+          "valor": 720
+        },
+        "pct_2": {
+          "valor": 0.0
+        },
+        "minutos_3": {
+          "valor": 0
+        },
+        "pct_3": {
+          "valor": 0.0
+        },
+        "minutos_4": {
+          "valor": 0
+        },
+        "pct_4": {
+          "valor": 0.0
+        },
+        "minutos_5": {
+          "valor": 0
+        },
+        "pct_5": {
+          "valor": 0.0
+        },
+        "neto": {
+          "valor": "no"
+        }
+      }
+    },
+    {
+      "id": "trail",
+      "tipo": "salida.trailing_pct",
+      "entradas": {
+        "orden": "entrada.orden"
+      },
+      "params": {
+        "pct": {
+          "valor": 0.004
+        },
+        "activar_pct": {
+          "valor": 0.006
+        },
+        "solo_tras_activar": {
+          "valor": "si"
+        }
+      }
+    },
+    {
+      "id": "sale",
+      "tipo": "salida.senal_con_beneficio",
+      "entradas": {
+        "orden": "entrada.orden",
+        "senal": "alto.senal"
+      },
+      "params": {
+        "margen_pct": {
+          "valor": 0.0
+        }
+      }
+    },
+    {
+      "id": "lote",
+      "tipo": "riesgo.lote_fijo",
+      "entradas": {
+        "orden": "entrada.orden"
+      },
+      "params": {
+        "lotes": {
+          "valor": 0.1
+        }
+      }
+    }
+  ]
+}
