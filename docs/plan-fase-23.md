@@ -1,6 +1,7 @@
 # Plan de la fase 23: medir las estrategias de los bots de código abierto
 
-**Estado:** borrador para Adrián (2026-11-29), segunda versión. Lo pidió Adrián («Escribe el plan para
+**Estado:** aprobado por Adrián (2026-11-29, «Apruebo todo»), con las nueve decisiones tal como se
+proponen; la 7 (la confirmación del cripto) se decide tras el paso 0 y antes de medir. Segunda versión. Lo pidió Adrián («Escribe el plan para
 medir los bots abiertos») tras el catálogo de `docs/bots-abiertos/`. La primera versión pasó por los
 dos auditores (diseño y hechos) y no se dio por buena. Esta incorpora sus correcciones (al final) y
 **no ha pasado una segunda vuelta**. Va con ADR-0071 (propuesta).
@@ -231,7 +232,7 @@ dos auditores (diseño y hechos) y no se dio por buena. Esta incorpora sus corre
 
 ## Criterios de cierre
 
-- [ ] Fase 22 cerrada o aparcada; ADR-0071 y el plan aprobados, con las nueve decisiones
+- [x] Fase 22 cerrada o aparcada; ADR-0071 y el plan aprobados, con las nueve decisiones
 - [ ] Ficheros enteros fijados al commit, con su fecha del último commit y el recuento de anteriores a
   2022 por plataforma
 - [ ] Reglas de triaje, convención de freqtrade y patrones de «mira el futuro» commiteados antes de

@@ -1,6 +1,6 @@
 # ADR-0071: la fase 23 mide las estrategias de los bots de código abierto; la escalera pasa a la 24
 
-**Fecha:** 2026-11-29. **Estado:** propuesta (pendiente de Adrián, con el plan de la fase 23).
+**Fecha:** 2026-11-29. **Estado:** aceptada (Adrián la aprobó el 2026-11-29, con el plan de la fase 23).
 Segunda versión tras la auditoría.
 
 **Contexto.**
