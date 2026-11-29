@@ -2,8 +2,11 @@
 
 **Todas las estrategias que Forja ha revisado, medido o recogido, en una sola base:**
 `estrategias.sqlite`, con su copia en `estrategias.csv` (se abre en Excel). A día de 2026-11-29 tiene
-**2279 estrategias, 559 de ellas medidas.**
+**3704 estrategias, 1984 de ellas medidas.**
 
+- **Las campañas de las fases 9 a 12** están en el almacén (fuera de git):
+  `uv run python docs/catalogo/exportar_campanas.py` las copia a `campanas-9-12.jsonl` antes de
+  reconstruir.
 - **Se reconstruye, no se edita a mano:** `uv run python docs/catalogo/construir.py` lee las
   colecciones del repo y vuelve a escribir la base.
 - **Cada estrategia nueva que se revise** entra en su colección (una ficha, un grafo, una fila de la
@@ -20,9 +23,14 @@
 | Colección | Fase | Estrategias | Medidas |
 |---|---|---|---|
 | bots de código abierto | catálogo 2026-11-29 | 1463 | 0 |
+| campaña spot v3 (horizontes de 1, 3 y 6 barras) | 12 | 527 | 527 |
+| radiografía spot (patrones v1) | 9 | 450 | 450 |
 | campaña spot H1 (reglas de evento) | 17 | 416 | 416 |
+| radiografía spot sobre el precio medio (patrones v2) | 10 | 367 | 367 |
 | banco de reglas públicas (EA de GitHub) | 15 | 227 | 24 |
 | binarias confirmadas de las fases 10-15 (rescate) | 19 | 73 | 73 |
+| campaña binaria | 10 | 51 | 51 |
+| campaña binaria v3 (sin barras anómalas) | 11 | 30 | 30 |
 | hipótesis de fondeo y Code Base | 13-14 | 26 | 26 |
 | ideas de Codex | 19 (inventario) | 21 | 0 |
 | bots comunitarios (piloto freqtrade) | 21 | 20 | 0 |

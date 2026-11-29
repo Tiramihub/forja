@@ -8,6 +8,9 @@ Se reconstruye desde los documentos del repo (nunca se edita a mano) y no sustit
 
 Aquí se junta qué se ha visto, de dónde salió, si se puede montar, si se midió y qué dio.
 
+Las campañas de las fases 9 a 12 viven en el almacén (fuera de git): `exportar_campanas.py` las deja
+en `campanas-9-12.jsonl`, que este script lee.
+
 Uso: uv run python docs/catalogo/construir.py
 """
 
@@ -435,9 +438,27 @@ SUELTAS = [
 ]
 
 
+def de_campanas() -> list[dict]:
+    """Las campañas de las fases 9 a 12, sacadas del almacén con `exportar_campanas.py`."""
+    f = SALIDA / "campanas-9-12.jsonl"
+    if not f.exists():
+        return []
+    return [fila(**json.loads(x)) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
 def construir() -> list[dict]:
     filas: list[dict] = []
-    for f in (de_spot17, de_spot18, de_fondeo, de_banco, de_codex, de_rescate, de_redes21, de_bots):
+    for f in (
+        de_campanas,
+        de_spot17,
+        de_spot18,
+        de_fondeo,
+        de_banco,
+        de_codex,
+        de_rescate,
+        de_redes21,
+        de_bots,
+    ):
         filas += f()
     filas += [fila(**x) for x in SUELTAS]
     vistos = set()
