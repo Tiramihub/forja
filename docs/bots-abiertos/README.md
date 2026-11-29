@@ -56,6 +56,10 @@ irá en una fase propia, con su plan, como manda Forja.
 | [Open-Trader/opentrader](https://github.com/Open-Trader/opentrader) | OpenTrader | Apache-2.0 | 4 | 4 | 4 estrategia | [tabla](fuentes/Open-Trader__opentrader.md) |
 | [Superalgos/Superalgos](https://github.com/Superalgos/Superalgos) | Superalgos | Apache-2.0 | 2 | 2 | 2 sistema de trading | [tabla](fuentes/Superalgos__Superalgos.md) |
 
+**Nota (2026-11-29, auditoría):** de las 212 únicas de Gekko, 195 son de la colección comunitaria
+(sin licencia) y 17 de la oficial (MIT). En freqtrade hay 273 con dos o más escalones de ROI activos y
+202 con uno solo (sin contar líneas comentadas).
+
 ## Reglas que se han seguido
 
 - **Solo repositorios públicos de GitHub,** leídos con la API y con `raw.githubusercontent.com`. Nada de
@@ -80,9 +84,9 @@ irá en una fase propia, con su plan, como manda Forja.
 
 ## Lo que se puede esperar, dicho antes
 
-- **Casi todo es cripto en temporalidades cortas:** freqtrade, Gekko, Zenbot y WolfBot sobre todo en
-  5 minutos a 1 hora. En la fase 21, las de freqtrade (0 de 20 montables) y todas las de minutos
-  perdieron con los costes de Binance.
+- **Casi todo es cripto en temporalidades cortas:** en freqtrade, 353 de las 495 únicas son de 5
+  minutos o menos. En la fase 21 lo medido en minutos perdió con los costes de Binance; las 20 de
+  freqtrade del piloto no se pudieron montar.
 - **Muchas piden piezas que Forja no tiene:** el ROI escalonado por tiempo, indicadores de TA-Lib con
   otro suavizado, aprendizaje automático, creación de mercado o arbitraje. El paso siguiente es
   contarlas y decidir qué nodos vale la pena construir.
