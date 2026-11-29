@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La página no usa horas, días ni franjas. at01hs/at03hs/at08hs/at24hs son temporalidades, no horas del reloj, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La línea 519 dice que las decisiones de disparo y entrada se toman al cierre de la vela de 1 hora y que el minuto solo sirve para vigilar stop y objetivo. ejecucion 'cierre_barra' y el cambio declarado lo recogen. No hay orden pendiente disfrazada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La marca 'duda' con MIRA_FUTURO está justificada. La página (líneas 1014, 1061, 1109, 1220) usa valores de H3, H8 y 24H y de los indicadores Bollinger Channels/SubChannels sin definir su cálculo ni si están cerrados al decidir en H1. Está declarado en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra la fuente: SMA 20 (línea 939), desviación H8 200/1500 (línea 1220), stop 3% (línea 1398), objetivo 5% (línea 1431). El multiplicador de la banda no definido está declarado en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo cortos (líneas 422 y 807-871); lados_fuente 'corto' es correcto. El árbol a null lo explica cierto: las condiciones de dirección y pendiente de canal (líneas 1014, 1061, 1109) son categorías de Superalgos fuera del vocabulario. Declarado."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la explicación correcta, tipo_senal null es aceptable. La señal es de hecho un evento: cierre previo sobre la banda (línea 807) y cierre actual bajo ella (línea 839), con desigualdades estrictas, que la descripción recoge."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol en null y justificado. La descripción respeta los desplazamientos: barra previa en la línea 807, barra actual cerrada en las líneas 839 y 871. Las temporalidades H1, H3, H8 y 24H coinciden con las líneas 1014, 1061, 1109 y 1220."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros[periodo_media_bollinger].fuente_lineas",
+      "detalle": "Se cita la línea 943, que es la traducción turca. El texto original en inglés que menciona la SMA de 20 periodos está en la línea 939.",
+      "gravedad": "baja",
+      "fuente_lineas": "939,943"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las PIEZA listadas no mencionan que la entrada es un corto. En spot solo se puede montar como venta de BTC contra USDT si se opera con BTC como activo base (líneas 297 y 168: acumular BTC, positionSize = balanceBaseAsset). La ficha no aclara cómo encaja ese lado en spot.",
+      "gravedad": "baja",
+      "fuente_lineas": "168,297,422"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Superalgos__Superalgos.projects-foundations-schemas-docs-topics-c-communi.298b9ec1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:56-04:00",
+  "resolucion": null
+}

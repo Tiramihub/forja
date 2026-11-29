@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es la diferencia de índices frente a pd.Timedelta('3 days') (líneas 157 y 206). Es relativa y solo afecta a la salida, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En backtesting.py, next() se evalúa con la barra cerrada (Close[-1], línea 183). La línea 187 coloca una venta pendiente con stop=price y limit=price, que se ejecuta en barras posteriores. ejecucion 'orden_pendiente' lo describe bien. Antes, las líneas 180-182 cancelan las órdenes no contingentes, y la ficha lo recoge en la descripción."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El único indicador es SMA(Close,10) (línea 137), calculado sobre cierres pasados. No repinta y la marca 'no' es correcta (falta su MIRA_FUTURO:, ver otras discrepancias)."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "periodo 10 (línea 137), size .21 (línea 187), factores 1.05 y .9 (línea 184), 3 días (línea 157) y porción .5 (línea 222) coinciden con las constantes del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia Assertive solo vende (línea 187) y comprueba que la posición es corta (líneas 199-203). lados_fuente 'corto' con entrada_larga null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossover(self.sma, self.data.Close) (línea 179) solo es verdadero en la barra en que la SMA pasa de no estar por encima del cierre a estar por encima. Es un evento, y cruza_arriba con a=sma y b=cierre respeta el orden de los argumentos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA de 10 sobre Close (línea 137) con desplazamiento 0 (la barra recién cerrada, la [-1] de crossover) frente a cierre con desplazamiento 0. Ambos usan la temporalidad de los datos. No hay buffers ni otros periodos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "La convención de la fase 23 pide justificar la marca con 'MIRA_FUTURO:'. El motivo está vacío; debería decir algo como 'MIRA_FUTURO: no, SMA de cierres pasados'.",
+      "gravedad": "baja",
+      "fuente_lineas": "137"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "La estrategia es un andamiaje de test (clase Assertive llena de assert, línea 135) y no un sistema pensado para operar. La ficha no lo advierte.",
+      "gravedad": "baja",
+      "fuente_lineas": "134-231"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "El código llama a close(.5) tres veces y después a close() dos veces. Además, la salida solo se evalúa en las barras sin nueva señal (rama elif). La descripción resume bien, aunque es imprecisa en el número de cierres. Queda fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "198-226"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:35-04:00",
+  "resolucion": null
+}

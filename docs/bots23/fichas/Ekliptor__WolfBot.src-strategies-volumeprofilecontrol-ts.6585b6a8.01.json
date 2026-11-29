@@ -1,0 +1,142 @@
+{
+  "nombre": "Retorno al punto de control del perfil de volumen",
+  "descripcion": "Con la posición vacía, si el cierre está fuera de la franja de precio con más volumen y se aleja del punto de control (POC) al menos un porcentaje mínimo, opera hacia el POC: compra si la diferencia porcentual es negativa y vende si es positiva. Exige además que el factor de volumen frente a su media llegue a 1,1 y que Aroon arriba y abajo estén ambos por debajo de 80.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "115-116",
+      "descripcion": "Solo evalúa si la estrategia no tiene posición y hay al menos 2 velas en el historial.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "122,143-147",
+      "descripcion": "El factor de volumen respecto a la media debe ser al menos el mínimo; con el mínimo en 0 el filtro se desactiva.",
+      "parametros": {
+        "minVolumeSpike": 1.1,
+        "interval": 24
+      }
+    },
+    {
+      "fuente_lineas": "124-125",
+      "descripcion": "No opera en mercado en tendencia: se descarta si Aroon arriba o abajo alcanza el umbral.",
+      "parametros": {
+        "aroonReached": 80
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "14,120",
+      "nombre": "minPercentDivergence",
+      "valor": null,
+      "nota": "El constructor no le asigna valor; solo un comentario de la interfaz menciona 1.8."
+    },
+    {
+      "fuente_lineas": "36-37",
+      "nombre": "interval",
+      "valor": 24,
+      "nota": "Velas para el perfil de volumen y la media de volumen."
+    },
+    {
+      "fuente_lineas": "38-39",
+      "nombre": "volumeRows",
+      "valor": 24,
+      "nota": "Número de franjas de precio del perfil."
+    },
+    {
+      "fuente_lineas": "40-41",
+      "nombre": "valueAreaPercent",
+      "valor": 70,
+      "nota": "Solo alimenta el área de valor que se muestra; no interviene en la entrada."
+    },
+    {
+      "fuente_lineas": "42-43",
+      "nombre": "minVolumeSpike",
+      "valor": 1.1,
+      "nota": "Factor mínimo de volumen."
+    },
+    {
+      "fuente_lineas": "44-45",
+      "nombre": "aroonReached",
+      "valor": 80,
+      "nota": "Umbral de Aroon que bloquea la entrada."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "La implementación del indicador VolumeProfile no está en el fichero; no se puede comprobar si reparte el volumen a partir de velas o de operaciones individuales."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en este fichero; decide con la vela actual cerrada y el perfil de las velas anteriores (líneas 109-127). El código de los indicadores no se ha podido revisar."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "minPercentDivergence no tiene valor por defecto en el código (líneas 36-45 y 120); el 1.8 aparece solo en un comentario (línea 14). Sin configuración, la comparación no tiene umbral.",
+    "El cálculo del perfil de volumen, del POC y de la franja de mayor volumen (isPriceWithinRange) no está en el fichero (líneas 113, 118-120).",
+    "helper.getDiffPercent no está en el fichero: la base del porcentaje y el signo no se pueden verificar (líneas 119, 137-140).",
+    "La definición del factor de volumen de AverageVolume no está en el fichero, ni si la media incluye la vela actual (líneas 146-147).",
+    "El periodo de Aroon no se fija aquí: se pasa el objeto de configuración completo al indicador y no se ve qué campo usa ni su valor por defecto (líneas 49, 124).",
+    "El tamaño de vela no consta en el fichero; el comentario sugiere de 5 a 30 minutos (línea 25)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador de perfil de volumen (POC y rango de la franja de mayor volumen). PIEZA: indicador de factor de volumen frente a su media. PIEZA: valor de minPercentDivergence, que el código no define. PIEZA: regla de salida con stop o toma de beneficio, que la estrategia delega en otra.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Ekliptor__WolfBot.src-strategies-volumeprofilecontrol-ts.6585b6a8.01",
+  "fuente": {
+    "repo_id": "Ekliptor__WolfBot",
+    "ruta": "src/Strategies/VolumeProfileControl.ts",
+    "url": "https://github.com/Ekliptor/WolfBot",
+    "licencia": "AGPL-3.0",
+    "sha256": "6585b6a8aa6d3e628fe03039181de1a5d08a2f444d7440281d7f03952a0b6f45",
+    "primer_commit": "2019-02-12T15:22:28Z",
+    "ultimo_commit": "2019-02-12T15:22:28Z",
+    "fecha_publicacion": "2019-02-12T15:22:28Z",
+    "repo_commit": "0f45aae699713c5947020ae79d9c4acf423bca59",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:33-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay referencias a candle.start para filtrar tiempo ni constantes horarias. La única referencia temporal es max.start en getRange (línea 80), una función que no se llama. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "strat.update (líneas 24-26) recibe la vela cerrada que entrega Gekko y strat.check (33-63) decide sobre ella con queue.getTail(). No hay órdenes pendientes, solo los consejos 'long' y 'short' a mercado. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan open, close y high de la última vela cerrada (líneas 56-57) y de la vela guardada en cb (línea 60). No hay indicadores ni lectura de velas futuras, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: umbral 70 (línea 57), timeRange 1 (línea 15), ganancia 100 (línea 36) y pérdida 150 (línea 44, '< -150'). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se abre 'long' (línea 58). Los 'short' de las líneas 38 y 46 solo se emiten con has=true y cierran el largo. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición se evalúa de nuevo en cada vela sobre esa sola vela (close - open > 70, estricto, línea 57). No es un cruce ni un estado que persista, y la etiqueta no cambia lo que mediría la binaria. El operador 'mayor' coincide con el '>' estricto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con setMaxLen(1) (líneas 15 y 21), getTail() es la vela recién cerrada, así que desplazamiento 0 en cierre y apertura es correcto. No hay indicadores con periodos y la temporalidad es la de las velas de Gekko (null)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-custom-1525229545-js.d614921d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:04-04:00",
+  "resolucion": null
+}

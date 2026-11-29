@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo lee el resultado del indicador en check (líneas 44-72). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, check se ejecuta una vez por vela cerrada y aquí solo lee this.indicators.pivotHighLow.result (línea 47). No hay órdenes pendientes: los precios de stop y objetivo van como metadatos del consejo (líneas 56-59, 66-69). ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "PIVOTHIGHLOW no está en el fichero y requiredHistory suma velas posteriores al pivote (línea 23), así que no se puede saber si mira al futuro. La marca 'duda' con MIRA_FUTURO lo declara correctamente."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "candlesBeforePivot, candlesAfterPivot, stopLossPercents y takeProfitPercents salen de config.customPivotJbk (líneas 14, 23, 25-26) sin valor por defecto en el fichero. La ficha los deja en null, que es correcto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código aconseja long con isPivotHigh (líneas 52-59) y short con isPivotLow (líneas 62-69), con dos condiciones independientes que pueden darse en la misma vela. La ficha recoge ambos lados con la asignación tal como está en el código, aunque sea contraintuitiva."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es una marca booleana del indicador, comprobada cada vela sin memoria: currentTrend se asigna en la línea 21 y no se usa. Si la marca es puntual o persistente depende del indicador ausente, y la ficha lo declara en ambiguedades. 'mayor 0' equivale a la comprobación de verdad de las líneas 52 y 62."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Las salidas isPivotHigh e isPivotLow (líneas 52, 62) corresponden al resultado del indicador (línea 47). Con desplazamiento 0 se lee el último resultado. La relación de ese resultado con la vela del pivote está declarada como ambigüedad, y no hay otra temporalidad ni periodo en el fichero."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.a.parametros / entrada_corta.a.parametros",
+      "detalle": "El indicador recibe el objeto settings completo (línea 29), que incluye candlesBeforePivot y candlesAfterPivot. La ficha deja los parámetros del indicador vacíos y los lista solo como parámetros generales. Sería más preciso asociarlos al nodo del indicador.",
+      "gravedad": "baja",
+      "fuente_lineas": "23,29"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "No menciona que el consejo se repite en cada vela mientras la marca siga activa, porque no hay control de estado y currentTrend no se usa. Esto depende del indicador ausente, ya declarado.",
+      "gravedad": "baja",
+      "fuente_lineas": "21,52,62"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-custompivotjbk-js.3e0e0678.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:22-04:00",
+  "resolucion": null
+}

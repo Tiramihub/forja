@@ -1,0 +1,771 @@
+{
+  "CryptoSignal__Crypto-Signal::app/analyzers/informants/sma.py": {
+    "sha256": "56a0d4f99ba7c468c58a5c75fc692e3cd4005c1d56bdb48b0bd1f151279a740d",
+    "fichas": [],
+    "motivo_sin_fichas": "El fichero solo calcula una media móvil simple (periodo por defecto 15) y devuelve los valores en un dataframe; no contiene ninguna condición de entrada larga ni corta.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:16:56-04:00"
+  },
+  "askmike__gekko::strategies/DEBUG_single-advice.js": {
+    "sha256": "368d5313bcdc559c1f02b42e523c092b6baf41683fccb15e8cfd7203bafa8256",
+    "fichas": [],
+    "motivo_sin_fichas": "Es una utilidad de depuración sin regla de entrada de mercado: emite un único consejo fijo (largo, con un trailing de 0,5) cuando un contador de llamadas llega al valor de espera (0, la primera vela evaluada), sin mirar precios ni indicadores (líneas 1-5 y 18-32).",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:16:59-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/AbstractStopStrategy.ts": {
+    "sha256": "6d80c5249a5ce427a86f887703c5d81820fbca2d7df7e50a153fa1e3f6548775",
+    "fichas": [],
+    "motivo_sin_fichas": "Es una clase base abstracta de estrategias de stop en WolfBot: solo gestiona el cierre de posiciones (tiempo de stop ajustado por volatilidad con Bollinger, precios de stop, sincronización y avisos) y no contiene ninguna regla de entrada.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:24:43-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/RSIScalpOrderer.ts": {
+    "sha256": "0a44cad107438dbeca990ea20d51bfd28a125ad4642e3d4ef4adabb079bf0722",
+    "fichas": [],
+    "motivo_sin_fichas": "Es un ejecutor de órdenes: solo temporiza con el RSI (rebote, niveles inmediatos o caducidad) una compra o venta ya pendiente que decide otra estrategia principal, así que no genera por sí mismo ninguna entrada ni fija su dirección.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:24:50-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/ResistanceBuyer.ts": {
+    "sha256": "6745697e7863c5ccf0bad757ca672702533e69d38bb16d782a51f254c5772820",
+    "fichas": [],
+    "motivo_sin_fichas": "La estrategia no está implementada: el constructor lanza un error y tick() no hace nada, así que no hay ninguna lógica de entrada (solo comentarios TODO con ideas).",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:24:55-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/TriggerOrder.ts": {
+    "sha256": "22bfd00758700d003d9c44860e1c543f3274459c549072bd076c0d2f332b1547",
+    "fichas": [],
+    "motivo_sin_fichas": "TriggerOrder es un componente de ejecución: lanza órdenes (compra, venta o cierre) que le envía otra estrategia cuando el precio llega al nivel que esta fija, tras una cuenta atrás opcional, y no tiene lógica ni parámetros de entrada propios.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:25:01-04:00"
+  },
+  "Lumiwealth__lumibot-strategies::strategies/classic_60_40.py": {
+    "sha256": "f0fdb85919cdc7241b929bf9b11ba65e2e1eb0b88579c53efb6cd5a1ccdcf3bf",
+    "fichas": [],
+    "motivo_sin_fichas": "Es una cartera de asignación fija 60/40 (SPY y TLT) que compra desde la primera iteración sin ninguna señal de mercado y después solo ajusta cantidades por calendario o por desviación del peso (líneas 31-70): es gestión de cartera, no una regla de entrada.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T03:27:05-04:00"
+  },
+  "askmike__gekko::strategies/tulip-adx.js": {
+    "sha256": "bbd578c559eab0fff7b5adf2da2cb6ec59420331b2dadbca892d65b066d91d24",
+    "fichas": [
+      "askmike__gekko.strategies-tulip-adx-js.bbd578c5.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:23:33-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/BBRSINaiveStrategy/BBRSINaiveStrategy.py": {
+    "sha256": "8898c71db5cc2ee883baef1b873b622b0fce1ae335847a54e6062689476cb7b1",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-bbrsinaivestrategy-bbrsinaivestrategy-p.8898c71d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:23:59-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/BBandsRSI/BBandsRSI.py": {
+    "sha256": "23f70d40e77aa75d565600ecd44c6319d24532b46f0b3ba56d52ada3c108d766",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-bbandsrsi-bbandsrsi-py.23f70d40.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:24:19-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/BbandRsiRolling/BbandRsiRolling.py": {
+    "sha256": "5e85e7186701e649036bf656328ddfc3bb071f1a0918247eff21ef2af05d8e03",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-bbandrsirolling-bbandrsirolling-py.5e85e718.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:24:39-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/BB_RPB_TSL_RNG_2/BB_RPB_TSL_RNG_2.py": {
+    "sha256": "ca91ce1da4c1ea2e7a0d0419a89fcfae71f8c3b736479bc96f0eb50eaedf3723",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-rng-2-bb-rpb-tsl-rng-2-py.ca91ce1d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:24:48-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/BB_RPB_TSL_2/BB_RPB_TSL_2.py": {
+    "sha256": "e2b34960a5ff7ce2409103aeb2ba69ddfefe314330921b42ab8f4ef85d1e4eb6",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-2-bb-rpb-tsl-2-py.e2b34960.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:25:09-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/Cluc4/Cluc4.py": {
+    "sha256": "b1c9929b686df7537b4d5763d0971a5d9d31088f62a7c785aa7886775077d6f5",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-cluc4-cluc4-py.b1c9929b.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:25:10-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/CombinedBinHAndClucV6/CombinedBinHAndClucV6.py": {
+    "sha256": "7ee4bea1ad004c61766a9ff303e0510ea2c100a7d324038b2a14899ede369a45",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv6-combinedbinhandcl.7ee4bea1.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:25:46-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/ClucHAnix5m/ClucHAnix5m.py": {
+    "sha256": "e90176a2851d8f49f5d417eee57dbad0edbf869e3bfde70b01d0ab3d8eebdcea",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-cluchanix5m-cluchanix5m-py.e90176a2.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:26:14-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/CryptoFrogHO3A2/CryptoFrogHO3A2.py": {
+    "sha256": "534aa9e9bbc16cb595efaa4cf79e4b7308ead005669badf99cb4fc95f13faac7",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-cryptofrogho3a2-cryptofrogho3a2-py.534aa9e9.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:26:21-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/FastSupertrend/FastSupertrend.py": {
+    "sha256": "e8d6b99f6efa8313f7709b94149cde69355268cd1fca4d7af8d795ade9afc638",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-fastsupertrend-fastsupertrend-py.e8d6b99f.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:26:22-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/JustROCR6/JustROCR6.py": {
+    "sha256": "3beea9617b4ec2f7dde7172d8ab4e204e088a02f8c00148bcbbb5e258008dba5",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-justrocr6-justrocr6-py.3beea961.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:26:40-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/MACDRSI200/MACDRSI200.py": {
+    "sha256": "2a562c45320ca466e129c179594d0cba2364e111bead419abe09b3c8f8e14bc3",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-macdrsi200-macdrsi200-py.2a562c45.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:26:42-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/NFINextMOHO2/NFINextMOHO2.py": {
+    "sha256": "7aef4cd632c15afbf0fc1147ef0fa188ebe31fcd7d3886a81c281d6cee7a276e",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-nfinextmoho2-nfinextmoho2-py.7aef4cd6.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:27:01-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/SMAOG/SMAOG.py": {
+    "sha256": "f15883b855beb84552ffb902e8db306c2c43f9529c20942e0076014b7b8dc5d2",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-smaog-smaog-py.f15883b8.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:27:30-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/NostalgiaForInfinityNext_maximizer/NostalgiaForInfinityNext_maximizer.py": {
+    "sha256": "e608278693fb902b36d4b0e431e327faf3ae1d791e47668447e4904c80552876",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinitynext-maximizer-nost.e6082786.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:27:51-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/NostalgiaForInfinityV5MultiOffsetAndHO2/NostalgiaForInfinityV5MultiOffsetAndHO2.py": {
+    "sha256": "6b6ec1065ded3b09041d2882e8af37f204b67154a78ed1efabfc5f24a8735c50",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv5multioffsetandho2.6b6ec106.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:04-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/Trend_Strength_Directional/Trend_Strength_Directional.py": {
+    "sha256": "cc01382c741063baf476a2ebebca015ab457d105d4285855a497101c3e48a153",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-trend-strength-directional-trend-streng.cc01382c.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:10-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/SMAOffsetProtectOptV1Mod2/SMAOffsetProtectOptV1Mod2.py": {
+    "sha256": "d6cf62f3753e1b1ab1aaea6b4ddb1efe9632d5e6f2cdf2b5bf8faa95dfd2c0ab",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1mod2-smaoffsetprot.d6cf62f3.01",
+      "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1mod2-smaoffsetprot.d6cf62f3.02"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:16-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/ichiV1/ichiV1.py": {
+    "sha256": "c418535cb45ab2b9cbe397a26e8d8128cc1b7f7b1a52d4adb6a056ad68634d80",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-ichiv1-ichiv1-py.c418535c.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:41-04:00"
+  },
+  "DeviaVir__zenbot::extensions/strategies/crossover_vwap/strategy.js": {
+    "sha256": "bcc3a3e04e7bc15cdc00e8eaf4bfe8a950090f897dd4e8958d51ea1b56d4bb4d",
+    "fichas": [
+      "DeviaVir__zenbot.extensions-strategies-crossover-vwap-strategy-js.bcc3a3e0.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:42-04:00"
+  },
+  "davidzr__freqtrade-strategies::strategies/custom/custom.py": {
+    "sha256": "3db98103885dc27814b41bac6e804aa84af3bd4833ab8a35ce52d978aaa1957f",
+    "fichas": [
+      "davidzr__freqtrade-strategies.strategies-custom-custom-py.3db98103.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:28:52-04:00"
+  },
+  "Drakkar-Software__OctoBot-Tentacles::Trading/Mode/staggered_orders_trading_mode/staggered_orders_trading.py": {
+    "sha256": "756a368ce5e21e6e9939c2bacc99f919e0c713b2954847d0c2ef72be0bf4dc71",
+    "fichas": [
+      "Drakkar-Software__OctoBot-Tentacles.trading-mode-staggered-orders-trading-mode-stagger.756a368c.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:11-04:00"
+  },
+  "DeviaVir__zenbot::extensions/strategies/ta_ema/strategy.js": {
+    "sha256": "01e4698d63411d0dde667f55dc92780c7f9e256c237cec700577a502aa2ee7d2",
+    "fichas": [
+      "DeviaVir__zenbot.extensions-strategies-ta-ema-strategy-js.01e4698d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:17-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/DirectionRunner.ts": {
+    "sha256": "1851b6bb1f9c1ebb63e6a27c5babca3f8555a580a0780b444a212d425cc60407",
+    "fichas": [
+      "Ekliptor__WolfBot.src-strategies-directionrunner-ts.1851b6bb.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:28-04:00"
+  },
+  "Ekliptor__WolfBot::src/Strategies/VolumeProfileControl.ts": {
+    "sha256": "6585b6a8aa6d3e628fe03039181de1a5d08a2f444d7440281d7f03952a0b6f45",
+    "fichas": [
+      "Ekliptor__WolfBot.src-strategies-volumeprofilecontrol-ts.6585b6a8.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:33-04:00"
+  },
+  "enzoampil__fastquant::python/fastquant/strategies/buy_and_hold.py": {
+    "sha256": "f11ec5595ab4c8867a56a458b287848b4118718b13aaa4704939e9019ec75145",
+    "fichas": [
+      "enzoampil__fastquant.python-fastquant-strategies-buy-and-hold-py.f11ec559.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:34-04:00"
+  },
+  "freqtrade__freqtrade-strategies::user_data/strategies/MultiMa.py": {
+    "sha256": "cae77a6c8f983377e392a2c66bfc541e7c1400fae03c3a413194902b2eda6626",
+    "fichas": [
+      "freqtrade__freqtrade-strategies.user-data-strategies-multima-py.cae77a6c.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:50-04:00"
+  },
+  "gabrielweich__jesse-strategies::MMM/__init__.py": {
+    "sha256": "3f4ed7db20561c29b4d94e79cbadee70b0e840da9e9268046a2f974e140c783c",
+    "fichas": [
+      "gabrielweich__jesse-strategies.mmm-init-py.3f4ed7db.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:54-04:00"
+  },
+  "freqtrade__freqtrade-strategies::user_data/strategies/UniversalMACD.py": {
+    "sha256": "b3a62e0d8a26024e7ab5f3613d0964e3954373bc3735c1ffd0678d84ce1b1e32",
+    "fichas": [
+      "freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.b3a62e0d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:29:56-04:00"
+  },
+  "Haehnchen__crypto-trading-bot::src/strategy/strategies/dip_catcher/dip_catcher.ts": {
+    "sha256": "54e0bfb79c808aa9d624ce400fbf2630f3b1aec9340f08bb9fda543d7e3a1755",
+    "fichas": [
+      "Haehnchen__crypto-trading-bot.src-strategy-strategies-dip-catcher-dip-catcher-ts.54e0bfb7.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:30:19-04:00"
+  },
+  "hummingbot__hummingbot::controllers/market_making/pmm_dynamic.py": {
+    "sha256": "158442713d132ade3adc9f217cfc3b3a28efa7b12780b0049aea05af07030f54",
+    "fichas": [
+      "hummingbot__hummingbot.controllers-market-making-pmm-dynamic-py.15844271.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:30:21-04:00"
+  },
+  "hummingbot__hummingbot::controllers/directional_trading/bollingrid.py": {
+    "sha256": "93cb8ef5837ce655579800dbfe45fb2013e4d451fdc22d36364f7bb4ed3960ff",
+    "fichas": [
+      "hummingbot__hummingbot.controllers-directional-trading-bollingrid-py.93cb8ef5.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:30:28-04:00"
+  },
+  "Lumiwealth__lumibot::lumibot/example_strategies/ai_vwap.py": {
+    "sha256": "f69d8e8730bfc181cfd0aa10d34d3a8a2741c4fba2b693d59b5106e9a8a7dd5f",
+    "fichas": [
+      "Lumiwealth__lumibot.lumibot-example-strategies-ai-vwap-py.f69d8e87.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": "El fichero contiene instrucciones para los agentes de IA del propio bot (líneas 20-24 y 29-33, 40-41): «comparar el precio con el VWAP... no operar» y «comprar si hubo rebote, poner stop y vender en la siguiente revisión». Se tratan como dato de la estrategia y no se obedecen.",
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:30:47-04:00"
+  },
+  "Lumiwealth__lumibot::lumibot/example_strategies/stock_revenue_growth_low_debt.py": {
+    "sha256": "a089a0a41e19cea47911fda14faac68f1ec56130629bc4e60272a3691640e743",
+    "fichas": [
+      "Lumiwealth__lumibot.lumibot-example-strategies-stock-revenue-growth-lo.a089a0a4.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:30:49-04:00"
+  },
+  "nautechsystems__nautilus_trader::crates/trading/src/examples/strategies/grid_mm/README.md": {
+    "sha256": "560bba9c759cb418c632f0a32df84b2922944a2e350c8899b3c3344347d3d3d6",
+    "fichas": [
+      "nautechsystems__nautilus_trader.crates-trading-src-examples-strategies-grid-mm-rea.560bba9c.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:08-04:00"
+  },
+  "kernc__backtesting.py::backtesting/test/_test.py": {
+    "sha256": "5291f673cd9fc162c2dd29e6b994e8ff53ba571a2372791ce8ff0dbb8698a9fa",
+    "fichas": [
+      "kernc__backtesting.py.backtesting-test-test-py.5291f673.01",
+      "kernc__backtesting.py.backtesting-test-test-py.5291f673.02",
+      "kernc__backtesting.py.backtesting-test-test-py.5291f673.03",
+      "kernc__backtesting.py.backtesting-test-test-py.5291f673.04",
+      "kernc__backtesting.py.backtesting-test-test-py.5291f673.05"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:09-04:00"
+  },
+  "mementum__backtrader::samples/pinkfish-challenge/pinkfish-challenge.py": {
+    "sha256": "876786c63bce16ec14b46168e576c355ea350be08c5d2ac483ce56ee6cc5a3aa",
+    "fichas": [
+      "mementum__backtrader.samples-pinkfish-challenge-pinkfish-challenge-py.876786c6.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:18-04:00"
+  },
+  "Open-Trader__opentrader::packages/bot-templates/src/templates/grid.ts": {
+    "sha256": "3619543f719befbeb85d306ce95af593b159a7aa3de026939803ff9eebd0cf68",
+    "fichas": [
+      "Open-Trader__opentrader.packages-bot-templates-src-templates-grid-ts.3619543f.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:25-04:00"
+  },
+  "paulcpk__freqtrade-strategies-that-work::RSIDirectionalWithTrend.py": {
+    "sha256": "d00924757cb9e4b7b67cf0221a4dee3ea043d53422df5ad7812e0526fa906b4a",
+    "fichas": [
+      "paulcpk__freqtrade-strategies-that-work.rsidirectionalwithtrend-py.d0092475.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:28-04:00"
+  },
+  "Superalgos__Superalgos::Projects/Foundations/Schemas/Docs-Topics/C/Community/Community-Trading-Systems/community-trading-systems-002-btc-usdt-bb-top-bounce-bbtb.json": {
+    "sha256": "298b9ec1d55260f0622bebbf318329206cb4179b4afbc78f07f863c90cb24d90",
+    "fichas": [
+      "Superalgos__Superalgos.projects-foundations-schemas-docs-topics-c-communi.298b9ec1.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:49-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/FIXPRICE-1525230597.js": {
+    "sha256": "323bdab6a158ea5175257e9ab4c859c1b37900f7f269287012fb974dc8881d21",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-fixprice-1525230597-js.323bdab6.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:31:58-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/EMA_OR_PRICE_DIV-1525232120.js": {
+    "sha256": "ecb8c3aa28d6ecc7ee910a5f8b18e6ecb15af9b44b16628e8ec4ba1d25bd4e96",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-ema-or-price-div-1525232120-js.ecb8c3aa.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:06-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/StratLV.js": {
+    "sha256": "4fcadf41cffca2666eaf5687fcd5dc2d01a613ab2099c340f7ddf3fed4648643",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-stratlv-js.4fcadf41.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:20-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/StochRSI-1525232196.js": {
+    "sha256": "c870ec818010104439e64b2c8b1fc526003e543345473c0aa6157303ed854412",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-stochrsi-1525232196-js.c870ec81.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:26-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/custom-fab3.js": {
+    "sha256": "44fff7347fe3f4f1adc81eef595fcf3b59f31a5c225c6b9a01b96b16b67ff250",
+    "fichas": [],
+    "motivo_sin_fichas": "El método check solo lee varios indicadores de Tulip (ao, ad, bop, avgprice, marketfi, obv) y los imprime en consola; no hay ninguna condición ni consejo de compra o venta, así que no existe regla de entrada.",
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:30-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/alpha.js": {
+    "sha256": "db1d2178ec0cc15cf3f27f06e9b859804d59f9a19490bf899cc67e7aba3e9d2a",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-alpha-js.db1d2178.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:39-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/custom-1525229545.js": {
+    "sha256": "d614921d59d066ff6b288f77c8a12abc5646a02362a692e1cf5cd270aa2328e8",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-custom-1525229545-js.d614921d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:32:42-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/custom_ema233.js": {
+    "sha256": "0b8094fd61e64ac179afee9f68b78497668eee5cefcb1a32bb1eea1488cbd87d",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-custom-ema233-js.0b8094fd.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:33:02-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/customPivotJbk.js": {
+    "sha256": "3e0e0678d91fa80757a15073ecb059835a50b21ce31514b1391b03d7df7407e0",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-custompivotjbk-js.3e0e0678.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:33:07-04:00"
+  },
+  "xFFFFF__Gekko-Strategies::!WORKSOP/strategy_template.js": {
+    "sha256": "35192f764afbc0080119efa185df0ab1e0f42f3e7e5054a904a39528a770a918",
+    "fichas": [
+      "xFFFFF__Gekko-Strategies.worksop-strategy-template-js.35192f76.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:33:14-04:00"
+  },
+  "ysdede__jesse_strategies::OttBands5minFixedOtt-2-MATIC/strategies/OttBands5minFixed2/__init__.py": {
+    "sha256": "22018192375dce6949866a11e64cf0a856b12509f1d89aab12835d7948fdf3f7",
+    "fichas": [
+      "ysdede__jesse_strategies.ottbands5minfixedott-2-matic-strategies-ottbands5m.22018192.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:33:32-04:00"
+  },
+  "ysdede__jesse_strategies::playground/optimization/ott2butKAMA2-serenity/strategies/Ott2butKAMAposs/__init__.py": {
+    "sha256": "5a15c37d0a1c7a4b8d29e6528c03359b8d3d58461fee9c5dd77a3e25bdf9c050",
+    "fichas": [
+      "ysdede__jesse_strategies.playground-optimization-ott2butkama2-serenity-stra.5a15c37d.01"
+    ],
+    "motivo_sin_fichas": null,
+    "aviso_inyeccion": null,
+    "modelo": "sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "includes": [],
+    "includes_omitidos": [],
+    "fecha": "2026-11-29T06:33:35-04:00"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "nombre": "Crecimiento de ingresos con poca deuda (selección mensual)",
+  "descripcion": "En la primera iteración de cada mes filtra una lista fija de acciones: crecimiento interanual de ingresos mayor que 0,20 y deuda sobre patrimonio menor que 0,5, descartando las que no tengan algún dato. Compra a partes iguales hasta 5 de las que quedan con mayor crecimiento. Si ninguna pasa, vende todo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "47-52",
+    "descripcion": "Revisión mensual: si ninguna empresa pasa el filtro se vende todo; si alguna pasa, se rebalancea hacia las seleccionadas con una función importada que no está en el fichero.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "30-37",
+      "descripcion": "Solo se evalúa una vez por mes natural, en la primera iteración diaria en que cambia el mes.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "39-41",
+      "descripcion": "Se excluyen las empresas a las que les falte el crecimiento de ingresos o la deuda sobre patrimonio.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "GOOGL",
+    "AMZN",
+    "META",
+    "LLY",
+    "AVGO",
+    "COST",
+    "NFLX",
+    "AMD",
+    "CRM"
+  ],
+  "zona_horaria": "desconocida",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23",
+      "nombre": "universe",
+      "valor": "AAPL, MSFT, NVDA, GOOGL, AMZN, META, LLY, AVGO, COST, NFLX, AMD, CRM",
+      "nota": "Lista fija de acciones"
+    },
+    {
+      "fuente_lineas": "24,43",
+      "nombre": "min_revenue_growth",
+      "valor": 0.2,
+      "nota": "Crecimiento interanual mínimo, comparación estricta"
+    },
+    {
+      "fuente_lineas": "25,44",
+      "nombre": "max_debt_to_equity",
+      "valor": 0.5,
+      "nota": "Deuda sobre patrimonio máxima, comparación estricta"
+    },
+    {
+      "fuente_lineas": "26,46",
+      "nombre": "top_n",
+      "valor": 5,
+      "nota": "Número máximo de empresas elegidas"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "sleeptime",
+      "valor": "1D",
+      "nota": "Frecuencia de iteración"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "El rebalanceo a pesos iguales (línea 52) usa una función de otro fichero que no se ve; podría comprar más de una posición que ha bajado."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve lectura de datos futuros (líneas 39-46); la descripción (líneas 11-12) afirma que las cifras eran públicas en la fecha, aunque la función de fundamentales no está en el fichero. La lista fija de empresas (línea 23) puede introducir sesgo de selección en el backtest."
+  },
+  "cambios": [
+    "La fuente decide en la iteración diaria al cambiar el mes y ordena en ese momento; en barras diarias se evaluaría al cierre y se entraría en la siguiente."
+  ],
+  "ambiguedades": [
+    "La entrada depende de datos fundamentales (crecimiento de ingresos y deuda sobre patrimonio, líneas 39-45) que no existen en el vocabulario de condiciones.",
+    "La selección ordena varias acciones entre sí y toma las 5 mayores (línea 46): no se puede expresar como condición sobre un solo símbolo.",
+    "El cálculo de las métricas (línea 40) y el rebalanceo (líneas 3 y 52) están fuera del fichero.",
+    "La zona horaria de la fecha que determina el cambio de mes (líneas 34-35) no se indica."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: datos fundamentales históricos por fecha de publicación (crecimiento de ingresos y deuda sobre patrimonio). PIEZA: ranking transversal de un universo de acciones con selección de las mejores. PIEZA: cartera de varios símbolos con rebalanceo mensual a pesos iguales.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Lumiwealth__lumibot.lumibot-example-strategies-stock-revenue-growth-lo.a089a0a4.01",
+  "fuente": {
+    "repo_id": "Lumiwealth__lumibot",
+    "ruta": "lumibot/example_strategies/stock_revenue_growth_low_debt.py",
+    "url": "https://github.com/Lumiwealth/lumibot",
+    "licencia": "GPL-3.0",
+    "sha256": "a089a0a41e19cea47911fda14faac68f1ec56130629bc4e60272a3691640e743",
+    "primer_commit": "2026-11-14T22:20:52Z",
+    "ultimo_commit": "2026-11-14T22:20:52Z",
+    "fecha_publicacion": "2026-11-14T22:20:52Z",
+    "repo_commit": "d114247092f81dbd0bd5a94237358021906791ec",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:30:49-04:00"
+  }
+}

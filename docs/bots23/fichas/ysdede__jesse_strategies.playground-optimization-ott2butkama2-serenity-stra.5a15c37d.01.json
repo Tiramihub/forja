@@ -1,0 +1,253 @@
+{
+  "nombre": "Cruce OTT sobre KAMA con filtro de RSI",
+  "descripcion": "Compra cuando la línea media del OTT (calculado con KAMA sobre el cierre) cruza hacia arriba la línea OTT y el RSI corto supera 57,8. Vende en corto con el cruce hacia abajo y el RSI por debajo de 42,2. La orden se pone al precio actual, tras el cierre de la vela.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "69-70",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "122-125",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "ott",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 45,
+            "porcentaje": 4.19,
+            "tipo_media": "kama"
+          },
+          "salida": "mavg",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "ott",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 45,
+            "porcentaje": 4.19,
+            "tipo_media": "kama"
+          },
+          "salida": "ott",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "70",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "55",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 6
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "24,62",
+          "tipo": "constante",
+          "valor": 57.8,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "72-73",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "127-130",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "ott",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 45,
+            "porcentaje": 4.19,
+            "tipo_media": "kama"
+          },
+          "salida": "mavg",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "ott",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 45,
+            "porcentaje": 4.19,
+            "tipo_media": "kama"
+          },
+          "salida": "ott",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "73",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "55",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 6
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "24,67",
+          "tipo": "constante",
+          "valor": 42.2,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "132-136",
+    "descripcion": "Cierra la posición con el cruce contrario de la media y la línea OTT, sin exigir el filtro de RSI.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "110-118,138-149",
+    "descripcion": "Al abrir, stop a un 0,9 % de la línea OTT (por debajo en largos, por encima en cortos). Después se recalcula con la línea OTT y solo se mueve si mejora el stop vigente y además queda más allá del precio medio de entrada en sentido favorable.",
+    "parametros": {
+      "stop_loss": 0.009
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "113-114,119-120",
+    "descripcion": "Objetivo fijo desde el precio de entrada igual al stop porcentual por la relación 4,9, es decir, un 4,41 %.",
+    "parametros": {
+      "stop": 0.009,
+      "relacion_riesgo_beneficio": 4.9,
+      "objetivo_pct": 4.41
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19",
+      "nombre": "ott_len",
+      "valor": 45,
+      "nota": "valor por defecto del hiperparámetro"
+    },
+    {
+      "fuente_lineas": "20,35",
+      "nombre": "ott_percent",
+      "valor": 419,
+      "nota": "se divide entre 100: 4,19"
+    },
+    {
+      "fuente_lineas": "21,40",
+      "nombre": "stop_loss",
+      "valor": 90,
+      "nota": "se divide entre 10000: 0,009"
+    },
+    {
+      "fuente_lineas": "22,45",
+      "nombre": "risk_reward",
+      "valor": 49,
+      "nota": "se divide entre 10: 4,9"
+    },
+    {
+      "fuente_lineas": "23,55",
+      "nombre": "chop_rsi_len",
+      "valor": 6,
+      "nota": "periodo del RSI"
+    },
+    {
+      "fuente_lineas": "24,62,67",
+      "nombre": "chop_bandwidth",
+      "valor": 178,
+      "nota": "umbral largo 40 + 17,8; umbral corto 60 - 17,8"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en este fichero; los [-1] de las líneas 55-73 y 111-148 son la vela actual sobre datos ya disponibles. El OTT viene de un módulo externo (línea 50) que no se incluye."
+  },
+  "cambios": [
+    "El tamaño de la posición depende de las rachas de ganancias o pérdidas (líneas 78-93); no cambia la señal de entrada.",
+    "El OTT y el RSI se calculan sobre las últimas 960 velas de cierre (líneas 50 y 55)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador OTT con media KAMA (salidas mavg y ott). PIEZA: stop inicial a un porcentaje de la línea OTT. PIEZA: trailing sobre la línea OTT que solo se mueve más allá del precio de entrada. PIEZA: objetivo fijo en % desde la entrada. PIEZA: salida por cruce contrario del OTT. PIEZA: tamaño de posición según rachas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "ysdede__jesse_strategies.playground-optimization-ott2butkama2-serenity-stra.5a15c37d.01",
+  "fuente": {
+    "repo_id": "ysdede__jesse_strategies",
+    "ruta": "playground/optimization/ott2butKAMA2-serenity/strategies/Ott2butKAMAposs/__init__.py",
+    "url": "https://github.com/ysdede/jesse_strategies",
+    "licencia": "CC0-1.0",
+    "sha256": "5a15c37d0a1c7a4b8d29e6528c03359b8d3d58461fee9c5dd77a3e25bdf9c050",
+    "primer_commit": "2021-10-06T13:32:39Z",
+    "ultimo_commit": "2021-10-06T13:32:39Z",
+    "fecha_publicacion": "2021-10-06T13:32:39Z",
+    "repo_commit": "ade9f4ba42cec11207c766d267b9d8feb8bce648",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:33:35-04:00"
+  }
+}

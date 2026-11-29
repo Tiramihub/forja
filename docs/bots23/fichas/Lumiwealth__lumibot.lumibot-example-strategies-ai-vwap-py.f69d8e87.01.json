@@ -1,0 +1,146 @@
+{
+  "nombre": "Rebote sobre el VWAP decidido por agentes de IA (SPY)",
+  "descripcion": "Intradía solo en largo: revisa cada hora desde las 10 si el precio cayó al menos un 0,15 % bajo el VWAP desde la revisión anterior y después cerró otra vez por encima. Si no hay posición ni se ha operado ese día, compra. La detección y la orden las deciden dos agentes de lenguaje a partir de instrucciones en texto, no un cálculo escrito en el código.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "16,32",
+    "descripcion": "Según la instrucción al agente operador: vender en la siguiente revisión horaria y siempre antes del cierre de la sesión.",
+    "parametros": {
+      "revision": "1H"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31-32",
+    "descripcion": "Stop justo por debajo del mínimo de la caída bajo el VWAP, con el tamaño ajustado para perder como máximo el 1 % de la cuenta. No se fija la distancia bajo el mínimo.",
+    "parametros": {
+      "riesgo_maximo_pct": 1
+    }
+  },
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "37-38",
+      "descripcion": "No actúa cuando la hora de la estrategia es anterior a las 10.",
+      "parametros": {
+        "hora_minima": 10
+      }
+    },
+    {
+      "fuente_lineas": "30-31",
+      "descripcion": "Solo compra si no hay posición y no se ha operado ese día.",
+      "parametros": {
+        "operaciones_por_dia": 1
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "acciones",
+  "simbolos": [
+    "SPY"
+  ],
+  "zona_horaria": "desconocida",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "symbol",
+      "valor": "SPY",
+      "nota": "Parámetro por defecto de la clase"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "sleeptime",
+      "valor": "1H",
+      "nota": "Frecuencia de revisión; no fija la temporalidad de las barras de precio"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "caida_minima_bajo_vwap_pct",
+      "valor": 0.15,
+      "nota": "Solo aparece en el texto de la instrucción al agente investigador"
+    },
+    {
+      "fuente_lineas": "31-32",
+      "nombre": "riesgo_maximo_pct",
+      "valor": 1,
+      "nota": "Texto de la instrucción al agente operador"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "hora_minima",
+      "valor": 10,
+      "nota": "Condición escrita en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en el código ningún acceso a datos futuros (líneas 36-41); los datos que consulta el agente en ejecución no están definidos en el fichero."
+  },
+  "cambios": [
+    "La condición de entrada tendría que reescribirse como cálculo determinista; hoy la evalúa un modelo de lenguaje."
+  ],
+  "ambiguedades": [
+    "La señal la juzga un agente de lenguaje a partir de texto libre y su resumen pasa a otro agente que decide la orden; no hay condición determinista y el resultado puede variar (líneas 17-34, 40-41).",
+    "No se dice con qué barras ni de qué temporalidad se mide la caída bajo el VWAP y el cierre de vuelta por encima (líneas 21-23).",
+    "El VWAP no se calcula en el código: no consta su anclaje, el precio usado ni la fuente de datos (líneas 21, 37).",
+    "No está claro si la caída del 0,15 % se mide con mínimos o cierres, ni si la caída y la recuperación deben ocurrir ambas desde la revisión anterior (líneas 22-23).",
+    "La zona horaria de la hora que devuelve la estrategia no se declara en el fichero (línea 37).",
+    "La distancia del stop bajo el mínimo de la caída no está definida (líneas 31-32)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: definición determinista de la caída y recuperación sobre el VWAP en lugar del juicio de un modelo de lenguaje. PIEZA: stop bajo el mínimo de la caída. PIEZA: tamaño de posición por riesgo del 1 % de la cuenta. PIEZA: límite de una operación al día. PIEZA: salida en la siguiente revisión horaria y antes del cierre de sesión.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": "El fichero contiene instrucciones para los agentes de IA del propio bot (líneas 20-24 y 29-33, 40-41): «comparar el precio con el VWAP... no operar» y «comprar si hubo rebote, poner stop y vender en la siguiente revisión». Se tratan como dato de la estrategia y no se obedecen.",
+  "version_esquema": 1,
+  "id": "Lumiwealth__lumibot.lumibot-example-strategies-ai-vwap-py.f69d8e87.01",
+  "fuente": {
+    "repo_id": "Lumiwealth__lumibot",
+    "ruta": "lumibot/example_strategies/ai_vwap.py",
+    "url": "https://github.com/Lumiwealth/lumibot",
+    "licencia": "GPL-3.0",
+    "sha256": "f69d8e8730bfc181cfd0aa10d34d3a8a2741c4fba2b693d59b5106e9a8a7dd5f",
+    "primer_commit": "2026-09-30T02:58:28Z",
+    "ultimo_commit": "2026-09-30T02:58:28Z",
+    "fecha_publicacion": "2026-09-30T02:58:28Z",
+    "repo_commit": "d114247092f81dbd0bd5a94237358021906791ec",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:30:47-04:00"
+  }
+}

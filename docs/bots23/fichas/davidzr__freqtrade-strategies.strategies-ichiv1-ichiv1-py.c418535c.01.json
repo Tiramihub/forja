@@ -1,0 +1,177 @@
+{
+  "nombre": "ichiV1: abanico de EMA sobre nube Ichimoku con Heikin Ashi",
+  "descripcion": "Solo largo en M5. Exige que el cierre real esté por encima de las dos líneas de la nube Ichimoku (20/60/120, desplazamiento 30), calculada con máximos y mínimos Heikin Ashi. En seis escalas (cierre sin suavizar y EMA 3, 6, 12, 24 y 48), la versión sobre el cierre debe superar a la misma sobre la apertura Heikin Ashi. El cociente EMA12/EMA96 del cierre debe ser mayor que 1, superar a sus valores de las 3 barras anteriores y crecer al menos un factor 1,002 respecto a la anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "30-32,56-58,102,212-221",
+    "descripcion": "Señal de venta cuando el cierre cruza hacia abajo la EMA(24) del cierre. use_sell_signal activo, sell_profit_only desactivado e ignore_roi_if_buy_signal desactivado.",
+    "parametros": {
+      "sell_trend_indicator": "trend_close_2h",
+      "periodo_ema": 24,
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "43,51",
+    "descripcion": "Stop fijo del 27,5 % bajo la entrada, sin trailing.",
+    "parametros": {
+      "stoploss": -0.275,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "35-40",
+    "descripcion": "ROI escalonado por minutos en la operación: 5,9 % desde el inicio, 3,7 % a partir de 10, 1,2 % a partir de 41 y 0 % a partir de 114.",
+    "parametros": {
+      "roi_0": 0.059,
+      "roi_10": 0.037,
+      "roi_41": 0.012,
+      "roi_114": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "21,140-142",
+      "nombre": "buy_trend_above_senkou_level",
+      "valor": 1,
+      "nota": "De buy_params; solo se exige el cierre por encima de ambas líneas de la nube"
+    },
+    {
+      "fuente_lineas": "22,173-189",
+      "nombre": "buy_trend_bullish_level",
+      "valor": 6,
+      "nota": "De buy_params; activa las comparaciones desde 5m hasta 4h (EMA hasta 48)"
+    },
+    {
+      "fuente_lineas": "23,201-202",
+      "nombre": "buy_fan_magnitude_shift_value",
+      "valor": 3,
+      "nota": "De buy_params; barras anteriores que el abanico debe superar"
+    },
+    {
+      "fuente_lineas": "24,198",
+      "nombre": "buy_min_fan_magnitude_gain",
+      "valor": 1.002,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "31,102",
+      "nombre": "sell_trend_indicator",
+      "valor": "trend_close_2h",
+      "nota": "De sell_params; es la EMA(24) del cierre"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": "Ichimoku"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": "Ichimoku"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": "Ichimoku, periodo de la segunda línea de la nube"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Ichimoku"
+    },
+    {
+      "fuente_lineas": "101,116",
+      "nombre": "periodo_abanico_rapido",
+      "valor": 12,
+      "nota": "EMA del cierre, numerador del abanico"
+    },
+    {
+      "fuente_lineas": "105,116",
+      "nombre": "periodo_abanico_lento",
+      "valor": 96,
+      "nota": "EMA del cierre, denominador del abanico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en las señales. La función ichimoku externa (línea 119) suele calcular chikou_span con un desplazamiento hacia el futuro y la línea 120 lo guarda, pero ni la entrada ni la salida lo usan. La entrada solo usa senkou_a y senkou_b, desplazadas hacia el pasado."
+  },
+  "cambios": [
+    "La apertura, el máximo y el mínimo del dataframe se sustituyen por los de Heikin Ashi antes de calcular los indicadores; el cierre sigue siendo el real (líneas 92-96).",
+    "La apertura Heikin Ashi es recursiva y depende algo del inicio de la serie."
+  ],
+  "ambiguedades": [
+    "Líneas 93 y 107-112, 173-189: las EMA 3, 6, 12, 24 y 48 se calculan sobre la apertura Heikin Ashi, no sobre el cierre; el vocabulario no permite expresar una media sobre otra serie.",
+    "Líneas 95-96 y 119-124: la nube Ichimoku se calcula con máximos y mínimos Heikin Ashi, y el ichimoku del catálogo no permite indicar esa serie de entrada.",
+    "Líneas 119 y 123-124: el desplazamiento exacto de senkou_a y senkou_b lo fija la librería externa technical, cuyo código no se incluye."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: EMA sobre la apertura Heikin Ashi. PIEZA: Ichimoku sobre máximos y mínimos Heikin Ashi con el desplazamiento de la librería technical. PIEZA: ROI escalonado por tiempo. PIEZA: salida por señal de cruce bajista del cierre con la EMA(24).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-ichiv1-ichiv1-py.c418535c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ichiV1/ichiV1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c418535cb45ab2b9cbe397a26e8d8128cc1b7f7b1a52d4adb6a056ad68634d80",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:28:41-04:00"
+  }
+}

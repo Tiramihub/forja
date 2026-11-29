@@ -1,0 +1,152 @@
+{
+  "nombre": "Vela alcista de cuerpo grande (más de 70 unidades de precio)",
+  "descripcion": "Compra cuando, sin posición abierta, la vela recién cerrada sube de apertura a cierre más de 70 unidades de precio. La salida compara el máximo de cada vela posterior con el máximo de la vela de señal: cierra si lo supera en más de 100 o queda más de 150 por debajo. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "15,21,25,57-58",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "57",
+      "tipo": "resta",
+      "a": {
+        "fuente_lineas": "57",
+        "tipo": "precio",
+        "campo": "cierre",
+        "desplazamiento": 0,
+        "temporalidad": null
+      },
+      "b": {
+        "fuente_lineas": "57",
+        "tipo": "precio",
+        "campo": "apertura",
+        "desplazamiento": 0,
+        "temporalidad": null
+      }
+    },
+    "b": {
+      "fuente_lineas": "57",
+      "tipo": "constante",
+      "valor": 70,
+      "unidad": "precio"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "36-51,60",
+    "descripcion": "Con posición abierta, vende al cierre de la vela cuyo máximo supere en más de 100 unidades de precio el máximo de la vela de señal (toma de beneficio) o quede más de 150 por debajo de él (corte de pérdida). La referencia es el máximo de la vela de señal, no el precio de compra. El consejo 'short' solo cierra el largo.",
+    "parametros": {
+      "ganancia": 100,
+      "perdida": 150
+    }
+  },
+  "stop": {
+    "fuente_lineas": "44-50",
+    "descripcion": "El máximo de la vela actual queda más de 150 unidades de precio por debajo del máximo de la vela de señal; se evalúa al cierre de vela.",
+    "parametros": {
+      "distancia": 150
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "36-42",
+    "descripcion": "El máximo de la vela actual supera en más de 100 unidades de precio el máximo de la vela de señal; se evalúa al cierre de vela.",
+    "parametros": {
+      "distancia": 100
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "57",
+      "nombre": "umbral_cuerpo",
+      "valor": 70,
+      "nota": "Constante en el código; diferencia cierre menos apertura en unidades de precio, depende de la escala del activo."
+    },
+    {
+      "fuente_lineas": "15,21",
+      "nombre": "timeRange",
+      "valor": 1,
+      "nota": "Longitud máxima de la cola de velas: solo se usa la última."
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "distancia_ganancia",
+      "valor": 100,
+      "nota": "Salida con beneficio."
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "distancia_perdida",
+      "valor": 150,
+      "nota": "Salida con pérdida."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; en las líneas 24-26 y 33-63 solo se usa la vela ya cerrada que entrega Gekko y la guardada al entrar."
+  },
+  "cambios": [
+    "El módulo externo de cola (líneas 13 y 25) no se incluye; con longitud máxima 1 se interpreta que su último elemento es la vela recién cerrada.",
+    "En la vela en que se cierra la posición no se evalúa una nueva entrada (líneas 42 y 50).",
+    "La función getRange y el comentario sobre señales aleatorias no intervienen en la regla."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: objetivo cuando el máximo de la vela supera el máximo de la vela de señal en una distancia fija de precio (100), evaluado al cierre. PIEZA: stop cuando el máximo de la vela cae por debajo del máximo de la vela de señal en una distancia fija de precio (150), evaluado al cierre.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-custom-1525229545-js.d614921d.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/custom-1525229545.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "d614921d59d066ff6b288f77c8a12abc5646a02362a692e1cf5cd270aa2328e8",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:32:42-04:00"
+  }
+}

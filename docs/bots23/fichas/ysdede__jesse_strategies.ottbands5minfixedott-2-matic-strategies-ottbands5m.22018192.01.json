@@ -1,0 +1,182 @@
+{
+  "nombre": "OTT Bands: cruce alcista de la banda superior (OttBands5minFixed2)",
+  "descripcion": "Solo largos. Compra cuando la media KAMA interna del indicador OTT, calculado sobre el cierre, cruza hacia arriba la línea OTT multiplicada por 1,0119. Además exige que la distancia relativa del cierre a la línea OTT, escalada por el apalancamiento (configurado fuera del fichero) y por un tamaño de un décimo del capital, no supere un riesgo del 2,7 % del capital. El lado corto está desactivado.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "63,140",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "46,63",
+      "tipo": "indicador",
+      "nombre": "ott",
+      "en_catalogo": false,
+      "parametros": {
+        "longitud": 31,
+        "porcentaje": 2.44,
+        "tipo_media": "kama",
+        "velas_calculo": 960
+      },
+      "salida": "mavg",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "50-52",
+      "tipo": "producto",
+      "a": {
+        "fuente_lineas": "46",
+        "tipo": "indicador",
+        "nombre": "ott",
+        "en_catalogo": false,
+        "parametros": {
+          "longitud": 31,
+          "porcentaje": 2.44,
+          "tipo_media": "kama",
+          "velas_calculo": 960
+        },
+        "salida": "ott",
+        "desplazamiento": 0,
+        "temporalidad": null
+      },
+      "b": {
+        "fuente_lineas": "22,51",
+        "tipo": "constante",
+        "valor": 1.0119,
+        "unidad": "ninguna"
+      }
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "88,213-215",
+    "descripcion": "Cierra toda la posición a mercado cuando la media del OTT cruza hacia abajo la línea OTT (sin banda).",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "98,159-161,219-232",
+    "descripcion": "Stop fijo en el valor de la línea OTT en el momento de abrirse la posición; el trailing está comentado.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "16,163-183",
+    "descripcion": "Cinco salidas parciales a +0,5 %, +1 %, +2 %, +4 % y +8 % del precio de entrada. El reparto de cantidades sale de la fila 79 de una tabla externa (tp_qtys), dividida entre 10.",
+    "parametros": {
+      "niveles_pct": "0.5, 1, 2, 4, 8",
+      "tps_qty_index": 79
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "31,93,107-121,140",
+      "descripcion": "Filtro de riesgo: no entra si (capital/10 × apalancamiento × (cierre − OTT) / cierre) / capital × 100 supera 2,7. Equivale a exigir que 10 × apalancamiento × (cierre − OTT) / cierre no pase de 2,7. El apalancamiento no está en el fichero.",
+      "parametros": {
+        "max_risk": 2.7,
+        "fraccion_capital": 0.1
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [
+    "MATIC"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "ott_len",
+      "valor": 31,
+      "nota": "Valor por defecto del hiperparámetro"
+    },
+    {
+      "fuente_lineas": "21,41",
+      "nombre": "ott_percent",
+      "valor": 2.44,
+      "nota": "Por defecto 244, dividido entre 100"
+    },
+    {
+      "fuente_lineas": "22,51",
+      "nombre": "ott_bw",
+      "valor": 119,
+      "nota": "Ancho de banda: multiplicador 1 ± 119/10000"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "tps_qty_index",
+      "valor": 79,
+      "nota": "Índice en la tabla externa tp_qtys"
+    },
+    {
+      "fuente_lineas": "24,31",
+      "nombre": "max_risk",
+      "valor": 2.7,
+      "nota": "Por defecto 27, dividido entre 10"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: en las líneas 46-88 solo se usan velas hasta la actual y cruces con la anterior; no hay desplazamientos negativos. El cálculo interno de cta.ott no viene en el fichero y no se ha podido revisar."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "El filtro de riesgo (líneas 110-116) depende del apalancamiento (self.leverage), que se configura fuera del fichero, por lo que no se puede escribir en el árbol de entrada (línea 140).",
+    "El indicador OTT viene de custom_indicators (líneas 5 y 46), que no se incluye: no se conoce la definición exacta de las líneas mavg y ott ni si la línea ott lleva algún desplazamiento.",
+    "El reparto de las salidas parciales depende de la tabla tp_qtys del módulo vars (líneas 6 y 165-169), que no se incluye.",
+    "La temporalidad no consta en el código; solo el nombre de la clase y de la carpeta sugieren 5 minutos (línea 9)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador OTT con media KAMA (líneas mavg y ott). PIEZA: filtro de entrada por riesgo según apalancamiento y distancia a la línea OTT. PIEZA: stop fijado en el nivel del indicador al abrir la posición. PIEZA: salidas parciales en cinco niveles porcentuales con cantidades de una tabla externa. PIEZA: salida por cruce bajista de la media del OTT con su línea.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "ysdede__jesse_strategies.ottbands5minfixedott-2-matic-strategies-ottbands5m.22018192.01",
+  "fuente": {
+    "repo_id": "ysdede__jesse_strategies",
+    "ruta": "OttBands5minFixedOtt-2-MATIC/strategies/OttBands5minFixed2/__init__.py",
+    "url": "https://github.com/ysdede/jesse_strategies",
+    "licencia": "CC0-1.0",
+    "sha256": "22018192375dce6949866a11e64cf0a856b12509f1d89aab12835d7948fdf3f7",
+    "primer_commit": "2021-11-13T22:06:30Z",
+    "ultimo_commit": "2021-11-13T22:06:30Z",
+    "fecha_publicacion": "2021-11-13T22:06:30Z",
+    "repo_commit": "ade9f4ba42cec11207c766d267b9d8feb8bce648",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:33:32-04:00"
+  }
+}

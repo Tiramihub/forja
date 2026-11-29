@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Los sufijos 5m…8h de las columnas (líneas 98-114) son nombres de EMA de distintos periodos sobre M5, no filtros horarios. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorialmente sobre el dataframe de velas (líneas 135-207), sin órdenes pendientes. process_only_new_candles=False (línea 49) solo hace que se recalcule en cada iteración; freqtrade trabaja con velas cerradas, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "chikou_span (línea 120) se toma de la librería technical y suele desplazarse hacia el futuro, pero no interviene en la entrada (líneas 140-202) ni en la salida (línea 216). La entrada usa senkou_a y senkou_b (líneas 123-124), desplazadas hacia el pasado, y la incertidumbre del desplazamiento exacto está declarada. La apertura Heikin Ashi es recursiva pero causal. repinta=no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: buy_params 1, 6, 3 y 1.002 (líneas 21-24); sell_trend_indicator trend_close_2h (línea 31), que es la EMA(24) (línea 102); Ichimoku 20/60/120/30 (línea 119); abanico EMA12/EMA96 (líneas 101, 105 y 116)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (línea 135); no hay lógica corta. lados_fuente largo es correcto. Los árboles en null están justificados en ambiguedades: el vocabulario no permite expresar EMA sobre la apertura Heikin Ashi ni Ichimoku sobre máximos y mínimos Heikin Ashi, y esa justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol null con explicación cierta. Además, la descripción usa bien los operadores: > estricto en las líneas 141-142 y 174-189, >= 1.002 en la línea 198, > 1 en la línea 199 y desplazamientos 1 a 3 con < en las líneas 201-202. Todas son condiciones de estado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null con explicación cierta. Comprobado en la descripción: el nivel bullish 6 activa las comparaciones desde el cierre sin suavizar hasta EMA48 (líneas 173-189); range(3) produce los desplazamientos 1, 2 y 3 (líneas 201-202); fan_magnitude_gain es el cociente sobre shift(1) (línea 117)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La primera ambigüedad dice que «las EMA 3, 6, 12, 24 y 48 se calculan sobre la apertura Heikin Ashi, no sobre el cierre». En realidad hay dos juegos de EMA: uno sobre el cierre real (líneas 99-103) y otro sobre la apertura Heikin Ashi (líneas 108-112), y se comparan entre sí. La redacción puede confundir, pero la descripción de la ficha lo recoge bien.",
+      "gravedad": "baja",
+      "fuente_lineas": "99-103,108-112,173-189"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "startup_candle_count=96 (línea 48) es menor que el calentamiento que necesita Ichimoku con laggin_span 120 y desplazamiento 30 (línea 119). No cambia la regla, pero las primeras barras tienen valores NaN. Es un detalle del entorno, fuera de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "48,119"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichiv1-ichiv1-py.c418535c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:36:57-04:00",
+  "resolucion": null
+}

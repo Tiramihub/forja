@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 1-47). La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Jesse, should_long (línea 30) y los filtros (líneas 23-27) se evalúan al cierre de cada vela con self.close. La orden self.buy = qty, self.price (línea 40) va al precio actual, que es el cierre, y Jesse la trata como orden a mercado. La ficha lo declara en cambios, así que ejecucion cierre_barra es correcto. No hay orden pendiente en un nivel distinto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa SMA de máximos, mínimos y cierres de velas cerradas (líneas 13, 17 y 21). No repinta ni mira al futuro, así que repinta 'no' es correcto. El motivo vacío sin 'MIRA_FUTURO:' va en otras discrepancias."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los periodos coinciden con el código: 3 sobre high (línea 13), 3 sobre low (línea 17) y 30 sobre close (línea 21). No hay inputs externos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "should_short devuelve False (líneas 32-33) y go_short es pass (líneas 42-43). Solo opera en largo, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La compra se dispara mientras se cumplan close < ma_low (línea 30) y close > ma_trend (línea 24), en cualquier vela sin posición; no hay cruce, así que es un estado. Los operadores estrictos menor y mayor coinciden con '<' y '>'. Los filtros de Jesse se aplican en conjunción con should_long, de modo que el 'y' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La SMA de 3 mínimos con la vela actual es (low[0] + low[1] + low[2]) / 3, con desplazamientos 0, 1 y 2 sobre la vela recién cerrada, lo que equivale a ta.sma(period=3, source_type='low') (línea 17). La SMA de 30 cierres tiene desplazamiento 0 (línea 21). Todos los indicadores usan la temporalidad principal."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La única PIEZA declarada es la salida por señal 'cierre > SMA(3) de máximos'. Esa salida es expresable de forma nativa en freqtrade con populate_exit_trend y use_exit_signal, y la SMA de máximos se calcula con la fuente 'high'. Salvo que docs/bots23/convencion.md excluya expresamente las salidas por señal, no parece una pieza que falte, y montable_spot 'no' sería demasiado pesimista. No pude contrastarlo con la convención porque no viene en el mensaje.",
+      "gravedad": "media",
+      "fuente_lineas": "11-13,45-47"
+    },
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo está vacío. La fase 23 pide justificar la marca con 'MIRA_FUTURO:', por ejemplo 'MIRA_FUTURO: no, SMA de velas cerradas'.",
+      "gravedad": "baja",
+      "fuente_lineas": "13,17,21"
+    },
+    {
+      "campo": "stop",
+      "detalle": "No hay stop en el código y la ficha pone null, lo cual es correcto. Falta indicar cómo se traduce a freqtrade según la convención (stoploss desactivado, ROI desactivado).",
+      "gravedad": "baja",
+      "fuente_lineas": "38-47"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "gabrielweich__jesse-strategies.mmm-init-py.3f4ed7db.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:38-04:00",
+  "resolucion": null
+}

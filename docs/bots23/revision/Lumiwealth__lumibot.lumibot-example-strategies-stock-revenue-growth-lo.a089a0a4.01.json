@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La única referencia temporal es self.get_datetime() para detectar el cambio de mes (líneas 34-35), sin zona explícita. La ficha pone zona_horaria «desconocida» y lo declara en ambiguedades."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Itera una vez al día (sleeptime 1D, línea 30) y actúa en la primera iteración de cada mes (líneas 35-37). No usa precios de la barra en formación ni órdenes pendientes. La ficha pone cierre_barra y recoge en cambios la convención de entrar en la barra siguiente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No usa indicadores técnicos. La selección se basa en fundamentales de get_metrics_table (línea 40), cuyo cálculo está fuera del fichero; el docstring (línea 11) dice que son datos públicos en la fecha. La marca repinta=no con MIRA_FUTURO lo explica, y la ficha declara en ambiguedades que la función es externa."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: universe (línea 23, 12 símbolos), min_revenue_growth 0.20 (línea 24), max_debt_to_equity 0.5 (línea 25), top_n 5 (línea 26) y sleeptime 1D (línea 30)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo compra las seleccionadas o vende todo (líneas 47-52); no hay cortos. lados_fuente es «largo» y la ficha deja los árboles en null con una justificación cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null, con la justificación de que son fundamentales y un ranking transversal (líneas 39-46). Es cierto. Las comparaciones estrictas > y < (líneas 43-44) están bien anotadas en los parámetros."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores técnicos, periodos ni desplazamientos. El árbol en null está justificado; las métricas revenue_growth_yoy y debt_to_equity (línea 39) aparecen en la ficha."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Lumiwealth__lumibot.lumibot-example-strategies-stock-revenue-growth-lo.a089a0a4.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:06-04:00",
+  "resolucion": null
+}

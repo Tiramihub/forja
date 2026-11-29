@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La estrategia SmaCross (líneas 61-76) no usa horas, días ni franjas. El tz_localize('Asia/Kolkata') de la línea 1272 pertenece a un test de optimización, no a la regla de entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En backtesting.py, next() (línea 70) se evalúa con la barra ya cerrada, y buy()/sell() sin limit ni stop (líneas 73 y 76) son órdenes a mercado. Con trade_on_close por defecto se llenan en la apertura de la barra siguiente. 'cierre_barra' es correcto y no hay orden pendiente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa la SMA de cierres mediante self.I (líneas 67-68), que no repinta ni mira al futuro. repinta='no' es correcto, aunque falta el motivo con MIRA_FUTURO (ver otras discrepancias)."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "fast=10 (línea 63) y slow=30 (línea 64) son los atributos de clase por defecto. Los valores que pasan algunos tests (fast=2, 11, etc.) son sobrescrituras que no cuentan como defecto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia opera largos con crossover(sma1, sma2) en la línea 71 y cortos con crossover(sma2, sma1) en la línea 74. Es un espejo exacto con los mismos periodos, así que lados_fuente='ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossover solo es verdadero en la barra en que se produce el cruce, por lo que la señal es un evento. 'cruza_arriba' para la línea 71 y 'cruza_abajo' de sma1 frente a sma2 para la línea 74 son equivalentes al código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA(Close, 10) se calcula en la línea 67 y SMA(Close, 30) en la línea 68, sobre el precio de cierre y en la temporalidad de los datos. El cruce compara la barra recién cerrada con la anterior, así que desplazamiento 0 es correcto, y la salida 'valor' también."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Una de las PIEZA indicadas, 'salida por cruce contrario de medias', no parece una pieza que falte. En spot, el lado largo se monta con una señal de entrada por cruce y una salida por señal del cruce contrario (exit signal), que es estándar en freqtrade. La que sí falta en spot es la posición corta. Por tanto, el veredicto 'no' para todo puede ser demasiado pesimista: el lado largo parece montable. No tengo el texto de convencion.md para confirmarlo.",
+      "gravedad": "media",
+      "fuente_lineas": "71-76"
+    },
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo está vacío. La fase 23 pide justificar la marca repinta con 'MIRA_FUTURO:' (aquí: MIRA_FUTURO: no, la SMA solo usa cierres pasados).",
+      "gravedad": "baja",
+      "fuente_lineas": "67-68"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "El fichero es un test y contiene otras estrategias con entradas propias: Assertive (línea 179), una SmaCross 10/20 solo larga (líneas 454-463), SignalStrategy (líneas 1015-1017) y TrailingStrategy (línea 1034). La ficha recoge solo la SmaCross principal sin declarar esa elección.",
+      "gravedad": "baja",
+      "fuente_lineas": "61-76,454-463,1012-1035"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:26-04:00",
+  "resolucion": null
+}

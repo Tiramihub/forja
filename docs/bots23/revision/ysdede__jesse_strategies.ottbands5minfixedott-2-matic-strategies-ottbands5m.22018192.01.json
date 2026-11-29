@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no aparece ningún timestamp en las condiciones (la línea 152, que guarda trade_ts, está comentada). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Jesse evalúa should_long (línea 140) al cierre de cada vela, con utils.crossed y sequential=False sobre las dos últimas velas cerradas. go_long (línea 151) compra a mercado a self.price, sin orden pendiente en un nivel. should_cancel devuelve True (línea 235). ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa cta.ott con media KAMA sobre las últimas 960 velas de cierre (línea 46) y cruces entre las dos últimas barras (líneas 63 y 88). No hay ZigZag, fractales ni índices futuros. La ficha declara con MIRA_FUTURO que el código interno de custom_indicators no está disponible, y lo repite en ambigüedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores por defecto coinciden: ott_len 31 (l.20); ott_percent 244/100 = 2,44 (l.21 y l.41); ott_bw 119, que da el multiplicador 1,0119 (l.22 y l.51); tps_qty_index 79 (l.23); max_risk 27/10 = 2,7 (l.24 y l.31); fracción de capital 1/10 (l.93); 960 velas (l.46)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "should_short devuelve False (línea 143) y deja comentada la lógica corta. El código de cortos en on_open_position y update_position no se alcanza nunca. Que lados_fuente sea largo y entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "utils.crossed con direction='above' y sequential=False (línea 63) solo es cierto en la barra del cruce: es un evento. El operador cruza_arriba está bien elegido."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La columna 2 de las velas de Jesse es el cierre (l.46). La ficha usa longitud 31, porcentaje 2,44, ma_type 'kama' y 960 velas, como el código. Las salidas mavg (a) y ott×1,0119 (b) corresponden a las líneas 52 y 63. El desplazamiento es 0, la última vela cerrada. La temporalidad única es null, con la ambigüedad de los 5 minutos declarada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "ysdede__jesse_strategies.ottbands5minfixedott-2-matic-strategies-ottbands5m.22018192.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:43:11-04:00",
+  "resolucion": null
+}

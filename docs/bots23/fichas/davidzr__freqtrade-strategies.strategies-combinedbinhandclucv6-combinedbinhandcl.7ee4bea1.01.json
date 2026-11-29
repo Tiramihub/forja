@@ -1,0 +1,205 @@
+{
+  "nombre": "CombinedBinHAndClucV6: tres entradas de retroceso en 5m con tendencia de 1h",
+  "descripcion": "Compra en M5 si se cumple cualquiera de tres ramas. A) Tipo BinHV45: cierre sobre la EMA200 de 1h, EMA50 sobre EMA200 en 5m y 1h, y caída brusca bajo la banda inferior anterior de Bollinger(40,2), con banda ancha, salto de cierre grande y cola inferior corta. B) Tipo Cluc: cierre sobre las EMA200 de 5m y 1h, bajo la EMA50 y bajo el 99,3 % de la banda inferior de Bollinger(20,2) del precio típico, con volumen menor que 21 veces su media previa de 30. C) Cierre bajo la EMA5, canal SSL de 1h alcista, EMA50 sobre EMA200 en 5m y 1h, y RSI14 de 5m más de 43,276 puntos por debajo del RSI14 de 1h.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "63-67,99-107,208-217",
+    "descripcion": "Señal de venta cuando los dos últimos cierres están sobre su respectiva banda superior de Bollinger(20,2) del precio típico; solo vale con beneficio (desplazamiento 0,001). El ROI se ignora mientras siga la señal de compra. Cualquier salida se rechaza si el RSI14 de la última vela es mayor que 50, sin mirar el motivo de la salida.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": true,
+      "sell_profit_offset": 0.001,
+      "ignore_roi_if_buy_signal": true,
+      "rsi_veto_salida": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "58,69-76,92-97",
+    "descripcion": "Stop fijo de -99 % (en la práctica desactivado). Trailing del 1 % que se activa solo al alcanzar un beneficio del 2,5 %. Stop personalizado: si la operación pierde y lleva más de 300 minutos abierta, stop al 1 % del precio actual; en otro caso 0,99. El stop solo sube.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop": true,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.025,
+      "trailing_only_offset_is_reached": true,
+      "use_custom_stoploss": true,
+      "minutos_perdida": 300,
+      "stop_perdida": 0.01,
+      "stop_resto": 0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "54-56",
+    "descripcion": "ROI único: salir con un beneficio del 1,81 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.0181
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "119,144,148",
+      "nombre": "ema_rapida_tendencia",
+      "valor": 50,
+      "nota": "EMA en 5m y en 1h; también es la ema_slow de la rama B"
+    },
+    {
+      "fuente_lineas": "120,149",
+      "nombre": "ema_lenta_tendencia",
+      "valor": 200,
+      "nota": "EMA en 5m y en 1h"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "ema_corta",
+      "valor": 5,
+      "nota": "La columna se llama sma_5 pero es una EMA"
+    },
+    {
+      "fuente_lineas": "122,155",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "5m y 1h"
+    },
+    {
+      "fuente_lineas": "132",
+      "nombre": "bb_a_periodo",
+      "valor": 40,
+      "nota": "Sobre el cierre, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "177",
+      "nombre": "bbdelta_min",
+      "valor": 0.031,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "178",
+      "nombre": "closedelta_min",
+      "valor": 0.018,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "179",
+      "nombre": "cola_max",
+      "valor": 0.233,
+      "nota": "Fracción de bbdelta"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "bb_b_periodo",
+      "valor": 20,
+      "nota": "Sobre el precio típico, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "190",
+      "nombre": "factor_banda_inferior",
+      "valor": 0.993,
+      "nota": "Rama B"
+    },
+    {
+      "fuente_lineas": "145,191",
+      "nombre": "volumen_media_periodo",
+      "valor": 30,
+      "nota": "Media desplazada una barra"
+    },
+    {
+      "fuente_lineas": "191",
+      "nombre": "volumen_multiplo",
+      "valor": 21,
+      "nota": "Rama B"
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "ssl_longitud",
+      "valor": 20,
+      "nota": "SSL en 1h"
+    },
+    {
+      "fuente_lineas": "41-43",
+      "nombre": "ssl_atr_periodo",
+      "valor": 14,
+      "nota": "ATR sumado y restado a las medias de máximos y mínimos"
+    },
+    {
+      "fuente_lineas": "201",
+      "nombre": "diferencia_rsi",
+      "valor": 43.276,
+      "nota": "RSI de 5m por debajo del de 1h"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. El iloc[-1] de la línea 102 está en la confirmación de salida y es la vela actual; el ffill (línea 45) solo arrastra valores pasados; la fusión de 1h usa merge_informative_pair (línea 162)."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero (líneas 182, 192, 202, 213) se omiten por ser de datos.",
+    "Las bandas de qtpylib (líneas 132 y 140) pueden calcular la desviación típica de forma distinta al Bollinger del catálogo; hay que comprobarlo."
+  ],
+  "ambiguedades": [
+    "Línea 140 y 190: la rama B usa una Bollinger sobre el precio típico, que no se puede expresar con el vocabulario; la salida (líneas 211-212) usa la misma banda.",
+    "Líneas 145 y 191: la rama B exige volumen menor que 21 veces la media de volumen de 30 barras de la barra anterior; el volumen no está en el vocabulario.",
+    "Líneas 39-48, 124-126 y 197: la rama C usa un canal SSL con ATR y estado arrastrado entre barras, que no está en el catálogo. Como las tres ramas se unen con 'o' (líneas 170-205), el árbol largo no se puede escribir completo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida). PIEZA: condición de volumen frente a su media. PIEZA: indicador SSL Channels con ATR en H1. PIEZA: objetivo ROI en % neto de comisiones. PIEZA: trailing en % activado por desplazamiento. PIEZA: stop personalizado por tiempo en pérdidas (1 % tras 300 minutos). PIEZA: salida por señal solo con beneficio mínimo. PIEZA: ignorar el ROI mientras siga la señal de compra. PIEZA: veto de cualquier salida cuando el RSI14 es mayor que 50.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv6-combinedbinhandcl.7ee4bea1.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV6/CombinedBinHAndClucV6.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7ee4bea1ad004c61766a9ff303e0510ea2c100a7d324038b2a14899ede369a45",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:25:46-04:00"
+  }
+}

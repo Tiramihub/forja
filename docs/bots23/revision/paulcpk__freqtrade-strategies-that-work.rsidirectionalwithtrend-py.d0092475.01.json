@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni en populate_buy_trend (líneas 50-61) ni en populate_sell_trend (63-73). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia vectorizada de freqtrade que evalúa la señal sobre velas cerradas de 1h (línea 25). No hay órdenes pendientes ni lectura de precio en tiempo real, así que ejecucion 'cierre_barra' es correcta. La omisión de la guarda de volumen (línea 58) está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.RSI y ta.EMA (líneas 45-46) y qtpylib.crossed_above (55, 68) solo usan la vela actual y las anteriores. No hay shift negativo ni indicadores que miren al futuro. merge_informative_pair se importa pero no se usa. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: RSI 4 (l.45), EMA 100 (l.46), umbral de entrada 15 (l.55), de salida 85 (l.68), stoploss -0.1 (l.38), trailing_stop True (l.41), timeframe '1h' (l.25). minimal_roi está comentado (l.31-35). Los comentarios de 30 y 70 (l.54, 67) se señalan como no aplicados."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo genera 'buy' (l.60) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossed_above(rsi, 15) es un evento que se cumple solo en la vela del cruce, combinado con el estado low > ema100 (l.56, '>' estricto). tipo_senal 'evento', cruza_arriba y mayor están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI timeperiod=4 y EMA timeperiod=100, ambos sobre el cierre por defecto de talib y en el timeframe de la estrategia. El campo low usa desplazamiento 0, la vela cerrada. No hay buffers ni otras temporalidades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "paulcpk__freqtrade-strategies-that-work.rsidirectionalwithtrend-py.d0092475.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:43-04:00",
+  "resolucion": null
+}

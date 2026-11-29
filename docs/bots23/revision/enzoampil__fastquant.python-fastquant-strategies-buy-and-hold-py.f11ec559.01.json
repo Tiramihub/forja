@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; solo `len(self)` y `self.len_data` (líneas 36-39). Que `zona_horaria` sea null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "`buy_signal` y `sell_signal` (líneas 30-40) no leen precios ni la barra en formación. El momento de ejecución lo fija BaseStrategy, que no se incluye, y la ficha lo declara en `cambios`. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores. La entrada no usa datos (líneas 31-33). La salida compara el contador de barras con la longitud total de la serie (línea 36): eso es conocer el final del backtest, no leer precios futuros. La ficha lo explica en el `MIRA_FUTURO:` y lo recoge como PIEZA en `montable_spot`. La marca `no` es aceptable."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "El fichero no tiene parámetros ni `params`, y la ficha deja `parametros` vacío. El 2 de `barras_antes_del_final` coincide con `len(self) + 2 >= self.len_data` (línea 36)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay `buy_signal` y una `sell_signal` que cierra la posición al final (líneas 30-40). No hay lógica de cortos, así que `lados_fuente` = largo y `entrada_corta` = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "`buy_signal` pone `buy_and_hold` a True cuando no hay posición y no lo vuelve a poner a False (líneas 31-33): la señal queda cierta mientras dure. `estado` es correcto, y la condición siempre cierta `cierre > 0` representa bien la entrada incondicional (declarado en `cambios`)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores, periodos ni buffers. El único nodo es el cierre con desplazamiento 0 frente a la constante 0, una representación neutra de una condición siempre cierta."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "`self.len_data` (línea 36) no se define en el fichero: viene de BaseStrategy, que no se incluye. Además, el inicializador se llama `_init_`, con un solo guion bajo (línea 23), así que probablemente nunca se ejecuta. Ninguna de las dos cosas cambia la entrada, que sigue siendo cierta en la primera barra sin posición, pero la ficha debió anotarlas en `ambiguedades`.",
+      "gravedad": "baja",
+      "fuente_lineas": "23-28, 36"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "enzoampil__fastquant.python-fastquant-strategies-buy-and-hold-py.f11ec559.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:10-04:00",
+  "resolucion": null
+}

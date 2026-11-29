@@ -1,0 +1,148 @@
+{
+  "nombre": "Creador de mercado en rejilla con sesgo por inventario",
+  "descripcion": "Coloca órdenes limit de compra y venta en varios niveles geométricos alrededor del precio medio de la cotización, desplazados por un sesgo proporcional a la posición neta. Cancela y recoloca la rejilla cuando el medio se mueve más que un umbral en puntos básicos, y omite los niveles que superarían la posición máxima. No hay señal direccional.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "8-13,38-40",
+    "descripcion": "No describe una salida propia: el inventario se reduce cuando se ejecutan las órdenes del lado contrario de la rejilla.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "20-21,58",
+      "descripcion": "Solo recoloca la rejilla si el precio medio se ha movido más que el umbral desde la última colocación.",
+      "parametros": {
+        "requote_threshold_bps": 5
+      }
+    },
+    {
+      "fuente_lineas": "26-27,44-46",
+      "descripcion": "No coloca un nivel si la exposición del peor caso de ese lado (posición más órdenes pendientes) superaría la posición máxima.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC-USDT-SWAP.OKX"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "53",
+      "nombre": "max_position",
+      "valor": null,
+      "nota": "Obligatorio, sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "trade_size",
+      "valor": null,
+      "nota": "Por defecto None: se toma la cantidad mínima del instrumento"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "num_levels",
+      "valor": 3,
+      "nota": "Niveles por lado"
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "grid_step_bps",
+      "valor": 10,
+      "nota": "Separación en puntos básicos del medio"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "skew_factor",
+      "valor": 0.0,
+      "nota": "Multiplicador del sesgo por inventario"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "requote_threshold_bps",
+      "valor": 5,
+      "nota": "Movimiento mínimo para recolocar"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "expire_time_secs",
+      "valor": null,
+      "nota": "Por defecto None: sin caducidad GTD"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "on_cancel_resubmit",
+      "valor": false,
+      "nota": "Reenvío de la rejilla tras una cancelación"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Coloca varias órdenes limit en niveles espaciados a ambos lados del precio medio (líneas 8-9, 23-25)."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": "El tamaño por nivel es fijo y no depende de pérdidas."
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "Si el precio va en contra, se ejecutan más niveles en la misma dirección hasta la posición máxima (líneas 23-27)."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "si",
+    "motivo": "Calcula el precio medio con cada cotización y recoloca las órdenes según su movimiento (líneas 9-11, 19-21)."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; según la descripción solo usa la última cotización y la posición actual (líneas 19, 35)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "No hay condición de entrada expresable: las órdenes limit se colocan en niveles relativos al precio medio sin ninguna señal (líneas 8-9, 23-25).",
+    "El fichero es un README y no el código: los detalles de ejecución no se pueden comprobar contra la implementación (líneas 1-113)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: órdenes limit en rejilla a ambos lados del precio medio. PIEZA: datos de cotizaciones (bid/ask) tick a tick. PIEZA: cancelación y recolocación por umbral de movimiento del medio. PIEZA: sesgo de precios según la posición neta. PIEZA: límite de posición máxima contando las órdenes pendientes.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "nautechsystems__nautilus_trader.crates-trading-src-examples-strategies-grid-mm-rea.560bba9c.01",
+  "fuente": {
+    "repo_id": "nautechsystems__nautilus_trader",
+    "ruta": "crates/trading/src/examples/strategies/grid_mm/README.md",
+    "url": "https://github.com/nautechsystems/nautilus_trader",
+    "licencia": "LGPL-3.0",
+    "sha256": "560bba9c759cb418c632f0a32df84b2922944a2e350c8899b3c3344347d3d3d6",
+    "primer_commit": "2026-08-04T14:22:31Z",
+    "ultimo_commit": "2026-08-04T14:22:31Z",
+    "fecha_publicacion": "2026-08-04T14:22:31Z",
+    "repo_commit": "ad78c42f83047afe32f5325e6e90347b4daed807",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:08-04:00"
+  }
+}

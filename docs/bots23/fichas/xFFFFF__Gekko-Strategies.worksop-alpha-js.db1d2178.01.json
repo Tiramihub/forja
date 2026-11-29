@@ -1,0 +1,121 @@
+{
+  "nombre": "Estocástico en sobreventa persistente con trailing stop",
+  "descripcion": "Compra cuando el estocástico se clasifica como sobrevendido durante al menos un número configurable de velas seguidas, una sola vez hasta que aparezca un episodio de sobrecompra. Vende por sobrecompra persistente del mismo modo o por un trailing stop porcentual. La clasificación de sobreventa y sobrecompra la hace una función auxiliar externa que no se incluye.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "46-53,82-101",
+    "descripcion": "Cierra el largo cuando el estocástico se clasifica como sobrecomprado durante al menos trendDuration velas seguidas (una vez por episodio), o cuando salta el trailing stop. La señal 'short' de Gekko es la venta de la posición. El valor de trendDuration no consta en el fichero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "21-22,46-53,75",
+    "descripcion": "Trailing stop porcentual creado con el cierre de la vela de compra, comprobado y actualizado con el cierre de cada vela. La implementación está en el módulo auxiliar, que no se incluye, y el porcentaje no consta en el fichero.",
+    "parametros": {}
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "26",
+      "nombre": "myStoch",
+      "valor": null,
+      "nota": "Ajustes del estocástico de Tulip; vienen de la configuración, que no se incluye"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "myStoch.lowThreshold",
+      "valor": null,
+      "nota": "Umbral de sobreventa; sin valor en el fichero"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "myStoch.highThreshold",
+      "valor": null,
+      "nota": "Umbral de sobrecompra; sin valor en el fichero"
+    },
+    {
+      "fuente_lineas": "68,95",
+      "nombre": "trendDuration",
+      "valor": null,
+      "nota": "Velas seguidas exigidas; sin valor en el fichero"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "trailingStop.percentage",
+      "valor": null,
+      "nota": "Porcentaje del trailing stop; sin valor en el fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; el fichero usa solo el resultado actual del indicador y el cierre de la vela en curso de evaluación (líneas 38-44). El módulo auxiliar no se ha podido revisar."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Línea 39: la condición 'oversold'/'overbought' la decide helper.display().stoch, que no se incluye; no se sabe si usa K, D o ambas, ni si las comparaciones con los umbrales son estrictas.",
+    "Líneas 26, 39, 68 y 95: los periodos del estocástico, los umbrales y trendDuration vienen de la configuración y no tienen valor en el fichero.",
+    "Líneas 21-22, 47 y 52: el funcionamiento del trailing stop está en helper.js, que no se incluye, y su porcentaje no tiene valor.",
+    "Líneas 56-109: la entrada usa estado entre velas (contador de velas consecutivas y marca de aviso que solo se reinicia al pasar por sobrecompra; una zona neutra pone el contador a cero pero conserva la marca) y no cabe en el vocabulario del árbol."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición con estado entre velas (N velas consecutivas en zona y un solo aviso hasta la zona contraria). PIEZA: definición de sobreventa y sobrecompra del estocástico del módulo auxiliar ausente. PIEZA: valores de configuración del estocástico, umbrales, duración y porcentaje de stop. PIEZA: trailing stop en %.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-alpha-js.db1d2178.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/alpha.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "db1d2178ec0cc15cf3f27f06e9b859804d59f9a19490bf899cc67e7aba3e9d2a",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:32:39-04:00"
+  }
+}

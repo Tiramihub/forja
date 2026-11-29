@@ -1,0 +1,134 @@
+{
+  "nombre": "RSI sobre 25 con cierre bajo la banda inferior de Bollinger",
+  "descripcion": "Compra al cierre de la vela cuando el RSI de 14 está por encima de 25 y el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones). Las bandas se calculan sobre el precio típico, no sobre el cierre. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "46-48,117-124",
+    "descripcion": "Señal de venta activa (use_sell_signal): RSI(14) mayor que 70 y cierre por encima de la banda media de Bollinger del precio típico. Se aplica también con pérdidas (sell_profit_only falso) y la señal de compra no anula el ROI.",
+    "parametros": {
+      "rsi_salida": 70,
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31,34",
+    "descripcion": "Stoploss fijo del 10 % desde la entrada, sin trailing.",
+    "parametros": {
+      "stoploss": -0.1,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-27",
+    "descripcion": "ROI escalonado por tiempo en la operación: 4 % desde el inicio, 2 % a partir de 30 minutos y 1 % a partir de 60 minutos, sobre el beneficio neto de comisiones.",
+    "parametros": {
+      "roi_0": 0.04,
+      "roi_30": 0.02,
+      "roi_60": 0.01
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "95",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "valor por defecto de la función RSI de TA-Lib; el código no pasa periodo"
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "rsi_umbral_compra",
+      "valor": 25,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "98-99",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "98-99",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "rsi_umbral_venta",
+      "valor": 70,
+      "nota": "solo para la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; RSI y Bollinger de ventana móvil sobre velas pasadas y la actual, sin desplazamientos negativos ni estadísticas de toda la serie (líneas 93-113)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico (líneas 98-99) y el indicador del catálogo no permite expresarlo; la condición de entrada de la línea 111 no se puede escribir sin convertirlo al del cierre."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger calculado sobre el precio típico. PIEZA: ROI escalonado por tiempo. PIEZA: salida por señal de indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsinaivestrategy-bbrsinaivestrategy-p.8898c71d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSINaiveStrategy/BBRSINaiveStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8898c71db5cc2ee883baef1b873b622b0fce1ae335847a54e6062689476cb7b1",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:23:59-04:00"
+  }
+}

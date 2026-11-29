@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. time.time() (líneas 140 y 178) solo cronometra el cálculo y no interviene en la señal. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia de freqtrade decide sobre el dataframe de velas en populate_buy_trend (líneas 111-119) y no hay órdenes pendientes. ejecucion 'cierre_barra' es correcto. Que la última fila quede sin Supertrend (bucles de las líneas 160 y 165 hasta last_row exclusivo) está declarado en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El Supertrend recursivo (líneas 160-169) solo usa los índices i e i-1, y TRANGE y SMA (líneas 145-146) son causales. last_row (línea 143) solo acota los bucles, no mira el futuro. La marca repinta 'no' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "En freqtrade, buy_params y sell_params (líneas 30-47) son constantes de la clase que pisan los default de IntParameter (líneas 70-82). Los valores efectivos coinciden con la ficha: 4/8, 7/9 y 1/8 en la compra y 1/16, 3/18 y 6/18 en la venta. ROI (líneas 50-55), stoploss -0.265 (línea 58), trailing 0.05/0.144/False (líneas 61-64) y timeframe 1h (línea 66) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (líneas 112-119). 'sell' (líneas 124-131) solo cierra el largo y no hay cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es que las tres columnas STX valgan 'up' en cada vela (líneas 114-116), sin exigir un cambio respecto a la vela anterior, así que es un estado. La línea 174 da 'up' cuando ST > 0 y close no es menor que ST. Eso equivale a mayor(ST,0) y mayor_igual(cierre,ST), como dice la ficha."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ATR = SMA(TRANGE, period) (líneas 145-146). Las bandas parten de (high+low)/2 ± multiplicador·ATR (líneas 152-153). Cada nodo lleva el par periodo/multiplicador correcto (8/4, 9/7 y 8/1). La salida ST se compara con close en la misma vela, con desplazamiento 0. La temporalidad es la del timeframe 1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros[buy_m1].fuente_lineas",
+      "detalle": "Cita solo la línea 31. A diferencia de los demás parámetros, no cita la línea 70 de su IntParameter (default 4, que coincide con el valor). Es una omisión menor que no afecta a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "31,70"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-fastsupertrend-fastsupertrend-py.e8d6b99f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:36:50-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La única hora es self.get_datetime().hour < 10 (línea 37). El fichero no declara su zona; la ficha pone 'desconocida' y lo recoge en ambiguedades (declarado)."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "on_trading_iteration se ejecuta cada sleeptime='1H' (líneas 16, 36) y la orden la decide un agente; no hay orden pendiente de entrada (el stop de la línea 31 es de protección). Matiz: 'cierre_barra' es una suposición, porque nada alinea la iteración con el cierre de una barra. Como el árbol es null y la temporalidad de las barras ya está en ambiguedades, no cambia ninguna binaria ni ningún veredicto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El código no calcula ningún indicador; el VWAP solo aparece en el texto de las instrucciones (líneas 21-23). 'repinta: no' con MIRA_FUTURO explica que los datos que consulta el agente no están definidos en el fichero, y eso es cierto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "SPY (l.13), sleeptime '1H' (l.16), 0,15 % (l.22), riesgo del 1 % (l.31-32) y hora 10 (l.37) coinciden con el código y con sus líneas."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay instrucción de compra (l.30-31) y la venta es la salida (l.32), así que lados_fuente 'largo' es correcto. Los árboles están en null porque la condición la evalúa un modelo de lenguaje, y esa justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con una justificación cierta: la caída y la recuperación sobre el VWAP las juzga un agente a partir de texto libre (l.17-24, 40-41). La ficha recoge en ambiguedades que la condición es imprecisa."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay periodos, buffers ni desplazamientos en el código. La ausencia de barras y de temporalidad, y el anclaje del VWAP, están declarados en ambiguedades (líneas 21-23, 37)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "aviso_inyeccion",
+      "detalle": "Las instrucciones a los agentes propios del bot (system_prompt y task_prompt) forman parte de la lógica de la estrategia y no van dirigidas al revisor ni al extractor. No son una inyección. La ficha las trata bien como dato, pero no hacía falta rellenar aviso_inyeccion.",
+      "gravedad": "baja",
+      "fuente_lineas": "20-24, 29-33, 40-41"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "'Revisa cada hora desde las 10' presupone iteraciones a la hora en punto. El código solo salta las iteraciones con hora < 10 y repite cada 1H desde donde arranque el bucle, así que las revisiones pueden no caer en horas en punto.",
+      "gravedad": "baja",
+      "fuente_lineas": "16, 37"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Lumiwealth__lumibot.lumibot-example-strategies-ai-vwap-py.f69d8e87.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:15-04:00",
+  "resolucion": null
+}

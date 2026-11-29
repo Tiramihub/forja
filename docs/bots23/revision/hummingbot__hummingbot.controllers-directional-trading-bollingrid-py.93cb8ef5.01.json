@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; solo pide velas por intervalo (líneas 89-92, 154-160) y el timestamp del proveedor de datos para el ejecutor (línea 137). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se toma con df['signal'].iloc[-1] (líneas 106, 123) sobre el flujo de velas, que en vivo incluye la vela en formación y se recalcula en cada actualización. 'dentro_barra' es correcto, y el paso a decidir al cierre está declarado en cambios. La entrada real es un ejecutor de rejilla de órdenes límite (líneas 136-152), no una orden a mercado, y la ficha lo declara en cambios y en rejilla."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Bollinger de pandas_ta (línea 94) solo usa datos pasados. No hay desplazamientos negativos. La lectura de la vela en formación (líneas 106-108) está explicada en MIRA_FUTURO y queda cubierta por la ejecución dentro_barra y el cambio a decidir al cierre (declarado). repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con los default de Field: interval '3m' (30), bb_length 100 (35), bb_std 2.0 (37), umbrales 0.0 y 1.0 (38-39), coeficientes 0.25, 0.75 y 0.35 (43, 46, 49), min_spread 0.005 (52), order_frequency 2 (55), max_orders_per_batch 1 (58), min_order_amount_quote 6 (61) y max_open_orders 5 (64)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Opera largos (bbp < 0, línea 99) y cortos (bbp > 1, línea 100) con la misma Bollinger y umbrales simétricos respecto a las bandas. El rango de la rejilla está espejado en las líneas 109-116. lados_fuente 'ambos' y los dos árboles espejo son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es una posición relativa (%B fuera de [0,1]) que se reevalúa en cada actualización y se mantiene mientras dure (líneas 99-106), así que 'estado' es correcto. Los operadores estrictos '<' y '>' corresponden a 'menor' y 'mayor'. Como %B = (cierre - inferior)/(superior - inferior), bbp < 0 equivale a cierre < banda inferior y bbp > 1 a cierre > banda superior."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "bbands(length=100, std=2.0) sobre el cierre por defecto (línea 94). Se usa la columna BBP para la señal (línea 95), traducida correctamente a cierre frente a salida 'inferior' o 'superior'. El desplazamiento es 0 en el último registro (línea 106), la temporalidad la de interval (M3) y no hay indicadores en otro marco."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La creación efectiva del ejecutor mientras dura el estado depende de la clase base DirectionalTradingControllerBase (límites de ejecutores por lado, enfriamiento, triple barrera), que no está en este fichero. La ficha lo menciona solo para la salida. No cambia la binaria de la señal, pero convenía declararlo como ambigüedad sobre la frecuencia de entradas.",
+      "gravedad": "baja",
+      "fuente_lineas": "10-13,82,123"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "max_records = bb_length (línea 85): solo se piden 100 velas, de modo que la Bollinger de 100 solo existe en la última fila cuando el histórico está completo. La nota lo recoge en parte; es un detalle menor de calentamiento.",
+      "gravedad": "baja",
+      "fuente_lineas": "85,89-92"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "hummingbot__hummingbot.controllers-directional-trading-bollingrid-py.93cb8ef5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:09-04:00",
+  "resolucion": null
+}

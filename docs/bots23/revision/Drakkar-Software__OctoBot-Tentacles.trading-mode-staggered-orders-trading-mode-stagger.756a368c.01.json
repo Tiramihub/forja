@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no tiene filtros de hora, día ni franja. Solo usa get_exchange_current_time para la ventana de 10 s de operaciones recientes (líneas 1095-1096) y para la duración máxima del trailing (líneas 1013-1016), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "No hay barras. Las entradas son órdenes límite pendientes (BUY_LIMIT/SELL_LIMIT, líneas 507-517) que se crean al arrancar o en la comprobación periódica, y por el evento de orden llenada (líneas 261-270, 816-831). ejecucion 'orden_pendiente', temporalidad null y la nota de cambios lo recogen bien."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No usa series ni indicadores. Solo el precio actual (líneas 792-796), las órdenes abiertas y las operaciones ya ejecutadas (líneas 1091-1099). repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: pair BTC/USDT (l.160), mode neutral (l.165), spread 1.5 (l.144), increment 0.5 (l.145), lower/upper 0.005 (l.190, l.198), operational_depth 50 (l.205), mirror_order_delay 0 (l.211), ignore_exchange_fees True (l.218), use_existing_orders_only False (l.225), trailing up/down False (l.589-590; read_config no los lee, l.662-689) y enable_upwards_price_follow True (l.609)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La rejilla coloca compras y ventas límite, y las dos entradas son null porque no caben en el vocabulario, lo que es cierto. Matiz sin efecto en el veredicto: en spot las ventas iniciales venden el activo base que ya se tiene, no son cortos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null, con la explicación en ambiguedades (líneas 816-882, 1875-1942): no hay condición sobre el precio que dispare la entrada, solo niveles fijos de rejilla y llenados."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores, periodos ni desplazamientos. La distancia espejo (flat_spread - flat_increment, línea 855) equivale al 1 % del precio de creación, porque flat_increment = precio·incremento (l.1294-1295) y flat_spread = precio·diferencial (l.1937-1938)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros.enable_upwards_price_follow",
+      "detalle": "La nota dice que permite reequilibrar en la comprobación de salud. Pero SUPPORTS_HEALTH_CHECK = False en la clase del modo, así que ese reequilibrio (single_exchange_process_health_check) puede no ejecutarse nunca. La nota no lo dice. No afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "148,279-294"
+    },
+    {
+      "campo": "filtros[0]",
+      "detalle": "La excepción por volumen por orden fijado no es configurable: buy_volume_per_order y sell_volume_per_order se inicializan a cero y read_config nunca los lee. En la práctica solo la eximen buy_funds y sell_funds.",
+      "gravedad": "baja",
+      "fuente_lineas": "585,662-689,1306-1307"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Drakkar-Software__OctoBot-Tentacles.trading-mode-staggered-orders-trading-mode-stagger.756a368c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:48-04:00",
+  "resolucion": null
+}

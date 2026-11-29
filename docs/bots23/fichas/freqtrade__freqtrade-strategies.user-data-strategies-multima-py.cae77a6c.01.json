@@ -1,0 +1,187 @@
+{
+  "nombre": "MultiMa: abanico de TEMA ordenado",
+  "descripcion": "Compra cuando tres TEMA del cierre (15, 30 y 45 barras) están escalonadas al alza: la de 30 por debajo de la de 15 y la de 45 por debajo de la de 30. Los periodos salen de multiplicar un índice por la separación de 15, con 4 índices, y solo se comparan los pares cuyo periodo menor supera 1. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "78-85",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "78-82",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "23-24,65-67,79",
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "23-24,65-67,80",
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 15
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "78-82",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "23-24,65-67,79",
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 45
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "23-24,65-67,80",
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "28-31,88-98",
+    "descripcion": "Señal de salida del largo (use_exit_signal por defecto, sin exigir beneficio): basta con que una TEMA del cierre de periodo 68·k esté por encima de la de periodo 68·(k−1), para algún k de 2 a 11 (pares desde 136 sobre 68 hasta 748 sobre 680).",
+    "parametros": {
+      "sell_ma_count": 12,
+      "sell_ma_gap": 68,
+      "combinacion": "o"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "42,45",
+    "descripcion": "Stop fijo del 34,5 % bajo el precio de entrada, sin trailing.",
+    "parametros": {
+      "stoploss": -0.345,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "34-39",
+    "descripcion": "ROI escalonado por minutos desde la entrada, sobre beneficio neto de comisiones: 52,3 % desde el inicio, 12,3 % a partir de 1553 min, 7,6 % a partir de 2332 min y 0 % a partir de 3169 min.",
+    "parametros": {
+      "0": 0.523,
+      "1553": 0.123,
+      "2332": 0.076,
+      "3169": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23,56",
+      "nombre": "buy_ma_count",
+      "valor": 4,
+      "nota": "De buy_params, que pisa el default 7 de IntParameter"
+    },
+    {
+      "fuente_lineas": "24,57",
+      "nombre": "buy_ma_gap",
+      "valor": 15,
+      "nota": "De buy_params, que pisa el default 7"
+    },
+    {
+      "fuente_lineas": "29,59",
+      "nombre": "sell_ma_count",
+      "valor": 12,
+      "nota": "De sell_params, que pisa el default 7; solo para la salida"
+    },
+    {
+      "fuente_lineas": "30,60",
+      "nombre": "sell_ma_gap",
+      "valor": 68,
+      "nota": "De sell_params, que pisa el default 94; solo para la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las TEMA (líneas 65-67) y las comparaciones (líneas 82 y 95) usan solo la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ROI escalonado por tiempo (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-multima-py.cae77a6c.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/MultiMa.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "cae77a6c8f983377e392a2c66bfc541e7c1400fae03c3a413194902b2eda6626",
+    "primer_commit": "2022-07-10T13:14:30Z",
+    "ultimo_commit": "2022-07-10T13:14:30Z",
+    "fecha_publicacion": "2022-07-10T13:14:30Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:50-04:00"
+  }
+}

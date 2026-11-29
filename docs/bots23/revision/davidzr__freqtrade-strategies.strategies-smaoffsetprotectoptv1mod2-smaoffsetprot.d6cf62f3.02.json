@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada ni en la salida. La única referencia temporal es timeframe='5m' (línea 102), y zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles=True (línea 105). Las columnas buy se calculan vectorizadas sobre velas cerradas y no hay órdenes pendientes en niveles, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, EWO y ZEMA (líneas 203-224) se calculan con datos pasados y sin shift negativo. El filtro antipump usa la fila actual (232-234). La marca repinta 'no' y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con sus líneas: base_nb_candles_buy 16 (31,70-71), low_offset 0.973 (34), ewo_high 5.672 (32), ewo_low -19.931 (33), rsi_buy 59 (35), antipump_threshold 0.25 (default en 67), fast_ewo 50 y slow_ewo 200 (80-81), RSI 14 (222), zema 30 y 200 (217-218)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin señales cortas, así que 'largo' con entrada_corta null es correcto. La ficha corresponde a la subclase _antipump (226-263)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "buy=1 se marca en cada vela en que se cumplen las comparaciones de nivel (238-257), así que es un estado. Los operadores son estrictos (<, >), igual que en la ficha. El borrado posterior con pump_strength > umbral (259-261) equivale a 'y no(...)'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno: EMA(16) sobre el cierre multiplicada por 0.973; EWO = (EMA50 − EMA200) / cierre × 100 (línea 48, con argumentos 50 y 200 en la línea 214); RSI(14); pump_strength = (zema30 − zema200) / zema30 (219). Todos tienen desplazamiento 0 sobre la vela actual cerrada y temporalidad 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.fuente_lineas (EMA y EWO)",
+      "detalle": "Las citas 137-138 y 145 apuntan al primer populate_indicators (134-155). Ese método queda sobrescrito por la segunda definición dentro de la misma clase (203-224), así que las líneas efectivas son 206-207 y 214. El contenido es idéntico y no cambia la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "134-155,203-224"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1mod2-smaoffsetprot.d6cf62f3.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:09-04:00",
+  "resolucion": null
+}

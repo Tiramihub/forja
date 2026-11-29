@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo opera por periodos de 120m (líneas 22-23), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La decisión se toma en onPeriod (líneas 36-67), que zenbot llama una vez por periodo con los valores del periodo. No hay órdenes pendientes en un nivel, así que 'cierre_barra' es coherente. La repetición de la señal hasta que el motor actúa está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA y SMA se calculan sobre el periodo y su historia (líneas 39-41). La librería del VWAP no está incluida y la ficha lo declara en ambiguedades y en el motivo con MIRA_FUTURO. La marca 'no' es razonable con lo visible."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: period/period_length '120m' (22-23), emalen1 30 (24), smalen1 108 (25), smalen2 60 (26), vwap_length 10 (27) y vwap_max 8000 (28). Ninguno sale de los comandos de simulación del comentario (líneas 19-20, donde aparece emalen1=50)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "trendUp emite 'buy' y trendDown emite 'sell' (líneas 48-65). La venta cierra la posición larga en spot y no abre cortos, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El código fija un estado (vwapgold > emagreen, estricto, línea 64) y emite 'buy' mientras acted_on_trend sea false (líneas 49-53). La ficha lo convierte en cruza_arriba y lo declara en cambios, igual que el caso de la primera evaluación sin cruce."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El VWAP usa vwap_length y vwap_max (línea 37) y la EMA usa emalen1 sobre el precio por defecto (línea 39), ambos en el periodo actual, desplazamiento 0, sin otra temporalidad. sma1 sobre 'high' (40) y sma2 (41) solo intervienen en la guarda de la línea 63, tratada como calentamiento en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "DeviaVir__zenbot.extensions-strategies-crossover-vwap-strategy-js.bcc3a3e0.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:32-04:00",
+  "resolucion": null
+}

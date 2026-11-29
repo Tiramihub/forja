@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El README no menciona horas, días ni franjas. La única referencia temporal es expire_time_secs (línea 59), una duración de caducidad GTD que no fija ninguna zona. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "No hay barras. La estrategia reacciona a cada cotización (líneas 9-11, 19-21) y coloca órdenes limit en niveles (líneas 8, 23-25). ejecucion 'orden_pendiente' es correcto, y cambios vacío es coherente porque la ficha no propone montar una binaria."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa el medio de la última cotización y la posición neta actual (líneas 19, 35). No hay indicadores que repinten ni lectura del futuro. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con la tabla de las líneas 53-60: max_position obligatorio, trade_size None, num_levels 3, grid_step_bps 10, skew_factor 0.0, requote_threshold_bps 5, expire_time_secs None, on_cancel_resubmit false. La ficha no toma los valores de ejemplo de las líneas 64-72 y 79-110."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Opera compras y ventas simétricas (líneas 8, 24-25), así que lados_fuente 'ambos' es correcto. Los árboles en null quedan explicados en ambiguedades (no hay señal direccional), y la explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "No hay señal de entrada, solo colocación de niveles relativos al medio (líneas 17-27). tipo_senal null está justificado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores, periodos ni desplazamientos. Las fórmulas de niveles (líneas 24-25) y de sesgo (línea 35) quedan recogidas en la descripción y en los parámetros grid_step_bps y skew_factor."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "arbitraje.motivo",
+      "detalle": "El motivo está vacío. Debería decir brevemente que opera un solo instrumento sin comparar precios entre mercados (líneas 52, 80). El veredicto 'no' es correcto.",
+      "gravedad": "baja",
+      "fuente_lineas": "52,80"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "nautechsystems__nautilus_trader.crates-trading-src-examples-strategies-grid-mm-rea.560bba9c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:23-04:00",
+  "resolucion": null
+}

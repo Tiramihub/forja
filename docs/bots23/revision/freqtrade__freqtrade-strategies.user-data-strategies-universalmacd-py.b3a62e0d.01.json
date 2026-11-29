@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo calcula EMA y un cociente en las líneas 86-88, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_entry_trend (líneas 96-102) marca enter_long sobre velas cerradas del dataframe. No hay órdenes pendientes en un nivel, así que ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa ta.EMA(12) y ta.EMA(26), que son causales (líneas 86-87), y su cociente fila a fila (línea 88). El min/max de toda la serie solo aparece en un print comentado (línea 92). repinta no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: buy_umacd_min -0.01416 (línea 81), buy_umacd_max -0.01176 (línea 80), sell_umacd_min -0.00707 (línea 83), sell_umacd_max -0.02323 (línea 82), periodos 12 y 26 (líneas 86-87), timeframe 5m (línea 30), stoploss -0.318 (línea 68), ROI (líneas 60-65) y trailing_stop False (línea 71). No hay buy_params ni sell_params que los sobrescriban."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "can_short es False (línea 33) y solo se asigna enter_long (línea 102). lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Series.between (línea 99) se cumple en cada vela mientras umacd siga dentro de la banda, así que es un estado. Su valor por defecto es inclusive='both', que corresponde a op entre con inclusivo true."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 12 y EMA 26 sobre el cierre (precio por defecto de talib abstract; líneas 86-87). umacd = ma12/ma26 - 1 (línea 88) está bien modelado como resta(cociente, 1). desplazamiento 0 es la vela recién cerrada. La temporalidad es la de la estrategia (5m); no hay informativos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "simbolos",
+      "detalle": "La lista de pares sale de un bloque comentado de configuración (StaticPairList) y no del código ejecutable. Debería indicarse como procedencia de comentario. No afecta a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "42-49"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.b3a62e0d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:26-04:00",
+  "resolucion": null
+}

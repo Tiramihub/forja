@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las únicas referencias temporales son la temporalidad de 5m (línea 127), el par informativo de 1h (líneas 128 y 340-346) y la duración en custom_stoploss (línea 614), que no interviene en la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan vectorizadas sobre el dataframe de velas cerradas y process_only_new_candles es True (línea 130). La entrada es a mercado y no hay órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El pivote usa rolling(10) y shift(1) sobre barras pasadas (líneas 166-179). En valuewhen (líneas 635-650), shift(-1) sobre la serie ordenada de forma descendente apunta al pivote anterior. En la primera aparición la distancia sale negativa e in_range vale 0 (líneas 641-648). Las filas sin pivote reciben valuewhen 100 pero exigen plFound==1 (líneas 205 y 234). La marca repinta 'no' y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código RSI 14 y lbL 10 (líneas 159-161), rangos 5 y 60 (líneas 20-21), EMA 14, 16 y 24 (líneas 26, 35 y 44, vía 88, 89 y 97), los offsets 0.975, 0.955, 0.978 y 0.991, ewo 2.327, -2.327, -20.988, 5.638 y -19.993, rsi_buy 40 y 61, EWO 50/200 (líneas 102-103), RSI 4 (línea 332), SMA 9 (línea 318) y RSI<25 (línea 386). El valor de antipump_threshold es dudoso (ver otras discrepancias), pero el filtro es inerte y no cambia la entrada."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (líneas 426-433) y populate_sell_trend no marca nada (líneas 438-463). lados_fuente 'largo' es correcto. El árbol a null está justificado con una explicación cierta: la divergencia contra el pivote anterior con memoria entre barras no cabe en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol a null, y lo que se explica en ambiguedades es cierto. La divergencia solo se activa en la barra pivote (plFound==1, líneas 205 y 234), salvo el posible arrastre por ffill, que ya está declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: ta.EMA sobre close con periodos 14/16/24 (líneas 300-308), EWO como (EMA50-EMA200)/close*100 (líneas 652-657), RSI 14 y 4 (líneas 330-332), SMA 9 (línea 318), pivote en ventana de 10 combinada con la anterior, es decir 11 barras (líneas 166-167), y distancia entre pivotes de 5 a 60 inclusive (líneas 644-645). Todo se evalúa en 5m, la barra actual cerrada. Ningún indicador de entrada usa el par de 1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros.antipump_threshold",
+      "detalle": "La ficha dice que buy_params pisa el default de 0.25. Pero buy_params es un diccionario a nivel de módulo (líneas 24-40), no un atributo de la clase. freqtrade solo carga buy_params desde la clase o desde el JSON de parámetros, y antipump_threshold no lee el diccionario (línea 85). El valor efectivo por defecto es 0.25. No cambia la entrada porque el filtro es inerte.",
+      "gravedad": "baja",
+      "fuente_lineas": "24-25,85"
+    },
+    {
+      "campo": "filtros[0].parametros.antipump_threshold",
+      "detalle": "Repite el valor 0.257 por el mismo motivo. Según la línea 85, el valor por defecto debería ser 0.25.",
+      "gravedad": "baja",
+      "fuente_lineas": "85,354-358"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-custom-custom-py.3db98103.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:36:32-04:00",
+  "resolucion": null
+}

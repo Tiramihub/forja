@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La estrategia de las líneas 1012-1021 no usa horas, días ni franjas. Solo compara el cierre con su media móvil. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "SignalStrategy evalúa en next() la señal de la barra recién cerrada, calculada sobre series completas en init (líneas 1015-1017). Backtest se usa sin trade_on_close (línea 1020), así que la orden de mercado se ejecuta en la apertura siguiente. No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "rolling(10).mean() en la línea 1015 es una media causal que no reescribe valores pasados ni mira al futuro. repinta 'no' es correcto, aunque el motivo está vacío (ver otras discrepancias)."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "El periodo 10 es la constante literal de rolling(10) en la línea 1015 y coincide con la ficha. No hay más parámetros que afecten a la entrada."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La señal de entrada es el booleano Close > sma (línea 1016). Vale 1 o 0, nunca es negativa, así que SignalStrategy solo compra. Solo largos, con entrada_corta null, es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada se repite en cada barra mientras el cierre esté por encima de la media (línea 1016), sin buscar un cruce. 'estado' con 'mayor' coincide con el '>' estricto del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La SMA es de 10 sobre Close (línea 1015) y se compara con Close en la barra recién cerrada (desplazamiento 0, línea 1016). Hay una sola salida, sin buffers, y la temporalidad es la de los datos (GOOG diario, línea 1020)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo está vacío y no lleva la etiqueta 'MIRA_FUTURO:' que pide la convención de la fase 23. El valor 'no' es correcto, pero debería decir, por ejemplo, 'MIRA_FUTURO: no, media móvil causal sobre cierres pasados'.",
+      "gravedad": "baja",
+      "fuente_lineas": "1015"
+    },
+    {
+      "campo": "salida / tamaño",
+      "detalle": "La ficha no indica el tamaño de cada entrada. El booleano True se pasa como entry_size=1, así que cada compra es de una unidad, no de una fracción del capital. Tampoco indica que exit_portion=1 cierra la totalidad de los largos. Ambas cosas quedan fuera de la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "1016-1017"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:52-04:00",
+  "resolucion": null
+}

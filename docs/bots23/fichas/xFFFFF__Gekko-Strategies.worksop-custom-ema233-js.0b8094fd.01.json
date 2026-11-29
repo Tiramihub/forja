@@ -1,0 +1,176 @@
+{
+  "nombre": "Cruce de EMA 21 sobre EMA 55",
+  "descripcion": "Compra en la vela en la que la EMA(21) del cierre pasa de estar por debajo de la EMA(55) a igualarla o superarla, si la estrategia no está ya comprada. Vende en el cambio contrario (la EMA(55) pasa a estar por encima de la EMA(21)). El nombre del fichero alude a 233, pero el código usa 55 y 21.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "34-47,110-114",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "34,37,41,47",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "23",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "22",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 55
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "34,41,110-111",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "23",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "22",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 55
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "34-45,57-62,117-120",
+    "descripcion": "Vende la posición cuando la EMA(55) pasa a estar por encima de la EMA(21), habiendo estado en la vela anterior igual o por debajo. El aviso 'short' de Gekko cierra la compra, no abre un corto.",
+    "parametros": {
+      "ema_rapida": 21,
+      "ema_lenta": 55
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "22",
+      "nombre": "emab",
+      "valor": 55,
+      "nota": "Periodo de la EMA lenta"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "emas",
+      "valor": 21,
+      "nota": "Periodo de la EMA rápida"
+    },
+    {
+      "fuente_lineas": "26-28",
+      "nombre": "position",
+      "valor": "short",
+      "nota": "Estado inicial: sin compra, por lo que la primera operación solo puede ser una compra"
+    },
+    {
+      "fuente_lineas": "15,102-104",
+      "nombre": "stopLoseProcent",
+      "valor": 1,
+      "nota": "Sin efecto: la comprobación del stop está comentada"
+    },
+    {
+      "fuente_lineas": "16,106-108",
+      "nombre": "profitPercent",
+      "valor": 1,
+      "nota": "Sin efecto: la comprobación del beneficio está comentada"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 31-47 solo usan el valor de las EMA en la vela actual y la tendencia guardada de la vela anterior."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-custom-ema233-js.0b8094fd.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/custom_ema233.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "0b8094fd61e64ac179afee9f68b78497668eee5cefcb1a32bb1eea1488cbd87d",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:33:02-04:00"
+  }
+}

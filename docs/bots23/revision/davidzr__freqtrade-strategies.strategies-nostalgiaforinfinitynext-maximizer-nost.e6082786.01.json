@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (populate_buy_trend, 3058-3622) no usa hora, día ni franja. El tiempo solo aparece en la salida como duración de la operación (current_time - timedelta, 2105, 2108, 2352, 2368), que no es una hora del reloj. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula de forma vectorizada sobre velas cerradas de 5m, con process_only_new_candles = True (123). Las columnas de 1h llegan por merge_informative_pair (3023, 3033). order_types 'limit' (134-140) es el tipo de orden de freqtrade, no una pendiente en un nivel de la señal. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Se comprobó el chikou: la librería lo desplaza hacia atrás 30 velas, y la línea 2697 aplica shift(30) a la comparación, lo que lo compensa. Kalman (3945-3968), PMAX (3872-3894) y SSL con ffill (3932-3933) solo miran hacia atrás. top_percent_change y range_* usan ventanas rolling pasadas. repinta 'no' y la justificación MIRA_FUTURO son correctas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con sus líneas: timeframe '5m' (107), info_timeframe '1h' (109), startup_candle_count 480 (131), has_bt_agefilter False (116), has_downtime_protection False (120) y las 43 condiciones activadas (147-189). Las tablas de protecciones y umbrales se citan con sus rangos de líneas correctos (216-1077, 1079-1263, 1283-1500)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (3620). populate_sell_trend pone sell = 0 (3625) y no hay lógica corta. lados_fuente 'largo' con árboles null, justificado en ambiguedades, es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null está justificado: la entrada es una unión OR (3620) de 43 condiciones. La mayoría son estados y alguna es evento: crossed_above en la condición 40 (3561) y el cambio de EMA/CMF de 1h a 12 velas en la condición 24 (3362-3365). No cabe en una sola etiqueta y la ficha lo declara."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null, los periodos se remiten a las líneas citadas, que son correctas. Bollinger sobre precio típico (2799), Kalman y PMAX (2871-2878) y la sobrescritura de zlema_2/zlema_4 (2951-2952) están declarados. El BTC no bajista con close > close.shift(2) o RSI14 > 50 (2999) está bien descrito."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "simbolos",
+      "detalle": "La ficha pone ['BTC/USDT'] como símbolo. La estrategia opera los pares de la whitelist (643-645). BTC/USDT solo se descarga como informativo para el filtro not_downtrend (2646-2647, 3021-3023), no es el símbolo operado.",
+      "gravedad": "baja",
+      "fuente_lineas": "2641-2648,3020-3025"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "Dice 'cruces de EMA', pero las condiciones 5, 6, 7, 14, 15 y 42 exigen que ema_26 supere a ema_12 por un margen (estado de separación), no un cruce. Solo la 24 compara EMA12/EMA35 de 1h con su valor 12 velas atrás. La descripción es mejorable; no afecta al veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "3151-3153,3362-3363"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "En maximizer_stoploss, el 0.005 se resta al precio guardado como diferencia absoluta de precio, no como porcentaje (current_rate < previous_rate - 0.005). La ficha no lo aclara.",
+      "gravedad": "baja",
+      "fuente_lineas": "2319-2323"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinitynext-maximizer-nost.e6082786.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:37:44-04:00",
+  "resolucion": null
+}

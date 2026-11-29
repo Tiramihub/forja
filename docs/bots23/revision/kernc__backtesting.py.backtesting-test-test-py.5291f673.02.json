@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La estrategia de las líneas 453-466 no usa horas, días ni franjas, y zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "next() (l. 459) se evalúa con la barra ya cerrada. Backtest (l. 465) no activa trade_on_close, así que la orden a mercado de la l. 461 se ejecuta en la apertura siguiente. No hay órdenes pendientes y ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa SMA de cierres (l. 456-457) y crossover sobre valores ya cerrados. Nada repinta ni mira el futuro, y repinta=no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: periodo 10 (l. 456), periodo 20 (l. 457), size=10 (l. 461), portion=.5 (l. 463) y spread=.002 (l. 465). Todos son constantes del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay self.buy (l. 461). El cruce contrario solo cierra parcialmente (l. 463) y no abre cortos, así que lados_fuente=largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossover(self.sma1, self.sma2) (l. 460) es verdadero solo en la barra del cruce, así que es un evento y cruza_arriba con a=SMA10 y b=SMA20 está bien orientado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA sobre self.data.Close con 10 y 20 (l. 456-457), salida única y desplazamiento 0 (barra recién cerrada en next). No hay temporalidad secundaria, y temporalidad null es coherente porque el código no la fija."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga",
+      "detalle": "La condición «not self.position» de la l. 460 solo aparece en la descripción, no como filtro. Como la salida cierra el 50 % de lo que queda (l. 462-463), la posición puede no llegar a cerrarse del todo y bloquear nuevas entradas. Eso cambia la frecuencia de entradas reales, aunque no la señal del cruce. Convendría declararlo en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "460-463"
+    },
+    {
+      "campo": "repinta",
+      "detalle": "El motivo de repinta está vacío y no lleva la etiqueta MIRA_FUTURO: que pide la fase 23. El valor «no» es correcto.",
+      "gravedad": "baja",
+      "fuente_lineas": "456-460"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:26-04:00",
+  "resolucion": null
+}

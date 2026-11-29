@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay desplazamientos por barras (líneas 241, 252, 318), y zona_horaria=null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_buy_trend (líneas 327-450) evalúa velas cerradas y no hay órdenes pendientes en un nivel, así que 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los shift son positivos (241, 246, 252, 318, 361, 394) y las ventanas de Williams %R no están centradas (32-33). Bollinger, CTI, HMA y EWO son causales. Los datos de BTC sin fusión por fecha no entran en la señal porque is_btc_safe está comentado (410-415). La marca repinta=no con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisé cada valor. Los de buy_params (63-83) y sell_params (89-96), que freqtrade carga sobre los default, coinciden: rmi 49/17, cci -116/25, srsi 32, bb_delta 0.025, bb_width 0.095, closedelta 12.148, bb_factor 0.999, ema_diff 0.022, ema_low_2 0.97, ema_high_2 1.087, ewo_high 4.179, ema_cofi 0.98, fastk 22, fastd 20, adx 20. Los que no están en buy_params usan bien su default: rsi_fast 45, rsi 35, ewo -5.585, ema_low 0.942, ema_high 1.084 (137-141). Las constantes de nfi_32 y nfi_33 coinciden con 394-407."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (columna 'buy'), sin lógica corta: lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal son null, y las ambigüedades lo justifican con razones ciertas: Bollinger sobre precio típico (226, 231) y condición de volumen (407) unidas con O (448). Mezcla estados y un cruce (crossed_above en 384); los operadores descritos (< frente a <= en el CCI, 337) son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobé uno por uno:\n- Bollinger 20 con 2 y 3 desviaciones sobre el precio típico (226, 231).\n- RMI(length, mom=4) (272), STOCHRSI(15,20,2,2) fastk (276-277), CCI(25) (265).\n- EMAs 8/12/13/16/26 (291-295), SMA15 (284), CTI 20 (288).\n- RSI 4/14/20 (301-303), EWO(50,200) sobre el low (16-21, 306), STOCHF(5,3,0,3,0) (309), ADX por defecto (312), %R 14 (315).\n- Media de volumen de 4 barras desplazada 1 (318) y shift(1) de rsi_slow (394)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion/parametros",
+      "detalle": "El bloque local_uptrend exige además que en la barra anterior EMA26 - EMA12 sea mayor que la apertura / 100. La ficha no lo recoge ni en la descripción ni en los parámetros.",
+      "gravedad": "media",
+      "fuente_lineas": "361"
+    },
+    {
+      "campo": "simbolos",
+      "detalle": "BTC/USDT solo aparece como par informativo para una protección que está comentada. El código no fija los pares que se operan.",
+      "gravedad": "baja",
+      "fuente_lineas": "183-187, 410-415"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-rng-2-bb-rpb-tsl-rng-2-py.ca91ce1d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:34:45-04:00",
+  "resolucion": null
+}

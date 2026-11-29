@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas horarias. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La decisión se toma en checkIndicators con this.candle.close (líneas 109-127), que es la vela cerrada de TechnicalStrategy. Las entradas son emitSell/emitBuy a mercado (líneas 137-140), sin órdenes pendientes. ejecucion cierre_barra es coherente."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "En el fichero no hay ZigZag, fractales ni lecturas de una barra en formación. El código de VolumeProfile, AverageVolume y Aroon no se ve, y la ficha lo declara en su motivo MIRA_FUTURO y en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Contrastado con el constructor: interval 24 (36-37), volumeRows 24 (38-39), valueAreaPercent 70 (40-41), minVolumeSpike 1.1 (42-43) y aroonReached 80 (44-45). minPercentDivergence va en null porque el código no lo asigna; el 1.8 solo aparece en el comentario de la línea 14, y la ficha lo declara."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Los dos lados salen de la misma lógica espejo: el signo de priceDiff decide la venta (>0) o la compra (<0) (líneas 137-140), con los mismos filtros y umbrales. lados_fuente 'ambos' es correcto. Los árboles quedan en null por piezas fuera del vocabulario, y la ficha lo justifica."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La ficha deja tipo_senal en null porque el árbol es null, y lo justifica con piezas fuera del vocabulario. Las condiciones son estados que se evalúan en cada vela mientras no haya posición (línea 115). En Aroon, 'alcanza' corresponde a '>=' (línea 124)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Se usa la vela actual cerrada (this.candle.close, líneas 119-120) y profileBars[0] como franja de mayor volumen (línea 118). Las dudas sobre el periodo de Aroon, la base de getDiffPercent y si la media de volumen incluye la vela actual están declaradas en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La ficha dice que sin configuración 'la comparación no tiene umbral'. En realidad, con minPercentDivergence undefined, Math.abs(priceDiff) >= undefined siempre da false en JS/TS, así que la estrategia nunca entra. Es una imprecisión de redacción; el veredicto montable 'no' y la PIEZA correspondiente no cambian.",
+      "gravedad": "baja",
+      "fuente_lineas": "120"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Ekliptor__WolfBot.src-strategies-volumeprofilecontrol-ts.6585b6a8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:07-04:00",
+  "resolucion": null
+}

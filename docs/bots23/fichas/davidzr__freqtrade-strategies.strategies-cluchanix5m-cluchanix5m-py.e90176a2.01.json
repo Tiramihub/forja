@@ -1,0 +1,246 @@
+{
+  "nombre": "ClucHAnix5m: caídas bajo medias (cuatro ramas activas)",
+  "descripcion": "Solo largos en 5 minutos. Compra si se cumple cualquiera de cuatro ramas activas: (a) cierre < EMA14×0,981, RSI4<44 y RSI14<39; (b) EMA26 sobre EMA14 por más del 12,5% de la apertura (en la barra anterior, más del 1% de la apertura actual), cierre < banda inferior Bollinger(20,2) del precio típico×0,823 y salto del cierre >1,93%; (c) RSI20 bajando, RSI4<49, RSI14>15, cierre < SMA15×0,93391 y CTI20<-1,09639; (d) RSI4<35, cierre < EMA13×0,97463 y < EMA19×1,04116, y EWO(50,200)<-11,424. Además exige fuerza de subida ZEMA30/200 <0,133 y una protección sobre BTC. Las ramas lambo1, ewo_1, cofi y clucHA están apagadas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "91-92,122-124,281-283,300,307-310,461-471",
+    "descripcion": "Señal de salida activa (también con pérdidas): Fisher del RSI14 > 0,38414, máximo Heikin Ashi no creciente en las dos últimas barras, cierre HA no mayor que el anterior, EMA3 del cierre HA por encima del cierre HA, cierre HA×1,07634 sobre la media de 40 barras del precio típico HA, y volumen > 0. El ROI no se ignora aunque haya señal de compra.",
+    "parametros": {
+      "sell-fisher": 0.38414,
+      "sell-bbmiddle-close": 1.07634,
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "85-89,107,110,127,226-251",
+    "descripcion": "stoploss base -0,99 y stop personalizado activo según el beneficio actual: hasta 2% de beneficio, stop en -23% desde la apertura; entre 2% y 4,7%, beneficio asegurado interpolado de 2% a 4,6%; por encima de 4,7%, 4,6% más el exceso sobre 4,7%. Si el nivel calculado no es menor que el beneficio actual devuelve -0,99. Al subir solo, actúa como trailing. trailing_stop está desactivado.",
+    "parametros": {
+      "stoploss": -0.99,
+      "pHSL": -0.23,
+      "pPF_1": 0.02,
+      "pSL_1": 0.02,
+      "pPF_2": 0.047,
+      "pSL_2": 0.046,
+      "use_custom_stoploss": true,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "96-104",
+    "descripcion": "ROI escalonado por minutos de operación: 0 → 10,348%; 3 → 5,050%; 5 → 3,351%; 61 → 2,752%; 125 → 1,111%; 292 → 0,519%; 399 → 0%.",
+    "parametros": {
+      "0": 0.10347601757573865,
+      "3": 0.050495605759981035,
+      "5": 0.03350898081823659,
+      "61": 0.0275218557571848,
+      "125": 0.011112591523667215,
+      "292": 0.005185372158403069,
+      "399": 0
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "330-332,353-355,451",
+      "descripcion": "Antibombeo: (ZEMA30 - ZEMA200) / ZEMA30 menor que 0,133. Se aplica a todas las ramas.",
+      "parametros": {
+        "antipump_threshold": 0.133
+      }
+    },
+    {
+      "fuente_lineas": "325-327,348-351,450,483-484",
+      "descripcion": "Protección BTC: variación relativa entre el cierre diario de BTC/USDT y una columna de cierres de 1 minuto, con los huecos tratados como 0, mayor que -0,311; incluye volumen > 0. Se aplica a todas las ramas.",
+      "parametros": {
+        "buy_btc_safe_1d": -0.311
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "67,169",
+      "nombre": "lambo2_ema_14_factor",
+      "valor": 0.981,
+      "nota": "de buy_params; rama activa"
+    },
+    {
+      "fuente_lineas": "70,170",
+      "nombre": "lambo2_rsi_4_limit",
+      "valor": 44,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "69,171",
+      "nombre": "lambo2_rsi_14_limit",
+      "valor": 39,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "73,174",
+      "nombre": "local_trend_ema_diff",
+      "valor": 0.125,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "71,175",
+      "nombre": "local_trend_bb_factor",
+      "valor": 0.823,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "72,176,381",
+      "nombre": "local_trend_closedelta",
+      "valor": 19.253,
+      "nota": "de buy_params; se divide entre 1000"
+    },
+    {
+      "fuente_lineas": "78,197",
+      "nombre": "nfi32_rsi_4",
+      "valor": 49,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "77,198",
+      "nombre": "nfi32_rsi_14",
+      "valor": 15,
+      "nota": "de buy_params; el default declarado toma el de nfi32_rsi_4, pero buy_params lo pisa"
+    },
+    {
+      "fuente_lineas": "79,199",
+      "nombre": "nfi32_sma_factor",
+      "valor": 0.93391,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "75,200,392",
+      "nombre": "nfi32_cti_limit",
+      "valor": -1.09639,
+      "nota": "de buy_params; CTI es una correlación y no baja de -1, así que esta rama no debería dispararse"
+    },
+    {
+      "fuente_lineas": "62,186",
+      "nombre": "ewo_low_rsi_4",
+      "valor": 35,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "59,187",
+      "nombre": "ewo_low",
+      "valor": -11.424,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "55,179,345",
+      "nombre": "ewo_candles_buy",
+      "valor": 13,
+      "nota": "de buy_params; periodo de EMA"
+    },
+    {
+      "fuente_lineas": "56,180,346",
+      "nombre": "ewo_candles_sell",
+      "valor": 19,
+      "nota": "de buy_params; periodo de EMA"
+    },
+    {
+      "fuente_lineas": "61,181",
+      "nombre": "ewo_low_offset",
+      "valor": 0.97463,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "58,182",
+      "nombre": "ewo_high_offset",
+      "valor": 1.04116,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "38,203",
+      "nombre": "antipump_threshold",
+      "valor": 0.133,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "39,202",
+      "nombre": "buy_btc_safe_1d",
+      "valor": -0.311,
+      "nota": "de buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: línea 325, los cierres de BTC de 1m se asignan por posición de fila y no por fecha; una fila de 5m puede recibir un precio posterior. El efecto en la señal parece nulo por la unión del diario (326-327), pero depende de la librería. Los iloc[-1] (565, 622, 692) son del trailing en vivo y no miran el futuro."
+  },
+  "cambios": [
+    "La guarda de volumen > 0 (línea 350) es de datos y se omite.",
+    "La segunda clase del fichero añade un trailing de compra que sigue el precio en vivo y simulado antes de entrar y fuerza la señal en curso; en backtest no actúa y entra igual que la clase base (líneas 493-710)."
+  ],
+  "ambiguedades": [
+    "La rama de tendencia local, activa, usa la banda inferior de Bollinger calculada sobre el precio típico (líneas 285-286 y 380), que no se puede expresar con el vocabulario; por eso no se escribe el árbol.",
+    "La protección BTC, parte de la condición de entrada, usa datos de otro símbolo (BTC/USDT), que el vocabulario no admite (líneas 325-327, 348-351, 450).",
+    "La unión del diario de BTC declara '1m' como temporalidad base sobre un marco de 5 minutos (línea 327); previsiblemente las fechas nunca coinciden y el filtro queda siempre verdadero. El propio autor lo anota como posiblemente roto (línea 450). La columna de 1 minuto se alinea por posición (línea 325).",
+    "El límite de CTI de -1,09639 está fuera del rango del indicador, así que la rama nfi32 no debería activarse nunca (líneas 75 y 392)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico. PIEZA: datos de otro símbolo (BTC/USDT en 1m y 1d) para el filtro de protección. PIEZA: indicador CTI. PIEZA: indicador EWO (diferencia de EMA 50 y 200 sobre el mínimo). PIEZA: indicador ZEMA para el filtro antibombeo. PIEZA: señal de salida con Fisher del RSI, Heikin Ashi y media del precio típico HA. PIEZA: ROI escalonado por tiempo. PIEZA: stop personalizado por tramos de beneficio que actúa como trailing.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-cluchanix5m-cluchanix5m-py.e90176a2.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ClucHAnix5m/ClucHAnix5m.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e90176a2851d8f49f5d417eee57dbad0edbf869e3bfde70b01d0ab3d8eebdcea",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:26:14-04:00"
+  }
+}

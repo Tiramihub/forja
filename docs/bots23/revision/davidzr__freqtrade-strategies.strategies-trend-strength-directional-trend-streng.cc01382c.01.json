@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La entrada (línea 72) solo depende del ADX, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada (INTERFACE_VERSION 2, línea 23) que marca 'buy' sobre velas cerradas (líneas 77-79), así que `cierre_barra` es correcto. No hay órdenes pendientes ni lecturas de Bid/Ask."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ADX, PLUS_DI y MINUS_DI de talib (líneas 68, 72, 88, 92) son causales. No hay shift negativo ni estadísticas sobre toda la serie, así que `repinta: no` con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con los default: buy_plusdi_enabled=False (l.45), buy_adx=12 (l.46), buy_adx_timeframe=9 (l.47). No hay diccionario buy_params que los sobrescriba. Salida, ROI, stop y trailing coinciden con las líneas 28-42 y 52-56."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend para largos y la señal 'sell' es una salida. Sin lado corto, así que `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La línea 72 marca buy=1 en cada vela en que ADX > 12, no solo en un cruce. Por tanto `estado` es correcto, y `mayor` corresponde al '>' estricto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El ADX tiene timeperiod=9 (l.72 con l.47) y se compara con la barra recién cerrada (desplazamiento 0). Salida 'adx' y temporalidad nula: hereda 15m (l.25). La guarda DI está desactivada por defecto (l.45, 67-68)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-trend-strength-directional-trend-streng.cc01382c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:15-04:00",
+  "resolucion": null
+}

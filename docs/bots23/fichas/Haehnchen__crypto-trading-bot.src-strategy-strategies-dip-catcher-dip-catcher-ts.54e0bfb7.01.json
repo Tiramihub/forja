@@ -1,0 +1,258 @@
+{
+  "nombre": "Dip Catcher: HMA recupera banda de Bollinger con filtro Ichimoku",
+  "descripcion": "Largo: la HMA(9) cruza hacia arriba la banda inferior de Bollinger(20) mientras otra HMA(9) está por encima del span B de un Ichimoku ampliado cuatro veces. Corto: la HMA(9) cruza hacia abajo la banda superior mientras la HMA(9) no está por encima del span B. Solo abre sin posición. Con posición, cualquiera de los dos cruces la cierra.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "95,106-107",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "105-106",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "48-51,87-88,131-132",
+          "tipo": "indicador",
+          "nombre": "hma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "61-63,91-92,134",
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "inferior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "95",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "52-54,84,133",
+          "tipo": "indicador",
+          "nombre": "hma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "55-60,85,128",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 36,
+            "kijun": 104,
+            "senkou": 208
+          },
+          "salida": "nube_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "95,116-117",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "115-116",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "44-47,89-90,129-130",
+          "tipo": "indicador",
+          "nombre": "hma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "61-63,91-92,134",
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "superior",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "95,117",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "52-54,84,133",
+          "tipo": "indicador",
+          "nombre": "hma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "55-60,85,128",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 36,
+            "kijun": 104,
+            "senkou": 208
+          },
+          "salida": "nube_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "106-123",
+    "descripcion": "Con posición abierta, sea del lado que sea, se cierra cuando la HMA cruza hacia arriba la banda inferior o hacia abajo la banda superior.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41,55-60,128",
+      "nombre": "trend_cloud_multiplier",
+      "valor": 4,
+      "nota": "Multiplica los periodos 9, 26, 52 y el desplazamiento 26 del Ichimoku: 36, 104, 208 y 104."
+    },
+    {
+      "fuente_lineas": "129",
+      "nombre": "hma_high_period",
+      "valor": 9,
+      "nota": "HMA usada en el lado corto."
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "hma_high_candle_source",
+      "valor": "close",
+      "nota": "Pese al nombre, usa el cierre por defecto."
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "hma_low_period",
+      "valor": 9,
+      "nota": "HMA usada en el lado largo."
+    },
+    {
+      "fuente_lineas": "132",
+      "nombre": "hma_low_candle_source",
+      "valor": "close",
+      "nota": "Pese al nombre, usa el cierre por defecto."
+    },
+    {
+      "fuente_lineas": "52-54,133",
+      "nombre": "hma_length",
+      "valor": 9,
+      "nota": "HMA del filtro de tendencia; no se indica fuente de precio y se supone el cierre."
+    },
+    {
+      "fuente_lineas": "61-63,134",
+      "nombre": "bb_length",
+      "valor": 20,
+      "nota": "El fichero no fija las desviaciones; en el árbol se usa 2.0."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: el fichero solo lee los últimos valores disponibles de cada indicador (líneas 68-92) y no usa datos posteriores; el cálculo interno de los indicadores no está en este fichero."
+  },
+  "cambios": [
+    "Se supone que el último valor de cada serie es el de la vela cerrada; el fichero no muestra cuándo llama el motor a la estrategia.",
+    "El cruce de la fuente exige desigualdad estricta en la barra anterior; se expresa como cruce estándar, que admite la igualdad."
+  ],
+  "ambiguedades": [
+    "Líneas 55-60 y 95: el cálculo de spanB lo hace el motor y el fichero no muestra si el valor leído está desplazado 104 barras o es el calculado en la barra actual.",
+    "Líneas 61-63: no se fijan las desviaciones de Bollinger; dependen del valor por defecto del motor, que no está en el fichero."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida por señal que cierra la posición con cualquiera de los dos cruces HMA/Bollinger. PIEZA: confirmar el desplazamiento de spanB y las desviaciones de Bollinger en el motor original.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Haehnchen__crypto-trading-bot.src-strategy-strategies-dip-catcher-dip-catcher-ts.54e0bfb7.01",
+  "fuente": {
+    "repo_id": "Haehnchen__crypto-trading-bot",
+    "ruta": "src/strategy/strategies/dip_catcher/dip_catcher.ts",
+    "url": "https://github.com/Haehnchen/crypto-trading-bot",
+    "licencia": "MIT",
+    "sha256": "54e0bfb79c808aa9d624ce400fbf2630f3b1aec9340f08bb9fda543d7e3a1755",
+    "primer_commit": "2026-02-15T16:24:09Z",
+    "ultimo_commit": "2026-02-15T16:24:09Z",
+    "fecha_publicacion": "2026-02-15T16:24:09Z",
+    "repo_commit": "cb9563344a20ea7ac89ff214d350f141d1521219",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:30:19-04:00"
+  }
+}

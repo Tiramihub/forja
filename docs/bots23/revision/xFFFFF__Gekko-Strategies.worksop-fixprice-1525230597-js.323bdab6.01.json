@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código (líneas 39-70) no usa horas, días ni franjas; solo compara candle.close con niveles fijos, y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "method.check(candle) de Gekko se ejecuta con cada vela cerrada y usa candle.close (línea 40). 'cierre_barra' es correcto y no hay órdenes pendientes: solo consejos long/short/exit."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores: solo el cierre de la vela actual frente a niveles constantes de configuración (líneas 40-56). repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "El único valor por defecto del código es exit = -1 (líneas 21-23). long y short se leen de config.FIXPRICE (línea 9) sin valor por defecto, y la línea 42 llama a settings.long.toFixed y settings.short.toFixed, que fallarían si faltan. Por eso valor null es correcto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Gekko opera en spot: 'long' compra (línea 52) y 'short' vende la posición (línea 62). lados_fuente 'largo' y la nota en cambios son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null por un motivo cierto: sin los niveles long y short no se puede escribir la condición (ambigüedad declarada). La lógica es un estado (price <= long, línea 46) filtrado por la memoria currentTrend (líneas 49-52), y la ficha lo describe."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay periodos ni buffers. Se usa solo el cierre de la vela recién cerrada (desplazamiento 0, línea 40), con requiredHistory = 0 (línea 19). El árbol es null por un motivo cierto y declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-fixprice-1525230597-js.323bdab6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:34-04:00",
+  "resolucion": null
+}

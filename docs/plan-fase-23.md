@@ -233,11 +233,13 @@ dos auditores (diseño y hechos) y no se dio por buena. Esta incorpora sus corre
 ## Criterios de cierre
 
 - [x] Fase 22 cerrada o aparcada; ADR-0071 y el plan aprobados, con las nueve decisiones
-- [ ] Ficheros enteros fijados al commit, con su fecha del último commit y el recuento de anteriores a
-  2022 por plataforma
-- [ ] Reglas de triaje, convención de freqtrade y patrones de «mira el futuro» commiteados antes de
+- [x] Ficheros enteros fijados al commit, con su fecha del último commit y el recuento de anteriores a
+  2022 por plataforma (430; en el repo queda `fijados.jsonl`, y los 46 MB de código, en el almacén)
+- [x] Reglas de triaje, convención de freqtrade y patrones de «mira el futuro» commiteados antes de
   leer; error del triaje medido en el piloto
-- [ ] Piloto: montables por plataforma con su intervalo, piezas por «único bloqueo», tiempo y potencia
+- [x] Piloto: montables por plataforma con su intervalo, piezas por «único bloqueo», tiempo y potencia
+  (`docs/bots23/paso0.md`). **Destapa que el esquema y el generador de la fase 15 solo montan
+  entradas:** decisión pendiente de Adrián
 - [ ] Fichas con su revisión y su tasa de discrepancia; grafos del generador determinista
 - [ ] Registro previo (fichas, grafos, lo que se mide y el número de pruebas) antes de la medida
 - [ ] La tabla con la marca de comparable, el control de beta, el azar esperado y las familias; el

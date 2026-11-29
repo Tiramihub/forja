@@ -1,0 +1,146 @@
+{
+  "nombre": "ADX(9) por encima de 12",
+  "descripcion": "Compra mientras el ADX de 9 barras de la vela cerrada de 15 minutos supera 12. El filtro de +DI frente a -DI está desactivado por defecto, así que no interviene. No hay lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "72,77-79",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "47,72",
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 9
+      },
+      "salida": "adx",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "46,72",
+      "tipo": "constante",
+      "valor": 12,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "52-56,87-99",
+    "descripcion": "Señal de venta cuando el +DI de 49 barras es menor que el -DI de 11 barras y además el ADX de 41 barras es menor que 3. No se redefinen las opciones de salida por señal, así que rigen los valores por defecto de freqtrade: la señal se usa, sin exigir beneficio y sin ignorar el ROI.",
+    "parametros": {
+      "sell_plusdi_enabled": true,
+      "sell_plusdi": 49,
+      "sell_minusdi": 11,
+      "sell_adx_timeframe": 41,
+      "sell_adx": 3
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35-42",
+    "descripcion": "Stop del 31,4 % con trailing activo: sigue al máximo a esa distancia y, cuando el beneficio supera el 36,4 %, la distancia pasa al 30,7 %. El trailing no espera a alcanzar el desplazamiento para empezar.",
+    "parametros": {
+      "stoploss": -0.314,
+      "trailing_stop": true,
+      "trailing_stop_positive": 0.307,
+      "trailing_stop_positive_offset": 0.364,
+      "trailing_only_offset_is_reached": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-33",
+    "descripcion": "ROI escalonado por minutos en posición: 38,3 % desde el inicio, 8,2 % desde 120, 4,5 % desde 283 y 0 % desde 495.",
+    "parametros": {
+      "0": 0.383,
+      "120": 0.082,
+      "283": 0.045,
+      "495": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45,67-68",
+      "nombre": "buy_plusdi_enabled",
+      "valor": false,
+      "nota": "Valor default del parámetro; no hay buy_params. Desactiva la guarda de +DI/-DI."
+    },
+    {
+      "fuente_lineas": "47,72",
+      "nombre": "buy_adx_timeframe",
+      "valor": 9,
+      "nota": "Default del IntParameter; es el periodo del ADX, no una temporalidad."
+    },
+    {
+      "fuente_lineas": "46,72",
+      "nombre": "buy_adx",
+      "valor": 12,
+      "nota": "Default del IntParameter; umbral del ADX."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; ADX, +DI y -DI (líneas 68, 72, 88, 92) son indicadores causales y no hay desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ROI escalonado por tiempo. PIEZA: stop de pérdida en %. PIEZA: trailing en % con segunda distancia tras alcanzar un desplazamiento de beneficio. PIEZA: salida por señal con +DI, -DI y ADX.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-trend-strength-directional-trend-streng.cc01382c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Trend_Strength_Directional/Trend_Strength_Directional.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "cc01382c741063baf476a2ebebca015ab457d105d4285855a497101c3e48a153",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:28:10-04:00"
+  }
+}
