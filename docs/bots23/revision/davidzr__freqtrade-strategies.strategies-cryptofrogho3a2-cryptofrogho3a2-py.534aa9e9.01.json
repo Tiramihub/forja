@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. trade_dur (líneas 407 y 481) es solo una duración en minutos y no entra en la señal. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre velas de 5m ya cerradas, con los indicadores de 1h fusionados por merge_informative_pair (línea 289). No hay orden pendiente en un nivel: order_types buy 'limit' (línea 101) es el tipo de orden de freqtrade, no un nivel de entrada. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Ningún indicador de entrada repinta. HA (152-176), Hansen con shift(2) (182), Bollinger, SAR, STOCHF, StochRSI, MFI, SQZMI, VFI y DMI solo usan datos pasados, y merge_informative_pair (289) no adelanta la vela de 1h. Lo que dice MIRA_FUTURO también es cierto: en backtest el stop personalizado y el ROI dinámico leen la fila de current_time (414, 445-447), que incluye datos conocidos al cierre de esa vela. Afecta solo a la salida y la ficha lo explica, así que 'duda' es razonable."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: EMA de HA 4 (234), SMA de Hansen 6 (238), Bollinger 20 con 1 desviación sobre precio típico (221), multiplicador de bbw_expansion 1.1 (192), StochRSI 14/14/3/3 (212-218), STOCHF por defecto 5/3, SAR por defecto 0.02/0.2, MFI 14, VFI 14 (249) y DMI 14 (251). Los umbrales 20, 30, 23 y 0 también coinciden (323-359). El stoploss -0.085 sale de la línea 81, que pisa la 42. Los valores de sell_params salen de las líneas 22-31."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (306-366). El lado corto no existe y populate_sell_trend es únicamente la salida del largo. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Casi todas las condiciones son estados (<, >, >=, == sobre la vela actual) y el EA compra en cualquier vela en que se cumplan, así que 'estado' es correcto. El único evento es crossed_above de la línea 343, que está bien modelado como cruza_arriba. Su evaluación en filas de 5m con valores de 1h arrastrados está declarada en ambiguedades. Los operadores coinciden: >= en srsi_d frente a srsi_k (333) y < y > estrictos en el resto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todos los indicadores son de 1h: se calculan en do_indicators sobre informative (287) y se renombran sin sufijo (291-292). Solo close, emac_1h y emao_1h conservan su nombre. Por eso el cierre comparado es el de 5m y Smooth_HA_L es de 1h, como dice la ficha. Las salidas coinciden con el código: Smooth_HA_L, emac/emao, bb_lowerband, DI-/DI+, fastd/fastk y srsi_d/srsi_k. bbw_expansion usa una ventana rolling de 4 en la que la última vela se compara con el máximo de las 3 previas por 1.1 (196-200), y eso es maximo_n n=3 con desplazamiento 1. Los desplazamientos son 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cryptofrogho3a2-cryptofrogho3a2-py.534aa9e9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:36:26-04:00",
+  "resolucion": null
+}

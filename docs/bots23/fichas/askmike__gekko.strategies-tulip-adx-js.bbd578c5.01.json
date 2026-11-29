@@ -1,0 +1,112 @@
+{
+  "nombre": "ADX con dos umbrales (tulip-adx de Gekko)",
+  "descripcion": "En cada vela nueva se lee el ADX. Si supera un umbral alto y la última señal no era de compra, aconseja comprar. Si cae bajo un umbral bajo y la última señal no era de venta, aconseja vender, lo que en Gekko cierra la posición. Entre ambos umbrales no cambia nada. El periodo del ADX y los dos umbrales vienen de una configuración que no está en el fichero.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "21-23",
+    "descripcion": "Vende la posición cuando el ADX queda por debajo del umbral inferior thresholds.down, sin valor en el fichero (aviso 'short' de Gekko, interpretado como salida y no como apertura de un corto). Esta comprobación tiene prioridad sobre la de compra.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24",
+      "nombre": "thresholds.up",
+      "valor": null,
+      "nota": "Umbral superior del ADX para comprar; se lee de la configuración, sin valor en el fichero."
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "thresholds.down",
+      "valor": null,
+      "nota": "Umbral inferior del ADX para vender; sin valor en el fichero."
+    },
+    {
+      "fuente_lineas": "7,18",
+      "nombre": "periodo del ADX",
+      "valor": null,
+      "nota": "El indicador ADX de Tulip recibe el objeto de configuración completo; el fichero no fija el periodo."
+    },
+    {
+      "fuente_lineas": "6",
+      "nombre": "historySize",
+      "valor": null,
+      "nota": "Historia previa requerida, tomada de la configuración del asesor."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; en las líneas 16-27 solo se usa el valor del ADX de la vela recién cerrada y el estado de la última señal."
+  },
+  "cambios": [
+    "La marca interna de última señal (líneas 5 y 21-26) equivale, operando solo en largo, a comprar cuando no hay posición y el ADX supera el umbral alto."
+  ],
+  "ambiguedades": [
+    "Línea 24: el umbral superior (thresholds.up) no tiene valor en el fichero; no se puede escribir la condición de entrada.",
+    "Línea 21: el umbral inferior (thresholds.down) no tiene valor en el fichero.",
+    "Líneas 7 y 18: el periodo del ADX depende de la configuración externa y no consta."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: valor del periodo del ADX. PIEZA: valor del umbral superior de entrada. PIEZA: valor del umbral inferior de salida. PIEZA: salida por señal cuando el ADX cae bajo el umbral inferior.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "askmike__gekko.strategies-tulip-adx-js.bbd578c5.01",
+  "fuente": {
+    "repo_id": "askmike__gekko",
+    "ruta": "strategies/tulip-adx.js",
+    "url": "https://github.com/askmike/gekko",
+    "licencia": "MIT",
+    "sha256": "bbd578c559eab0fff7b5adf2da2cb6ec59420331b2dadbca892d65b066d91d24",
+    "primer_commit": "2018-07-21T14:46:47Z",
+    "ultimo_commit": "2018-07-21T14:46:47Z",
+    "fecha_publicacion": "2018-07-21T14:46:47Z",
+    "repo_commit": "ff5698f1ae6329bab5729f145c35a74161e82bac",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:23:33-04:00"
+  }
+}

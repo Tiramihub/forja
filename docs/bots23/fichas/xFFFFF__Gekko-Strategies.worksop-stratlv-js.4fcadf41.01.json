@@ -1,0 +1,118 @@
+{
+  "nombre": "StratLV: precio junto a la SMA(9) con alternador",
+  "descripcion": "Calcula la media simple de los últimos 9 cierres, incluido el de la vela actual. Compra si el cierre está por encima de la media y por debajo de 1,009 veces ella, y además una variable interna está en su estado inicial; vende si el cierre está por debajo de la media (y sobre 0,001 veces ella) con la variable en el estado contrario. La variable se invierte en cada vela que cae en cualquiera de las dos franjas, emita señal o no, así que la señal depende de cuántas velas anteriores cayeron en ellas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "63,79-89",
+    "descripcion": "Aconseja 'short' (en Gekko, vender lo comprado) cuando el cierre está entre 0,001 veces la SMA(9) y la SMA(9) y la variable alternante está en 'sell'.",
+    "parametros": {
+      "periodo_sma": 9,
+      "factor_inferior": 0.001
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "22,30-39",
+      "nombre": "periodo_sma",
+      "valor": 9,
+      "nota": "Tamaño del vector de cierres usado para la media simple calculada a mano"
+    },
+    {
+      "fuente_lineas": "62,66",
+      "nombre": "factor_superior",
+      "valor": 1.009,
+      "nota": "Límite superior de la franja de compra respecto a la media"
+    },
+    {
+      "fuente_lineas": "63,79",
+      "nombre": "factor_inferior",
+      "valor": 0.001,
+      "nota": "Límite inferior de la franja de venta respecto a la media"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "requiredHistory",
+      "valor": 10,
+      "nota": "Velas de calentamiento declaradas"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "previousAction",
+      "valor": "buy",
+      "nota": "Estado inicial de la variable alternante"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la media usa solo el cierre actual y los 8 anteriores (líneas 30-39) y la decisión usa el cierre actual (líneas 60-90)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La señal depende de una variable con estado entre velas (previousAction) que se invierte en cada vela situada en cualquiera de las dos franjas; no se puede expresar con el vocabulario de condiciones (líneas 21, 66-90).",
+    "Los comentarios hablan de cruces de la media, pero el código comprueba la posición del cierre respecto a ella, sin exigir cruce (líneas 3-4, 66, 79)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: estado entre velas (alternador que se invierte en cada vela dentro de las franjas y condiciona la señal); es la única.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-stratlv-js.4fcadf41.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/StratLV.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "4fcadf41cffca2666eaf5687fcd5dc2d01a613ab2099c340f7ddf3fed4648643",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:32:20-04:00"
+  }
+}

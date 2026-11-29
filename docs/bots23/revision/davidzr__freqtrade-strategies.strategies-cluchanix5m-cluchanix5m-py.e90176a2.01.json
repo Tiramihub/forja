@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La señal de entrada no usa ninguna hora, día ni franja. El único reloj es datetime.now(timezone.utc), en el trailing de compra de la segunda clase (líneas 532, 577 y 635), que solo actúa en live o dry_run (618, 691). zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 129) y las condiciones son vectoriales sobre el dataframe de velas cerradas (341-456). No hay Bid/Ask ni orden pendiente: order_types usa 'market' (132-143). El trailing de compra de la segunda clase es solo live/dry_run y la ficha lo declara en cambios. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, Bollinger con rolling, CTI, EMA, SMA, RSI y ZEMA solo usan barras pasadas. La única posible fuga es la asignación posicional de btc_1m (línea 325). Su efecto queda anulado porque btc_1d sale previsiblemente todo NaN por la unión con '1m' (327) y fillna(0) en 349. La marca 'duda' con MIRA_FUTURO lo explica bien, y lo de los iloc[-1] (565, 622, 692) es cierto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra buy_params (líneas 37-80) y su DecimalParameter/IntParameter (164-203): 0.981, 44, 39, 0.125, 0.823, 19.253, 49, 15, 0.93391, -1.09639, 35, -11.424, 13, 19, 0.97463, 1.04116, 0.133 y -0.311. La nota sobre nfi32_rsi_14 (default tomado de nfi32_rsi_4 en 198, sustituido por buy_params=15) es correcta. buy_btc_safe_1d no declara space, pero el prefijo 'buy_' lo asigna al espacio de compra, así que el valor carga igual."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (341-473), sin lado corto. lados_fuente 'largo' con árboles a null está justificado. La explicación es cierta: la banda inferior es Bollinger sobre el precio típico (285-286, 380) y el filtro usa otro símbolo (325-327)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está a null, y la ficha lo justifica porque las ramas no caben en el vocabulario (declarado en ambiguedades). Las condiciones de las ramas activas son estados con comparaciones estrictas '<' y '>' (366-416), y así las describe la ficha. El único cruce, en cofi, está en una rama apagada."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobé uno por uno los periodos y desplazamientos de las ramas activas, y coinciden con la descripción:\n- EMA14/26 en 264-265; la barra anterior de la diferencia EMA26-EMA14, comparada con open/100 de la barra actual, en 379.\n- SMA15 en 266.\n- RSI 4/14/20 en 267-269; rsi_20 frente a shift(1) en 388.\n- CTI de 20 en 272.\n- Bollinger(20,2) sobre el precio típico en 285.\n- closedelta como |close - close.shift()| en 290.\n- EWO(50,200) sobre el mínimo en 305 y 486-491.\n- EMA 13/19 en 345-346.\n- ZEMA 30/200 en 330-331."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "simbolos",
+      "detalle": "La ficha lista 'BTC/USDT' como símbolo, pero la estrategia opera los pares de la whitelist (líneas 216-217). BTC/USDT solo se usa como dato informativo para el filtro de protección. No cambia la señal ni el veredicto, que ya es 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "215-221,325-326"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluchanix5m-cluchanix5m-py.e90176a2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:36:17-04:00",
+  "resolucion": null
+}

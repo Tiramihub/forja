@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: solo velas de 5m (línea 41) e indicadores. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula populate_buy_trend sobre velas cerradas y process_only_new_candles=True (línea 51); no hay órdenes pendientes. ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay EMA y SMA de talib, rolling(n).min() (líneas 59-64) y shift(1) en la salida (líneas 100 y 102). Ninguno mira velas futuras. repinta=no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "base_nb_candles_buy=26, buy_trigger=SMA y low_offset=0.968 salen de buy_params (líneas 19-21, 31-35). Los umbrales 0.555, 0.172 y 0.198 salen de buy_params (líneas 22-24): con load=True pisan los default 0.220/0.090/0.060 de las líneas 37-39, y la ficha lo anota. EMA 50 y 200 son constantes (líneas 65-66)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 90). No hay lado corto, así que lados_fuente=largo y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel que se mantienen (líneas 84-87), así que tipo_senal=estado es correcto. pair_is_bad<1 equivale a que las tres razones sean < umbral, la negación del >= de las líneas 60, 62 y 64. Los operadores 'menor' y 'mayor' coinciden con < y > del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados: EMA 50 y EMA 200 sobre el cierre (líneas 65-66); SMA 26 (ta.SMA abstracto, precio por defecto close) por 0.968 (línea 56); mínimos de apertura de 144, 12 y 2 velas que incluyen la vela actual, desplazamiento 0 (líneas 59-64); temporalidad 5m (línea 41)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaog-smaog-py.f15883b8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:13-04:00",
+  "resolucion": null
+}

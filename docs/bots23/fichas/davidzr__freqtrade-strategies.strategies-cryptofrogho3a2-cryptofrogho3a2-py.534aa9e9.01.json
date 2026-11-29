@@ -1,0 +1,736 @@
+{
+  "nombre": "CryptoFrog: caída bajo Heikin Ashi suavizado de 1h con tres disparadores",
+  "descripcion": "Solo largos en M5. Exige que el cierre de 5m esté bajo la EMA(4) del mínimo Heikin Ashi de 1h y que la media suavizada de Hansen de cierre esté bajo la de apertura en 1h. Además, uno de tres bloques con indicadores de 1h: (a) expansión del ancho de Bollinger, sin squeeze, y MFI<20 o DI->30; (b) cierre bajo el SAR, StochRSI y estocástico rápido bajos con D por encima de K, y MFI<30; (c) con VFI negativo: DI- cruza sobre DI+ siendo >30 y cierre bajo la banda inferior, o bien squeeze activo y estocástico rápido bajo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "307-364",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "311",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "152-174,234",
+          "tipo": "indicador",
+          "nombre": "ema_minimo_heikin_ashi",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_ema": 4
+          },
+          "salida": "Smooth_HA_L",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "314",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "181,186,238-239",
+          "tipo": "indicador",
+          "nombre": "hansen_ha",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_sma": 6
+          },
+          "salida": "emac",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "182,187,240",
+          "tipo": "indicador",
+          "nombre": "hansen_ha",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_sma": 6,
+            "retraso_apertura": 2
+          },
+          "salida": "emao",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "317-362",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "320-326",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "192-202,231,320",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "221-230",
+                  "tipo": "indicador",
+                  "nombre": "ancho_bollinger_precio_tipico",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo": 20,
+                    "desviaciones": 1
+                  },
+                  "salida": "bb_width",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": "192,200",
+                  "tipo": "producto",
+                  "a": {
+                    "fuente_lineas": "195-198,231",
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "ancho_bollinger_precio_tipico",
+                      "en_catalogo": false,
+                      "parametros": {
+                        "periodo": 20,
+                        "desviaciones": 1
+                      },
+                      "salida": "bb_width",
+                      "desplazamiento": 0,
+                      "temporalidad": "H1"
+                    },
+                    "n": 3,
+                    "desplazamiento": 1
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 1.1,
+                    "unidad": "ninguna"
+                  }
+                }
+              },
+              {
+                "fuente_lineas": "320",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "246",
+                  "tipo": "indicador",
+                  "nombre": "finta_sqzmi",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo": 20
+                  },
+                  "salida": "sqzmi",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 0.5,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "322-326",
+                "op": "o",
+                "args": [
+                  {
+                    "fuente_lineas": "323",
+                    "op": "menor",
+                    "a": {
+                      "fuente_lineas": "243",
+                      "tipo": "indicador",
+                      "nombre": "mfi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 14
+                      },
+                      "salida": "valor",
+                      "desplazamiento": 0,
+                      "temporalidad": "H1"
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "constante",
+                      "valor": 20,
+                      "unidad": "ninguna"
+                    }
+                  },
+                  {
+                    "fuente_lineas": "325",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": "251-253",
+                      "tipo": "indicador",
+                      "nombre": "finta_dmi",
+                      "en_catalogo": false,
+                      "parametros": {
+                        "periodo": 14
+                      },
+                      "salida": "DI-",
+                      "desplazamiento": 0,
+                      "temporalidad": "H1"
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "constante",
+                      "valor": 30,
+                      "unidad": "ninguna"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "329-338",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "331",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "227",
+                  "tipo": "indicador",
+                  "nombre": "sar",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "paso": 0.02,
+                    "maximo": 0.2
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "333",
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": "212-218",
+                  "tipo": "indicador",
+                  "nombre": "stoch_rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rsi": 14,
+                    "estocastico": 14,
+                    "k": 3,
+                    "d": 3
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": "212-217",
+                  "tipo": "indicador",
+                  "nombre": "stoch_rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rsi": 14,
+                    "estocastico": 14,
+                    "k": 3,
+                    "d": 3
+                  },
+                  "salida": "k",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "333",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "stoch_rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rsi": 14,
+                    "estocastico": 14,
+                    "k": 3,
+                    "d": 3
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "335",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "207-209",
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": "207-209",
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "k",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "335",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 23,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "337",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "mfi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "340-361",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "341-356",
+                "op": "o",
+                "args": [
+                  {
+                    "fuente_lineas": "343-345",
+                    "op": "y",
+                    "args": [
+                      {
+                        "fuente_lineas": "343",
+                        "op": "mayor",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "finta_dmi",
+                          "en_catalogo": false,
+                          "parametros": {
+                            "periodo": 14
+                          },
+                          "salida": "DI-",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        },
+                        "b": {
+                          "fuente_lineas": null,
+                          "tipo": "constante",
+                          "valor": 30,
+                          "unidad": "ninguna"
+                        }
+                      },
+                      {
+                        "fuente_lineas": "343",
+                        "op": "cruza_arriba",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "finta_dmi",
+                          "en_catalogo": false,
+                          "parametros": {
+                            "periodo": 14
+                          },
+                          "salida": "DI-",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        },
+                        "b": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "finta_dmi",
+                          "en_catalogo": false,
+                          "parametros": {
+                            "periodo": 14
+                          },
+                          "salida": "DI+",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        }
+                      },
+                      {
+                        "fuente_lineas": "345",
+                        "op": "menor",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "precio",
+                          "campo": "cierre",
+                          "desplazamiento": 0,
+                          "temporalidad": null
+                        },
+                        "b": {
+                          "fuente_lineas": "221-222",
+                          "tipo": "indicador",
+                          "nombre": "bollinger_precio_tipico",
+                          "en_catalogo": false,
+                          "parametros": {
+                            "periodo": 20,
+                            "desviaciones": 1
+                          },
+                          "salida": "inferior",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "fuente_lineas": "352-354",
+                    "op": "y",
+                    "args": [
+                      {
+                        "fuente_lineas": "352",
+                        "op": "mayor",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "finta_sqzmi",
+                          "en_catalogo": false,
+                          "parametros": {
+                            "periodo": 20
+                          },
+                          "salida": "sqzmi",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        },
+                        "b": {
+                          "fuente_lineas": null,
+                          "tipo": "constante",
+                          "valor": 0.5,
+                          "unidad": "ninguna"
+                        }
+                      },
+                      {
+                        "fuente_lineas": "354",
+                        "op": "mayor",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "estocastico",
+                          "en_catalogo": true,
+                          "parametros": {
+                            "k": 5,
+                            "d": 3,
+                            "lento": 1
+                          },
+                          "salida": "d",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        },
+                        "b": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "estocastico",
+                          "en_catalogo": true,
+                          "parametros": {
+                            "k": 5,
+                            "d": 3,
+                            "lento": 1
+                          },
+                          "salida": "k",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        }
+                      },
+                      {
+                        "fuente_lineas": "354",
+                        "op": "menor",
+                        "a": {
+                          "fuente_lineas": null,
+                          "tipo": "indicador",
+                          "nombre": "estocastico",
+                          "en_catalogo": true,
+                          "parametros": {
+                            "k": 5,
+                            "d": 3,
+                            "lento": 1
+                          },
+                          "salida": "d",
+                          "desplazamiento": 0,
+                          "temporalidad": "H1"
+                        },
+                        "b": {
+                          "fuente_lineas": null,
+                          "tipo": "constante",
+                          "valor": 20,
+                          "unidad": "ninguna"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "fuente_lineas": "359",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "249",
+                  "tipo": "indicador",
+                  "nombre": "finta_vfi",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "vfi",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 0,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "89-92,369-399",
+    "descripcion": "Señal de salida (use_sell_signal activo, sell_profit_only falso, ignore_roi_if_buy_signal falso): cierre de 5m sobre la EMA(4) del máximo Heikin Ashi de 1h, emac>emao en 1h, expansión del ancho de Bollinger, MFI>80 o DI+>30, y VFI>0. Todos los indicadores son de 1h.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22-31,42-55,81,406-426,584-591",
+    "descripcion": "Stop inicial de -8,5 % (la asignación final de stoploss toma decay-start y pisa el -0.239). Stop personalizado: si el beneficio es menor que 0 y SROC de 1h dividido por 100 es <= -0,01, el stop se pone a 0,1 % del precio actual; en otro caso no cambia. Además, trailing del 22,1 % que solo se activa al alcanzar un 30 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.085,
+      "use_custom_stoploss": true,
+      "cstp_threshold": 0.0,
+      "cstp_bail_how": "roc",
+      "cstp_bail_roc": -0.01,
+      "cstp_bail_time": 1310,
+      "trailing_stop": true,
+      "trailing_stop_positive": 0.221,
+      "trailing_stop_positive_offset": 0.3,
+      "trailing_only_offset_is_reached": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "22-39,260,264-265,431-490",
+    "descripcion": "ROI escalonado (5,1 % desde 0 min, 2 % desde 10, 1 % desde 24, 0 % desde 64) modificado dinámicamente: si en 1h el RMI ha subido en al menos 3 de las últimas 5 velas, el ROI se pone en 100 (no se toma beneficio), salvo que el beneficio actual caiga por debajo del máximo alcanzado menos 0,9 %, en cuyo caso el umbral pasa a la mitad del beneficio actual.",
+    "parametros": {
+      "roi_0": 0.051,
+      "roi_10": 0.02,
+      "roi_24": 0.01,
+      "roi_64": 0,
+      "droi_trend_type": "rmi",
+      "droi_pullback": true,
+      "droi_pullback_amount": 0.009,
+      "droi_pullback_respect_table": false,
+      "rmi_length": 24,
+      "rmi_mom": 5
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "96",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "temporalidad base"
+    },
+    {
+      "fuente_lineas": "97,285-292",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": "todos los indicadores se calculan aquí"
+    },
+    {
+      "fuente_lineas": "234",
+      "nombre": "smoothing_ha",
+      "valor": 4,
+      "nota": "EMA sobre Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "238",
+      "nombre": "periodo_hansen",
+      "valor": 6,
+      "nota": "SMA"
+    },
+    {
+      "fuente_lineas": "221",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "sobre precio típico, 1 desviación"
+    },
+    {
+      "fuente_lineas": "192-202,231",
+      "nombre": "bbw_mult",
+      "valor": 1.1,
+      "nota": "ventana de 4 velas: la actual contra el máximo de las 3 previas"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "cstp_threshold",
+      "valor": 0.0,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "cstp_bail_roc",
+      "valor": -0.01,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "droi_trend_type",
+      "valor": "rmi",
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "droi_pullback_amount",
+      "valor": 0.009,
+      "nota": "de sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: la entrada usa merge_informative_pair (línea 289) y no mira el futuro. En backtest, el ROI dinámico y el stop personalizado leen la fila de current_time (líneas 414 y 445-447), que contiene datos conocidos al cierre de esa vela de 5m (incluida una vela de 1h que cierra con ella) mientras la salida se decide dentro de la vela."
+  },
+  "cambios": [
+    "La guarda volume > 0 se omite (línea 361).",
+    "Los indicadores se calculan solo en 1h y se arrastran a las velas de 5m; el cierre comparado es el de 5m.",
+    "El filtro vfi < 0 afecta solo al tercer bloque por la precedencia de & sobre | (líneas 317-362).",
+    "sqzmi booleano se expresa como mayor o menor que 0,5."
+  ],
+  "ambiguedades": [
+    "Líneas 221-231 y 345: las bandas de Bollinger y su ancho se calculan sobre el precio típico, no sobre el cierre; no son expresables con el catálogo.",
+    "Línea 343: el cruce de DI- sobre DI+ se evalúa entre filas de 5m con valores de 1h arrastrados, así que solo es cierto en la primera vela de 5m tras cambiar la vela de 1h; el árbol con temporalidad H1 no recoge esa duración."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicadores de 1h sobre base de 5m, con cruce evaluado en filas de 5m. PIEZA: indicador EMA de Heikin Ashi (mínimo y máximo). PIEZA: indicador Hansen HA (emac y emao). PIEZA: Bollinger y ancho de banda sobre precio típico. PIEZA: indicador SQZMI de finta. PIEZA: indicador DMI de finta. PIEZA: indicador VFI de finta. PIEZA: ROI escalonado por tiempo. PIEZA: ROI dinámico según tendencia RMI y retroceso desde el máximo. PIEZA: stop personalizado de salida rápida por SROC. PIEZA: trailing en % con desplazamiento de activación. PIEZA: salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-cryptofrogho3a2-cryptofrogho3a2-py.534aa9e9.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CryptoFrogHO3A2/CryptoFrogHO3A2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "534aa9e9bbc16cb595efaa4cf79e4b7308ead005669badf99cb4fc95f13faac7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:26:21-04:00"
+  }
+}

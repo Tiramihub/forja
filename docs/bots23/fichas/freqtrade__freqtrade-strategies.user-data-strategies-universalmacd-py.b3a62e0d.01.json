@@ -1,0 +1,262 @@
+{
+  "nombre": "Universal MACD en banda negativa",
+  "descripcion": "Calcula el cociente entre la EMA de 12 y la EMA de 26 del cierre, menos 1. Compra cuando ese valor, en la vela cerrada, está dentro de una banda estrecha negativa, entre -0,01416 y -0,01176, ambos incluidos; es decir, la media rápida va algo más de un 1 % por debajo de la lenta. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "99",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "88",
+      "tipo": "resta",
+      "a": {
+        "fuente_lineas": "88",
+        "tipo": "cociente",
+        "a": {
+          "fuente_lineas": "86",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 12
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "87",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 26
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "b": {
+        "fuente_lineas": "88",
+        "tipo": "constante",
+        "valor": 1,
+        "unidad": "ninguna"
+      }
+    },
+    "minimo": {
+      "fuente_lineas": "81",
+      "tipo": "constante",
+      "valor": -0.01416,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": "80",
+      "tipo": "constante",
+      "valor": -0.01176,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "71-74,82-83,106-111",
+    "descripcion": "La señal de salida pide que el indicador esté entre un límite inferior de -0,00707 y uno superior de -0,02323. Como el inferior es mayor que el superior, nunca se cumple y la señal de salida no se activa con los valores por defecto. No hay trailing.",
+    "parametros": {
+      "sell_umacd_min": -0.00707,
+      "sell_umacd_max": -0.02323,
+      "trailing_stop": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "68",
+    "descripcion": "Stoploss fijo del 31,8 % bajo el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.318
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65",
+    "descripcion": "ROI escalonado por minutos desde la entrada: 21,3 % desde el minuto 0, 9,9 % desde el 27, 3 % desde el 60 y 0 % desde el 164, sobre el beneficio neto de comisiones.",
+    "parametros": {
+      "0": 0.213,
+      "27": 0.099,
+      "60": 0.03,
+      "164": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "XMR/USDT",
+    "ATOM/USDT",
+    "FTM/USDT",
+    "CHR/USDT",
+    "BNB/USDT",
+    "ALGO/USDT",
+    "XEM/USDT",
+    "XTZ/USDT",
+    "ZEC/USDT",
+    "ADA/USDT",
+    "CHZ/USDT",
+    "BTT/USDT",
+    "LUNA/USDT",
+    "VRA/USDT",
+    "KSM/USDT",
+    "DASH/USDT",
+    "COMP/USDT",
+    "CRO/USDT",
+    "WAVES/USDT",
+    "MKR/USDT",
+    "DIA/USDT",
+    "LINK/USDT",
+    "DOT/USDT",
+    "YFI/USDT",
+    "UNI/USDT",
+    "FIL/USDT",
+    "AAVE/USDT",
+    "KCS/USDT",
+    "LTC/USDT",
+    "BSV/USDT",
+    "XLM/USDT",
+    "ETC/USDT",
+    "ETH/USDT",
+    "BTC/USDT",
+    "XRP/USDT",
+    "TRX/USDT",
+    "VET/USDT",
+    "NEO/USDT",
+    "EOS/USDT",
+    "BCH/USDT",
+    "CRV/USDT",
+    "SUSHI/USDT",
+    "KLV/USDT",
+    "DOGE/USDT",
+    "CAKE/USDT",
+    "AVAX/USDT",
+    "MANA/USDT",
+    "SAND/USDT",
+    "SHIB/USDT",
+    "KDA/USDT",
+    "ICP/USDT",
+    "MATIC/USDT",
+    "ELON/USDT",
+    "NFT/USDT",
+    "ARRR/USDT",
+    "NEAR/USDT",
+    "CLV/USDT",
+    "SOL/USDT",
+    "SLP/USDT",
+    "XPR/USDT",
+    "DYDX/USDT",
+    "FTT/USDT",
+    "KAVA/USDT",
+    "XEC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "30",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "ema_rapida",
+      "valor": 12,
+      "nota": "Periodo fijo en el código"
+    },
+    {
+      "fuente_lineas": "87",
+      "nombre": "ema_lenta",
+      "valor": 26,
+      "nota": "Periodo fijo en el código"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "buy_umacd_min",
+      "valor": -0.01416,
+      "nota": "Default de DecimalParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "buy_umacd_max",
+      "valor": -0.01176,
+      "nota": "Default de DecimalParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "sell_umacd_min",
+      "valor": -0.00707,
+      "nota": "Default de DecimalParameter; no hay sell_params"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "sell_umacd_max",
+      "valor": -0.02323,
+      "nota": "Default de DecimalParameter; queda por debajo del mínimo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las líneas 86-99 solo usan EMA causales y la fila actual; el min y max de toda la serie aparece únicamente en un comentario (línea 92)."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ROI escalonado por tiempo (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-universalmacd-py.b3a62e0d.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/UniversalMACD.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b3a62e0d8a26024e7ab5f3613d0964e3954373bc3735c1ffd0678d84ce1b1e32",
+    "primer_commit": "2023-02-14T00:15:52Z",
+    "ultimo_commit": "2023-02-14T00:15:52Z",
+    "fecha_publicacion": "2023-02-14T00:15:52Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:56-04:00"
+  }
+}

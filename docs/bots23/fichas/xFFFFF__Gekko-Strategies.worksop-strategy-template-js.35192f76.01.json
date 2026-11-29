@@ -1,0 +1,124 @@
+{
+  "nombre": "Estocástico en zona baja con stop móvil (plantilla Gekko)",
+  "descripcion": "Plantilla de Gekko que compra cuando las líneas K y D del estocástico de Tulip están ambas por debajo de un umbral bajo. Sale cuando ambas superan un umbral alto o cuando salta un stop móvil porcentual sobre el cierre. Los periodos, los umbrales y el porcentaje vienen de una configuración que el fichero no incluye. La condición sobre la tendencia guardada se cumple siempre, porque esa variable nunca cambia.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "44-48,54-56",
+    "descripcion": "Aviso de venta (cierra la posición larga) cuando K y D superan a la vez el umbral alto (highThreshold, sin valor en el código); además destruye el stop móvil. Solo se evalúa si no se cumple la condición de compra.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "15-16,33-36,51,59",
+    "descripcion": "Stop móvil porcentual sobre el cierre, con porcentaje sin valor en el código: se crea o recrea en cada vela que cumple la compra, se actualiza en las velas sin señal y al saltar emite venta. Su cálculo está en helper.js, que no se ha entregado.",
+    "parametros": {}
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "myStoch (periodos del estocástico)",
+      "valor": null,
+      "nota": "Se pasa entero desde la configuración al indicador stoch de Tulip; no hay valores en el código"
+    },
+    {
+      "fuente_lineas": "40-41",
+      "nombre": "myStoch.lowThreshold",
+      "valor": null,
+      "nota": "Umbral de compra, sin valor en el código"
+    },
+    {
+      "fuente_lineas": "46-47",
+      "nombre": "myStoch.highThreshold",
+      "valor": null,
+      "nota": "Umbral de venta, sin valor en el código"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "trailingStop.percentage",
+      "valor": null,
+      "nota": "Porcentaje del stop móvil, sin valor en el código"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "historySize",
+      "valor": null,
+      "nota": "Historia requerida antes de operar, sin valor en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 25-60 usan solo el resultado del indicador y el cierre de la vela actual ya cerrada."
+  },
+  "cambios": [
+    "La condición sobre la tendencia guardada (líneas 22, 39 y 45) es siempre verdadera y se puede omitir."
+  ],
+  "ambiguedades": [
+    "Los periodos del estocástico no están en el código; vienen de la configuración (línea 20).",
+    "Los umbrales bajo y alto no tienen valor en el código (líneas 40-41 y 46-47), así que no se puede escribir el árbol de entrada.",
+    "El porcentaje del stop móvil no tiene valor en el código (línea 16).",
+    "La lógica del stop móvil está en helper.js, que no se ha entregado (líneas 7 y 15).",
+    "La temporalidad no consta en el fichero y el tamaño de historia no tiene valor (línea 18)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: valores de los periodos del estocástico y de los umbrales, ausentes en el fichero. PIEZA: stop móvil porcentual sobre el cierre, con su porcentaje y la lógica de helper.js.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-strategy-template-js.35192f76.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/strategy_template.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "35192f764afbc0080119efa185df0ab1e0f42f3e7e5054a904a39528a770a918",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:33:14-04:00"
+  }
+}

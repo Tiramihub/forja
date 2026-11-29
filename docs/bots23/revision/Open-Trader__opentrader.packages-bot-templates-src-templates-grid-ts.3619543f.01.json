@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. No aparece ninguna llamada de tiempo ni constante horaria en las líneas 1-49, y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "No hay barras ni velas. El fichero calcula niveles fijos (líneas 14-19) y delega la colocación de órdenes en gridBot (línea 32). La descripción habla de órdenes a intervalos predeterminados (línea 37), así que ejecucion 'orden_pendiente' es coherente con una rejilla de órdenes limit."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores ni lectura de series de precio. Solo se transforma la configuración en niveles (líneas 14-19). repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los cuatro parámetros (highPrice, lowPrice, gridLevels, quantityPerGrid) están en el esquema zod sin .default() (líneas 40-43) y se pasan a calcGridLines (líneas 15-18). La ficha los recoge con valor null y las citas de líneas son correctas."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La descripción se declara 'market-neutral' con compras y ventas (línea 37), pero en una rejilla spot de moneda base (línea 43) las ventas cierran compras previas. La ficha anota 'largo' y lo declara en ambiguedades (declarado)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "No hay señal de indicador que clasificar. La ficha deja entrada_larga, entrada_corta y tipo_senal en null y explica que es una rejilla delegada sin indicadores, lo cual es cierto (líneas 32 y 37)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay periodos, desplazamientos, buffers ni temporalidad en el fichero. temporalidad null es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ejecucion / ambiguedades",
+      "detalle": "La ficha no menciona grid.runPolicy = { onTradeCompleted: true }. Según esa política, el bot se vuelve a ejecutar cuando se completa una operación, no por barra ni por tick. Es información útil para la convención de ejecución, pero no cambia los veredictos.",
+      "gravedad": "baja",
+      "fuente_lineas": "45-47"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La tercera 'PIEZA:' (valores de los límites, niveles y cantidad) no es una pieza que falte, sino parámetros de usuario sin valor por defecto, ya recogidos en parametros y ambiguedades. Las dos primeras piezas sí son correctas.",
+      "gravedad": "baja",
+      "fuente_lineas": "39-44"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Open-Trader__opentrader.packages-bot-templates-src-templates-grid-ts.3619543f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:33-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con candle.close, la EMA y precios guardados (líneas 70-145). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, method.check recibe la vela ya cerrada (línea 70) y decide con candle.close (línea 73). advice emite una señal de mercado, no una orden pendiente. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Usa solo la EMA calculada hasta la vela recibida (líneas 27, 71-72), el cierre de esa vela y precios de señales anteriores (líneas 21-22). Nada mira al futuro, así que repinta 'no' y MIRA_FUTURO: no son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ema, long y short salen de config.EMA_OR_PRICE_DIV (líneas 9, 27, 82, 96, 113, 128) y el fichero no les da valor; la ficha los deja en null y lo declara. La constante 0.025 de la línea 52 coincide con margen_proteccion y con el 2,5 % del filtro."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Es una estrategia Gekko de spot: 'long' compra y 'short' cierra la posición vendiendo (líneas 46-63, 88, 135). 'largo' es correcto, y entrada_corta null también."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null. La ficha explica que la entrada depende de un estado persistente, la tendencia interna y los precios de las últimas señales (líneas 21-22, 78, 92, 116, 130), y eso es cierto: la compra por EMA solo se dispara cuando currentTrend !== 'up'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Hay una única EMA, con periodo settings.ema sin valor por defecto (línea 27), sobre la vela actual (líneas 71-73). La desviación es (price/avgPrice*100)-100 (línea 109) con umbrales <= long (línea 113) y >= short (línea 128). La compra rápida exige shortDiff <= long-short (línea 96) y el filtro exige price < shortPrice*0.975, estricto (líneas 52-54). La ficha lo recoge bien."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-ema-or-price-div-1525232120-js.ecb8c3aa.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:32-04:00",
+  "resolucion": null
+}

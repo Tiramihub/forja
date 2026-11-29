@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no tiene horas, días ni franjas en la entrada. marketTime solo aparece en las líneas 99-100 y 133-136 para programar el vaciado de la lista de depuración executedOrders. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La decisión se toma en candleTick (líneas 142-160), que llama a findMarketDip y findExitPoint; tick (131-140) solo vacía la lista de depuración. No hay órdenes pendientes en un nivel: emitBuy y emitSell son señales a mercado (líneas 191, 206, 221, 236). ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Este fichero no calcula indicadores (checkIndicators está vacío, líneas 162-164) y solo lee getLastTradeAction de estrategias externas (línea 275). No hay datos futuros en el fichero, y la ficha declara que las estrategias secundarias no están en él. repinta no es correcto con lo visible."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el constructor: direction long (59-60), enterImmediately false (63-64), longTrendIndicators [] (65-66), volume 0 (67-68), volumeCandleSize 60 (69-70), ticks 0 (71-72), indicators [RSIScalper] (73-74), exitIndicators [RSI] (75-76) y waitRepeatingTradeMin 300 (77-78). Coinciden todos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El lado corto (217-246) es el espejo exacto del largo (187-216), con buy y sell intercambiados y los mismos ticks y filtro de volumen. Por defecto solo opera la dirección long; el corto se alcanza configurando direction o con longTrendIndicators (166-183). La descripción de la ficha lo dice, así que lados_fuente ambos es aceptable. El árbol null está justificado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada depende de un estado entre velas: primero lastSignal pasa a sell y después la última acción pasa a buy (197-215). Además, la señal se lee de la estrategia externa. No cabe en el vocabulario y la ficha lo declara en ambiguedades. tipo_senal null es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay periodos ni desplazamientos propios. La única ventana es getCandles(volumeCandleSize, 1) del filtro de volumen (línea 309), que la ficha recoge. La temporalidad y los parámetros de las estrategias secundarias vienen de la configuración, como se declara en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo no lleva la marca MIRA_FUTURO: que pide la fase 23. El fondo es correcto (el fichero no mira datos futuros), pero falta la etiqueta, y lo que hagan RSIScalper y RSI no se puede comprobar aquí.",
+      "gravedad": "baja",
+      "fuente_lineas": "269-281"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha no dice que la última acción de la estrategia externa se lee solo una vez por vela, ni que lastSignal se reinicia a mixed únicamente al cerrar la posición. Si RSIScalper emite venta y compra entre dos velas, la fase de espera no lo ve. No cambia el veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "96-98,198-201"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Ekliptor__WolfBot.src-strategies-directionrunner-ts.1851b6bb.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:06-04:00",
+  "resolucion": null
+}

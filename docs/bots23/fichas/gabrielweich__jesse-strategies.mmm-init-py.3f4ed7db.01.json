@@ -1,0 +1,191 @@
+{
+  "nombre": "MMM: retroceso bajo la media de mínimos en tendencia alcista",
+  "descripcion": "Compra cuando el cierre queda por debajo de la media simple de 3 barras de los mínimos y, a la vez, por encima de la media simple de 30 barras de los cierres. Cierra la posición cuando el cierre supera la media simple de 3 barras de los máximos. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "23-30",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "17,30",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "30",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "17",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "minimo",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "minimo",
+                "desplazamiento": 1,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 2,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 3,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "23-27",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "24",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "21",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "11-13,45-47",
+    "descripcion": "Liquida la posición a mercado cuando el cierre de la barra supera la media simple de 3 barras de los máximos.",
+    "parametros": {
+      "periodo_media_maximos": 3
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "ETH",
+    "BTC",
+    "BNB",
+    "ADA"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "periodo_media_maximos",
+      "valor": 3,
+      "nota": "Media simple de los máximos, usada en la salida"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "periodo_media_minimos",
+      "valor": 3,
+      "nota": "Media simple de los mínimos, usada en la entrada"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "periodo_media_tendencia",
+      "valor": 30,
+      "nota": "Media simple de los cierres, filtro de tendencia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [
+    "La media de 3 barras de los mínimos se escribe como la suma de los tres últimos mínimos dividida entre 3, porque la sma del catálogo no permite elegir la fuente de precio.",
+    "El filtro de tendencia declarado como filtro de la estrategia se incorpora a la condición de entrada.",
+    "La orden de compra al precio actual se trata como entrada a mercado tras el cierre de la barra.",
+    "La temporalidad H1 y los símbolos salen del comentario inicial del fichero.",
+    "El tamaño de la posición es todo el capital disponible, descontando la comisión."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida por señal cuando el cierre supera la media simple de 3 barras de los máximos (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "gabrielweich__jesse-strategies.mmm-init-py.3f4ed7db.01",
+  "fuente": {
+    "repo_id": "gabrielweich__jesse-strategies",
+    "ruta": "MMM/__init__.py",
+    "url": "https://github.com/gabrielweich/jesse-strategies",
+    "licencia": "MIT",
+    "sha256": "3f4ed7db20561c29b4d94e79cbadee70b0e840da9e9268046a2f974e140c783c",
+    "primer_commit": "2021-04-25T12:32:26Z",
+    "ultimo_commit": "2021-04-25T12:32:26Z",
+    "fecha_publicacion": "2021-04-25T12:32:26Z",
+    "repo_commit": "403421bce8bb1d3610316d3b3379ca4b7b1d2b1d",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:54-04:00"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada; `datetime` se importa (líneas 11, 13) pero no se usa. `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre velas cerradas de 5m con `process_only_new_candles = True` (líneas 102, 105). No hay órdenes pendientes en un nivel. `ejecucion` = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada solo usa EMA(16), EWO (EMA50/EMA200) y RSI(14) de talib, todos causales (líneas 44-49, 206-207, 214, 222). El par informativo de 1h y las funciones de remuestreo no se usan en la señal. `repinta` = no, con su MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: base_nb_candles_buy 16, low_offset 0.973, ewo_high 5.672, ewo_low -19.931 y rsi_buy 59 (líneas 30-36 vía los defaults de 70-86); fast_ewo 50 y slow_ewo 200 (líneas 80-81); RSI 14 (línea 222). Los parámetros de salida, stop y ROI también coinciden (líneas 39-42, 57-65, 90-99, 118)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 178-181) y no hay lógica de cortos. `lados_fuente` = largo y `entrada_corta` null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel (`<`, `>` estrictos) que se marcan en cada vela en que se cumplen (líneas 162-173), no cruces. `estado`, `menor` y `mayor` están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(16) del cierre (talib por defecto usa close); EWO = (EMA50 − EMA200)/close·100, con 50 y 200 pasados en la línea 214 en lugar de los defaults 5/35 de la línea 44; RSI 14. Todos sobre la vela actual (desplazamiento 0) y en 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "fuente_lineas",
+      "detalle": "La EMA de compra cita 137-138 y el EWO cita 145, que pertenecen a la primera definición de `populate_indicators`. Esa definición queda sobrescrita, y la efectiva está en 206-207 y 214. El contenido es idéntico, así que no cambia la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "134-155,203-224"
+    },
+    {
+      "campo": "descripcion/cambios",
+      "detalle": "El fichero contiene una segunda estrategia, `SMAOffsetProtectOptV1Mod2_antipump`, que hereda de esta y anula la compra cuando pump_strength > antipump_threshold (0.25 por defecto, línea 67). La ficha no la menciona. Si se trata como ficha aparte (id .01), conviene que la ficha lo diga.",
+      "gravedad": "baja",
+      "fuente_lineas": "67,148-150,226-263"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1mod2-smaoffsetprot.d6cf62f3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:37:58-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo market_data_provider.time() en la línea 109, como marca de tiempo del ejecutor. La ficha deja zona_horaria en null, y es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La entrada es una orden límite en niveles alrededor de reference_price (líneas 101-102 y 106-118). La ficha la marca como orden_pendiente y lo recoge en cambios. Que la última vela de las líneas 85-102 pueda estar en formación está declarado en ambiguedades."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Coincido con la duda de la ficha. La línea 93 tipifica el MACD con la media y la desviación de toda la ventana cargada. La línea 97 toma solo .iloc[-1] y la 99 aplica ese escalar a todos los cierres. En vivo solo cuenta la última fila (líneas 101-102), que no usa datos posteriores a ella. En una evaluación vectorizada, las filas pasadas sí verían datos futuros. El MIRA_FUTURO de la ficha lo describe correctamente."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos coinciden con el código: buy_spreads y sell_spreads '1,2,4' (líneas 19 y 25), interval '3m' (línea 41), macd_fast 21, macd_slow 42 y macd_signal 9 (líneas 46, 49 y 52), natr_length 14 (línea 55). max_records es max(42,21,9,14)+100 = 142 (línea 81)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código pone niveles de compra y de venta simétricos (líneas 18-29), así que lados_fuente 'ambos' es correcto. Los árboles en null están justificados y la justificación es cierta: no hay una condición de señal, la entrada es la ejecución de una orden límite."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "No existe ningún cruce ni estado que dispare la entrada. El MACD y el NATR solo fijan el precio de referencia y el spread. Por eso tipo_senal null es correcto, con la explicación que da la ficha."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ta.macd recibe close, fast, slow y signal en ese orden (líneas 90-91). Para la tipificación se usa la columna MACD_ (línea 92) y para el signo la MACDh_ (líneas 94-95), donde x>0 da 1 y cualquier otro valor da -1. ta.natr usa high, low, close y length 14, dividido entre 100 (línea 89). El desplazamiento máximo es natr/2 (línea 96). Todo se evalúa en la última fila, .iloc[-1] (líneas 97 y 101-102). La temporalidad es M3. La ficha lo recoge todo bien."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha dice que la media y la desviación del MACD salen de toda la serie cargada. En la práctica mean() y std() ignoran los NaN iniciales del MACD, que son unas 41 filas con slow=42, y la ventana efectiva queda en unas 101 velas, no 142. Es una imprecisión menor y no cambia la naturaleza de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "81, 90-93"
+    },
+    {
+      "campo": "simbolos",
+      "detalle": "Las velas pueden venir de otro conector o par (candles_connector y candles_trading_pair). Si se dejan vacíos, se usan los del conector operado. La ficha no lo menciona.",
+      "gravedad": "baja",
+      "fuente_lineas": "30-39, 58-70"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "hummingbot__hummingbot.controllers-market-making-pmm-dynamic-py.15844271.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:04-04:00",
+  "resolucion": null
+}

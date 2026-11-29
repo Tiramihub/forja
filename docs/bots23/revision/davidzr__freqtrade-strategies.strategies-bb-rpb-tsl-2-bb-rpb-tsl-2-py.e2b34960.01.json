@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada ni en las salidas. Las únicas fechas son las de merge_informative_pair (líneas 786 y 789), que solo alinean marcos. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre velas cerradas, con process_only_new_candles = True (línea 195). Freqtrade entra a mercado en la vela siguiente, así que 'cierre_barra' es correcto. confirm_trade_entry (líneas 432-456) solo rechaza por deslizamiento frente al cierre de la última vela y no crea ninguna orden pendiente; la ficha lo recoge como filtro."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La línea 491 calcula ta.ROC sobre el dataframe M3 y lo asigna por índice de fila a informative_1h. En backtest toma datos antiguos. En vivo, con marcos de igual longitud, las filas históricas reciben valores posteriores y cambian en cada recálculo. 'duda' con MIRA_FUTURO sobre la línea 491 es razonable. No hay shift negativos ni ventanas centradas: PMAX (líneas 1270-1292), momdiv (1302-1320), Williams %R y CMF solo miran hacia atrás. La fusión de M5 con desfase de +2 min no adelanta datos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra buy_params (líneas 109-170), que en freqtrade sustituye al default de los parámetros. RMI 49/17, CCI -116/25, srsi 32, bb_delta/width 0.025/0.095, closedelta 17.922, ema_diff 0.026, bb_factor 0.999, local_dip 12.044/0.024/1.014/21 y crsi 10 (default de la línea 229, que no está en buy_params). También ewo, ewo_2, r_deadfish, clucha, cofi, nfix_39, roc_1h 86 y bb_width_1h 0.954. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 1200), no hay lógica de cortos y la columna 'sell' se pone a 0 (línea 1206). lados_fuente 'largo' es correcto. El árbol queda en null con una explicación cierta: condiciones de volumen medio, Bollinger sobre precio típico, CRSI propio y PMAX."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no cabe en el vocabulario, y el motivo declarado es cierto. Casi todas las ramas son estados; is_cofi y is_cofi_5m incluyen un cruce de fastk sobre fastd (líneas 881 y 1028)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé los periodos: Bollinger típico 20 con 2 y 3 desviaciones, BB40 sobre típico HA, STOCHRSI(15,20,2,2), STOCHF(5,3,0,3,0), EWO(50,200), RSI 14/4/20, ROC 9 y ROCR 28/168. Revisé también los shift(3)/shift(9) de nfix_49 y los shift(12)/shift(24) de ema_200_1h. Los desplazamientos sobre columnas informativas medidos en filas M3 y la fusión M5→M3 están declarados en cambios; el ROC H1 está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Hay más mezclas de marcos que la ficha no declara (solo cita las líneas 972 y 974). En is_clucHA_5m, la línea 1014 compara 'tail' de M3 con bb_delta_cluc_5m. En is_nfi_33_5m, la línea 1061 compara el volumen de M3 con volume_mean_4_5m. Como la media de M5 es mayor, la condición se cumple con más facilidad. Puede ser un error del autor y debió figurar en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "1014,1061"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "buy_clucha_close_bblower = 0.018 se usa como ha_close < 0.018 * bb_lowerband2 (líneas 874 y 1021). Con ese valor la segunda sub-rama de clucHA es prácticamente imposible. La ficha da el valor sin advertir que esa rama queda anulada.",
+      "gravedad": "baja",
+      "fuente_lineas": "156,874,1021"
+    },
+    {
+      "campo": "salida.parametros",
+      "detalle": "sell_cmf, sell_ema y sell_ema_close_delta aparecen como parámetros, pero custom_sell usa constantes escritas (-0.046, 0.988 y 0.022) en lugar de esos parámetros. Los valores coinciden. Está fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "412-414"
+    },
+    {
+      "campo": "cambios",
+      "detalle": "La lista de desplazamientos sobre columnas informativas no cita las repeticiones de ema_200_1h.shift(12)/shift(24) en las líneas 989-990 y 1074-1075. Es una cita incompleta.",
+      "gravedad": "baja",
+      "fuente_lineas": "989-990,1074-1075"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-2-bb-rpb-tsl-2-py.e2b34960.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:35:17-04:00",
+  "resolucion": null
+}

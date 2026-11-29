@@ -1,0 +1,114 @@
+{
+  "nombre": "FIXPRICE: compra y venta a precios fijos",
+  "descripcion": "Compra cuando el cierre de la vela está en un nivel de precio fijo de compra o por debajo, siempre que no esté además en el nivel de salida o por debajo. Vende cuando el cierre alcanza o supera un nivel fijo de venta. Recuerda el último consejo para no repetirlo hasta que se haya dado el contrario. Los niveles de compra y venta vienen de la configuración, que el fichero no incluye.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "21-23,43-45,56-62",
+    "descripcion": "Vende (consejo 'short' de Gekko) cuando el cierre es mayor o igual que el nivel 'short' (sin valor por defecto), si antes no se cumplieron las ramas de salida o de compra. Si el cierre es menor o igual que el nivel 'exit' (por defecto -1, inalcanzable con precios positivos), emite un consejo 'exit'.",
+    "parametros": {
+      "exit": -1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21-23,43-45",
+    "descripcion": "Nivel de precio fijo 'exit', desactivado por defecto con -1.",
+    "parametros": {
+      "exit": -1
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "9,46",
+      "nombre": "long",
+      "valor": null,
+      "nota": "Nivel de precio de compra; se lee de la configuración y no tiene valor por defecto."
+    },
+    {
+      "fuente_lineas": "9,56",
+      "nombre": "short",
+      "valor": null,
+      "nota": "Nivel de precio de venta; se lee de la configuración y no tiene valor por defecto."
+    },
+    {
+      "fuente_lineas": "21-23",
+      "nombre": "exit",
+      "valor": -1,
+      "nota": "Valor que pone el código si la configuración no lo define."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 39-69 solo usan el cierre de la vela actual y niveles fijos de configuración."
+  },
+  "cambios": [
+    "El consejo 'short' de Gekko es la venta de la posición en spot, no una entrada en corto.",
+    "La memoria del último consejo (líneas 49-64) evita repetir la compra hasta que haya habido una venta."
+  ],
+  "ambiguedades": [
+    "Los niveles 'long' y 'short' no tienen valor por defecto en el código (líneas 9, 42, 46, 56): sin ellos no se puede escribir la condición de entrada.",
+    "El consejo 'exit' (línea 45) no es uno de los consejos habituales de Gekko ('long' o 'short'); no está claro qué efecto tiene, y no cambia la memoria de tendencia."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: valores de los niveles de precio absolutos 'long' y 'short', propios de cada símbolo, que la fuente no da.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-fixprice-1525230597-js.323bdab6.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/FIXPRICE-1525230597.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "323bdab6a158ea5175257e9ab4c859c1b37900f7f269287012fb974dc8881d21",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:58-04:00"
+  }
+}

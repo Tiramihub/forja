@@ -1,0 +1,141 @@
+{
+  "nombre": "Pendiente de la EMA con banda neutra y compra por RSI sobrevendido (Zenbot ta_ema)",
+  "descripcion": "Compra cuando la variación porcentual de una EMA de 20 respecto a la barra anterior supera 0,06 y la tendencia recordada pasa a alcista. Aparte, si el RSI de 20 llega a 30 o menos, queda armada una compra que se emite al procesar el periodo y bloquea las ventas y nuevos avisos de sobreventa hasta que la pendiente vuelva a superar el umbral. Vende cuando la variación cae por debajo de -0,06 y no hay bloqueo. La tendencia se recuerda en la zona neutra.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "73-78",
+    "descripcion": "Señal de venta cuando la variación porcentual de la EMA baja de -0,06 y la tendencia pasa a bajista; queda anulada tras una compra por sobreventa hasta que la variación supere 0,06.",
+    "parametros": {
+      "neutral_rate": 0.06,
+      "trend_ema": 20
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "27,41",
+      "descripcion": "No actúa sobre el RSI sobrevendido durante el periodo de precarga (preroll).",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M10",
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "period",
+      "valor": "10m",
+      "nota": "Duración del periodo"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "period_length",
+      "valor": "10m",
+      "nota": "Equivalente a period"
+    },
+    {
+      "fuente_lineas": "15",
+      "nombre": "min_periods",
+      "valor": 52,
+      "nota": "Historia mínima en periodos"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "trend_ema",
+      "valor": 20,
+      "nota": "Periodo de la EMA de tendencia"
+    },
+    {
+      "fuente_lineas": "17,32-37",
+      "nombre": "neutral_rate",
+      "valor": 0.06,
+      "nota": "Umbral en porcentaje de variación de la EMA; con este valor no se calcula la desviación automática"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "oversold_rsi_periods",
+      "valor": 20,
+      "nota": "Periodo del RSI de sobreventa"
+    },
+    {
+      "fuente_lineas": "19,23",
+      "nombre": "oversold_rsi",
+      "valor": 30,
+      "nota": "Nivel de sobreventa; 0 lo desactivaría"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "duda",
+    "motivo": "La marca de sobreventa se fija en calculate (líneas 22-31). En Zenbot esa función puede ejecutarse con cada operación del periodo en formación, de modo que un toque momentáneo del RSI bastaría; este fichero no muestra cuándo se llama."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve acceso a datos posteriores; la regla usa el periodo actual y el anterior (líneas 27 y 60-61)."
+  },
+  "cambios": [
+    "La sobreventa se evaluaría con el RSI al cierre del periodo, no durante su formación (líneas 26-30)."
+  ],
+  "ambiguedades": [
+    "Líneas 53-55: el resultado de Promise.all es una lista, pero se lee outReal directamente sobre ella; tal como está escrito, este fichero no llegaría a asignar la EMA, salvo que la librería ta_ema (no incluida) lo haga por su cuenta.",
+    "Líneas 53-62: la EMA se asignaría de forma asíncrona, después de calcular la pendiente y llamar a cb; no se sabe qué valor de EMA usa cada periodo.",
+    "Líneas 3 y 53: lib/ta_ema no está incluida; no se conocen su fuente de precio, su cálculo ni lo que devuelve.",
+    "Líneas 27-48 y 66-78: la entrada depende de estado entre barras (sobreventa armada, bloqueo de bajada, tendencia recordada y señal ya ejecutada), que no cabe en el vocabulario del árbol.",
+    "Líneas 66-70 y 74-78: acted_on_trend lo actualiza el motor, fuera de este fichero; la repetición de la señal depende de él."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: definición de lib/ta_ema y del momento en que asigna la EMA. PIEZA: estado entre barras para la tendencia recordada con banda neutra. PIEZA: sobreventa armada con bloqueo de ventas hasta la siguiente subida. PIEZA: evaluación del RSI dentro del periodo en formación.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "DeviaVir__zenbot.extensions-strategies-ta-ema-strategy-js.01e4698d.01",
+  "fuente": {
+    "repo_id": "DeviaVir__zenbot",
+    "ruta": "extensions/strategies/ta_ema/strategy.js",
+    "url": "https://github.com/DeviaVir/zenbot",
+    "licencia": "MIT",
+    "sha256": "01e4698d63411d0dde667f55dc92780c7f9e256c237cec700577a502aa2ee7d2",
+    "primer_commit": "2018-03-05T08:09:59Z",
+    "ultimo_commit": "2018-03-05T08:09:59Z",
+    "fecha_publicacion": "2018-03-05T08:09:59Z",
+    "repo_commit": "52872fb4b5f9d10e2f891d95daec05da0b721ceb",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:17-04:00"
+  }
+}

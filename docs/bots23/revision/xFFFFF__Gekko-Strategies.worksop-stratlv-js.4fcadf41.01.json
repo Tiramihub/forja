@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas horarias. Solo trabaja con candle.close (líneas 28-91), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, update y check se ejecutan una vez por vela cerrada y usan candle.close (líneas 32, 60). No hay órdenes pendientes, solo advice a mercado (líneas 72, 85), así que ejecucion cierre_barra es correcto. cambios no se discute."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La SMA se calcula a mano con los 9 últimos cierres ya conocidos (líneas 30-39) y no usa indicadores externos que miren al futuro. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: vector de 9 posiciones (líneas 22, 30), factor 1.009 (línea 62), factor 0.001 (línea 63), requiredHistory 10 (línea 23) y previousAction inicial 'buy' (línea 21). Las citas de líneas corresponden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "'long' abre y 'short' es en Gekko spot la venta de lo comprado (líneas 72, 85), así que lados_fuente 'largo' es correcto. Los árboles en null están justificados por el estado entre velas, lo que es cierto (líneas 66-90)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es una posición relativa respecto a la SMA y no un cruce (líneas 66, 79), modulada por el alternador previousAction. La ficha lo declara en ambiguedades y deja tipo_senal en null con una explicación cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La SMA tiene 9 cierres e incluye el de la vela actual: shift y luego push (líneas 31-32), dividido por la longitud 9 (línea 39). La comparación usa el cierre actual (línea 60). No hay otros indicadores ni temporalidades propias, y temporalidad null es correcto porque la vela la fija la configuración de Gekko."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-stratlv-js.4fcadf41.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:43:01-04:00",
+  "resolucion": null
+}

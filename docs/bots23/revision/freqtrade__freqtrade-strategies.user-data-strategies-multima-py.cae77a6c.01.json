@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal salvo timeframe = \"4h\" (línea 51). zona_horaria: null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_entry_trend sobre velas cerradas y entra en la siguiente. No hay órdenes pendientes ni lectura de precio intrabarra (líneas 73-86), así que ejecucion: cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usa ta.TEMA del cierre (líneas 65-67). Es recursivo sobre el pasado y sin desplazamientos negativos; las comparaciones de las líneas 82 y 95 son de la misma vela. repinta: no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_ma_count 4 y buy_ma_gap 15 (líneas 23-24), sell_ma_count 12 y sell_ma_gap 68 (líneas 29-30) son los valores que freqtrade carga de buy_params/sell_params sobre los default de IntParameter (líneas 56-60). La ficha lo anota. ROI (34-39) y stoploss -0.345 (42) coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 85) y exit_long (línea 98); no hay can_short ni enter_short. lados_fuente: largo y entrada_corta: null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "enter_long = 1 se marca en toda vela donde se cumplen las desigualdades (línea 85), no solo en el cruce: es un estado. El operador es < estricto (línea 82), bien recogido como 'menor', y combinado con & (reduce, línea 85) como 'y'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con count=4 y gap=15 (línea 78), ma_count=0 y 1 se descartan por past_key>1 (línea 81). Quedan ma_count=2, TEMA30 < TEMA15, y ma_count=3, TEMA45 < TEMA30; las columnas 15, 30 y 45 existen (líneas 63-67). a=key (79) y b=past_key (80) están en el orden correcto. Desplazamiento 0 y temporalidad del timeframe base."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salida",
+      "detalle": "La estrategia no declara startup_candle_count. Las TEMA de la salida llegan a periodo 748 (11·68) y necesitan unas 2240 velas de 4h para dejar de ser NaN. Con el histórico habitual en vivo, las comparaciones de la salida pueden ser siempre falsas, y la salida dependería entonces solo del ROI y el stop. La ficha no lo menciona. Fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "17-60,91-95"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-multima-py.cae77a6c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:39:38-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,256 @@
+{
+  "nombre": "BB_RPB_TSL_RNG_2: unión de siete disparadores de retroceso",
+  "descripcion": "Compra en M5 si se cumple cualquiera de siete bloques: (1) sobreventa por RMI, CCI y StochRSI junto con bandas de Bollinger anchas, salto de cierre grande y cierre bajo la banda de 3 desviaciones; (2) EMA12 bastante por debajo de EMA26 con cierre bajo la banda de 2 desviaciones y salto de cierre; (3 y 4) dos variantes con RSI bajos, cierre bajo EMA8 y bajo un múltiplo de EMA16, y oscilador EWO sobre un umbral; (5) apertura bajo EMA8 con cruce alcista del estocástico rápido en zona baja, ADX y EWO altos; (6) RSI lento bajando, cierre muy bajo la SMA15 y CTI muy negativo; (7) cierre bajo EMA13, EWO alto, CTI, RSI y Williams %R extremos y volumen no disparado. Las bandas usan el precio típico.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "94-96,114,452-479",
+    "descripcion": "Señal de venta (use_sell_signal activo, sin exigir beneficio) por cualquiera de dos casos. A: cierre sobre SMA9 y sobre EMA23 x 1.02, RSI14 > 50 y RSI4 > RSI20. B: SMA9 sube más de un 0.5% respecto a la barra anterior, cierre bajo HMA50 y sobre EMA23 x 1.051, y RSI4 > RSI20. Ambos con volumen mayor que cero.",
+    "parametros": {
+      "base_nb_candles_sell": 23,
+      "high_offset": 1.051,
+      "high_offset_2": 1.02,
+      "use_sell_signal": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "88-93,109-113,192-217",
+    "descripcion": "stoploss de -0.99 (en la práctica desactivado) con custom_stoploss activo. Si el beneficio no pasa de 1.9%, stop a -17.8% desde la entrada. Entre 1.9% y 6.5%, el beneficio asegurado se interpola de 1.9% a 6.2%. Por encima de 6.5%, es 6.2% más el exceso sobre 6.5%. Si el nivel calculado no queda por debajo del beneficio actual, devuelve -0.99. El stop solo sube, así que actúa como trailing.",
+    "parametros": {
+      "stoploss": -0.99,
+      "use_custom_stoploss": true,
+      "pHSL": -0.178,
+      "pPF_1": 0.019,
+      "pSL_1": 0.019,
+      "pPF_2": 0.065,
+      "pSL_2": 0.062
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "101-103",
+    "descripcion": "ROI de un solo escalón: salida al alcanzar un 10% de beneficio neto de comisiones desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.1
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "70,272",
+      "nombre": "buy_rmi_length",
+      "valor": 17,
+      "nota": "de buy_params; RMI con momento 4"
+    },
+    {
+      "fuente_lineas": "69,336",
+      "nombre": "buy_rmi",
+      "valor": 49,
+      "nota": "de buy_params; RMI menor que este valor"
+    },
+    {
+      "fuente_lineas": "68,337",
+      "nombre": "buy_cci_length",
+      "valor": 25,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "67,337",
+      "nombre": "buy_cci",
+      "valor": -116,
+      "nota": "de buy_params; CCI menor o igual"
+    },
+    {
+      "fuente_lineas": "71,276-277,338",
+      "nombre": "buy_srsi_fk",
+      "valor": 32,
+      "nota": "de buy_params; STOCHRSI(15,20,2,2) fastk menor que este valor"
+    },
+    {
+      "fuente_lineas": "64,260,347",
+      "nombre": "buy_bb_delta",
+      "valor": 0.025,
+      "nota": "de buy_params; separación relativa entre bandas inferiores de 2 y 3 desviaciones"
+    },
+    {
+      "fuente_lineas": "65,259,349",
+      "nombre": "buy_bb_width",
+      "valor": 0.095,
+      "nota": "de buy_params; anchura relativa de la banda de 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "73,352,363",
+      "nombre": "buy_closedelta",
+      "valor": 12.148,
+      "nota": "de buy_params; en milésimas del cierre"
+    },
+    {
+      "fuente_lineas": "63,353,362",
+      "nombre": "buy_bb_factor",
+      "valor": 0.999,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "74,360",
+      "nombre": "buy_ema_diff",
+      "valor": 0.022,
+      "nota": "de buy_params; EMA26 - EMA12 mayor que la apertura por este factor"
+    },
+    {
+      "fuente_lineas": "137,367,375",
+      "nombre": "buy_rsi_fast",
+      "valor": 45,
+      "nota": "default (no está en buy_params); RSI4"
+    },
+    {
+      "fuente_lineas": "138,371,379",
+      "nombre": "buy_rsi",
+      "valor": 35,
+      "nota": "default; RSI14"
+    },
+    {
+      "fuente_lineas": "139,369",
+      "nombre": "buy_ewo",
+      "valor": -5.585,
+      "nota": "default; EWO(50,200) mayor que este valor"
+    },
+    {
+      "fuente_lineas": "140,368",
+      "nombre": "buy_ema_low",
+      "valor": 0.942,
+      "nota": "default; múltiplo de EMA8"
+    },
+    {
+      "fuente_lineas": "141,370",
+      "nombre": "buy_ema_high",
+      "valor": 1.084,
+      "nota": "default; múltiplo de EMA16"
+    },
+    {
+      "fuente_lineas": "83,376",
+      "nombre": "buy_ema_low_2",
+      "valor": 0.97,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "82,378",
+      "nombre": "buy_ema_high_2",
+      "valor": 1.087,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "80,377,388",
+      "nombre": "buy_ewo_high",
+      "valor": 4.179,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "79,383",
+      "nombre": "buy_ema_cofi",
+      "valor": 0.98,
+      "nota": "de buy_params; múltiplo de EMA8 frente a la apertura"
+    },
+    {
+      "fuente_lineas": "78,385",
+      "nombre": "buy_fastk",
+      "valor": 22,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "77,386",
+      "nombre": "buy_fastd",
+      "valor": 20,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "76,312,387",
+      "nombre": "buy_adx",
+      "valor": 20,
+      "nota": "de buy_params; ADX con periodo por defecto"
+    },
+    {
+      "fuente_lineas": "393-399",
+      "nombre": "umbrales_nfi_32",
+      "valor": "RSI4<46; RSI14>19; cierre<SMA15*0.942; CTI(20)<-0.86; RSI20 menor que en la barra anterior",
+      "nota": "constantes del código"
+    },
+    {
+      "fuente_lineas": "318,401-408",
+      "nombre": "umbrales_nfi_33",
+      "valor": "cierre<EMA13*0.978; EWO>8; CTI<-0.88; RSI14<32; Williams%R(14)<-98; volumen<2.5 x media de las 4 barras previas",
+      "nota": "constantes del código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Los desplazamientos son positivos (líneas 241, 246, 252, 318) y las ventanas no están centradas (líneas 32-33). Los datos de BTC se asignan sin fusión por fecha (líneas 240-255), pero no intervienen en la entrada ni en la salida."
+  },
+  "cambios": [
+    "La protección por BTC está comentada y no filtra la entrada, aunque sus columnas se calculan (líneas 236-255, 410-415)."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre; no se pueden expresar con el catálogo (líneas 226-234, usadas en 259-260, 353 y 362).",
+    "El bloque nfi_33 compara el volumen con 2.5 veces la media de las 4 barras anteriores; el vocabulario no admite condiciones de volumen y, al unirse con O a los demás bloques, el árbol completo queda sin expresar (líneas 318, 407, 447-448)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre precio típico (2 y 3 desviaciones). PIEZA: operando de volumen y su media de las barras previas. PIEZA: indicador EWO (diferencia de EMA 50 y 200 dividida por el mínimo). PIEZA: indicador RMI. PIEZA: indicador CTI. PIEZA: StochRSI con los parámetros de TA-Lib de la fuente. PIEZA: stop personalizado por tramos de beneficio que actúa como trailing. PIEZA: objetivo ROI en porcentaje neto. PIEZA: salida por señal con condiciones de indicadores.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-rng-2-bb-rpb-tsl-rng-2-py.ca91ce1d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BB_RPB_TSL_RNG_2/BB_RPB_TSL_RNG_2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ca91ce1da4c1ea2e7a0d0419a89fcfae71f8c3b736479bc96f0eb50eaedf3723",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:24:48-04:00"
+  }
+}

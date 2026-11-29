@@ -1,0 +1,137 @@
+{
+  "nombre": "Máximo de 20 días con salida a las 2 barras",
+  "descripcion": "Solo largos y sin posición abierta: compra cuando el máximo del día iguala el mayor máximo de las últimas 20 barras diarias, incluida la actual. En la simulación decide en el primer paso del día reproducido y se ejecuta al cierre de ese mismo día. Cierra la posición cuando han pasado 2 barras.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "224-226",
+    "op": "mayor_igual",
+    "a": {
+      "fuente_lineas": "226",
+      "tipo": "precio",
+      "campo": "maximo",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "198-200",
+      "tipo": "maximo_n",
+      "serie": {
+        "fuente_lineas": null,
+        "tipo": "precio",
+        "campo": "maximo",
+        "desplazamiento": 0,
+        "temporalidad": null
+      },
+      "n": 20,
+      "desplazamiento": 0
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "235,237-239",
+    "descripcion": "Venta a mercado cuando han transcurrido al menos 2 barras desde la barra de la señal de compra. En el modo por defecto se ejecuta al precio de cierre de ese día.",
+    "parametros": {
+      "sellafter": 2
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "acciones",
+  "simbolos": [
+    "YHOO"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "171,316-318",
+      "nombre": "highperiod",
+      "valor": 20,
+      "nota": "Valor por defecto del parámetro y del argumento de línea de órdenes"
+    },
+    {
+      "fuente_lineas": "172,312-314",
+      "nombre": "sellafter",
+      "valor": 2,
+      "nota": "Barras en mercado antes de vender"
+    },
+    {
+      "fuente_lineas": "173,233,323-324",
+      "nombre": "market",
+      "valor": false,
+      "nota": "Por defecto la compra es una orden al cierre, no a mercado"
+    },
+    {
+      "fuente_lineas": "260-273,320-321",
+      "nombre": "no_replay",
+      "valor": false,
+      "nota": "Por defecto se usa la reproducción de cada día en dos pasos"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no usa barras posteriores. El filtro de reproducción (líneas 131-147) entrega el máximo completo del día antes del paso de cierre y la compra se ejecuta en ese cierre (líneas 233-234). Es una simulación de orden al cierre del mismo día, que al evaluar al cierre de la barra no introduce datos futuros."
+  },
+  "cambios": [
+    "El original decide antes del paso de cierre del día y compra a ese mismo cierre; se evalúa con la barra diaria cerrada y se entra en la siguiente.",
+    "El comentario de la línea 197 habla de un máximo retrasado una barra, pero el código incluye la barra actual; se sigue el código.",
+    "La salida se cuenta en barras diarias desde la barra de la señal y en el original se ejecuta al cierre del segundo día posterior."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "PIEZA: salida por tiempo tras un número fijo de barras (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "mementum__backtrader.samples-pinkfish-challenge-pinkfish-challenge-py.876786c6.01",
+  "fuente": {
+    "repo_id": "mementum__backtrader",
+    "ruta": "samples/pinkfish-challenge/pinkfish-challenge.py",
+    "url": "https://github.com/mementum/backtrader",
+    "licencia": "GPL-3.0",
+    "sha256": "876786c63bce16ec14b46168e576c355ea350be08c5d2ac483ce56ee6cc5a3aa",
+    "primer_commit": "2023-04-16T19:58:57Z",
+    "ultimo_commit": "2023-04-16T19:58:57Z",
+    "fecha_publicacion": "2023-04-16T19:58:57Z",
+    "repo_commit": "b853d7c90b6721476eb5a5ea3135224e33db1f14",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:18-04:00"
+  }
+}

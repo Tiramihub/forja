@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe '5m' (línea 41). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (líneas 152-158) evalúa el dataframe de velas cerradas. process_only_new_candles=False (línea 60) solo recalcula en cada ciclo y no introduce la vela en formación. Las órdenes 'limit' (líneas 75-80) son la forma de ejecutar la entrada que da el config, no una pendiente en un nivel de la estrategia. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI de TA-Lib (línea 123) y Bollinger de qtpylib sobre el precio típico (línea 131) son ventanas móviles hacia atrás, sin shift negativo ni relleno hacia atrás. repinta 'no' con 'MIRA_FUTURO: no se observa' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: timeframe '5m' (línea 41); RSI 14, que es el valor por defecto de ta.RSI sin argumento (línea 123); umbral de compra 30 escrito en la condición (línea 154), con buy_rsi default 30 declarado y sin usar (línea 71); BB window=20, stds=2 (línea 131); salida RSI>70 (línea 171); stoploss -0.15 (línea 51); ROI {'0': 0.0} (líneas 45-47); trailing_stop False (línea 54); use_sell_signal True, sell_profit_only False, ignore_roi_if_buy_signal False (líneas 63-65)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend con INTERFACE_VERSION 2 (línea 38), sin cortos. lados_fuente 'largo' es correcto. El árbol queda en null por la razón declarada."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición (líneas 154-155) es un estado: rsi<30 y close<bb_lowerband mientras dure. La ficha dejó el árbol en null y explica en ambigüedades, con razón cierta, que la banda sobre el precio típico (línea 131) no cabe en el catálogo basado en el cierre. Declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI 14 sobre el cierre (línea 123). Bollinger 20/2 sobre typical_price, banda 'lower' (líneas 131-132). Compara la misma vela, sin desplazamiento (línea 155). Todo en la temporalidad única de 5m. El árbol null está justificado y declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La segunda PIEZA ('ROI mínimo del 0 % neto de comisiones desde el minuto 0') es dudosa como pieza que falta. {'0': 0.0} es una tabla minimal_roi estándar de freqtrade de un escalón. Si la convención admite minimal_roi, sobra; la pieza real es solo la Bollinger sobre el precio típico. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "45-47,131"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La ficha no menciona que sell_rsi (IntParameter default 70) se declara y no se usa, mientras que la salida usa la constante 70. Sí lo dice para buy_rsi. Omisión menor, fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "72,171"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbandsrsi-bbandsrsi-py.23f70d40.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:35:14-04:00",
+  "resolucion": null
+}

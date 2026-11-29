@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (no hay current_time en la entrada ni constantes horarias). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (l. 208) y la señal 'buy' se calcula en populate_buy_trend sobre velas cerradas, así que 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (l. 52-58) son la orden de entrada habitual de freqtrade, no una orden pendiente en un nivel propio."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las EMA, SMA, RSI, MFI, Bollinger, chop, EWO y rolling() miran atrás. volume_mean_4 lleva shift(1) (l. 618). El 1h se une con merge_informative_pair (l. 635), que alinea sin adelantar datos. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno. Las cond1-21 coinciden con sus defaults (l. 296-396). base_nb_candles_buy 80, ewo_low -16.744, ewo_high 7.714, rsi_1h_min_19 51.4 y chop 41.8 salen de buy_params, que se leen con .value en tiempo de ejecución (l. 88-92, 624, 1008-1009, 1054-1055). low_offset 0.958 es correcto porque ma_map captura .value al definir la clase (l. 134-151, 167-193). fast/slow_ewo 50/200 (l. 160-163). Convención fase 23: ROI 0.01 (l. 123-125), stoploss -0.99 (l. 127), trailing_stop False (l. 196), use_custom_stoploss False (l. 201), use_sell_signal True, sell_profit_only False e ignore_roi_if_buy_signal True (l. 211-213)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y señal 'buy' (l. 1061-1064), sin cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null con una explicación cierta: el OR de 26 ramas incluye comparaciones reales de volumen contra su media o contra la vela anterior (l. 674, 717, 767, 788, 806-1040) y Bollinger sobre precio típico (l. 569). Ambas cosas quedan declaradas en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y explicado, se revisa lo descrito. BB40/2 se calcula sobre el cierre (l. 561) y BB20/2 sobre el precio típico (l. 569). Las ventanas de dips son 2/12/144 (l. 602-615) y las de pump 24/36/48 en 1h (l. 545-555). La media de las 5 MA es de 80 barras (l. 624) y el EWO es EMA50-EMA200 sobre el cierre ×100 (l. 1166-1171). Todo coincide."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Los shift() sobre columnas _1h (sma_200_1h.shift(50/24/36/72)) se aplican al dataframe de 5m ya unido, así que desplazan 50/24/36/72 velas de 5m y no horas. La ficha no lo advierte; importaría a quien monte estas condiciones.",
+      "gravedad": "baja",
+      "fuente_lineas": "670,822,861,880,899,979-980"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "La cond8 usa buy_rsi_8 con default 20, fuera de su rango declarado (36-40). La ficha recoge 20, que es lo que rige, pero no señala la incoherencia.",
+      "gravedad": "baja",
+      "fuente_lineas": "330"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv5multioffsetandho2.6b6ec106.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:37:51-04:00",
+  "resolucion": null
+}

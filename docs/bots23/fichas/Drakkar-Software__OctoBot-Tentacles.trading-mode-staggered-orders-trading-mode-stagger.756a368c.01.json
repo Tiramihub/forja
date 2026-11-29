@@ -1,0 +1,191 @@
+{
+  "nombre": "Rejilla escalonada de órdenes límite (Staggered Orders)",
+  "descripcion": "Rejilla spot sin indicadores. Coloca órdenes límite de compra por debajo del precio actual y de venta por encima, entre un límite inferior y uno superior, separadas por un incremento fijo (porcentaje del precio al crearla) y con un hueco central igual al diferencial. Solo mantiene en el mercado las más cercanas, hasta la profundidad operativa. El capital se reparte según el modo (neutral por defecto: algo más cerca del precio). Cuando una orden se llena, pone la orden contraria a una distancia de diferencial menos incremento. El seguimiento de la rejilla (trailing) está desactivado por defecto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "816-882",
+    "descripcion": "No hay salida aparte: cada orden ejecutada genera una orden límite espejo del lado contrario, desplazada desde el precio original en diferencial menos incremento (1 % con los valores por defecto).",
+    "parametros": {
+      "spread_percent": 1.5,
+      "increment_percent": 0.5
+    }
+  },
+  "stop": null,
+  "objetivo": {
+    "fuente_lineas": "855,876",
+    "descripcion": "La venta espejo de cada compra llenada actúa como objetivo de beneficio, a diferencial menos incremento por encima del precio de la orden.",
+    "parametros": {
+      "spread_percent": 1.5,
+      "increment_percent": 0.5
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "1082-1090,1304-1318",
+      "descripcion": "No crea órdenes si hay órdenes abiertas de otros pares que comparten moneda base o cotizada, salvo que se hayan fijado fondos o volúmenes por orden para ambos lados.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "1055-1072,1106-1107",
+      "descripcion": "Los niveles de compra y de venta se limitan a los límites inferior y superior configurados; un precio fuera de ellos se registra como error.",
+      "parametros": {
+        "lower_bound": 0.005,
+        "upper_bound": 0.005
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "160",
+      "nombre": "pair",
+      "valor": "BTC/USDT",
+      "nota": "Valor por defecto del campo de usuario"
+    },
+    {
+      "fuente_lineas": "81-85,165",
+      "nombre": "mode",
+      "valor": "neutral",
+      "nota": "Reparto de fondos; multiplicador 0.3, tamaño creciente hacia el precio"
+    },
+    {
+      "fuente_lineas": "144,170-172",
+      "nombre": "spread_percent",
+      "valor": 1.5,
+      "nota": "Hueco entre la compra más alta y la venta más baja"
+    },
+    {
+      "fuente_lineas": "145,179-181",
+      "nombre": "increment_percent",
+      "valor": 0.5,
+      "nota": "Separación entre niveles"
+    },
+    {
+      "fuente_lineas": "190",
+      "nombre": "lower_bound",
+      "valor": 0.005,
+      "nota": "Precio absoluto; el valor por defecto coincide con el superior"
+    },
+    {
+      "fuente_lineas": "198",
+      "nombre": "upper_bound",
+      "valor": 0.005,
+      "nota": "Precio absoluto; el valor por defecto coincide con el inferior"
+    },
+    {
+      "fuente_lineas": "205",
+      "nombre": "operational_depth",
+      "valor": 50,
+      "nota": "Máximo de órdenes en el exchange"
+    },
+    {
+      "fuente_lineas": "211",
+      "nombre": "mirror_order_delay",
+      "valor": 0,
+      "nota": "Segundos antes de crear la orden espejo"
+    },
+    {
+      "fuente_lineas": "218",
+      "nombre": "ignore_exchange_fees",
+      "valor": true,
+      "nota": "No descuenta comisiones del volumen espejo"
+    },
+    {
+      "fuente_lineas": "225",
+      "nombre": "use_existing_orders_only",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "589",
+      "nombre": "enable_trailing_up",
+      "valor": false,
+      "nota": "Valor inicial del productor"
+    },
+    {
+      "fuente_lineas": "590",
+      "nombre": "enable_trailing_down",
+      "valor": false,
+      "nota": "Valor inicial del productor"
+    },
+    {
+      "fuente_lineas": "609,687-689",
+      "nombre": "enable_upwards_price_follow",
+      "valor": true,
+      "nota": "Permite reequilibrar y recrear la rejilla en la comprobación de salud"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Toda la lógica consiste en órdenes límite en niveles de precio espaciados (líneas 2205-2219)."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": "El tamaño depende de la posición en la rejilla y del modo, no de pérdidas previas."
+  },
+  "promedia_a_la_baja": {
+    "valor": "si",
+    "motivo": "Según cae el precio se van llenando más compras en niveles inferiores, que se suman a las anteriores (líneas 2212-2219)."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; no usa series ni indicadores, solo el precio actual, las órdenes abiertas y las operaciones ya ejecutadas (líneas 792-800, 1095-1099)."
+  },
+  "cambios": [
+    "Las órdenes límite se llenan dentro de la barra y cada llenado genera otra orden; al cierre de barra no se reproduce la secuencia de llenados."
+  ],
+  "ambiguedades": [
+    "No hay condición de entrada expresable: las entradas son órdenes límite en niveles de una rejilla con estado según órdenes llenadas (líneas 816-882, 1875-1942).",
+    "Los límites inferior y superior por defecto son ambos 0.005 (líneas 190 y 198): con ellos no hay rango de rejilla utilizable y el modo exige un fichero de configuración (líneas 276-277)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: rejilla de órdenes límite en niveles de precio con varias posiciones simultáneas. PIEZA: orden espejo del lado contrario tras cada ejecución. PIEZA: reparto de capital por nivel según el modo de la rejilla. PIEZA: límites de precio absolutos y profundidad operativa configurados por el usuario.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Drakkar-Software__OctoBot-Tentacles.trading-mode-staggered-orders-trading-mode-stagger.756a368c.01",
+  "fuente": {
+    "repo_id": "Drakkar-Software__OctoBot-Tentacles",
+    "ruta": "Trading/Mode/staggered_orders_trading_mode/staggered_orders_trading.py",
+    "url": "https://github.com/Drakkar-Software/OctoBot-Tentacles",
+    "licencia": "LGPL-3.0",
+    "sha256": "756a368ce5e21e6e9939c2bacc99f919e0c713b2954847d0c2ef72be0bf4dc71",
+    "primer_commit": "2025-11-07T15:33:53Z",
+    "ultimo_commit": "2025-11-07T15:33:53Z",
+    "fecha_publicacion": "2025-11-07T15:33:53Z",
+    "repo_commit": "f0ebe0c14db0928e50c2e39ea68e2ff9f427f765",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:11-04:00"
+  }
+}

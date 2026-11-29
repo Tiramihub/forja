@@ -1,0 +1,340 @@
+{
+  "nombre": "JustROCR6: subida simultánea en siete horizontes",
+  "descripcion": "Compra cuando el cociente entre el cierre actual y el cierre de hace 499, 200, 100, 50, 10, 5 y 2 barras supera a la vez 1,20, 1,15, 1,125, 1,10, 1,075, 1,05 y 1,01 respectivamente. Es una entrada por impulso fuerte en todos los horizontes. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "29-35",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "16,29",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "16",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 499,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.2,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "17,30",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "17",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 200,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.15,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "18,31",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "18",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 100,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.125,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "19,32",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "19",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 50,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "20,33",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "20",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 10,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.075,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "21,34",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "21",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 5,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.05,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "22,35",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "22",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 2,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.01,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "40-45",
+    "descripcion": "populate_sell_trend marca 'sell' con una condición vacía (una tupla sin términos), así que no define ningún criterio de mercado. Qué filas quedan marcadas depende de cómo pandas trate ese indexador; si marcara todas, freqtrade podría anular entradas o cerrar por señal. El fichero no define use_exit_signal ni exit_profit_only.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "11-12",
+    "descripcion": "Stoploss del 1 % con trailing activado, sin tramo positivo ni desplazamiento: el stop sigue al máximo alcanzado a un 1 % de distancia.",
+    "parametros": {
+      "stoploss": -0.01,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "7-9",
+    "descripcion": "ROI de un solo escalón: salida con un 5 % de beneficio neto de comisiones desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.05
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "16,29",
+      "nombre": "rocr_499_periodo",
+      "valor": 499,
+      "nota": "umbral > 1.20"
+    },
+    {
+      "fuente_lineas": "17,30",
+      "nombre": "rocr_200_periodo",
+      "valor": 200,
+      "nota": "umbral > 1.15"
+    },
+    {
+      "fuente_lineas": "18,31",
+      "nombre": "rocr_100_periodo",
+      "valor": 100,
+      "nota": "umbral > 1.125"
+    },
+    {
+      "fuente_lineas": "19,32",
+      "nombre": "rocr_50_periodo",
+      "valor": 50,
+      "nota": "umbral > 1.10"
+    },
+    {
+      "fuente_lineas": "20,33",
+      "nombre": "rocr_10_periodo",
+      "valor": 10,
+      "nota": "umbral > 1.075"
+    },
+    {
+      "fuente_lineas": "21,34",
+      "nombre": "rocr_5_periodo",
+      "valor": 5,
+      "nota": "umbral > 1.05"
+    },
+    {
+      "fuente_lineas": "22,35",
+      "nombre": "rocr_2_periodo",
+      "valor": 2,
+      "nota": "umbral > 1.01"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 16-22 usan ROCR, que solo compara el cierre actual con cierres anteriores."
+  },
+  "cambios": [
+    "El ROCR de TA-Lib se escribe como el cociente entre el cierre de la barra de señal y el cierre de n barras antes, que es su definición."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: trailing en % (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-justrocr6-justrocr6-py.3beea961.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/JustROCR6/JustROCR6.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3beea9617b4ec2f7dde7172d8ab4e204e088a02f8c00148bcbbb5e258008dba5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:26:40-04:00"
+  }
+}

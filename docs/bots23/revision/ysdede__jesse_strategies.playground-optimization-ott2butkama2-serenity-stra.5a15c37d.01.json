@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay timestamps en las condiciones, y la línea 103 que leería la marca de tiempo está comentada. `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Jesse, should_long/should_short (líneas 69-73) se evalúan al cierre de cada vela sobre las series [-1] ya cerradas. go_long/go_short (102, 106) ponen la orden a self.price, que es el precio actual: equivale a mercado, no a una pendiente en otro nivel. should_cancel (152) cancela lo no ejecutado. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las lecturas [-1] (70, 73, 111, 117, 140, 146) son la vela cerrada. talib.RSI (55) no repinta. El OTT viene de custom_indicators (5, 50), que no se incluye, y la marca lo dice en su MIRA_FUTURO. `repinta: no` es razonable con lo visible."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con los default de las líneas 19-24: ott_len 45; ott_percent 419/100 = 4,19 (35); stop_loss 90/10000 = 0,009 (40); risk_reward 49/10 = 4,9 (45); chop_rsi_len 6; chop_bandwidth 178. Los umbrales salen bien: 40+17,8 = 57,8 (62) y 60-17,8 = 42,2 (67)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera largos (69-70) y cortos (72-73) con la misma lógica en espejo: los mismos periodos y umbrales simétricos respecto a 50. `lados_fuente: ambos` es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "utils.crossed con sequential=False (125, 130) solo es verdadero en la vela del cruce: es un evento. El filtro RSI usa `>` y `<` estrictos (70, 73), igual que los operadores mayor/menor de la ficha."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El OTT se calcula sobre la columna 2 de las velas de Jesse (cierre), con len 45, percent 4,19 y ma_type 'kama' (50). Las salidas mavg y ott se leen en la línea 125. El RSI de periodo 6 va sobre el cierre (55). Todo con desplazamiento 0, es decir, la vela recién cerrada. La temporalidad es null porque la fija la ruta de Jesse."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "El OTT viene de un módulo externo que no se incluye. En la versión habitual (Anıl Özekşi), la línea OTT se desplaza 2 barras respecto a la media, y aquí no se puede comprobar si cta.ott lo hace ni qué constantes rápida/lenta usa la KAMA. La ficha solo lo menciona dentro de repinta; debió figurar en `ambiguedades`, porque afecta al desplazamiento efectivo de la salida `ott` en el cruce.",
+      "gravedad": "baja",
+      "fuente_lineas": "5,50"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA no menciona que el lado corto (72-73, 105-106) no se puede operar en spot. El veredicto `no` no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "72-73,105-106"
+    },
+    {
+      "campo": "cambios",
+      "detalle": "El tamaño dinámico deja size = 0 cuando winning_streak está entre 5 y 9 y losing_streak es menor que 5. En ese caso la cantidad es solo 0,001. Está fuera del alcance de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "79-88,93"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "ysdede__jesse_strategies.playground-optimization-ott2butkama2-serenity-stra.5a15c37d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:43:32-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,133 @@
+{
+  "nombre": "Venta con orden stop-limit al cruzar la SMA(10) sobre el cierre",
+  "descripcion": "Cuando la media simple de 10 cierres pasa a estar por encima del cierre, cancela las órdenes pendientes no vinculadas y coloca una venta stop-limit al precio de ese cierre, con stop un 5 % arriba y objetivo un 10 % abajo.",
+  "lados_fuente": "corto",
+  "entrada_larga": null,
+  "entrada_corta": {
+    "fuente_lineas": "179",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "137",
+      "tipo": "indicador",
+      "nombre": "sma",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 10
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "179",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "198-226",
+    "descripcion": "En barras sin nueva señal, si la primera operación lleva más de 3 días abierta, cierra la posición por partes y luego por completo.",
+    "parametros": {
+      "dias": 3,
+      "porcion": 0.5
+    }
+  },
+  "stop": {
+    "fuente_lineas": "183-187",
+    "descripcion": "Un 5 % por encima del cierre de la señal.",
+    "parametros": {
+      "factor": 1.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "183-187",
+    "descripcion": "Un 10 % por debajo del cierre de la señal.",
+    "parametros": {
+      "factor": 0.9
+    }
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "acciones",
+  "simbolos": [
+    "GOOG"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "137",
+      "nombre": "periodo_sma",
+      "valor": 10,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "187",
+      "nombre": "size",
+      "valor": 0.21,
+      "nota": "fracción del capital"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: orden de entrada stop-limit. PIEZA: posición corta. PIEZA: stop y objetivo en % del precio de la señal. PIEZA: salida por antigüedad con cierres parciales.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.03",
+  "fuente": {
+    "repo_id": "kernc__backtesting.py",
+    "ruta": "backtesting/test/_test.py",
+    "url": "https://github.com/kernc/backtesting.py",
+    "licencia": "AGPL-3.0",
+    "sha256": "5291f673cd9fc162c2dd29e6b994e8ff53ba571a2372791ce8ff0dbb8698a9fa",
+    "primer_commit": "2026-08-05T12:39:16Z",
+    "ultimo_commit": "2026-08-05T12:39:16Z",
+    "fecha_publicacion": "2026-08-05T12:39:16Z",
+    "repo_commit": "ca2e2611621e472542ba90f7243a1fa06a7d7108",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:09-04:00"
+  }
+}

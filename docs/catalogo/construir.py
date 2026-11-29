@@ -42,7 +42,22 @@ def rel(p: Path) -> str:
     return p.relative_to(RAIZ).as_posix()
 
 
+def _piloto23() -> dict[str, dict]:
+    """Lo que dijo el piloto de la fase 23 de cada fichero leído (montable y piezas)."""
+    f = DOCS / "bots23" / "paso0.json"
+    if not f.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for r in leer(f)["filas"]:
+        x = out.setdefault(r["fichero"], {"montable": r["montable_spot"], "piezas": set()})
+        if r["montable_spot"] == "si":
+            x["montable"] = "si"
+        x["piezas"].update(r["grupos_de_piezas"])
+    return out
+
+
 def de_bots() -> list[dict]:
+    piloto = _piloto23()
     out = []
     for f in sorted((DOCS / "bots-abiertos" / "extraido").glob("*.jsonl")):
         for linea in f.read_text(encoding="utf-8").splitlines():
@@ -58,7 +73,12 @@ def de_bots() -> list[dict]:
                 id=f"bots:{r['fuente']}/{r['ruta']}", coleccion="bots de código abierto", fase="catálogo 2026-11-29",
                 nombre=r["nombre"], origen=f"{r['fuente']} ({r['plataforma']})", url=r["url"],
                 temporalidad=r.get("temporalidad"), lado="corto y largo" if r.get("corto") == "True" else None,
-                tipo=r["tipo"], licencia=r["licencia"], montable="sin revisar", estado="sin medir",
+                tipo=r["tipo"], licencia=r["licencia"],
+                montable=(piloto[f"bots:{r['fuente']}/{r['ruta']}"]["montable"] + " (piloto de la fase 23)")
+                if f"bots:{r['fuente']}/{r['ruta']}" in piloto else "sin revisar",
+                motivo=", ".join(sorted(piloto[f"bots:{r['fuente']}/{r['ruta']}"]["piezas"]))
+                if f"bots:{r['fuente']}/{r['ruta']}" in piloto else None,
+                estado="sin medir",
                 duplicada=dup, ruta=rel(f)))  # fmt: skip
     return out
 

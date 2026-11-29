@@ -1,0 +1,156 @@
+{
+  "nombre": "Pivote alto o bajo (customPivotJbk)",
+  "descripcion": "En cada vela consulta un indicador propio de pivotes, que no está en el fichero. Si marca un pivote alto, aconseja largo; si marca un pivote bajo, aconseja corto. Con cada consejo envía precios de stop y objetivo calculados como el valor del pivote más un porcentaje de ese valor. Si ambas marcas coinciden, emite primero largo y después corto.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "52-59",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "29,47,52",
+      "tipo": "indicador",
+      "nombre": "PIVOTHIGHLOW",
+      "en_catalogo": false,
+      "parametros": {},
+      "salida": "isPivotHigh",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "52",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "62-69",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "29,47,62",
+      "tipo": "indicador",
+      "nombre": "PIVOTHIGHLOW",
+      "en_catalogo": false,
+      "parametros": {},
+      "salida": "isPivotLow",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "62",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "ninguna"
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "56,66",
+    "descripcion": "No hay regla de salida propia; la posición cambia con el consejo contrario.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "25,57,67",
+    "descripcion": "Precio de stop adjunto al consejo: valor del pivote más ese valor por stopLossPercents dividido entre 100 (sin valor en el fichero), con el mismo signo en ambos lados. El fichero no muestra quién lo ejecuta.",
+    "parametros": {}
+  },
+  "objetivo": {
+    "fuente_lineas": "26,58,68",
+    "descripcion": "Precio objetivo adjunto al consejo: valor del pivote más ese valor por takeProfitPercents dividido entre 100 (sin valor en el fichero), con el mismo signo en ambos lados. El fichero no muestra quién lo ejecuta.",
+    "parametros": {}
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "14,23",
+      "nombre": "candlesBeforePivot",
+      "valor": null,
+      "nota": "Viene de la configuración de Gekko; el fichero no da valor."
+    },
+    {
+      "fuente_lineas": "14,23",
+      "nombre": "candlesAfterPivot",
+      "valor": null,
+      "nota": "Viene de la configuración de Gekko; el fichero no da valor."
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "stopLossPercents",
+      "valor": null,
+      "nota": "Viene de la configuración; se divide entre 100."
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "takeProfitPercents",
+      "valor": null,
+      "nota": "Viene de la configuración; se divide entre 100."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: líneas 29 y 47-63; el indicador PIVOTHIGHLOW no está en el fichero. Usa velas posteriores al pivote (línea 23) y no se puede comprobar si la señal se da solo al confirmarlo ni si luego se reescribe."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "El indicador PIVOTHIGHLOW no está incluido: no se sabe cómo define un pivote alto o bajo ni en qué vela activa la marca (líneas 29, 47, 52, 62).",
+    "candlesBeforePivot y candlesAfterPivot no tienen valor en el fichero (línea 23).",
+    "stopLossPercents y takeProfitPercents no tienen valor; el signo de los precios de stop y objetivo depende de ellos y la fórmula es igual para largo y corto (líneas 25-26, 57-58, 67-68)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador PIVOTHIGHLOW (su código y sus parámetros). PIEZA: stop y objetivo a precio fijo calculado desde el valor del pivote.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-custompivotjbk-js.3e0e0678.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/customPivotJbk.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "3e0e0678d91fa80757a15073ecb059835a50b21ce31514b1391b03d7df7407e0",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:33:07-04:00"
+  }
+}

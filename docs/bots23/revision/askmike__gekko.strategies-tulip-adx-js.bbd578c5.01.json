@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: check (líneas 16-28) solo lee el cierre de la vela y el ADX, y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, check(candle) se ejecuta con cada vela completada del asesor (líneas 16-18). El aviso 'long'/'short' es a mercado y no hay órdenes pendientes, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usa el resultado del ADX de Tulip sobre velas cerradas (línea 18) y la marca this.trend (líneas 5, 21-26). Nada mira al futuro, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "El fichero no fija ningún valor. thresholds.up (l. 24), thresholds.down (l. 21), el periodo del ADX (this.settings pasado entero en l. 7) y historySize (l. 6) vienen de la configuración externa, y la ficha los deja en null y lo declara en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "En Gekko el aviso 'short' (l. 23) cierra la posición en spot; no abre un corto. lados_fuente 'largo' es correcto, y los árboles en null están justificados porque los umbrales de la entrada no tienen valor en el fichero (declarado)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null con el árbol nulo por falta de umbrales, lo cual es cierto. La marca trend (l. 24: up < adx con comparación estricta y trend !== 'long') está recogida en cambios como compra sin posición con el ADX por encima del umbral alto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Hay un único indicador, el ADX de Tulip (l. 7), con periodo en la configuración y no en el fichero, tal como declara la ficha. Se lee el último valor (l. 18) en la temporalidad del asesor; temporalidad en null es coherente."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "askmike__gekko.strategies-tulip-adx-js.bbd578c5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:34:29-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: solo se procesan velas (línea 20) y EMA (líneas 22-23). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, update/check se ejecutan una vez por vela cerrada (input 'candle', línea 20; líneas 31 y 100). No hay órdenes pendientes: advice('long') va a mercado (línea 69). ejecucion 'cierre_barra' es correcto y no hacen falta cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa EMA de Gekko sobre velas cerradas (líneas 22-23 y 34) y la tendencia guardada de la vela anterior (línea 47). Nada mira al futuro. Son correctos repinta 'no' y MIRA_FUTURO: no."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "emab=55 (línea 22), emas=21 (línea 23), position='short' (línea 27), stopLoseProcent=1 (línea 15) y profitPercent=1 (línea 16) coinciden con el código. Los dos últimos están bien anotados como sin efecto: las llamadas están comentadas en las líneas 102-108."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo compra cuando position es 'short' (líneas 110-114). El advice('short') de las líneas 117-120 cierra la compra en el spot de Gekko y no abre un corto. Por eso son correctos lados_fuente 'largo' y entrada_corta null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tradezone solo vale true en la vela en que cambia la tendencia (líneas 35-45), así que es un evento. trend vale 'up' cuando no se cumple emab > emas (línea 34): la vela anterior exige emas < emab (estricto) y la actual emas >= emab. Los operadores 'menor' y 'mayor_igual' están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(21) es 'emas' (línea 23) y EMA(55) es 'emab' (línea 22), las dos sobre el cierre (EMA por defecto de Gekko). La condición previa usa desplazamiento 1 (prevtrend, línea 47) y la actual desplazamiento 0, que es la vela recién cerrada (línea 34). No hay temporalidad distinta por indicador."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-custom-ema233-js.0b8094fd.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:15-04:00",
+  "resolucion": null
+}

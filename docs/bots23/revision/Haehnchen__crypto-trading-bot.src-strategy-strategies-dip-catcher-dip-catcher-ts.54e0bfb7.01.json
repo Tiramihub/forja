@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas (líneas 67-124). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "El fichero no muestra cuándo invoca el motor a execute(). Solo lee los últimos valores de cada serie con getIndicatorSlice (líneas 68-72) y no usa órdenes pendientes. La suposición de cierre de barra está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No usa ZigZag, fractales ni chikou. Lee el último valor de HMA, Bollinger e Ichimoku (líneas 84-92). Que spanB esté desplazado o no depende del motor, y la ficha lo declara en ambiguedades. El MIRA_FUTURO de la marca repinta es coherente con eso."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con getDefaultOptions (líneas 128-134): multiplicador 4, periodos HMA 9/9/9, fuente 'close', bb_length 20. Ichimoku 9/26/52×4 da 36/104/208 (líneas 56-58). Las desviaciones 2.0 no están en el fichero, pero la ficha lo declara en ambiguedades y en la nota del parámetro."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Opera largos (línea 109, goLong) y cortos (línea 119, goShort) con lógica espejo. El largo usa hma_low frente a la banda inferior; el corto usa hma_high frente a la superior. Por defecto ambas HMA son de periodo 9 sobre el cierre. 'ambos' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada se dispara en la barra del cruce: hmaLow0 > bb0.lower && hmaLow1 < bb1.lower (línea 106) y su espejo (línea 116). Es un evento. El filtro hma > spanB (línea 95) es 'mayor' en el largo y '<=' ('menor_igual') en el corto (!isLong, línea 117). Ambos operadores son correctos. La desigualdad estricta de la barra previa está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El largo usa hma_low (líneas 87-88) frente a bb.lower (líneas 91-92). El corto usa hma_high (líneas 89-90) frente a bb.upper. El filtro usa hma (línea 84) frente a cloud.spanB (líneas 85, 95). Las salidas inferior, superior y nube_b son correctas. En todos los casos el desplazamiento es 0 sobre el último valor y 1 para la barra previa del cruce. El displacement de 104 (línea 59) y su efecto sobre spanB están declarados en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros.hma_length",
+      "detalle": "La HMA del filtro de tendencia no fija la fuente de precio (líneas 52-54) y queda al valor por defecto del motor. La ficha supone el cierre solo en una nota de parámetro. Debió ir en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "52-54"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La primera PIEZA, la salida por señal que cierra con cualquiera de los dos cruces, parece expresable como señal de salida estándar en freqtrade (populate_exit_trend con exit_signal). No resulta claro que sea una pieza ausente; conviene contrastarlo con docs/bots23/convencion.md, que no está en el mensaje. La segunda PIEZA (confirmar el desplazamiento de spanB y las desviaciones de Bollinger) es una ambigüedad del motor, no una pieza que falte. El veredicto 'no' podría estar mal justificado.",
+      "gravedad": "media",
+      "fuente_lineas": "55-63,106-123"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "Haehnchen__crypto-trading-bot.src-strategy-strategies-dip-catcher-dip-catcher-ts.54e0bfb7.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:01-04:00",
+  "resolucion": null
+}

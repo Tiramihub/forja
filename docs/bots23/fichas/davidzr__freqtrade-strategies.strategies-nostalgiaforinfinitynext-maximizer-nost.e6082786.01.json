@@ -1,0 +1,176 @@
+{
+  "nombre": "NostalgiaForInfinityNext maximizer: unión de 43 condiciones de compra",
+  "descripcion": "Solo compra, en M5. Marca entrada si en la vela cerrada se cumple cualquiera de 43 condiciones, todas activadas por defecto, y guarda como etiqueta cuáles dispararon. Cada una combina protecciones propias (medias de 5m y 1h, SMA200 ascendente, caídas y subidas previas acotadas, BTC 1h no bajista) con una lógica propia. Predominan las compras en retroceso: precio bajo Bollinger o medias, RSI, MFI, CTI o Williams %R bajos y volumen contenido. Otras buscan tendencia o ruptura con Ichimoku y SSL de 1h, cruces de EMA, PMAX o un cruce de medias con filtro de Kalman.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "99-104,126-128,1855-2558,3624-3711",
+    "descripcion": "Salida en cascada según beneficio y etiqueta de compra: modos rápido (32-40) e Ichimoku (39); tramos con RSI/CMF sobre o bajo EMA200; subidas fuertes en 1h; SMA200 descendente; trailing; duración; stops por ATR; recuperación; Williams %R; Bollinger, RSI y cruce de EMA. Modo maximizer: guarda un precio y vende si cae 0.005 bajo él, por cruce Kalman con HRSI>90 o si el precio es menor que beneficio máximo - 0.01. use_sell_signal sí, sell_profit_only no, ignore_roi_if_buy_signal sí. En vivo puede retener operaciones según un JSON.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": true,
+      "trailing_stop": false,
+      "use_custom_stoploss": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "95,99-104",
+    "descripcion": "Stoploss fijo de -99%, en la práctica inactivo. Las pérdidas se cortan desde la salida personalizada. El trailing está desactivado y custom_stoploss no se usa.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "91-93",
+    "descripcion": "ROI de un solo escalón: 1000% desde el minuto 0, en la práctica inactivo.",
+    "parametros": {
+      "minimal_roi_0": 10
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "216-1077,3069-3080",
+      "descripcion": "Protecciones configurables por condición: EMA rápida de 5m sobre EMA200; EMA de 1h sobre EMA200 de 1h; cierre sobre una EMA de 5m o de 1h; SMA200 de 5m o 1h mayor que N filas atrás.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "1079-1143,2575-2585,2636-2639,2907-2924,3081-3082",
+      "descripcion": "safe_dips: la caída relativa del cierre respecto a la apertura actual y a las aperturas máximas de 2, 12 y 144 velas debe quedar bajo umbrales de un nivel entre 10 y 130.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "1145-1263,2560-2624,2720-2766,3083-3084",
+      "descripcion": "safe_pump en 1h: en 24, 36 o 48 velas, el recorrido de aperturas máximas a cierres mínimos es menor que un umbral, o el precio ya ha retrocedido lo suficiente dentro del rango.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "2995-3006,3085-3086",
+      "descripcion": "BTC/USDT en 1h no bajista: cierre mayor que el de dos velas atrás o RSI14 mayor que 50. Solo en las condiciones que lo activan.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "115-120,3087-3092",
+      "descripcion": "Filtro de antigüedad del par y protección por caída del exchange, ambos desactivados por defecto.",
+      "parametros": {
+        "has_bt_agefilter": false,
+        "has_downtime_protection": false
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "107",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "info_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "144-191",
+      "nombre": "buy_condition_1_enable a buy_condition_43_enable",
+      "valor": true,
+      "nota": "Valores de buy_params: las 43 condiciones activas"
+    },
+    {
+      "fuente_lineas": "216-1077",
+      "nombre": "buy_protection_params",
+      "valor": "tabla por condición",
+      "nota": "Protecciones de cada una de las 43 condiciones"
+    },
+    {
+      "fuente_lineas": "1283-1500",
+      "nombre": "umbrales de compra por condición",
+      "valor": "constantes de clase",
+      "nota": "Multiplicadores y niveles de cada condición"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "startup_candle_count",
+      "valor": 480,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia en la entrada. El chikou de Ichimoku (líneas 2689-2697), que la librería externa desplaza hacia atrás, solo se usa tras un shift(30) que lo compensa. Las columnas de 1h se unen con merge_informative_pair (3023, 3033). Kalman y PMAX son recursivos hacia delante (3872-3894, 3945-3968). El iloc[-1] de custom_sell (2382) es la vela actual en freqtrade."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (línea 3614).",
+    "Las columnas zlema_2 y zlema_4 de las líneas 2892-2893 se sobrescriben con las versiones basadas en Kalman (2951-2952), que son las que usa la condición 40."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 43 condiciones (líneas 3062-3620) que no cabe en el vocabulario cerrado: varias comparan el volumen con su media (3119, 3142, 3156, 3187, 3286, 3395).",
+    "Las bandas de Bollinger de 20 periodos se calculan sobre el precio típico, no sobre el cierre (línea 2799), y se usan en muchas condiciones.",
+    "La condición 40 usa medias derivadas de un filtro de Kalman recursivo propio (líneas 2940-2952, 3938-3969), con estado entre barras.",
+    "Las condiciones 35 a 38 usan PMAX, un indicador recursivo propio calculado sobre velas Heikin Ashi (líneas 2871-2878, 3813-3901).",
+    "La salida maximizer compara el precio actual con el beneficio máximo, que es un ratio (líneas 2326, 2399); no está claro que sea intencionado."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: unión de 43 condiciones con protecciones y etiqueta. PIEZA: volumen frente a su media. PIEZA: Bollinger sobre precio típico. PIEZA: CTI. PIEZA: EWO. PIEZA: Elder Ray modificado. PIEZA: PMAX. PIEZA: filtro de Kalman. PIEZA: ZEMA, ZLEMA, Hull y HRSI. PIEZA: Choppiness. PIEZA: CMF. PIEZA: Ichimoku con líneas adelantadas. PIEZA: Elder Force Index. PIEZA: canales SSL. PIEZA: informativos 1h del par y BTC. PIEZA: salida por tramos, indicadores, duración y etiqueta. PIEZA: beneficio y pérdida máximos. PIEZA: precio objetivo por par.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinitynext-maximizer-nost.e6082786.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityNext_maximizer/NostalgiaForInfinityNext_maximizer.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e608278693fb902b36d4b0e431e327faf3ae1d791e47668447e4904c80552876",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:27:51-04:00"
+  }
+}

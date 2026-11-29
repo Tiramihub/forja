@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay ticker_interval='5m' (l.13). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (l.44-53) se evalúa sobre velas cerradas y la entrada es a mercado en la vela siguiente. No hay órdenes pendientes en niveles, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan EMA (l.34), MACD (l.35-38), RSI (l.40), rolling(8) hacia atrás (l.47, l.58) y crossed_above/crossed_below con la barra anterior (l.49, l.60). Nada mira al futuro, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: EMA 200 (l.34); MACD 24/56/6 (l.35); RSI sin timeperiod, por defecto 14 en TA-Lib (l.40); ventana 8 y umbral 41 (l.47); 5m (l.13). También coinciden la salida (93, l.58), el stop (-0.04032, l.31) y el ROI (l.16-28)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (l.51) y la señal 'sell' es salida (l.62), sin cortos. Son correctos lados_fuente 'largo' y entrada_corta null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparador es qtpylib.crossed_above(macd, macdsignal) (l.49), que es un evento. Se combina con dos estados: min RSI(8) < 41 estricto (l.47) y close > ema200 estricto (l.48). Son correctos tipo_senal 'evento' y los operadores cruza_arriba/menor/mayor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno: rsi periodo 14 con minimo_n n=8 y desplazamiento 0 (l.40, l.47); ema 200 (l.34); salidas MACD 'linea' = macd['macd'] (l.36) y 'senal' = macd['macdsignal'] (l.37) con fast=24, slow=56, signal=6 (l.35). Todo con desplazamiento 0 y la temporalidad de la estrategia."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].b.fuente_lineas",
+      "detalle": "La constante 41 tiene fuente_lineas null, pero aparece en la línea 47.",
+      "gravedad": "baja",
+      "fuente_lineas": "47"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macdrsi200-macdrsi200-py.2a562c45.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:37:08-04:00",
+  "resolucion": null
+}

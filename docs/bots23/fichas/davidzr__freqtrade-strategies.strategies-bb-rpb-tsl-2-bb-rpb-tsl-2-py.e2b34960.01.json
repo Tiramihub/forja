@@ -1,0 +1,211 @@
+{
+  "nombre": "BB_RPB_TSL_2: unión de 14 señales de retroceso en M3 y M5",
+  "descripcion": "Solo largo en M3. Compra si se cumple cualquiera de 28 ramas y además un control en H1 (ROC por debajo de 86 y anchura de Bollinger menor que 0,954). Son 14 patrones de caída o retroceso, calculados con indicadores de M3 y repetidos con indicadores de M5 (con diferencias): ruptura bajo Bollinger con RMI, CCI y StochRSI bajos; caída bajo EMA12/EMA26; EWO con RSI bajo; rebote con Bollinger y volumen; velas Heikin Ashi bajo banda; cruce estocástico; y varias variantes de sobreventa con CTI, Williams %R, CRSI, PMAX y medias.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "172-183,202,343-429,1204-1208",
+    "descripcion": "Sin señal de salida por columna (se deja a 0), pero con salidas personalizadas activas. Cierra por retroceso desde el beneficio máximo con RSI/CMF/CTI bajos en tramos de beneficio de 0-1,2 % y 1,2-2 %; por divergencia de momentum (M3, H1 o máximo de 30 barras) con beneficio > 2 %; en tramo bajista bajo la EMA200 con 1-2 %; por RSI > 80, CTI > 0,95 o precio alejado de la SMA21 según PMAX con 2-6 %; y en pérdidas por rebote débil bajo la EMA200 (< -5 %) o patrón 'deadfish' (< -5 %, banda estrecha y volumen bajo).",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_deadfish_profit": -0.05,
+      "sell_deadfish_bb_factor": 0.954,
+      "sell_deadfish_bb_width": 0.043,
+      "sell_deadfish_volume_factor": 2.37,
+      "sell_cmf": -0.046,
+      "sell_ema": 0.988,
+      "sell_ema_close_delta": 0.022
+    }
+  },
+  "stop": {
+    "fuente_lineas": "197-201,328-341",
+    "descripcion": "Stop fijo de -15 % más stop personalizado que solo sube: distancia al precio actual de 1,5 % con beneficio > 3 %, 2 % con > 6 %, 3 % con > 10 % y 5 % con > 20 %; por debajo del 3 % no mueve el stop.",
+    "parametros": {
+      "stoploss": -0.15,
+      "use_custom_stoploss": true,
+      "escalones_beneficio_distancia": "0.03:0.015, 0.06:0.02, 0.10:0.03, 0.20:0.05"
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "185-187",
+    "descripcion": "ROI único del 20,5 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.205
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "483-491,1095-1098,1195-1200",
+      "descripcion": "Control común a todas las ramas: ROC de la columna H1 por debajo de 86 y anchura de Bollinger H1 (precio típico, 20, 2) por debajo de 0,954.",
+      "parametros": {
+        "buy_roc_1h": 86,
+        "buy_bb_width_1h": 0.954
+      }
+    },
+    {
+      "fuente_lineas": "432-456",
+      "descripcion": "Al confirmar la entrada se rechaza si el precio de compra supera el cierre de la última vela en 0,668 % o más.",
+      "parametros": {
+        "max_slip": 0.668
+      }
+    }
+  ],
+  "temporalidad": "M3",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "123-124",
+      "nombre": "buy_rmi / buy_rmi_length",
+      "valor": "49 / 17",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "121-122",
+      "nombre": "buy_cci / buy_cci_length",
+      "valor": "-116 / 25",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "buy_srsi_fk",
+      "valor": 32,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "118-119",
+      "nombre": "buy_bb_delta / buy_bb_width",
+      "valor": "0.025 / 0.095",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "116,127-128",
+      "nombre": "buy_closedelta / buy_ema_diff / buy_bb_factor",
+      "valor": "17.922 / 0.026 / 0.999",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "142-145,229",
+      "nombre": "local_dip: closedelta / ema_diff / ema_high / rsi / crsi",
+      "valor": "12.044 / 0.024 / 1.014 / 21 / 10",
+      "nota": "De buy_params salvo crsi, que usa el default de IntParameter"
+    },
+    {
+      "fuente_lineas": "130-134",
+      "nombre": "ewo: rsi_fast / rsi / ewo / ema_low / ema_high",
+      "valor": "44 / 23 / -5.001 / 0.935 / 0.968",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "136-140",
+      "nombre": "ewo_2: rsi_fast / rsi / ewo / ema_low / ema_high",
+      "valor": "45 / 35 / 4.179 / 0.970 / 1.087",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "147-152",
+      "nombre": "r_deadfish: ema / bb_width / bb_factor / volumen / cti / r14",
+      "valor": "1.054 / 0.299 / 1.014 / 1.59 / -0.115 / -44.34",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "154-158",
+      "nombre": "clucha: delta / cola / bblower / closedelta / rocr_1h",
+      "valor": "0.049 / 1.146 / 0.018 / 0.017 / 0.526",
+      "nota": "De buy_params: bbdelta_close, bbdelta_tail, close_bblower, closedelta_close y rocr_1h"
+    },
+    {
+      "fuente_lineas": "160-166",
+      "nombre": "cofi: ema / fastk / fastd / adx / ewo / cti / r14",
+      "valor": "1.147 / 39 / 28 / 13 / 8.594 / -0.892 / -85.016",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "168-169,891-944",
+      "nombre": "nfix_49: cti / r14",
+      "valor": "-0.105 / -81.827",
+      "nota": "De buy_params; el resto de umbrales de nfi/nfix son constantes escritas en las condiciones"
+    },
+    {
+      "fuente_lineas": "112-113",
+      "nombre": "buy_roc_1h / buy_bb_width_1h",
+      "valor": "86 / 0.954",
+      "nota": "De buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: línea 491, el ROC de H1 se calcula sobre el dataframe M3 y se asigna por índice de fila a las velas H1. Si ambas series empiezan en la misma fecha toma datos antiguos, pero depende de dónde empiece cada una y no se puede garantizar. No se ven shift negativos ni ventanas centradas."
+  },
+  "cambios": [
+    "No hay guarda de volumen en la entrada; las condiciones de volumen de r_deadfish y nfi_33 son reales y no se omiten.",
+    "En M5 sobre M3, merge_informative_pair desplaza la fecha 2 minutos y solo parte de las velas M5 coincide con la rejilla M3; las columnas _5m pueden quedar retrasadas (líneas 788-789).",
+    "Los .shift sobre columnas informativas se cuentan en filas M3, no en velas H1 o M5: ema_200_1h.shift(12) son 36 minutos (líneas 842-843, 927-928, 965)."
+  ],
+  "ambiguedades": [
+    "Líneas 855, 914, 1002, 1061: condiciones sobre medias de volumen, fuera del vocabulario; el árbol largo queda a null.",
+    "Líneas 484, 527-535, 655-663: Bollinger sobre precio típico; líneas 620 y 748: Bollinger sobre el típico de Heikin Ashi. No se pueden expresar con el bollinger del catálogo.",
+    "Líneas 629-630 y 757-758: EMA y ROCR calculados sobre el cierre Heikin Ashi (también ROCR 168 en H1, líneas 507-509).",
+    "Líneas 575-576 y 703-704: CRSI propio que usa el signo de la variación en lugar de la racha; no está en el catálogo.",
+    "Línea 491: roc_1h mezcla filas del marco M3 con el marco H1; no está claro qué se pretende calcular ni se puede expresar.",
+    "Línea 972: en local_dip_5m se resta la EMA12 de M3 a la EMA26 de M5, y la línea 974 compara close_5m con la EMA20 de M3; mezcla de marcos que puede ser un error.",
+    "Líneas 639 y 767: PMAX con bucle recursivo, indicador fuera del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: volumen frente a su media. PIEZA: Bollinger sobre típico y típico Heikin Ashi. PIEZA: indicador RMI. PIEZA: StochRSI de TA-Lib 15,20,2. PIEZA: indicador CTI. PIEZA: CRSI propio. PIEZA: indicador EWO. PIEZA: indicador PMAX. PIEZA: EMA y ROCR sobre cierre Heikin Ashi. PIEZA: ROC H1 alineado por índice desde M3. PIEZA: alineación de M5 sobre M3. PIEZA: stop escalonado por beneficio. PIEZA: salidas por beneficio actual, máximo e indicadores. PIEZA: indicador CMF. PIEZA: indicador MOMDIV. PIEZA: filtro de deslizamiento al entrar.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-bb-rpb-tsl-2-bb-rpb-tsl-2-py.e2b34960.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BB_RPB_TSL_2/BB_RPB_TSL_2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e2b34960a5ff7ce2409103aeb2ba69ddfefe314330921b42ab8f4ef85d1e4eb6",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:25:09-04:00"
+  }
+}

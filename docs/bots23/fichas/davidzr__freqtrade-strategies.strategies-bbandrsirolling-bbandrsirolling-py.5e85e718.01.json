@@ -1,0 +1,137 @@
+{
+  "nombre": "RSI mínimo reciente bajo con cierre bajo la banda inferior de Bollinger (precio típico)",
+  "descripcion": "Compra al cierre de la vela de 5 minutos si el valor más bajo del RSI(14) en las últimas 8 velas, incluida la actual, es menor que 37 y además el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones) calculada sobre el precio típico, no sobre el cierre. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "17-18,69-74",
+    "descripcion": "La función de venta tiene la condición vacía (tupla sin términos). El comentario de la clase dice que se vende solo por el ROI mínimo, pero esa asignación con selector vacío en pandas podría marcar venta en todas las filas. El fichero no define use_exit_signal ni exit_profit_only, así que el efecto depende de los valores por defecto o de la configuración.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "40",
+    "descripcion": "Stop fijo del 8 % desde el precio de entrada.",
+    "parametros": {
+      "stoploss": -0.08
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-37",
+    "descripcion": "ROI mínimo escalonado por minutos desde la entrada: 0 min 3,279 %; 259 min 2,964 %; 536 min 2,467 %; 818 min 2,326 %; 965 min 1,951 %; 1230 min 1,492 %; 1279 min 1,502 %; 1448 min 0,945 %; 1525 min 0,698 %; 1616 min 0,319 %; 1897 min 0 %.",
+    "parametros": {
+      "0": 0.03279,
+      "259": 0.02964,
+      "536": 0.02467,
+      "818": 0.02326,
+      "965": 0.01951,
+      "1230": 0.01492,
+      "1279": 0.01502,
+      "1448": 0.00945,
+      "1525": 0.00698,
+      "1616": 0.00319,
+      "1897": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "46",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Periodo del RSI"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "rsi_ventana_minimo",
+      "valor": 8,
+      "nota": "Velas sobre las que se toma el mínimo del RSI"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "rsi_umbral",
+      "valor": 37,
+      "nota": "El mínimo del RSI debe ser menor que este valor"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Ventana de Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Número de desviaciones"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; el RSI, las bandas y el mínimo móvil de 8 velas (líneas 46-62) usan solo la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 49-50 y 63: la banda inferior de Bollinger se calcula sobre el precio típico y no sobre el cierre; el indicador del catálogo no permite expresarlo, por lo que no se escribe el árbol de entrada.",
+    "Líneas 69-74: la condición de venta está vacía; no queda claro si no genera ninguna señal o si marca venta en todas las velas."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger sobre el precio típico. PIEZA: ROI escalonado por tiempo. PIEZA: señal de salida con condición vacía, cuyo efecto hay que aclarar.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-bbandrsirolling-bbandrsirolling-py.5e85e718.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BbandRsiRolling/BbandRsiRolling.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "5e85e7186701e649036bf656328ddfc3bb071f1a0918247eff21ef2af05d8e03",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:24:39-04:00"
+  }
+}

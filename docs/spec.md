@@ -1432,15 +1432,26 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [x] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
   lookahead, plantilla MQL y golden
 - [x] Hashes, golden y EA de la suite idénticos
-- [ ] Paridad real de la CRT (A y B). **Pendiente de que Adrián entre en MT5.**
+- [ ] Paridad real de la CRT (A y B). **Aparcada (ADR-0071, decisión 1):** se lanza cuando Adrián entre
+  en MT5 con la contraseña guardada. La fase 22 se cierra con ella pendiente.
 - [x] Registro previo y medida de la CRT en la tabla de la fase 21 (B: factor 0,79 con costes; no
   aguanta)
 
-### Fase 23: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070)
+### Fase 23: las estrategias de los bots de código abierto (ADR-0071)
+
+> **Cambio (ADR-0071):** fase nueva; la «escalera y reto» pasa a la 24 y la «operación» a la 25.
+> Plan: `docs/plan-fase-23.md`.
+
+- [x] ADR-0071 y el plan aprobados, con las nueve decisiones
+- [ ] Paso 0: ficheros enteros fijados al commit, triaje con su error, convención, piloto, piezas, tiempo y potencia
+- [ ] Fichas revisadas, grafos del generador determinista y registro previo
+- [ ] La tabla de lo medido (con veto de beta y marca de comparable) y el catálogo único actualizado
+
+### Fase 24: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
 
-### Fase 24: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070)
+### Fase 25: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)
 
 Examen del holdout, EA, demo y diario; cada paso con el permiso de Adrián.
 

@@ -1,0 +1,191 @@
+{
+  "nombre": "Cluc4: rebote bajo Bollinger con filtro ROCR de 1h",
+  "descripcion": "Solo largos en M1. Exige que el cierre de 1h dividido por el de 168 velas de 1h antes supere 0,65, y además una de dos ramas. Rama A: la banda inferior (40, 2 desviaciones, sobre cierre) de la vela anterior es positiva; la distancia entre media e inferior supera el 0,6 % del cierre; el cierre se mueve más de un 1,3 % sin subir respecto al anterior; la distancia del cierre al mínimo es menor que 0,968 veces ese ancho; y el cierre queda bajo la banda inferior anterior. Rama B: cierre bajo la EMA 50 y bajo 0,013 veces la banda inferior de Bollinger (20, 2) del precio típico, con volumen menor que 28 veces su media de 30 velas hasta la vela anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "25-27,40-42,73-82",
+    "descripcion": "Señal de venta cuando el cierre cruza por encima de la banda media de Bollinger (20, 2) del precio típico, con volumen mayor que cero. use_sell_signal activo; sell_profit_only activo (solo sale por señal si hay beneficio, sin margen definido); ignore_roi_if_buy_signal activo (no aplica el ROI mientras siga la señal de compra).",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": true,
+      "ignore_roi_if_buy_signal": true,
+      "periodo_bollinger": 20,
+      "desviaciones": 2
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21",
+    "descripcion": "Stop fijo del 1 % bajo la entrada, sin trailing.",
+    "parametros": {
+      "stoploss": -0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-19",
+    "descripcion": "ROI escalonado por tiempo: 1,5 % desde el inicio, 0,5 % a partir de 20 minutos y 0,1 % a partir de 30 minutos.",
+    "parametros": {
+      "0": 0.015,
+      "20": 0.005,
+      "30": 0.001
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "46-49,56",
+      "descripcion": "Filtro de temporalidad superior, parte de la entrada: ROCR de 168 velas de 1h del mismo par mayor que 0,65.",
+      "parametros": {
+        "periodo": 168,
+        "umbral": 0.65,
+        "temporalidad": "H1"
+      }
+    }
+  ],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "8-12,35",
+      "nombre": "bb_ventana_rama_a",
+      "valor": 40,
+      "nota": "Bollinger sobre el cierre, con desviación muestral de pandas"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "bb_desviaciones_rama_a",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "factor_bbdelta",
+      "valor": 0.006,
+      "nota": "fracción del cierre"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "factor_closedelta",
+      "valor": 0.013,
+      "nota": "fracción del cierre"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "factor_cola",
+      "valor": 0.968,
+      "nota": "multiplica el ancho media-inferior"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "bb_ventana_rama_b",
+      "valor": 20,
+      "nota": "sobre precio típico, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "ema_lenta",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "factor_banda_rama_b",
+      "valor": 0.013,
+      "nota": "multiplica la banda inferior"
+    },
+    {
+      "fuente_lineas": "44,67",
+      "nombre": "media_volumen",
+      "valor": 30,
+      "nota": "se usa desplazada una vela"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "multiplo_volumen",
+      "valor": 28,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "rocr_1h_periodo",
+      "valor": 168,
+      "nota": "el ROCR de 28 en M1 (línea 45) no se usa"
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "rocr_1h_umbral",
+      "valor": 0.65,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los desplazamientos son hacia atrás (líneas 38, 58, 62-63, 67), las ventanas móviles no están centradas (líneas 9-10, 44) y el par de 1h se une con merge_informative_pair (línea 49)."
+  },
+  "cambios": [
+    "La desviación de la banda de la rama A es la muestral de pandas (líneas 9-11); hay que comprobar que el cálculo de Bollinger usado la respete.",
+    "Los valores no disponibles de la banda de la rama A se convierten en cero (línea 12); la condición de banda anterior positiva actúa como guarda de calentamiento (línea 58)."
+  ],
+  "ambiguedades": [
+    "La rama B compara el volumen con 28 veces su media de 30 velas desplazada una (líneas 44 y 67): el volumen no está en el vocabulario, así que la entrada larga no se puede expresar.",
+    "La rama B usa la banda inferior de Bollinger calculada sobre el precio típico (líneas 40-41 y 66), que no se puede expresar con el Bollinger del catálogo.",
+    "La línea 66 exige que el cierre sea menor que 0,013 veces la banda inferior, algo prácticamente imposible con precios positivos; no está claro si es la intención, y no se corrige ni se elimina la rama."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de volumen frente a su media móvil. PIEZA: Bollinger sobre precio típico (entrada y salida). PIEZA: ROI escalonado por tiempo. PIEZA: salida por señal solo con beneficio. PIEZA: ignorar el ROI mientras siga la señal de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-cluc4-cluc4-py.b1c9929b.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Cluc4/Cluc4.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b1c9929b686df7537b4d5763d0971a5d9d31088f62a7c785aa7886775077d6f5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:25:10-04:00"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal está en custom_stoploss (línea 95, current_time frente a trade.open_date_utc, 300 minutos), que es de salida. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan sobre columnas vectorizadas del dataframe (líneas 169-206), que freqtrade evalúa con velas cerradas. process_only_new_candles=False (línea 79) solo repite el cálculo y no introduce la vela en formación. Las órdenes 'limit' (línea 86) son el precio de entrada de freqtrade, no una pendiente en un nivel de la estrategia. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay ZigZag, fractales ni desplazamientos negativos. La entrada solo usa shift() positivos (líneas 136, 176, 180, 181, 191). El ffill de hlv (línea 45) arrastra valores pasados. La fusión de 1h usa merge_informative_pair (línea 162). El iloc[-1] de la línea 102 está en confirm_trade_exit y no afecta a la entrada. 'repinta: no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra sus líneas: EMA50 (119, 144, 148), EMA200 (120, 149), EMA5 (152), RSI14 (122, 155), BB 40/2 (132), 0,031 (177), 0,018 (178), 0,233 (179), BB 20/2 sobre precio típico (140), 0,993 (190), media de volumen 30 (145) con shift 1 y ×21 (191), SSL 20 (124, el valor pasado y no el 7 por defecto de la línea 39), ATR 14 (41) y 43,276 (201). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (línea 169) y ningún lado corto. 'lados_fuente: largo' es correcto, y entrada_larga null queda explicado en ambiguedades (tres ramas unidas con 'o' y piezas fuera del vocabulario)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null acompaña al árbol null, y la ficha explica con verdad por qué no cabe. Las comparaciones descritas son estrictas, como en el código (líneas 172-201: '>', '<', gt, lt), salvo close.le(close.shift()) en la línea 181."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La banda inferior anterior de la rama A (shift en la línea 180), la media de volumen previa (shift(1) en la línea 191), la temporalidad 1h de ema_50_1h, ema_200_1h, rsi_1h y ssl_*_1h (líneas 117-126 y 162) y la temporalidad 5m del resto coinciden con la descripción."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La rama A también exige que el cierre no supere al cierre anterior (close.le(close.shift()), línea 181) y que la banda inferior anterior sea positiva (línea 176). La descripción solo lo insinúa con «caída brusca». Es una omisión menor, porque closedelta junto con el cierre bajo la banda ya implica la caída.",
+      "gravedad": "baja",
+      "fuente_lineas": "176,181"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La rama A usa aritmética entre series: cola (close-low) frente a 0,233·bbdelta, closedelta frente a 0,018·close y bbdelta (mid-lower) frente a 0,031·close. La ficha no la lista como PIEZA. Si el vocabulario no admite comparar diferencias de precio escaladas, falta esa pieza. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "135-137,177-179"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv6-combinedbinhandcl.7ee4bea1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:35:54-04:00",
+  "resolucion": null
+}

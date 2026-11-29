@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay ROI por minutos en la operación (líneas 23-27), que no es un filtro horario. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se escriben en columnas del dataframe de velas (líneas 106-124). Freqtrade evalúa sobre la última vela cerrada, así que process_only_new_candles=False (línea 43) solo repite el cálculo. Las órdenes limit (líneas 54-59) son el tipo de orden de entrada, no una pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.RSI y qtpylib.bollinger_bands sobre el precio típico (líneas 95-102) usan ventanas móviles hacia atrás, sin shift negativo ni estadísticas de toda la serie. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "RSI: periodo 14 por defecto de TA-Lib, sin argumento (línea 95). Umbral de compra 25 (línea 109). Bollinger: ventana 20 y 2 desviaciones (líneas 98-99). Umbral de venta 70 (línea 120). ROI 0.04/0.02/0.01 (líneas 23-27). Stoploss -0.1 (línea 31). Coinciden todos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 106-115) y no hay lógica de cortos. 'largo' es correcto. El árbol es null y la ambigüedad declarada sobre la Bollinger del precio típico (líneas 98-99) es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son estados que se mantienen: rsi > 25 y close < bb_lowerband (líneas 109-111), sin cruce. El árbol es null por un motivo declarado y cierto, así que tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay desplazamientos: todo se compara en la vela actual cerrada. RSI 14 sobre el cierre (línea 95). Bollinger 20/2 sobre el precio típico, banda inferior para la entrada (líneas 98-102, 111). Temporalidad 15m = M15 (línea 40). El árbol es null por un motivo declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsinaivestrategy-bbrsinaivestrategy-p.8898c71d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:35:08-04:00",
+  "resolucion": null
+}

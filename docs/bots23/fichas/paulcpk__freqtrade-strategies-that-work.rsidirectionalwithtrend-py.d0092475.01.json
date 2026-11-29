@@ -1,0 +1,193 @@
+{
+  "nombre": "RSI(4) cruza 15 con la vela sobre la EMA100",
+  "descripcion": "Compra cuando el RSI de 4 periodos pasa a estar por encima de 15 y el mínimo de esa misma vela queda por encima de la EMA de 100. Solo opera en largo y decide con la vela de 1 hora cerrada.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "55-56",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "55",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "45",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 4
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "55",
+          "tipo": "constante",
+          "valor": 15,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "56",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "56",
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "46",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 100
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "65-72",
+    "descripcion": "Señal de salida cuando el RSI(4) cruza hacia arriba el 85 o cuando el mínimo de la vela queda por debajo de la EMA100. El fichero no cambia las opciones de la señal de salida, así que rigen las de freqtrade por defecto.",
+    "parametros": {
+      "rsi_periodo": 4,
+      "rsi_nivel": 85,
+      "ema_periodo": 100
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38,41",
+    "descripcion": "Stop del 10 % con trailing activado: el stop sigue al máximo alcanzado a un 10 % de distancia, sin trailing positivo ni desplazamiento.",
+    "parametros": {
+      "stoploss": -0.1,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "rsi_periodo",
+      "valor": 4,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "ema_periodo",
+      "valor": 100,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "rsi_entrada",
+      "valor": 15,
+      "nota": "El comentario de la línea 54 habla de 30, pero el código usa 15"
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "rsi_salida",
+      "valor": 85,
+      "nota": "El comentario de la línea 67 habla de 70, pero el código usa 85"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "stoploss",
+      "valor": -0.1,
+      "nota": "Fracción del precio"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "trailing_stop",
+      "valor": true,
+      "nota": "Sin parámetros de trailing positivo"
+    },
+    {
+      "fuente_lineas": "27-35",
+      "nombre": "minimal_roi",
+      "valor": null,
+      "nota": "Está comentado: el fichero no define ROI. Una configuración externa podría añadirlo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; RSI, EMA y el cruce (líneas 45-46, 55-56, 68-70) usan solo la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 58), que solo protege contra datos vacíos."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: trailing en % (10 % desde el máximo). PIEZA: salida por señal con condición (cruce del RSI sobre 85 o mínimo bajo la EMA100).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "paulcpk__freqtrade-strategies-that-work.rsidirectionalwithtrend-py.d0092475.01",
+  "fuente": {
+    "repo_id": "paulcpk__freqtrade-strategies-that-work",
+    "ruta": "RSIDirectionalWithTrend.py",
+    "url": "https://github.com/paulcpk/freqtrade-strategies-that-work",
+    "licencia": "MIT",
+    "sha256": "d00924757cb9e4b7b67cf0221a4dee3ea043d53422df5ad7812e0526fa906b4a",
+    "primer_commit": "2020-11-29T21:59:11Z",
+    "ultimo_commit": "2020-11-29T21:59:11Z",
+    "fecha_publicacion": "2020-11-29T21:59:11Z",
+    "repo_commit": "1e154a2f6b9aeecbaacb7db5ed6b866603daee2c",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:28-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no tiene condiciones de hora, día ni franja. sessionstart y sessionend (líneas 146-147 y 157-158) solo ponen la marca de tiempo a los dos pasos de la barra diaria reproducida, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Con el modo por defecto (replay), la decisión se toma en el primer paso del día, cuando len(self.data) > self.lcontrol (líneas 225 y 241). Ese paso ya contiene el máximo completo del día (líneas 132-137). La compra es bt.Order.Close (línea 233), que se ejecuta al cierre del mismo día. Es una orden al cierre, no una pendiente limit/stop en un nivel. 'dentro_barra' es correcto, y el paso a la convención de Forja está declarado en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Highest(high, 20) incluye la barra actual (líneas 198-200), pero solo usa el máximo del día. Ese máximo se conoce al cierre, que es el momento en que se ejecuta la orden Close. No hay ZigZag, fractales ni lectura de barras futuras. La marca repinta 'no' y su MIRA_FUTURO son coherentes con las líneas 131-147 y 233-234."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: highperiod=20 (líneas 171 y 316-318), sellafter=2 (líneas 172 y 312-314), market=False (línea 173, y la opción store_true de las líneas 323-324) y no_replay=False (líneas 320-321, store_true). Coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay self.buy() para entrar (línea 234). self.sell() (línea 239) solo cierra la posición. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "discrepancia",
+      "detalle": "La condición de la línea 226 (data.high == highest, que equivale a >= porque highest incluye high[0]) se evalúa en cada barra nueva sin posición (líneas 224-225). El EA compra cada día que se cumple, también si viene de días consecutivos de nuevo máximo, y no solo en la transición de falso a verdadero. Además, el árbol usa el operador de estado 'mayor_igual', no un cruce. Por tanto tipo_senal debería ser 'estado'. Con 'evento', una binaria que cuente solo el flanco dejaría fuera los días consecutivos de nuevo máximo."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Highest se aplica sobre self.data.high con period=highperiod=20 y lee la barra actual (desplazamiento 0, líneas 198-200 y 226). La comparación usa high[0] de la barra diaria. La temporalidad es D1, por replaydata a Days (línea 273). El comentario de la línea 197, que habla de un máximo retrasado, contradice el código, y la ficha ya lo declara en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "tipo_senal",
+      "detalle": "La ficha pone 'evento' con un operador de estado ('mayor_igual'). La entrada se repite en cada barra en que se cumple la condición sin posición, así que corresponde 'estado'.",
+      "gravedad": "media",
+      "fuente_lineas": "224-226"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "mementum__backtrader.samples-pinkfish-challenge-pinkfish-challenge-py.876786c6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:25-04:00",
+  "resolucion": null
+}

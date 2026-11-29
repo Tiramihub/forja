@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 1129-1552) no usa horas, días ni franjas. Las únicas referencias temporales son las duraciones de custom_sell con trade.open_date_utc (líneas 744, 747, 750 y 787), que pertenecen a la salida. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 136): las señales de populate_buy_trend se calculan sobre la vela cerrada, sin Bid/Ask en las condiciones. Las órdenes 'limit' de order_types (líneas 155-161) son la forma de ejecutar la señal, no niveles pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay ZigZag, fractales ni shift negativo. Todas las ventanas rolling son hacia atrás (líneas 919-929, 1019-1036). Los datos de 1h y de BTC se fusionan con merge_informative_pair (1087, 1093, 1104), y el iloc[-1] de la línea 628 está en custom_sell. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: base_nb_candles_buy 47 (línea 191), ewo_low -16.004 (195), ewo_high 3.28 (194), fast_ewo 50 (87), slow_ewo 200 (89), buy_rsi_1h_min_19 50.9 (193), buy_chop_min_19 41.0 (192), enables True (168-188). buy_params está en el propio código y se carga con load=True. El low_offset efectivo de 0.958 es correcto, porque ma_map guarda el .value del default al definir la clase (95-116), y la ficha lo declara en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (cierre de largos), sin cortos. lados_fuente 'largo' con los árboles a null está justificado por las condiciones de volumen y de Bollinger sobre precio típico, que no caben en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las 26 condiciones son estados (comparaciones < y >), sin crossed_above en la entrada. tipo_senal null es coherente con el árbol null, y el motivo declarado en ambiguedades es cierto (volumen en las líneas 1160, 1203, 1253, 1274, 1292, 1313, 1352, 1372, 1390, 1431, 1447, 1471, 1509 y 1526; precio típico en 970)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y su motivo es cierto. Lo que la ficha afirma coincide con el código: las medias de 47 velas (1040-1042), el EWO como diferencia de EMA y no de SMA (1646-1648), la BB 20,2 sobre precio típico (970), el chop de 14 (1013) y las aperturas máximas de 2, 12 y 144 velas (1019-1032)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La ficha solo recoge los parámetros de la condición 19 y de las medias con descuento. Omite los umbrales fijos de las condiciones 1-18, 20 y 21 (buy_rsi_*, buy_mfi_*, buy_ma_offset_*, buy_bb_offset_*, buy_ewo_*, buy_volume_*, etc.). Algunos de esos defaults quedan fuera de su rango declarado, por ejemplo buy_rsi_8 con default 20.0 en un rango de 36-40 y buy_ewo_16 con default 2.8 en un rango de 4-8. No cambia el veredicto, porque el árbol es null, pero la ficha queda incompleta.",
+      "gravedad": "baja",
+      "fuente_lineas": "286-386"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La condición 7 compara el volumen con su media de 4 velas sin desplazar (rolling(4).mean() incluye la vela actual), mientras que las demás usan volume_mean_4, desplazada una vela. La pieza de volumen de montable_spot.falta no distingue los dos casos.",
+      "gravedad": "baja",
+      "fuente_lineas": "1035,1253"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfinextmoho2-nfinextmoho2-py.7aef4cd6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:37:33-04:00",
+  "resolucion": null
+}

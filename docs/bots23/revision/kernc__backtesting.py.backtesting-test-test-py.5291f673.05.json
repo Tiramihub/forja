@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La estrategia de las líneas 1023-1036 no usa horas, días ni franjas. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En backtesting.py, next() se ejecuta al cierre de cada barra. La comparación self.data.Close > self.sma (l. 1034) toma el último valor cerrado, y self.buy() sin limit/stop es una orden a mercado que se llena en la apertura siguiente. ejecucion 'cierre_barra' es correcto y no hay ninguna orden pendiente disfrazada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La media es un rolling(10).mean() sobre el cierre (l. 1030): es causal y no mira al futuro. El ATR del stop pertenece a la clase base. repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: periodo SMA 10 (l. 1030), atr_periodos 40 (l. 1027), trailing_pct 0.1 (l. 1028) y trailing_sl 3 (l. 1029). Todos son constantes del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay self.buy() (l. 1035) y ninguna venta en corto. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición Close > sma se evalúa en cada barra mientras no haya posición (l. 1034). Es una posición relativa, no un cruce, así que 'estado' con op 'mayor' (estricto, '>') es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA de 10 sobre Close (l. 1030), comparada con el cierre de la barra recién cerrada (l. 1034). desplazamiento 0 en ambos lados y temporalidad null (la de los datos, GOOG) son correctos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo está vacío. Según la fase 23, la marca repinta debería ir acompañada de su 'MIRA_FUTURO:', por ejemplo 'MIRA_FUTURO: no, rolling mean causal sobre cierres'. El valor 'no' es correcto; solo falta la justificación.",
+      "gravedad": "baja",
+      "fuente_lineas": "1030"
+    },
+    {
+      "campo": "entrada_larga",
+      "detalle": "La condición incluye 'not self.position' además de Close > sma. La descripción lo recoge, pero el árbol no. Es habitual en spot y no altera la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "1034"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.05",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:40:48-04:00",
+  "resolucion": null
+}

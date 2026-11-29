@@ -1,0 +1,111 @@
+{
+  "nombre": "Rejilla de órdenes entre precio alto y bajo (envoltorio simplificado)",
+  "descripcion": "Calcula una serie de niveles entre un precio máximo y uno mínimo fijados por el usuario, con la misma cantidad de moneda base en cada nivel, y delega las órdenes en la plantilla de rejilla general. Según la descripción del propio bot, pone compras y ventas a intervalos por debajo y por encima del precio actual, sin indicadores ni predicción de dirección.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "32,37",
+    "descripcion": "La descripción habla de órdenes de venta en niveles de la rejilla; el emparejamiento de cada compra con su venta está en la plantilla delegada, que no se incluye.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "15,40",
+      "nombre": "highPrice",
+      "valor": null,
+      "nota": "Precio superior de la rejilla; lo pone el usuario, sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "16,41",
+      "nombre": "lowPrice",
+      "valor": null,
+      "nota": "Precio inferior de la rejilla; lo pone el usuario, sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "17,42",
+      "nombre": "gridLevels",
+      "valor": null,
+      "nota": "Número de niveles; lo pone el usuario, sin valor por defecto"
+    },
+    {
+      "fuente_lineas": "18,43",
+      "nombre": "quantityPerGrid",
+      "valor": null,
+      "nota": "Cantidad de moneda base por nivel; lo pone el usuario, sin valor por defecto"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Genera niveles de precio con calcGridLines y opera una orden por nivel (líneas 14-19, 32, 37)."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "La descripción indica compras por debajo del precio actual, lo que acumularía posición al caer; la lógica de órdenes está en la plantilla delegada (líneas 32, 37)."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve ninguna lectura de datos futuros; el fichero solo calcula niveles a partir de la configuración (líneas 14-19)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La lógica que coloca las órdenes está en gridBot (./grid-bot.js), que no se incluye (líneas 5 y 32).",
+    "El cálculo de los niveles está en calcGridLines, de un paquete externo al fichero; no se sabe cómo se espacian (líneas 3 y 14-19).",
+    "highPrice, lowPrice, gridLevels y quantityPerGrid no tienen valor por defecto (líneas 39-44).",
+    "El lado operado no se declara en el código de este fichero; se anota como largo por tratarse de compras y ventas de moneda base (líneas 37 y 43)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: rejilla de órdenes limit pendientes en niveles de precio. PIEZA: lógica de la plantilla gridBot y de calcGridLines, no incluida en el fichero. PIEZA: valores de los límites, niveles y cantidad de la rejilla.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Open-Trader__opentrader.packages-bot-templates-src-templates-grid-ts.3619543f.01",
+  "fuente": {
+    "repo_id": "Open-Trader__opentrader",
+    "ruta": "packages/bot-templates/src/templates/grid.ts",
+    "url": "https://github.com/Open-Trader/opentrader",
+    "licencia": "Apache-2.0",
+    "sha256": "3619543f719befbeb85d306ce95af593b159a7aa3de026939803ff9eebd0cf68",
+    "primer_commit": "2025-01-12T12:22:10Z",
+    "ultimo_commit": "2025-01-12T12:22:10Z",
+    "fecha_publicacion": "2025-01-12T12:22:10Z",
+    "repo_commit": "8b8e24599599df214b12b4263553885854015b4b",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:25-04:00"
+  }
+}

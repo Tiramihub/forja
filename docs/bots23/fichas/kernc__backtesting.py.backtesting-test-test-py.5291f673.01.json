@@ -1,0 +1,152 @@
+{
+  "nombre": "Cruce de SMA 10/30 con inversión",
+  "descripcion": "Compra cuando la media simple de 10 cierres cruza por encima de la de 30 y vende en corto con el cruce contrario. Antes de cada entrada cierra la posición que hubiera, así que se invierte en cada cruce.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "71",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "63,67",
+      "tipo": "indicador",
+      "nombre": "sma",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 10
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "64,68",
+      "tipo": "indicador",
+      "nombre": "sma",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 30
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "74",
+    "op": "cruza_abajo",
+    "a": {
+      "fuente_lineas": "63,67",
+      "tipo": "indicador",
+      "nombre": "sma",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 10
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "64,68",
+      "tipo": "indicador",
+      "nombre": "sma",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 30
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "71-76",
+    "descripcion": "Cierra la posición con el cruce contrario y abre la opuesta.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cualquiera",
+  "simbolos": [
+    "GOOG",
+    "EURUSD",
+    "BTCUSD"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "63",
+      "nombre": "fast",
+      "valor": 10,
+      "nota": "periodo de la media rápida"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "slow",
+      "valor": 30,
+      "nota": "periodo de la media lenta"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida por cruce contrario de medias. PIEZA: posición corta con inversión.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "kernc__backtesting.py.backtesting-test-test-py.5291f673.01",
+  "fuente": {
+    "repo_id": "kernc__backtesting.py",
+    "ruta": "backtesting/test/_test.py",
+    "url": "https://github.com/kernc/backtesting.py",
+    "licencia": "AGPL-3.0",
+    "sha256": "5291f673cd9fc162c2dd29e6b994e8ff53ba571a2372791ce8ff0dbb8698a9fa",
+    "primer_commit": "2026-08-05T12:39:16Z",
+    "ultimo_commit": "2026-08-05T12:39:16Z",
+    "fecha_publicacion": "2026-08-05T12:39:16Z",
+    "repo_commit": "ca2e2611621e472542ba90f7243a1fa06a7d7108",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:09-04:00"
+  }
+}

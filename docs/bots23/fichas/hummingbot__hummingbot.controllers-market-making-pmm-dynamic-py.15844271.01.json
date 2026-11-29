@@ -1,0 +1,137 @@
+{
+  "nombre": "PMM dinámico: órdenes límite con precio de referencia por MACD y distancia por NATR",
+  "descripcion": "Creación de mercado en velas de 3 minutos. El precio de referencia es el cierre desplazado por una fracción igual a la media de dos señales (el MACD tipificado con la media y desviación de toda la serie cargada, con signo invertido, y +1 o -1 según el signo del histograma), multiplicada por la mitad del NATR(14) en tanto por uno. Alrededor de esa referencia se trabajan tres niveles de compra y tres de venta, a distancias de 1, 2 y 4 veces el NATR. Cada nivel abre un ejecutor de posición con triple barrera. No hay una condición de señal: la entrada ocurre al ejecutarse la orden en su nivel.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "115",
+    "descripcion": "Triple barrera tomada de la configuración heredada; sus valores no están en este fichero.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "M3",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "orden_pendiente",
+  "parametros": [
+    {
+      "fuente_lineas": "18-23",
+      "nombre": "buy_spreads",
+      "valor": "1,2,4",
+      "nota": "Distancias de compra en unidades de NATR"
+    },
+    {
+      "fuente_lineas": "24-29",
+      "nombre": "sell_spreads",
+      "valor": "1,2,4",
+      "nota": "Distancias de venta en unidades de NATR"
+    },
+    {
+      "fuente_lineas": "40-44",
+      "nombre": "interval",
+      "valor": "3m",
+      "nota": "Temporalidad de las velas"
+    },
+    {
+      "fuente_lineas": "45-47",
+      "nombre": "macd_fast",
+      "valor": 21,
+      "nota": "Periodo rápido del MACD"
+    },
+    {
+      "fuente_lineas": "48-50",
+      "nombre": "macd_slow",
+      "valor": 42,
+      "nota": "Periodo lento del MACD"
+    },
+    {
+      "fuente_lineas": "51-53",
+      "nombre": "macd_signal",
+      "valor": 9,
+      "nota": "Periodo de señal del MACD"
+    },
+    {
+      "fuente_lineas": "54-56",
+      "nombre": "natr_length",
+      "valor": 14,
+      "nota": "Periodo del NATR"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "max_records",
+      "valor": 142,
+      "nota": "Velas cargadas: máximo de los periodos más 100; fija la ventana de la media y la desviación del MACD"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Hay varios niveles de órdenes espaciados a cada lado (1, 2 y 4 unidades de NATR)."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "Los niveles más lejanos se ejecutarían con el precio en contra de los primeros; la gestión de ejecutores está en la clase base, que no se incluye."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: la línea 93 tipifica el MACD con la media y desviación de todas las velas cargadas, y las líneas 97-99 aplican el multiplicador de la última fila a los cierres de todas. En vivo la última fila solo usa datos disponibles, pero si se evalúa de forma vectorizada sobre todo el histórico, las filas pasadas usan datos futuros."
+  },
+  "cambios": [
+    "Las órdenes límite en niveles no se pueden expresar como una condición al cierre de barra.",
+    "El precio de referencia tendría que recalcularse barra a barra con una ventana de solo datos pasados."
+  ],
+  "ambiguedades": [
+    "La fórmula que convierte referencia, spread y multiplicador en el precio de cada orden, así como el refresco y la cancelación, está en la clase base MarketMakingControllerBase, que no se incluye (líneas 9-12, 73, 98-103).",
+    "Los parámetros de la triple barrera, el apalancamiento y los importes se heredan de la configuración base y no constan en el fichero (líneas 114-116).",
+    "El código no indica si la última vela usada en las líneas 85-102 está cerrada o en formación."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: órdenes límite de compra y venta en varios niveles simultáneos. PIEZA: distancias de orden proporcionales al NATR. PIEZA: precio de referencia desplazado por el MACD tipificado en ventana móvil y el signo del histograma. PIEZA: indicador NATR. PIEZA: gestión de triple barrera por cada ejecutor.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "hummingbot__hummingbot.controllers-market-making-pmm-dynamic-py.15844271.01",
+  "fuente": {
+    "repo_id": "hummingbot__hummingbot",
+    "ruta": "controllers/market_making/pmm_dynamic.py",
+    "url": "https://github.com/hummingbot/hummingbot",
+    "licencia": "Apache-2.0",
+    "sha256": "158442713d132ade3adc9f217cfc3b3a28efa7b12780b0049aea05af07030f54",
+    "primer_commit": "2026-02-12T22:48:46Z",
+    "ultimo_commit": "2026-02-12T22:48:46Z",
+    "fecha_publicacion": "2026-02-12T22:48:46Z",
+    "repo_commit": "3351adad0a09f6a57a202219d3e52fe794672421",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:30:21-04:00"
+  }
+}

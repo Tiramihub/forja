@@ -1,0 +1,102 @@
+{
+  "nombre": "Comprar y mantener",
+  "descripcion": "Compra sin ninguna condición de mercado en cuanto no hay posición abierta (en la práctica, en la primera barra evaluada) y mantiene la posición hasta el final de la serie de datos. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "30-33",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "30-33",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "30-33",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "precio"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "35-40",
+    "descripcion": "Da señal de venta cuando el número de barras procesadas más 2 alcanza la longitud total de los datos, es decir, al final del backtest.",
+    "parametros": {
+      "barras_antes_del_final": 2
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la entrada no usa datos. La salida (líneas 36-39) usa la longitud total de la serie para saber cuándo termina, pero no lee precios futuros ni cambia valores pasados."
+  },
+  "cambios": [
+    "La entrada es incondicional: se representa con una condición siempre cierta (cierre mayor que 0).",
+    "La ejecución de las señales depende de la clase base BaseStrategy, que no se incluye; se supone la decisión habitual al cierre de la barra."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "duda",
+    "falta": "PIEZA: salida única al final de la serie de datos, dos barras antes según el contador, sin stop ni objetivo (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "enzoampil__fastquant.python-fastquant-strategies-buy-and-hold-py.f11ec559.01",
+  "fuente": {
+    "repo_id": "enzoampil__fastquant",
+    "ruta": "python/fastquant/strategies/buy_and_hold.py",
+    "url": "https://github.com/enzoampil/fastquant",
+    "licencia": "MIT",
+    "sha256": "f11ec5595ab4c8867a56a458b287848b4118718b13aaa4704939e9019ec75145",
+    "primer_commit": "2020-08-04T13:54:11Z",
+    "ultimo_commit": "2020-08-04T13:54:11Z",
+    "fecha_publicacion": "2020-08-04T13:54:11Z",
+    "repo_commit": "805c4440bf96ba04cfd43aaf4926e4b45f3c3f33",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:34-04:00"
+  }
+}

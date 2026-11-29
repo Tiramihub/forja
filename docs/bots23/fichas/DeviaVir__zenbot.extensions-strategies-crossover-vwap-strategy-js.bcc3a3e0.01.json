@@ -1,0 +1,156 @@
+{
+  "nombre": "Cruce de VWAP acumulado sobre EMA 30",
+  "descripcion": "Compra cuando el VWAP acumulado pasa a estar por encima de la EMA de 30 periodos, con una sola compra por cada tramo alcista. Vende cuando el VWAP deja de estar por encima de la EMA. La SMA de 108 sobre máximos y la SMA de 60 no deciden la dirección: solo se exige que ya tengan valor.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "48-54,63-64",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "37,45",
+      "tipo": "indicador",
+      "nombre": "vwap",
+      "en_catalogo": false,
+      "parametros": {
+        "vwap_length": 10,
+        "vwap_max": 8000
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "24,39,42",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 30
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "55-65",
+    "descripcion": "Señal de venta de la posición larga cuando el VWAP pasa a ser menor o igual que la EMA de 30.",
+    "parametros": {
+      "emalen1": 30
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": "H2",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "XXRP-ZEUR"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "22-23",
+      "nombre": "period",
+      "valor": "120m",
+      "nota": "También period_length"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "emalen1",
+      "valor": 30,
+      "nota": "EMA comparada con el VWAP"
+    },
+    {
+      "fuente_lineas": "25,40",
+      "nombre": "smalen1",
+      "valor": 108,
+      "nota": "SMA de máximos; solo actúa como guarda de datos"
+    },
+    {
+      "fuente_lineas": "26,41",
+      "nombre": "smalen2",
+      "valor": 60,
+      "nota": "Solo actúa como guarda de datos"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "vwap_length",
+      "valor": 10,
+      "nota": "Mínimo de periodos para iniciar el VWAP"
+    },
+    {
+      "fuente_lineas": "28,105",
+      "nombre": "vwap_max",
+      "valor": 8000,
+      "nota": "Tope de historia del VWAP; según el comentario de las opciones de optimización, 0 lo desactiva"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en este fichero; las líneas 37-65 usan solo el periodo actual y su historia. La librería del VWAP no se ha incluido."
+  },
+  "cambios": [
+    "El original marca la tendencia como estado y repite la señal hasta que el motor actúa sobre ella; se expresa como el cruce que inicia cada tramo.",
+    "En la primera evaluación, con la tendencia aún sin definir, el original puede comprar si el VWAP ya está por encima de la EMA, sin que haya cruce.",
+    "La guarda de que existan la EMA, las dos SMA y el VWAP (línea 63) se trata como calentamiento de al menos 108 barras."
+  ],
+  "ambiguedades": [
+    "El cálculo del VWAP está en lib/vwap, que no se ha incluido (líneas 3 y 37): no consta qué precio pondera, desde dónde acumula ni cómo reinicia al superar vwap_max."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador VWAP acumulado con tope de historia (lib/vwap), distinto de vwap_sesion. PIEZA: salida por señal contraria (VWAP menor o igual que la EMA).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "DeviaVir__zenbot.extensions-strategies-crossover-vwap-strategy-js.bcc3a3e0.01",
+  "fuente": {
+    "repo_id": "DeviaVir__zenbot",
+    "ruta": "extensions/strategies/crossover_vwap/strategy.js",
+    "url": "https://github.com/DeviaVir/zenbot",
+    "licencia": "MIT",
+    "sha256": "bcc3a3e04e7bc15cdc00e8eaf4bfe8a950090f897dd4e8958d51ea1b56d4bb4d",
+    "primer_commit": "2018-03-05T08:09:59Z",
+    "ultimo_commit": "2018-03-05T08:09:59Z",
+    "fecha_publicacion": "2018-03-05T08:09:59Z",
+    "repo_commit": "52872fb4b5f9d10e2f891d95daec05da0b721ceb",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:28:42-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: solo el resultado del indicador y candle.close (líneas 38-44). zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, update/check se ejecutan una vez por vela cerrada con candle.close (líneas 37-44). La entrada se emite con advice('long') a mercado (línea 74), sin órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa el estocástico de Tulip sobre velas cerradas (líneas 26 y 38) y el cierre de la vela evaluada. No hay ZigZag, fractales ni lecturas del futuro. repinta 'no' con MIRA_FUTURO es correcto, y la ficha declara que helper.js no se ha podido revisar."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "myStoch (línea 26), lowThreshold y highThreshold (línea 39), trendDuration (líneas 68 y 95) y trailingStop.percentage (línea 22) salen de this.settings sin valor por defecto en el fichero. La ficha los deja a null con la cita correcta."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Gekko spot: advice('long') abre la posición (línea 74) y advice('short') la cierra (líneas 48 y 100). lados_fuente 'largo' es correcto, y entrada_corta a null también."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están a null, con una explicación cierta: la entrada depende de un contador de velas consecutivas y de una marca de aviso que se reinicia solo al cambiar a sobrecompra (líneas 56-110). Eso no cabe en el vocabulario. Declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos del estocástico vienen de settings.myStoch (línea 26). La condición usa stochK y stochD (línea 39) a través de helper.display, que está ausente. El umbral de duración usa '>=' (línea 68), recogido como 'al menos'. Todo lo no determinable está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Tras saltar el stop, la línea 49 pone this.advised = false en lugar de this.trend.advised. Por eso la marca de aviso del episodio de sobreventa sigue a true y no hay recompra hasta pasar por sobrecompra. La ficha lo cubre de forma implícita («la marca solo se reinicia al pasar por sobrecompra»), pero no señala el error del código.",
+      "gravedad": "baja",
+      "fuente_lineas": "49,71"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-alpha-js.db1d2178.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:41:59-04:00",
+  "resolucion": null
+}

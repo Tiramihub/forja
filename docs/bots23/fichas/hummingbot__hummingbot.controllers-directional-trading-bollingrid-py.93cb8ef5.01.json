@@ -1,0 +1,222 @@
+{
+  "nombre": "BollinGrid: salida de las bandas de Bollinger con ejecución en rejilla",
+  "descripcion": "Con velas de 3 minutos, da señal larga cuando el último cierre queda por debajo de la banda inferior de Bollinger (100, 2) y corta cuando queda por encima de la superior. La señal no se ejecuta con una orden única: lanza una rejilla de órdenes cuyo rango y precio límite son proporcionales al ancho relativo de las bandas alrededor del precio actual.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "38,95,99,104,106",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "95,107",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "34-37,94-95",
+      "tipo": "indicador",
+      "nombre": "bollinger",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 100,
+        "desviaciones": 2.0
+      },
+      "salida": "inferior",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": {
+    "fuente_lineas": "39,95,100,105-106",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "95,107",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "34-37,94-95",
+      "tipo": "indicador",
+      "nombre": "bollinger",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 100,
+        "desviaciones": 2.0
+      },
+      "salida": "superior",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "136-152",
+    "descripcion": "La gestiona el ejecutor de rejilla con la configuración de triple barrera heredada de la clase base, cuyos valores no están en este fichero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "48-50,108-116",
+    "descripcion": "Precio límite de la rejilla en contra de la posición, a una distancia relativa del cierre igual a 0,35 veces el ancho relativo de las bandas (por debajo en largos, por encima en cortos).",
+    "parametros": {
+      "grid_limit_price_coefficient": 0.35
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "109-116,144",
+    "descripcion": "No se fija uno propio en el fichero: los niveles de la rejilla y la triple barrera heredada determinan las tomas de beneficio. En largos el rango va de 0,25 anchos por debajo del cierre a 0,75 por encima; en cortos, de 0,75 por debajo a 0,25 por encima.",
+    "parametros": {
+      "grid_start_price_coefficient": 0.25,
+      "grid_end_price_coefficient": 0.75
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M3",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "dentro_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "29-33",
+      "nombre": "interval",
+      "valor": "3m",
+      "nota": "Temporalidad de las velas"
+    },
+    {
+      "fuente_lineas": "34-36,85",
+      "nombre": "bb_length",
+      "valor": 100,
+      "nota": "Periodo de Bollinger; también es el número de velas que se piden"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "bb_std",
+      "valor": 2.0,
+      "nota": "Desviaciones"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "bb_long_threshold",
+      "valor": 0.0,
+      "nota": "%B por debajo de 0 equivale a cierre bajo la banda inferior"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "bb_short_threshold",
+      "valor": 1.0,
+      "nota": "%B por encima de 1 equivale a cierre sobre la banda superior"
+    },
+    {
+      "fuente_lineas": "42-44",
+      "nombre": "grid_start_price_coefficient",
+      "valor": 0.25,
+      "nota": "Multiplica el ancho relativo de bandas"
+    },
+    {
+      "fuente_lineas": "45-47",
+      "nombre": "grid_end_price_coefficient",
+      "valor": 0.75,
+      "nota": "Multiplica el ancho relativo de bandas"
+    },
+    {
+      "fuente_lineas": "48-50",
+      "nombre": "grid_limit_price_coefficient",
+      "valor": 0.35,
+      "nota": "Precio límite de la rejilla"
+    },
+    {
+      "fuente_lineas": "51-53",
+      "nombre": "min_spread_between_orders",
+      "valor": 0.005,
+      "nota": "Separación mínima entre órdenes de la rejilla"
+    },
+    {
+      "fuente_lineas": "54-56",
+      "nombre": "order_frequency",
+      "valor": 2,
+      "nota": "Segundos entre órdenes"
+    },
+    {
+      "fuente_lineas": "57-59",
+      "nombre": "max_orders_per_batch",
+      "valor": 1,
+      "nota": "Órdenes por tanda"
+    },
+    {
+      "fuente_lineas": "60-62",
+      "nombre": "min_order_amount_quote",
+      "valor": 6,
+      "nota": "Importe mínimo por orden"
+    },
+    {
+      "fuente_lineas": "63-65",
+      "nombre": "max_open_orders",
+      "valor": 5,
+      "nota": "Órdenes abiertas como máximo"
+    }
+  ],
+  "rejilla": {
+    "valor": "si",
+    "motivo": "Cada señal crea un ejecutor de rejilla con varias órdenes en niveles separados dentro de un rango de precios (líneas 136-152)."
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "duda",
+    "motivo": "El rango de la rejilla se extiende en contra de la posición desde el cierre (líneas 109-116), así que puede añadir órdenes a mejor precio; el funcionamiento del ejecutor no está en este fichero."
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: líneas 106-108, el uso de iloc[-1] toma la última vela disponible en el momento de decidir (en vivo, la que se está formando); no hay desplazamientos negativos ni cálculos sobre datos posteriores."
+  },
+  "cambios": [
+    "La fuente decide con la última vela del flujo, que en vivo está en formación; se evalúa al cierre de la barra.",
+    "La entrada original es una rejilla de órdenes del ejecutor; para medir solo la señal habría que sustituirla por una única entrada tras la barra de señal."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ejecutor de rejilla con rango proporcional al ancho de las bandas de Bollinger. PIEZA: precio límite de salida proporcional al ancho de las bandas. PIEZA: salida por triple barrera heredada de la clase base, con valores que no constan en el fichero.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "hummingbot__hummingbot.controllers-directional-trading-bollingrid-py.93cb8ef5.01",
+  "fuente": {
+    "repo_id": "hummingbot__hummingbot",
+    "ruta": "controllers/directional_trading/bollingrid.py",
+    "url": "https://github.com/hummingbot/hummingbot",
+    "licencia": "Apache-2.0",
+    "sha256": "93cb8ef5837ce655579800dbfe45fb2013e4d451fdc22d36364f7bb4ed3960ff",
+    "primer_commit": "2026-02-11T16:13:48Z",
+    "ultimo_commit": "2026-02-11T16:13:48Z",
+    "fecha_publicacion": "2026-02-11T16:13:48Z",
+    "repo_commit": "3351adad0a09f6a57a202219d3e52fe794672421",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:30:28-04:00"
+  }
+}

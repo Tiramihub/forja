@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. No lee la marca de tiempo de la vela ni ninguna hora del sistema, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Gekko llama a check() con cada vela cerrada y la decisión usa candle.close (línea 31) y el resultado del indicador en update() (línea 26). 'cierre_barra' es correcto. No hay órdenes pendientes en niveles: solo avisos 'long' y 'short' a mercado (líneas 34, 52 y 55)."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El único indicador es stoch de Tulip (línea 20), calculado sobre velas cerradas. No mira al futuro ni reescribe valores, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores vienen de this.settings (líneas 16, 18, 20, 40-41 y 46-47) y el fichero no da ninguno por defecto. Las citas de la ficha corresponden a esas líneas y todos los valores están en null, sin inventar ninguno."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de Gekko de solo compra. 'long' compra (línea 52) y 'short' vende la posición (líneas 34 y 55); no abre cortos, así que lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es el estado K<lowThreshold y D<lowThreshold con '<' estricto (líneas 40-41), evaluado en cada vela. La condición de tendencia (línea 39) es siempre cierta, porque this.trend se queda en 'none' (línea 22). El árbol y tipo_senal quedan en null, y la ficha lo explica con un motivo cierto: los umbrales no tienen valor en el fichero (declarado en ambiguedades)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos del estocástico se pasan enteros desde this.settings.myStoch (línea 20) y no tienen valor en el código. Se usan las salidas stochK y stochD del resultado actual (líneas 40-41 y 46-47), sin desplazamientos. La temporalidad no consta en el fichero, todo ello declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "tipo_senal",
+      "detalle": "Aunque falten los valores de los umbrales, la lógica de entrada es claramente un estado: se cumple en cada vela mientras K y D estén bajo el umbral, sin cruce. Se podría haber indicado 'estado' en lugar de null. No cambia la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "38-42,50-52"
+    },
+    {
+      "campo": "stop",
+      "detalle": "La comprobación del stop (líneas 33-36) se hace antes de la de entrada. En la misma vela puede emitirse 'short' por el stop y después 'long' con un stop recreado si se cumple la compra. La ficha no lo menciona. Queda fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "33-36,50-52"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-strategy-template-js.35192f76.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:59-04:00",
+  "resolucion": null
+}

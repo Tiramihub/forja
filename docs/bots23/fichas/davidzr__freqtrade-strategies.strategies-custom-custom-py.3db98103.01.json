@@ -1,0 +1,272 @@
+{
+  "nombre": "SMAOffset con antipump y divergencias alcistas de RSI",
+  "descripcion": "Solo largos. Exige una divergencia alcista (normal u oculta) en una barra donde el RSI(14) marca el mínimo de sus últimas 11, comparada con el mínimo anterior de ese tipo, a entre 5 y 60 barras. Además, una de cinco variantes: cierre por debajo de una EMA(14) o EMA(16) con descuento, filtrado por el oscilador de Elliott (distancia entre EMA 50 y 200 en % del cierre) y, según la variante, por RSI(14), RSI(4), SMA(9) bajo la EMA(14) y un tope ligado a la EMA(24). Un bloqueo antipump está escrito de forma que nunca actúa. La subclase SMAoffset_antipump_div repite la misma entrada.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "120-124,438-499",
+    "descripcion": "Sin señal de venta (la tendencia de venta no marca nada). Hay una salida personalizada que cerraría con beneficio positivo ante una divergencia bajista, pero use_sell_signal es falso y por eso no se evalúa. sell_profit_only falso, sell_profit_offset 0.01, ignore_roi_if_buy_signal falso.",
+    "parametros": {
+      "use_sell_signal": false,
+      "sell_profit_only": false,
+      "sell_profit_offset": 0.01,
+      "ignore_roi_if_buy_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "83,115,612-633",
+    "descripcion": "Stop fijo del 11 %, sin trailing. La subclase define un custom_stoploss, pero use_custom_stoploss no se activa y no se usa.",
+    "parametros": {
+      "stoploss": -0.11,
+      "trailing_stop": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "72-77",
+    "descripcion": "ROI escalonado por minutos de operación: 2,8 % desde el inicio, 1,8 % a los 10, 1,0 % a los 30 y 0,5 % a los 40.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "30": 0.01,
+      "40": 0.005
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "260-296,325-327,354-358,431-433",
+      "descripcion": "Antipump: anularía la compra si (ZEMA30 - ZEMA200) / ZEMA30 supera 0.257 y no hay divergencia bajista. Las columnas de divergencia bajista solo valen 1 o vacío, así que la comparación 'menor que 1' nunca se cumple y el filtro queda inerte.",
+      "parametros": {
+        "antipump_threshold": 0.257
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "159-162",
+      "nombre": "periodo_rsi_divergencia",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "161,166-179",
+      "nombre": "lbL",
+      "valor": 10,
+      "nota": "ventana móvil del pivote de RSI; combinada con la anterior abarca 11 barras"
+    },
+    {
+      "fuente_lineas": "21,642-647",
+      "nombre": "rangeLower",
+      "valor": 5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "20,642-647",
+      "nombre": "rangeUpper",
+      "valor": 60,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "26,88,300",
+      "nombre": "base_nb_candles_buy",
+      "valor": 14,
+      "nota": "de buy_params; periodo de EMA"
+    },
+    {
+      "fuente_lineas": "44,89,308",
+      "nombre": "base_nb_candles_sell",
+      "valor": 24,
+      "nota": "de sell_params; periodo de EMA usado como tope en la entrada"
+    },
+    {
+      "fuente_lineas": "35,97,304",
+      "nombre": "base_nb_candles_buy2",
+      "valor": 16,
+      "nota": "de buy_params; periodo de EMA"
+    },
+    {
+      "fuente_lineas": "30,90",
+      "nombre": "low_offset",
+      "valor": 0.975,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "31,91",
+      "nombre": "low_offset_2",
+      "valor": 0.955,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "38,96",
+      "nombre": "low_offset2",
+      "valor": 0.978,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "45,92",
+      "nombre": "high_offset",
+      "valor": 0.991,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "27,105",
+      "nombre": "ewo_high",
+      "valor": 2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "28,106",
+      "nombre": "ewo_high_2",
+      "valor": -2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "29,104",
+      "nombre": "ewo_low",
+      "valor": -20.988,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "36,111",
+      "nombre": "ewo_high2",
+      "valor": 5.638,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "37,110",
+      "nombre": "ewo_low2",
+      "valor": -19.993,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "32,107",
+      "nombre": "rsi_buy",
+      "valor": 40,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "39,112",
+      "nombre": "rsi_buy2",
+      "valor": 61,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "102,322,652-657",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "103,322,652-657",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "330",
+      "nombre": "periodo_rsi",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "332",
+      "nombre": "periodo_rsi_rapido",
+      "valor": 4,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "365-366",
+      "nombre": "limites_rsi_rapido",
+      "valor": "4 a 35, exclusivos",
+      "nota": "variantes 1 a 3"
+    },
+    {
+      "fuente_lineas": "386",
+      "nombre": "rsi_maximo_variante_2",
+      "valor": 25,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "318",
+      "nombre": "periodo_sma",
+      "valor": 9,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "25,85",
+      "nombre": "antipump_threshold",
+      "valor": 0.257,
+      "nota": "buy_params pisa el default 0.25"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia efecto. valuewhen (líneas 635-650) reordena toda la serie y, en la primera aparición de cada pivote, puede tomar una fila posterior, pero ahí la distancia sale negativa, in_range es 0 y la divergencia no se activa. El pivote usa solo barras pasadas (166-179) y el par de 1h se une con merge_informative_pair (346)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que 0 se omite como condición."
+  ],
+  "ambiguedades": [
+    "La divergencia compara RSI y mínimo de la barra con los de la última barra anterior que fue pivote, a entre 5 y 60 barras (líneas 183-236 y 635-650). Es un estado entre barras con búsqueda hacia atrás que no cabe en el vocabulario, y las cinco variantes de entrada lo exigen (363, 377, 392, 407, 417).",
+    "Las columnas bullCond, hiddenBullCond, bearCond y hiddenBearCond solo se escriben con 1 y quedan vacías en el resto (201-296). merge_informative_pair con ffill=True (346) puede, según la versión de freqtrade, arrastrar el 1 hacia delante y dejar la condición de divergencia activa de forma permanente. El fichero no fija la versión."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: divergencia alcista de RSI contra el pivote anterior, con memoria entre barras y distancia de 5 a 60 barras. PIEZA: ROI escalonado por tiempo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-custom-custom-py.3db98103.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/custom/custom.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3db98103885dc27814b41bac6e804aa84af3bd4833ab8a35ce52d978aaa1957f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:28:52-04:00"
+  }
+}

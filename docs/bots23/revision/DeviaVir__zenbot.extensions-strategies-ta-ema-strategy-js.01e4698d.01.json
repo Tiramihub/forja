@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay ninguna referencia temporal salvo la duración del periodo (líneas 13-14). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La pendiente y las señales se deciden en onPeriod (líneas 40-82). La marca de sobreventa se fija en calculate con s.period.oversold_rsi del periodo en formación (líneas 22-31). La ficha lo declara en usa_ticks ('duda') y en cambios, así que está declarado. No hay órdenes pendientes disfrazadas: solo s.signal buy/sell."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores que miren al futuro. La EMA usa el periodo actual y lookback[0] (líneas 60-61). El RSI del periodo en formación queda cubierto por usa_ticks y cambios. repinta 'no' con MIRA_FUTURO cita líneas correctas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con getOptions: period '10m' (l.13), period_length '10m' (l.14), min_periods 52 (l.15), trend_ema 20 (l.16), neutral_rate 0.06 (l.17), oversold_rsi_periods 20 (l.18) y oversold_rsi 30 (l.19). La nota de neutral_rate concuerda con las líneas 32-37."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo emite buy/sell sobre una posición larga de contado (líneas 45, 70 y 78): 'sell' es salida, no un corto. lados_fuente 'largo' es correcto. Los árboles null están justificados por el estado entre barras, y esa explicación es cierta (líneas 42-48 y 66-78)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La compra depende de la tendencia recordada, de acted_on_trend (motor externo) y del latch de sobreventa/cancel_down (líneas 27-28, 42-46, 66-71). No es un cruce ni un estado simple: tras una zona neutra con la tendencia aún 'up' no se repite la compra. tipo_senal null está justificado y declarado en ambiguedades. El '<=' del RSI (l.27) y el '>' de la pendiente (l.65) están bien descritos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA de trend_ema=20 (l.53) comparada con lookback[0], el periodo anterior (l.60-61), en porcentaje (×100) frente al umbral 0.06. RSI de oversold_rsi_periods=20 (l.26). Temporalidad M10. Las dudas sobre lib/ta_ema y result.outReal (l.53-55) están declaradas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "No se recoge que, en el periodo en que se emite la compra por sobreventa, onPeriod hace return antes de llamar a ta_ema (líneas 42-47 frente a 53). Ese periodo puede quedar sin trend_ema, y entonces el periodo siguiente no calcula la pendiente porque lookback[0].trend_ema falta (l.60).",
+      "gravedad": "baja",
+      "fuente_lineas": "42-47,53,60"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA 'evaluación del RSI dentro del periodo en formación' es incoherente con cambios, que ya propone evaluar la sobreventa al cierre del periodo. Con ese cambio la pieza no haría falta. No altera el veredicto 'no', que se sostiene por las demás piezas.",
+      "gravedad": "baja",
+      "fuente_lineas": "22-31"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "DeviaVir__zenbot.extensions-strategies-ta-ema-strategy-js.01e4698d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:38:44-04:00",
+  "resolucion": null
+}

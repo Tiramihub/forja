@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas (líneas 37-128), y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En Gekko, update (línea 37) y check (línea 63) se ejecutan una vez por vela cerrada con el RSI ya calculado. No hay órdenes pendientes: advice('long'/'short') es un aviso a mercado. Por eso ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El mínimo y el máximo salen de una ventana con los últimos interval valores de RSI ya calculados (líneas 40-47) y no se reescribe ningún valor pasado. repinta 'no' y su MIRA_FUTURO: no son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "interval (línea 19) y thresholds.high/low/persistence (líneas 64, 87, 78, 102) se leen de settings sin valor en el fichero. La ficha los deja en null y lo declara en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay advice('long') (línea 107) y advice('short') (línea 83). En Gekko spot el 'short' cierra la posición, así que lados_fuente 'largo' con la venta como salida es correcto. La lógica alta es el espejo de la baja (líneas 64-85 frente a 87-109)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La ficha deja el árbol y tipo_senal en null y explica, con razón, que la entrada depende de un estado entre velas. La marca adviced se conserva en la zona neutra (líneas 111-113) y solo se borra al entrar en la zona contraria (líneas 66-72 y 90-96). El aviso se da una sola vez, al cumplir la persistencia (líneas 102-107). Todo eso es cierto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El mismo interval sirve de periodo del RSI (línea 31) y de longitud de la ventana (líneas 42-44). La ventana incluye el RSI actual (línea 40). El StochRSI no se suaviza (línea 48). Todo coincide con la ficha. El árbol en null está justificado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "No se dice que las comparaciones con los umbrales son estrictas (> high, < low), ni que el valor NaN (cuando el máximo es igual al mínimo) cae en la rama neutra y pone la cuenta a cero. Hay que tenerlo en cuenta si se construye la pieza.",
+      "gravedad": "baja",
+      "fuente_lineas": "48,64,87,111-113"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "xFFFFF__Gekko-Strategies.worksop-stochrsi-1525232196-js.c870ec81.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:42:48-04:00",
+  "resolucion": null
+}

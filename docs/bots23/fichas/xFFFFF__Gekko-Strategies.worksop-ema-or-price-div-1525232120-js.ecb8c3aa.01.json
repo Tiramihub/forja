@@ -1,0 +1,122 @@
+{
+  "nombre": "Desviación del precio respecto a la EMA con atajo y protección de recompra",
+  "descripcion": "Solo largo. Compra cuando el cierre se aleja de una EMA un porcentaje igual o menor que el umbral de compra y la tendencia interna no era ya alcista. También compra si, tras una señal de venta, el precio cae desde el de esa venta hasta el umbral compra menos venta (en %). Si ya hubo un precio de venta registrado, la compra solo se emite cuando el cierre está más de un 2,5 % por debajo de él; si no, se anula y el estado vuelve a bajista. Vende por ganancia desde el precio de compra o por desviación positiva respecto a la EMA.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "46-48,78-90,128-135",
+    "descripcion": "Vende si, con tendencia alcista, la ganancia en % desde el precio de compra registrado llega al umbral de venta más el valor absoluto del de compra, o si la desviación en % del cierre sobre la EMA llega al umbral de venta y la tendencia no era ya bajista. Los umbrales y el periodo de la EMA vienen de la configuración externa.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": {
+    "fuente_lineas": "78-90",
+    "descripcion": "Venta rápida cuando la subida desde el precio de compra alcanza en % el umbral de venta más el valor absoluto del umbral de compra, ambos sin valor en el fichero.",
+    "parametros": {}
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "50-60",
+      "descripcion": "Protección contra pérdidas: si existe un precio de venta anterior, la compra solo se emite cuando el cierre es menor que ese precio menos un 2,5 %.",
+      "parametros": {
+        "margen_porcentaje": 2.5
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "9,27",
+      "nombre": "ema",
+      "valor": null,
+      "nota": "Parámetro de la EMA, leído de la configuración externa; el fichero no da valor por defecto"
+    },
+    {
+      "fuente_lineas": "9,96,113",
+      "nombre": "long",
+      "valor": null,
+      "nota": "Umbral de compra en %, leído de la configuración externa"
+    },
+    {
+      "fuente_lineas": "9,82,128",
+      "nombre": "short",
+      "valor": null,
+      "nota": "Umbral de venta en %, leído de la configuración externa"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "margen_proteccion",
+      "valor": 0.025,
+      "nota": "Constante fija en el código: descuento exigido sobre el último precio de venta"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; usa el cierre de la vela recibida, la EMA hasta esa vela y precios guardados de señales anteriores (líneas 70-76)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Los parámetros ema, long y short no tienen valor en el fichero; vienen de la configuración externa (líneas 9, 27, 82, 96, 113, 128).",
+    "La entrada depende de un estado que persiste entre velas (tendencia interna y precio de la última señal de compra o venta), que no cabe en el vocabulario de condiciones (líneas 21-22, 50-60, 92-104, 116-121).",
+    "Los precios y la tendencia se actualizan aunque la señal no se ejecute: una compra bloqueada por la protección deja guardado el precio de compra y marca la tendencia como bajista (líneas 54-59, 118-121)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: estado persistente de tendencia interna entre velas que condiciona cada señal. PIEZA: entrada por caída en % desde el precio de la última señal de venta. PIEZA: filtro de recompra que exige un precio un 2,5 % inferior al de la última venta. PIEZA: objetivo en % desde el precio de la última señal de compra. PIEZA: salida por señal de desviación en % del cierre sobre la EMA.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-ema-or-price-div-1525232120-js.ecb8c3aa.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/EMA_OR_PRICE_DIV-1525232120.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "ecb8c3aa28d6ecc7ee910a5f8b18e6ecb15af9b44b16628e8ec4ba1d25bd4e96",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:32:06-04:00"
+  }
+}

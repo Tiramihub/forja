@@ -1,0 +1,158 @@
+{
+  "nombre": "DirectionRunner: reversión de la señal de estrategias secundarias",
+  "descripcion": "Sin posición y con dirección larga (por defecto), espera primero a que las estrategias de 'indicators' (por defecto RSIScalper) tengan venta como última señal y entra en largo cuando pasan a compra. El corto es el espejo. La dirección solo cambia si se configuran estrategias de tendencia larga (por defecto ninguna). Con enterImmediately entra sin esperar la señal opuesta.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "75-76,249-262",
+    "descripcion": "Con posición abierta, cierra cuando todas las estrategias de salida (por defecto RSI) tienen como última señal la contraria a la posición: venta para un largo, compra para un corto.",
+    "parametros": {
+      "exitIndicators": "RSI"
+    }
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [
+    {
+      "fuente_lineas": "67-70,307-321",
+      "descripcion": "Volumen mínimo de la última vela de volumeCandleSize minutos; desactivado por defecto (volume 0).",
+      "parametros": {
+        "volume": 0,
+        "volumeCandleSize": 60
+      }
+    },
+    {
+      "fuente_lineas": "71-72,190-194,205-213,302-305",
+      "descripcion": "Número de velas con señal coincidente que hay que acumular antes de ejecutar; 0 por defecto, es decir, inmediato. El contador baja cuando la señal no coincide.",
+      "parametros": {
+        "ticks": 0
+      }
+    }
+  ],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "59-60",
+      "nombre": "direction",
+      "valor": "long",
+      "nota": "Dirección inicial; puede cambiarla longTrendIndicators"
+    },
+    {
+      "fuente_lineas": "63-64",
+      "nombre": "enterImmediately",
+      "valor": false,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "65-66",
+      "nombre": "longTrendIndicators",
+      "valor": "[]",
+      "nota": "Lista vacía: la dirección no cambia"
+    },
+    {
+      "fuente_lineas": "73-74",
+      "nombre": "indicators",
+      "valor": "RSIScalper",
+      "nota": "Estrategia externa que da la señal de entrada"
+    },
+    {
+      "fuente_lineas": "75-76",
+      "nombre": "exitIndicators",
+      "valor": "RSI",
+      "nota": "Estrategia externa de salida"
+    },
+    {
+      "fuente_lineas": "67-68",
+      "nombre": "volume",
+      "valor": 0,
+      "nota": "Filtro desactivado"
+    },
+    {
+      "fuente_lineas": "69-70",
+      "nombre": "volumeCandleSize",
+      "valor": 60,
+      "nota": "Minutos"
+    },
+    {
+      "fuente_lineas": "71-72",
+      "nombre": "ticks",
+      "valor": 0,
+      "nota": "Velas de espera"
+    },
+    {
+      "fuente_lineas": "77-78,99-100,133-136",
+      "nombre": "waitRepeatingTradeMin",
+      "valor": 300,
+      "nota": "Solo vacía la lista de órdenes ejecutadas, que es de depuración; no bloquea entradas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "El fichero decide en cada vela cerrada con la última señal de otras estrategias y no usa datos futuros; las estrategias secundarias no están en este fichero."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La señal de entrada es la última acción emitida por la estrategia externa RSIScalper (líneas 73-74, 269-281), cuyo código no está en el fichero.",
+    "La entrada depende de un estado entre velas (primero señal opuesta y después señal a favor, líneas 197-215 y 227-245), que no cabe en el vocabulario de condiciones.",
+    "La temporalidad y los parámetros de las estrategias secundarias vienen de la configuración, que no está en el fichero (líneas 19-25)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: señal de la estrategia secundaria RSIScalper. PIEZA: estado entre velas que exige una señal opuesta antes de la señal de entrada. PIEZA: salida por la última señal de la estrategia secundaria RSI.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Ekliptor__WolfBot.src-strategies-directionrunner-ts.1851b6bb.01",
+  "fuente": {
+    "repo_id": "Ekliptor__WolfBot",
+    "ruta": "src/Strategies/DirectionRunner.ts",
+    "url": "https://github.com/Ekliptor/WolfBot",
+    "licencia": "AGPL-3.0",
+    "sha256": "1851b6bb1f9c1ebb63e6a27c5babca3f8555a580a0780b444a212d425cc60407",
+    "primer_commit": "2018-05-31T13:35:53Z",
+    "ultimo_commit": "2018-05-31T13:35:53Z",
+    "fecha_publicacion": "2018-05-31T13:35:53Z",
+    "repo_commit": "0f45aae699713c5947020ae79d9c4acf423bca59",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:29:28-04:00"
+  }
+}

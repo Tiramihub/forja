@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo fija timeframe '5m' (línea 43). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (líneas 59-67) se evalúa sobre el dataframe de velas cerradas y la orden sale en la vela siguiente. No hay ninguna orden pendiente en un nivel. ejecucion 'cierre_barra' es correcto y no hacen falta cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.RSI (línea 46), las bandas de qtpylib sobre el precio típico (línea 49) y rolling(8).min() (línea 62) usan solo la vela actual y las anteriores. No hay shift negativo ni nada que mire al futuro. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: RSI 14 (línea 46), ventana del mínimo 8 y umbral 37 (línea 62), Bollinger window=20 y stds=2 (línea 49). El stop -0.08 (línea 40) y el ROI (líneas 24-37) también coinciden, incluido el valor no monótono de 1279."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 59-67) y no hay lógica de cortos. lados_fuente 'largo' es correcto. El árbol queda en null por la explicación declarada."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal quedan en null, con un motivo cierto y declarado: la banda de Bollinger se calcula sobre el precio típico (línea 49). Las condiciones de la línea 62 ('< 37') y de la línea 63 ('close < bb_lowerband') son estados con desigualdad estricta, y la descripción lo recoge bien."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. El RSI(14) va sobre el cierre por defecto de talib. La ventana de 8 velas incluye la actual. La banda inferior ('lower', línea 50) se calcula sobre typical_price, con 20 periodos y 2 desviaciones. Todo es M5 y no hay desplazamientos. El árbol en null está justificado y declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbandrsirolling-bbandrsirolling-py.5e85e718.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "37bd593323fbb363fe587d45dbe75282d6d29edf251e0fae80755b8c6f79a6e1",
+  "fecha": "2026-11-29T06:34:48-04:00",
+  "resolucion": null
+}

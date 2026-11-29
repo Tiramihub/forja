@@ -1,0 +1,134 @@
+{
+  "nombre": "RSI sobrevendido bajo la banda inferior de Bollinger (precio típico)",
+  "descripcion": "Compra en velas de 5 minutos cuando el RSI de 14 está por debajo de 30 y el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones) calculada sobre el precio típico, no sobre el cierre. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "54,63-65,169-174",
+    "descripcion": "Señal de venta cuando el RSI de 14 supera 70 con volumen mayor que cero. La señal de salida está activa, no se limita a operaciones en beneficio y el ROI no se ignora aunque haya señal de compra. Sin trailing.",
+    "parametros": {
+      "rsi_salida": 70,
+      "use_sell_signal": true,
+      "sell_profit_only": false,
+      "ignore_roi_if_buy_signal": false,
+      "trailing_stop": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop fijo del 15 % respecto al precio de entrada.",
+    "parametros": {
+      "stoploss": -0.15
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "45-47",
+    "descripcion": "ROI mínimo de un solo escalón: 0 % desde el minuto 0, es decir, cierra en cuanto el beneficio neto de comisiones supera cero.",
+    "parametros": {
+      "minimal_roi_0": 0.0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de la función RSI de TA-Lib; el código no pasa periodo"
+    },
+    {
+      "fuente_lineas": "71,154",
+      "nombre": "rsi_umbral_compra",
+      "valor": 30,
+      "nota": "Constante escrita en la condición; el parámetro buy_rsi se declara pero no se usa"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Bollinger sobre el precio típico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; RSI y Bollinger de ventana móvil (líneas 123 y 131) solo usan la vela actual y las anteriores, sin desplazamientos negativos ni rellenos hacia atrás."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 156 y 172), que es solo de calidad de datos."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger se calcula sobre el precio típico (línea 131) y el indicador del catálogo usa el cierre: la condición de la línea 155 no se puede expresar sin cambiar la regla, así que no se escribe el árbol de entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador de Bandas de Bollinger sobre el precio típico (20, 2). PIEZA: ROI mínimo del 0 % neto de comisiones desde el minuto 0.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-bbandsrsi-bbandsrsi-py.23f70d40.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBandsRSI/BBandsRSI.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "23f70d40e77aa75d565600ecd44c6319d24532b46f0b3ba56d52ada3c108d766",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:24:19-04:00"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "nombre": "BB Top Bounce, estrategia S1 (3H Down), corto en BTC",
+  "descripcion": "Venta de BTC en H1 cuando la vela anterior cerró sobre la banda superior de Bollinger, la actual cierra de nuevo por debajo de ella y es bajista. S1 exige además canal de Bollinger H3 en dirección bajista con pendiente media, fuerte o extrema, subcanal de 24H con pendiente suave y desviación de Bollinger en H8 entre 200 y 1500. La página dice que el sistema tiene ocho estrategias, pero solo detalla las condiciones de estructura de S1.",
+  "lados_fuente": "corto",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1698-1726,1789,1853,1901,1976,1992",
+    "descripcion": "Objetivo gestionado por fases. Se pasa a la fase de gestión si la EMA7 de H1 está bajo el precio de entrada y la posición lleva más de 2 periodos. En ella, el objetivo es el menor entre EMA7 menos 3% y entrada menos 3%. La fase de cierre usa la banda inferior o entrada menos 3%. La fase de carrera usa EMA7 menos 20% o mantiene el objetivo. El cambio entre fases por convergencia o divergencia de las EMA 7, 14 y 21 no está formulado.",
+    "parametros": {
+      "ema_rapida": 7,
+      "periodos_minimos": 2,
+      "margen_gestion_pct": 3,
+      "margen_carrera_pct": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "1398,1570,1592",
+    "descripcion": "Stop inicial 3% sobre el precio de entrada. Cuando la vela H1 anterior cierra más de un 3% bajo la entrada, pasa a un trailing en la media de 20 de Bollinger más 2%, que solo puede bajar.",
+    "parametros": {
+      "stop_inicial_pct": 3,
+      "activacion_pct": 3,
+      "margen_sobre_media_pct": 2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "1431",
+    "descripcion": "Objetivo inicial 5% por debajo del precio de entrada; después lo sustituyen las fórmulas por fases.",
+    "parametros": {
+      "objetivo_inicial_pct": 5
+    }
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "1220",
+      "descripcion": "No entra si la desviación de Bollinger en H8 es menor que 200 o mayor que 1500 (unidades de precio).",
+      "parametros": {
+        "minimo": 200,
+        "maximo": 1500
+      }
+    }
+  ],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC-USDT"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "943",
+      "nombre": "periodo_media_bollinger",
+      "valor": 20,
+      "nota": "Media simple de 20 periodos citada en el texto"
+    },
+    {
+      "fuente_lineas": "1220",
+      "nombre": "desviacion_h8_minima",
+      "valor": 200,
+      "nota": "Filtro de volatilidad de S1"
+    },
+    {
+      "fuente_lineas": "1220",
+      "nombre": "desviacion_h8_maxima",
+      "valor": 1500,
+      "nota": "Filtro de volatilidad de S1"
+    },
+    {
+      "fuente_lineas": "1398",
+      "nombre": "stop_inicial_pct",
+      "valor": 3,
+      "nota": "Sobre el precio de entrada"
+    },
+    {
+      "fuente_lineas": "1431",
+      "nombre": "objetivo_inicial_pct",
+      "valor": 5,
+      "nota": "Bajo el precio de entrada"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: la página (líneas 1014, 1061, 1109, 1220) usa valores de H3, H8 y 24H sin decir si son de velas ya cerradas en el momento de la señal H1, y no muestra cómo se calculan los canales."
+  },
+  "cambios": [
+    "La página recomienda ejecutar en vivo sobre 1 minuto para vigilar stop y objetivo; las entradas se deciden al cierre de H1."
+  ],
+  "ambiguedades": [
+    "Líneas 1014, 1061 y 1109: la dirección del canal de Bollinger y la pendiente del subcanal son categorías de indicadores de Superalgos cuya definición y umbrales no están en el fichero, y no caben en el vocabulario del árbol.",
+    "Líneas 807, 839 y 1853: la banda superior se escribe como media más 'deviation', sin definir el multiplicador; la línea 1853 usa a la vez 'deviation' y 'standardDeviation * 2'.",
+    "Líneas 955 y 1177: la página dice que cada estrategia tiene tres o cuatro condiciones de estructura y que las últimas pueden ser filtros; pone el filtro 1 como ejemplo y no asegura que la lista de S1 esté completa.",
+    "Línea 678: hay ocho estrategias y las condiciones de las otras siete no figuran en el fichero.",
+    "Líneas 1014-1109: no se dice si los valores de H3, H8 y 24H son de la vela cerrada o en formación.",
+    "Líneas 1431 y 1789: el objetivo inicial es del 5% y las fórmulas posteriores usan un 3%; líneas 1592 y 1906: el trailing se describe sobre la media de 20 y también sobre la EMA7."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger Channels (dirección) de Superalgos en H3. PIEZA: indicador Bollinger SubChannels (pendiente) de Superalgos en H3 y 24H. PIEZA: gestión por fases del objetivo con cambios según las EMA 7, 14 y 21. PIEZA: trailing sobre la media de Bollinger más 2% con activación por cierre.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "Superalgos__Superalgos.projects-foundations-schemas-docs-topics-c-communi.298b9ec1.01",
+  "fuente": {
+    "repo_id": "Superalgos__Superalgos",
+    "ruta": "Projects/Foundations/Schemas/Docs-Topics/C/Community/Community-Trading-Systems/community-trading-systems-002-btc-usdt-bb-top-bounce-bbtb.json",
+    "url": "https://github.com/Superalgos/Superalgos",
+    "licencia": "Apache-2.0",
+    "sha256": "298b9ec1d55260f0622bebbf318329206cb4179b4afbc78f07f863c90cb24d90",
+    "primer_commit": "2023-05-05T11:20:10Z",
+    "ultimo_commit": "2023-05-05T11:20:10Z",
+    "fecha_publicacion": "2023-05-05T11:20:10Z",
+    "repo_commit": "9f0fb59edd4bae7afa08d06c366e0bcb48103aec",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:31:49-04:00"
+  }
+}

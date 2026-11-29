@@ -1,0 +1,247 @@
+{
+  "nombre": "Cruce de MACD sobre EMA200 con RSI bajo reciente",
+  "descripcion": "Compra cuando la línea MACD (24, 56, 6) cruza por encima de su señal, el cierre está por encima de la EMA de 200 y el mínimo del RSI(14) en las últimas 8 barras, incluida la de la señal, es menor que 41. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "47-49",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "47",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "47",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": "40",
+            "tipo": "indicador",
+            "nombre": "rsi",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 8,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 41,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "48",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "48",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "34",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "49",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "35-36",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 24,
+            "lenta": 56,
+            "senal": 6
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,37",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 24,
+            "lenta": 56,
+            "senal": 6
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "55-62",
+    "descripcion": "Señal de venta: el máximo del RSI(14) en las últimas 8 barras supera 93, la línea MACD es positiva y cruza por debajo de su señal. El fichero no fija use_exit_signal, use_sell_signal ni exit_profit_only, así que rigen los valores por defecto de freqtrade.",
+    "parametros": {
+      "rsi_periodo": 14,
+      "ventana_rsi": 8,
+      "rsi_maximo": 93,
+      "macd_rapida": 24,
+      "macd_lenta": 56,
+      "macd_senal": 6
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop fijo de -4,032 % desde la entrada, sin trailing.",
+    "parametros": {
+      "stoploss": -0.04032
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16-28",
+    "descripcion": "ROI escalonado por minutos desde la entrada: 0 min 3,024 %; 296 min 2,924 %; 596 min 2,545 %; 840 min 2,444 %; 966 min 2,096 %; 1258 min 1,709 %; 1411 min 1,598 %; 1702 min 1,22 %; 1893 min 0,732 %; 2053 min 0,493 %; 2113 min 0 %. Se compara con el beneficio neto de comisiones.",
+    "parametros": {
+      "0": 0.03024,
+      "296": 0.02924,
+      "596": 0.02545,
+      "840": 0.02444,
+      "966": 0.02096,
+      "1258": 0.01709,
+      "1411": 0.01598,
+      "1702": 0.0122,
+      "1893": 0.00732,
+      "2053": 0.00493,
+      "2113": 0
+    }
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "13",
+      "nombre": "ticker_interval",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "ema_periodo",
+      "valor": 200,
+      "nota": "EMA de tendencia"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_rapida",
+      "valor": 24,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_lenta",
+      "valor": 56,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_senal",
+      "valor": 6,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib, el código no pasa periodo"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "ventana_rsi",
+      "valor": 8,
+      "nota": "Barras del mínimo móvil del RSI"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "rsi_umbral_compra",
+      "valor": 41,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 34-62 usan solo EMA, MACD, RSI, ventanas móviles hacia atrás y cruces con la barra anterior."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ROI escalonado por tiempo. PIEZA: stop fijo en %. PIEZA: salida por señal condicional.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "davidzr__freqtrade-strategies.strategies-macdrsi200-macdrsi200-py.2a562c45.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MACDRSI200/MACDRSI200.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2a562c45320ca466e129c179594d0cba2364e111bead419abe09b3c8f8e14bc3",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:26:42-04:00"
+  }
+}

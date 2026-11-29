@@ -1,0 +1,112 @@
+{
+  "nombre": "StochRSI con persistencia en zona baja",
+  "descripcion": "Calcula un estocástico sin suavizar sobre el RSI: posición del RSI actual, de 0 a 100, entre el mínimo y el máximo de sus últimos N valores, incluido el actual. Compra cuando ese valor lleva un número configurable de velas consecutivas por debajo del umbral bajo. Solo avisa una vez: salir a la zona neutra reinicia la cuenta, pero no permite otra compra hasta que el valor haya pasado antes por encima del umbral alto. La venta es simétrica en la zona alta.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "64-85",
+    "descripcion": "Vende (el aviso 'short' de Gekko cierra la posición) cuando el StochRSI lleva las velas de persistencia por encima del umbral alto (thresholds.high y thresholds.persistence, sin valor en el fichero), una sola vez hasta que vuelva a pasar por la zona baja.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "desconocida",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19,31,42",
+      "nombre": "interval",
+      "valor": null,
+      "nota": "Periodo del RSI y número de valores de RSI para el mínimo y el máximo; viene de la configuración y el fichero no da valor."
+    },
+    {
+      "fuente_lineas": "87",
+      "nombre": "thresholds.low",
+      "valor": null,
+      "nota": "Umbral de la zona de compra; sin valor en el fichero."
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "thresholds.high",
+      "valor": null,
+      "nota": "Umbral de la zona de venta; sin valor en el fichero."
+    },
+    {
+      "fuente_lineas": "78,102",
+      "nombre": "thresholds.persistence",
+      "valor": null,
+      "nota": "Velas consecutivas exigidas en la zona; sin valor en el fichero."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; el mínimo y el máximo se toman de una ventana móvil con valores de RSI actuales y pasados (líneas 40-47)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "interval no tiene valor por defecto en el fichero: periodo del RSI y longitud de la ventana desconocidos (líneas 19, 31, 42).",
+    "Los umbrales low y high y la persistencia vienen de la configuración y no tienen valor en el fichero (líneas 64, 78, 87, 102).",
+    "La entrada depende de un estado entre velas: la marca de ya avisado se conserva al pasar por la zona neutra y solo se borra al entrar en la zona contraria; no cabe en el vocabulario (líneas 90-109 y 111-113).",
+    "El cálculo del RSI está en un indicador externo (./indicators/RSI.js) que no se incluye, así que no se conoce su suavizado (líneas 12, 31, 38).",
+    "El código no trata el caso de máximo igual a mínimo en la ventana, que deja el StochRSI sin valor numérico (línea 48)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: estado entre velas para avisar una sola vez hasta que el indicador visite la zona contraria. PIEZA: condición de persistencia durante un número de velas consecutivas. PIEZA: StochRSI sin suavizar con el RSI de Gekko y la misma longitud para RSI y ventana.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "id": "xFFFFF__Gekko-Strategies.worksop-stochrsi-1525232196-js.c870ec81.01",
+  "fuente": {
+    "repo_id": "xFFFFF__Gekko-Strategies",
+    "ruta": "!WORKSOP/StochRSI-1525232196.js",
+    "url": "https://github.com/xFFFFF/Gekko-Strategies",
+    "licencia": "sin licencia (decisión 6 de la fase 23)",
+    "sha256": "c870ec818010104439e64b2c8b1fc526003e543345473c0aa6157303ed854412",
+    "primer_commit": "2018-05-02T11:34:12Z",
+    "ultimo_commit": "2018-05-02T11:34:12Z",
+    "fecha_publicacion": "2018-05-02T11:34:12Z",
+    "repo_commit": "f53854f8555a7c962f4013c53c464cfb377f83f6",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "51560dd5606e78d3bc0654edd0e047eef6f364ca994d7093218ed91fcd27d71d",
+    "fecha": "2026-11-29T06:32:26-04:00"
+  }
+}
