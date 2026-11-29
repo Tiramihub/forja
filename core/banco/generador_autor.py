@@ -29,8 +29,10 @@ from core.banco.generador import (
     _metadatos,
     _nombre_grafo,
 )
+from core.graph.catalogo import CATALOGO
 from core.graph.hash import hash_logica
 from core.graph.migrar import GrafoInvalido, cargar
+from core.graph.tipos import TipoPuerto
 
 # Convención 3 de la fase 23 (ADR-0071): sin temporalidad declarada, estas cinco.
 TEMPORALIDADES_SPOT = ("M5", "M15", "H1", "H4", "D1")
@@ -53,6 +55,20 @@ def _params_roi(salidas: Salidas) -> dict[str, Any]:
         else:
             p[f"minutos_{i}"], p[f"pct_{i}"] = 0, 0.0
     return p
+
+
+def _es_precio(c: _Constructor, ref: str | None) -> bool:
+    """Si la referencia es un precio (lo que pide `salida.stop_nivel`), no una serie cualquiera."""
+    if ref is None:
+        return False
+    id_, _, puerto = ref.partition(".")
+    tipo = (
+        "precio" if id_ == "precio" else next((n["tipo"] for n in c.nodos if n["id"] == id_), None)
+    )
+    if tipo == "precio":
+        return True
+    t = CATALOGO.buscar(tipo) if tipo else None
+    return t is not None and t.salidas.get(puerto) is TipoPuerto.PRECIO
 
 
 def temporalidades_spot(ficha: Ficha) -> list[str] | None:
@@ -89,6 +105,16 @@ def montar_lado_autor(ficha: Ficha, lado: Lado) -> Montaje:
         salida_arbol = sps.arbol_largo if lado == "largo" else sps.arbol_corto
     salida = c.condicion(salida_arbol) if salida_arbol is not None else None
     m.supuestos = c.supuestos
+    st = salidas.stop
+    nivel_stop = None
+    if st.tipo == "nivel":
+        op = st.nivel_largo if lado == "largo" else st.nivel_corto
+        if op is None:
+            m.faltas.append(f"stop:en un nivel sin el del lado {lado}")
+            return m
+        nivel_stop = c.operando(op)
+        if nivel_stop is not None and not _es_precio(c, nivel_stop):
+            c.falta("stop:el nivel no es un precio (precio o nivel.*)")
     if entrada is None or c.faltas or (salida_arbol is not None and salida is None):
         m.faltas = c.faltas or ["condicion:sin señal"]
         return m
@@ -110,11 +136,13 @@ def montar_lado_autor(ficha: Ficha, lado: Lado) -> Montaje:
 
     nodos.append({"id": "orden", "tipo": "orden.mercado", "entradas": {"senal": senal_entrada},
                   "params": {"direccion": {"valor": lado}}})  # fmt: skip
-    st, ob, tr = salidas.stop, salidas.objetivo, salidas.trailing
+    ob, tr = salidas.objetivo, salidas.trailing
     if st.tipo == "pct":  # la ficha, en fracción; el nodo, en %
         salida_de("stop", "salida.stop_pct", pct=round(float(st.valor or 0) * 100.0, 10))
     elif st.tipo == "atr":
         salida_de("stop", "salida.stop_atr", multiplo=st.valor, periodo_atr=st.periodo_atr)
+    elif st.tipo == "nivel" and nivel_stop is not None:
+        salida_de("stop", "salida.stop_nivel", {f"nivel_{lado}": nivel_stop})
     if ob.tipo == "roi":
         ignora = sps is not None and sps.ignorar_roi_con_entrada
         mantener = {"mantener": entrada} if ignora else None

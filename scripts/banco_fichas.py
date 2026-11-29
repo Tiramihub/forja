@@ -42,6 +42,7 @@ from core.banco.ficha import (
     validar_respuesta_fichas,
     validar_respuesta_revision,
     validar_revision,
+    version_de,
 )
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -562,8 +563,9 @@ def hacer_fichas(ctx: Contexto, e: Entrada, rutas: dict[str, list[str]], sistema
             resp = validar_respuesta_fichas(datos)
             for n, f in enumerate(resp.fichas, 1):  # las fichas completas validan con la fuente
                 validar_ficha(
-                    {**f.model_dump(mode="json"), "id": id_ficha(e, n), "fuente": e.fuente()}
-                )
+                    {**f.model_dump(mode="json"), "id": id_ficha(e, n), "fuente": e.fuente(),
+                     "version_esquema": version_de(f)}
+                )  # fmt: skip
             return resp
 
         resp = pedir_validado(ctx.modelo, sistema, mensaje, ctx.nombre_modelo, validar)
@@ -586,6 +588,7 @@ def hacer_fichas(ctx: Contexto, e: Entrada, rutas: dict[str, list[str]], sistema
                 **f.model_dump(mode="json"),
                 "id": id_ficha(e, n),
                 "fuente": e.fuente(),
+                "version_esquema": version_de(f),
                 "procedencia": {
                     "modelo": f"claude-code:{ctx.nombre_modelo}",
                     "instruccion_sha256": huella,

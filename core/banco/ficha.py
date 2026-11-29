@@ -319,13 +319,20 @@ class Escalon(_M):
 
 
 class StopAutor(_M):
-    tipo: Literal["pct", "atr", "ninguno"]
+    tipo: Literal["pct", "atr", "nivel", "ninguno"]
     valor: float | None = Field(default=None, gt=0.0)  # pct: fracción (0,10 = 10 %); atr: múltiplo
     periodo_atr: int | None = Field(default=None, ge=1, le=1000)
+    nivel_largo: Operando | None = None  # tipo nivel: el precio del stop de los largos
+    nivel_corto: Operando | None = None
 
     @model_validator(mode="after")
     def _coherente(self) -> StopAutor:
-        if self.tipo != "ninguno" and self.valor is None:
+        if self.tipo == "nivel":
+            if self.nivel_largo is None and self.nivel_corto is None:
+                raise ValueError("el stop en un nivel necesita el nivel de algún lado")
+        elif self.nivel_largo is not None or self.nivel_corto is not None:
+            raise ValueError("nivel_largo y nivel_corto solo van con el stop en un nivel")
+        if self.tipo in ("pct", "atr") and self.valor is None:
             raise ValueError("el stop necesita su valor")
         if self.tipo == "atr" and self.periodo_atr is None:
             raise ValueError("el stop en ATR necesita su periodo")
@@ -532,6 +539,11 @@ class Ficha(FichaBase):
         if (self.salidas is not None) != (self.version_esquema == 2):
             raise ValueError("version_esquema 2 si y solo si hay bloque salidas")
         return self
+
+
+def version_de(f: FichaBase) -> Literal[1, 2]:
+    """La versión del esquema que corresponde a la ficha: 2 si trae el bloque `salidas`."""
+    return 2 if f.salidas is not None else 1
 
 
 class RespuestaFichas(_M):

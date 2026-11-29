@@ -1,0 +1,2049 @@
+{
+  "$defs": {
+    "CondComparacion": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "A"
+        },
+        "b": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "B"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "op": {
+          "enum": [
+            "mayor",
+            "menor",
+            "mayor_igual",
+            "menor_igual",
+            "cruza_arriba",
+            "cruza_abajo"
+          ],
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "a",
+        "b"
+      ],
+      "title": "CondComparacion",
+      "type": "object"
+    },
+    "CondEntre": {
+      "additionalProperties": false,
+      "properties": {
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "inclusivo": {
+          "default": true,
+          "title": "Inclusivo",
+          "type": "boolean"
+        },
+        "maximo": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "Maximo"
+        },
+        "minimo": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "Minimo"
+        },
+        "op": {
+          "const": "entre",
+          "title": "Op",
+          "type": "string"
+        },
+        "valor": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "Valor"
+        }
+      },
+      "required": [
+        "op",
+        "valor",
+        "minimo",
+        "maximo"
+      ],
+      "title": "CondEntre",
+      "type": "object"
+    },
+    "CondLogica": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "cruza_abajo": "#/$defs/CondComparacion",
+                "cruza_arriba": "#/$defs/CondComparacion",
+                "entre": "#/$defs/CondEntre",
+                "mayor": "#/$defs/CondComparacion",
+                "mayor_igual": "#/$defs/CondComparacion",
+                "menor": "#/$defs/CondComparacion",
+                "menor_igual": "#/$defs/CondComparacion",
+                "no": "#/$defs/CondNo",
+                "o": "#/$defs/CondLogica",
+                "y": "#/$defs/CondLogica"
+              },
+              "propertyName": "op"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/CondLogica"
+              },
+              {
+                "$ref": "#/$defs/CondNo"
+              },
+              {
+                "$ref": "#/$defs/CondComparacion"
+              },
+              {
+                "$ref": "#/$defs/CondEntre"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Args",
+          "type": "array"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "op": {
+          "enum": [
+            "y",
+            "o"
+          ],
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "args"
+      ],
+      "title": "CondLogica",
+      "type": "object"
+    },
+    "CondNo": {
+      "additionalProperties": false,
+      "properties": {
+        "arg": {
+          "discriminator": {
+            "mapping": {
+              "cruza_abajo": "#/$defs/CondComparacion",
+              "cruza_arriba": "#/$defs/CondComparacion",
+              "entre": "#/$defs/CondEntre",
+              "mayor": "#/$defs/CondComparacion",
+              "mayor_igual": "#/$defs/CondComparacion",
+              "menor": "#/$defs/CondComparacion",
+              "menor_igual": "#/$defs/CondComparacion",
+              "no": "#/$defs/CondNo",
+              "o": "#/$defs/CondLogica",
+              "y": "#/$defs/CondLogica"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CondLogica"
+            },
+            {
+              "$ref": "#/$defs/CondNo"
+            },
+            {
+              "$ref": "#/$defs/CondComparacion"
+            },
+            {
+              "$ref": "#/$defs/CondEntre"
+            }
+          ],
+          "title": "Arg"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "op": {
+          "const": "no",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "arg"
+      ],
+      "title": "CondNo",
+      "type": "object"
+    },
+    "Escalon": {
+      "additionalProperties": false,
+      "properties": {
+        "minutos": {
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Minutos",
+          "type": "integer"
+        },
+        "pct": {
+          "maximum": 100.0,
+          "minimum": -1.0,
+          "title": "Pct",
+          "type": "number"
+        }
+      },
+      "required": [
+        "minutos",
+        "pct"
+      ],
+      "title": "Escalon",
+      "type": "object"
+    },
+    "Fuente": {
+      "additionalProperties": false,
+      "properties": {
+        "fecha_publicacion": {
+          "title": "Fecha Publicacion",
+          "type": "string"
+        },
+        "licencia": {
+          "minLength": 1,
+          "title": "Licencia",
+          "type": "string"
+        },
+        "licencia_cabecera": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licencia Cabecera"
+        },
+        "primer_commit": {
+          "title": "Primer Commit",
+          "type": "string"
+        },
+        "repo_commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Repo Commit"
+        },
+        "repo_id": {
+          "minLength": 1,
+          "title": "Repo Id",
+          "type": "string"
+        },
+        "ruta": {
+          "minLength": 1,
+          "title": "Ruta",
+          "type": "string"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        },
+        "ultimo_commit": {
+          "title": "Ultimo Commit",
+          "type": "string"
+        },
+        "url": {
+          "minLength": 1,
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repo_id",
+        "ruta",
+        "url",
+        "licencia",
+        "sha256",
+        "primer_commit",
+        "ultimo_commit",
+        "fecha_publicacion"
+      ],
+      "title": "Fuente",
+      "type": "object"
+    },
+    "Marca": {
+      "additionalProperties": false,
+      "properties": {
+        "motivo": {
+          "maxLength": 400,
+          "title": "Motivo",
+          "type": "string"
+        },
+        "valor": {
+          "enum": [
+            "si",
+            "no",
+            "duda"
+          ],
+          "title": "Valor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "valor",
+        "motivo"
+      ],
+      "title": "Marca",
+      "type": "object"
+    },
+    "Montable": {
+      "additionalProperties": false,
+      "properties": {
+        "decidido_por": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decidido Por"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "enum": [
+                "si",
+                "no"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision"
+        },
+        "falta": {
+          "default": "",
+          "maxLength": 600,
+          "title": "Falta",
+          "type": "string"
+        },
+        "propuesta": {
+          "enum": [
+            "si",
+            "no",
+            "duda"
+          ],
+          "title": "Propuesta",
+          "type": "string"
+        }
+      },
+      "required": [
+        "propuesta"
+      ],
+      "title": "Montable",
+      "type": "object"
+    },
+    "ObjetivoAutor": {
+      "additionalProperties": false,
+      "properties": {
+        "escalones": {
+          "items": {
+            "$ref": "#/$defs/Escalon"
+          },
+          "maxItems": 6,
+          "title": "Escalones",
+          "type": "array"
+        },
+        "neto": {
+          "default": false,
+          "title": "Neto",
+          "type": "boolean"
+        },
+        "periodo_atr": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Periodo Atr"
+        },
+        "tipo": {
+          "enum": [
+            "roi",
+            "atr",
+            "r",
+            "ninguno"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valor"
+        }
+      },
+      "required": [
+        "tipo"
+      ],
+      "title": "ObjetivoAutor",
+      "type": "object"
+    },
+    "OpAritmetica": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "A"
+        },
+        "b": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "B"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "tipo": {
+          "enum": [
+            "suma",
+            "resta",
+            "producto",
+            "cociente"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "a",
+        "b"
+      ],
+      "title": "OpAritmetica",
+      "type": "object"
+    },
+    "OpConstante": {
+      "additionalProperties": false,
+      "properties": {
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "tipo": {
+          "const": "constante",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "unidad": {
+          "default": "ninguna",
+          "enum": [
+            "precio",
+            "pips",
+            "puntos",
+            "porcentaje",
+            "ninguna"
+          ],
+          "title": "Unidad",
+          "type": "string"
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Valor"
+        }
+      },
+      "required": [
+        "tipo",
+        "valor"
+      ],
+      "title": "OpConstante",
+      "type": "object"
+    },
+    "OpDiaSemana": {
+      "additionalProperties": false,
+      "properties": {
+        "dia": {
+          "anyOf": [
+            {
+              "maximum": 7,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dia"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "tipo": {
+          "const": "dia_semana",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "zona_horaria": {
+          "title": "Zona Horaria",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "zona_horaria"
+      ],
+      "title": "OpDiaSemana",
+      "type": "object"
+    },
+    "OpExtremo": {
+      "additionalProperties": false,
+      "properties": {
+        "desplazamiento": {
+          "default": 0,
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Desplazamiento",
+          "type": "integer"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "n": {
+          "maximum": 5000,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "serie": {
+          "discriminator": {
+            "mapping": {
+              "cociente": "#/$defs/OpAritmetica",
+              "constante": "#/$defs/OpConstante",
+              "dia_semana": "#/$defs/OpDiaSemana",
+              "hora": "#/$defs/OpHora",
+              "indicador": "#/$defs/OpIndicador",
+              "maximo_n": "#/$defs/OpExtremo",
+              "minimo_n": "#/$defs/OpExtremo",
+              "precio": "#/$defs/OpPrecio",
+              "producto": "#/$defs/OpAritmetica",
+              "resta": "#/$defs/OpAritmetica",
+              "suma": "#/$defs/OpAritmetica"
+            },
+            "propertyName": "tipo"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/OpIndicador"
+            },
+            {
+              "$ref": "#/$defs/OpPrecio"
+            },
+            {
+              "$ref": "#/$defs/OpConstante"
+            },
+            {
+              "$ref": "#/$defs/OpHora"
+            },
+            {
+              "$ref": "#/$defs/OpDiaSemana"
+            },
+            {
+              "$ref": "#/$defs/OpAritmetica"
+            },
+            {
+              "$ref": "#/$defs/OpExtremo"
+            }
+          ],
+          "title": "Serie"
+        },
+        "tipo": {
+          "enum": [
+            "maximo_n",
+            "minimo_n"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "serie",
+        "n"
+      ],
+      "title": "OpExtremo",
+      "type": "object"
+    },
+    "OpHora": {
+      "additionalProperties": false,
+      "properties": {
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "hora": {
+          "anyOf": [
+            {
+              "maximum": 23,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hora"
+        },
+        "minuto": {
+          "anyOf": [
+            {
+              "maximum": 59,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minuto"
+        },
+        "tipo": {
+          "const": "hora",
+          "title": "Tipo",
+          "type": "string"
+        },
+        "zona_horaria": {
+          "title": "Zona Horaria",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "zona_horaria"
+      ],
+      "title": "OpHora",
+      "type": "object"
+    },
+    "OpIndicador": {
+      "additionalProperties": false,
+      "properties": {
+        "desplazamiento": {
+          "default": 0,
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Desplazamiento",
+          "type": "integer"
+        },
+        "en_catalogo": {
+          "title": "En Catalogo",
+          "type": "boolean"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "nombre": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Nombre",
+          "type": "string"
+        },
+        "parametros": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Parametros",
+          "type": "object"
+        },
+        "salida": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Salida"
+        },
+        "temporalidad": {
+          "anyOf": [
+            {
+              "enum": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5",
+                "M6",
+                "M10",
+                "M12",
+                "M15",
+                "M20",
+                "M30",
+                "H1",
+                "H2",
+                "H3",
+                "H4",
+                "H6",
+                "H8",
+                "H12",
+                "D1",
+                "W1",
+                "MN1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temporalidad"
+        },
+        "tipo": {
+          "const": "indicador",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "nombre",
+        "en_catalogo"
+      ],
+      "title": "OpIndicador",
+      "type": "object"
+    },
+    "OpPrecio": {
+      "additionalProperties": false,
+      "properties": {
+        "campo": {
+          "enum": [
+            "apertura",
+            "maximo",
+            "minimo",
+            "cierre",
+            "medio",
+            "tipico"
+          ],
+          "title": "Campo",
+          "type": "string"
+        },
+        "desplazamiento": {
+          "default": 0,
+          "maximum": 5000,
+          "minimum": 0,
+          "title": "Desplazamiento",
+          "type": "integer"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "temporalidad": {
+          "anyOf": [
+            {
+              "enum": [
+                "M1",
+                "M2",
+                "M3",
+                "M4",
+                "M5",
+                "M6",
+                "M10",
+                "M12",
+                "M15",
+                "M20",
+                "M30",
+                "H1",
+                "H2",
+                "H3",
+                "H4",
+                "H6",
+                "H8",
+                "H12",
+                "D1",
+                "W1",
+                "MN1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temporalidad"
+        },
+        "tipo": {
+          "const": "precio",
+          "title": "Tipo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tipo",
+        "campo"
+      ],
+      "title": "OpPrecio",
+      "type": "object"
+    },
+    "Parametro": {
+      "additionalProperties": false,
+      "properties": {
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "nombre": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Nombre",
+          "type": "string"
+        },
+        "nota": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nota"
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Valor"
+        }
+      },
+      "required": [
+        "nombre",
+        "valor"
+      ],
+      "title": "Parametro",
+      "type": "object"
+    },
+    "Procedencia": {
+      "additionalProperties": false,
+      "properties": {
+        "fecha": {
+          "title": "Fecha",
+          "type": "string"
+        },
+        "instruccion_sha256": {
+          "title": "Instruccion Sha256",
+          "type": "string"
+        },
+        "modelo": {
+          "title": "Modelo",
+          "type": "string"
+        }
+      },
+      "required": [
+        "modelo",
+        "instruccion_sha256",
+        "fecha"
+      ],
+      "title": "Procedencia",
+      "type": "object"
+    },
+    "SalidaPorSenal": {
+      "additionalProperties": false,
+      "properties": {
+        "arbol_corto": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "cruza_abajo": "#/$defs/CondComparacion",
+                  "cruza_arriba": "#/$defs/CondComparacion",
+                  "entre": "#/$defs/CondEntre",
+                  "mayor": "#/$defs/CondComparacion",
+                  "mayor_igual": "#/$defs/CondComparacion",
+                  "menor": "#/$defs/CondComparacion",
+                  "menor_igual": "#/$defs/CondComparacion",
+                  "no": "#/$defs/CondNo",
+                  "o": "#/$defs/CondLogica",
+                  "y": "#/$defs/CondLogica"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/CondLogica"
+                },
+                {
+                  "$ref": "#/$defs/CondNo"
+                },
+                {
+                  "$ref": "#/$defs/CondComparacion"
+                },
+                {
+                  "$ref": "#/$defs/CondEntre"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arbol Corto"
+        },
+        "arbol_largo": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "cruza_abajo": "#/$defs/CondComparacion",
+                  "cruza_arriba": "#/$defs/CondComparacion",
+                  "entre": "#/$defs/CondEntre",
+                  "mayor": "#/$defs/CondComparacion",
+                  "mayor_igual": "#/$defs/CondComparacion",
+                  "menor": "#/$defs/CondComparacion",
+                  "menor_igual": "#/$defs/CondComparacion",
+                  "no": "#/$defs/CondNo",
+                  "o": "#/$defs/CondLogica",
+                  "y": "#/$defs/CondLogica"
+                },
+                "propertyName": "op"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/CondLogica"
+                },
+                {
+                  "$ref": "#/$defs/CondNo"
+                },
+                {
+                  "$ref": "#/$defs/CondComparacion"
+                },
+                {
+                  "$ref": "#/$defs/CondEntre"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Arbol Largo"
+        },
+        "ignorar_roi_con_entrada": {
+          "default": false,
+          "title": "Ignorar Roi Con Entrada",
+          "type": "boolean"
+        },
+        "margen_pct": {
+          "default": 0.0,
+          "maximum": 100.0,
+          "minimum": -1.0,
+          "title": "Margen Pct",
+          "type": "number"
+        },
+        "solo_con_beneficio": {
+          "default": false,
+          "title": "Solo Con Beneficio",
+          "type": "boolean"
+        }
+      },
+      "title": "SalidaPorSenal",
+      "type": "object"
+    },
+    "Salidas": {
+      "additionalProperties": false,
+      "description": "Las salidas del autor, estructuradas. `otras` (texto) bloquea el montaje: es lo que no\nencaja (una salida personalizada por código, un stop dinámico) con la pieza que falta.",
+      "properties": {
+        "objetivo": {
+          "$ref": "#/$defs/ObjetivoAutor",
+          "default": {
+            "escalones": [],
+            "neto": false,
+            "periodo_atr": null,
+            "tipo": "ninguno",
+            "valor": null
+          }
+        },
+        "otras": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Otras",
+          "type": "array"
+        },
+        "salida_por_senal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SalidaPorSenal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stop": {
+          "$ref": "#/$defs/StopAutor",
+          "default": {
+            "nivel_corto": null,
+            "nivel_largo": null,
+            "periodo_atr": null,
+            "tipo": "ninguno",
+            "valor": null
+          }
+        },
+        "tiempo_barras": {
+          "anyOf": [
+            {
+              "maximum": 100000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tiempo Barras"
+        },
+        "trailing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrailingAutor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "Salidas",
+      "type": "object"
+    },
+    "StopAutor": {
+      "additionalProperties": false,
+      "properties": {
+        "nivel_corto": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "cociente": "#/$defs/OpAritmetica",
+                  "constante": "#/$defs/OpConstante",
+                  "dia_semana": "#/$defs/OpDiaSemana",
+                  "hora": "#/$defs/OpHora",
+                  "indicador": "#/$defs/OpIndicador",
+                  "maximo_n": "#/$defs/OpExtremo",
+                  "minimo_n": "#/$defs/OpExtremo",
+                  "precio": "#/$defs/OpPrecio",
+                  "producto": "#/$defs/OpAritmetica",
+                  "resta": "#/$defs/OpAritmetica",
+                  "suma": "#/$defs/OpAritmetica"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/OpIndicador"
+                },
+                {
+                  "$ref": "#/$defs/OpPrecio"
+                },
+                {
+                  "$ref": "#/$defs/OpConstante"
+                },
+                {
+                  "$ref": "#/$defs/OpHora"
+                },
+                {
+                  "$ref": "#/$defs/OpDiaSemana"
+                },
+                {
+                  "$ref": "#/$defs/OpAritmetica"
+                },
+                {
+                  "$ref": "#/$defs/OpExtremo"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nivel Corto"
+        },
+        "nivel_largo": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "cociente": "#/$defs/OpAritmetica",
+                  "constante": "#/$defs/OpConstante",
+                  "dia_semana": "#/$defs/OpDiaSemana",
+                  "hora": "#/$defs/OpHora",
+                  "indicador": "#/$defs/OpIndicador",
+                  "maximo_n": "#/$defs/OpExtremo",
+                  "minimo_n": "#/$defs/OpExtremo",
+                  "precio": "#/$defs/OpPrecio",
+                  "producto": "#/$defs/OpAritmetica",
+                  "resta": "#/$defs/OpAritmetica",
+                  "suma": "#/$defs/OpAritmetica"
+                },
+                "propertyName": "tipo"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/OpIndicador"
+                },
+                {
+                  "$ref": "#/$defs/OpPrecio"
+                },
+                {
+                  "$ref": "#/$defs/OpConstante"
+                },
+                {
+                  "$ref": "#/$defs/OpHora"
+                },
+                {
+                  "$ref": "#/$defs/OpDiaSemana"
+                },
+                {
+                  "$ref": "#/$defs/OpAritmetica"
+                },
+                {
+                  "$ref": "#/$defs/OpExtremo"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nivel Largo"
+        },
+        "periodo_atr": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Periodo Atr"
+        },
+        "tipo": {
+          "enum": [
+            "pct",
+            "atr",
+            "nivel",
+            "ninguno"
+          ],
+          "title": "Tipo",
+          "type": "string"
+        },
+        "valor": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valor"
+        }
+      },
+      "required": [
+        "tipo"
+      ],
+      "title": "StopAutor",
+      "type": "object"
+    },
+    "TextoLigero": {
+      "additionalProperties": false,
+      "description": "Salida, stop, objetivo o filtro: no se usan en esta fase (son para la 16).",
+      "properties": {
+        "descripcion": {
+          "maxLength": 600,
+          "minLength": 1,
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "fuente_lineas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fuente Lineas"
+        },
+        "parametros": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "title": "Parametros",
+          "type": "object"
+        }
+      },
+      "required": [
+        "descripcion"
+      ],
+      "title": "TextoLigero",
+      "type": "object"
+    },
+    "TrailingAutor": {
+      "additionalProperties": false,
+      "properties": {
+        "activar_pct": {
+          "default": 0.0,
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "title": "Activar Pct",
+          "type": "number"
+        },
+        "pct": {
+          "exclusiveMinimum": 0.0,
+          "maximum": 1.0,
+          "title": "Pct",
+          "type": "number"
+        },
+        "solo_tras_activar": {
+          "default": false,
+          "title": "Solo Tras Activar",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "pct"
+      ],
+      "title": "TrailingAutor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "ambiguedades": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ambiguedades",
+      "type": "array"
+    },
+    "ambiguedades_resueltas": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ambiguedades Resueltas",
+      "type": "array"
+    },
+    "arbitraje": {
+      "$ref": "#/$defs/Marca"
+    },
+    "aviso_inyeccion": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Aviso Inyeccion"
+    },
+    "cambios": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Cambios",
+      "type": "array"
+    },
+    "clase_activo": {
+      "enum": [
+        "divisas",
+        "metales",
+        "indices",
+        "cripto",
+        "acciones",
+        "materias_primas",
+        "cualquiera",
+        "desconocida"
+      ],
+      "title": "Clase Activo",
+      "type": "string"
+    },
+    "descripcion": {
+      "maxLength": 900,
+      "minLength": 1,
+      "title": "Descripcion",
+      "type": "string"
+    },
+    "ejecucion": {
+      "enum": [
+        "cierre_barra",
+        "dentro_barra",
+        "orden_pendiente"
+      ],
+      "title": "Ejecucion",
+      "type": "string"
+    },
+    "entrada_corta": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "cruza_abajo": "#/$defs/CondComparacion",
+              "cruza_arriba": "#/$defs/CondComparacion",
+              "entre": "#/$defs/CondEntre",
+              "mayor": "#/$defs/CondComparacion",
+              "mayor_igual": "#/$defs/CondComparacion",
+              "menor": "#/$defs/CondComparacion",
+              "menor_igual": "#/$defs/CondComparacion",
+              "no": "#/$defs/CondNo",
+              "o": "#/$defs/CondLogica",
+              "y": "#/$defs/CondLogica"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CondLogica"
+            },
+            {
+              "$ref": "#/$defs/CondNo"
+            },
+            {
+              "$ref": "#/$defs/CondComparacion"
+            },
+            {
+              "$ref": "#/$defs/CondEntre"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Entrada Corta"
+    },
+    "entrada_larga": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "cruza_abajo": "#/$defs/CondComparacion",
+              "cruza_arriba": "#/$defs/CondComparacion",
+              "entre": "#/$defs/CondEntre",
+              "mayor": "#/$defs/CondComparacion",
+              "mayor_igual": "#/$defs/CondComparacion",
+              "menor": "#/$defs/CondComparacion",
+              "menor_igual": "#/$defs/CondComparacion",
+              "no": "#/$defs/CondNo",
+              "o": "#/$defs/CondLogica",
+              "y": "#/$defs/CondLogica"
+            },
+            "propertyName": "op"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CondLogica"
+            },
+            {
+              "$ref": "#/$defs/CondNo"
+            },
+            {
+              "$ref": "#/$defs/CondComparacion"
+            },
+            {
+              "$ref": "#/$defs/CondEntre"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Entrada Larga"
+    },
+    "filtros": {
+      "items": {
+        "$ref": "#/$defs/TextoLigero"
+      },
+      "title": "Filtros",
+      "type": "array"
+    },
+    "fuente": {
+      "$ref": "#/$defs/Fuente"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "lados_fuente": {
+      "enum": [
+        "largo",
+        "corto",
+        "ambos"
+      ],
+      "title": "Lados Fuente",
+      "type": "string"
+    },
+    "martingala": {
+      "$ref": "#/$defs/Marca"
+    },
+    "montable_binaria": {
+      "$ref": "#/$defs/Montable"
+    },
+    "montable_spot": {
+      "$ref": "#/$defs/Montable"
+    },
+    "nombre": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Nombre",
+      "type": "string"
+    },
+    "objetivo": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TextoLigero"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "parametros": {
+      "items": {
+        "$ref": "#/$defs/Parametro"
+      },
+      "title": "Parametros",
+      "type": "array"
+    },
+    "procedencia": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Procedencia"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "promedia_a_la_baja": {
+      "$ref": "#/$defs/Marca"
+    },
+    "rejilla": {
+      "$ref": "#/$defs/Marca"
+    },
+    "repinta": {
+      "$ref": "#/$defs/Marca"
+    },
+    "salida": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TextoLigero"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "salidas": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Salidas"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "simbolos": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Simbolos",
+      "type": "array"
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TextoLigero"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "temporalidad": {
+      "anyOf": [
+        {
+          "enum": [
+            "M1",
+            "M2",
+            "M3",
+            "M4",
+            "M5",
+            "M6",
+            "M10",
+            "M12",
+            "M15",
+            "M20",
+            "M30",
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H6",
+            "H8",
+            "H12",
+            "D1",
+            "W1",
+            "MN1"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Temporalidad"
+    },
+    "tipo_senal": {
+      "anyOf": [
+        {
+          "enum": [
+            "evento",
+            "estado"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tipo Senal"
+    },
+    "usa_ticks": {
+      "$ref": "#/$defs/Marca"
+    },
+    "version_esquema": {
+      "default": 1,
+      "enum": [
+        1,
+        2
+      ],
+      "title": "Version Esquema",
+      "type": "integer"
+    },
+    "zona_horaria": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Zona Horaria"
+    }
+  },
+  "required": [
+    "nombre",
+    "descripcion",
+    "lados_fuente",
+    "clase_activo",
+    "ejecucion",
+    "rejilla",
+    "martingala",
+    "promedia_a_la_baja",
+    "arbitraje",
+    "usa_ticks",
+    "repinta",
+    "montable_binaria",
+    "montable_spot",
+    "id",
+    "fuente"
+  ],
+  "title": "Ficha",
+  "type": "object"
+}

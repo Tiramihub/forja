@@ -278,3 +278,23 @@ def test_las_fichas_v1_dan_los_mismos_grafos() -> None:
             if m.montado:
                 ahora[(fi.id, lado)] = m.hash
     assert ahora == antes
+
+
+def test_stop_en_un_nivel() -> None:
+    minimo = px("minimo")  # el mínimo de la barra de la señal: precio.low, un precio
+    s = {"stop": {"tipo": "nivel", "nivel_largo": minimo}, "objetivo": {"tipo": "r", "valor": 2.0}}
+    ns = por_id(montar_lado_autor(ficha2(s), "largo"))
+    assert ns["stop"]["tipo"] == "salida.stop_nivel"
+    assert set(ns["stop"]["entradas"]) == {"orden", "nivel_largo"}
+    assert ns["riesgo"]["tipo"] == "riesgo.porcentaje"
+    # el corto no tiene su nivel: no se monta ese lado
+    f = ficha2(s, corto=CRUCE_ABAJO)
+    assert montar_lado_autor(f, "corto").faltas == ["stop:en un nivel sin el del lado corto"]
+    with pytest.raises(ValueError, match="nivel de algún lado"):
+        ficha2({"stop": {"tipo": "nivel"}})
+    with pytest.raises(ValueError, match="solo van con el stop en un nivel"):
+        ficha2({"stop": {"tipo": "pct", "valor": 0.1, "nivel_largo": minimo}})
+    # un nivel que no es un precio (el mínimo de hace una barra es una serie): la pieza falta
+    hace1 = {**s, "stop": {"tipo": "nivel", "nivel_largo": px("minimo", desplazamiento=1)}}
+    m = montar_lado_autor(ficha2(hace1), "largo")
+    assert m.faltas == ["stop:el nivel no es un precio (precio o nivel.*)"]
