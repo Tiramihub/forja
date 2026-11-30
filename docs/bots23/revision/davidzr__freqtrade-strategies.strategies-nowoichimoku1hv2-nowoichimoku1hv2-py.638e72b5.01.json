@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 197-229) no usa horas, días ni franjas. La única fecha está en custom_stoploss (línea 135), que redondea open_date_utc para buscar la vela de entrada; es salida, no entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade. populate_buy_trend calcula la señal por vela cerrada y la entrada es a mercado en la vela siguiente, sin órdenes pendientes en un nivel. ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa leading_senkou_span_a/b sin desplazar (líneas 168-169) y shifts positivos de 25 y 50 (líneas 176-177, 200, 207). El chikou de la librería, que mira al futuro, no se usa. El bucle de buy_allowed (líneas 219-229) solo mira la fila anterior. La WMA propia usa shift(i) positivo (línea 35). repinta=no, con su MIRA_FUTURO justificado, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "0,603 coincide con el default de la línea 123. 0,036, 0,011, 1,918 y 0,971 coinciden con las líneas 119-122. Los desplazamientos 25 (líneas 176-177, 207) y 50 (línea 200) también coinciden. No hay buy_params. Los periodos del Ichimoku dependen de la librería, y eso está declarado en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend, sin cortos ni can_short. lados_fuente=largo es correcto. El árbol queda en null porque la regla con estado (líneas 217-229) no cabe en el vocabulario; está declarado y es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "should_buy es un estado, pero el bloqueo con memoria (líneas 219-229) convierte la señal en la primera vela válida por tramo de nube verde. Esto no cabe en el vocabulario y la ficha lo explica en ambiguedades, así que tipo_senal null es aceptable. Los operadores de la descripción son todos estrictos (>), igual que en las líneas 198 y 202-209."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. upper_cloud es el máximo y lower_cloud el mínimo de lead_1/lead_2 (líneas 173-174). Ambos se desplazan 25 velas (líneas 176-177). El máximo de la nube se desplaza también 50 velas (línea 200). La Tenkan se desplaza 25 (línea 207). La Tenkan se compara con la Kijun sin desplazar (línea 206), y la nube verde con los spans sin desplazar (línea 198). Los periodos del Ichimoku están declarados como desconocidos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La ficha dice «apertura + 1,918 × (apertura - nube inferior…)». En el código, «apertura» es trade.open_rate, el precio de entrada de la operación, y no la apertura de una vela. trade_candle es la vela que contiene open_date redondeada, no la vela de la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "135-137,150"
+    },
+    {
+      "campo": "filtros[0].parametros.filas_iniciales_sin_senal",
+      "detalle": "La condición es row.Index > 100, así que las filas 0 a 100 (101 filas) quedan con buy=False. El valor 100 es impreciso, aunque la descripción de la ficha (a partir de la fila 101) sí es correcta.",
+      "gravedad": "baja",
+      "fuente_lineas": "217-220"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nowoichimoku1hv2-nowoichimoku1hv2-py.638e72b5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:49:40-04:00",
+  "resolucion": null
+}

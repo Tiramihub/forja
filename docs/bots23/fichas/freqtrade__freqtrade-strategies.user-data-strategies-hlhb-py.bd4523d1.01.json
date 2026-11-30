@@ -1,0 +1,201 @@
+{
+  "nombre": "HLHB: cruce de RSI(10) sobre (apertura+cierre)/2 y de EMA 5/10 con ADX",
+  "descripcion": "Solo largos en H4. Compra cuando, en la misma vela cerrada, el RSI de 10 periodos calculado sobre la media de apertura y cierre cruza hacia arriba el nivel 50, la EMA(5) del cierre cruza por encima de la EMA(10) y el ADX(14) supera 25. La salida por señal usa los dos cruces inversos con el mismo filtro de ADX.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "47-49,118-126",
+    "descripcion": "Salida por señal: el RSI sobre (apertura+cierre)/2 cruza hacia abajo 50 y la EMA(5) cruza por debajo de la EMA(10) en la misma vela, con ADX mayor que 25.",
+    "parametros": {
+      "nivel_rsi": 50,
+      "ema_rapida": 5,
+      "ema_lenta": 10,
+      "umbral_adx": 25
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32-38",
+    "descripcion": "Stop del 32,11 % con trailing del 1,17 % que se activa al alcanzar un 1,86 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.3211,
+      "trailing_stop_positive": 0.0117,
+      "trailing_stop_positive_offset": 0.0186
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-28",
+    "descripcion": "ROI escalonado: 62,25 % desde el inicio, 21,87 % a los 703 minutos, 3,63 % a los 2849 y 0 % a los 5520.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.3211,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.6225
+        },
+        {
+          "minutos": 703,
+          "pct": 0.2187
+        },
+        {
+          "minutos": 2849,
+          "pct": 0.0363
+        },
+        {
+          "minutos": 5520,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.0117,
+      "activar_pct": 0.0186,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (líneas 121-123) usa un RSI(10) calculado sobre (apertura+cierre)/2, que no se puede expresar en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "timeframe",
+      "valor": "4h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "89,95",
+      "nombre": "rsi_periodo",
+      "valor": 10,
+      "nota": "Se calcula sobre (cierre+apertura)/2, aunque la columna se llame hl2"
+    },
+    {
+      "fuente_lineas": "109,121",
+      "nombre": "rsi_nivel",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "ema_rapida",
+      "valor": 5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "ema_lenta",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "adx_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib; el código no lo indica"
+    },
+    {
+      "fuente_lineas": "111,123",
+      "nombre": "adx_umbral",
+      "valor": 25,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los indicadores y cruces (líneas 89-126) usan solo la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 112 y 124).",
+    "El atributo position_stacking (línea 19) está escrito como texto en la clase; no forma parte de la regla de entrada y no se tiene en cuenta."
+  ],
+  "ambiguedades": [
+    "El RSI de entrada (líneas 89, 95 y 109) se calcula sobre (cierre+apertura)/2 y no sobre el cierre; el catálogo no permite expresar ese precio de entrada, por lo que no se escribe el árbol."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: RSI calculado sobre (apertura+cierre)/2, para la entrada y la salida por señal (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-hlhb-py.bd4523d1.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/hlhb.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "bd4523d134b686b012947896ffd7a5a299add87ac12aa0d18fac36c9e7ca3822",
+    "primer_commit": "2022-07-10T09:44:41Z",
+    "ultimo_commit": "2022-07-10T09:44:41Z",
+    "fecha_publicacion": "2022-07-10T09:44:41Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:54-04:00"
+  }
+}

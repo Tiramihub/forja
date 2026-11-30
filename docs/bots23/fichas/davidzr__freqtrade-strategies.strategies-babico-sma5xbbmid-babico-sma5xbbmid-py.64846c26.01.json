@@ -1,0 +1,151 @@
+{
+  "nombre": "Cruce de EMA 5 sobre la media de Bollinger del precio típico",
+  "descripcion": "Compra en velas diarias cuando la EMA de 5 del cierre cruza hacia arriba la banda media de Bollinger (media de 20 velas del precio típico). La salida por señal es el cruce contrario y solo se acepta con beneficio. El nombre del fichero habla de SMA5, pero el código calcula una EMA.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "22-23,57-62",
+    "descripcion": "Venta cuando la EMA de 5 cruza por debajo de la banda media del precio típico, solo si la operación está en beneficio.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "14",
+    "descripcion": "Stop fijo del 99 %, prácticamente inactivo.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "10-12",
+    "descripcion": "ROI mínimo desmesurado (99999999) desde el minuto 0, inalcanzable en la práctica: equivale a no tener objetivo.",
+    "parametros": {
+      "minimal_roi_0": 99999999
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (EMA 5 del cierre cruzando por debajo de la media de 20 del precio típico, líneas 40-45 y 60) no cabe en el vocabulario porque la media se calcula sobre el precio típico."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "40",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Ventana de las bandas de Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "bb_stds",
+      "valor": 2,
+      "nota": "Desviaciones de las bandas; no influyen en la banda media"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "ema_periodo",
+      "valor": 5,
+      "nota": "EMA sobre el cierre"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "stoploss",
+      "valor": -0.99,
+      "nota": "Valor del fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la media móvil de las líneas 40-45 y los cruces de las líneas 52 y 60 usan solo la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La banda media de Bollinger se calcula sobre el precio típico (líneas 40 y 42), no sobre el cierre; el vocabulario no permite expresarla, así que la entrada de la línea 52 y la salida de la línea 60 quedan sin árbol."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media móvil simple (o banda media de Bollinger) calculada sobre el precio típico; es la única pieza que falta, tanto para la entrada como para la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-babico-sma5xbbmid-babico-sma5xbbmid-py.64846c26.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Babico_SMA5xBBmid/Babico_SMA5xBBmid.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "64846c265b53f34dfdd117cc31b195466f09e1dc154a9f3c3835cf1eab4600fd",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:48:23-04:00"
+  }
+}

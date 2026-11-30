@@ -52,6 +52,8 @@ class Plan:
     sh_cond: np.ndarray  # Self-Healer: las condiciones activas en cada barra, en bits
     prop: np.ndarray  # los límites de prop firm de toda la estrategia (N_PROP valores)
     ks: np.ndarray  # el kill switch de toda la estrategia (N_KS valores)
+    # salida.roi (ADR-0072): con la señal cierta en la barra j, no sale por ROI en la siguiente.
+    mantener: np.ndarray | None = None
     valores: dict[tuple[str, str], np.ndarray] = field(default_factory=dict)
 
 
@@ -267,6 +269,7 @@ def compilar(
     t_val = np.full((no, nj), np.nan)
     tr_dist = np.full((no, nj), np.nan)
     co_senal = np.zeros((no, nj), np.bool_)
+    mantener = np.zeros((no, nj), np.bool_)
     g_bloqueo = np.zeros((no, nj), np.bool_)
     r_tope = np.zeros((no, nj))
     sh_cond = np.zeros((no, nj), np.int64)
@@ -332,6 +335,18 @@ def compilar(
                 else:
                     o_int[i, nu.I_S_MODO] = 2
                     s_val[i] = float(q["pct"])
+            elif nombre == "salida.roi":
+                if o_int[i, nu.I_T_MODO] != 0:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite un objetivo")
+                o_int[i, nu.I_T_MODO] = 4  # objetivo que cambia con el tiempo (ADR-0072)
+                t_val[i] = 0.0  # tiene valor en todas las barras: el escalón lo da el núcleo
+                o_real[i, nu.R_ROI_P0] = float(q["pct_0"])
+                for e in range(1, 6):
+                    o_int[i, nu.I_ROI_M1 + e - 1] = int(q[f"minutos_{e}"])
+                    o_real[i, nu.R_ROI_P0 + e] = float(q[f"pct_{e}"])
+                o_real[i, nu.R_ROI_NETO] = 1.0 if q["neto"] == "si" else 0.0
+                if "mantener" in nodo.entradas:
+                    mantener[i] = np.nan_to_num(resolver(nodo.entradas["mantener"]), nan=0.0) != 0
             elif nombre in ("salida.objetivo_fijo", "salida.objetivo_atr", "salida.objetivo_r",
                             "salida.objetivo_nivel"):  # fmt: skip
                 if o_int[i, nu.I_T_MODO] != 0:
@@ -349,6 +364,19 @@ def compilar(
                 else:
                     o_int[i, nu.I_T_MODO] = 2
                     t_val[i] = float(q["multiplo"])
+            elif nombre == "salida.trailing_pct":
+                if o_int[i, nu.I_TRAIL] != 0:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite un trailing")
+                o_int[i, nu.I_TRAIL] = 2  # en %, con el cierre (ADR-0072)
+                o_real[i, nu.R_TR_PCT] = float(q["pct"])
+                o_real[i, nu.R_TR_ACT] = float(q["activar_pct"])
+                o_int[i, nu.I_TR_SOLO] = 1 if q["solo_tras_activar"] == "si" else 0
+            elif nombre == "salida.senal_con_beneficio":
+                if o_int[i, nu.I_CONTRARIA] != 0:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite una salida por señal")
+                o_int[i, nu.I_CONTRARIA] = 2  # solo con beneficio neto (ADR-0072)
+                o_real[i, nu.R_CO_MARGEN] = float(q["margen_pct"])
+                co_senal[i] = resolver(nodo.entradas["senal"]).astype(bool)
             elif nombre == "salida.trailing_atr":
                 o_int[i, nu.I_TRAIL] = 1
                 tr_dist[i] = float(q["multiplo"]) * _atr(m, int(q["periodo_atr"]), cache)
@@ -367,6 +395,8 @@ def compilar(
                 o_int[i, nu.I_VIERNES] = 1
                 o_int[i, nu.I_VI_MIN] = int(q["hora_broker"]) * 60
             elif nombre == "salida.senal_contraria":
+                if o_int[i, nu.I_CONTRARIA] != 0:
+                    raise ErrorCompilacion(f"{orden.id}: solo admite una salida por señal")
                 o_int[i, nu.I_CONTRARIA] = 1
                 co_senal[i] = resolver(nodo.entradas["senal"]).astype(bool)
             elif nombre == "guardian.pausa_perdidas":
@@ -484,5 +514,6 @@ def compilar(
         sh_cond=sh_cond,
         prop=prop,
         ks=ks,
+        mantener=mantener,
         valores=ev.valores,
     )

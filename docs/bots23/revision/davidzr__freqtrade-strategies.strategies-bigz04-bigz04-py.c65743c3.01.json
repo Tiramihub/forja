@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Ninguna condición de entrada usa hora, día ni franja. Las únicas referencias temporales son open_date_utc y current_time en custom_stoploss (líneas 177-185), que miden duraciones y quedan fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend trabaja sobre el dataframe de velas cerradas con process_only_new_candles = True (línea 86), y las órdenes son a mercado (líneas 92-97). No hay pendientes. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las columnas de 1h llegan por merge_informative_pair con ffill (línea 260), que no adelanta datos. El único riesgo real es bb_lowerband_1h: se calcula con el dataframe de 5m y se asigna por índice de fila a las velas de 1h (líneas 223-226), y lo usa la condición 10 (línea 496). Con historiales de distinta longitud, como en vivo, esas filas pueden recibir valores de 5m posteriores a la vela de 1h. La ficha lo declara en repinta = duda con MIRA_FUTURO y en ambiguedades. Declarado."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra las líneas 99-156. Los habilitadores 0-12 valen True y el 13 vale False en buy_params, que se carga con load=True, aunque su default de la línea 135 sea True. Los valores coinciden: 0.989, 0.982, 0.4, 3.8, 2.7, 16.5, 15.0, 20.0, 35.0, 39.0, 28.0, 10.0, 14.2, 0.02 y 0.03. buy_volume_drop_2 (línea 142) no aparece, pero ninguna condición lo usa."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 508-512) y no hay lógica de cortos. lados_fuente = largo es correcto. Los árboles quedan en null por razones ciertas: casi todas las condiciones usan el volumen y las Bollinger son de precio típico (líneas 232, 284-286 y siguientes), y las ambigüedades lo declaran."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación correcta, así que tipo_senal null es aceptable. Revisado de todos modos: es un OR de 13 bloques (línea 510), mayoritariamente de estado, con algún giro (líneas 280, 312, 315 y 499)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y el texto coincide con el código. Bollinger 20/2 sobre precio típico (línea 232), EMA 200/26/12 (líneas 240-243), MACD 12/26/9 (línea 246), RSI 14 (línea 252), RSI y EMA 200 de 1h (líneas 218-221), media de volumen de 48 velas frente a shift(48) (líneas 237 y 284) y apertura shift(3) en la condición 0 (línea 329)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras (custom_stoploss)",
+      "detalle": "La ficha dice que el umbral es del 1,5 % bajo la apertura de la vela, «o un 2,5 % con su cierre sobre la EMA 200». No es así: cuando el cierre está sobre la EMA 200 y no se cumple el 2,5 %, el código no retorna y sigue a la comprobación del 1,5 % de la línea 198, que se aplica siempre. En la práctica el umbral es siempre el 1,5 % (current_rate*1.015 < open) y la rama del 2,5 % es redundante. Además, si number_of_candle_shift vale 0 (entre los minutos 50 y 55), iloc[-0] lee la primera fila del dataframe.",
+      "gravedad": "media",
+      "fuente_lineas": "185-199"
+    },
+    {
+      "campo": "salidas (opciones de salida)",
+      "detalle": "El bloque no recoge sell_profit_only = False, sell_profit_offset = 0.001 ni ignore_roi_if_buy_signal = False. Como la columna de venta siempre vale 0, no afectan a lo que se mediría.",
+      "gravedad": "baja",
+      "fuente_lineas": "71-74, 516-525"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Faltan los umbrales fijos de las condiciones de entrada: rsi_1h < 72.8, < 71 y < 69; rsi < 30, > 51 y < 40.5; los factores 0.993, 0.985 y 1.024; hist > close*0.0012; y las distancias de las EMA con open/100. No son inputs y el árbol es null, así que no alteran ningún veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "278-281, 309, 328-330, 346, 415, 500-501"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz04-bigz04-py.c65743c3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:10-04:00",
+  "resolucion": null
+}

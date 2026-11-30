@@ -1,0 +1,211 @@
+{
+  "nombre": "Divergencias múltiples en pivotes con filtro de canal Keltner",
+  "descripcion": "Solo largos. Busca pivotes mínimos del cierre (5 velas a cada lado) y, para 11 osciladores (RSI, estocástico, ROC, Ultimate, Awesome, MACD, CCI, CMF, OBV, MFI, ADX), compara cada pivote con hasta 5 anteriores: hay divergencia si precio e indicador van en sentidos opuestos y ni los cierres ni el indicador intermedios cruzan la recta que une ambos pivotes. Compra si la vela anterior quedó marcada con alguna divergencia alcista y la vela actual no atraviesa a la vez las dos bandas del canal Keltner (mínimo bajo la inferior y máximo sobre la superior).",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "418-440",
+    "descripcion": "La señal de venta nunca se activa (se pone a 0 en todas las velas) y la salida personalizada calcula un nivel pero no devuelve nada, así que no cierra operaciones.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "217-225,442-460",
+    "descripcion": "Stop fijo del 50 % más un stop personalizado en el mínimo de la vela de señal menos su ATR de 14, además de trailing.",
+    "parametros": {
+      "stoploss": -0.5,
+      "use_custom_stoploss": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "203-213",
+    "descripcion": "ROI escalonado: 5 % al entrar, 3 % desde 30 min, 2 % desde 60 min y 1 % desde 300 min.",
+    "parametros": {
+      "0": 0.05,
+      "30": 0.03,
+      "60": 0.02,
+      "300": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.5,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.05
+        },
+        {
+          "minutos": 30,
+          "pct": 0.03
+        },
+        {
+          "minutos": 60,
+          "pct": 0.02
+        },
+        {
+          "minutos": 300,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.007,
+      "activar_pct": 0.015,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Stop personalizado por código (líneas 442-460): nivel igual al mínimo menos el ATR(14) de la vela anterior a la de apertura de la operación, convertido a distancia relativa al precio actual mientras quede por debajo de él."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "402,466-473,734-741",
+      "descripcion": "Parte de la entrada: se descarta la vela cuyo mínimo está bajo la banda Keltner inferior y cuyo máximo está sobre la superior (EMA 20 más o menos un ATR de 10).",
+      "parametros": {
+        "periodo_ema": 20,
+        "periodo_atr": 10,
+        "multiplo": 1
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "228",
+      "nombre": "timeframe",
+      "valor": "15m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "667",
+      "nombre": "window_pivote",
+      "valor": 5,
+      "nota": "Velas a cada lado del pivote"
+    },
+    {
+      "fuente_lineas": "667-673",
+      "nombre": "fuente_pivote",
+      "valor": "close",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "653",
+      "nombre": "pivotes_anteriores_comparados",
+      "valor": 5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "294",
+      "nombre": "cmf_periodo",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "303",
+      "nombre": "atr_periodo",
+      "valor": 14,
+      "nota": "ATR usado por el stop personalizado"
+    },
+    {
+      "fuente_lineas": "736",
+      "nombre": "keltner_periodo_atr",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "737",
+      "nombre": "keltner_periodo_ema",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "239",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: en las líneas 683-698 el pivote se escribe 5 velas atrás usando las 5 velas posteriores, y la entrada (línea 392) solo retrasa 1 vela. Las líneas 701-715 marcan además un pivote final provisional. En las líneas 639-640 y 653-654, con pocos pivotes previos el índice negativo toma pivotes del final de la serie."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que 0 (línea 405) es de datos y se omite.",
+    "Para evaluar sin mirar el futuro habría que usar cada pivote solo una vez confirmado, 5 velas después, lo que cambia la regla original."
+  ],
+  "ambiguedades": [
+    "La detección de divergencias (líneas 528-660) recorre pivotes anteriores en bucle y valida las velas intermedias contra una recta, con estado entre barras: no cabe en el vocabulario del árbol.",
+    "Los pivotes usan velas futuras (líneas 683-715), por lo que la señal original no se conoce al cierre de la vela en que se usa."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: detector de divergencias entre pivotes del cierre y 11 osciladores, que en el original mira el futuro. PIEZA: stop personalizado por código (mínimo de la vela de señal menos ATR).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-harmonicdivergence-harmonicdivergence-p.be26c66b.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/HarmonicDivergence/HarmonicDivergence.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "be26c66ba0a1bfcb3155a9b397af0d6ac366801b2aaab54f74a45139900873d2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:53:23-04:00"
+  }
+}

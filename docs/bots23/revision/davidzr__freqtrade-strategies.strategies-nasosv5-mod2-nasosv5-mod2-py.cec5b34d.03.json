@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna regla. Las fechas solo aparecen en las firmas de custom_stoploss y confirm_trade_exit. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales salen de populate_buy_trend sobre velas cerradas, con process_only_new_candles = True (línea 132). Se entra a mercado y no hay orden pendiente en NASOSv5PD. El trailing buy de TrailingBuyStrat es otra clase. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, RSI, EWO y pct_change se calculan hacia atrás. Las ventanas rolling (líneas 302-320) no miran al futuro. close_15m llega por merge_informative_pair (líneas 330-331), que alinea con la vela de 15m ya cerrada. repinta no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params (líneas 43-58) heredados por NASOSv5PD: base_nb_candles_buy 20, base_nb_candles_sell 20, low_offset 0.984, low_offset_2 0.901, high_offset 1.01, ewo_high 4.299, ewo_high_2 8.492, ewo_low -8.476, lookback_candles 7, profit_threshold 1.036, rsi_buy 80, rsi_fast_buy 27. Coinciden también los umbrales propios del PD: RSI < 75 (línea 483), RSI < 35 (línea 495) y antipump ±0.15 (línea 303)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 457-514), sin cortos. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son niveles que se evalúan en cada vela, no cruces. tipo_senal estado es correcto. Los operadores coinciden con el código: < en RSI y precio, > en EWO alto, < en EWO bajo, veto con max >= close*1.036 como negación del < (líneas 464-465), y > 0.15 / < -0.15 estrictos (línea 303)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "discrepancia",
+      "detalle": "El filtro del máximo (líneas 345/464-465) es dataframe['close_15m'].rolling(7).max() aplicado sobre el dataframe de 5m. close_15m está fusionado con ffill, así que la ventana son 7 filas de 5m, unos 35 minutos o unas 3 velas distintas de 15m. La ficha lo modela como maximo_n con n = 7 sobre una serie con temporalidad M15, que se leería como 7 velas de 15m (105 minutos). Es una ventana unas tres veces mayor, cambia la condición medida y no está declarada en ambiguedades ni en cambios. Lo demás coincide con el código: EMA(20) para ma_buy y ma_sell (líneas 281, 285), EWO = (EMA50 - EMA200)/low*120 (líneas 30-35, 93-94, 292), RSI 20 y RSI 5 (líneas 295-296), pct_change(8) como ROC(8) en porcentaje, y ventana de 30+300-1 = 329 (líneas 313, 320)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[1].arg.args[*].fuente_lineas",
+      "detalle": "La cita 302-303,312-320 omite las líneas 308-310 (ispumping, rolling(20)), que también forman parte del veto. Queda subsumida en la ventana de 30, así que la señal no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "308-310"
+    },
+    {
+      "campo": "filtros",
+      "detalle": "Las protecciones LowProfitPairs y MaxDrawdown aparecen con parametros vacíos. El código fija sus valores: 60/1/60/-0.05 y 24/1/12/0.2.",
+      "gravedad": "baja",
+      "fuente_lineas": "173-186"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod2-nasosv5-mod2-py.cec5b34d.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:46:53-04:00",
+  "resolucion": null
+}

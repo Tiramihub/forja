@@ -116,3 +116,14 @@ Revisa también:
 
 Discrepar es no coincidir en montable o no, en la pieza que falta, en la regla de entrada o de salida,
 en los parámetros o en «mira el futuro».
+
+## Fase 23, parte B: el bloque `salidas`
+
+La ficha trae el bloque `salidas` (esquema 2). Las comprobaciones son las mismas siete. Lo de las
+salidas va en `otras_discrepancias`, con gravedad `alta` si cambia lo que se mediría:
+
+- el stop, el ROI con todos sus escalones y en fracción, el trailing y sus dos distancias;
+- el árbol de salida por señal;
+- `solo_con_beneficio`, `margen_pct` e `ignorar_roi_con_entrada`;
+- que `otras` recoja `custom_exit`, el `custom_stoploss` activo que no sea fijo y lo demás que no
+  encaja.

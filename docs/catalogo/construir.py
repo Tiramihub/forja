@@ -56,8 +56,25 @@ def _piloto23() -> dict[str, dict]:
     return out
 
 
+def _muestra23b() -> dict[str, dict]:
+    """Lo que dijo la muestra de 40 de freqtrade (fase 23, parte B; esquema 2 y generador nuevo)."""
+    f = DOCS / "bots23" / "muestra40-informe.json"
+    if not f.exists():
+        return {}
+    out: dict[str, dict] = {}
+    for r in leer(f)["filas"]:
+        x = out.setdefault(r["fichero"], {"montable": "no", "piezas": set()})
+        if r.get("cuenta"):
+            x["montable"] = "si"
+        x["piezas"].update(c for c in r.get("causas") or [] if not r.get("cuenta"))
+        if r.get("estado"):
+            x["piezas"].add(r["estado"])
+    return out
+
+
 def de_bots() -> list[dict]:
     piloto = _piloto23()
+    muestra = _muestra23b()
     out = []
     for f in sorted((DOCS / "bots-abiertos" / "extraido").glob("*.jsonl")):
         for linea in f.read_text(encoding="utf-8").splitlines():
@@ -69,15 +86,15 @@ def de_bots() -> list[dict]:
                 if r.get("duplicado_de")
                 else ("nombre" if r.get("mismo_nombre_que") else None)
             )
+            i = f"bots:{r['fuente']}/{r['ruta']}"
             out.append(fila(
-                id=f"bots:{r['fuente']}/{r['ruta']}", coleccion="bots de código abierto", fase="catálogo 2026-11-29",
+                id=i, coleccion="bots de código abierto", fase="catálogo 2026-11-29",
                 nombre=r["nombre"], origen=f"{r['fuente']} ({r['plataforma']})", url=r["url"],
                 temporalidad=r.get("temporalidad"), lado="corto y largo" if r.get("corto") == "True" else None,
                 tipo=r["tipo"], licencia=r["licencia"],
-                montable=(piloto[f"bots:{r['fuente']}/{r['ruta']}"]["montable"] + " (piloto de la fase 23)")
-                if f"bots:{r['fuente']}/{r['ruta']}" in piloto else "sin revisar",
-                motivo=", ".join(sorted(piloto[f"bots:{r['fuente']}/{r['ruta']}"]["piezas"]))
-                if f"bots:{r['fuente']}/{r['ruta']}" in piloto else None,
+                montable=(muestra[i]["montable"] + " (muestra de 40, fase 23B)") if i in muestra
+                else (piloto[i]["montable"] + " (piloto de la fase 23)") if i in piloto else "sin revisar",
+                motivo=", ".join(sorted((muestra.get(i) or piloto.get(i) or {}).get("piezas", []))) or None,
                 estado="sin medir",
                 duplicada=dup, ruta=rel(f)))  # fmt: skip
     return out

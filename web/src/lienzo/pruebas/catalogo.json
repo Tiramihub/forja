@@ -4974,6 +4974,150 @@
   },
   {
    "categoria": "salida",
+   "descripcion": "Objetivo que cambia con el tiempo (el minimal_roi de freqtrade). En cada barra de la estrategia vale el escalón de mayor minutos con apertura ≥ entrada + minutos; su precio es entrada × (1 + pct), o el que deja ese beneficio neto de la comisión de la ficha con neto = si. −1 sale en esa barra a cualquier precio. Con «mantener» cierta en la barra cerrada, no sale por ROI en la siguiente. Se revisa con la base como cualquier objetivo (§7). Pares apagados: (0, 0) (G18).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {
+    "mantener": "senal"
+   },
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "minutos_1": {
+     "descripcion": "Minutos del escalón 1 (0 = apagado)",
+     "max": 1000000,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "minutos_2": {
+     "descripcion": "Minutos del escalón 2 (0 = apagado)",
+     "max": 1000000,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "minutos_3": {
+     "descripcion": "Minutos del escalón 3 (0 = apagado)",
+     "max": 1000000,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "minutos_4": {
+     "descripcion": "Minutos del escalón 4 (0 = apagado)",
+     "max": 1000000,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "minutos_5": {
+     "descripcion": "Minutos del escalón 5 (0 = apagado)",
+     "max": 1000000,
+     "min": 0,
+     "opciones": null,
+     "por_defecto": 0,
+     "tipo": "int"
+    },
+    "neto": {
+     "descripcion": "si: beneficio neto de la comisión de la ficha",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "si",
+      "no"
+     ],
+     "por_defecto": "no",
+     "tipo": "opcion"
+    },
+    "pct_0": {
+     "descripcion": "Beneficio desde la entrada (fracción; −1 = salir)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.05,
+     "tipo": "float"
+    },
+    "pct_1": {
+     "descripcion": "Beneficio del escalón 1 (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "pct_2": {
+     "descripcion": "Beneficio del escalón 2 (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "pct_3": {
+     "descripcion": "Beneficio del escalón 3 (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "pct_4": {
+     "descripcion": "Beneficio del escalón 4 (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "pct_5": {
+     "descripcion": "Beneficio del escalón 5 (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.roi",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Sale en la apertura siguiente a la barra en que la señal es cierta, solo si el beneficio neto de la comisión al cierre de esa barra supera el margen (exit_profit_only con exit_profit_offset de freqtrade).",
+   "entradas": {
+    "orden": "orden",
+    "senal": "senal"
+   },
+   "entradas_opcionales": {},
+   "es_stop": false,
+   "exportable": true,
+   "params": {
+    "margen_pct": {
+     "descripcion": "Beneficio neto mínimo (fracción)",
+     "max": 100.0,
+     "min": -1.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.senal_con_beneficio",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
    "descripcion": "Cierra en la apertura siguiente a la barra en que la señal es cierta.",
    "entradas": {
     "orden": "orden",
@@ -5169,6 +5313,50 @@
    "requiere_stop": false,
    "salidas": {},
    "tipo": "salida.trailing_atr",
+   "variante_confirmada": null
+  },
+  {
+   "categoria": "salida",
+   "descripcion": "Trailing en %, con las dos distancias de freqtrade. Al cierre de cada barra de la estrategia: si el beneficio de ese cierre supera activar_pct, el stop pasa a cierre × (1 − pct) (y solo sube); antes de activar, sin solo_tras_activar, sigue al cierre a la distancia del stop inicial (salida.stop_pct). Actúa desde la barra siguiente: no se mueve con el máximo de la barra (más prudente que freqtrade).",
+   "entradas": {
+    "orden": "orden"
+   },
+   "entradas_opcionales": {},
+   "es_stop": true,
+   "exportable": true,
+   "params": {
+    "activar_pct": {
+     "descripcion": "Beneficio que lo activa (fracción)",
+     "max": 100.0,
+     "min": 0.0,
+     "opciones": null,
+     "por_defecto": 0.0,
+     "tipo": "float"
+    },
+    "pct": {
+     "descripcion": "Distancia tras activar (fracción del cierre)",
+     "max": 1.0,
+     "min": 0.0001,
+     "opciones": null,
+     "por_defecto": 0.02,
+     "tipo": "float"
+    },
+    "solo_tras_activar": {
+     "descripcion": "si: no se mueve antes de activar",
+     "max": null,
+     "min": null,
+     "opciones": [
+      "si",
+      "no"
+     ],
+     "por_defecto": "no",
+     "tipo": "opcion"
+    }
+   },
+   "repinta": false,
+   "requiere_stop": false,
+   "salidas": {},
+   "tipo": "salida.trailing_pct",
    "variante_confirmada": null
   }
  ],

@@ -1,0 +1,78 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única fecha está en custom_sell/custom_stoploss (líneas 433 y 449): compara la fecha de la vela, puesta en UTC, con trade.open_date_utc para localizar la vela de señal. Eso no afecta a la entrada, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade trabaja con velas cerradas. La condición usa la marca de divergencia desplazada una vela (línea 392, shift()) y el filtro Keltner de la vela recién cerrada (líneas 402 y 466-473). Las órdenes de compra son a mercado (línea 243) y no hay órdenes pendientes. process_only_new_candles=False (línea 231) solo hace que se recalcule más a menudo, sin vela en formación. ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "repinta=si con MIRA_FUTURO es correcto. pivot_points escribe el pivote en index-window usando las 5 velas posteriores (líneas 685-698). La divergencia se marca en el índice del propio pivote (líneas 649 y 626-627), así que el shift() de una vela (línea 392) no basta. El bloque 'find last one' (líneas 702-715) marca de forma provisional como pivote la penúltima vela comparándola solo con la última: en vivo, la entrada de la última vela lee justo ese pivote provisional. Los índices negativos de las líneas 653-654 también están descritos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: timeframe '15m' (228), window=5 y fuente Close (667), 5 pivotes previos (653, range(current_index-1, current_index-6, -1)), CMF 20 (294), ATR 14 con exp=False (303), Keltner ATR 10 y EMA 20 con múltiplo 1 (736-740), startup_candle_count 30 (239). Todos coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 390-407). La venta se fija a 0 (líneas 418-422) y no hay lógica de cortos; las divergencias bajistas se calculan pero no se usan. lados_fuente=largo es correcto. El árbol es null por la razón declarada en ambiguedades, y esa razón es cierta: el detector usa bucles con estado sobre pivotes y recta (líneas 528-660)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal=null porque el árbol es null, y la explicación de ambiguedades es cierta. La marca de divergencia solo existe en la vela del pivote (líneas 626-627), es decir, es un evento puntual; el filtro Keltner es un estado de la vela actual."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamientos correctos: divergencia shift(1) (línea 392) y filtro Keltner sin desplazar (línea 402). Keltner = EMA20 ± ATR10 de media simple (qtpylib.atr con exp por defecto, líneas 736-740). El estocástico usa la salida slowk (línea 282) y el MACD la línea macd (línea 290). El árbol es null por la razón declarada en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción dice que compara cada pivote con hasta 5 anteriores y que hay divergencia si además la recta queda limpia. El código hace otra cosa: bullish_divergence_finder devuelve el primer pivote anterior (del más reciente al más antiguo) que cumple la condición precio/indicador opuestos, y solo valida la recta de ese par. Si esa recta falla, no hay divergencia, aunque un pivote más antiguo sí la habría dado. La condición incluye además la divergencia oculta (precio más alto con indicador más bajo); la ficha la recoge solo implícitamente. Esto importa para montar la PIEZA.",
+      "gravedad": "media",
+      "fuente_lineas": "653-659,603-625"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Faltan los periodos de los 11 osciladores, que el código toma por defecto de talib/qtpylib sin argumentos: RSI 14, STOCH 5/3/3 slowk, ROC 10, ULTOSC 7/14/28, AO 5/34, MACD 12/26/9, CCI 14, MFI 14, ADX 14. Forman parte de la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "280-300"
+    },
+    {
+      "campo": "repinta.motivo",
+      "detalle": "Precisión menor: el criterio de pivote no es estricto. check_if_pivot_is_greater_or_less usa < y >, así que los empates cuentan como pivote. No cambia el veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "725-731"
+    },
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge solo_con_beneficio, margen_pct ni ignorar_roi_con_entrada. En el código son sell_profit_only=False e ignore_roi_if_buy_signal=False, y use_sell_signal=True sin señal efectiva. Son los valores neutros, así que no cambia lo medido.",
+      "gravedad": "baja",
+      "fuente_lineas": "234-236"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "Falta una precisión. El stop personalizado solo encuentra la vela si trade.open_date_utc coincide exactamente con el inicio de una vela, lo que ocurre en backtest. Si no la encuentra, devuelve 1 y deja el stop sin cambios, con lo que quedan el -0.5 y el trailing. Tampoco se menciona que custom_sell (líneas 425-440) no devuelve nada.",
+      "gravedad": "baja",
+      "fuente_lineas": "446-460,425-440"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-harmonicdivergence-harmonicdivergence-p.be26c66b.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:03:34-04:00",
+  "resolucion": null
+}

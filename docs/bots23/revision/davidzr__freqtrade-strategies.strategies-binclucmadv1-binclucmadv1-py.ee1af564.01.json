@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es la antigüedad de 280 minutos medida sobre open_date_utc en custom_stoploss (línea 236), que es una duración y no una franja. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend calcula columnas vectorizadas sobre velas de 5m y process_only_new_candles = True (línea 62), así que la decisión se toma al cierre de la vela. No hay órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling y los shift miran atrás (líneas 434-541). El ffill del SSL es causal (línea 26) y el 1h se une con merge_informative_pair (línea 362). El iloc[-1] de las líneas 240 y 260 es la vela analizada actual, y el iloc[-n] de la línea 210 está en custom_stoplossv8, que nunca se llama. repinta no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno contra las líneas 117-131: 0.12, 0.28, 0.36, 0.031, 0.021, 0.264, 0.992, 29, 50.48, 0.01, 67.0, 38.5, 36.0, 2.0 y 0.02 coinciden. Los interruptores v6 y v8 están a True y los v9 a False según buy_params (líneas 70-89), que pisa el default True de las líneas 159-169, como declara la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 684) y no hay lógica corta. lados_fuente largo y árboles null con la explicación declarada son coherentes."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son estados (comparaciones que se mantienen) unidos con O, y la entrada no lleva cruces. Con los árboles en null y el motivo declarado en ambiguedades, que es cierto (volumen, Bollinger del precio típico, SSL), tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los árboles son null por motivos ciertos y declarados. Se comprobaron los periodos citados en la descripción y en ambiguedades: BB20 del precio típico (línea 335), BB40 del cierre (línea 328), EMA5 (línea 349), SSL 20 con ATR 14 en 1h (líneas 22 y 319) y ventanas 2/12/144 de las aperturas. Todos coinciden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La condición v8_3 se describe como «RSI y MFI bajos tras un rebote». El código exige (mín. de las aperturas de 24 barras − cierre)/cierre > 0.01, es decir, que el cierre esté más de un 1 % por debajo de la apertura más baja de las últimas 24 velas. Eso es una caída, no un rebote. Exige además rsi_1h > 67.",
+      "gravedad": "baja",
+      "fuente_lineas": "511-517"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-binclucmadv1-binclucmadv1-py.ee1af564.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:42-04:00",
+  "resolucion": null
+}

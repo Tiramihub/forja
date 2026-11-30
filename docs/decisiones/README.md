@@ -78,3 +78,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0069](0069-fase-21-redes.md) | La fase 21: lo que prometen las redes, medido con la vara de Forja |
 | [0070](0070-fase-22-stop-y-objetivo-en-nivel.md) | La fase 22: stop y objetivo en un precio y beneficio/riesgo mínimo, para medir la CRT del oro; cierra la fase 21 y cambia su convención 1 |
 | [0071](0071-fase-23-bots-abiertos.md) | La fase 23: medir las estrategias de los bots de código abierto; la escalera pasa a la 24 |
+| [0072](0072-fase-23b-salidas-estructuradas.md) | Fase 23, parte B: las salidas de los autores (ROI escalonado, trailing en %, salida solo con beneficio) y el esquema de fichas 2; cambia ADR-0071 |

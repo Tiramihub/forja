@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay referencias a fechas en populate_indicators, populate_buy_trend ni populate_sell_trend (154-189). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade con process_only_new_candles = True (línea 142) la decisión se toma sobre la vela cerrada, y la entrada es a mercado mediante la columna 'buy' (184-187); no hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "SMA, EMA, TRIMA, T3 y KAMA de TA-Lib y el EWO (24-29, 157-166) solo usan la vela actual y las anteriores. No hay shift negativo, y resample_to_interval y resampled_merge están importados (línea 12) pero no se usan. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de buy_params y sell_params del propio código (39-41, 46) pisan los default de los IntParameter y DecimalParameter con load=True: 16, 49, 5.638 y -19.993. Los offsets 0.958 y 1.012 son los default (62-81) y ma_map los captura con .value al definir la clase (97-118). fast_ewo 50 y slow_ewo 200 salen de 88-91. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (186); no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son posiciones relativas (close < media*offset, EWO < low o > high, 175-178) evaluadas en cada vela, sin cruce. tipo_senal 'estado' es correcto. Los operadores estrictos menor y mayor coinciden con < y >."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Las cinco medias usan base_nb_candles_buy = 16 sobre el cierre (158-159), con desplazamiento 0. El EWO es (EMA50 - EMA200)/close*100 (26-28, 166). KAMA de TA-Lib solo recibe timeperiod, con rápida 2 y lenta 30 fijas internas. La estructura Y(O(medias), O(EWO)) equivale por distributividad al O de los cinco Y del código (173-185)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].args[3].a.parametros",
+      "detalle": "T3 se llama con ta.T3(dataframe, 16), así que usa el vfactor por defecto de TA-Lib (0,7). La ficha no lo recoge en los parámetros. No cambia la señal si se monta con el default, pero conviene anotarlo porque es un indicador fuera de catálogo.",
+      "gravedad": "baja",
+      "fuente_lineas": "114,158-159"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-multioffsetlambov0-multioffsetlambov0-p.8aef3c34.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:45:52-04:00",
+  "resolucion": null
+}

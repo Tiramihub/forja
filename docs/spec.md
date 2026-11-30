@@ -367,6 +367,10 @@ de 3 estados, Market Cipher, TDI, WaveTrend, TTM Squeeze, Supertrend con triple 
 dashboard multitemporal y Pattern Scalp. Cada nodo nuevo llega con su prueba de
 lookahead y su plantilla MQL.
 
+**Cambio (ADR-0072):** las salidas de freqtrade: `salida.roi` (objetivo escalonado por minutos
+desde la entrada, neto de comisión, con `mantener`), `salida.trailing_pct` (dos distancias, se mueve con
+el cierre) y `salida.senal_con_beneficio` (salida por señal solo con beneficio). Regla G18.
+
 **Cambio (ADR-0070):** el «stop por estructura» llega como `salida.stop_nivel`, y se añaden
 `salida.objetivo_nivel` (objetivo en un precio del grafo), `guardian.rr_minimo` (no entrar si el
 objetivo queda a menos de N veces el riesgo, con el precio de llenado) y la salida `medio` de
@@ -1432,7 +1436,7 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [x] `salida.stop_nivel`, `salida.objetivo_nivel`, `guardian.rr_minimo` y `nivel.dia.medio`, con
   lookahead, plantilla MQL y golden
 - [x] Hashes, golden y EA de la suite idénticos
-- [ ] Paridad real de la CRT (A y B). **Aparcada (ADR-0071, decisión 1):** se lanza cuando Adrián entre
+- [ ] Paridad real de la CRT (A y B). **Aparcada (decisión 1 del plan de la fase 23, aprobada por Adrián el 2026-11-29):** se lanza cuando Adrián entre
   en MT5 con la contraseña guardada. La fase 22 se cierra con ella pendiente.
 - [x] Registro previo y medida de la CRT en la tabla de la fase 21 (B: factor 0,79 con costes; no
   aguanta)
@@ -1446,6 +1450,15 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [ ] Paso 0: ficheros enteros fijados al commit, triaje con su error, convención, piloto, piezas, tiempo y potencia
 - [ ] Fichas revisadas, grafos del generador determinista y registro previo
 - [ ] La tabla de lo medido (con veto de beta y marca de comparable) y el catálogo único actualizado
+
+> **Cambio (ADR-0072):** parte B de la fase 23, antes de medir: las salidas de los autores
+> (`salida.roi`, `salida.trailing_pct`, `salida.senal_con_beneficio`), el esquema de fichas 2 y
+> `generar_spot_autor`. Plan: `docs/plan-fase-23b.md`.
+
+- [x] ADR-0072 y el plan de la parte B aprobados
+- [x] Los tres nodos con lookahead, MQL, golden y casos de semántica; gemelos con las mismas salidas
+- [x] Esquema 2, generador nuevo y muestra de 40 de freqtrade (6 de 40 montables; `docs/bots23/muestra40.md`)
+- [ ] Paridad real de la familia (aparcada hasta que Adrián entre en MT5)
 
 ### Fase 24: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)
 

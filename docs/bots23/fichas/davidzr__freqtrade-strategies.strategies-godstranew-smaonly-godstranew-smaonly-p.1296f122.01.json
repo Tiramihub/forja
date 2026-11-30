@@ -1,0 +1,230 @@
+{
+  "nombre": "GodStraNew solo SMA: umbrales sobre medias normalizadas",
+  "descripcion": "Solo largos en M5. Cada SMA se reescala entre 0 y 1 con el mínimo y el máximo de toda la serie cargada. Compra cuando se cumplen a la vez tres cosas: el cociente entre la SMA 5 y la SMA 110 reescaladas es menor que 0,3; la SMA 5 reescalada es menor que 0,5; y el cociente entre la SMA 55 y la SMA 100 reescaladas es menor que 0,9. El reescalado usa datos posteriores a cada vela.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "471-484,618-665",
+    "descripcion": "Salida por señal: SMA 15 y SMA 50 reescaladas casi iguales, la SMA 110 reescalada cruza por encima de la SMA 50 reescalada y la SMA 5 reescalada está por debajo de la SMA 110 reescalada, todo a la vez. Además, ROI escalonado y trailing.",
+    "parametros": {
+      "sell_indicator0": "SMA-15",
+      "sell_crossed_indicator0": "SMA-50",
+      "sell_operator0": "=",
+      "sell_indicator1": "SMA-110",
+      "sell_crossed_indicator1": "SMA-50",
+      "sell_operator1": "CA",
+      "sell_indicator2": "SMA-5",
+      "sell_crossed_indicator2": "SMA-110",
+      "sell_operator2": "<"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "550",
+    "descripcion": "Stop del 100 %, que en la práctica equivale a no tener stop.",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "487-492",
+    "descripcion": "ROI escalonado: 28,8 % al entrar, 10,1 % desde el minuto 81, 4,9 % desde el 170 y 0 desde el 491.",
+    "parametros": {
+      "0": 0.288,
+      "81": 0.101,
+      "170": 0.049,
+      "491": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.288
+        },
+        {
+          "minutos": 81,
+          "pct": 0.101
+        },
+        {
+          "minutos": 170,
+          "pct": 0.049
+        },
+        {
+          "minutos": 491,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.323,
+      "activar_pct": 0.388,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal compara SMA reescaladas con el mínimo y el máximo de toda la serie (líneas 251-253 y 618-665), algo que no cabe en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "459",
+      "nombre": "buy_indicator0",
+      "valor": "SMA-5",
+      "nota": "De buy_params, que pisa el valor por defecto"
+    },
+    {
+      "fuente_lineas": "456",
+      "nombre": "buy_crossed_indicator0",
+      "valor": "SMA-110",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "462",
+      "nombre": "buy_operator0",
+      "valor": "/<R",
+      "nota": "Cociente menor que el umbral; de buy_params"
+    },
+    {
+      "fuente_lineas": "465",
+      "nombre": "buy_real_num0",
+      "valor": 0.3,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "460",
+      "nombre": "buy_indicator1",
+      "valor": "SMA-5",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "457",
+      "nombre": "buy_crossed_indicator1",
+      "valor": "SMA-6",
+      "nota": "De buy_params; el operador <R no la usa en la comparación"
+    },
+    {
+      "fuente_lineas": "463",
+      "nombre": "buy_operator1",
+      "valor": "<R",
+      "nota": "Indicador menor que el umbral; de buy_params"
+    },
+    {
+      "fuente_lineas": "466",
+      "nombre": "buy_real_num1",
+      "valor": 0.5,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "461",
+      "nombre": "buy_indicator2",
+      "valor": "SMA-55",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "458",
+      "nombre": "buy_crossed_indicator2",
+      "valor": "SMA-100",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "464",
+      "nombre": "buy_operator2",
+      "valor": "/<R",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "467",
+      "nombre": "buy_real_num2",
+      "valor": 0.9,
+      "nota": "De buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: las líneas 251-253, aplicadas en las líneas 283-290, reescalan cada SMA con el mínimo y el máximo de toda la serie, incluidas las velas posteriores. El valor pasado cambia al llegar datos nuevos."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La normalización con el mínimo y el máximo de toda la serie cargada (líneas 251-253, 282-290) no cabe en el vocabulario y su resultado depende del tramo de datos; las tres condiciones de entrada la usan (líneas 363-386, 569-607)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mínimo-máximo sobre toda la serie (mira el futuro). PIEZA: salida por señal sobre medias normalizadas con igualdad aproximada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-godstranew-smaonly-godstranew-smaonly-p.1296f122.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/GodStraNew_SMAonly/GodStraNew_SMAonly.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1296f122f1cb47ced9d1092add834127a5c65c1f5b16e55c17cb915ea97feffd",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:52:52-04:00"
+  }
+}

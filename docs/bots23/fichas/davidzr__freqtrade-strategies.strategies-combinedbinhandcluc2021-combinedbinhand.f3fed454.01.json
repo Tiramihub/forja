@@ -1,0 +1,234 @@
+{
+  "nombre": "Combinada BinHV45, Cluc y BBRSI (solo largos)",
+  "descripcion": "Compra en M5 si se cumple cualquiera de tres patrones de sobreventa. (1) Caída brusca bajo la banda inferior previa de Bollinger (40, 2) del cierre: semiancho de banda mayor que el 0,8 % del cierre, cambio de cierre mayor que el 1,75 %, mecha inferior menor que un cuarto del semiancho y cierre no superior al anterior. (2) Cierre bajo la EMA 50 y bajo el 98,5 % de la banda inferior (20, 2) del precio típico, con volumen menor que 20 veces la media de 30 velas de la vela anterior. (3) RSI 14 menor que 12 y cierre bajo la banda inferior (20, 4) del precio típico.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "48,50,87-92",
+    "descripcion": "Vende cuando el cierre supera la media de 20 velas del precio típico (banda central de Bollinger).",
+    "parametros": {
+      "periodo": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31",
+    "descripcion": "Stop fijo del 9 %.",
+    "parametros": {
+      "stoploss": -0.09
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-28",
+    "descripcion": "ROI escalonado: 8,88 % desde el inicio, 6,115 % a los 21 min, 2,667 % a los 60 min y 0 % a los 80 min.",
+    "parametros": {
+      "0": 0.0888,
+      "21": 0.06115,
+      "60": 0.02667,
+      "80": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.09,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.0888
+        },
+        {
+          "minutos": 21,
+          "pct": 0.06115
+        },
+        {
+          "minutos": 60,
+          "pct": 0.02667
+        },
+        {
+          "minutos": 80,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal cuando el cierre supera la media de 20 velas del precio típico (líneas 48, 50 y 87-92): no cabe en el vocabulario porque la media no es del cierre."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "bb_binh_ventana",
+      "valor": 40,
+      "nota": "Bollinger sobre el cierre (BinHV45)"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "bb_binh_desviaciones",
+      "valor": 2,
+      "nota": "BinHV45"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "bbdelta_min",
+      "valor": 0.008,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "closedelta_min",
+      "valor": 0.0175,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "cola_max",
+      "valor": 0.25,
+      "nota": "Fracción de bbdelta"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "bb_cluc_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "bb_cluc_desviaciones",
+      "valor": 2,
+      "nota": "Precio típico"
+    },
+    {
+      "fuente_lineas": "72",
+      "nombre": "factor_banda_cluc",
+      "valor": 0.985,
+      "nota": "Multiplica la banda inferior"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "ema_periodo",
+      "valor": 50,
+      "nota": "La columna se llama ema100 pero el periodo es 50"
+    },
+    {
+      "fuente_lineas": "52,73",
+      "nombre": "volumen_media_ventana",
+      "valor": 30,
+      "nota": "Media del volumen, desplazada una vela"
+    },
+    {
+      "fuente_lineas": "73",
+      "nombre": "volumen_multiplo",
+      "valor": 20,
+      "nota": "Tope de volumen frente a la media"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "rsi_umbral",
+      "valor": 12,
+      "nota": "BBRSI"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "bb_rsi_desviaciones",
+      "valor": 4,
+      "nota": "Ventana 20 sobre el precio típico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los desplazamientos de las líneas 45, 62, 66, 67 y 73 son hacia atrás y las ventanas móviles (líneas 11-12, 48, 52, 55) no están centradas."
+  },
+  "cambios": [
+    "Las bandas de Bollinger de la fuente usan la ventana móvil de pandas o qtpylib (líneas 11-12, 48 y 55), cuya desviación típica es muestral; puede diferir de la del catálogo."
+  ],
+  "ambiguedades": [
+    "Las ramas Cluc y BBRSI usan Bollinger sobre el precio típico (líneas 48, 55, 72 y 78), que no se puede expresar con el vocabulario.",
+    "La rama Cluc compara el volumen con 20 veces su media de 30 velas desplazada una (líneas 52 y 73), condición de volumen fuera del vocabulario.",
+    "Las tres ramas se unen con un O (líneas 61-79), así que la entrada no puede escribirse solo con la rama BinHV45 y el árbol queda vacío."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida por señal, incluida su banda central). PIEZA: condición de volumen frente a su media móvil.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluc2021-combinedbinhand.f3fed454.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndCluc2021/CombinedBinHAndCluc2021.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "f3fed45418a98317fd2c1f81658fe3991e323b30a2b7e98f6f81a9200d953e33",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:51:08-04:00"
+  }
+}

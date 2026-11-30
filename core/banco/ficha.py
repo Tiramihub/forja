@@ -310,6 +310,83 @@ class Montable(_M):
         return self
 
 
+# --- Salidas estructuradas (esquema 2, fase 23 parte B, ADR-0072) ---------------------------
+
+
+class Escalon(_M):
+    minutos: int = Field(ge=0, le=1_000_000)
+    pct: float = Field(ge=-1.0, le=100.0)  # fracción (0,02 = 2 %); -1 = salir a cualquier precio
+
+
+class StopAutor(_M):
+    tipo: Literal["pct", "atr", "nivel", "ninguno"]
+    valor: float | None = Field(default=None, gt=0.0)  # pct: fracción (0,10 = 10 %); atr: múltiplo
+    periodo_atr: int | None = Field(default=None, ge=1, le=1000)
+    nivel_largo: Operando | None = None  # tipo nivel: el precio del stop de los largos
+    nivel_corto: Operando | None = None
+
+    @model_validator(mode="after")
+    def _coherente(self) -> StopAutor:
+        if self.tipo == "nivel":
+            if self.nivel_largo is None and self.nivel_corto is None:
+                raise ValueError("el stop en un nivel necesita el nivel de algún lado")
+        elif self.nivel_largo is not None or self.nivel_corto is not None:
+            raise ValueError("nivel_largo y nivel_corto solo van con el stop en un nivel")
+        if self.tipo in ("pct", "atr") and self.valor is None:
+            raise ValueError("el stop necesita su valor")
+        if self.tipo == "atr" and self.periodo_atr is None:
+            raise ValueError("el stop en ATR necesita su periodo")
+        return self
+
+
+class ObjetivoAutor(_M):
+    tipo: Literal["roi", "atr", "r", "ninguno"]
+    escalones: list[Escalon] = Field(default_factory=list, max_length=6)
+    neto: bool = False
+    valor: float | None = Field(default=None, gt=0.0)
+    periodo_atr: int | None = Field(default=None, ge=1, le=1000)
+
+    @model_validator(mode="after")
+    def _coherente(self) -> ObjetivoAutor:
+        if self.tipo == "roi":
+            if not self.escalones:
+                raise ValueError("el ROI necesita al menos un escalón")
+            m = [e.minutos for e in self.escalones]
+            if m != sorted(m) or len(set(m)) != len(m):
+                raise ValueError("los minutos de los escalones crecen estrictamente")
+        elif self.tipo in ("atr", "r") and self.valor is None:
+            raise ValueError("el objetivo necesita su valor")
+        if self.tipo == "atr" and self.periodo_atr is None:
+            raise ValueError("el objetivo en ATR necesita su periodo")
+        return self
+
+
+class TrailingAutor(_M):
+    pct: float = Field(gt=0.0, le=1.0)  # distancia tras activar (fracción)
+    activar_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    solo_tras_activar: bool = False
+
+
+class SalidaPorSenal(_M):
+    arbol_largo: Condicion | None = None  # cierra los largos
+    arbol_corto: Condicion | None = None  # cierra los cortos
+    solo_con_beneficio: bool = False
+    margen_pct: float = Field(default=0.0, ge=-1.0, le=100.0)
+    ignorar_roi_con_entrada: bool = False
+
+
+class Salidas(_M):
+    """Las salidas del autor, estructuradas. `otras` (texto) bloquea el montaje: es lo que no
+    encaja (una salida personalizada por código, un stop dinámico) con la pieza que falta."""
+
+    stop: StopAutor = StopAutor(tipo="ninguno")
+    objetivo: ObjetivoAutor = ObjetivoAutor(tipo="ninguno")
+    trailing: TrailingAutor | None = None
+    salida_por_senal: SalidaPorSenal | None = None
+    tiempo_barras: int | None = Field(default=None, ge=1, le=100_000)
+    otras: list[str] = Field(default_factory=list)
+
+
 class FichaBase(_M):
     """Lo que escribe el modelo (sin id, fuente ni procedencia, que pone el lanzador)."""
 
@@ -322,6 +399,7 @@ class FichaBase(_M):
     salida: TextoLigero | None = None
     stop: TextoLigero | None = None
     objetivo: TextoLigero | None = None
+    salidas: Salidas | None = None  # esquema 2 (ADR-0072): manda sobre salida, stop y objetivo
     filtros: list[TextoLigero] = Field(default_factory=list)
     temporalidad: Temporalidad | None = None
     clase_activo: ClaseActivo
@@ -398,6 +476,8 @@ class FichaBase(_M):
             out.append("entra con orden pendiente en un nivel (no equivalente)")
         if self.entrada_larga is None and self.entrada_corta is None:
             out.append("sin árbol de entrada")
+        if lado == "spot" and self.salidas is not None and self.salidas.otras:
+            out.append("salidas que no encajan (otras)")
         return out
 
 
@@ -441,7 +521,7 @@ class Procedencia(_M):
 
 
 class Ficha(FichaBase):
-    version_esquema: Literal[1] = VERSION_ESQUEMA
+    version_esquema: Literal[1, 2] = VERSION_ESQUEMA
     id: str
     fuente: Fuente
     procedencia: Procedencia | None = None
@@ -452,6 +532,18 @@ class Ficha(FichaBase):
         if not _PATRON_ID.match(v):
             raise ValueError("id: letras, dígitos, punto, guion y guion bajo (3 a 151)")
         return v
+
+    @model_validator(mode="after")
+    def _version(self) -> Ficha:
+        # Esquema 2 (ADR-0072) si y solo si trae las salidas estructuradas.
+        if (self.salidas is not None) != (self.version_esquema == 2):
+            raise ValueError("version_esquema 2 si y solo si hay bloque salidas")
+        return self
+
+
+def version_de(f: FichaBase) -> Literal[1, 2]:
+    """La versión del esquema que corresponde a la ficha: 2 si trae el bloque `salidas`."""
+    return 2 if f.salidas is not None else 1
 
 
 class RespuestaFichas(_M):

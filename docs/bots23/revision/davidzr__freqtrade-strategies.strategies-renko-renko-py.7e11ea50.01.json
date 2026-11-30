@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La columna 'date' solo sirve para agrupar ladrillos y localizar filas (líneas 45, 84, 94-100), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade que calcula sobre velas de 15m cerradas, con el close de cada fila (líneas 42-50). No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La línea 28 calcula np.mean del ATR de toda la serie, futuro incluido, y la usa como tamaño inicial de ladrillo (líneas 38 y 43). Como los ladrillos son dependientes de la trayectoria, eso se arrastra. La marca 'si' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: ATR timeperiod=5 (línea 27), continuación con bricks>=1 / <=-1 (líneas 52 y 65), giro con <=-2 / >=2 (líneas 57 y 70), sell_profit_offset 0.1 (línea 22), stoploss -100 (línea 16) y ROI {'0': 100} (líneas 12-14)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo marca 'buy' y 'sell' y no hay can_short (líneas 91-103), así que es solo largo. El árbol es null y la explicación de que el Renko con estado entre barras no cabe en el vocabulario es cierta (líneas 42-82)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol null y está justificado. La descripción es fiel: compra con trend True tanto si previous-trend es False como si es True (líneas 93-98). La venta va en el else del segundo if (líneas 99-101) y deja compra y venta a la vez en el giro; está declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado: ATR(5) en M15 (líneas 18 y 27); previous-trend es shift(1) sobre la tabla de ladrillos agrupada por fecha (líneas 84-86). Que la fila anterior sea el ladrillo anterior y no la vela está declarado en ambiguedades. Con el árbol null, no hay desplazamientos que contrastar."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-renko-renko-py.7e11ea50.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:49:53-04:00",
+  "resolucion": null
+}

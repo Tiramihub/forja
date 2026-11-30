@@ -1,0 +1,219 @@
+{
+  "nombre": "NostalgiaForInfinityV3: diez patrones de compra en retroceso (5m con filtro 1h)",
+  "descripcion": "Compra si se cumple cualquiera de diez patrones, todos activos por defecto, en velas de 5m. Combinan filtros de tendencia (EMA y SMA de 5m y 1h) con un límite a la caída reciente desde las aperturas y con gatillos de retroceso: RSI y MFI bajos, cierre bajo la banda inferior de Bollinger, separación entre EMA 26 y 12, un patrón sobre Bollinger 40 y medias tipo Alligator alineadas al alza. Ocho patrones limitan además el volumen frente a su media reciente. Solo largos. Sale por señal, por una función propia según beneficio e indicadores, o por un stop y un ROI muy lejanos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "222-247,567-663",
+    "descripcion": "Ocho condiciones de venta unidas por O (RSI alto, cierres sobre la banda superior, posición frente a las EMA, cruce de EMA 12 bajo EMA 26) y una función de salida propia que combina beneficio actual con RSI, EMA 200, SMA 200 descendente y retroceso desde el máximo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "44",
+    "descripcion": "Stop del 99 %, desactivado en la práctica.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "40-42",
+    "descripcion": "ROI único de 10 (1000 %) desde el minuto 0, inalcanzable en la práctica.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal no cabe: las condiciones 1, 2 y 8 usan la banda superior de Bollinger calculada sobre el precio típico (de 5m y de 1h), líneas 271-274, 288-291 y 570-655.",
+      "Salida personalizada (custom_sell) por tramos de beneficio actual combinados con RSI, cierre bajo EMA 200 o SMA 200 descendente, líneas 222-240.",
+      "Salida personalizada de seguimiento que compara la diferencia entre el precio máximo y el de apertura, dividida por 100, con el beneficio más un margen; depende de la escala del precio, líneas 242-245."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "82-95",
+      "nombre": "buy_condition_1..10_enable",
+      "valor": true,
+      "nota": "Los diez patrones activos, según buy_params"
+    },
+    {
+      "fuente_lineas": "97-108",
+      "nombre": "sell_condition_1..8_enable",
+      "valor": true,
+      "nota": "Según sell_params"
+    },
+    {
+      "fuente_lineas": "125,325",
+      "nombre": "buy_dip_threshold_0",
+      "valor": 0.03,
+      "nota": "default; caída de la apertura al cierre de la vela"
+    },
+    {
+      "fuente_lineas": "126,326",
+      "nombre": "buy_dip_threshold_1",
+      "valor": 0.12,
+      "nota": "default; ventana de 2 velas"
+    },
+    {
+      "fuente_lineas": "127,327",
+      "nombre": "buy_dip_threshold_2",
+      "valor": 0.3,
+      "nota": "default; ventana de 12 velas"
+    },
+    {
+      "fuente_lineas": "128,328",
+      "nombre": "buy_dip_threshold_3",
+      "valor": 0.4,
+      "nota": "default; ventana de 144 velas"
+    },
+    {
+      "fuente_lineas": "130-135",
+      "nombre": "patrón 1: volumen y umbrales",
+      "valor": "2.0 / 0.029 / 45.25 / 85.06 / 36.64 / 45.25",
+      "nota": "default; en orden: volumen, subida mínima, RSI 1h mínimo, RSI 1h máximo, RSI, MFI"
+    },
+    {
+      "fuente_lineas": "137-142",
+      "nombre": "patrón 2: volumen y umbrales",
+      "valor": "2.96 / 0.006 / 63.91 / 89.94 / 38.69 / 53.89",
+      "nota": "default; en orden: volumen, distancia a EMA 200, RSI 1h mínimo, RSI 1h máximo, diferencia de RSI, MFI"
+    },
+    {
+      "fuente_lineas": "144-146",
+      "nombre": "patrón 3: bbdelta, closedelta, cola",
+      "valor": "0.057 / 0.023 / 0.418",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "148-149",
+      "nombre": "patrón 4: factor de banda inferior, factor de volumen",
+      "valor": "0.98 / 24",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "151-158",
+      "nombre": "patrones 5, 6 y 7: volumen y separación de EMA",
+      "valor": "4.12/0.019, 1.48/0.033, 7.04/0.02",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "159-161",
+      "nombre": "buy_rsi_7 y buy_rsi_8",
+      "valor": "41.09 / 46.0",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "163-164",
+      "nombre": "patrón 9: volumen y factor de banda",
+      "valor": "17.0 / 0.98",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "166-168",
+      "nombre": "patrón 10: volumen, factor de banda, RSI 1h",
+      "valor": "9.6 / 0.994 / 30.2",
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Las ventanas y desplazamientos miran hacia atrás (líneas 284-328), el par de 1h se une con merge_informative_pair (línea 335) y el iloc[-1] de la línea 225 está en la salida personalizada, donde es la vela actual."
+  },
+  "cambios": [
+    "Se omiten las guardas de volumen mayor que cero.",
+    "Los desplazamientos sobre columnas de 1h (sma_200_1h con 24, líneas 351, 376, 459) se cuentan en velas de 5m ya unidas, es decir unas 2 horas y no 24."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de diez patrones (líneas 559-563) y no cabe entera en el vocabulario: los patrones 1, 2, 4, 5, 6, 7, 9 y 10 comparan el volumen con su media reciente (líneas 355, 380, 430, 444, 463, 484, 534, 550).",
+    "Los patrones 2, 4, 5, 6, 9 y 10 usan la banda inferior de Bollinger sobre el precio típico (líneas 288-291, 387, 429, 449, 468, 537, 553), que no se puede expresar con la del cierre."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de volumen frente a su media móvil. PIEZA: Bollinger sobre el precio típico. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv3-nostalgiaforinfi.46c2fc7f.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV3/NostalgiaForInfinityV3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "46c2fc7f57c8dd6d92cfeed3f0cd4bd2b5633f1138f513cdef32433512d26d14",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:56:12-04:00"
+  }
+}

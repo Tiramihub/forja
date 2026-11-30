@@ -30,6 +30,22 @@ __all__ = ["ErrorExportacion", "generar", "grafo_de_mq"]
 GENERADOR_VERSION = "0.2.0"
 PLANTILLAS = Path(__file__).resolve().parents[2] / "mql" / "templates"
 LENGUAJES = ("mql5", "mql4")
+# Nodos con su paridad real con el Strategy Tester aún pendiente (aparcada: ADR-0072, decisión 3).
+# La exportación los genera, pero avisa.
+SIN_PARIDAD_REAL = frozenset({"salida.roi", "salida.trailing_pct", "salida.senal_con_beneficio"})
+
+
+def aviso_paridad(grafo: Any) -> str | None:
+    """El aviso de exportar un grafo con nodos sin paridad real todavía, o None."""
+    sin = sorted({n.tipo for n in grafo.nodos} & SIN_PARIDAD_REAL)
+    if not sin:
+        return None
+    return (
+        f"aviso: {', '.join(sin)} aún no tienen paridad real con el Strategy Tester "
+        "(aparcada hasta entrar en MT5, ADR-0072): el EA puede no reproducir el motor"
+    )
+
+
 # Solo las de ventana: una EMA o una SMMA necesitarían toda la historia del otro indicador.
 MEDIAS_SOBRE_ARRAY = ("indicador.sma", "indicador.lwma")
 INICIO_GRAFO = "// forja-grafo-inicio"
@@ -216,6 +232,10 @@ def generar(grafo: Grafo, lenguaje: str = "mql5", auxiliar: dict[str, Any] | Non
         raise ErrorExportacion("un gestor solo se exporta a MQL5, de momento")
     if lenguaje == "mql4" and any(o.sanador for o in ea.ordenes):
         raise ErrorExportacion("el Self-Healer solo se exporta a MQL5, de momento")
+    if lenguaje == "mql4" and (ea.usa_roi or ea.usa_trailing_pct or ea.usa_beneficio):
+        raise ErrorExportacion(
+            "las salidas de freqtrade (ADR-0072): solo se exporta a MQL5, de momento"
+        )
     if lenguaje == "mql4" and any(n.tipo == "ia.lstm" for n in ea.series):
         raise ErrorExportacion("el LSTM solo se exporta a MQL5: corre como ONNX (ADR-0047)")
     # Cada EA tiene sus números mágicos, sacados de su lógica: nada que dependa de la máquina.

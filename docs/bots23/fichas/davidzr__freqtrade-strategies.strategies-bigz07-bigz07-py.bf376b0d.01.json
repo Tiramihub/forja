@@ -1,0 +1,244 @@
+{
+  "nombre": "BigZ07: compra de caídas con 14 condiciones alternativas",
+  "descripcion": "Solo largos en M5: compra si se cumple cualquiera de 14 condiciones, todas activas por defecto. La mayoría busca caídas: cierre bajo la banda inferior de Bollinger (precio típico), RSI bajo en M5 o H1, o EMA26 muy por encima de EMA12. Otras exigen CMF muy negativo, una caída frente a la apertura de 3 velas antes, o un giro con histograma MACD positivo. Varias piden además el cierre sobre la EMA200 de M5 y/o H1 y límites al volumen (media de 48 velas frente a la de 48 velas antes, y volumen frente al de la vela anterior).",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "60-65,74-77,161-182,557-566",
+    "descripcion": "Salida por ROI escalonado. La función de venta propia y la confirmación de salida no alteran nada, y la tendencia de venta escribe 0, así que no genera señal.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "68,86,195-230",
+    "descripcion": "Stop fijo del 99 % y stop dinámico por código: tras 50 minutos en pérdida puede apretarse al 10 % o al 1 % según el RSI de H1, la EMA200 de H1 y la caída del precio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "use_custom_stoploss": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65",
+    "descripcion": "ROI: 2,8 % al entrar, 1,8 % desde el minuto 10, 0,5 % desde el 40 y 1,8 % desde el 180.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "40": 0.005,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 86 y 195-230): con pérdida y pasados 50 minutos ajusta el stop según el RSI de H1, la apertura de H1 frente a su EMA200 y la caída del precio respecto a la apertura de una vela anterior."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "102-138",
+      "nombre": "buy_condition_0_enable .. buy_condition_13_enable",
+      "valor": true,
+      "nota": "Las 14 activas según buy_params"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.989,
+      "nota": "default; no figura en buy_params"
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "143",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "144",
+      "nombre": "buy_volume_drop_1",
+      "valor": 3.8,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "146",
+      "nombre": "buy_volume_drop_3",
+      "valor": 2.7,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "149",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_rsi_1h_5",
+      "valor": 39.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "156",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "158",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: líneas 247-250, las bandas de H1 se calculan con datos de M5 y se asignan por índice de fila; según el inicio de cada serie, una fila de H1 puede recibir datos posteriores (se usan en la 537). Líneas 210-212: custom_stoploss toma una vela por posición desde el final, que en backtest puede no ser la de ese momento. Los iloc[-1] de 168 y 185 son inalcanzables."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten.",
+    "La tendencia de venta asigna 0 y no produce salida por señal."
+  ],
+  "ambiguedades": [
+    "Las condiciones sobre el volumen (líneas 305-306, 325-327, 373-374, 390-392, 407-409, 424-426, 440-442, 459-461, 477-479, 494-496, 510, 524-526) no caben en el vocabulario; como las condiciones se unen con O (líneas 549-553), el árbol largo completo queda sin expresar.",
+    "El CMF de 20 velas de la condición 13 (líneas 276-277, 302, 568-573) no está en el catálogo.",
+    "Las bandas de Bollinger se calculan sobre el precio típico, no sobre el cierre (línea 256).",
+    "bb_lowerband_1h no es una banda de H1: se calcula con datos de M5 y se alinea por índice con las velas de H1 (líneas 247-250, 537)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre volumen (media de 48 velas frente a su valor 48 velas antes y volumen frente al de la vela anterior). PIEZA: indicador CMF (Chaikin Money Flow) de 20 velas. PIEZA: Bollinger sobre precio típico. PIEZA: bandas de H1 calculadas con datos de M5 alineados por índice. PIEZA: salida por custom_stoploss escrito en código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bigz07-bigz07-py.bf376b0d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BigZ07/BigZ07.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "bf376b0da2ee27d3411e0aa0e9cd1b66d2eaf8c67a2df7d8f2bb45195dc9f407",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:49:31-04:00"
+  }
+}

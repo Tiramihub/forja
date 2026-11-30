@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. current_time y open_date_utc (líneas 170-178) solo se usan para medir la duración de la operación en el stop personalizado, que está fuera del alcance de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las entradas salen de populate_buy_trend (líneas 247-382) sobre el dataframe de velas cerradas de freqtrade y no se lee ningún precio en vivo. process_only_new_candles=False (línea 99) solo repite el cálculo sobre los mismos datos. Las órdenes son a mercado (líneas 105-110) y no hay órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El ffill del SSL (línea 63) solo arrastra estados pasados. El par de 1h se une con merge_informative_pair y ffill (línea 240), que alinea la vela horaria ya cerrada. Los shift son positivos (lecturas del pasado). El iloc negativo de la línea 180 está en el stop, fuera de la entrada. Marca repinta 'no' con MIRA_FUTURO justificada correctamente."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con sus líneas: safe_1 0.99 (144), safe_2 0.982 (145), volume_pump 0.4 (148), volume_drop 4 (149), rsi_1h_1..4 16.5/15/20/35 (151-154), rsi_1..3 28/10/14.2 (156-158), macd_1/2 0.02/0.03 (160-161), constante 43.276 (378), SSL 20 (209), EMA5 (230). Los enables de buy_params (115-125) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y no existe lógica de cortos (INTERFACE_VERSION 2, sin can_short). lados_fuente 'largo' es correcto. entrada_larga es null, y el motivo declarado en ambiguedades es cierto: hay condiciones de volumen y SSL fuera del vocabulario, unidas con O."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol no se expresa, y la ficha explica por qué. El motivo es cierto: los diez bloques son estados (comparaciones < y > sin cruces) unidos con O, y algunos usan piezas que faltan en el vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y un motivo cierto, la comprobación es ok. Las citas de la descripción coinciden: BB(20,2) sobre precio típico (217), EMA200/26/12 y EMA5 (224-230), RSI14 (233), EMA50/200 y RSI14 de 1h (203-206), SSL(20) con ATR14 de 1h (59, 209), volumen medio 30 con shift(30) y volumen frente a shift(1), y tamaño de vela frente al ancho de banda con shift(2) (258-262)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros omite periodos que fijan la entrada: EMA200, EMA26, EMA12, RSI14, BB 20/2, media de volumen 30 con shift 30, EMA50 y EMA200 de 1h, y ATR14 del SSL. También omite la constante 1/100 que multiplica a la apertura en la condición de la vela anterior de los bloques 5-7. Solo aparecen en la descripción o en ninguna parte. No cambia la señal porque el árbol es null.",
+      "gravedad": "baja",
+      "fuente_lineas": "203-206,217-233,312,326,340"
+    },
+    {
+      "campo": "salidas.salida_por_senal.margen_pct",
+      "detalle": "margen_pct 0.001 copia sell_profit_offset (línea 86). En freqtrade ese margen solo actúa con sell_profit_only=True, que aquí es False (línea 85), así que en la práctica no tiene efecto. Conviene anotarlo para no aplicarlo.",
+      "gravedad": "baja",
+      "fuente_lineas": "85-86"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhclucandmadv9-combinedbinhcl.3a3c2c36.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:09-04:00",
+  "resolucion": null
+}

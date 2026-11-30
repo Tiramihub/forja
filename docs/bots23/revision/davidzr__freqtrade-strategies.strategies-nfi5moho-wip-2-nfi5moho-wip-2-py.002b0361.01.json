@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La única dependencia temporal es la unión de H1 con merge_informative_pair (línea 650), y la ficha deja zona_horaria en null con razón."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend es vectorial sobre velas cerradas y process_only_new_candles = True (línea 223), así que cierre_barra es correcto. Las órdenes 'limit' de order_types (líneas 52-58) son el tipo de orden de freqtrade, no un nivel pendiente distinto del cierre."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Ningún indicador de entrada mira al futuro. EMA/SMA/RSI/MFI/Bollinger/chopiness/EWO usan ventanas hacia atrás (líneas 576-643). Los datos de H1 se unen con merge_informative_pair y ffill (línea 650). Los shift son positivos. El iloc[-1] de la línea 490 está en custom_sell, como dice la ficha. repinta = no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno. base_nb_candles_buy = 20 (línea 146): la cadena de triple comilla de las líneas 88-99 se concatena con la clave de la línea 100, que pasa a tener otro nombre, así que el 72 no se carga. low_offset = 0.958 (líneas 150-166): ma_map copia .value al definir la clase, en las líneas 184-205. ewo_low -11.101 y ewo_high 3.319 vienen de buy_params (líneas 103-104), que sí se carga sobre los DecimalParameter de las líneas 171-174. fast_ewo 50 y slow_ewo 200 (líneas 176 y 178). buy_chop_min_19 58.2 y buy_rsi_1h_min_19 65.3 (líneas 101-102). Las 21 condiciones están activas (líneas 65-85)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 658-1081) y no existe lógica corta, así que lados_fuente = largo es correcto. Árboles en null por la razón declarada en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null con árbol null explicado. Es cierto que la unión (O) de la línea 1077 incluye bloques con volumen frente a su media o a la barra anterior, y Bollinger sobre el precio típico (líneas 584-587). Está declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con árbol null, comprobé lo que afirma la descripción. La media de los bloques extra es de 20 barras (línea 639) por 0.958 (línea 640), con comparación estricta (línea 1067). El EWO es EMA50-EMA200 dividido por el cierre ×100 (líneas 608 y 1183-1187), con < ewo_low o > ewo_high (líneas 1069-1070). Las citas de volumen (689 … 1055) y de Bollinger típica (695 … 1003) corresponden a las líneas reales."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas (ignorar_roi_con_entrada / solo_con_beneficio / margen_pct)",
+      "detalle": "El bloque salidas no recoge ignorar_roi_con_entrada = true (línea 228) ni solo_con_beneficio = false (línea 227). Lo primero solo aparece en `cambios`, que está reservado a la convención de Forja. Un lector del bloque salidas aplicaría el ROI aunque siga la señal de compra.",
+      "gravedad": "media",
+      "fuente_lineas": "226-228"
+    },
+    {
+      "campo": "filtros[1].descripcion",
+      "detalle": "La protección contra subidas no es solo el rango frente a un umbral. Es una O con una segunda condición: el rango dividido por pump_pull_threshold debe superar el cierre actual menos el mínimo de la ventana. La descripción omite esa alternativa.",
+      "gravedad": "baja",
+      "fuente_lineas": "560-570"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi5moho-wip-2-nfi5moho-wip-2-py.002b0361.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:47:58-04:00",
+  "resolucion": null
+}

@@ -138,6 +138,8 @@ PRECIOS_PROPIOS = {
     "filtro.regimen_hmm": ("close",),
     "guardian.anomalias": ("high", "low", "close"),
     "salida.trailing_atr": ("close",),
+    "salida.trailing_pct": ("close",),  # ADR-0072
+    "salida.senal_con_beneficio": ("close",),
     "gestion.trailing": ("close",),
 }
 AUXILIARES = frozenset(
@@ -228,6 +230,27 @@ class EaIR:
     ventanas: list[str]  # inputs que se suman a la profundidad al iniciar
     magico: int
     gestion: list[NodoIR] = field(default_factory=list)  # si no está vacío, el EA es un gestor
+
+    @property
+    def usa_roi(self) -> bool:
+        """Alguna orden con salida.roi (ADR-0072)."""
+        return any(o.objetivo is not None and o.objetivo.tipo == "salida.roi" for o in self.ordenes)
+
+    @property
+    def usa_trailing_pct(self) -> bool:
+        """Alguna orden con salida.trailing_pct (ADR-0072)."""
+        return any(
+            o.trailing is not None and o.trailing.tipo == "salida.trailing_pct"
+            for o in self.ordenes
+        )
+
+    @property
+    def usa_beneficio(self) -> bool:
+        """Alguna orden con salida.senal_con_beneficio (ADR-0072)."""
+        return any(
+            o.contraria is not None and o.contraria.tipo == "salida.senal_con_beneficio"
+            for o in self.ordenes
+        )
 
     @property
     def usa_niveles(self) -> bool:
@@ -377,13 +400,14 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
                     "salida.objetivo_atr",
                     "salida.objetivo_r",
                     "salida.objetivo_nivel",
+                    "salida.roi",
                 ),
-                trailing=uno("salida.trailing_atr"),
+                trailing=uno("salida.trailing_atr", "salida.trailing_pct"),
                 breakeven=uno("salida.breakeven"),
                 parcial=uno("salida.parcial"),
                 tiempo=uno("salida.tiempo"),
                 viernes=uno("salida.cierre_viernes"),
-                contraria=uno("salida.senal_contraria"),
+                contraria=uno("salida.senal_contraria", "salida.senal_con_beneficio"),
                 perdidas=uno("guardian.pausa_perdidas"),
                 drawdown=uno("guardian.pausa_drawdown"),
                 regimen=uno("guardian.pausa_regimen"),
@@ -397,7 +421,7 @@ def construir(grafo: Grafo, catalogo: Catalogo = CATALOGO) -> EaIR:
             )
         )
         for m in enganchados:  # el nivel de su dirección (ADR-0070)
-            if m.tipo in ("salida.stop_nivel", "salida.objetivo_nivel"):
+            if m.tipo in ("salida.stop_nivel", "salida.objetivo_nivel", "salida.roi"):
                 nodos[m.id].extra["direccion"] = nodos[n.id].p["direccion"]
 
     series = [

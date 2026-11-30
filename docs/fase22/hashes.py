@@ -71,6 +71,7 @@ def main() -> int:
                 malos += 1
                 print(f"CAMBIA {nombre}: {k}")
         faltan = [k for k in antes if k not in actual[nombre]]
+        malos += len(faltan)  # ADR-0072: un grafo que ya no se carga también es un cambio
         print(f"{nombre}: {len(antes)} en la referencia, {len(faltan)} ya no se cargan")
     print("iguales" if not malos else f"{malos} cambian")
     return 1 if malos else 0

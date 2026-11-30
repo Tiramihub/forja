@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es custom_stoploss (líneas 202-210): suma 50 minutos a open_date_utc y la compara con current_time. Es gestión del stop, fuera del alcance de la entrada, y no depende de zona horaria. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 89). La señal sale de populate_buy_trend sobre velas cerradas y se ejecuta con orden a mercado (líneas 95-100). No hay órdenes pendientes en niveles. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "repinta = duda con MIRA_FUTURO está justificado. Las líneas 247-250 calculan las bandas con el dataframe de M5 y las asignan por índice de fila al dataframe de H1. En vivo, las dos series cubren periodos distintos, así que una fila de H1 puede recibir valores de M5 posteriores. Esas bandas se usan en la línea 537. Lo de custom_stoploss (líneas 210-212) y lo inalcanzable de las líneas 168 y 185 también es cierto. El resto de indicadores (EMA, RSI, MACD, CMF, Bollinger de M5 y datos de H1 fusionados con merge_informative_pair) no miran al futuro."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé uno por uno los valores por defecto de las líneas 140-159: 0.989, 0.982, 0.4, 3.8, 2.7, 16.5, 15.0, 20.0, 35.0, 39.0, 28.0, 10.0, 14.2, 0.02 y 0.03. Todos coinciden. Las 14 condiciones están activas (líneas 105-118 y 125-138). buy_volume_drop_2 (línea 145) se omite, pero no se usa en ninguna condición."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 550-553) y no hay lógica de cortos. lados_fuente = largo y entrada_corta = null son correctos. entrada_larga = null está justificado: las condiciones de volumen no caben en el vocabulario y se unen con O (líneas 549-553), lo que impide expresar el árbol completo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal = null es coherente con el árbol nulo. La explicación de ambiguedades es cierta: las 14 condiciones mezclan estados (RSI bajo, cierre bajo la banda) con giros (hist.shift(2) < 0 y hist > 0 en las líneas 539-540, cruce de la banda media en las 355-356), y todas se unen con O."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null no hay nodos que revisar. Las citas de ambiguedades sí son correctas: CMF de 20 velas (línea 277), Bollinger de 20 y 2 desviaciones sobre precio típico (línea 256), media de volumen de 48 (línea 261) comparada con shift(48), y bb_lowerband_1h calculada con datos de M5 (líneas 247-250)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "No se listan los umbrales fijos que deciden la entrada: cmf < -0.435 y rsi < 22 (condición 13); 0.993, 0.985 y rsi_1h < 72.8 (condición 12); rsi > 51, close/200, close/100 y 0.1, 0.018 (condición 11); rsi < 30, 1.024 y rsi_1h < 71 (condición 0); rsi_1h < 69 (condición 1); rsi < 40.5 y hist > close*0.0012 (condición 10). No cambia el veredicto porque el árbol es null, pero la ficha queda incompleta para montarla más adelante.",
+      "gravedad": "baja",
+      "fuente_lineas": "302-303,319-322,346-350,369-371,387,541-542"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las PIEZA no recogen las comparaciones aritméticas entre indicadores y fracciones del precio: ema_26 - ema_12 > open*buy_macd, bb_middleband - bb_middleband.shift(5) > close/200, open - close < bb_upperband.shift(2) - bb_lowerband.shift(2), y hist > close*0.0012. Si el vocabulario no las admite, también faltan. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "328,346-349,455-456,542"
+    },
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge sell_profit_offset = 0.001 ni ignore_roi_if_buy_signal = False. Como la señal de venta asigna 0 (línea 565), esto no cambia lo que se mide. En otras, conviene precisar dos cosas: con beneficio, el stop dinámico devuelve 0.99, y ante IndexError cae al 10 %.",
+      "gravedad": "baja",
+      "fuente_lineas": "76-77,199-200,225-228"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz07-bigz07-py.bf376b0d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:36-04:00",
+  "resolucion": null
+}

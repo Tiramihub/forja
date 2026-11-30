@@ -87,6 +87,88 @@ bool Valido(const double x)
   {
    return x != EMPTY_VALUE && MathIsValidNumber(x);
   }
+{% if ea.usa_roi or ea.usa_beneficio %}
+
+input double ForjaComisionPct = 0.0;  // comision de ida y vuelta en % del nominal (ROI neto y salida con beneficio)
+{% endif %}
+{% if ea.usa_roi %}
+
+//+------------------------------------------------------------------+
+//| Precio del escalon vigente de salida.roi tras `minutos` desde la |
+//| entrada (ADR-0072). Con neto, deja ese beneficio neto.           |
+//+------------------------------------------------------------------+
+double PrecioRoi(const double sentido, const double ent, const double minutos, const double p0,
+                 const double m1, const double p1, const double m2, const double p2, const double m3,
+                 const double p3, const double m4, const double p4, const double m5, const double p5,
+                 const bool neto)
+  {
+   double pct = p0;
+   if(m1 > 0 && minutos >= m1) pct = p1;
+   if(m2 > 0 && minutos >= m2) pct = p2;
+   if(m3 > 0 && minutos >= m3) pct = p3;
+   if(m4 > 0 && minutos >= m4) pct = p4;
+   if(m5 > 0 && minutos >= m5) pct = p5;
+   double f = neto ? ForjaComisionPct / 200.0 : 0.0;
+   if(sentido > 0.0)
+      return ent * (1.0 + pct) * (1.0 + f) / (1.0 - f);
+   return ent * (1.0 - pct) * (1.0 - f) / (1.0 + f);
+  }
+
+double DistanciaRoiEntrada(const double sentido, const double entrada, const bool mantener, const double p0,
+                           const double m1, const double p1, const double m2, const double p2, const double m3,
+                           const double p3, const double m4, const double p4, const double m5, const double p5,
+                           const bool neto)
+  {
+   if(mantener)
+      return 0.0;
+   double precio = PrecioRoi(sentido, entrada, 0.0, p0, m1, p1, m2, p2, m3, p3, m4, p4, m5, p5, neto);
+   double d = sentido * (precio - entrada);
+   return d > 0.0 ? d : 0.0;
+  }
+{% endif %}
+{% if ea.usa_trailing_pct %}
+
+//+------------------------------------------------------------------+
+//| Trailing en % (ADR-0072): la distancia desde el cierre de la     |
+//| barra cerrada. Se activa si algun cierre desde la entrada llego  |
+//| al beneficio de activacion; antes, sin solo_tras_activar, sigue  |
+//| a la distancia del stop inicial. -1: no se mueve.                |
+//+------------------------------------------------------------------+
+double DistanciaTrailingPct(const int i, const double pct, const double activar, const bool solo)
+  {
+   double ent = PositionGetDouble(POSITION_PRICE_OPEN);
+   double s = reg[i].sentido;
+   double spread = (double)iSpread(_Symbol, PERIOD_M1, 1) * _Point;
+   double cierre = s_precio_close[0] + (s > 0.0 ? 0.0 : spread);
+   double cierres[];
+   int n = CopyClose(_Symbol, FORJA_TF, (datetime)PositionGetInteger(POSITION_TIME), iTime(_Symbol, FORJA_TF, 1), cierres);
+   double mejor = 0.0;
+   for(int k = 0; k < n; k++)
+      mejor = MathMax(mejor, s * ((cierres[k] + (s > 0.0 ? 0.0 : spread)) - ent) / ent);
+   if(mejor > 0.0 && mejor >= activar)
+      return cierre * pct;
+   if(solo)
+      return -1.0;
+   double dfrac = reg[i].pct_stop > 0.0 ? reg[i].pct_stop / 100.0 : (ent > 0.0 ? reg[i].dist_stop / ent : 0.0);
+   return dfrac > 0.0 ? cierre * dfrac : -1.0;
+  }
+{% endif %}
+{% if ea.usa_beneficio %}
+
+//+------------------------------------------------------------------+
+//| Beneficio neto de la comision al cierre de la barra cerrada      |
+//| (ADR-0072), para la salida por senal solo con beneficio.         |
+//+------------------------------------------------------------------+
+double BeneficioNeto(const int i)
+  {
+   if(!PositionSelectByTicket(reg[i].ticket))
+      return -1.0e9;
+   double ent = PositionGetDouble(POSITION_PRICE_OPEN);
+   double s = reg[i].sentido;
+   double cierre = s_precio_close[0] + (s > 0.0 ? 0.0 : (double)iSpread(_Symbol, PERIOD_M1, 1) * _Point);
+   return s * (cierre - ent) / ent - ForjaComisionPct / 100.0;
+  }
+{% endif %}
 {% if ea.usa_niveles %}
 
 //+------------------------------------------------------------------+
@@ -516,7 +598,14 @@ void SalidasEnApertura(const bool barra_nueva)
             continue;
            }
 {% endif %}
-{% if o.contraria %}
+{% if o.contraria and o.contraria.tipo == "salida.senal_con_beneficio" %}
+         if(reg[i].cerrar || (barra_nueva && {{ o.contraria.e["senal"] }}[0] != 0.0 && BeneficioNeto(i) > {{ o.contraria.p["margen_pct"] }}))
+           {
+            reg[i].cerrar = true;  // si el cierre falla, se reintenta
+            CerrarPosicion(i, "senal con beneficio");
+            continue;
+           }
+{% elif o.contraria %}
          if(reg[i].cerrar || (barra_nueva && {{ o.contraria.e["senal"] }}[0] != 0.0))
            {
             reg[i].cerrar = true;  // si el cierre falla, se reintenta
@@ -538,7 +627,7 @@ void MarcarContrarias()
       if(!reg[i].abierta || reg[i].borrar)
          continue;
 {% for o in ea.ordenes if o.contraria %}
-      if(reg[i].orden == {{ o.indice }} && {{ o.contraria.e["senal"] }}[0] != 0.0)
+      if(reg[i].orden == {{ o.indice }} && {{ o.contraria.e["senal"] }}[0] != 0.0{{ (" && BeneficioNeto(i) > " ~ o.contraria.p["margen_pct"]) if o.contraria.tipo == "salida.senal_con_beneficio" else "" }})
          reg[i].cerrar = true;
 {% endfor %}
      }
@@ -581,6 +670,49 @@ void Trailing()
       else
          if(MathAbs(nuevo - sl) >= _Point / 2.0)
             comercio.PositionModify(reg[i].ticket, nuevo, tp);
+     }
+  }
+
+{% endif %}
+{% if ea.usa_roi %}
+//+------------------------------------------------------------------+
+//| ROI escalonado (ADR-0072): el escalon de esta barra en el TP de  |
+//| cada posicion; si ya se ha pasado, sale a mercado.               |
+//+------------------------------------------------------------------+
+void ActualizarRoi()
+  {
+   for(int i = 0; i < ArraySize(reg); i++)
+     {
+      if(!reg[i].abierta || reg[i].borrar || !PositionSelectByTicket(reg[i].ticket))
+         continue;
+      double precio = -1.0;
+      bool mantener = false;
+{% for o in ea.ordenes if o.objetivo and o.objetivo.tipo == "salida.roi" %}
+      if(reg[i].orden == {{ o.indice }})
+        {
+         double minutos = (double)(iTime(_Symbol, FORJA_TF, 0) - (datetime)PositionGetInteger(POSITION_TIME)) / 60.0;
+{% if "mantener" in o.objetivo.e %}
+         mantener = {{ o.objetivo.e["mantener"] }}[0] != 0.0;
+{% endif %}
+         precio = PrecioRoi(reg[i].sentido, PositionGetDouble(POSITION_PRICE_OPEN), minutos, {{ o.objetivo.p["pct_0"] }},
+                            {{ o.objetivo.p["minutos_1"] }}, {{ o.objetivo.p["pct_1"] }}, {{ o.objetivo.p["minutos_2"] }}, {{ o.objetivo.p["pct_2"] }},
+                            {{ o.objetivo.p["minutos_3"] }}, {{ o.objetivo.p["pct_3"] }}, {{ o.objetivo.p["minutos_4"] }}, {{ o.objetivo.p["pct_4"] }},
+                            {{ o.objetivo.p["minutos_5"] }}, {{ o.objetivo.p["pct_5"] }}, {{ o.objetivo.p["neto"] }} == "si");
+        }
+{% endfor %}
+      if(precio < 0.0 && !mantener)
+         continue;
+      double sl = PositionGetDouble(POSITION_SL);
+      double tp = mantener ? 0.0 : NormalizeDouble(precio, _Digits);
+      double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+      double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+      if(!mantener && (reg[i].sentido > 0.0 ? bid >= tp : ask <= tp))
+        {
+         CerrarPosicion(i, "roi");
+         continue;
+        }
+      if(MathAbs(tp - PositionGetDouble(POSITION_TP)) >= _Point / 2.0)
+         comercio.PositionModify(reg[i].ticket, sl, tp);
      }
   }
 
@@ -757,7 +889,7 @@ void Entradas()
 {% endif %}
 {% if o.stop %}
       dist_stop = {{ macro(o.stop, "distancia") }};
-{% elif o.trailing %}
+{% elif o.trailing and o.trailing.tipo != "salida.trailing_pct" %}
       dist_stop = {{ macro(o.trailing, "distancia") }};
 {% else %}
       dist_stop = 0.0;
@@ -1103,6 +1235,9 @@ void OnTick()
      {
 {% if ea.ordenes | selectattr("trailing") | list %}
       Trailing();
+{% endif %}
+{% if ea.usa_roi %}
+      ActualizarRoi();
 {% endif %}
 {% if guardian %}
       GuardianCierres();  // lo cerrado hasta ahora, antes de decidir

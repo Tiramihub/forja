@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición de entrada; solo series M5 y H1. La ficha deja zona_horaria en null, que es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe en populate_buy_trend con process_only_new_candles = True (línea 66), es decir, al cierre de la vela M5. No hay órdenes pendientes en un nivel: el tipo 'limit' de order_types (línea 78) es el modo de envío de freqtrade, no un nivel de entrada. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos H1 se fusionan con merge_informative_pair (línea 1271). Todos los shift y rolling miran hacia atrás, y chop, EWO y CMF (líneas 1244, 2188-2215) no usan datos futuros. El iloc[-1] de custom_sell (línea 946) es la última vela analizada, que ya está cerrada. repinta = no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado cada valor citado contra su línea (634, 637, 638, 642, 646, 651, 654, 658, 662, 665, 668, 676, 678, 687, 690, 692, 698, 703, 706, 708, 712, 714, 717, 720, 727, 731, 732) y todos coinciden con el default. Los buy_condition_*_enable = True salen de buy_params (líneas 90-113), con la nota correcta de que la condición 1 tiene default False (línea 132)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y la columna 'buy' (líneas 2090-2094); no existe lógica corta. lados_fuente = largo es correcto. El árbol largo queda en null con una justificación cierta (24 ramas unidas por «o», con BB sobre el precio típico, volumen, Chop y CMF), y entrada_corta en null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no se escribe. La justificación es cierta: la unión mezcla estados (RSI, MFI y cierre bajo bandas) con condiciones de tipo evento (condición 24 con shift(12), condición 19 con close.shift(1)), así que no cabe en una sola etiqueta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que revisar. Los desplazamientos en barras M5 sobre columnas H1 están declarados en cambios (líneas 1294, 2003-2004, 2077-2080). El periodo de CMF (20, línea 1175), el de Chop (14, línea 1244) y el BB20 sobre el precio típico (líneas 1214, 1169) están descritos correctamente en las ambigüedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Solo se declara como valor fuera de las opciones el «72» de la condición 18. Las condiciones 10, 12 y 13 tienen sma200_1h_rising activado con default \"24\", que tampoco está entre [\"20\",\"30\",\"36\",\"44\",\"50\"]. Además, la lista de condiciones con SMA200 H1 desplazada en barras M5 (2, 4 y 14) omite la 10, la 12, la 13 (24), la 18 (72 y 36, línea 1874) y la 24 (36). El efecto general ya está cubierto en cambios.",
+      "gravedad": "baja",
+      "fuente_lineas": "314-315,352-353,371-372,466-467,580-581,1874"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Varios DecimalParameter tienen un default fuera de su rango declarado y la ficha no lo menciona: buy_bb_offset_10 = 0.994 (rango 0.97-0.99), buy_ma_offset_12 = 0.922 (0.93-0.97), buy_ma_offset_13 = 0.99 (0.93-0.98) y buy_dip_threshold_12 = 0.8 (0.2-0.5). El código usa el default, así que no cambia la señal, pero debió figurar como ambigüedad.",
+      "gravedad": "baja",
+      "fuente_lineas": "602,675,685,689"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros es parcial: solo recoge un umbral por condición. Faltan, entre otros, buy_rsi_1h_min/max_1, buy_mfi_2, buy_bb_offset_2, los umbrales de pump (605-632) y los defaults de cada protección por condición. Es una omisión descriptiva; el árbol es null.",
+      "gravedad": "baja",
+      "fuente_lineas": "605-732"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv6-nostalgiaforinfi.d50788f2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:48:49-04:00",
+  "resolucion": null
+}

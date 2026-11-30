@@ -1,0 +1,236 @@
+{
+  "nombre": "CryptoFrog + 24 condiciones NFI (CryptoFrogNFI)",
+  "descripcion": "Solo largos en 5m. Compra si se cumple la señal CryptoFrog o cualquiera de 24 condiciones NFI, todas activadas. CryptoFrog exige cierre bajo el mínimo Heikin Ashi suavizado de 1h y una media Hansen de 1h bajista, con VFI negativo y alguno de estos casos: expansión de Bollinger sin compresión, sobreventa (SAR, StochRSI, estocástico rápido, MFI), cruce DMI bajo la banda o compresión con estocástico bajo. Las NFI buscan caídas o rebotes con RSI, MFI, Bollinger, medias, EWO, volumen, Chop y CMF, más protecciones de tendencia, de caídas y de subidas bruscas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1004-1146,2369-2485,2518-2577",
+    "descripcion": "Salida por señal (sobrecompra, Bollinger superior, cruce de EMA o señal CryptoFrog inversa), decenas de salidas personalizadas según beneficio, RSI y subidas previas, y ROI dinámico que se aplaza con tendencia.",
+    "parametros": {
+      "sell_profit_only": false,
+      "use_dynamic_roi": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "43,54,85,2493-2513",
+    "descripcion": "Stop del 8,5 % (el segundo valor asignado pisa el -0,299), con rescate inmediato si la pérdida supera el 3 % y el SROC de 1h cae un 3 % o más.",
+    "parametros": {
+      "stoploss": -0.085,
+      "cstp_threshold": -0.03,
+      "cstp_bail_roc": -0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "35-40,2518-2577",
+    "descripcion": "Tabla ROI de 4 escalones, modificada por el ROI dinámico.",
+    "parametros": {
+      "0": 0.191,
+      "35": 0.025,
+      "77": 0.012,
+      "188": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.085,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.191
+        },
+        {
+          "minutos": 35,
+          "pct": 0.025
+        },
+        {
+          "minutos": 77,
+          "pct": 0.012
+        },
+        {
+          "minutos": 188,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.278,
+      "activar_pct": 0.338,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal (líneas 2369-2483) no se puede escribir: usa Bollinger sobre precio típico, expansión de anchura de Bollinger, Heikin Ashi suavizado de 1h, media Hansen y VFI.",
+      "custom_sell (líneas 1004-1146): salidas por tramos de beneficio, RSI, EMA, máximo beneficio alcanzado y marcas de subida brusca.",
+      "custom_stoploss (líneas 2493-2513): stop casi inmediato si la pérdida supera el 3 % y SROC/100 es -0,03 o menor.",
+      "ROI dinámico (líneas 2518-2577): con tendencia (RMI, SSL o velas) el ROI sube a 100 y, si hay retroceso de 0,005 desde el máximo, pasa a la mitad del beneficio actual."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "196-696,1305-1315,1426-1439",
+      "descripcion": "Protecciones por condición: medias rápidas y lentas, SMA200 ascendente, caídas máximas permitidas y control de subidas bruscas en 1h.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "151-179",
+      "nombre": "buy_condition_1..24_enable",
+      "valor": true,
+      "nota": "De buy_params; pisa los default (la condición 1 tiene default False)"
+    },
+    {
+      "fuente_lineas": "101",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59,85",
+      "nombre": "stoploss",
+      "valor": -0.085,
+      "nota": "La línea 85 pisa la 43"
+    },
+    {
+      "fuente_lineas": "74,181-193",
+      "nombre": "droi_trend_type",
+      "valor": "any",
+      "nota": "El sell_params de la línea 23 queda pisado por el de la línea 181: vale el default"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "droi_pullback",
+      "valor": true,
+      "nota": "Default, por la misma razón"
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "droi_pullback_amount",
+      "valor": 0.005,
+      "nota": "Default"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "cstp_threshold",
+      "valor": -0.03,
+      "nota": "Default"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "cstp_bail_how",
+      "valor": "roc",
+      "nota": "Default"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "cstp_bail_roc",
+      "valor": -0.03,
+      "nota": "Default"
+    },
+    {
+      "fuente_lineas": "196-796",
+      "nombre": "umbrales de las 24 condiciones y protecciones",
+      "valor": null,
+      "nota": "Valen los default de cada parámetro; son demasiados para listarlos uno a uno"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: líneas 2501 y 2532-2534; en backtest las salidas leen con .loc[current_time] indicadores de la vela de 5m aún en curso (incluida la vela de 1h que cierra con ella). Las entradas no miran el futuro: usan merge_informative_pair (1468, 1482)."
+  },
+  "cambios": [
+    "volume > 0 es una guarda de datos y se omitiría.",
+    "Los indicadores de do_indicators se calculan en 1h y pierden el sufijo al renombrar (1466-1471); rsi, mfi y las bandas de Bollinger se sobrescriben después con valores de 5m (1393-1420)."
+  ],
+  "ambiguedades": [
+    "La señal CryptoFrog (1491-1548) usa indicadores fuera del catálogo: Heikin Ashi suavizado con EMA, media Hansen, expansión de anchura de Bollinger, SQZMI, VFI, DMI y MFI de finta, StochRSI propio y estocástico rápido.",
+    "Las condiciones NFI usan Bollinger sobre el precio típico (1393-1396), que no se puede expresar como la Bollinger del catálogo.",
+    "Condiciones reales sobre el volumen (1679, 1810, 2279) y CMF, que usa volumen (2350-2351): no están en el vocabulario.",
+    "EWO propio (1417, 2681-2686), Choppiness (1423) y las protecciones safe_pump y safe_dips (1305-1315, 1426-1439) no están en el catálogo.",
+    "La entrada es la unión de la señal CryptoFrog y las 24 condiciones (1548, 2360-2364); al no caber varias ramas, el árbol completo no se puede escribir.",
+    "Las columnas de 1h se fusionan dos veces (1468, 1482), con nombres repetidos y renombrado intermedio; la procedencia temporal de cada columna depende de ese orden."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Heikin Ashi suavizado con EMA. PIEZA: media Hansen sobre 1h. PIEZA: indicador de expansión de anchura de Bollinger. PIEZA: Bollinger sobre precio típico. PIEZA: indicadores SQZMI, VFI, DMI y MFI de finta. PIEZA: StochRSI y estocástico rápido tal como los calcula la fuente. PIEZA: indicador EWO. PIEZA: Choppiness. PIEZA: Chaikin Money Flow. PIEZA: condiciones sobre volumen. PIEZA: protecciones safe_pump y safe_dips. PIEZA: salida personalizada por código. PIEZA: stop personalizado por código. PIEZA: ROI dinámico por tendencia.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cryptofrognfi-cryptofrognfi-py.2683be32.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CryptoFrogNFI/CryptoFrogNFI.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2683be32b0434d4163023c54ecf9040fa121cfd8ca0dc552fa77588a41abbabc",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:52:49-04:00"
+  }
+}

@@ -1,0 +1,395 @@
+{
+  "nombre": "Cruce de +DI sobre -DI con filtro de ADX (15m)",
+  "descripcion": "Compra cuando el +DI de 25 periodos cruza por encima del -DI de 25 periodos, con el ADX de 14 por encima de 16, el +DI por encima de 20 y el -DI por encima de 4. Solo opera en largo. Sale por escalones de beneficio, stop porcentual o un nuevo cruce inverso de los DI con ADX alto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "41-49",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "43",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "26",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 16,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "44",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "28",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "menos_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 4,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "45",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "27",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "mas_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 20,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "46",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "27",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "mas_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "28",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "menos_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "52-61",
+    "descripcion": "Cierra el largo cuando el -DI cruza por encima del +DI con ADX mayor que 43, -DI mayor que 22 y +DI mayor que 20.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "23",
+    "descripcion": "Stop porcentual del 12,55 %.",
+    "parametros": {
+      "stoploss": -0.1255
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-20",
+    "descripcion": "Tabla de ROI de cuatro escalones según los minutos transcurridos.",
+    "parametros": {
+      "0": 0.26552,
+      "30": 0.10255,
+      "210": 0.03545,
+      "540": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1255,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.26552
+        },
+        {
+          "minutos": 30,
+          "pct": 0.10255
+        },
+        {
+          "minutos": 210,
+          "pct": 0.03545
+        },
+        {
+          "minutos": 540,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "53-61",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "55",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "26",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "adx",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 43,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "56",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "28",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 22,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "57",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "27",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "mas_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 20,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "58",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "34",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "33",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "mas_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "26",
+      "nombre": "adx timeperiod",
+      "valor": 14,
+      "nota": "ADX de entrada y salida"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "plus_di timeperiod",
+      "valor": 25,
+      "nota": "+DI"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "minus_di timeperiod",
+      "valor": 25,
+      "nota": "-DI"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "umbral ADX entrada",
+      "valor": 16,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "umbral -DI entrada",
+      "valor": 4,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "umbral +DI entrada",
+      "valor": 20,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "umbral ADX salida",
+      "valor": 43,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "umbral -DI salida",
+      "valor": 22,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "umbral +DI salida",
+      "valor": 20,
+      "nota": "constante en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 26-61 usan solo indicadores causales y un cruce con la vela anterior."
+  },
+  "cambios": [
+    "El fichero no define use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal: se toman los valores por defecto de freqtrade (salida por señal activa, sin exigir beneficio y sin ignorar el ROI).",
+    "El SAR y el momentum se calculan (líneas 29-30 y 35-36) pero no intervienen en la entrada ni en la salida."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-adx-15m-usdt-adx-15m-usdt-py.1cf6c1e6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ADX_15M_USDT/ADX_15M_USDT.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1cf6c1e674baf8352d60a80fbdea156cdefe4639900ba8160568d07b7cff03a7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:48:15-04:00"
+  }
+}

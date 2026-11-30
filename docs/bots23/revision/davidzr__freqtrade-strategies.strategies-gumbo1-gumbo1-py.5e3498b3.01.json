@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La única referencia temporal es la temporalidad informativa '1h' (líneas 42 y 51), y la ficha tiene zona_horaria null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con columnas vectorizadas en populate_buy_trend (líneas 92-102), que se evalúan sobre velas cerradas. No hay órdenes pendientes ni lectura de precios en tiempo real, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, T3 (EMA encadenadas, líneas 126-137), BBANDS y el estocástico de qtpylib son causales. El par de H1 se une con merge_informative_pair (líneas 66-68), que desplaza la vela horaria para no adelantarla. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con el código. ewo_low es 0 (línea 29). t3_periods es 5 (línea 30). stoch_high y stock_periods son 80 (líneas 32-33). El EMA por defecto de TA-Lib es 30 (línea 76). EWO usa 5 y 35 (línea 142). T3 usa length 5 y b 0.7 (líneas 119 y 132). Las Bollinger son de 20 en H1 (línea 61) y de 40 en M5 (línea 81). No hay buy_params ni sell_params que los sustituyan."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se define la columna 'buy' (línea 101) y no hay can_short ni enter_short. 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones son comparaciones de nivel que se mantienen y no hay cruces, así que 'estado' es correcto. Los operadores coinciden con el código: < en la línea 95, >= en la 97 y <= en la 99."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. EWO usa EMA 5 y 35 sobre el cierre, dividido por el mínimo y por 100 (líneas 144-146). bb_middleband_1h es la salida 'media' de BBANDS(20) en H1 (líneas 61-63). T3_1h tiene length 5 (línea 59). En M5, T3_5 se compara con EMA(30) (líneas 76, 79 y 99). Todos usan desplazamiento 0 sobre la vela cerrada, con la temporalidad bien asignada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-gumbo1-gumbo1-py.5e3498b3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:56-04:00",
+  "resolucion": null
+}

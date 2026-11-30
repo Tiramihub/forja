@@ -107,6 +107,7 @@ def _retrasar(plan: Plan, r: int) -> Plan:
         s_val=mover(plan.s_val, np.nan),
         t_val=mover(plan.t_val, np.nan),
         tr_dist=mover(plan.tr_dist, np.nan),
+        mantener=None if plan.mantener is None else mover(plan.mantener, False),
     )
 
 
@@ -265,6 +266,8 @@ def ejecutar_plan(plan: Plan, m: Mercado, config: Config | None = None) -> Resul
         plan.tr_dist, plan.co_senal, plan.g_bloqueo, plan.r_tope, plan.sh_cond, plan.prop,
         plan.ks, cuenta,
         _abierto(m) if c.como_tester else np.ones(b.n, np.bool_),
+        (b.ts // 60_000_000_000).astype(np.float64),
+        plan.mantener if plan.mantener is not None else np.zeros(plan.senal.shape, np.bool_),
     )  # fmt: skip
     return Resultado(
         operaciones=_tabla_operaciones(ops[:n_ops], m, plan),

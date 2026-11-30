@@ -1,0 +1,157 @@
+{
+  "nombre": "Renko con ladrillo ATR(5) en tendencia alcista",
+  "descripcion": "Construye ladrillos Renko a partir de los cierres de 15 minutos, con tamaño igual al ATR(5) de cada vela. Seguir en la misma dirección pide al menos un ladrillo y girar pide al menos dos. La tabla se reduce a las velas que forman ladrillos, quedándose con el último de cada una. Marca compra cuando la tendencia del ladrillo es alcista y la anterior era alcista o bajista. En el giro de bajista a alcista marca a la vez compra y venta. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "20-23,96-101",
+    "descripcion": "Venta por señal en toda fila de ladrillo que no sea alcista precedida de alcista; solo con beneficio superior al margen configurado.",
+    "parametros": {
+      "sell_profit_offset": 0.1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "16",
+    "descripcion": "Stoploss de -100 en fracción, que en la práctica nunca se alcanza.",
+    "parametros": {
+      "stoploss": -100
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "12-14",
+    "descripcion": "ROI de 100 en fracción desde el minuto 0, prácticamente inalcanzable.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "ninguno",
+      "valor": null,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.1,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos depende de la tendencia de ladrillos Renko construidos con estado entre barras y no cabe en el vocabulario (líneas 42-101)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "27,43",
+      "nombre": "periodo_atr",
+      "valor": 5,
+      "nota": "ATR que fija el tamaño del ladrillo en cada vela"
+    },
+    {
+      "fuente_lineas": "28,38,43",
+      "nombre": "tamano_ladrillo_inicial",
+      "valor": null,
+      "nota": "Media del ATR de toda la serie; se usa mientras el ATR de la vela no está definido. Depende de los datos"
+    },
+    {
+      "fuente_lineas": "52,65",
+      "nombre": "ladrillos_continuacion",
+      "valor": 1,
+      "nota": "Mínimo para seguir en la misma dirección"
+    },
+    {
+      "fuente_lineas": "57,70",
+      "nombre": "ladrillos_giro",
+      "valor": 2,
+      "nota": "Mínimo para cambiar de dirección"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: la línea 28 toma la media del ATR de toda la serie, incluidas velas futuras, como tamaño de ladrillo en las primeras filas (líneas 38 y 43). Como cada ladrillo parte del anterior, esa elección puede arrastrarse a la rejilla posterior."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de ladrillos Renko construidos con un bucle que guarda estado entre barras (líneas 42-82); no cabe en el vocabulario del árbol.",
+    "La tabla devuelta solo conserva las fechas con ladrillo, además de la primera (líneas 84-89), así que 'la fila anterior' es el ladrillo anterior y no la vela anterior, y pueden faltar las velas recientes.",
+    "El 'else' solo acompaña al segundo 'if' (líneas 93-101): en el giro de bajista a alcista quedan marcadas compra y venta a la vez, y no está claro que se pretenda entrar en esa barra."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ladrillos Renko con tamaño por ATR y estado entre barras, para la entrada y la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-renko-renko-py.7e11ea50.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Renko/Renko.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7e11ea5041e5bf77f24c4c3f4725683bebabeac627d281172e0571d92cb3e295",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:31-04:00"
+  }
+}

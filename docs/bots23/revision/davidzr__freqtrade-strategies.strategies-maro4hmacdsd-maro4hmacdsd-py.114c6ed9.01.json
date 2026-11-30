@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 39) y señales vectorizadas sobre velas cerradas en populate_buy_trend; 'cierre_barra' es correcto. Las órdenes 'limit' de la línea 49 son la convención de freqtrade al precio de la señal, no una pendiente en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "MACD, STDDEV y MA de TA-Lib son causales y solo se usan shift(1) y shift(2) positivos (líneas 63-72, 86-88, 103-105); repinta 'no' con MIRA_FUTURO correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "MACD 12/26/9 (línea 63), STDDEV 28 con nbdev 1 por defecto (línea 68), MA 28 con matype SMA por defecto (línea 69) y stoploss -0.21611 (línea 21) coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (línea 91) y no hay can_short ni señales cortas; lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Conjunción de comparaciones evaluadas en cada vela (líneas 86-90); operadores menor/mayor estrictos coinciden con < y >. 'estado' es aceptable: la combinación no puede repetirse en velas consecutivas, pero la binaria mide lo mismo."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Histograma relativo 100*macdhist/close (línea 66) con desplazamientos 0, 2 y 1 según las líneas 86-88; corr > corr_mean con desplazamiento 0 (línea 90); temporalidad única 5m (línea 31)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-maro4hmacdsd-maro4hmacdsd-py.114c6ed9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:45:24-04:00",
+  "resolucion": null
+}

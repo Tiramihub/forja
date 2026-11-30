@@ -1,0 +1,632 @@
+{
+  "nombre": "Giro del histograma MACD relativo con volatilidad creciente",
+  "descripcion": "Largo cuando el histograma MACD(12,26,9), expresado en % del cierre, es negativo, bajó entre dos velas atrás y la anterior, y en la vela actual supera el valor de dos velas atrás, con la desviación estándar de 28 velas por encima de su media de 28. La salida por señal es el patrón inverso con histograma positivo y desviación por debajo de su media. Además usa ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "84-91",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "63,66",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "histograma",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "87",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "66,87",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "histograma",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": "66,87",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "histograma",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "88",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "66,88",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "histograma",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": "66,88",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "histograma",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "90",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "68",
+          "tipo": "indicador",
+          "nombre": "desviacion",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 28
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "69",
+          "tipo": "indicador",
+          "nombre": "sma_de_desviacion",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_desviacion": 28,
+            "periodo_media": 28
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "101-107",
+    "descripcion": "Señal de salida con histograma relativo positivo que gira a la baja y desviación estándar por debajo de su media.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "21",
+    "descripcion": "Stop fijo del 21,611 %.",
+    "parametros": {
+      "stoploss": -0.21611
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-28",
+    "descripcion": "ROI escalonado por minutos.",
+    "parametros": {
+      "0": 0.24627,
+      "24": 0.06484,
+      "38": 0.02921,
+      "145": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.21611,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.24627
+        },
+        {
+          "minutos": 24,
+          "pct": 0.06484
+        },
+        {
+          "minutos": 38,
+          "pct": 0.02921
+        },
+        {
+          "minutos": 145,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "101-107",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "103",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "66,103",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "histograma",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "104",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "66,104",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "histograma",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": "66,104",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "histograma",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                }
+              }
+            }
+          },
+          {
+            "fuente_lineas": "105",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "66,105",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "histograma",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": "66,105",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "histograma",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                }
+              }
+            }
+          },
+          {
+            "fuente_lineas": "106",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "71",
+              "tipo": "indicador",
+              "nombre": "desviacion",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 28
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "72",
+              "tipo": "indicador",
+              "nombre": "sma_de_desviacion",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo_desviacion": 28,
+                "periodo_media": 28
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "63",
+      "nombre": "fastperiod",
+      "valor": 12,
+      "nota": "MACD rápida"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "slowperiod",
+      "valor": 26,
+      "nota": "MACD lenta"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "signalperiod",
+      "valor": 9,
+      "nota": "MACD señal"
+    },
+    {
+      "fuente_lineas": "68,71",
+      "nombre": "periodo_desviacion",
+      "valor": 28,
+      "nota": "STDDEV del cierre, 1 desviación por defecto"
+    },
+    {
+      "fuente_lineas": "69,72",
+      "nombre": "periodo_media_desviacion",
+      "valor": 28,
+      "nota": "Media simple (por defecto) de la desviación"
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "stoploss",
+      "valor": -0.21611,
+      "nota": "Stop fijo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; solo usa indicadores causales y shift positivos (líneas 63-72 y 86-106)."
+  },
+  "cambios": [
+    "El nombre de la estrategia alude a 4h, pero el código fija la temporalidad de 5 minutos (línea 31); se usa M5."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador media simple de la desviación estándar (SMA de 28 sobre STDDEV de 28); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-maro4hmacdsd-maro4hmacdsd-py.114c6ed9.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Maro4hMacdSd/Maro4hMacdSd.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "114c6ed905e4d1a6ccbb6cece35ef72b74cc6579c57d79ccf96729c4214383c2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:53:59-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni dates ni timestamps en las condiciones de las líneas 59-93. Es correcto que zona_horaria sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade evalúa populate_buy_trend sobre el dataframe de velas cerradas. process_only_new_candles=False (línea 34) solo hace que se recalcule con más frecuencia, no que se lea la vela en formación, y la ficha lo recoge en cambios. No hay órdenes pendientes. ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las líneas 11-12, 48, 51-52, 54-55 usan rolling, EMA, RSI y Bollinger hacia atrás, con shift() positivos (líneas 45, 62, 66, 67, 73). nan_to_num (línea 14) solo rellena el arranque. Es correcto repinta=no con MIRA_FUTURO: no."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con sus líneas: 40/2 (l.42), 0.008 (l.63), 0.0175 (l.64), 0.25 (l.65), 20/2 sobre precio típico (l.48), EMA 50 (l.51), 0.985 (l.72), 30 (l.52), 20 (l.73), RSI 14 por defecto de TA-Lib (l.54), 12 (l.77) y 20/4 (l.55)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 80) y no hay lógica de cortos: lados_fuente=largo es correcto. Los árboles en null están justificados en ambiguedades, porque las bandas sobre el precio típico y el volumen no caben en el vocabulario y las tres ramas se unen con O."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres ramas son comparaciones de estado (<, lt, gt, le) sin cruces. La descripción respeta los operadores, incluido el le de la línea 67 («no superior al cierre previo»). tipo_senal en null es coherente con el árbol vacío ya justificado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "lower.shift() se aplica en las líneas 62 y 66, closedelta frente a close.shift() en la 45 y volume_mean_slow.shift(1) en la 73, todos descritos («previa», «hasta la anterior»). La EMA es de periodo 50 pese al nombre ema100 (línea 51, anotado). La salida usa bb_middleband sobre el precio típico (líneas 48 y 50). La temporalidad M5 sale de la línea 32."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La rama BinHV45 compara expresiones aritméticas entre columnas: |media−banda| > 0,008·cierre, |cierre−cierre previo| > 0,0175·cierre y |cierre−mínimo| < 0,25·bbdelta. También usa una Bollinger propia con nan_to_num. Si el vocabulario no admite operandos compuestos de ese tipo, falta una PIEZA para esa rama. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "42-46,62-67"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluc2021bull-combinedbin.1e9664a5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:01:29-04:00",
+  "resolucion": null
+}

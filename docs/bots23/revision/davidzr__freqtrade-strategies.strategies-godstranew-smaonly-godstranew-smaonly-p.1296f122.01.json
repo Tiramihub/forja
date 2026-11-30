@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición; solo fija timeframe='5m' (línea 552). La ficha deja zona_horaria en null, lo que es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre el dataframe de velas (líneas 564-616), que freqtrade evalúa con la vela cerrada, sin órdenes pendientes. ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "normalize (líneas 251-253) reescala con df.min() y df.max() de toda la serie. Se aplica a cada SMA en gene_calculator (línea 290), así que el valor de una vela depende de velas posteriores. La marca repinta='si' con MIRA_FUTURO es correcta y cita bien las líneas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los doce valores coinciden con buy_params (líneas 456-467): SMA-5/SMA-110//<R/0.3, SMA-5/SMA-6/<R/0.5 y SMA-55/SMA-100//<R/0.9. buy_params sustituye en freqtrade los default de los CategoricalParameter (líneas 504-524), que además no son válidos (p. ej. 'ADD-20'). La ficha lo declara en cada nota."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 612) y no hay lógica de cortos; lados_fuente='largo' es correcto. El árbol está en null y la ficha explica, con razón, que la normalización no cabe en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Los tres operadores de compra son comparaciones de estado con '<' estricto ('/<R' en líneas 383-386 y '<R' en líneas 371-374). tipo_senal es null porque el árbol no cabe en el vocabulario, y esa ambigüedad está declarada y es cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos 5, 110, 55 y 100 salen de los nombres de buy_params, con ta.SMA(dataframe, timeperiod=n) (líneas 285-289) y precio de cierre por defecto, todo en M5 sin desplazamientos. El árbol es null y la normalización está declarada en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-godstranew-smaonly-godstranew-smaonly-p.1296f122.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:52-04:00",
+  "resolucion": null
+}

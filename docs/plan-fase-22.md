@@ -233,7 +233,7 @@ Todas descriptivas (`cuenta_seleccion` = falso).
   uno con su lookahead, su plantilla MQL y su golden (el golden del SL y el TP, en la paridad real)
 - [x] Los tres hashes del registro y de los papeles congelados, idénticos (1.317 grafos); las golden y
   los EA de la suite, idénticos byte a byte
-- [ ] Paridad real de A y B en el Strategy Tester (**aparcada**, ADR-0071, decisión 1) (≥ 100 operaciones, `como_tester`, criterios de §11).
+- [ ] Paridad real de A y B en el Strategy Tester (**aparcada**: decisión 1 del plan de la fase 23) (≥ 100 operaciones, `como_tester`, criterios de §11).
   **Pendiente:** el terminal arranca sin la cuenta guardada; Adrián tiene que entrar en MT5 con «Guardar
   contraseña». Los dos EA compilan sin errores ni avisos.
 - [x] Registro previo (grafos, hashes y la elección de la principal) en un commit anterior a la medida

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay current_time en la entrada ni constantes horarias. Las ventanas de 24, 36 y 48 velas H1 (líneas 483-489) son recuentos de barras, no franjas. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 66). Las señales se calculan en populate_buy_trend sobre velas cerradas y freqtrade entra en la vela siguiente, así que ejecucion = cierre_barra es correcto. Las order_types 'limit' (líneas 77-83) son la orden de entrada habitual de freqtrade, no una pendiente en un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay ZigZag, fractales ni shift negativos. Rolling y shift(n) miran hacia atrás (líneas 483-553, 576, 622-627). H1 se une con merge_informative_pair (línea 560), que desplaza la vela informativa para no adelantarla. custom_sell lee la última vela analizada (línea 427). repinta = no con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra buy_params (líneas 88-191) y sell_params (líneas 194-232), que están dentro de la propia estrategia y pisan los default con load=True. La ficha lo declara en las notas. Coinciden todos: condiciones activas (líneas 100-116), umbrales de entrada, dip 0.019/0.12/0.248/0.392 y 0.023/0.2/0.397/0.295, y pump 0.601/1.56, 0.886/2.88, 0.691/2.88, 0.599/2.42. Los pump estrictos 5 y 6 no se usan en condiciones activas (solo safe_pump_36_strict en la condición 5, desactivada), así que su omisión es correcta."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Es una estrategia spot de INTERFACE_VERSION 2 que solo genera 'buy' (líneas 897-901), sin cortos. lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y tipo_senal también. La explicación de ambiguedades es cierta: las condiciones 2, 4, 7, 9, 12, 14 y 16 comparan el volumen con su media (líneas 599, 643, 697, 744, 801, 836, 876), y la 2, 4, 9 y 14 usan Bollinger sobre el precio típico (líneas 503-504). Al unirse con O (línea 899), la entrada completa no se puede expresar."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y explicado, no hay periodos en árbol que revisar. La descripción concuerda con el código: EWO es (EMA50 - EMA200)/cierre*100 (líneas 527, 1006-1011), Bollinger 40 va sobre el cierre (línea 495) y Bollinger 20 sobre el precio típico (línea 503), y las ventanas de dip son 2, 12 y 144 (líneas 541-549). La nota de que la condición 7 usa buy_volume_6 es cierta (línea 697)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las PIEZA listadas son ciertas, pero quizá no son todas. Las protecciones safe_dips y safe_pump (razones entre la máxima apertura en ventana y el cierre o el mínimo cierre, unidas con O al retroceso) y las medidas bbdelta, closedelta y tail de la condición 3 también parecen fórmulas a medida fuera del vocabulario. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "483-489,498-500,541-549"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La condición de salida 5 pide RSI > RSI_1h + 3.116. Describirla como 'RSI muy superior al de H1' exagera un margen de unos 3 puntos. Está fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "960"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv4ho-nostalgiaforin.60aa09da.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:48:40-04:00",
+  "resolucion": null
+}

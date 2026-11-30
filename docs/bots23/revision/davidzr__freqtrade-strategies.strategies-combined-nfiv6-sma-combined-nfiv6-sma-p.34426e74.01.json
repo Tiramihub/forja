@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. El único uso de current_time está en custom_stoploss (línea 1288), que es código muerto porque está anidado tras el return de normal_tf_indicators. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 66) y populate_buy_trend calcula sobre velas cerradas de 5m, así que la decisión se toma al cierre de la barra. Las órdenes 'limit' (líneas 77-83) son el mecanismo de ejecución de freqtrade, no una orden pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La serie de 1h se une con merge_informative_pair y ffill (línea 1296). Todos los shift son positivos y las ventanas rolling miran hacia atrás. No hay ZigZag, fractales ni índices negativos en la entrada. El iloc[-1] de la línea 946 está en custom_sell. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado contra el código: timeframe 5m (línea 62), inf_1h (línea 63), habilitaciones de buy_params (líneas 87-115) frente al default False de la condición 1 (línea 132), SMA15×0,953 (línea 1231), RSI 4 y 20 (líneas 1233-1234), umbral 35 (línea 1312), EMA 20/25 en 1h (líneas 1150-1151) y umbrales de caída normal/estricto/laxo (líneas 589-602). Todo coincide."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (columna 'buy') y no hay lógica de cortos. lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambiguedades: unión O de 23 bloques con piezas fuera del vocabulario (líneas 2162-2166)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol en null, y la explicación es cierta: la entrada es la unión de muchos bloques que mezclan estados y condiciones no expresables (Bollinger sobre el precio típico, volumen, CMF, chop)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados los periodos del bloque propio: SMA15, RSI 4, RSI 20 con shift(1) (línea 1235) y EMA20/25 de 1h. También BB(20,2) sobre el precio típico, CMF 20 y chop 14. La ficha declara en cambios que los shift sobre columnas de 1h cuentan velas de 5m (líneas 1366, 1946, 2075-2076, 2149-2152), y es cierto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Hay desplazamientos de 5m aplicados a indicadores de 1h ya unidos: sma_200_1h.shift(N), ema_100_1h.shift(12), ema_200_1h.shift(36), ema_12_1h/cmf_1h.shift(12). Si el vocabulario cuenta el desplazamiento en barras de la temporalidad del indicador, esto también requeriría una PIEZA. La ficha lo declara en cambios, pero no lo recoge en falta. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "1366,1946,2075-2076,2149-2153"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La descripción de la salida por señal omite dos condiciones activas: la 6 (cierre entre EMA50 y EMA200 con RSI > 79) y la 8 (cierre > banda superior 1h × 1,1). Tampoco dice que la condición de venta 5 no existe en populate_sell_trend, aunque su parámetro está definido. El árbol de salida sigue en null y otras ya lo explica.",
+      "gravedad": "baja",
+      "fuente_lineas": "2221-2250,740"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combined-nfiv6-sma-combined-nfiv6-sma-p.34426e74.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:01:31-04:00",
+  "resolucion": null
+}

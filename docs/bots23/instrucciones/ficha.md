@@ -280,17 +280,7 @@ Esta sección manda sobre lo anterior donde choquen.
 - **Parámetros de freqtrade:** si el fichero define `buy_params` o `sell_params`, esos valores pisan
   los valores por defecto de cada parámetro (es una sola lectura, no una ambigüedad). Si no, los
   valores por defecto.
-- **Salida de freqtrade:** describe en `salida` y `objetivo`:
-  - el ROI (`minimal_roi`), con todos sus escalones; se compara con el beneficio neto de comisiones;
-  - `stoploss`;
-  - el trailing (`trailing_stop`, `trailing_stop_positive`, su desplazamiento y
-    `trailing_only_offset_is_reached`);
-  - `use_exit_signal`, `exit_profit_only` con `exit_profit_offset` e `ignore_roi_if_entry_signal`;
-  - `custom_stoploss`, solo si `use_custom_stoploss` es verdadero. Freqtrade lo recalcula en cada vela
-    y el stop solo sube, así que es un trailing salvo que dependa solo del precio de entrada.
-
-  `startup_candle_count`, `process_only_new_candles` y `protections` no cambian el backtest: no los
-  cuentes como piezas.
+- **Salida de freqtrade:** va en el bloque `salidas` (sección siguiente).
 - **Temporalidad:**
   - freqtrade, la de `timeframe`;
   - Zenbot, la opción `period`;
@@ -309,7 +299,89 @@ Esta sección manda sobre lo anterior donde choquen.
 - **Montable spot:** la ficha la propone para spot; las binarias no se miden en esta fase
   (`montable_binaria.propuesta` en `no`, con motivo «fase 23: solo spot»). En `montable_spot.falta`
   escribe **la pieza o piezas que faltan, una por frase, empezando cada una por `PIEZA:`** (por
-  ejemplo, `PIEZA: ROI escalonado por tiempo`; `PIEZA: trailing en %`; `PIEZA: indicador EWO`). Si
+  ejemplo, `PIEZA: indicador EWO`; `PIEZA: salida personalizada por código`). Si
   falta una sola, di que es la única.
 - **Código sin licencia** (algunas de Gekko): es igual que el resto. Describe la regla con tus
   palabras, como siempre, sin copiar código ni comentarios.
+
+
+## Fase 23, parte B: el bloque `salidas` (esquema 2, ADR-0072)
+
+Esta sección manda sobre todo lo anterior donde choquen. Cada ficha lleva **el bloque `salidas`**,
+estructurado; el texto de `salida`, `stop` y `objetivo` queda solo como descripción (puede ir en
+`null`). Las proporciones van **en fracción, como en freqtrade**: 0.10 es el 10 %.
+
+```
+"salidas": {
+  "stop": {"tipo": "pct" | "atr" | "nivel" | "ninguno", "valor": <número>, "periodo_atr": <entero>,
+           "nivel_largo": <operando>, "nivel_corto": <operando>},
+  "objetivo": {"tipo": "roi" | "atr" | "r" | "ninguno",
+               "escalones": [{"minutos": <entero>, "pct": <fracción>}, ...], "neto": true | false,
+               "valor": <número>, "periodo_atr": <entero>},
+  "trailing": null | {"pct": <fracción>, "activar_pct": <fracción>, "solo_tras_activar": true | false},
+  "salida_por_senal": null | {"arbol_largo": <árbol> | null, "arbol_corto": <árbol> | null,
+                              "solo_con_beneficio": true | false, "margen_pct": <fracción>,
+                              "ignorar_roi_con_entrada": true | false},
+  "tiempo_barras": null | <entero>,
+  "otras": ["…"]
+}
+```
+
+- **`stop`:**
+  - `stoploss = -0.10` es `{"tipo": "pct", "valor": 0.10}` (positivo; `-0.99` es 0.99);
+  - `atr`: `valor` es el múltiplo y `periodo_atr` el periodo;
+  - `nivel`: un precio fijado al entrar (`nivel_largo` para los largos y `nivel_corto` para los
+    cortos, operandos como los del árbol: un precio de la barra o un nivel);
+  - `ninguno` si no hay stop. Los campos que no usa su tipo se omiten.
+- **`objetivo`:**
+  - `roi` es `minimal_roi` entero: un escalón por clave, en minutos (`"0": 0.04, "30": 0.02,
+    "60": 0` da tres escalones), de menor a mayor, **como mucho 6**; si hay más, va en `otras`.
+    `neto` es `true` en freqtrade (compara el beneficio neto de comisiones). Un `-1` es «salir a
+    cualquier precio» en ese minuto, y se escribe `-1`;
+  - `atr` (`valor` y `periodo_atr`) y `r` (múltiplo del stop; solo con stop) para otras plataformas;
+  - `ninguno` si no hay.
+- **`trailing`:**
+  - `trailing_stop = True` da el bloque, y si es `False` va `null`;
+  - `pct` es `trailing_stop_positive` (si no está, el valor de `stoploss`);
+  - `activar_pct` es `trailing_stop_positive_offset` (0 si no está);
+  - `solo_tras_activar` es `trailing_only_offset_is_reached`.
+- **`salida_por_senal`:**
+  - el árbol de `populate_exit_trend`/`populate_sell_trend`, con el mismo vocabulario que la entrada;
+  - `arbol_largo` cierra los largos (`exit_long`/`sell`) y `arbol_corto` los cortos (`exit_short`);
+  - `null` si `use_exit_signal` (o `use_sell_signal`) es falso o no hay salida por señal;
+  - `solo_con_beneficio` es `exit_profit_only` (o `sell_profit_only`), `margen_pct` es
+    `exit_profit_offset` e `ignorar_roi_con_entrada` es `ignore_roi_if_entry_signal`;
+  - si el árbol de salida de un lado no cabe en el vocabulario, ese lado va en `null` y la razón
+    en `otras`.
+- **`tiempo_barras`:** una salida por número de velas, si la hay (no la de freqtrade, que es el ROI).
+- **`otras`:** cada salida que no encaja, en una frase:
+  - `custom_exit`/`custom_sell`;
+  - un `custom_stoploss` con `use_custom_stoploss` verdadero que no sea un stop fijo;
+  - `stoploss_on_exchange` con otra semántica;
+  - salidas parciales y `adjust_trade_position`;
+  - un ROI de más de 6 escalones.
+
+  **Con `otras` no vacío, la ficha no se monta en spot** (`montable_spot` en `no`, y en `falta` cada
+  pieza con `PIEZA:`).
+- No inventes valores. freqtrade arranca con los del fichero; lo que venga de la configuración y no
+  conste en el fichero (un `stoploss` que solo está en `config.json`) es una ambigüedad.
+- El ROI, el trailing en %, la salida solo con beneficio y la salida por señal **ya existen en
+  Forja**: no son `PIEZA:`.
+
+Ejemplo (inventado) de una estrategia con `minimal_roi = {"0": 0.05, "40": 0.02, "120": 0}`,
+`stoploss = -0.08`, trailing a 0,01 desde 0,02 solo tras alcanzarlo, `use_exit_signal = True` y
+`exit_profit_only = False`:
+
+```
+"salidas": {
+  "stop": {"tipo": "pct", "valor": 0.08},
+  "objetivo": {"tipo": "roi", "neto": true, "escalones": [
+    {"minutos": 0, "pct": 0.05}, {"minutos": 40, "pct": 0.02}, {"minutos": 120, "pct": 0}]},
+  "trailing": {"pct": 0.01, "activar_pct": 0.02, "solo_tras_activar": true},
+  "salida_por_senal": {"arbol_largo": {"op": "cruza_abajo", "a": {...}, "b": {...}},
+                       "arbol_corto": null, "solo_con_beneficio": false, "margen_pct": 0,
+                       "ignorar_roi_con_entrada": false},
+  "tiempo_barras": null,
+  "otras": []
+}
+```

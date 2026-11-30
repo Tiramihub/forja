@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay horas, días ni franjas en la entrada. Las únicas marcas de tiempo son current_time y open_date_utc, que se usan para la duración del trade y para indexar indicadores (2494, 2501, 2532-2534, 2568). La ficha deja zona_horaria en null, y es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan en populate_buy_trend sobre el dataframe de velas cerradas que entrega freqtrade. No hay lectura de Bid/Ask en las condiciones. Las órdenes 'limit' de order_types (105-110) son la ejecución estándar de freqtrade y no una pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las entradas usan columnas de 1h fusionadas con merge_informative_pair (1468, 1482), que desplaza correctamente, e indicadores de 5m sin desplazamientos negativos. La marca 'si' con MIRA_FUTURO por las salidas en backtest (.loc[current_time] en 2501 y 2532-2534, sobre datos de la vela en curso) está justificada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados: stoploss -0,085 (la línea 85 pisa la 43), timeframe 5m y 1h (101-102), ROI (35-40) y trailing 0,278/0,338 (47-49). Los droi_* y cstp_* toman el default (74-82) porque el sell_params de la línea 181 pisa el de la 23. buy_params (151-179) activa la condición 1, cuyo default es False (196)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (1548, 2364) y salidas 'sell'. No hay lado corto. lados_fuente 'largo' es correcto, y los árboles en null están explicados en ambiguedades: unión de muchas ramas e indicadores fuera del catálogo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null, con una explicación cierta: la señal mezcla estados (umbrales de RSI/MFI/EWO) con algún evento (crossed_above del DMI en 1527, cruce de EMA de 1h en 2347-2349) dentro de una unión de 25 ramas que no cabe en el vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol, los periodos no se pueden contrastar nodo a nodo. La ficha declara las partes delicadas: la doble fusión de 1h (1468, 1482), el renombrado (1470-1471) y la sobrescritura de rsi/mfi/bb con valores de 5m (1393-1420). Ambas cosas son ciertas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción dice que CryptoFrog exige VFI negativo junto con alguno de los casos. En Python '&' tiene más precedencia que '|', así que el bloque se evalúa como A | B | (C & vfi<0 & volume>0). El VFI<0 (y volume>0) solo restringe la tercera rama (cruce DMI bajo la banda o SQZMI con fastd<20), no la de expansión de Bollinger ni la de sobreventa.",
+      "gravedad": "media",
+      "fuente_lineas": "1502-1546"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La ficha pide 'MFI de finta' como pieza, pero en la señal CryptoFrog la columna 'mfi' queda sobrescrita por el ta.MFI de 5m (lo reconoce la propia ficha en cambios). La Bollinger de esa rama también es la de 5m sobre precio típico con 2 desviaciones, no la de 1 desviación de do_indicators. La pieza MFI de finta sobra.",
+      "gravedad": "baja",
+      "fuente_lineas": "1245,1393-1396,1414,1507,1521,1529"
+    },
+    {
+      "campo": "repinta",
+      "detalle": "custom_sell lee dataframe.iloc[-1] de get_analyzed_dataframe. Que eso mire el futuro en backtest depende de la versión de freqtrade: las versiones antiguas devuelven el dataframe completo. Convendría citarlo junto a 2501 y 2532-2534 o ponerlo en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "1006-1007"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Varios defaults no están entre las categorías o rangos declarados: sma200_1h_rising_val '24' en las condiciones 10, 12 y 13, '72' en la 18; buy_ma_offset_13 0,99; buy_dip_threshold_12 0,8. Se usan tal cual. La ficha no lo señala.",
+      "gravedad": "baja",
+      "fuente_lineas": "379,417,436,531,666,753"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cryptofrognfi-cryptofrognfi-py.2683be32.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:35-04:00",
+  "resolucion": null
+}

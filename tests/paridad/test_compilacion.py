@@ -65,6 +65,7 @@ CUBIERTAS = [
     "46_filtro_calendario",
     "48_crt_niveles_a",
     "49_crt_niveles_b",
+    "50_salidas_freqtrade",
 ]
 
 
