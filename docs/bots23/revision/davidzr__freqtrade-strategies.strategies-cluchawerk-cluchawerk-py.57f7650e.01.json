@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo velas de 1m (línea 64) y un par informativo de 1h (líneas 76, 102-111). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade: populate_buy_trend (líneas 115-138) se evalúa sobre velas cerradas y la orden se lanza en la vela siguiente, a mercado. No hay órdenes pendientes en ningún nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, Bollinger con rolling, EMA y media de volumen solo miran hacia atrás. Los shift son positivos (líneas 92, 123, 127-128, 133). El H1 se une con merge_informative_pair (línea 111), que usa solo velas de 1h cerradas. repinta no y MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los seis buy_params coinciden con las líneas 26-31. También coinciden la ventana 40 con 2 desviaciones (línea 89), la ventana 20 con 2 desviaciones (línea 94), la EMA 50 (línea 98), la media de volumen 30 (línea 99) y ROCR 168 (línea 109). Son los valores de la clase base, no los de las subclases ETH, BTC y USD."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 135). La venta es salida, no un lado corto. lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal son null. La ficha explica en ambiguedades que las condiciones sobre Heikin Ashi y volumen no caben en el vocabulario, y es cierto (líneas 123-133). Los operadores de la descripción coinciden con el código: lt en 127, le en 128, gt en 120-125."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La descripción respeta los desplazamientos. La banda inferior previa usa lower.shift() (líneas 123 y 127). El cierre no superior al anterior es ha_close.le(ha_close.shift()) (línea 128). La media de volumen previa es shift(1) (línea 133). El ROCR es de 168 velas H1 sobre cierre HA (línea 109). Bollinger 40 va sobre ha_close (línea 89) y Bollinger 20 sobre el precio típico HA (línea 94). El ROCR de 28 en 1m (línea 100) no se usa y no hace falta en la ficha."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Falta una PIEZA. El filtro de entrada y la salida usan el ROCR de 168 velas sobre el cierre Heikin Ashi del par informativo de 1h. Este indicador, igual que los demás basados en HA que sí se listan, no se puede expresar con el vocabulario, y no aparece ni en las PIEZA ni en ambiguedades. El veredicto 'no' no cambia.",
+      "gravedad": "media",
+      "fuente_lineas": "104-111,120,144"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La señal de venta también exige volume > 0, y la descripción no lo recoge. Es una condición casi siempre cierta.",
+      "gravedad": "baja",
+      "fuente_lineas": "146"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluchawerk-cluchawerk-py.57f7650e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:26:26-04:00",
+  "resolucion": null
+}

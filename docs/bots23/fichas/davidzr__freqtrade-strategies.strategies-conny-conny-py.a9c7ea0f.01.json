@@ -1,0 +1,227 @@
+{
+  "nombre": "Conny: puntuación de consenso de indicadores",
+  "descripcion": "Compra cuando la puntuación de compra por consenso, que agrega varios indicadores mediante la librería externa technical, supera 45 en la vela cerrada de 15 minutos. Cierra el largo por señal cuando la puntuación de venta del mismo consenso supera 88, además de usar ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "70",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "40-60",
+      "tipo": "indicador",
+      "nombre": "consensus",
+      "en_catalogo": false,
+      "parametros": {
+        "periodo_tema": 12,
+        "periodo_ema": 24,
+        "periodo_sma": 12
+      },
+      "salida": "buy",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "70",
+      "tipo": "constante",
+      "valor": 45,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "77-83",
+    "descripcion": "Salida por señal cuando la puntuación de venta del consenso supera 88.",
+    "parametros": {
+      "umbral_venta": 88
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19",
+    "descripcion": "Stop fijo del 2,03 %.",
+    "parametros": {
+      "stoploss": -0.0203
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "11-17",
+    "descripcion": "ROI escalonado desde el 2,5 % hasta 0 a los 120 minutos.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.0203,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.025
+        },
+        {
+          "minutos": 10,
+          "pct": 0.015
+        },
+        {
+          "minutos": 20,
+          "pct": 0.01
+        },
+        {
+          "minutos": 30,
+          "pct": 0.005
+        },
+        {
+          "minutos": 120,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "80",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "40-59,61",
+          "tipo": "indicador",
+          "nombre": "consensus",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_tema": 12,
+            "periodo_ema": 24,
+            "periodo_sma": 12
+          },
+          "salida": "sell",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "80",
+          "tipo": "constante",
+          "valor": 88,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "70",
+      "nombre": "umbral_compra",
+      "valor": 45,
+      "nota": "Constante en la condición de compra"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "umbral_venta",
+      "valor": 88,
+      "nota": "Constante en la condición de venta"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "periodo_tema",
+      "valor": 12,
+      "nota": "Argumento del evaluador TEMA"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "periodo_ema",
+      "valor": 24,
+      "nota": "Argumento del evaluador EMA"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "periodo_sma",
+      "valor": 12,
+      "nota": "Argumento del evaluador SMA"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "Velas de arranque"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: el fichero no muestra desplazamientos negativos, pero toda la señal sale de Consensus, una librería externa no incluida (líneas 7 y 40-61), incluido un evaluador de Ichimoku (línea 55); no se puede comprobar que no use datos futuros."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en la entrada y en la salida (líneas 71 y 81)."
+  ],
+  "ambiguedades": [
+    "La fórmula de la puntuación de consenso (qué aporta cada evaluador, sus pesos, periodos por defecto y la normalización) está en la librería externa technical y no en el fichero (líneas 7 y 40-61)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Consensus de la librería technical (puntuaciones de compra y venta con sus evaluadores); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-conny-conny-py.a9c7ea0f.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/conny/conny.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "a9c7ea0fbb6cf41aa2fbebc2ae1719b44d36ade67397adc026b31ca5cbf241e5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:08:36-04:00"
+  }
+}

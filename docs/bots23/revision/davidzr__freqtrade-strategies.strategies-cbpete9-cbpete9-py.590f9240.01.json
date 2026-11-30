@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es current_time frente a trade.open_date_utc (UTC) en custom_stoploss (líneas 169-177), que pertenece a la gestión del stop y queda fuera del alcance de la señal; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade de 5m (línea 79) con condiciones vectorizadas sobre el dataframe y órdenes a mercado (líneas 104-109). Freqtrade evalúa la última vela cerrada; process_only_new_candles=False (línea 98) solo recalcula más a menudo y no lee la barra en formación. No hay órdenes pendientes disfrazadas. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "merge_informative_pair (línea 240) alinea el 1h sin mirar al futuro. El ffill del SSL (línea 63) arrastra estado pasado. El iloc negativo de custom_stoploss (línea 179) lee velas ya cerradas, y con desplazamiento 0 lee la primera fila, que es pasado. Ningún indicador repinta; repinta no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno contra las líneas 144-160: 0.99, 0.982, 0.4, 4, 16.5, 15.0, 20.0, 35.0, 28.0, 10.0, 14.2, 0.02 y 0.03. También los enables de buy_params (líneas 114-124), que son código de la clase y no un .set. El SSL de longitud 20 está en la línea 208 y la EMA5 llamada sma_5 en la línea 229."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 248-377), sin lado corto. lados_fuente largo y entrada_corta null son correctos. entrada_larga null está explicado en ambiguedades con razones ciertas: el volumen, las Bollinger sobre precio típico y el SSL propio quedan fuera del vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de estado (<, >) sin cruces. Con el árbol en null y la exclusión justificada y cierta, tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Periodos comprobados: Bollinger 20/2 sobre precio típico (línea 216), volume_mean 30 (línea 220), EMA 200/26/12/5 y RSI14 en 5m (líneas 223-232), EMA 50/200, RSI14 y SSL 20 con ATR14 en 1h (líneas 59, 202-208). Los shift(30), shift(1) y shift(2) quedan dentro de las condiciones excluidas por el árbol null; la descripción los recoge en lo esencial."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion / ambiguedades",
+      "detalle": "Las señales 1 y 2 exigen además que el cuerpo bajista (apertura menos cierre) sea menor que la anchura de Bollinger de dos velas atrás. Esta regla de entrada no aparece en la descripción ni en ambiguedades, y tampoco como posible PIEZA en montable_spot.falta.",
+      "gravedad": "media",
+      "fuente_lineas": "261,274"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "En las señales 5-7, la condición «antes mayor que 1 %» compara la diferencia EMA26−EMA12 de la vela anterior con la apertura de la vela actual (open/100 sin shift). La redacción no lo precisa. Es menor.",
+      "gravedad": "baja",
+      "fuente_lineas": "309,322,336"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "El comentario del código dice «stoploss at 5%», pero el valor devuelto es 0.01. La ficha recoge correctamente el 1 %. Además, custom_stoploss devuelve 0.99 cuando el beneficio es positivo. Solo es una observación y no cambia la ficha.",
+      "gravedad": "baja",
+      "fuente_lineas": "166-167,185-188"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cbpete9-cbpete9-py.590f9240.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:25:13-04:00",
+  "resolucion": null
+}

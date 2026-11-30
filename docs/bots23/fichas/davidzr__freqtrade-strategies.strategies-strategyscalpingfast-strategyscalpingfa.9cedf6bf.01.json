@@ -1,0 +1,183 @@
+{
+  "nombre": "Scalping rápido: sobreventa con cruce estocástico bajo la EMA de mínimos",
+  "descripcion": "Solo largos en M1. Compra cuando la apertura de la vela cerrada está por debajo de la EMA(5) de los mínimos, el ADX(14) supera 30, el MFI(14) está bajo 30, las líneas %K y %D del estocástico rápido (5, 3) están bajo 30 con %K cruzando %D hacia arriba en esa vela, y el CCI(14) está por debajo de -150.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "24,78-94",
+    "descripcion": "Hay una señal de venta escrita en el código, pero está desactivada (use_sell_signal es falso), así que no actúa.",
+    "parametros": {
+      "use_sell_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19",
+    "descripcion": "Stop fijo del 50 %.",
+    "parametros": {
+      "stoploss": -0.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-17",
+    "descripcion": "ROI del 1 % desde el primer minuto.",
+    "parametros": {
+      "minimal_roi_0": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.5,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "36",
+      "nombre": "ema_low periodo",
+      "valor": 5,
+      "nota": "EMA calculada sobre el mínimo, no sobre el cierre"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "STOCHF fastk_period",
+      "valor": 5,
+      "nota": "Estocástico rápido, %K sin suavizar"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "STOCHF fastd_period",
+      "valor": 3,
+      "nota": "%D como media simple (tipo 0) de %K"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "ADX periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "MFI periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "41,55",
+      "nombre": "CCI periodo",
+      "valor": 14,
+      "nota": "La columna con periodo 20 se sobrescribe después con el valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "umbral ADX",
+      "valor": 30,
+      "nota": "ADX por encima"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "umbral MFI",
+      "valor": 30,
+      "nota": "MFI por debajo"
+    },
+    {
+      "fuente_lineas": "67-68",
+      "nombre": "umbral estocástico",
+      "valor": 30,
+      "nota": "%K y %D por debajo"
+    },
+    {
+      "fuente_lineas": "71",
+      "nombre": "umbral CCI",
+      "valor": -150,
+      "nota": "CCI por debajo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los indicadores (líneas 34-55) y el cruce (línea 69) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada compara la apertura con una EMA(5) calculada sobre el mínimo (líneas 36 y 63). El vocabulario no permite expresar una EMA sobre un precio distinto del cierre, por lo que el árbol de entrada queda sin escribir."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: EMA calculada sobre el mínimo de la vela (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-strategyscalpingfast-strategyscalpingfa.9cedf6bf.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/StrategyScalpingFast/StrategyScalpingFast.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9cedf6bf96ca582c6bf7d35541f96b05bed481b97bb62ab0f4eb62a6a64e05a3",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:05:50-04:00"
+  }
+}

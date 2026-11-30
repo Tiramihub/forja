@@ -1,0 +1,211 @@
+{
+  "nombre": "Cruce del Ultimate Momentum Indicator sobre 50",
+  "descripcion": "Compra cuando el oscilador compuesto UTMI cruza hacia arriba el nivel 50 y sale cuando cruza hacia abajo el 70. UTMI parte de una suma ponderada: 200 × posición del cierre en una banda de SMA(200) ± 1 desviación típica muestral de 200; 100 × cociente entre velas que suben y que no suben en 19 velas; 2 × (EMA 19 − EMA 39) del saldo neto normalizado de esas velas; 1,5 × MFI(50); 3 × MFI(21) y 3 × MFI(13). A esa suma se le aplica RSI(13) y después EMA(13).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "124",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "93-113",
+      "tipo": "indicador",
+      "nombre": "utmi",
+      "en_catalogo": false,
+      "parametros": {
+        "length1": 13,
+        "length2": 19,
+        "length3": 21,
+        "length4": 39,
+        "length5": 50,
+        "length6": 200,
+        "desviaciones": 1
+      },
+      "salida": "utmi",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "124",
+      "tipo": "constante",
+      "valor": 50,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "131-139",
+    "descripcion": "Cierra el largo cuando UTMI cruza hacia abajo el nivel 70.",
+    "parametros": {
+      "nivel": 70
+    }
+  },
+  "stop": {
+    "fuente_lineas": "41",
+    "descripcion": "Stop porcentual del 99 %, en la práctica sin efecto.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "135",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "93-113",
+          "tipo": "indicador",
+          "nombre": "utmi",
+          "en_catalogo": false,
+          "parametros": {
+            "length1": 13,
+            "length2": 19,
+            "length3": 21,
+            "length4": 39,
+            "length5": 50,
+            "length6": 200,
+            "desviaciones": 1
+          },
+          "salida": "utmi",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "135",
+          "tipo": "constante",
+          "valor": 70,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "34",
+      "nombre": "length1_buy",
+      "valor": 13,
+      "nota": "default de IntParameter; no hay buy_params. Periodo del MFI corto, del RSI y de la EMA final"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "length2_buy",
+      "valor": 19,
+      "nota": "default de IntParameter. Ventana de conteo de subidas y EMA rápida"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "length3_buy",
+      "valor": 21,
+      "nota": "default de IntParameter. MFI medio"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "length4_buy",
+      "valor": 39,
+      "nota": "default de IntParameter. EMA lenta"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "length5_buy",
+      "valor": 50,
+      "nota": "default de IntParameter. MFI largo"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "length6_buy",
+      "valor": 200,
+      "nota": "default de IntParameter. SMA y desviación de la banda"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 100-113 usan solo ventanas móviles hacia atrás, diferencias con la vela anterior y medias recursivas, sin desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (líneas 125 y 136).",
+    "El fichero declara 30 velas de arranque (línea 61), pero la banda necesita 200: conviene calentar con al menos 200 velas más el margen de las medias recursivas."
+  ],
+  "ambiguedades": [
+    "El fichero no define minimal_roi (líneas 24-88): el objetivo depende de la configuración o del valor por defecto de la versión de freqtrade; se anota 'ninguno' sin poder confirmarlo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador UTMI (Ultimate Momentum Indicator), el único indicador que falta. Además hay que resolver el minimal_roi, que no consta en el fichero.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ultimatemomentumindicator-ultimatemomen.9b3eeaf6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/UltimateMomentumIndicator/UltimateMomentumIndicator.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9b3eeaf6f377fa6e9bf0e3745e98e57abf17b32de0c429e0233370e48f4ca66b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:06:39-04:00"
+  }
+}

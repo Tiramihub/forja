@@ -1,0 +1,206 @@
+{
+  "nombre": "NostalgiaForInfinityV7: 25 condiciones de compra en OR",
+  "descripcion": "Solo largos en M5 con apoyo de H1. Compra si se cumple cualquiera de 25 condiciones activas (1 a 24 y 26). La mayoría buscan caídas: precio bajo Bollinger, medias o ZEMA, RSI o MFI bajos, separación entre EMA 12 y 26, EWO extremo o forma de la vela. Algunas usan rebotes o recuperaciones, como el apoyo en la EMA 100 de H1 o el cruce de estado de EMA y CMF en H1. Cada condición lleva sus protecciones de tendencia (EMA, SMA 200 ascendente), de profundidad de la caída reciente y de subida previa excesiva en H1.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1124-1287,2425-2511",
+    "descripcion": "Salida por señal (sobrecompra por RSI o Bollinger, cruce bajista de EMA 12/26 con RSI de H1 alto, precio muy sobre la banda de H1) y una salida personalizada extensa que depende del beneficio, de la duración y de los extremos de la operación.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50",
+    "descripcion": "ROI único del 1000 % desde el minuto 0.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 2425-2511) no cabe en el árbol: varias de sus ramas usan la banda superior de Bollinger sobre el precio típico, en M5 y en H1.",
+      "custom_sell (líneas 1124-1287) sale según tramos de beneficio, RSI, EMA 100 y 200, SMA 200 descendente, subidas previas en H1, retroceso desde el máximo de la operación, pérdida máxima sufrida y tiempo abierta, con ramas de toma de beneficio y de pérdida."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "134-612,1570-2405",
+      "descripcion": "Protecciones por condición: comparaciones de EMA y del cierre con medias de M5 y H1, y SMA 200 más alta que varias barras antes.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "614-668,1305-1316,1360-1373,1533-1548",
+      "descripcion": "Protección de caída: la distancia relativa del cierre al máximo de las aperturas en 0, 2, 12 y 144 barras debe quedar bajo umbrales que dependen del nivel.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "670-788,1318-1358,1418-1468",
+      "descripcion": "Protección de subida previa en H1: en ventanas de 24, 36 o 48 barras, el recorrido apertura-cierre es menor que un umbral o ya hubo un retroceso suficiente.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88-118,591",
+      "nombre": "buy_condition_N_enable",
+      "valor": "True para N = 1 a 24 y 26",
+      "nota": "Tomado de buy_params; no existe la condición 25"
+    },
+    {
+      "fuente_lineas": "790-794",
+      "nombre": "umbrales condición 1",
+      "valor": "min_inc 0.022; rsi_1h entre 30 y 84; rsi < 36; mfi < 36",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "798-808",
+      "nombre": "umbrales condiciones 2 a 4",
+      "valor": "C2: rsi_1h_diff 39, mfi 49, bb_offset 0.983. C3: bbdelta 0.059, closedelta 0.023, cola 0.418, ema_rel 0.986. C4: bb 0.98, volumen 10",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "810-822",
+      "nombre": "umbrales condiciones 5 a 8",
+      "valor": "C5: mult 0.018, bb 0.996, ema_rel 0.944. C6: mult 0.021, bb 0.984. C7: mult 0.03, rsi 37. C8: volumen 2.0, rsi 29, cola 3.5",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "824-839",
+      "nombre": "umbrales condiciones 9 a 11",
+      "valor": "C9: ma 0.922, bb 0.942, rsi_1h entre 30 y 88, mfi 50. C10: ma 0.948, bb 0.985, rsi_1h 37. C11: ma 0.934, min_inc 0.01, rsi_1h entre 55 y 84, rsi 48, mfi 36",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "841-862",
+      "nombre": "umbrales condiciones 12 a 17",
+      "valor": "C12: ma 0.922, rsi 30, ewo 1.8. C13: ma 0.99, ewo -11.4. C14: mult 0.014, bb 0.988, ma 0.98. C15: mult 0.018, ma 0.954, rsi 28, ema_rel 0.988. C16: ma 0.952, rsi 31, ewo 2.8. C17: ma 0.952, ewo -12.8",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "864-885",
+      "nombre": "umbrales condiciones 18 a 23",
+      "valor": "C18: rsi 26, bb 0.982. C19: rsi_1h 50, chop 24.1. C20: rsi 27, rsi_1h 20. C21: rsi 23, rsi_1h 24. C22: volumen 3.0, bb 0.98, ma 0.94, ewo 4.2, rsi 37. C23: bb 0.987, ewo 7.0, rsi 30, rsi_1h 70",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "887-890",
+      "nombre": "umbrales condiciones 24 y 26",
+      "valor": "C24: rsi < 60, rsi_1h > 66.9. C26: zema_offset 0.93",
+      "nota": "Valores default"
+    },
+    {
+      "fuente_lineas": "135-612",
+      "nombre": "protecciones por condición",
+      "valor": "defaults de buy_NN_protection__*",
+      "nota": "No están en buy_params. Varios defaults no figuran en su lista de opciones, pero son los que usa el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve mirada al futuro. Los desplazamientos y ventanas van hacia atrás, H1 se une con merge_informative_pair (línea 1559) y el iloc[-1] de custom_sell (línea 1127) es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten."
+  ],
+  "ambiguedades": [
+    "La entrada es el OR de 25 condiciones (líneas 2417-2421) y no se puede escribir completa con el vocabulario, así que no se aproxima.",
+    "Varias condiciones usan Bollinger 20/2 calculado sobre el precio típico, no sobre el cierre (líneas 1494-1497; usos como 1629, 1696, 1731, 2175).",
+    "Las condiciones 4, 8 y 22 comparan el volumen con su media o con el de la barra anterior (líneas 1697, 1829, 2306).",
+    "La condición 24 usa Chaikin Money Flow en H1 (líneas 1411, 2377-2378, 2523-2542).",
+    "La condición 19 usa el índice de choppiness y la 26 una ZEMA de 61, ambos de librerías externas y fuera del catálogo (líneas 1527, 1530, 2210, 2410)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (custom_sell). PIEZA: Bollinger sobre el precio típico, en M5 y H1, para entradas y salidas. PIEZA: condiciones sobre el volumen. PIEZA: indicador Chaikin Money Flow. PIEZA: indicador Choppiness. PIEZA: indicador ZEMA.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv7-nostalgiaforinfi.70bf498d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV7/NostalgiaForInfinityV7.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "70bf498db8f96f2f6dcdb14b7463995b75f3e09b130b20ce972e469b494a2113",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:56:48-04:00"
+  }
+}

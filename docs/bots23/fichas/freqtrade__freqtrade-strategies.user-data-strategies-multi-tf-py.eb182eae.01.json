@@ -1,0 +1,262 @@
+{
+  "nombre": "Sobreventa por RSI en varias temporalidades y pares de referencia",
+  "descripcion": "Compra en M5 cuando coinciden RSI bajos: en 1 hora, BTC contra la moneda de la cuenta con RSI(14) menor que 35, RSI(4) menor que 40 y RSI(2) menor que 30, y ETH/BTC con RSI(14) menor que 50; en el propio par, RSI(14) menor que 40 en 30 minutos y en 1 hora, y menor que 30 en M5. Exige además que el RSI de M5 esté por debajo del de 1 hora. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "126-136",
+    "descripcion": "Cierra el largo cuando el RSI(14) de M5 supera 70 y no está por debajo del RSI(14) de 1 hora del mismo par.",
+    "parametros": {
+      "umbral_rsi": 70
+    }
+  },
+  "stop": {
+    "fuente_lineas": "30",
+    "descripcion": "Stop fijo del 10 %.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "25-27",
+    "descripcion": "ROI del 20 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.2
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.2
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "128-136",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "130",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "95",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 70,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "97,132",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "95",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "55-58",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/{stake}",
+    "ETH/BTC"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "54-58,95",
+      "nombre": "rsi_periodo_par",
+      "valor": 14,
+      "nota": "RSI del par en M5, 30m y 1h"
+    },
+    {
+      "fuente_lineas": "64-66",
+      "nombre": "rsi_periodo_btc",
+      "valor": 14,
+      "nota": "BTC/{stake} en 1h"
+    },
+    {
+      "fuente_lineas": "71-73",
+      "nombre": "rsi_periodo_eth_btc",
+      "valor": 14,
+      "nota": "ETH/BTC en 1h"
+    },
+    {
+      "fuente_lineas": "80-82",
+      "nombre": "rsi_periodo_btc_rapido",
+      "valor": 4,
+      "nota": "BTC/{stake} en 1h"
+    },
+    {
+      "fuente_lineas": "88-90",
+      "nombre": "rsi_periodo_btc_muy_rapido",
+      "valor": 2,
+      "nota": "BTC/{stake} en 1h"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "umbral_btc_rsi",
+      "valor": 35,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "106",
+      "nombre": "umbral_eth_btc_rsi",
+      "valor": 50,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "108",
+      "nombre": "umbral_btc_rsi_rapido",
+      "valor": 40,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "110",
+      "nombre": "umbral_btc_rsi_muy_rapido",
+      "valor": 30,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "umbral_rsi_30m",
+      "valor": 40,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "umbral_rsi_1h",
+      "valor": 40,
+      "nota": "menor que"
+    },
+    {
+      "fuente_lineas": "116",
+      "nombre": "umbral_rsi_m5",
+      "valor": 30,
+      "nota": "menor que"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; los datos de 30m, 1h y de otros pares entran por el decorador informative (líneas 54-91), que alinea solo velas ya cerradas, y no hay desplazamientos negativos."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 120 y 134)."
+  ],
+  "ambiguedades": [
+    "La entrada depende del RSI de otros símbolos (BTC/{stake} y ETH/BTC, líneas 104-110) y el vocabulario del árbol no permite indicar el símbolo de un indicador; no se puede escribir la condición.",
+    "La moneda de la cuenta que define el par BTC de referencia viene de la configuración y no consta en el fichero (líneas 64, 80, 88, 101)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicadores calculados sobre otro símbolo (BTC contra la moneda de la cuenta y ETH/BTC); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-multi-tf-py.eb182eae.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/multi_tf.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "eb182eaecb785864496023f26be7932857b1e495805c37bddd562d6b1100683b",
+    "primer_commit": "2022-07-18T17:51:00Z",
+    "ultimo_commit": "2022-07-18T17:51:00Z",
+    "fecha_publicacion": "2022-07-18T17:51:00Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:59-04:00"
+  }
+}

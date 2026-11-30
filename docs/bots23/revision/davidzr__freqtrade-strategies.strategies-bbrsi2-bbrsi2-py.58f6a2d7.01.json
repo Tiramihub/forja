@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; la ficha deja zona_horaria en null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 51-59) trabaja sobre el dataframe de velas cerradas, como hace freqtrade por defecto, así que ejecucion 'cierre_barra' es correcta. Las órdenes limit (líneas 26-28) están declaradas en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI(14) y Bollinger sobre el precio típico (líneas 40-45) son ventanas móviles hacia atrás, sin shift negativo ni datos futuros. La marca repinta 'no' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: RSI 14 (l. 40), umbral de compra 35 (l. 54), BB ventana 20 y 2 desviaciones (l. 43) y umbral de venta 75 (l. 64)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin can_short ni columnas de corto: lados_fuente 'largo' es correcto. El árbol largo es null y la ficha explica por qué (Bollinger sobre precio típico), y la explicación es cierta (l. 43, 55)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un estado (rsi > 35 y close < bb_lowerband, comparaciones estrictas, l. 54-55). tipo_senal es null junto con el árbol null, que la ficha justifica en ambiguedades; declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Periodos 14 y 20, 2 desviaciones, aplicados a la vela actual cerrada sin shift. Bollinger se calcula sobre typical_price (l. 43), y la ficha lo declara. La temporalidad 1m (l. 22) corresponde a M1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsi2-bbrsi2-py.58f6a2d7.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:19:17-04:00",
+  "resolucion": null
+}

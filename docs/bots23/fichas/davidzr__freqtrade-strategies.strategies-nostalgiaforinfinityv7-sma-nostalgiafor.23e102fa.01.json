@@ -1,0 +1,614 @@
+{
+  "nombre": "NostalgiaForInfinityV7 SMA: unión de 26 disparadores de compra en M5",
+  "descripcion": "Solo largos en M5 con contexto de 1h. Compra si se cumple cualquiera de 26 bloques activos por defecto: uno de retroceso bajo una SMA(15) rebajada con tendencia alcista en 1h, y los numerados 1 a 24 y 26. Combinan caídas bajo Bandas de Bollinger, medias, EMA(26) y EMA(12) separadas, RSI, MFI, oscilador de Elliott, choppiness, flujo de Chaikin, ZEMA y volumen. Muchos llevan protecciones de tendencia, de caída reciente y de subida brusca previa en 1h.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1124-1287,2487-2573",
+    "descripcion": "Señal de venta por sobrecompra (RSI, bandas, cruce de EMA) y una salida personalizada por tramos de beneficio, RSI, EMA200, subidas previas, trailing, pérdidas y duración.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52-58",
+    "descripcion": "Stop fijo del 99 % y trailing del 0,5 % activado al alcanzar el 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50",
+    "descripcion": "ROI de 1000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "roi_0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La señal de venta (líneas 2487-2573) es una unión de siete condiciones; tres usan Bandas de Bollinger sobre el precio típico, también en 1h, que no caben en el vocabulario.",
+      "custom_sell (líneas 1124-1287) cierra según beneficio actual, máximo y mínimo de la operación, RSI, EMA, marcas de subida en 1h y tiempo abierta."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "135-612,1631-2466",
+      "descripcion": "Protecciones configurables por bloque: relaciones entre EMA de 5m y 1h, cierre sobre EMA, SMA200 ascendente y condiciones fijas de tendencia en algunos bloques.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "614-668,1305-1316,1360-1373,1545-1561",
+      "descripcion": "Protección de caída: la distancia relativa del cierre a la apertura actual y a las aperturas máximas de 2, 12 y 144 barras debe quedar bajo umbrales según el nivel.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "670-788,1289-1358,1420-1475",
+      "descripcion": "Protección de subida previa en 1h: el cambio entre apertura máxima y cierre mínimo de 24, 36 o 48 horas es pequeño, o el precio ya ha retrocedido lo suficiente.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88-118",
+      "nombre": "buy_condition_1..24_enable y 26_enable",
+      "valor": true,
+      "nota": "Valor de buy_params; el bloque sin número no tiene interruptor. No existe el 25."
+    },
+    {
+      "fuente_lineas": "790",
+      "nombre": "buy_min_inc_1",
+      "valor": 0.022,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "791",
+      "nombre": "buy_rsi_1h_min_1",
+      "valor": 30.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "792",
+      "nombre": "buy_rsi_1h_max_1",
+      "valor": 84.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "793",
+      "nombre": "buy_rsi_1",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "794",
+      "nombre": "buy_mfi_1",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "798",
+      "nombre": "buy_rsi_1h_diff_2",
+      "valor": 39.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "799",
+      "nombre": "buy_mfi_2",
+      "valor": 49.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "800",
+      "nombre": "buy_bb_offset_2",
+      "valor": 0.983,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "802",
+      "nombre": "buy_bb40_bbdelta_close_3",
+      "valor": 0.059,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "803",
+      "nombre": "buy_bb40_closedelta_close_3",
+      "valor": 0.023,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "804",
+      "nombre": "buy_bb40_tail_bbdelta_3",
+      "valor": 0.418,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "805",
+      "nombre": "buy_ema_rel_3",
+      "valor": 0.986,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "807",
+      "nombre": "buy_bb20_close_bblowerband_4",
+      "valor": 0.98,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "808",
+      "nombre": "buy_bb20_volume_4",
+      "valor": 10.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "810",
+      "nombre": "buy_ema_open_mult_5",
+      "valor": 0.018,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "811",
+      "nombre": "buy_bb_offset_5",
+      "valor": 0.996,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "812",
+      "nombre": "buy_ema_rel_5",
+      "valor": 0.944,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "814",
+      "nombre": "buy_ema_open_mult_6",
+      "valor": 0.021,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "815",
+      "nombre": "buy_bb_offset_6",
+      "valor": 0.984,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "817",
+      "nombre": "buy_ema_open_mult_7",
+      "valor": 0.03,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "818",
+      "nombre": "buy_rsi_7",
+      "valor": 37.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "820",
+      "nombre": "buy_volume_8",
+      "valor": 2.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "821",
+      "nombre": "buy_rsi_8",
+      "valor": 29.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "822",
+      "nombre": "buy_tail_diff_8",
+      "valor": 3.5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "824",
+      "nombre": "buy_ma_offset_9",
+      "valor": 0.922,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "825",
+      "nombre": "buy_bb_offset_9",
+      "valor": 0.942,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "826",
+      "nombre": "buy_rsi_1h_min_9",
+      "valor": 30.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "827",
+      "nombre": "buy_rsi_1h_max_9",
+      "valor": 88.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "828",
+      "nombre": "buy_mfi_9",
+      "valor": 50.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "830",
+      "nombre": "buy_ma_offset_10",
+      "valor": 0.948,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "831",
+      "nombre": "buy_bb_offset_10",
+      "valor": 0.985,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "832",
+      "nombre": "buy_rsi_1h_10",
+      "valor": 37.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "834",
+      "nombre": "buy_ma_offset_11",
+      "valor": 0.934,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "835",
+      "nombre": "buy_min_inc_11",
+      "valor": 0.01,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "836",
+      "nombre": "buy_rsi_1h_min_11",
+      "valor": 55.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "837",
+      "nombre": "buy_rsi_1h_max_11",
+      "valor": 84.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "838",
+      "nombre": "buy_rsi_11",
+      "valor": 48.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "839",
+      "nombre": "buy_mfi_11",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "841",
+      "nombre": "buy_ma_offset_12",
+      "valor": 0.922,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "842",
+      "nombre": "buy_rsi_12",
+      "valor": 30.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "843",
+      "nombre": "buy_ewo_12",
+      "valor": 1.8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "845",
+      "nombre": "buy_ma_offset_13",
+      "valor": 0.99,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "846",
+      "nombre": "buy_ewo_13",
+      "valor": -11.4,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "848",
+      "nombre": "buy_ema_open_mult_14",
+      "valor": 0.014,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "849",
+      "nombre": "buy_bb_offset_14",
+      "valor": 0.988,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "850",
+      "nombre": "buy_ma_offset_14",
+      "valor": 0.98,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "852",
+      "nombre": "buy_ema_open_mult_15",
+      "valor": 0.018,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "853",
+      "nombre": "buy_ma_offset_15",
+      "valor": 0.954,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "854",
+      "nombre": "buy_rsi_15",
+      "valor": 28.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "855",
+      "nombre": "buy_ema_rel_15",
+      "valor": 0.988,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "857",
+      "nombre": "buy_ma_offset_16",
+      "valor": 0.952,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "858",
+      "nombre": "buy_rsi_16",
+      "valor": 31.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "859",
+      "nombre": "buy_ewo_16",
+      "valor": 2.8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "861",
+      "nombre": "buy_ma_offset_17",
+      "valor": 0.952,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "862",
+      "nombre": "buy_ewo_17",
+      "valor": -12.8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "864",
+      "nombre": "buy_rsi_18",
+      "valor": 26.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "865",
+      "nombre": "buy_bb_offset_18",
+      "valor": 0.982,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "867",
+      "nombre": "buy_rsi_1h_min_19",
+      "valor": 50.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "868",
+      "nombre": "buy_chop_min_19",
+      "valor": 24.1,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "870",
+      "nombre": "buy_rsi_20",
+      "valor": 27.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "871",
+      "nombre": "buy_rsi_1h_20",
+      "valor": 20.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "873",
+      "nombre": "buy_rsi_21",
+      "valor": 23.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "874",
+      "nombre": "buy_rsi_1h_21",
+      "valor": 24.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "876",
+      "nombre": "buy_volume_22",
+      "valor": 3.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "877",
+      "nombre": "buy_bb_offset_22",
+      "valor": 0.98,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "878",
+      "nombre": "buy_ma_offset_22",
+      "valor": 0.94,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "879",
+      "nombre": "buy_ewo_22",
+      "valor": 4.2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "880",
+      "nombre": "buy_rsi_22",
+      "valor": 37.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "882",
+      "nombre": "buy_bb_offset_23",
+      "valor": 0.987,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "883",
+      "nombre": "buy_ewo_23",
+      "valor": 7.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "884",
+      "nombre": "buy_rsi_23",
+      "valor": 30.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "885",
+      "nombre": "buy_rsi_1h_23",
+      "valor": 70.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "887",
+      "nombre": "buy_24_rsi_max",
+      "valor": 60.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "888",
+      "nombre": "buy_24_rsi_1h_min",
+      "valor": 66.9,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "890",
+      "nombre": "buy_26_zema_low_offset",
+      "valor": 0.93,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. Los desplazamientos son hacia atrás, las ventanas no están centradas y la serie de 1h se une con merge_informative_pair (línea 1574). El iloc[-1] de la línea 1127 está en custom_sell y es la vela actual."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero de los bloques de entrada se omite por ser de datos."
+  ],
+  "ambiguedades": [
+    "La entrada es una sola unión de 26 bloques (líneas 1582-2483) y varios no caben en el vocabulario, así que no se escribe el árbol ni se recorta la unión.",
+    "Las Bandas de Bollinger de 20 periodos se calculan sobre el precio típico (líneas 1501-1504) y se usan en varios bloques de entrada (p. ej. líneas 1691, 1758, 1793, 2237).",
+    "Hay condiciones sobre el volumen frente a volúmenes anteriores o su media (líneas 1759, 1891, 2368), que no están en el vocabulario.",
+    "Las columnas de 1h se desplazan después de unirlas a M5, de modo que el desplazamiento cuenta barras de 5 minutos sobre una serie de 1h (líneas 1644, 2230, 2362-2363, 2436-2439).",
+    "Choppiness, ZEMA y el flujo de dinero de Chaikin no están en el catálogo (líneas 1540, 1543, 1418, 2585-2604)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (custom_sell). PIEZA: Bandas de Bollinger sobre el precio típico. PIEZA: condiciones sobre volumen y su media. PIEZA: desplazamiento en barras de M5 sobre series de 1h. PIEZA: indicador Choppiness. PIEZA: indicador ZEMA. PIEZA: indicador Chaikin Money Flow.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv7-sma-nostalgiafor.23e102fa.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV7_SMA/NostalgiaForInfinityV7_SMA.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "23e102fa76614fd3cd444c7167cb17b2e60422fc035ca8de54c8824bb39bda07",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:57:08-04:00"
+  }
+}

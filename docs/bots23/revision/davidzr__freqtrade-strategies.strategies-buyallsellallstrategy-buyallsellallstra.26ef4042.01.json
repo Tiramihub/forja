@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 1-34). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula populate_buy_trend sobre velas cerradas (líneas 19-21), así que ejecucion 'cierre_barra' es correcto. No hay órdenes pendientes. custom_sell (líneas 27-34) es salida, fuera del alcance de la entrada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores (línea 17). La columna aleatoria de la línea 20 cambia en cada recálculo sin mirar al futuro, y la ficha lo explica en repinta.motivo con su MIRA_FUTURO. iloc[-1] (línea 31) solo se usa en la salida."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra las líneas 9-14: stoploss -0.25, timeframe '5m', use_sell_signal True, sell_profit_only False, ignore_roi_if_buy_signal False. La entrada no tiene parámetros numéricos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 20) y no hay lógica de cortos, así que lados_fuente 'largo' es correcto. El árbol queda en null con la causa declarada en ambiguedades (sorteo sin semilla, línea 20), y la causa es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un sorteo por vela (línea 20) que no cabe en el vocabulario. tipo_senal null está justificado y declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores, periodos ni desplazamientos en la entrada (líneas 16-21). La temporalidad M5 coincide con la línea 10. El árbol null está declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "'Sorteo al azar entre 0 y 1' puede leerse como un valor continuo. En realidad np.random.randint(0, 2) devuelve 0 o 1 con probabilidad aproximada del 50 % por vela. Es una descripción mejorable y no cambia lo que se mediría.",
+      "gravedad": "baja",
+      "fuente_lineas": "20"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-buyallsellallstrategy-buyallsellallstra.26ef4042.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:45-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es open_date_utc con timedelta en custom_stoploss (líneas 370-378), que está desactivado (use_custom_stoploss = False, líneas 47 y 1220). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (líneas 49 y 1222). La señal se calcula de forma vectorizada en populate_buy_trend sobre velas cerradas, sin Bid/Ask ni órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son causales: Bollinger y medias con rolling, EMA y RSI de talib, y SSL con ffill hacia delante (línea 1200). La unión de H1 se hace con merge_informative_pair (551-557). El iloc[-number_of_candle_shift] de custom_stoploss (línea 380) está inactivo. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados: buy_volume_drop_1 = 4 (327-329), buy_volume_pump_1 = 0.4 (324-326), buy_rsi_diff = 50.48 (209-211), buy_minimum_conditions = 1 (1227) y v8_sell_rsi_main = 80 (179-181). Las condiciones activas coinciden con el buy_params de BinClucMadv1 (1226-1251): v6 1-3, v8 0, 2 y 4, v9 1, 2, 3, 5, 6 y 7, doce en total. La lista de parámetros está incompleta (ver otras_discrepancias), pero no afecta a la señal porque el árbol es null."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend solo marca 'buy' (línea 1108) y no hay lógica de cortos. lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal son null. Las ambigüedades explican con razón por qué no caben en el vocabulario: hay volumen y su media en casi todas las condiciones activas y Bollinger sobre precio típico (508-513). Las condiciones son estados por vela unidos con OR."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con explicación cierta. Los periodos citados en la descripción coinciden con el código: Bollinger 40 sobre close (499) y 20 sobre precio típico (508-509), EMA 12/26 (518-519), SSL de H1 con longitud 20 y ATR 14 (490 y 1194-1196), y RSI 14 en M5 y H1 (487 y 528)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Faltan muchos umbrales de las condiciones activas. Por defecto: buy_dip_threshold_1/2/3 = 0.12/0.28/0.36, buy_bb40_* = 0.031/0.021/0.264, buy_bb20_close_bblowerband_safe_1/2 = 0.99/0.982, buy_rsi_3 = 14.2, buy_rsi_1h_2 = 15, buy_macd_1/2 = 0.02/0.03, buy_ema_open_mult_1 = 0.02 y buy_volume_1 = 2.0. Fijos en el código: 0.975, rsi_1h < 15, 0.02, 0.03 y ×4 en v6. No cambia la binaria porque el árbol es null.",
+      "gravedad": "baja",
+      "fuente_lineas": "182-229, 318-356, 1012-1073"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "Las citas de las condiciones de volumen omiten v9_2 (840-848), v9_5 (896-904) y v6_2 (1046-1052). Las del Bollinger de precio típico omiten v8_4 (799), v9_2 (837), v6_1 (1015), v6_2 (1053) y v6_3 (1070).",
+      "gravedad": "baja",
+      "fuente_lineas": "799, 837-848, 896-904, 1015, 1046-1053, 1070"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "«Separación creciente entre EMA26 y EMA12» es impreciso. El código exige que la separación actual supere un 2-3 % del open y que la anterior supere un 1 % del open; no exige que la separación crezca.",
+      "gravedad": "baja",
+      "fuente_lineas": "790-798, 1037-1045, 1060-1068"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-corestrategy-corestrategy-py.12335f6e.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:31:20-04:00",
+  "resolucion": null
+}

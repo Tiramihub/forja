@@ -1,0 +1,253 @@
+{
+  "nombre": "RSIv2: sobreventa de RSI y Williams %R en dos velas",
+  "descripcion": "Compra en M15 cuando el RSI(14) está por debajo de 30 y el Williams %R(14) por debajo de -80, tanto en la vela recién cerrada como en la anterior. Sale por un ROI del 1 % o por una señal de sobrecompra de ambos indicadores calculados en 30 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "85-87",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "85",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "74,85",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "75,86",
+          "tipo": "indicador",
+          "nombre": "williams_r",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -80,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "86",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "74,86",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "87",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "75,87",
+          "tipo": "indicador",
+          "nombre": "williams_r",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -80,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "96-98",
+    "descripcion": "Señal de venta cuando el RSI(14) de 30m supera 70 y el Williams %R(14) de 30m supera -20, en la fila M15 actual y en la fila M15 anterior.",
+    "parametros": {
+      "rsi_max": 70,
+      "willr_max": -20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "27",
+    "descripcion": "Stop fijo del 99 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "21-23",
+    "descripcion": "ROI mínimo del 1 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de largos (líneas 96-98) compara los indicadores de 30m en la fila M15 actual y en la fila M15 anterior (el shift cuenta velas M15 sobre la serie de 30m ya fusionada, no velas de 30m); el vocabulario no permite expresar ese desplazamiento."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "61,74",
+      "nombre": "rsi_timeperiod",
+      "valor": 14,
+      "nota": "Mismo periodo en M15 y en 30m"
+    },
+    {
+      "fuente_lineas": "62,75",
+      "nombre": "willr_timeperiod",
+      "valor": 14,
+      "nota": "Mismo periodo en M15 y en 30m"
+    },
+    {
+      "fuente_lineas": "85-86",
+      "nombre": "umbral_rsi_compra",
+      "valor": 30,
+      "nota": "Constante en la condición de entrada"
+    },
+    {
+      "fuente_lineas": "86-87",
+      "nombre": "umbral_willr_compra",
+      "valor": -80,
+      "nota": "Constante en la condición de entrada"
+    },
+    {
+      "fuente_lineas": "27-28",
+      "nombre": "stoploss",
+      "valor": -0.99,
+      "nota": "custom_stop = -0.1 está definido pero no se usa en el fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Los indicadores de 30m usan el decorador informative (líneas 59-63), que fusiona sin adelantar datos, y los shift son positivos (líneas 86-87 y 97-98); el iloc de la línea 84 está solo en un comentario."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida por señal con indicadores de 30m leídos en la vela M15 anterior (desplazamiento en velas base sobre una serie de temporalidad superior); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-rsiv2-rsiv2-py.8a08859d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/RSIv2/RSIv2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8a08859d9d70fbfbd2504eb366dc2a68e1eaef2152ddaa39e753d685581a1d7e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:01:16-04:00"
+  }
+}

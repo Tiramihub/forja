@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no aparecen datetime, hour ni weekday en populate_indicators (116-188) ni en populate_buy_trend de BBRSITV4 (233-260). Por eso zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 68). Decide sobre la vela cerrada con columnas vectorizadas y no hay órdenes pendientes. ejecucion 'cierre_barra' es correcto, y la omisión de la guarda de volumen está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI(14), RSI(4), EMA y STDDEV sobre el RSI y EWO (EMA50 y EMA200 sobre el cierre, líneas 12-17) usan solo la vela actual y las anteriores. No hay shift negativo ni indicadores que miren al futuro, así que repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con el código. ewo_high 4.86 (líneas 37 y 102), for_ma_length 22 (38 y 106), for_sigma 1.74 (39 y 103), fast_ewo 50 y slow_ewo 200 (113-114), RSI 14 (124 y 134), RSI 4 (135) y los umbrales 10, 40 y 25 (242, 246, 248, 252)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "BBRSITV4 solo marca 'buy' (línea 258) y no hay lógica de cortos (INTERFACE_VERSION 2, sin can_short). lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de 236-252 son posiciones relativas sin cruce, así que tipo_senal 'estado' es correcto. Los operadores coinciden con el código: '<' (236, 242, 248, 252), '>' (240) y '>=' (246)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno. EMA y STDDEV sobre el RSI(14) usan periodo 22 (152 y 155). El EWO es EMA50 menos EMA200, dividido entre el cierre y por 100 (16 y 187). El RSI corto es de periodo 4 (135). Todo usa desplazamiento 0 sobre la vela cerrada y temporalidad 5m (línea 110)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:20:03-04:00",
+  "resolucion": null
+}

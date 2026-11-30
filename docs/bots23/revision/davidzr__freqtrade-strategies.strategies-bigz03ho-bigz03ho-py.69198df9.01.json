@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Solo custom_stoploss (líneas 188-196) usa current_time y open_date_utc, y lo hace para medir minutos transcurridos, no franjas. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe en populate_buy_trend, con process_only_new_candles = True (línea 85) y órdenes a mercado (líneas 91-96). ejecucion cierre_barra es correcto y no hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El 1h se une con merge_informative_pair (línea 266) y todos los shift son positivos, es decir, hacia atrás. Ningún indicador repinta. La explicación MIRA_FUTURO sobre el iloc[-n] del stop (línea 198, con -0 da iloc[0]) es correcta y no afecta a la entrada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params, que freqtrade carga con load=True. Los valores son safe_1 0.957 (114), safe_2 0.766 (115), drop_1 4.0 (116), pump_1 0.1 (117), drop_3 1.4 (119), rsi_1 16.0, rsi_2 14.8, rsi_3 10.8 (127-129). En las claves repetidas manda la última: rsi_1h_1..5 39.8/37.9/38.2/38.1/58.9 (130-134) y macd_1 0.07, macd_2 0.02 (135-136). La ficha omite buy_volume_drop_2 (118), pero ninguna condición lo usa."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 461) y no hay lógica de cortos. lados_fuente largo es correcto, y los árboles null están justificados en ambiguedades: volumen fuera de vocabulario y Bollinger sobre precio típico."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y se explica por qué no cabe en el vocabulario. La explicación es cierta: hay filtros de volumen en las líneas 288-290, 325-326, etc., y Bollinger sobre typical_price en la línea 238. tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con justificación válida. La descripción coincide con el código: BB(20,2) sobre precio típico (238), media de volumen de 48 (243), shift(48) (288), diez velas de rango < open/100 de shift 0 a 9 (299-309), bb_middleband frente a shift(9)*1.005 (310), RSI < 68 (311), EMA26/EMA12 (248-249), EMA200 de 5m y de 1h (246, 230)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Se dice que las condiciones 12 y de la 0 a la 9 comparan el volumen con el volumen previo. La condición 0 no lo hace: solo tiene los filtros sobre la media de 48 velas. Es una imprecisión que no cambia la conclusión de que el árbol no se puede escribir.",
+      "gravedad": "baja",
+      "fuente_lineas": "325-327"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "El custom_stoploss se describe como si el umbral pasara a 1,025 cuando el cierre está sobre la EMA200. En el código, la comprobación current_rate*1.015 < open (209-210) se ejecuta siempre, también tras la rama de la EMA200. Como 1,015 es menos exigente que 1,025, la rama de 1,025 (205-207) es redundante y la regla efectiva es siempre 1,015.",
+      "gravedad": "media",
+      "fuente_lineas": "205-210"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz03ho-bigz03ho-py.69198df9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:22:35-04:00",
+  "resolucion": null
+}

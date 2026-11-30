@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: populate_indicators, populate_buy_trend y populate_sell_trend (líneas 116-222) solo trabajan con columnas de precio, volumen e indicadores. zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 68) y la señal se calcula sobre el dataframe de velas cerradas de freqtrade: decide al cierre de la vela y entra a mercado. No hay ninguna orden pendiente. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y STDDEV de talib sobre el RSI y las EMA del EWO (líneas 12-17, 134, 152-156, 187) solo usan la vela actual y las anteriores; no hay shift negativo ni indicador que mire al futuro. La marca repinta 'no' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código ewo_high 4.86 (línea 358), for_ma_length 22 (359), for_sigma 1.74 (360), RSI 14 (124), fast_ewo 50 (113) y slow_ewo 200 (114). Los buy_params de BBRSITV3 son idénticos a los de la base (37-39), así que no importa de dónde tome freqtrade los valores por defecto de los DecimalParameter (102-106)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "BBRSITV3 hereda populate_buy_trend de la base, que solo pone 'buy' (líneas 190-205). La estrategia no opera cortos: lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son posiciones relativas que se evalúan en cada vela: rsi < basis - dev*sigma (línea 199) y EWO > ewo_high (línea 200), sin cruce. tipo_senal 'estado' y los operadores estrictos 'menor' y 'mayor' son correctos. La guarda de volumen > 0 (línea 201) está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre (línea 134). EMA y STDDEV de periodo 22 sobre el RSI (líneas 152 y 155), multiplicador 1.74. EWO = (EMA50 - EMA200)/cierre*100 (líneas 16 y 187). Todo con desplazamiento 0 sobre la vela cerrada y temporalidad 5m (línea 110)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.05",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:20:31-04:00",
+  "resolucion": null
+}

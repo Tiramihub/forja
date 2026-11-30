@@ -1,0 +1,167 @@
+{
+  "nombre": "FSample: cruce de RSI con TEMA y banda media de Bollinger (precio típico)",
+  "descripcion": "Largo: el RSI(14) cruza hacia arriba el nivel 30 mientras la TEMA(9) está en o por debajo de la banda media de Bollinger (20, 2 desviaciones, sobre precio típico) y sube respecto a la vela anterior. Corto: el RSI cruza hacia arriba el nivel 70 con la TEMA por encima de esa banda media y bajando. Se decide con la vela de 1 hora cerrada.",
+  "lados_fuente": "ambos",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "131-162",
+    "descripcion": "El largo se cierra con la condición de entrada corta y el corto con la de entrada larga.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "33",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "31",
+    "descripcion": "ROI mínimo de un solo escalón: 100 % desde el minuto 0.",
+    "parametros": {
+      "0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de ambos lados (líneas 131-162) compara la TEMA con la banda media de Bollinger calculada sobre el precio típico, que no cabe en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "52",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib RSI"
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "tema_periodo",
+      "valor": 9,
+      "nota": "Sobre el cierre"
+    },
+    {
+      "fuente_lineas": "69-71",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre precio típico"
+    },
+    {
+      "fuente_lineas": "69-71",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Solo se usa la banda media"
+    },
+    {
+      "fuente_lineas": "102,150",
+      "nombre": "rsi_nivel_bajo",
+      "valor": 30,
+      "nota": "Entrada larga y salida corta"
+    },
+    {
+      "fuente_lineas": "117,135",
+      "nombre": "rsi_nivel_alto",
+      "valor": 70,
+      "nota": "Entrada corta y salida larga"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; solo usa la vela actual y la anterior (shift(1), líneas 105 y 120) e indicadores causales. Los de Hilbert (líneas 91-93) no intervienen en la regla."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 108, 123, 141 y 156)."
+  ],
+  "ambiguedades": [
+    "La banda media de Bollinger se calcula sobre el precio típico y no sobre el cierre (líneas 69-73); la usan las entradas larga y corta (líneas 103 y 118) y no se puede expresar con el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger (banda media de 20) sobre el precio típico, para la entrada y la salida por señal; es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fsamplestrategy-py.3fcbe2ed.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/futures/FSampleStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3fcbe2ed16dd097fd6e4548172acbde871bdfe64c5a7341f337f19caf3daa225",
+    "primer_commit": "2023-02-09T22:39:44Z",
+    "ultimo_commit": "2023-02-09T22:39:44Z",
+    "fecha_publicacion": "2023-02-09T22:39:44Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:12:44-04:00"
+  }
+}

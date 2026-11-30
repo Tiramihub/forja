@@ -1,0 +1,275 @@
+{
+  "nombre": "ADX fuerte con estocástico bajo y cierre bajo la banda de Bollinger",
+  "descripcion": "Compra en velas de 1 hora cuando el ADX(14) supera 47, la línea %D del estocástico rápido (5, 3) está por debajo de 41 y el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones) calculada sobre el precio típico. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "90-106",
+    "descripcion": "Salida por señal con ADX(14) mayor que 67, MFI(14) mayor que 97 y %D del estocástico rápido menor que 74.",
+    "parametros": {
+      "adx_min": 67,
+      "mfi_min": 97,
+      "fastd_max": 74
+    }
+  },
+  "stop": {
+    "fuente_lineas": "35,44-47",
+    "descripcion": "Stop fijo del 32,237 %, con trailing del 11,95 % que se activa al alcanzar un beneficio del 15,68 %.",
+    "parametros": {
+      "stoploss": -0.32237,
+      "trailing_stop_positive": 0.1195,
+      "trailing_stop_positive_offset": 0.1568
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-32",
+    "descripcion": "ROI mínimo escalonado: 16,083 % al entrar, 4,139 % a los 33 minutos, 1,225 % a los 85 y 0 % a los 197.",
+    "parametros": {
+      "0": 0.16083,
+      "33": 0.04139,
+      "85": 0.01225,
+      "197": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.32237,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.16083
+        },
+        {
+          "minutos": 33,
+          "pct": 0.04139
+        },
+        {
+          "minutos": 85,
+          "pct": 0.01225
+        },
+        {
+          "minutos": 197,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.1195,
+      "activar_pct": 0.1568,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "92-105",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "93",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "51,93",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "adx",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 67,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "94",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "69,94",
+              "tipo": "indicador",
+              "nombre": "mfi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 97,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "96",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "64-65,96",
+              "tipo": "indicador",
+              "nombre": "estocastico",
+              "en_catalogo": true,
+              "parametros": {
+                "k": 5,
+                "d": 3,
+                "lento": 1
+              },
+              "salida": "d",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 74,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "51",
+      "nombre": "adx_periodo",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "79",
+      "nombre": "adx_entrada_min",
+      "valor": 47,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "stochf_fastk_periodo",
+      "valor": 5,
+      "nota": "valor por defecto de TA-Lib STOCHF; el fichero no pasa parámetros"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "stochf_fastd_periodo",
+      "valor": 3,
+      "nota": "valor por defecto de TA-Lib STOCHF"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "fastd_entrada_max",
+      "valor": 41,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "mfi_periodo",
+      "valor": 14,
+      "nota": "valor por defecto de TA-Lib MFI; solo se usa en la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los indicadores de las líneas 51-72 y las condiciones de las líneas 77-105 solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El fichero no declara use_sell_signal ni sell_profit_only: la salida por señal se describe con el comportamiento por defecto actual de freqtrade (activa y sin exigir beneficio)."
+  ],
+  "ambiguedades": [
+    "Líneas 54-55 y 81: la banda inferior de Bollinger se calcula sobre el precio típico, no sobre el cierre, y no se puede expresar con el vocabulario; por eso no hay árbol de entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger calculado sobre el precio típico (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-adxbbrsi2-adxbbrsi2-py.6b17c426.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/adxbbrsi2/adxbbrsi2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6b17c4265c1d16df094091675ef2d041643c1bfd9c8f973e544a233099b7d7de",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:08:13-04:00"
+  }
+}

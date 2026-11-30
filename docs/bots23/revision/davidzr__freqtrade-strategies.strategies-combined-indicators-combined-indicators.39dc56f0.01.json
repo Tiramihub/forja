@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; en la ficha zona_horaria es null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada (populate_buy_trend, líneas 57-74) que decide sobre velas cerradas, sin órdenes pendientes; ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas móviles (líneas 11-12, 49, 53) miran hacia atrás y los shift de las líneas 46, 60, 64, 65 y 70 son positivos. nan_to_num (línea 14) solo pone a cero el arranque, y la línea 60 lo filtra con gt(0). La marca 'no' con MIRA_FUTURO: no es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: 40 y 2 (línea 43), 0.00703 (61), 0.01476 (62), 0.03632 (63), 20 y 2 (49), EMA 50 (52), 0.98863 (69), 30 (53) y 34 (70). Las salidas también: -0.0658 (31), 0.0198 y 0.03082 (35-36), ROI 0.015 (27)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 72); lados_fuente 'largo' es correcto. Los árboles quedan en null y la explicación de las ambigüedades es cierta: el bloque B usa una Bollinger sobre el precio típico (línea 49) y el volumen con su media (líneas 53 y 70), y los bloques se unen con «o» (línea 66)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación válida, así que tipo_senal null es aceptable. La descripción recoge bien los operadores: lt y le en las líneas 64-65, y < en las líneas 68-70."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación cierta. La descripción refleja la banda previa (shift en las líneas 60 y 64), el cierre previo (líneas 46 y 65) y la media de volumen desplazada una vela (línea 70). La EMA 50 de ta.EMA usa el cierre por defecto (línea 52)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combined-indicators-combined-indicators.39dc56f0.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:26:58-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. Solo usa current_time y trade.open_date_utc para medir el tiempo abierto en custom_stoploss (líneas 147-155), y eso queda fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan con populate_buy_trend sobre el dataframe de velas cerradas, sin Bid/Ask en las condiciones. Las órdenes son a mercado (líneas 61-66) y no hay órdenes pendientes. process_only_new_candles=False (línea 55) solo recalcula más a menudo. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay indicadores que repinten. El 1 h se une con merge_informative_pair (línea 226), el ffill del SSL (línea 18) solo propaga valores pasados y el iloc negativo (línea 157) está en el stop por código. La marca repinta 'no' y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno contra las líneas 119-137: 0.99, 0.982, 0.4, 4, 16.5, 15.0, 20.0, 35.0, 28.0, 10.0, 14.2, 0.02, 0.03 y 80 coinciden. Los interruptores coinciden con buy_params y sell_params (líneas 68-94) y v8_sell_condition_0 con su default True (línea 116)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (cierre de largos), sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son posiciones relativas sin cruces (líneas 236-428). El árbol queda en null con una justificación cierta: volumen, Bollinger sobre precio típico y SSL fuera del vocabulario, unidas con O (línea 435). Por eso tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol en null y justificado. Lo que dice la descripción es correcto: Bollinger 20,2 sobre precio típico (línea 202), EMA26/EMA12 (líneas 212-213), EMA5 con nombre sma_5 (línea 216), RSI 14 (líneas 191 y 219), EMA50/200 de 1 h (líneas 188-189), SSL 20 de 1 h (línea 194) y el umbral 43.276 (línea 365)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "Dice '15 condiciones activas (10 de la familia V9 y 4 de la V6...)'. Con código y activas son 14: v9 1-10 y v6 0-3. v6_buy_condition_4 está activado pero no tiene bloque de código, como la propia ficha reconoce en parametros. La cifra contradice el desglose.",
+      "gravedad": "baja",
+      "fuente_lineas": "72-86,236-428"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "No se recogen las constantes fijas de las condiciones V6: 0.99 y 0.975 sobre bb_lowerband, volumen menor que la media por 21 y por 20, rsi_1h < 15, diferencial EMA mayor que open*0.02 y open*0.03, y volumen menor que el anterior por 4. Tampoco el umbral open/100 del diferencial EMA de la barra anterior. Con el árbol en null no cambia la señal medida, pero son reglas del fichero.",
+      "gravedad": "baja",
+      "fuente_lineas": "297,377-380,389-395,405-409,422-424"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-binclucmad-binclucmad-py.e1b3d4cb.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:13-04:00",
+  "resolucion": null
+}

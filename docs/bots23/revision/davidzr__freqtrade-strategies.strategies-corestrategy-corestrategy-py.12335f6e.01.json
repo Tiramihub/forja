@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Las únicas referencias temporales están en custom_stoploss (open_date_utc + 240 min, líneas 370-378), que está desactivado (líneas 47 y 1302), y en el ROI por minutos, que está fuera de alcance. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula la señal sobre velas cerradas con process_only_new_candles = True (líneas 49 y 1304). No hay órdenes pendientes ni Bid/Ask en las condiciones de compra (líneas 596-1108). ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "H1 se une con merge_informative_pair (líneas 551-557). El ffill del SSL (línea 1200) solo arrastra valores pasados. Los shift son positivos (líneas 526, 634, 816) y los rolling miran hacia atrás. El iloc[-1] de custom_sell (línea 414) es la última vela analizada. repinta no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: base_nb_candles_buy 20 (l.118), low_offset 0.975 (l.124), ewo_low -19.881 (l.135), ewo_high 5.499 (l.138), rsi_buy 50 (l.140), buy_rsi_diff 50.48 (l.210), buy_minimum_conditions 1 (l.55/1309) y v8_sell_rsi_main 80 (l.180). Las condiciones activas coinciden con buy_params (l.58-79 y 1310-1331), que con load=True sustituyen a los default."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (línea 1108) y no hay lógica de cortos. lados_fuente largo es correcto. Los árboles en null quedan justificados en ambiguedades: hay condiciones de volumen frente a su media o a la vela anterior, y una Bollinger sobre el precio típico. Lo que explica la ficha es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha explica por qué no cabe en el vocabulario (volumen y Bollinger del precio típico, líneas 786-789, 1016-1027, 1046-1052, 1069, 508-513). La explicación es correcta y está declarada."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La descripción concuerda con el código. ma_buy es EMA(20) × 0,975 (líneas 537 y 591-594). EWO es EMA50 − EMA200 en % del cierre, con fast/slow 50/200 (líneas 130-132 y 1206-1211). 'sma_5' es en realidad EMA5 (línea 524). Bollinger es (40,2) sobre el cierre (línea 499) y (20,2) sobre el precio típico (líneas 508-509). SSL(20) se calcula en H1 (línea 490). El árbol es null y está declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA no recoge otras construcciones de las condiciones activas que probablemente tampoco caben en el vocabulario: diferencias entre medias comparadas con una fracción del open, como EMA26 − EMA12 > open × 0,02/0,03 o > open/100 en la vela anterior (líneas 790-797, 1038-1044, 1060-1067); bbdelta, closedelta y tail comparados con close × k (líneas 635-643); y caídas desde el máximo del open en 2, 12 y 144 velas (líneas 620-633, 693-713, 765-785). El veredicto «no» no cambia.",
+      "gravedad": "media",
+      "fuente_lineas": "620-643,693-713,765-797,1038-1044,1060-1067"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Faltan parámetros de las condiciones activas: buy_dip_threshold_1/2/3 (0.12, 0.28, 0.36), buy_bb40_* (0.031, 0.021, 0.264), buy_volume_1 2.0, buy_ema_open_mult_1 0.02, fast_ewo/slow_ewo 50/200, y las constantes 0.975, 15, 4, 0.4, 20 de las condiciones v6. Como el árbol es null, no cambian la señal descrita.",
+      "gravedad": "baja",
+      "fuente_lineas": "130-133,185-202,224-229,1015-1027"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_sell se describe como «retroceso desde el máximo de la operación». El código compara (max_rate − open_rate)/100 en precio absoluto con current_profit + k, que no es un retroceso porcentual. Es una descripción imprecisa de la salida.",
+      "gravedad": "baja",
+      "fuente_lineas": "440-457"
+    },
+    {
+      "campo": "nombre/descripcion",
+      "detalle": "El fichero tiene además BinClucMadv1, BinClucMadv2 y BinClucMadSMAv2, con otras condiciones activas: v9_1, 2, 3, 5, 6 y 7 en v1 y SMAv2, y sin smaoffset en v1 y v2. La stop de v1 y v2 es -0.99. La ficha solo menciona CoreStrategy y SMAv1. Es correcto si esas clases tienen ficha propia; conviene decirlo.",
+      "gravedad": "baja",
+      "fuente_lineas": "1214-1291,1339-1377"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-corestrategy-corestrategy-py.12335f6e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:31:03-04:00",
+  "resolucion": null
+}

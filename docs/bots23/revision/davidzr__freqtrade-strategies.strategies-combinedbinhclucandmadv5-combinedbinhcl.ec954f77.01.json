@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es current_time frente a trade.open_date_utc en custom_stoploss (línea 105), que pertenece a la salida y está en UTC."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia de freqtrade evalúa populate_buy_trend sobre el dataframe de velas cerradas. process_only_new_candles=False (línea 88) solo recalcula en cada ciclo, no cambia la vela que se lee. Las órdenes 'limit' (líneas 94-99) se ponen al precio de entrada configurado, no en un nivel calculado por la estrategia, así que no hay pendiente disfrazada. ejecucion=cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "merge_informative_pair con ffill (línea 168) alinea las velas de H1 ya cerradas. El ffill de hlv en SSLChannels (línea 54) solo arrastra valores pasados. Todos los shift() son hacia atrás (líneas 138, 187, 195, 196, 208, 209, 218, 219). repinta=no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra su línea y todos coinciden: BB(20,2) sobre el precio típico (142), EMA 50/200/26/12/5 (146, 150-157, 119-120), media de volumen 30 (147), RSI 14 (122, 160), SSL con longitud 20 en la llamada (125) y ATR 14 (50), factores 0,99 (186) y 0,975 (194), múltiplos de volumen 21 (187), 20 (195) y 4 (196, 209, 219), RSI 1h < 15 (197), separaciones 0,02 (207), 0,03 (217) y open/100 (208, 218), y diferencia de RSI 43,276 (229)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 176-234), con INTERFACE_VERSION 2 y sin cortos. lados_fuente=largo y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal quedan en null, y la explicación es cierta. Las ramas 1-4 usan el volumen y la banda de Bollinger del precio típico (líneas 142, 186-187, 194-196, 209-210, 219-220), y la rama 5 usa el canal SSL de H1 (226). Como las cinco ramas van unidas con O, no se puede escribir el árbol."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y una justificación correcta, la comprobación es ok. Además, los periodos, la temporalidad (M5, con H1 en ema_50_1h, ema_200_1h, rsi_1h y ssl_*_1h) y los desplazamientos de la tabla de parámetros (volume_mean_slow.shift(1), ema.shift() con open actual) coinciden con las líneas 119-125, 142-160, 187-229."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal.margen_pct",
+      "detalle": "Se recoge 0.001 de sell_profit_offset, pero ese margen solo actúa con sell_profit_only=True, y aquí es False (línea 74). En la práctica no se aplica; convendría ponerlo a null o anotar que está inactivo.",
+      "gravedad": "baja",
+      "fuente_lineas": "74-75"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhclucandmadv5-combinedbinhcl.ec954f77.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:30:32-04:00",
+  "resolucion": null
+}

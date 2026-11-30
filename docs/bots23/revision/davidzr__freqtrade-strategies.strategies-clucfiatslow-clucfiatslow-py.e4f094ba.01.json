@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo `timeframe = '5m'` (línea 52). `zona_horaria` en null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa `populate_buy_trend` (líneas 88-110) sobre velas cerradas, así que `cierre_barra` es correcto. No hay órdenes pendientes en un nivel. `check_buy_timeout` y `check_sell_timeout` (líneas 131-146) solo cancelan órdenes sin ejecutar y no deciden la entrada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los `shift()` miran hacia atrás (líneas 73, 99, 100, 105). La media del volumen es un `rolling` no centrado (línea 78). BBANDS, EMA y RSI de TA-Lib no repintan. La marca `repinta: no` con `MIRA_FUTURO: no` es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra su línea: buy_params (líneas 14-19), sell_params (24-25), BB 40 y 20 (64-65), EMA 6 y 48 (76-77), ventana de volumen 24 (78), RSI 9 (80), stop (40), trailing (44-46) y ROI (30-36). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna `buy` (línea 107) y `sell` como salida (línea 121), sin cortos. `lados_fuente: largo` es correcto. Los árboles en null están justificados: la rama B usa Bollinger sobre el precio típico y volumen, y la entrada usa el Fisher del RSI, que no está en el catálogo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Con los árboles en null, `tipo_senal: null` es coherente. La descripción respeta los operadores del código: `lt` estricto en Fisher, cola y banda (líneas 93, 98, 99), `le` en «no subió» (línea 100) y `<` en la rama B (líneas 103-105)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobé uno por uno: banda inferior de BB(40) del cierre de la vela previa (línea 99); cierre frente al cierre anterior (línea 100); delta absoluta frente al cierre previo (línea 73); media de volumen de 24 velas desplazada 1 (línea 105); BB(20) sobre el precio típico (línea 65); EMA 48 en la entrada (línea 103); RSI 9 con la transformada inversa de Fisher (líneas 80-84). Todo bien descrito."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Las ambigüedades no dicen que el Fisher del RSI (filtro común a las dos ramas de entrada) queda fuera del catálogo, aunque esa es una de las razones de dejar el árbol de entrada en null. Solo aparece en `salidas.otras` y en `montable_spot.falta`.",
+      "gravedad": "baja",
+      "fuente_lineas": "83-84, 93"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-clucfiatslow-clucfiatslow-py.e4f094ba.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:25:48-04:00",
+  "resolucion": null
+}

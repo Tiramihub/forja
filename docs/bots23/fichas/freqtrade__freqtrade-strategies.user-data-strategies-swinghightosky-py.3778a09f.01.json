@@ -1,0 +1,291 @@
+{
+  "nombre": "SwingHighToSky: CCI sobrevendido con filtro de RSI",
+  "descripcion": "Compra en velas de 15 minutos cuando el CCI de 72 periodos está por debajo de -175 y el RSI de 36 periodos está por debajo de 90. Solo opera en largo. Sale por señal cuando el CCI de 66 está por encima de -106 y el RSI de 45 por encima de 88, además de por ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "92-97",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "94",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "58,76-77,94",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 72
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "57",
+          "tipo": "constante",
+          "valor": -175,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "95",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "60,82-83,95",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 36
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "59",
+          "tipo": "constante",
+          "valor": 90,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "64-69,101-108",
+    "descripcion": "Cierra el largo cuando el CCI(66) supera -106 y a la vez el RSI(45) supera 88.",
+    "parametros": {
+      "sell_cci": -106,
+      "sell_cciTime": 66,
+      "sell_rsi": 88,
+      "sell_rsiTime": 45
+    }
+  },
+  "stop": {
+    "fuente_lineas": "41",
+    "descripcion": "Stop fijo del 34,338 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.34338
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "43",
+    "descripcion": "ROI escalonado según los minutos que lleva abierta la operación.",
+    "parametros": {
+      "0": 0.27058,
+      "33": 0.0853,
+      "64": 0.04093,
+      "244": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.34338,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.27058
+        },
+        {
+          "minutos": 33,
+          "pct": 0.0853
+        },
+        {
+          "minutos": 64,
+          "pct": 0.04093
+        },
+        {
+          "minutos": 244,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "103-108",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "105",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "66,79-80,105",
+              "tipo": "indicador",
+              "nombre": "cci",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 66
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "65",
+              "tipo": "constante",
+              "valor": -106,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "106",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "68,85-86,106",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 45
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "67",
+              "tipo": "constante",
+              "valor": 88,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45,57",
+      "nombre": "buy_cci",
+      "valor": -175,
+      "nota": "De buy_params, que pisa el default 100."
+    },
+    {
+      "fuente_lineas": "46,58",
+      "nombre": "buy_cciTime",
+      "valor": 72,
+      "nota": "De buy_params, que pisa el default 20."
+    },
+    {
+      "fuente_lineas": "47,59",
+      "nombre": "buy_rsi",
+      "valor": 90,
+      "nota": "De buy_params, que pisa el default 30."
+    },
+    {
+      "fuente_lineas": "48,60",
+      "nombre": "buy_rsiTime",
+      "valor": 36,
+      "nota": "De buy_params, que pisa el default 26."
+    },
+    {
+      "fuente_lineas": "50,65",
+      "nombre": "sell_cci",
+      "valor": -106,
+      "nota": "De sell_params, que pisa el default 100."
+    },
+    {
+      "fuente_lineas": "51,66",
+      "nombre": "sell_cciTime",
+      "valor": 66,
+      "nota": "De sell_params, que pisa el default 20."
+    },
+    {
+      "fuente_lineas": "52,67",
+      "nombre": "sell_rsi",
+      "valor": 88,
+      "nota": "De sell_params, que pisa el default 30."
+    },
+    {
+      "fuente_lineas": "53,68",
+      "nombre": "sell_rsiTime",
+      "valor": 45,
+      "nota": "De sell_params, que pisa el default 26."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 76-108 solo calculan CCI y RSI causales y comparan la vela actual, sin desplazamientos negativos ni agregados de toda la serie."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-swinghightosky-py.3778a09f.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/SwingHighToSky.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3778a09f02b88c1ca257e5346d6cc97ae8b7dd80a7559d003ab3a760ab1e5518",
+    "primer_commit": "2022-07-10T09:46:23Z",
+    "ultimo_commit": "2022-07-10T09:46:23Z",
+    "fecha_publicacion": "2022-07-10T09:46:23Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:12:06-04:00"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "nombre": "Vela bajista de cuerpo anormalmente grande",
+  "descripcion": "Compra tras una vela bajista cuyo cuerpo (distancia entre apertura y cierre) supera 3 veces la media simple de los cuerpos de las últimas 100 velas, incluida ella. La salida por señal cierra el largo con la primera vela alcista.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "82-88",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "84",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "85",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "75",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "76",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "75-76",
+            "tipo": "indicador",
+            "nombre": "sma_cuerpo",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo": 100
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "37,76",
+            "tipo": "constante",
+            "valor": 3,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "47-49,92-99",
+    "descripcion": "Cierra el largo cuando una vela cierra por encima de su apertura.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "35",
+    "descripcion": "Stop del 99 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "30-32",
+    "descripcion": "Objetivo único del 90 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.9
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.9
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "for_mult",
+      "valor": 3,
+      "nota": "Default del IntParameter; el fichero no define buy_params."
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "for_sma_length",
+      "valor": 100,
+      "nota": "Default del IntParameter; periodo de la media de los cuerpos."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 75-76 usan solo la vela actual y una media móvil hacia atrás."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en la entrada y en la salida (líneas 86 y 97).",
+    "El cuerpo de la vela de señal se escribe como apertura menos cierre, equivalente al valor absoluto porque la entrada exige vela bajista."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador media simple del cuerpo de la vela (SMA del valor absoluto de cierre menos apertura); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-robotradingbody-robotradingbody-py.57f764a2.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/RobotradingBody/RobotradingBody.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "57f764a2dd256a0160cf2a744d3a41e83dacc5bb5f979f1f2d33ae9b77c8b028",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:02:15-04:00"
+  }
+}

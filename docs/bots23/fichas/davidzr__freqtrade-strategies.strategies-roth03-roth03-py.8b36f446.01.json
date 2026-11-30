@@ -1,0 +1,282 @@
+{
+  "nombre": "Roth03: caída bajo Bollinger del precio típico con MFI bajo y estocástico rápido",
+  "descripcion": "Solo largos, en velas de 5 minutos. Compra cuando el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 2 desviaciones, calculada sobre el precio típico), el %D del estocástico rápido supera 37 y el MFI de 14 está por debajo de 20.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "110-121",
+    "descripcion": "Salida por señal: SAR parabólico por encima del cierre, RSI sobre 69, MFI sobre 86 y %D rápido sobre 79.",
+    "parametros": {
+      "rsi": 69,
+      "mfi": 86,
+      "fastd": 79
+    }
+  },
+  "stop": {
+    "fuente_lineas": "56",
+    "descripcion": "Stop fijo del 31,939 %.",
+    "parametros": {
+      "stoploss": -0.31939
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-53",
+    "descripcion": "ROI escalonado según los minutos transcurridos.",
+    "parametros": {
+      "0": 0.24553,
+      "33": 0.07203,
+      "90": 0.01452,
+      "111": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.31939,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.24553
+        },
+        {
+          "minutos": 33,
+          "pct": 0.07203
+        },
+        {
+          "minutos": 90,
+          "pct": 0.01452
+        },
+        {
+          "minutos": 111,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "110-121",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "112",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "77",
+              "tipo": "indicador",
+              "nombre": "sar",
+              "en_catalogo": true,
+              "parametros": {
+                "paso": 0.02,
+                "maximo": 0.2
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "117",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "76",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 69,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "118",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "78",
+              "tipo": "indicador",
+              "nombre": "mfi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 86,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "119",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "81-82",
+              "tipo": "indicador",
+              "nombre": "estocastico",
+              "en_catalogo": true,
+              "parametros": {
+                "k": 5,
+                "d": 3,
+                "lento": 1
+              },
+              "salida": "d",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 79,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "69",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "bb_stds",
+      "valor": 2,
+      "nota": "Desviaciones de la banda"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "fastd_minimo",
+      "valor": 37,
+      "nota": "Literal en la condición; coincide con buy_params"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "mfi_maximo",
+      "valor": 20,
+      "nota": "Literal en la condición; coincide con buy_params"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "stochf_fastk",
+      "valor": 5,
+      "nota": "Valor por defecto de TA-Lib STOCHF; %D con media de 3"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "mfi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los indicadores de las líneas 63-83 son causales y las condiciones usan la vela actual cerrada."
+  },
+  "cambios": [
+    "El fichero no define use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal: se supone la salida por señal activa, sin exigir beneficio y sin ignorar el ROI.",
+    "El %D rápido de STOCHF se expresa en la salida como estocástico con k=5, d=3 y lento=1."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger de la entrada se calcula sobre el precio típico y no sobre el cierre (líneas 69-70 y 95); el vocabulario no permite expresarlo, así que el árbol de entrada queda vacío."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger calculado sobre el precio típico (es la única que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-roth03-roth03-py.8b36f446.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Roth03/Roth03.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8b36f446c9d8af0318baff5385dd10ba3405de71f1331fc6af3e4c7a7687d847",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:02:37-04:00"
+  }
+}

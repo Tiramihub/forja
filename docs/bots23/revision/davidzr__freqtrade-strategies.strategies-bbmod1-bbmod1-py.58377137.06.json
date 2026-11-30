@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; no hay ninguna referencia temporal en la regla clucHA (843-851), y zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (247) y populate_buy_trend vectorizado: decide al cierre de la vela de 5m. Las órdenes limit (250-251) son el modo estándar de entrada a la señal, no una pendiente en otro nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El informativo de 1h se une con merge_informative_pair y ffill (761), que desplaza la vela de 1h hasta su cierre. Heikin Ashi, Bollinger y ROCR son causales, y las referencias previas usan shift() hacia el pasado (845, 849, 850). repinta no y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los cuatro valores coinciden con buy_params (185, 186, 188, 189): 0.01889, 0.72235, 0.00916 y 0.79492. Freqtrade carga buy_params de la propia clase por encima de los default de DecimalParameter (323-326), así que son los valores efectivos del código, y la ficha lo anota."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (768-1048) y es spot sin cortos: lados_fuente largo es correcto. Los árboles en null están justificados en ambiguedades (Bollinger sobre precio típico HA, 685-691), y la justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null con árbol null, justificado porque no cabe en el vocabulario. La descripción recoge bien los operadores gt/lt/le de 844-850, incluido el le del cierre HA frente al previo (850)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado contra el código: ROCR 168 sobre ha_close de 1h (467), Bollinger window=40 y stds=2 sobre ha_typical_price (17-19, 685), banda inferior previa con shift() (849) y cierre HA previo con shift() (850). Coincide con la descripción; el árbol null está justificado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras (custom_stoploss)",
+      "detalle": "Describe solo el tramo de 0,01 a 0,019 con stop 0,009. Falta el resto, que está activo con load=True y los valores de sell_params (231-235): pHSL -0.99, pPF_1 0.019, pSL_1 0.017, pPF_2 0.05, pSL_2 0.045. Desde 0,019 de beneficio el stop sale del break e interpola linealmente entre SL_1 y SL_2, y por encima de 0,05 sube con el beneficio. Es un trailing por código que cambia la salida medida.",
+      "gravedad": "media",
+      "fuente_lineas": "231-235, 499-522"
+    },
+    {
+      "campo": "salidas.otras (custom_sell)",
+      "detalle": "Solo dice que no vende desde 0,01 de beneficio, y omite las ventas que sí ocurren. Con beneficio entre 0 y 0,019 vende si cti > 0.844 y r_14 > -19.99. Con pérdida vende por sell_offset (close > sma_9, close > ema_24·0.997, rsi > 50, rsi_fast > rsi_slow) y por sell_offset2 (close > ema_49·1.006).",
+      "gravedad": "media",
+      "fuente_lineas": "226-229, 543-575"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.06",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:16:33-04:00",
+  "resolucion": null
+}

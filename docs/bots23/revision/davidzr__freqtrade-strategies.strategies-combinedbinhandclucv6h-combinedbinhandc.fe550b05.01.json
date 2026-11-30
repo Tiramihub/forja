@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 270-364) no usa horas, días ni franjas. La única referencia temporal es current_time frente a trade.open_date_utc en custom_stoploss (línea 394), que es gestión de salida y está fuera del alcance de la señal; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre velas cerradas (populate_buy_trend, líneas 270-355). No lee bid/ask ni la vela en formación y no hay órdenes pendientes; 'cierre_barra' es correcto. process_only_new_candles=False (línea 77) solo recalcula y no cambia la señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los shift son hacia atrás (líneas 222, 296, 302, 303, 325) y H1 se fusiona con merge_informative_pair (línea 261). El ffill del SSL (línea 443) solo arrastra estado pasado y el iloc[-1] (línea 405) está en confirm_trade_exit. 'repinta: no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra buy_params/sell_params (líneas 86-110) y contra los default de los parámetros (líneas 149-175): 0.031, 0.018, 0.233, True, 0.993, 21, True, 43.276, True×3, 1, 50, 0 y 5. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 354) y no hay lógica de cortos; lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null, y la explicación es cierta. Las tres condiciones se unen con O mediante conditions_count>=1 (líneas 345-348), y la Cluc usa Bollinger sobre el precio típico (línea 226) y volumen (línea 325), que no caben en el vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé uno a uno: Bollinger(40,2) sobre el cierre (línea 218); Bollinger(20,2) sobre el precio típico (línea 226); media de volumen de 30 velas con shift(1) (líneas 231 y 325); EMA50/200 en M5 (líneas 234-235) y H1 (líneas 197-198); 'sma_5' calculada como EMA(5) (línea 238); RSI(14) en M5 y H1 (líneas 241 y 201); SSL de longitud 20 con ATR(14) en H1 (líneas 204 y 439). La descripción de la ficha coincide con todo ello."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv6h-combinedbinhandc.fe550b05.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:52-04:00",
+  "resolucion": null
+}

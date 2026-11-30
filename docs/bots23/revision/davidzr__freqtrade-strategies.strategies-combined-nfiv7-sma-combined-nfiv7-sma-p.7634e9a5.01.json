@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 1582-2485) no usa ninguna hora, día ni franja. Las únicas referencias temporales son current_time frente a trade.open_date_utc en custom_sell (líneas 1241, 1244, 1247, 1284). Son duraciones de la operación, pertenecen a la salida y van en UTC."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 67) y señales vectorizadas en populate_buy_trend, así que decide al cierre de la vela de 5m. 'cierre_barra' es correcto. Los order_types 'limit' (líneas 78-84) son la orden de ejecución normal de freqtrade, no una pendiente en un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todas las ventanas (rolling, shift positivos, EMA, SMA, RSI, MFI, chop, zema y Bollinger) miran hacia atrás (líneas 1289-1373 y 1491-1565). El H1 entra por merge_informative_pair con ffill (línea 1574), que ya evita la vela horaria en formación. La marca repinta = 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno contra el código: 0.953 (línea 1517), rsi_fast < 35 (línea 1589), buy_rsi_1 = 36 (793), buy_mfi_1 = 36 (794), buy_bb_offset_2 = 0.983 (800), buy_volume_8 = 2.0 (820), buy_volume_22 = 3.0 (876), buy_chop_min_19 = 24.1 (868, usado como máximo en 2272) y buy_26_zema_low_offset = 0.93 (890). Los interruptores están a True (88-118, 135 y siguientes, 591). El bloque SMA no tiene interruptor (1584)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend de INTERFACE_VERSION 2, sin cortos. lados_fuente = 'largo' es correcto. entrada_larga es null, y la razón dada es cierta: es una unión de 26 bloques, varios con piezas fuera del vocabulario, y está declarada en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null junto con el árbol, y la explicación es cierta: la entrada es un O de bloques heterogéneos que mezclan estados (umbrales de RSI y precio bajo bandas) con condiciones de varias barras (bloques 19 y 24). Según la norma, esto es ok."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que contrastar, ya que es null con justificación. Los periodos que cita la descripción coinciden con el código: RSI(20) descendente con shift(1) (1520-1521), RSI(4) (1519), EMA20 y EMA25 en H1 (1388-1389), SMA(15) (1517), zema(61) (1543), chop(14) (1540) y CMF(20) en H1 (1418)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combined-nfiv7-sma-combined-nfiv7-sma-p.7634e9a5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:27:35-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,215 @@
+{
+  "nombre": "GodStraNew: tres genes normalizados con los valores por defecto",
+  "descripcion": "Compra en H4 cuando se cumplen a la vez tres condiciones sobre series reescaladas a 0-1 con el mínimo y el máximo de todo el histórico: el cociente entre la SMA de 100 y la función ADD de TA-Lib es menor que 0,89009; el Williams %R de 50 es menor que 0,56953; y la serie del patrón de vela hombre colgado cruza por debajo de la del patrón estrella del atardecer. La salida por señal usa otra combinación de patrones de vela normalizados.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "506-531,597-644",
+    "descripcion": "Salida por señal: el patrón de dos huecos alcistas con cuervos normalizado es menor que 0,09731, el segundo gen está desactivado (solo exige volumen mayor que 10) y el cociente entre los patrones dos cuervos y mat hold normalizados es mayor que 0,87267.",
+    "parametros": {
+      "sell_real_num0": 0.09731,
+      "sell_real_num2": 0.87267
+    }
+  },
+  "stop": {
+    "fuente_lineas": "472",
+    "descripcion": "Stop fijo del 12,8 %",
+    "parametros": {
+      "stoploss": -0.128
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "464-469",
+    "descripcion": "ROI escalonado: 59,8 % al inicio, 16,6 % desde el minuto 644, 11,5 % desde el 3269 y 0 desde el 7289",
+    "parametros": {
+      "0": 0.598,
+      "644": 0.166,
+      "3269": 0.115,
+      "7289": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.128,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.598
+        },
+        {
+          "minutos": 644,
+          "pct": 0.166
+        },
+        {
+          "minutos": 3269,
+          "pct": 0.115
+        },
+        {
+          "minutos": 7289,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 597-644) no cabe en el vocabulario: compara patrones de vela y cocientes de series normalizadas con el mínimo y máximo de todo el histórico."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "487-488",
+      "nombre": "buy_indicator0",
+      "valor": "SMA-100",
+      "nota": "default del CategoricalParameter"
+    },
+    {
+      "fuente_lineas": "480-481",
+      "nombre": "buy_crossed_indicator0",
+      "valor": "ADD-20",
+      "nota": "default; no figura en la lista de genes"
+    },
+    {
+      "fuente_lineas": "494",
+      "nombre": "buy_operator0",
+      "valor": "/<R",
+      "nota": "cociente menor que el número"
+    },
+    {
+      "fuente_lineas": "498-499",
+      "nombre": "buy_real_num0",
+      "valor": 0.89009,
+      "nota": "default del DecimalParameter"
+    },
+    {
+      "fuente_lineas": "489-490",
+      "nombre": "buy_indicator1",
+      "valor": "WILLR-50",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "482-483",
+      "nombre": "buy_crossed_indicator1",
+      "valor": "ASIN-6",
+      "nota": "default; se calcula pero el operador no la usa; no figura en la lista de genes"
+    },
+    {
+      "fuente_lineas": "495",
+      "nombre": "buy_operator1",
+      "valor": "<R",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "500-501",
+      "nombre": "buy_real_num1",
+      "valor": 0.56953,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "491-492",
+      "nombre": "buy_indicator2",
+      "valor": "CDLHANGINGMAN-20",
+      "nota": "default; el periodo se sustituye por 0 al calcular"
+    },
+    {
+      "fuente_lineas": "484-485",
+      "nombre": "buy_crossed_indicator2",
+      "valor": "CDLEVENINGSTAR-50",
+      "nota": "default; el periodo se sustituye por 0 al calcular"
+    },
+    {
+      "fuente_lineas": "496",
+      "nombre": "buy_operator2",
+      "valor": "CB",
+      "nota": "cruce hacia abajo"
+    },
+    {
+      "fuente_lineas": "502-503",
+      "nombre": "buy_real_num2",
+      "valor": 0.38365,
+      "nota": "default; el operador CB no lo usa"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: la normalización (líneas 255-257, aplicada en 286, 294, 304, 314 y 325) usa el mínimo y el máximo de toda la serie, incluidas velas futuras, así que los valores pasados cambian al llegar datos nuevos."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 255-257 y 343-455: las condiciones comparan series reescaladas con el mínimo y máximo de todo el histórico; no se pueden expresar en el vocabulario ni evaluar sin mirar el futuro.",
+    "Líneas 481 y 483: los valores por defecto ADD-20 y ASIN-6 no están en la lista de genes (23-194); ADD no usa periodo y el arcoseno de precios mayores que 1 no está definido, por lo que no consta que se comporten como se espera.",
+    "Líneas 491-496: la tercera condición cruza dos series de patrones de vela (hombre colgado y estrella del atardecer), que no están en el catálogo; si una no aparece en el histórico, su normalización queda indefinida."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mín-máx sobre toda la serie (mira el futuro). PIEZA: patrones de vela de TA-Lib (hombre colgado, estrella del atardecer, dos cuervos, mat hold, hueco alcista con dos cuervos). PIEZA: función ADD de TA-Lib normalizada. PIEZA: salida por señal no expresable.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-lookahead-bias-godstranew-py.573a9b6d.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/lookahead_bias/GodStraNew.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "573a9b6d6bd6b2386197fb07a1f49f84ecf12e12f30da374b513058a18f14f84",
+    "primer_commit": "2022-07-10T09:44:41Z",
+    "ultimo_commit": "2022-07-10T09:44:41Z",
+    "fecha_publicacion": "2022-07-10T09:44:41Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:43-04:00"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 68): las señales de populate_buy_trend se calculan sobre velas cerradas y se entra en la siguiente. ejecucion = cierre_barra es correcto y no hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y STDDEV de talib sobre el RSI (líneas 134, 152-156) y EWO (líneas 12-17, 187) usan solo la vela actual y las anteriores; no hay shift negativo ni otro acceso al futuro. repinta = no con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "for_rsi 14 (l.124), ewo_high 4.86 (l.37, default de l.102), for_ma_length 22 (l.38, l.106), for_sigma 1.74 (l.39, l.103), fast_ewo 50 (l.113) y slow_ewo 200 (l.114) coinciden con el código. STDDEV usa nbdev 1 por defecto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La clase BBRSITV solo fija 'buy' (l.204), sin lógica corta. lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones de las líneas 199-200 son comparaciones de nivel (< y >) que siguen activas mientras dure la condición, sin cruce. tipo_senal = estado con 'menor' y 'mayor' estrictos es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(close,14) en l.134; EMA(rsi,22) en l.152 y STDDEV(rsi,22) en l.155 restadas con factor 1.74 en l.199; EWO = (EMA50-EMA200)/close*100 en l.16 y l.187 con ta.EMA sobre close; todo con desplazamiento 0 en temporalidad 5m (l.110). Coincide con el árbol."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "El fichero define otras clases derivadas con reglas de entrada distintas: BBRSITV4 y BBRSITV5 añaden EWO<10 o (EWO>=10 y RSI<40) y además rsi_4<25. BBRSITV1 y BBRSITV2 usan otros parámetros. BBRSITV3 activa el trailing. La ficha describe solo la clase base y no menciona que existen las demás.",
+      "gravedad": "baja",
+      "fuente_lineas": "224-466"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo",
+      "detalle": "Varios nodos del árbol de salida tienen fuente_lineas null: el RSI y la suma y el producto de la línea 216. Deberían citar las líneas 134 y 216. No cambia lo que se mide.",
+      "gravedad": "baja",
+      "fuente_lineas": "134,211,216"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:20:06-04:00",
+  "resolucion": null
+}

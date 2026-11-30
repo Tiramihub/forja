@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 1m y con un par informativo de 1h (líneas 60 y 88-92). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada. populate_buy_trend marca la columna 'buy' sobre velas cerradas (líneas 96-127) y no hay órdenes pendientes ni lógica por tick. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los desplazamientos son hacia atrás (shift() y shift(1)/shift(2), líneas 78, 104, 108-109, 114, 120, 133-135). El ROCR de 1h se une con merge_informative_pair (línea 92), que alinea la vela horaria cerrada. No hay indicadores que repinten. repinta no, con MIRA_FUTURO justificado, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código los buy_params de la clase base (líneas 23-28: 0.01853, 0.78758, 0.00931, 0.00169, 0.8973, 35) y sell_params 0.97103 (línea 33). También coinciden Bollinger 40/2 sobre cierre (línea 75), Bollinger 20/2 sobre precio típico (línea 80), EMA 50 (línea 84), media de volumen 30 (línea 85) y ROCR 168 en 1h (línea 91). Se toman los de la clase base y no los de las subclases, lo que la ficha declara."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend de cierre (líneas 96-142), sin lógica de cortos. lados_fuente largo es correcto. Los árboles en null se explican por el volumen y la Bollinger sobre precio típico, que no caben en el vocabulario, y la explicación es cierta (líneas 80-81, 113-114)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la razón declarada, tipo_senal null es aceptable. La descripción recoge bien los operadores estrictos y no estrictos: gt/lt en las líneas 104-108, le en la línea 109, < en las líneas 112-114. También recoge el requisito de fake_buy en la vela actual y en la previa (líneas 120-121)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La banda inferior previa usa shift() (líneas 104 y 108). bbdelta usa la media y la banda actuales sin desplazar (línea 77). closedelta es el valor absoluto frente al cierre anterior (línea 78). La media de volumen está desplazada una vela (línea 114). El ROCR 168 es de 1h y el ROCR 28 de 1m no se usa (líneas 86 y 101). La confirmación es de dos velas (líneas 120-121). Todo coincide con la descripción."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La rama B exige un cierre menor que 0,00931 veces la banda inferior de Bollinger 20 del precio típico. Eso queda por debajo del 1 % del precio, así que en la práctica la rama nunca se cumple y la entrada depende de facto solo de la rama A. La ficha lo reproduce 'tal como está escrito' en la nota del parámetro, pero no avisa de que la rama queda inerte, lo que conviene tener presente al medir.",
+      "gravedad": "baja",
+      "fuente_lineas": "25,113"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluc5werk-cluc5werk-py.177d8129.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:25:20-04:00",
+  "resolucion": null
+}

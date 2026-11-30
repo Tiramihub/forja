@@ -1,0 +1,295 @@
+{
+  "nombre": "Caída bajo EMA desplazada con EWO positivo",
+  "descripcion": "Compra cuando el cierre queda por debajo del 97,5 % de la EMA de 14 periodos y el oscilador EWO es positivo. El EWO es la diferencia entre las EMA de 50 y 200 dividida por el cierre, en porcentaje. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "81-87",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "82",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "82",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "82",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "29,76",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "30",
+            "tipo": "constante",
+            "valor": 0.975,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "84",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "20,77",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "20",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": "20",
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": "18,50",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 50
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "19,51",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 200
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "20",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "20",
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          }
+        },
+        "b": {
+          "fuente_lineas": "84",
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "34-37,91-96",
+    "descripcion": "Cierra cuando el cierre supera el 99,1 % de la EMA de 24 periodos, con o sin beneficio.",
+    "parametros": {
+      "base_nb_candles_sell": 24,
+      "high_offset": 0.991
+    }
+  },
+  "stop": {
+    "fuente_lineas": "40-41,69-72",
+    "descripcion": "Stop fijo del 10 %. Hay un stop personalizado en el fichero, pero está inactivo porque su activación está comentada.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "39",
+    "descripcion": "ROI del 2,5 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.025
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.025
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "93",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "93",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "93",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "35,76",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 24
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "36",
+            "tipo": "constante",
+            "valor": 0.991,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "29,44",
+      "nombre": "base_nb_candles_buy",
+      "valor": 14,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "30,46",
+      "nombre": "low_offset",
+      "valor": 0.975,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "35,45",
+      "nombre": "base_nb_candles_sell",
+      "valor": 24,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "36,47",
+      "nombre": "high_offset",
+      "valor": 0.991,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "Constante de la clase"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "Constante de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las EMA (líneas 18-19 y 76) y las condiciones (líneas 82-96) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 86 y 95)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategylite-notanot.29a76755.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NotAnotherSMAOffsetStrategyLite/NotAnotherSMAOffsetStrategyLite.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "29a767554975a9fa5b4ab4cd2c7dd1fd5f1b999164a2866ea8d15f9d0bfff88a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:57:30-04:00"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "nombre": "NowoIchimoku 5m con nube de 1h y una compra por tramo de nube verde",
+  "descripcion": "Compra en M5 si la vela es alcista y su cierre supera: 0,603 veces el techo de la nube Ichimoku de 1h (líneas adelantadas sin desplazar) tomado 25 velas de 1h atrás, el suelo de esa nube de hace 25 horas, el techo de la nube de unas 50 horas antes y la línea de conversión de hace 25 horas. Además la nube de 1h debe ser verde y la conversión estar sobre la base. Un estado recorrido barra a barra bloquea nuevas compras tras una señal hasta que la nube deja de ser verde.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "129-131,235-269",
+    "descripcion": "Stop personalizado que fuerza la salida por StochRSI de 1h alto con beneficio, por superar la banda superior HMA de 1h con beneficio, por alcanzar un precio límite derivado de la distancia a la nube desplazada o por caer bajo una fracción del suelo de esa nube. La salida por señal está desactivada.",
+    "parametros": {
+      "srsi_k_min_profit": 0.036,
+      "above_upper_min_profit": 0.011,
+      "limit_factor": 1.918,
+      "lower_cloud_factor": 0.971
+    }
+  },
+  "stop": {
+    "fuente_lineas": "131-139",
+    "descripcion": "Stop fijo del 29,3 % con trailing activado, además del stop personalizado.",
+    "parametros": {
+      "stoploss": -0.293
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "135-137",
+    "descripcion": "ROI mínimo de 999 (99900 %) desde el minuto 0, inalcanzable: equivale a no tener objetivo.",
+    "parametros": {
+      "0": 999
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.293,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.293,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo: sale casi de inmediato si el StochRSI K de 1h (leído 12 velas M5 atrás desde la actual) supera 80 y el beneficio supera 0,036 (líneas 253-254).",
+      "custom_stoploss: sale si el cierre de 24 velas M5 atrás estaba bajo la banda superior HMA de 1h, el precio actual supera la banda de 12 velas atrás y el beneficio supera 0,011 (líneas 256-258).",
+      "custom_stoploss: sale si el precio supera la apertura de la operación más 1,918 veces su distancia al suelo desplazado de la nube en la vela de entrada (líneas 260-264).",
+      "custom_stoploss: sale si el precio cae bajo 0,971 veces el suelo desplazado de la nube de la vela de entrada; en otro caso devuelve -0,99 (líneas 266-269)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "284",
+      "descripcion": "Vela M5 alcista (cierre sobre apertura).",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "209-210,276-278",
+      "descripcion": "Cierre sobre el techo de la nube de 1h desplazado 25 velas de 1h, multiplicado por el factor, y sobre el suelo desplazado igual.",
+      "parametros": {
+        "factor": 0.603,
+        "desplazamiento_1h": 25
+      }
+    },
+    {
+      "fuente_lineas": "274,279",
+      "descripcion": "Cierre sobre el techo de la nube de 1h tomado 600 velas M5 atrás.",
+      "parametros": {
+        "desplazamiento_m5": 600
+      }
+    },
+    {
+      "fuente_lineas": "281-282,287-289",
+      "descripcion": "Nube verde, conversión sobre base y cierre sobre la conversión de 300 velas M5 atrás, todo con datos de 1h.",
+      "parametros": {
+        "desplazamiento_m5": 300
+      }
+    },
+    {
+      "fuente_lineas": "292-304",
+      "descripcion": "Tras una compra no se permite otra hasta que la nube de 1h deja de ser verde.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "122",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "181",
+      "nombre": "close_above_shifted_upper_cloud",
+      "valor": 0.603,
+      "nota": "Valor por defecto de DecimalParameter; no hay buy_params."
+    },
+    {
+      "fuente_lineas": "177",
+      "nombre": "srsi_k_min_profit",
+      "valor": 0.036,
+      "nota": "Valor por defecto; solo salida."
+    },
+    {
+      "fuente_lineas": "178",
+      "nombre": "above_upper_min_profit",
+      "valor": 0.011,
+      "nota": "Valor por defecto; solo salida."
+    },
+    {
+      "fuente_lineas": "179",
+      "nombre": "limit_factor",
+      "valor": 1.918,
+      "nota": "Valor por defecto; solo salida."
+    },
+    {
+      "fuente_lineas": "180",
+      "nombre": "lower_cloud_factor",
+      "valor": 0.971,
+      "nota": "Valor por defecto; solo salida."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en la entrada. La fusión propia de 1h retrasa la vela informativa hasta su cierre (líneas 61-66), los desplazamientos son hacia atrás (209-210, 274, 282) y el bucle solo lee filas pasadas y la actual (295-304). Los iloc negativos del stop personalizado (239-240) se refieren a velas ya pasadas respecto a la actual."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de un estado acumulado barra a barra (permiso de compra que se pierde tras una señal y se recupera cuando la nube no es verde, líneas 292-304); no cabe en el vocabulario y además depende de dónde empiecen los datos.",
+    "El indicador de nube verde sale de la librería externa technical (líneas 196 y 204) y su definición y desplazamiento no constan en el fichero.",
+    "El propio fichero advierte en su primera línea que esta versión de la estrategia está rota."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "Faltan dos piezas. PIEZA: estado entre barras que permita una sola compra hasta que la nube de 1h deje de ser verde. PIEZA: salida personalizada por código (custom_stoploss con StochRSI, banda HMA propia y niveles de la nube en la vela de entrada).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nowoichimoku5mv2-nowoichimoku5mv2-py.c116db4e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NowoIchimoku5mV2/NowoIchimoku5mV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c116db4ee5a1690d8ce7be2b99d2b87f538515889b91816daee557cfc593ca4e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:59:55-04:00"
+  }
+}

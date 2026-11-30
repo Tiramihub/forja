@@ -1,0 +1,294 @@
+{
+  "nombre": "StochRSI en sobreventa con K sobre D",
+  "descripcion": "Compra cuando la línea K del RSI estocástico (RSI de 30, ventana estocástica de 14, suavizados de 3 y 3) está por debajo de 15 y a la vez es mayor o igual que la línea D. Es una situación mantenida, no exige que haya un cruce. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "56-61",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "57",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "41-47",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 30,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "57",
+          "tipo": "constante",
+          "valor": 15,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "58",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "45-47",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 30,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "48",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 30,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "65-72",
+    "descripcion": "Cierra el largo cuando K supera 75 y D es mayor o igual que K.",
+    "parametros": {
+      "umbral_k": 75
+    }
+  },
+  "stop": {
+    "fuente_lineas": "15",
+    "descripcion": "Stop fijo del 15 %.",
+    "parametros": {
+      "stoploss": -0.15
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "11-13",
+    "descripcion": "ROI del 1,2 % desde el minuto 0.",
+    "parametros": {
+      "roi_0": 0.012
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.15,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.012
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "67-72",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "69",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "45-47",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 30,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "k",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "69",
+              "tipo": "constante",
+              "valor": 75,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "70",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "48",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 30,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "d",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "45-47",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 30,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "k",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "rsi_periodo",
+      "valor": 30,
+      "nota": "Periodo del RSI base"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "p",
+      "valor": 14,
+      "nota": "Ventana de mínimo y máximo del RSI"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "k",
+      "valor": 3,
+      "nota": "Suavizado de K"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "d",
+      "valor": 3,
+      "nota": "Suavizado de D"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "umbral_compra",
+      "valor": 15,
+      "nota": "K por debajo para entrar"
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "umbral_venta",
+      "valor": 75,
+      "nota": "K por encima para salir"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las ventanas móviles de las líneas 46-48 solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El fichero no declara las opciones de salida por señal; se toman los valores por defecto de freqtrade (salida activa, sin exigir beneficio, margen 0, sin ignorar el ROI).",
+    "Las órdenes de entrada y salida de la fuente son limit (líneas 18-23); la señal se evalúa al cierre de la vela."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-srsi-srsi-py.adafe4db.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SRsi/SRsi.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "adafe4db147a76451befb438481b01ce18036a40d3b0b0e70c1a4362107bbb85",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:04:39-04:00"
+  }
+}

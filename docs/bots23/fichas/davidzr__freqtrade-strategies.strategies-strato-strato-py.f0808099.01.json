@@ -1,0 +1,293 @@
+{
+  "nombre": "Strato: StochRSI en sobreventa con K sobre D",
+  "descripcion": "Compra cuando la línea K del RSI estocástico (14, 14, 3, 3) está por debajo de 18 y es igual o mayor que su línea D. Es una situación que se mantiene, no exige un cruce. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "58-64",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "60",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "44-50",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 14,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "60",
+          "tipo": "constante",
+          "valor": 18,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "61",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 14,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "51",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 14,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "68-76",
+    "descripcion": "Cierra el largo cuando K supera 80 y D es igual o mayor que K.",
+    "parametros": {
+      "umbral_k": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "17",
+    "descripcion": "Stop fijo del 10 %.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "13-15",
+    "descripcion": "ROI del 1,2 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.012
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.012
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "70-75",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "72",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 14,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "k",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "72",
+              "tipo": "constante",
+              "valor": 80,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "73",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "51",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 14,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "d",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "stoch_rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "rsi": 14,
+                "estocastico": 14,
+                "k": 3,
+                "d": 3
+              },
+              "salida": "k",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "48",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "periodo del RSI sobre el cierre"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "p",
+      "valor": 14,
+      "nota": "ventana del estocástico sobre el RSI"
+    },
+    {
+      "fuente_lineas": "46,50",
+      "nombre": "k",
+      "valor": 3,
+      "nota": "suavizado de K con media simple; K queda en escala 0-100"
+    },
+    {
+      "fuente_lineas": "45,51",
+      "nombre": "d",
+      "valor": 3,
+      "nota": "media simple de K"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "umbral_compra_k",
+      "valor": 18,
+      "nota": "K por debajo para comprar"
+    },
+    {
+      "fuente_lineas": "72",
+      "nombre": "umbral_venta_k",
+      "valor": 80,
+      "nota": "K por encima para salir"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 48-51 usan solo ventanas móviles hacia atrás y la entrada (58-64) usa la fila actual."
+  },
+  "cambios": [
+    "El fichero no fija use_sell_signal ni sell_profit_only; se toman los valores por defecto actuales de freqtrade (salida por señal activa, sin exigir beneficio)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-strato-strato-py.f0808099.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/strato/strato.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "f080809971327c7f08bc9401edb8ebc128d0cb7a4645e431946312c170c7f803",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:10:22-04:00"
+  }
+}

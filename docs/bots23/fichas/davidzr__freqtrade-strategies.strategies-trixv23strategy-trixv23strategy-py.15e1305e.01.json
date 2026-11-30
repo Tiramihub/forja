@@ -1,0 +1,601 @@
+{
+  "nombre": "TRIX V23: cruce de TRIX con filtros de StochRSI, EMA y BTC",
+  "descripcion": "Largo cuando la variación porcentual de una triple EMA(8) de los mínimos cruza al alza su media simple de 19. Exige además: un segundo TRIX (máximos, periodo 10) por encima de su media de 19; StochRSI(14,14) sin suavizar por debajo de 0,901; cierre por encima de 0,85 veces la EMA(10) de las aperturas; y cierre de BTC en 1h por encima de 0,996 veces su EMA(184).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "274-306",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "278",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "236-238",
+          "tipo": "indicador",
+          "nombre": "trix_high",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 10,
+            "periodo_senal": 19
+          },
+          "salida": "pct",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "239-240",
+          "tipo": "indicador",
+          "nombre": "trix_high",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 10,
+            "periodo_senal": 19
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "281-282",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "192-193,282",
+          "tipo": "indicador",
+          "nombre": "btc_stake_close",
+          "en_catalogo": false,
+          "parametros": {},
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "282",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "199-200",
+            "tipo": "indicador",
+            "nombre": "btc_stake_ema",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo": 184
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "107",
+            "tipo": "constante",
+            "valor": 0.996,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "285-286",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "245-246",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "246",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "243-244",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "246",
+              "tipo": "minimo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "rsi",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 14,
+              "desplazamiento": 0
+            }
+          },
+          "b": {
+            "fuente_lineas": "246",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "246",
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "rsi",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 14,
+              "desplazamiento": 0
+            },
+            "b": {
+              "fuente_lineas": "246",
+              "tipo": "minimo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "rsi",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 14,
+              "desplazamiento": 0
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": "99",
+          "tipo": "constante",
+          "valor": 0.901,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "289-290",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "290",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "256",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "254-255",
+            "tipo": "indicador",
+            "nombre": "ema_open",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo": 10
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "104",
+            "tipo": "constante",
+            "valor": 0.85,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "301-302",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "230-232",
+          "tipo": "indicador",
+          "nombre": "trix_low",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 8,
+            "periodo_senal": 19
+          },
+          "salida": "pct",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "233-234",
+          "tipo": "indicador",
+          "nombre": "trix_low",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 8,
+            "periodo_senal": 19
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "39-44,63-65,310-340",
+    "descripcion": "Señal de salida con StochRSI por encima de 0,183 y TRIX de máximos por debajo de su media, solo con beneficio; además ROI escalonado.",
+    "parametros": {
+      "sell_stoch_rsi": 0.183
+    }
+  },
+  "stop": {
+    "fuente_lineas": "48,67,204-221",
+    "descripcion": "Stop fijo del 31 % y stop personalizado que sube hasta el mínimo de la última vela menos 4,99 ATR(30).",
+    "parametros": {
+      "stoploss": -0.31,
+      "sell_atr_timeperiod": 30,
+      "sell_atr_multiplier": 4.99
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.31,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.553
+        },
+        {
+          "minutos": 423,
+          "pct": 0.144
+        },
+        {
+          "minutos": 751,
+          "pct": 0.059
+        },
+        {
+          "minutos": 1342,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "310-340",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "322-323",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "250-251",
+              "tipo": "cociente",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": "248-249",
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "251",
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "rsi",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 14
+                    },
+                    "salida": "valor",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 14,
+                  "desplazamiento": 0
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": "251",
+                  "tipo": "maximo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "rsi",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 14
+                    },
+                    "salida": "valor",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 14,
+                  "desplazamiento": 0
+                },
+                "b": {
+                  "fuente_lineas": "251",
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "rsi",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 14
+                    },
+                    "salida": "valor",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 14,
+                  "desplazamiento": 0
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": "120",
+              "tipo": "constante",
+              "valor": 0.183,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "326-327",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "236-238",
+              "tipo": "indicador",
+              "nombre": "trix_high",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 10,
+                "periodo_senal": 19
+              },
+              "salida": "pct",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "239-240",
+              "tipo": "indicador",
+              "nombre": "trix_high",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 10,
+                "periodo_senal": 19
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo: stop dinámico en el mínimo de la última vela menos 4,99 veces el ATR(30), que solo puede acercarse al precio (líneas 67 y 204-221)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "BTC/{stake}"
+  ],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "91",
+      "nombre": "buy_trix_signal_type",
+      "valor": "trigger",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "buy_trix_src",
+      "valor": "low",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "93",
+      "nombre": "buy_trix_timeperiod",
+      "valor": 8,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "buy_trix_signal_timeperiod",
+      "valor": 19,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "buy_rsi_timeperiod",
+      "valor": 14,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "buy_stoch_rsi_timeperiod",
+      "valor": 14,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "buy_stoch_rsi",
+      "valor": 0.901,
+      "nota": "de buy_params; escala 0 a 1"
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "buy_ema_src",
+      "valor": "open",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "103",
+      "nombre": "buy_ema_timeperiod",
+      "valor": 10,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "buy_ema_multiplier",
+      "valor": 0.85,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "107",
+      "nombre": "buy_btc_ema_multiplier",
+      "valor": 0.996,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "108",
+      "nombre": "buy_btc_ema_timeperiod",
+      "valor": 184,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "sell_trix_signal_type",
+      "valor": "trailing",
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "sell_trix_src",
+      "valor": "high",
+      "nota": "de sell_params; también interviene en la entrada"
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "sell_trix_timeperiod",
+      "valor": 10,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "115",
+      "nombre": "sell_trix_signal_timeperiod",
+      "valor": 19,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "sell_stoch_rsi",
+      "valor": 0.183,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "sell_atr_timeperiod",
+      "valor": 30,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "sell_atr_multiplier",
+      "valor": 4.99,
+      "nota": "de sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El iloc[-1] de la línea 214 está dentro del stop personalizado, donde es la vela actual; los indicadores (líneas 230-261) solo usan datos pasados y el par informativo de BTC se une con el decorador informative (línea 192)."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 275 y 319).",
+    "El StochRSI se escribe como la posición del RSI(14) dentro de su rango de 14 barras, en escala 0 a 1 y sin suavizado."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador TRIX sobre mínimo o máximo (cambio porcentual de una triple EMA) con señal SMA. PIEZA: EMA calculada sobre la apertura. PIEZA: datos de otro símbolo (cierre y EMA de BTC contra la moneda de cuenta). PIEZA: stop personalizado por código basado en ATR bajo el mínimo de la vela.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-trixv23strategy-trixv23strategy-py.15e1305e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/TrixV23Strategy/TrixV23Strategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "15e1305ea0194dbdbf53109abc2707a316ff7445de4b1c40d3419534c4b18a74",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:00-04:00"
+  }
+}

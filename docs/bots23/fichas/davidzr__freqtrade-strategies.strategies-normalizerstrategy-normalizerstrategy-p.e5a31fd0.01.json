@@ -1,0 +1,1287 @@
+{
+  "nombre": "Suma de cierres normalizados en nueve ventanas (NormalizerStrategy)",
+  "descripcion": "Para nueve ventanas de longitud Fibonacci (de 14 a 611 velas, incluida la actual) sitúa el cierre entre el cierre mínimo (0) y el máximo (1) de la ventana y suma los nueve valores. Compra cuando la suma es menor que 0,2, es decir, con el precio en el mínimo o casi de casi todas las ventanas. La salida por señal se activa cuando la suma supera 8. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "80",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "68-72",
+      "tipo": "suma",
+      "a": {
+        "fuente_lineas": null,
+        "tipo": "suma",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 14,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 14,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 14,
+                "desplazamiento": 0
+              }
+            }
+          },
+          "b": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 22,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 22,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 22,
+                "desplazamiento": 0
+              }
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 35,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 35,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 35,
+                "desplazamiento": 0
+              }
+            }
+          },
+          "b": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 56,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 56,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 56,
+                "desplazamiento": 0
+              }
+            }
+          }
+        }
+      },
+      "b": {
+        "fuente_lineas": null,
+        "tipo": "suma",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 90,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 90,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 90,
+                "desplazamiento": 0
+              }
+            }
+          },
+          "b": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 145,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 145,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 145,
+                "desplazamiento": 0
+              }
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": "61-64",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 234,
+                "desplazamiento": 0
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "maximo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 234,
+                "desplazamiento": 0
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "minimo_n",
+                "serie": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "n": 234,
+                "desplazamiento": 0
+              }
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": "61-64",
+              "tipo": "cociente",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 378,
+                  "desplazamiento": 0
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "maximo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 378,
+                  "desplazamiento": 0
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 378,
+                  "desplazamiento": 0
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": "61-64",
+              "tipo": "cociente",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 611,
+                  "desplazamiento": 0
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "resta",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "maximo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 611,
+                  "desplazamiento": 0
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "minimo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 611,
+                  "desplazamiento": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "b": {
+      "fuente_lineas": null,
+      "tipo": "constante",
+      "valor": 0.2,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "14-35,51-56,87-94",
+    "descripcion": "ROI del 18 %, trailing, salida por señal solo con beneficio cuando la suma supera 8 y stop personalizado por tiempo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "18,35,51-56",
+    "descripcion": "Stop base del 99 % (anulado en la práctica). Si la operación va en pérdidas y lleva más de 300 minutos abierta, el stop personalizado pasa al 1 % del precio actual.",
+    "parametros": {
+      "stoploss": -0.99,
+      "minutos": 300,
+      "stop_tardio": 0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "14-16",
+    "descripcion": "ROI único del 18 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.18
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.18
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.015,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "89",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "68-72",
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 14,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 14,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 14,
+                    "desplazamiento": 0
+                  }
+                }
+              },
+              "b": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 22,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 22,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 22,
+                    "desplazamiento": 0
+                  }
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 35,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 35,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 35,
+                    "desplazamiento": 0
+                  }
+                }
+              },
+              "b": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 56,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 56,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 56,
+                    "desplazamiento": 0
+                  }
+                }
+              }
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "suma",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 90,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 90,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 90,
+                    "desplazamiento": 0
+                  }
+                }
+              },
+              "b": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 145,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 145,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 145,
+                    "desplazamiento": 0
+                  }
+                }
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": "61-64",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 234,
+                    "desplazamiento": 0
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "maximo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 234,
+                    "desplazamiento": 0
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "minimo_n",
+                    "serie": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "n": 234,
+                    "desplazamiento": 0
+                  }
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "suma",
+                "a": {
+                  "fuente_lineas": "61-64",
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "resta",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "minimo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 378,
+                      "desplazamiento": 0
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "resta",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "maximo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 378,
+                      "desplazamiento": 0
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "minimo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 378,
+                      "desplazamiento": 0
+                    }
+                  }
+                },
+                "b": {
+                  "fuente_lineas": "61-64",
+                  "tipo": "cociente",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "resta",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "minimo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 611,
+                      "desplazamiento": 0
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "resta",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "maximo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 611,
+                      "desplazamiento": 0
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "minimo_n",
+                      "serie": {
+                        "fuente_lineas": null,
+                        "tipo": "precio",
+                        "campo": "cierre",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "n": 611,
+                      "desplazamiento": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 8,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "Stop personalizado por código (líneas 35 y 51-56): con la operación en pérdidas y más de 300 minutos abierta, coloca un stop al 1 % del precio actual; en otro caso devuelve un 99 %."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "61-62,68",
+      "nombre": "lookback",
+      "valor": "13, 21, 34, 55, 89, 144, 233, 377, 610",
+      "nota": "Lista de nueve ventanas. Cada una incluye la vela actual, así que abarca un cierre más que el valor listado."
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "umbral_compra",
+      "valor": 0.2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "umbral_venta",
+      "valor": 8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "startup_candle_count",
+      "valor": 610,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la normalización (líneas 60-64) solo usa los cierres de la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 81 y 90).",
+    "El original deja en 0 cada normalización mientras no hay historia suficiente para su ventana (líneas 59-60); la evaluación debe empezar con al menos 611 velas disponibles.",
+    "Si todos los cierres de una ventana son iguales, el original divide cero entre cero y la suma de columnas ignora ese valor."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: stop personalizado por código según pérdida y tiempo abierto (es la única que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-normalizerstrategy-normalizerstrategy-p.e5a31fd0.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NormalizerStrategy/NormalizerStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e5a31fd028be6e981f026cb56c8ea08e6fe2e52d2b933c6c54b419514bb6fdd2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:56:09-04:00"
+  }
+}

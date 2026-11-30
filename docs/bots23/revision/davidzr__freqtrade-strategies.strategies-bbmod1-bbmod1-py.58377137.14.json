@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "is_nfix_49 (937-946) no usa horas, días ni franjas, y el resto del fichero tampoco filtra por tiempo. `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con `process_only_new_candles = True` (247): la señal se calcula sobre velas cerradas y se entra en la siguiente. `ejecucion: cierre_barra` es correcto. La orden 'limit' de order_types (251) es el tipo de ejecución de freqtrade, no una pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, CRSI, CTI y Williams %R (rolling sin center, 72-73) solo usan datos pasados. Todos los shift de 938-943 son positivos (3 y 9) y la regla no usa el 1h informativo. `repinta: no` con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "cti -0.105 y r14 -81.827 coinciden con buy_params (210-211), que freqtrade carga sobre los default de DecimalParameter (-0.5 y -60, líneas 357-358). Es el valor efectivo del código y la nota lo dice. Las constantes 0.032 (939), /100 (940), 0.916 (941), 32.5 (942) y 18.0 (943) coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo pone 'buy' (1044-1046) y populate_sell_trend no abre cortos (1051). `lados_fuente: largo` con `entrada_corta: null` es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las ocho condiciones son comparaciones de nivel, sin cruces, y se evalúan en cada vela: es un estado. Los operadores estrictos `>`/`<` corresponden a `mayor`/`menor`."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. ema_26/ema_12 shift 3 (938-939). ema shift 9 frente a open shift 3 /100 (940). close y ema_20 shift 3 (941, periodo 20 en 644). rsi 14 shift 3 (653, 942). crsi (3,2,100) shift 3 (635, 943). cti length 20 en la vela actual (627, 944). r_14 periodo 14 en la vela actual (663, 945). Todo en 5m (243)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[5] (crsi)",
+      "detalle": "El 'crsi' del código no es el Connors RSI estándar. Sus tres componentes son: RSI(3) del cierre; RSI(2) de la serie de signo ±1/0 del cambio, no de la longitud de racha; y ROC(close,100) en porcentaje, no el percentrank del ROC(1). El parámetro 'rsi_rachas' y la PIEZA 'indicador CRSI' sin la fórmula llevarían a montar el estándar, lo que cambiaría el filtro crsi > 18. Debió describirse o ponerse en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "633-636"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_stoploss: con pHSL de sell_params (-0.99, línea 231) el stop duro efectivo es -0.99, y nfix_49 no está en lower_trailing_list (270). custom_sell depende del buy_tag acumulado (533-536, 550), que cambia si coinciden otras condiciones de entrada. La ficha recoge ambas funciones en otras sin estos matices.",
+      "gravedad": "baja",
+      "fuente_lineas": "231, 270, 484-575"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.14",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:18:20-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni en la entrada (74-91) ni en la salida (101-111) aparece nada horario, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las condiciones son vectorizadas sobre el dataframe de velas en populate_buy_trend (74-91). En freqtrade se evalúan sobre velas cerradas, así que `ejecucion: cierre_barra` es correcto. No hay órdenes pendientes en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las SMA de TA-Lib (43-45), el MACD (47-50) y qtpylib.crossed_above/crossed_below (78, 83, 108), que comparan con shift(1), solo usan la vela actual y las anteriores. `repinta: no` con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados línea a línea: SMA 5 (43), 8 (44) y 13 (45); MACD con los valores por defecto de TA-Lib 12/26/9, porque ta.MACD(dataframe) no recibe parámetros (47); umbral -0.00001 (79); stoploss -0.2 (31); ROI {\"0\": 0.1} con los demás escalones comentados (21-26); ticker_interval '4h' (34), que da H4."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (91); no hay lógica corta. Son correctos `lados_fuente: largo` y `entrada_corta: null`."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las dos ramas dependen de un cruce: crossed_above de las SMA en 78 y del MACD en 83. Por eso `tipo_senal: evento` es correcto. Las condiciones de estado de la primera rama usan '>' estricto (79, 80), que corresponde a `mayor`."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado: cruce SMAShort(5) sobre SMAMedium(8) en 78; macd (buffer 'macd', línea 48) frente a la constante en 79; macd frente a macdsignal (línea 49) en 80 y 83. Todo con desplazamiento 0 y en la temporalidad base. Las salidas 'linea' y 'senal' están bien asignadas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].args[1].b.unidad",
+      "detalle": "La constante -1e-05 se compara con la línea MACD, que es una diferencia de EMAs del precio y está por tanto en unidades de precio. La ficha marca `unidad: ninguna`, mientras su propia nota en `parametros` dice «en unidades de precio». Es una incoherencia menor; el umbral es absoluto y su efecto depende del nivel de precio del par.",
+      "gravedad": "baja",
+      "fuente_lineas": "79"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo.args[0].args[0].a.fuente_lineas",
+      "detalle": "El nodo de precio 'cierre' tiene `fuente_lineas: null`, pero dataframe['close'] aparece en la línea 104.",
+      "gravedad": "baja",
+      "fuente_lineas": "104"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-alligatorstrat-alligatorstrat-py.0f9f93fc.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:15:15-04:00",
+  "resolucion": null
+}

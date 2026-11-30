@@ -1,0 +1,259 @@
+{
+  "nombre": "Retroceso bajo ZEMA sin tendencia bajista Ichimoku/SSL en 1h",
+  "descripcion": "En 5 minutos compra cuando el cierre queda por debajo de la ZEMA(51) multiplicada por 0,964, siempre que en 1 hora haya datos de Ichimoku y no esté activo un estado de tendencia bajista. Ese estado se enciende cuando coinciden Ichimoku bajista (Tenkan bajo Kijun, cierre bajo la nube, nube adelantada roja y cierre bajo la nube de 30 barras antes) y un canal SSL con ATR bajista. Se mantiene hasta que el SSL deja de ser bajista o el cierre supera la parte baja de la nube.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "231-255",
+    "descripcion": "Sale cuando el cierre supera la ZEMA(72) multiplicada por 1,004. La salida por ROI se veta mientras dure la tendencia alcista de 1h.",
+    "parametros": {
+      "zema_len_sell": 72,
+      "high_offset": 1.004
+    }
+  },
+  "stop": {
+    "fuente_lineas": "59",
+    "descripcion": "Stop fijo del 29,4 %.",
+    "parametros": {
+      "stoploss": -0.294
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "52-57",
+    "descripcion": "ROI escalonado: 7,8 % al inicio, 6,2 % a los 40 minutos, 3,9 % a los 99 y 0 a los 218.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.294,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.078
+        },
+        {
+          "minutos": 40,
+          "pct": 0.062
+        },
+        {
+          "minutos": 99,
+          "pct": 0.039
+        },
+        {
+          "minutos": 218,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "232-238",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "236",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "236",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "67-69,193,232",
+            "tipo": "indicador",
+            "nombre": "zema",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo": 72
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "67-69",
+            "tipo": "constante",
+            "valor": 1.004,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "confirm_trade_exit anula la salida por ROI mientras el estado de tendencia alcista de 1h (Ichimoku más SSL, con memoria entre barras) siga activo (líneas 242-255)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "152-154,225",
+      "descripcion": "Exige que el span B adelantado de Ichimoku en 1h tenga valor (guarda de datos suficientes).",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "83-183,226",
+      "descripcion": "No compra mientras esté activo el estado de tendencia bajista de 1h, que tiene memoria entre barras.",
+      "parametros": {
+        "conversion": 20,
+        "base": 60,
+        "span_retrasado": 120,
+        "desplazamiento": 30,
+        "periodo_atr": 14,
+        "longitud_ssl": 10
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "62-64,73",
+      "nombre": "zema_len_buy",
+      "valor": 51,
+      "nota": "De buy_params, que pisa el default 72."
+    },
+    {
+      "fuente_lineas": "62-64,71",
+      "nombre": "low_offset",
+      "valor": 0.964,
+      "nota": "De buy_params, que pisa el default 1.004."
+    },
+    {
+      "fuente_lineas": "67-69,74",
+      "nombre": "zema_len_sell",
+      "valor": 72,
+      "nota": "De sell_params, que pisa el default 51."
+    },
+    {
+      "fuente_lineas": "67-69,72",
+      "nombre": "high_offset",
+      "valor": 1.004,
+      "nota": "De sell_params, que pisa el default 0.964."
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": "Temporalidad de los indicadores de tendencia."
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": "Ichimoku en 1h."
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": "Ichimoku en 1h."
+    },
+    {
+      "fuente_lineas": "87",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": "Ichimoku en 1h."
+    },
+    {
+      "fuente_lineas": "83,88",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Ichimoku en 1h."
+    },
+    {
+      "fuente_lineas": "127",
+      "nombre": "periodo_atr",
+      "valor": 14,
+      "nota": "ATR usado por el SSL."
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "longitud_ssl",
+      "valor": 10,
+      "nota": "Medias de máximos y mínimos del SSL."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. El span retrasado de la librería (líneas 84-91) se vuelve a desplazar 30 barras hacia delante antes de usarlo en la señal (117-123); la fusión de 1h usa merge_informative_pair (212); los rellenos son hacia delante (30, 179, 183); el iloc[-1] de confirm_trade_exit (248) es la vela actual."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "El filtro bear_trending (líneas 172-183 y 226) es un estado con memoria: se enciende con un pulso, se apaga con otra condición y se arrastra entre barras; no cabe en el vocabulario.",
+    "El estado depende de un canal SSL cuyo sentido también se arrastra hacia delante cuando el cierre queda dentro de las bandas (líneas 25-33), algo que tampoco se puede expresar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: estado con memoria entre barras para la tendencia alcista y bajista (encendido, apagado y arrastre). PIEZA: indicador SSL con ATR. PIEZA: indicador ZEMA. PIEZA: Ichimoku con nube adelantada y span retrasado en 1h tal como los usa la fuente. PIEZA: veto de la salida por ROI según condición (confirm_trade_exit).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-obelisk-ichimoku-zema-v1-obelisk-ichimo.275da95e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Obelisk_Ichimoku_ZEMA_v1/Obelisk_Ichimoku_ZEMA_v1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "275da95e2e4afd2c6bebf10ce7897cafc667eb10615f70a685e6b132858c02b1",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:00:26-04:00"
+  }
+}

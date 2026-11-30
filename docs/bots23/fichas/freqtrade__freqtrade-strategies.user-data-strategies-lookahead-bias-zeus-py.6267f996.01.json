@@ -1,0 +1,201 @@
+{
+  "nombre": "Zeus: línea base de Ichimoku normalizada en zona mínima",
+  "descripcion": "Solo largos, en velas de 4 horas. Toma la línea base de Ichimoku de 26 barras y la reescala entre 0 y 1 con el mínimo y el máximo de toda la serie cargada. Compra mientras ese valor sea menor que 0,0128. La salida por señal se activa cuando la diferencia del KST respecto a su línea de señal, reescalada del mismo modo, es aproximadamente igual a 0,9455. Hay además ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "44-47,97,103-104,128-146",
+    "descripcion": "Cierra el largo cuando la diferencia del KST, normalizada con el mínimo y el máximo de toda la serie, es casi igual a 0,9455 (comparación con tolerancia).",
+    "parametros": {
+      "sell_real": 0.9455,
+      "sell_cat": "=R"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "58",
+    "descripcion": "Stop fijo del 25,6 %.",
+    "parametros": {
+      "stoploss": -0.256
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "50-55",
+    "descripcion": "ROI escalonado: 56,4 % desde el inicio, 27,3 % a los 567 minutos, 12 % a los 2814 y 0 % a los 7675.",
+    "parametros": {
+      "0": 0.564,
+      "567": 0.273,
+      "2814": 0.12,
+      "7675": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.256,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.564
+        },
+        {
+          "minutos": 567,
+          "pct": 0.273
+        },
+        {
+          "minutos": 2814,
+          "pct": 0.12
+        },
+        {
+          "minutos": 7675,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal del largo no cabe en el vocabulario: usa la diferencia del KST normalizada con el mínimo y el máximo de toda la serie y la compara por igualdad aproximada con 0,9455 (líneas 97, 103-104 y 138-139)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "39",
+      "nombre": "buy_cat",
+      "valor": "<R",
+      "nota": "De buy_params; operador de la entrada."
+    },
+    {
+      "fuente_lineas": "40,60-61",
+      "nombre": "buy_real",
+      "valor": 0.0128,
+      "nota": "De buy_params, que pisa el default 0.11908."
+    },
+    {
+      "fuente_lineas": "45,66-67",
+      "nombre": "sell_cat",
+      "valor": "=R",
+      "nota": "De sell_params, que pisa el default '>R'."
+    },
+    {
+      "fuente_lineas": "46,64-65",
+      "nombre": "sell_real",
+      "valor": 0.9455,
+      "nota": "De sell_params, que pisa el default 0.59608."
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "ichimoku_window1",
+      "valor": 9,
+      "nota": "Ventana corta pasada a la línea base."
+    },
+    {
+      "fuente_lineas": "79",
+      "nombre": "ichimoku_window2",
+      "valor": 26,
+      "nota": "Ventana de la línea base (kijun)."
+    },
+    {
+      "fuente_lineas": "85-88",
+      "nombre": "kst_roc",
+      "valor": "10, 15, 20, 30",
+      "nota": "Periodos de ROC del KST, usado en la salida."
+    },
+    {
+      "fuente_lineas": "89-92",
+      "nombre": "kst_ventanas",
+      "valor": "10, 10, 10, 15",
+      "nota": "Suavizados del KST."
+    },
+    {
+      "fuente_lineas": "93",
+      "nombre": "kst_nsig",
+      "valor": 9,
+      "nota": "Periodo de la señal del KST."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: las líneas 100-104 normalizan la línea base y la diferencia del KST con el mínimo y el máximo de toda la serie, incluidas velas posteriores a la evaluada; los valores pasados cambian al llegar datos nuevos."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada (líneas 100-102 y 118-119) depende del mínimo y el máximo de toda la serie cargada. No se puede expresar con el vocabulario, y su resultado depende del tramo de datos que se cargue."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mínimo-máximo sobre toda la serie (mira el futuro). PIEZA: indicador KST (diferencia respecto a su señal) para la salida. PIEZA: comparación de igualdad aproximada para la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-lookahead-bias-zeus-py.6267f996.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/lookahead_bias/Zeus.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6267f9960b7b051b48403ae65775143c5a3a5075ed681fba73434a8696185af7",
+    "primer_commit": "2026-09-08T08:15:10Z",
+    "ultimo_commit": "2026-09-08T08:15:10Z",
+    "fecha_publicacion": "2026-09-08T08:15:10Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:36-04:00"
+  }
+}

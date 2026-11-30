@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las únicas fechas son las de los docstrings de resultados (líneas 264, 305 y 346), que no intervienen en la lógica. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con process_only_new_candles = True (línea 68) y señal vectorizada sobre el dataframe en populate_buy_trend (líneas 439-466). Decide al cierre de la vela y no hay órdenes pendientes en niveles, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y STDDEV de talib sobre el RSI (líneas 134-135, 152-156) y EWO con EMA 50/200 (líneas 12-17, 187) son causales. No hay shift negativo, ZigZag, fractales ni datos de otra temporalidad. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados línea a línea: ewo_high 4.86 (37,102), for_ma_length 22 (38,106), for_sigma 1.74 (39,103), RSI 14 (124,134), RSI 4 (135), EWO 50/200 (113-114), umbrales 10, 40 y 25 (448, 452, 454, 458). Para la salida, el sell_params de V5 (393-400) no trae rsi_high, for_ma_length_sell ni for_sigma_sell, así que valen los defaults de la base: 72, 65 y 1.895 (líneas 44-46, 104-107). Los pHSL/pPF/pSL salen del sell_params de V5 (395-399), que es lo que freqtrade carga, y están dentro de los rangos de las líneas 403-410."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 439-466). No hay can_short ni señal de corto, de modo que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son niveles que se evalúan en cada vela (líneas 442-458), no cruces, así que 'estado' es correcto. Los operadores coinciden con el código: < en 442, > en 446, < en 448, >= en 452, < en 454 y < en 458."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre (134), RSI(4) (135), EMA(22) y STDDEV(22) sobre el RSI (152, 155; ta.STDDEV con nbdev 1 por defecto), EWO = (EMA50 − EMA200)/cierre·100 (16, 113-114, 187). Todos usan la vela actual cerrada (desplazamiento 0) en M5 (línea 110)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.stop",
+      "detalle": "El stop efectivo no es el −30 % fijo. custom_stoploss devuelve stoploss_from_open(−0.178, …) desde la primera vela con beneficio > −17,8 %, así que el stop real queda en torno al −17,8 % sobre la apertura. Además devuelve −0.99 cuando sl_profit ≥ current_profit, lo que deja el stop sin mover. La ficha lo recoge en 'otras' y en la descripción del stop, pero no menciona la guarda de −0.99.",
+      "gravedad": "baja",
+      "fuente_lineas": "390-392,426-437"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las protecciones LowProfitPairs y MaxDrawdown (líneas 86-99) están en filtros pero no figuran como PIEZA en montable_spot.falta. Pueden bloquear entradas por par o globalmente. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "71-100"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.06",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:21:13-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La condición local_uptrend2 (líneas 800-806) no usa horas, días ni franjas, y el resto del fichero tampoco filtra por tiempo. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorizada en populate_buy_trend sobre velas de 5m, con process_only_new_candles=True (línea 247), es decir, al cierre de barra. order_types 'buy': 'limit' (línea 251) es la orden límite estándar de freqtrade al precio de entrada, no una pendiente en un nivel de la señal. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las líneas 800-806 usan EMA 12/26, Bollinger 20/2 sobre precio típico (línea 582), closedelta (línea 614) y shift(1) en las EMA. Nada mira al futuro ni repinta, y la informativa de 1h no interviene en esta condición. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "0.026 (línea 802) y 17.922 (línea 805) son constantes que coinciden. buy_bb_factor vale 0.999 en buy_params (línea 145); en freqtrade ese valor sustituye al default 0.995 de la línea 288 (load por defecto True), así que 0.999 es el valor efectivo."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo compra: populate_buy_trend fija 'buy' y no hay lado corto ni can_short. lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ficha lo justifica porque la Bollinger sobre precio típico no es expresable (líneas 582, 804); la explicación es cierta. Todas las comparaciones son estados con '>' y '<' estrictos que se evalúan en cada barra."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null justificado, se acepta. Se comprobó: EMA 26 y 12 (líneas 641 y 646), Bollinger window=20 stds=2 sobre typical_price (línea 582), closedelta como |close − close.shift()| (línea 614), y la separación de EMA desplazada una vela comparada con el open de la vela actual / 100 (línea 803)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion / parametros",
+      "detalle": "La descripción dice que 'mantiene la condición de la vela anterior', lo que sugiere el mismo umbral 0,026. En el código la vela anterior usa otro umbral: separación EMA26−EMA12 de la vela anterior mayor que open actual / 100 (0,01). También falta la condición ema_26 > ema_12 de la línea 801. Ni el umbral 0,01 ni los periodos (EMA 12/26, BB 20/2) figuran en parametros.",
+      "gravedad": "media",
+      "fuente_lineas": "801, 803"
+    },
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "minimal_roi {'0': 100} equivale a 100 en fracción (10000 %). La ficha pone pct 100.0. Si el campo es porcentaje, debería ser 10000; si es fracción, es correcto. En la práctica el ROI queda desactivado igualmente.",
+      "gravedad": "baja",
+      "fuente_lineas": "238-240"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se dice que custom_stoploss y custom_sell cambian según buy_tag (lower_trailing_list, caso nfix_39). Al aislar local_uptrend2, la etiqueta queda sola y no está en esa lista. Tampoco se dice que los valores efectivos del stop escalonado salen de sell_params (pHSL −0.99, pPF_1 0.019, pSL_1 0.017, pPF_2 0.05, pSL_2 0.045). Ya está marcado como pieza que falta.",
+      "gravedad": "baja",
+      "fuente_lineas": "229-235, 494-505, 533-541"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:15:54-04:00",
+  "resolucion": null
+}

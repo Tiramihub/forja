@@ -1,0 +1,78 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. El único elemento temporal es el marco de 1h, unido con merge_informative_pair (línea 761), y no depende de zona horaria. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas con process_only_new_candles = True (línea 247). La condición no usa precios en formación. Las órdenes limit de order_types (líneas 250-251) son la forma de ejecutar la compra, no una entrada en un nivel pendiente. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "PMAX solo usa los índices i e i-1 (líneas 1102-1124). low_5 usa shift() hacia el pasado (línea 477). rolling sin center. merge_informative_pair desplaza la vela de 1h para que solo se vea cerrada. Ningún indicador mira al futuro. repinta = no con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno. PMAX: period 10, multiplier 27, length 9, ma_type 1, src 3 sobre heikinashi (línea 704). EMA9 de OHLC/4 (líneas 705-706). SMA75 (línea 624). EWO 50/200 (línea 660). RSI14 (línea 653). CTI length 20 (línea 627). Umbrales 0,98 / 9,8 / 56 / -0,7 (líneas 959-962). En 1h: 0,66, ventana 5 y shift 1 (líneas 476-480). Todos son constantes del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo compra (populate_buy_trend, línea 1046) y no tiene lado corto. lados_fuente = largo y entrada_corta = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las seis condiciones de is_nfi7_37 (líneas 957-964) son comparaciones de nivel, sin cruces, y se cumplen mientras dure la situación: es un estado. Los operadores estrictos < y > coinciden con el código, también en safe_dump_50 (líneas 479-480)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todo en la vela recién cerrada (desplazamiento 0), salvo low_5 en 1h, que es el mínimo de 5 con shift 1 (línea 477). hl_pct_change_5 usa rolling(5) de high y low sin desplazar (líneas 54-55). PMAX va sobre velas Heikin Ashi, con ATR también sobre HA, y salida pm (línea 704). pmax_thresh es la EMA9 de (h+l+o+c)/4 normal (líneas 705-706). Las ramas de 1h están marcadas H1 y el resto 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras (custom_stoploss)",
+      "detalle": "La descripción se queda corta en dos puntos. Primero, return 0.009 es una distancia desde el precio actual, no un nivel de beneficio. Segundo, a partir de 0,019 de beneficio el bucle hace break y se aplica el trailing general interpolado. Sus valores efectivos salen de sell_params con load=True: pPF_1 0,019, pSL_1 0,017, pPF_2 0,05, pSL_2 0,045. Por encima de 0,05 el stop sube linealmente con el beneficio. Por debajo de 0,01 queda pHSL -0,99. La ficha solo recoge el tramo de 0,009, y quien la monte omitiría el trailing que gobierna las ganancias.",
+      "gravedad": "alta",
+      "fuente_lineas": "231-235,488-522"
+    },
+    {
+      "campo": "salidas.otras (custom_sell)",
+      "detalle": "La ficha dice solo que custom_sell queda anulado desde 0,01. Omite las salidas que sí actúan por debajo de ese umbral. Con beneficio entre 0 y 0,01 vende si cti > 0,844 y r_14 > -19,99. En pérdida vende con sell_offset (close > sma_9, close > ema_24·0,997, rsi > 50, rsi_fast > rsi_slow) o con sell_offset2 (close > ema_49·1,006). Esto cambia las salidas medidas.",
+      "gravedad": "alta",
+      "fuente_lineas": "226-229,538-575"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se dice que la anulación por etiqueta única depende de que ninguna otra condición de compra coincida en la misma vela (buy_tag con varias etiquetas). Al aislar la regla ya no se cumple siempre.",
+      "gravedad": "baja",
+      "fuente_lineas": "497-499,536-541,1034-1035"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "La lista parametros solo recoge PMAX. Faltan SMA75, EWO 50/200, RSI14, CTI20 y los umbrales, aunque sí están en el árbol.",
+      "gravedad": "baja",
+      "fuente_lineas": "624,627,653,660,958-963"
+    },
+    {
+      "campo": "fuente_lineas",
+      "detalle": "La cita 37-42 del nodo EWO remite a la definición de la función, pero no a la llamada con 50/200, que está en la línea 660.",
+      "gravedad": "baja",
+      "fuente_lineas": "660"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.16",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:19:09-04:00",
+  "resolucion": null
+}

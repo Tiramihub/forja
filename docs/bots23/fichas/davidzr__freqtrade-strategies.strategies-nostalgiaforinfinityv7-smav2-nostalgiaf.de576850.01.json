@@ -1,0 +1,270 @@
+{
+  "nombre": "NostalgiaForInfinityV7 SMAv2: unión de 26 condiciones de compra",
+  "descripcion": "Solo largos en M5 con datos de H1. Compra si se cumple cualquiera de 26 condiciones: una añadida (RSI(20) descendiendo, RSI(4) < 35, EMA20 > EMA25 en H1, vela que abre sobre SMA(15)×0,953 y cierra debajo, con apertura y mínimo al mismo lado de la EMA20 de H1) o las numeradas 1-24 y 26. Estas buscan caídas o rebotes con RSI, MFI, bandas de Bollinger, distancia a medias, EWO, CMF, Choppiness, ZEMA y volumen, cada una con sus protecciones de tendencia, de caídas bruscas y de subidas previas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1124-1287,2487-2573",
+    "descripcion": "Señal de venta por RSI alto, cierres sobre la banda superior de Bollinger, cruce de EMA12 bajo EMA26 o precio muy por encima de la banda de H1; además, salida personalizada por beneficio, RSI, medias, subidas previas, retroceso desde el máximo, pérdida y duración de la operación.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52-58",
+    "descripcion": "Stop fijo del 99 % y trailing del 0,5 % que se activa al alcanzar un 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50",
+    "descripcion": "ROI de 10 (1000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal no se puede expresar: varias de sus ramas usan Bollinger sobre el precio típico, en M5 y en H1 (líneas 1412, 1501, 2495-2500, 2510-2512, 2561).",
+      "Salida personalizada custom_sell según beneficio actual, beneficio y pérdida máximos de la operación, RSI, medias, marcas de subida en H1 y duración (líneas 1124-1287)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "134-612,1348-1373,1632-2466",
+      "descripcion": "Protecciones por condición: EMA frente a EMA200 (M5 y H1), cierre sobre una EMA, SMA200 ascendente, límites a la caída desde máximos de apertura recientes y a las subidas previas en H1.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "63",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "88-118",
+      "nombre": "buy_condition_1_enable a 24 y 26",
+      "valor": true,
+      "nota": "Valores de buy_params; no existe la condición 25"
+    },
+    {
+      "fuente_lineas": "1519",
+      "nombre": "rsi_fast_periodo",
+      "valor": 4,
+      "nota": "Condición añadida"
+    },
+    {
+      "fuente_lineas": "1589",
+      "nombre": "rsi_fast_maximo",
+      "valor": 35,
+      "nota": "Condición añadida"
+    },
+    {
+      "fuente_lineas": "1520",
+      "nombre": "rsi_slow_periodo",
+      "valor": 20,
+      "nota": "Condición añadida"
+    },
+    {
+      "fuente_lineas": "1517",
+      "nombre": "ma_lower_sma_periodo",
+      "valor": 15,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1517",
+      "nombre": "ma_lower_factor",
+      "valor": 0.953,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1388",
+      "nombre": "uptrend_ema_rapida_1h",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1389",
+      "nombre": "uptrend_ema_lenta_1h",
+      "valor": 25,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "793",
+      "nombre": "buy_rsi_1",
+      "valor": 36.0,
+      "nota": "default; no está en buy_params"
+    },
+    {
+      "fuente_lineas": "794",
+      "nombre": "buy_mfi_1",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "800",
+      "nombre": "buy_bb_offset_2",
+      "valor": 0.983,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "808",
+      "nombre": "buy_bb20_volume_4",
+      "valor": 10.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "820",
+      "nombre": "buy_volume_8",
+      "valor": 2.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "843",
+      "nombre": "buy_ewo_12",
+      "valor": 1.8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "868",
+      "nombre": "buy_chop_min_19",
+      "valor": 24.1,
+      "nota": "Se usa como máximo del Choppiness"
+    },
+    {
+      "fuente_lineas": "876",
+      "nombre": "buy_volume_22",
+      "valor": 3.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "890",
+      "nombre": "buy_26_zema_low_offset",
+      "valor": 0.93,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1543",
+      "nombre": "zema_periodo",
+      "valor": 61,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve mirada al futuro; el par de H1 se une con merge_informative_pair (línea 1574), los desplazamientos y ventanas son hacia atrás, y el iloc[-1] de custom_sell (línea 1127) es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten (líneas 1597, 1659 y siguientes).",
+    "Los desplazamientos aplicados a columnas de H1 ya unidas se cuentan en barras de M5, no en horas (líneas 1644, 2230, 2362-2363, 2436-2439)."
+  ],
+  "ambiguedades": [
+    "La señal es la unión (O) de todas las condiciones, así que no se puede escribir fielmente si alguna rama no cabe en el vocabulario (líneas 2479-2483).",
+    "Hay condiciones reales sobre el volumen, que no está en el vocabulario (líneas 1759, 1891, 2368).",
+    "Las bandas bb20_2 se calculan sobre el precio típico, no sobre el cierre (líneas 1501-1504); las usan muchas condiciones (por ejemplo, líneas 1691, 1758, 1793).",
+    "La condición 3 usa valores absolutos, que no están en el vocabulario (líneas 1496-1498, 1723-1725).",
+    "La condición 24 usa Chaikin Money Flow, calculado con volumen (líneas 1418, 2439-2440, 2585-2604).",
+    "Las condiciones 19 y 26 usan Choppiness y ZEMA, que no están en el catálogo (líneas 1540, 1543, 2272, 2472)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre volumen. PIEZA: Bollinger sobre el precio típico. PIEZA: valor absoluto de una diferencia. PIEZA: indicador Chaikin Money Flow. PIEZA: indicador Choppiness. PIEZA: indicador ZEMA. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv7-smav2-nostalgiaf.de576850.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV7_SMAv2/NostalgiaForInfinityV7_SMAv2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "de576850aab1c65fa2b9e68722724bfcb9d6d26a7e4389cbad94c491fe632a3f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:57:09-04:00"
+  }
+}

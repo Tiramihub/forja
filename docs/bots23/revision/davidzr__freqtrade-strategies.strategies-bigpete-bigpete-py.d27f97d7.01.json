@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay current_time en la entrada ni constantes horarias. El current_time de custom_stoploss (línea 248) no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend trabaja sobre velas cerradas con process_only_new_candles = True (línea 93). Las órdenes son a mercado (líneas 99-104) y no hay pendientes disfrazadas. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los desplazamientos son shift() positivos (líneas 342-500). Las medias móviles y las Bollinger son ventanas hacia atrás (líneas 287, 296, 301). Los datos de H1 se unen con merge_informative_pair (línea 331), que alinea sin mirar al futuro. repinta = no con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los 17 valores de la ficha coinciden con buy_params (líneas 109-142), que son los default de los DecimalParameter/CategoricalParameter (líneas 182-207). Las líneas de uso citadas son correctas. Ningún valor sale de un .set o de un comentario. Las constantes fijas que faltan se anotan aparte."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (línea 338), sin cortos. lados_fuente = largo es correcto. Los árboles en null están justificados en ambiguedades: el volumen y las Bollinger sobre precio típico no caben en el vocabulario, y es cierto (líneas 287, 296, 301)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null, con el árbol en null justificado y cierto. La señal es la O de 12 ramas (línea 502), cond0 excluida, como dice la ficha."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol; la justificación del null es cierta. Lo que la ficha menciona es correcto: Bollinger (precio típico, 20, 2) en M5 y H1 (líneas 287, 296), RSI 14 (líneas 285, 316), SMA200 (líneas 283, 304), EMA 26/12 (líneas 306-307), volumen medio de 48 velas y su shift(48) (líneas 301, 348)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "Dice «una EMA26 muy por debajo de la EMA12», pero el código exige ema_26 > ema_12 y ema_26 - ema_12 > open*buy_macd. Es decir, la EMA26 muy por encima de la EMA12 (EMA rápida bajo la lenta, caída). Si se montara la señal desde la descripción, la condición quedaría invertida.",
+      "gravedad": "media",
+      "fuente_lineas": "431-432,446-447,461-462"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Faltan las constantes fijas de entrada: cond13 (0.993, 0.985, rsi_1h < 72.8), cond11 (rsi > 51, 0.018, close/200, close/100, ancho de bandas < close*0.1), cond10 (rsi < 40.5, hist > close*0.0012), cond5-7 (diferencia de EMA previa > open/100). También faltan los periodos fijos (MACD 12/26/9, volumen medio de 48 velas).",
+      "gravedad": "baja",
+      "fuente_lineas": "343-346,362-366,433,497-498,301,310"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigpete-bigpete-py.d27f97d7.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:21:57-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,375 @@
+{
+  "nombre": "Cruce de oscilador compuesto de EMA con su media",
+  "descripcion": "Forma un oscilador sumando 0,6 veces la diferencia EMA(9) − EMA(18) y 0,5 veces la diferencia EMA(32) − EMA(64), todas sobre el cierre. Su línea de señal es la media simple de 29 barras del oscilador. Compra cuando el oscilador cruza por encima de la señal y sale cuando cruza por debajo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "84",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "70",
+      "tipo": "suma",
+      "a": {
+        "fuente_lineas": "70",
+        "tipo": "producto",
+        "a": {
+          "fuente_lineas": "67",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "61",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 9
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "62",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 18
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "70",
+          "tipo": "constante",
+          "valor": 0.6,
+          "unidad": "ninguna"
+        }
+      },
+      "b": {
+        "fuente_lineas": "70",
+        "tipo": "producto",
+        "a": {
+          "fuente_lineas": "68",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "64",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 32
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "65",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 64
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "70",
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      }
+    },
+    "b": {
+      "fuente_lineas": "71",
+      "tipo": "indicador",
+      "nombre": "sma_de_oscilador_ema",
+      "en_catalogo": false,
+      "parametros": {
+        "ema_rapida_1": 9,
+        "ema_lenta_1": 18,
+        "ema_rapida_2": 32,
+        "ema_lenta_2": 64,
+        "peso_1": 0.6,
+        "peso_2": 0.5,
+        "periodo_sma": 29
+      },
+      "salida": "ema2",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "95",
+    "descripcion": "Sale del largo cuando el oscilador cruza por debajo de su media de 29 barras.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "23",
+    "descripcion": "Stop del 100 %, que en la práctica no actúa.",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "25-27",
+    "descripcion": "ROI mínimo de 10 en fracción (1000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "95",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "70",
+          "tipo": "suma",
+          "a": {
+            "fuente_lineas": "70",
+            "tipo": "producto",
+            "a": {
+              "fuente_lineas": "67",
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": "61",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 9
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "62",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 18
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "70",
+              "tipo": "constante",
+              "valor": 0.6,
+              "unidad": "ninguna"
+            }
+          },
+          "b": {
+            "fuente_lineas": "70",
+            "tipo": "producto",
+            "a": {
+              "fuente_lineas": "68",
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": "64",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 32
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "65",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 64
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "70",
+              "tipo": "constante",
+              "valor": 0.5,
+              "unidad": "ninguna"
+            }
+          }
+        },
+        "b": {
+          "fuente_lineas": "71",
+          "tipo": "indicador",
+          "nombre": "sma_de_oscilador_ema",
+          "en_catalogo": false,
+          "parametros": {
+            "ema_rapida_1": 9,
+            "ema_lenta_1": 18,
+            "ema_rapida_2": 32,
+            "ema_lenta_2": 64,
+            "peso_1": 0.6,
+            "peso_2": 0.5,
+            "periodo_sma": 29
+          },
+          "salida": "ema2",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "61",
+      "nombre": "periodo EMA rápida 1 (columna ema6)",
+      "valor": 9,
+      "nota": "El nombre de la columna dice 6, pero el código usa 9"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "periodo EMA lenta 1 (columna ema24)",
+      "valor": 18,
+      "nota": "El nombre de la columna dice 24, pero el código usa 18"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "periodo EMA rápida 2 (columna ema11)",
+      "valor": 32,
+      "nota": "Valor del código"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "periodo EMA lenta 2 (columna ema25)",
+      "valor": 64,
+      "nota": "Valor del código"
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "peso primera diferencia",
+      "valor": 0.6,
+      "nota": "Constante"
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "peso segunda diferencia",
+      "valor": 0.5,
+      "nota": "Constante"
+    },
+    {
+      "fuente_lineas": "71",
+      "nombre": "periodo SMA de señal",
+      "valor": 29,
+      "nota": "Se aplica sobre el oscilador, no sobre el precio"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "stoploss",
+      "valor": -1,
+      "nota": "La configuración puede pisarlo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las EMA, la SMA y los cruces (líneas 61-95) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador media simple de 29 barras sobre el oscilador compuesto de EMA (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ema-ema-py.3b862241.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ema/ema.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3b862241b94410164e74a70f69187e6bcfd11f28c5ad89fced3fb5819646405b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:09:24-04:00"
+  }
+}

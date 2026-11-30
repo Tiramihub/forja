@@ -1,0 +1,165 @@
+{
+  "nombre": "ONUR: precio sobre la media de Bollinger con RSI no extremo",
+  "descripcion": "Solo largos en M15. Marca compra cuando el RSI de 14 está por debajo de 74 y el cierre está por encima de la banda media de Bollinger (20 barras, 2 desviaciones) calculada sobre el precio típico, no sobre el cierre. Sale por escalones de ROI, con un stop muy amplio y un trailing que se activa con beneficio alto.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "61-68",
+    "descripcion": "La función de venta asigna la señal con una condición vacía (la única comparación está comentada); su efecto no queda claro.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "19-23,33-36",
+    "descripcion": "Stop del 99 % y trailing de 0.293 que se activa solo al superar 0.362 de beneficio; la orden de stop se declara en el exchange, a mercado.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.293,
+      "trailing_stop_positive_offset": 0.362
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "13-17",
+    "descripcion": "ROI escalonado: 13.1 % desde el inicio, 8 % a los 109 minutos y 3 % a los 226 minutos.",
+    "parametros": {
+      "0": 0.131,
+      "109": 0.08,
+      "226": 0.03
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.131
+        },
+        {
+          "minutos": 109,
+          "pct": 0.08
+        },
+        {
+          "minutos": 226,
+          "pct": 0.03
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.293,
+      "activar_pct": 0.362,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "La función de venta asigna 'sell' = 1 usando como selector de filas una tupla vacía (líneas 62-66): no está claro si marca todas las velas o ninguna, y el fichero no define use_sell_signal."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "rsi_timeperiod",
+      "valor": 14,
+      "nota": "Periodo del RSI"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "rsi_maximo_compra",
+      "valor": 74,
+      "nota": "El RSI debe estar por debajo"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Ventana de Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "bb_stds",
+      "valor": 2,
+      "nota": "Desviaciones; no afectan a la banda media"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; el RSI y la media móvil de las líneas 41-47 solo usan la vela actual y las anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La banda media de Bollinger se calcula sobre el precio típico (líneas 44-46, usada en la 55): el vocabulario no permite expresar una media sobre ese precio, así que no se escribe el árbol de entrada.",
+    "La condición de venta está vacía porque su única comparación está comentada (líneas 62-66): el efecto sobre la salida, y sobre las entradas que coincidan con una señal de venta, no está claro.",
+    "El fichero no define use_sell_signal ni use_exit_signal, por lo que no consta si la señal de venta se aplica (líneas 12-37)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media de Bollinger (SMA de 20) calculada sobre el precio típico. PIEZA: definir el efecto de la señal de venta con condición vacía.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-onur-onur-py.9f8513da.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ONUR/ONUR.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9f8513da455c78b71e76581be1dfe41ed480cf174a0dc99303d213f1cf34d68e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:59:54-04:00"
+  }
+}

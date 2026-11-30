@@ -1,0 +1,211 @@
+{
+  "nombre": "SuperBuy: generador aleatorio de condiciones de compra",
+  "descripcion": "Subclase experimental que construye condiciones de compra comparando al azar columnas del dataframe según parámetros de hyperopt y las combina con un filtro fijo sobre columnas que el fichero no calcula. En backtest reutiliza la señal de Uptrend y solo imprime estadísticas. No define una regla estable.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "111-118,124",
+    "descripcion": "Hereda de Uptrend la salida por señal y el ROI.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "39,61-77,124",
+    "descripcion": "Hereda el stop del 10 % y el stop personalizado escalonado.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.04
+        },
+        {
+          "minutos": 30,
+          "pct": 0.02
+        },
+        {
+          "minutos": 60,
+          "pct": 0.1
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "114",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "84-85",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "84",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "mama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "fama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "81,85",
+            "tipo": "precio",
+            "campo": "medio",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "114",
+          "tipo": "constante",
+          "valor": 0.01,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss heredado (líneas 61-77): stop escalonado según el beneficio."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "129",
+      "nombre": "generator",
+      "valor": 99295874569,
+      "nota": "default de IntParameter"
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "operators_used_to_compare_between_columns",
+      "valor": 3,
+      "nota": "default de IntParameter"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "operators_used_to_with_best_point",
+      "valor": 1,
+      "nota": "default de IntParameter"
+    },
+    {
+      "fuente_lineas": "132",
+      "nombre": "condition_selector",
+      "valor": 50,
+      "nota": "default de IntParameter, semilla del muestreo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: clasifica las columnas con máximos y mínimos de toda la serie (línea 280) y pretende elegir un punto de referencia ordenando toda la historia por la subida posterior (líneas 166-187 y 310-313)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las condiciones se generan en ejecución a partir de las columnas disponibles, un generador numérico y un muestreo aleatorio; no se pueden escribir como árbol fijo (líneas 290-414).",
+    "El filtro de la rama hyperopt usa columnas que el fichero no calcula, como not_res1_1h, res1 o bb_upperband2_1h (líneas 423-440).",
+    "Se intentan quitar las columnas sell, buy y buy_tag, que pueden no existir al generar la entrada (líneas 294-296).",
+    "find_best_entry_point devuelve una tupla pero se indexa como dataframe dentro de un try, por lo que el punto de referencia parece quedar siempre vacío (líneas 312-318).",
+    "El comportamiento cambia según el modo de ejecución y el propio código advierte que no se use en real (líneas 419-449)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: generador aleatorio de condiciones de entrada. PIEZA: columnas externas no definidas en el fichero. PIEZA: stop personalizado escalonado por beneficio (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-uptrend-uptrend-py.db33d69c.02",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Uptrend/Uptrend.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "db33d69c36222899fc489a2b77eca0f05c4e06969b26e9d205e272910e2dbd9f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:22-04:00"
+  }
+}

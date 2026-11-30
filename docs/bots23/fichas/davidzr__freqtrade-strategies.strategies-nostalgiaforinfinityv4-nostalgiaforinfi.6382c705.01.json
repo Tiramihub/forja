@@ -1,0 +1,307 @@
+{
+  "nombre": "NostalgiaForInfinityV4: 17 compras en caída combinadas",
+  "descripcion": "Solo largos en velas de 5 min. Compra si se cumple cualquiera de 17 condiciones, todas activas por defecto. En general buscan un retroceso (cierre bajo medias o bandas de Bollinger, RSI o MFI bajos, separación EMA26-EMA12, oscilador EWO extremo), muchas con tendencia alcista en 5 min o 1 h (EMA y SMA200). La condición 8 es distinta: vela alcista con medias tipo alligator ordenadas y subiendo. Varias exigen además protecciones contra caídas bruscas (5 min) o subidas previas excesivas (1 h) y límites de volumen frente a su media.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "313-344,794-891",
+    "descripcion": "Ocho condiciones de venta unidas por O (RSI alto, cierres sobre la banda superior, relación con EMA200, cruce de EMA12 bajo EMA26) más una salida por código según beneficio, RSI, medias y retroceso desde el máximo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop del 100 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI de 10 (1000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 794-891) no se escribe como árbol: sus condiciones 1, 2 y 8 usan Bollinger sobre el precio típico (5 min y 1 h), que no está en el vocabulario.",
+      "custom_sell (líneas 313-344): cierra por escalones de beneficio con RSI bajo, por beneficio con cierre bajo EMA200 o EMA100 o con SMA200 descendente, y por retroceso del beneficio desde el máximo alcanzado por la operación."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "429-438",
+      "descripcion": "Protección de caídas: limita la caída desde la apertura (actual y máximas de 2, 12 y 144 velas) hasta el cierre; hay una versión normal y otra estricta.",
+      "parametros": {
+        "normal": "0.02, 0.14, 0.32, 0.5",
+        "estricta": "0.015, 0.06, 0.24, 0.4"
+      }
+    },
+    {
+      "fuente_lineas": "371-378",
+      "descripcion": "Protección de subidas en 1 h: sobre 24, 36 o 48 velas exige que el rango entre la apertura máxima y el cierre mínimo sea moderado o que el precio ya haya retrocedido lo suficiente.",
+      "parametros": {
+        "ventanas": "24, 36, 48"
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87-107,125-141",
+      "nombre": "buy_condition_1_enable a buy_condition_17_enable",
+      "valor": true,
+      "nota": "Las 17 activas según buy_params"
+    },
+    {
+      "fuente_lineas": "109-121,258-265",
+      "nombre": "sell_condition_1_enable a sell_condition_8_enable",
+      "valor": true,
+      "nota": "Las 8 activas según sell_params"
+    },
+    {
+      "fuente_lineas": "144-152",
+      "nombre": "buy_dip_threshold_1..8",
+      "valor": "0.02, 0.14, 0.32, 0.5, 0.015, 0.06, 0.24, 0.4",
+      "nota": "default de DecimalParameter"
+    },
+    {
+      "fuente_lineas": "155-171",
+      "nombre": "buy_pump_pull_threshold_1..6",
+      "valor": "1.75, 1.75, 1.75, 2.2, 2.0, 2.0",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "156-172",
+      "nombre": "buy_pump_threshold_1..6",
+      "valor": "0.46, 0.56, 0.85, 0.4, 0.56, 0.68",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "174-178",
+      "nombre": "condición 1: min_inc, rsi_1h_min, rsi_1h_max, rsi, mfi",
+      "valor": "0.022, 30, 80, 36, 26",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "180-185",
+      "nombre": "condición 2: volume, rsi_1h_min, rsi_1h_max, rsi_1h_diff, mfi, bb_offset",
+      "valor": "2.0, 36, 90, 34, 56, 0.983",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "187-190",
+      "nombre": "condición 3: bbdelta, closedelta, tail, ema_rel",
+      "valor": "0.057, 0.023, 0.418, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "192-193",
+      "nombre": "condición 4: bb_offset, volume",
+      "valor": "0.979, 18",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "195-198",
+      "nombre": "condición 5: volume, ema_open_mult, bb_offset, ema_rel",
+      "valor": "6.0, 0.019, 0.999, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "200-202",
+      "nombre": "condición 6: volume, ema_open_mult, bb_offset",
+      "valor": "1.5, 0.025, 0.995",
+      "nota": "default; ema_open_mult queda fuera del rango declarado"
+    },
+    {
+      "fuente_lineas": "204-206,586",
+      "nombre": "condición 7: ema_open_mult, rsi",
+      "valor": "0.03, 36",
+      "nota": "La condición 7 usa el multiplicador de volumen de la 6 (1.5), no buy_volume_7"
+    },
+    {
+      "fuente_lineas": "208-209",
+      "nombre": "condición 8: rsi, ema_rel",
+      "valor": "46, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "211-216",
+      "nombre": "condición 9: volume, ma_offset, bb_offset, rsi_1h_min, rsi_1h_max, mfi",
+      "valor": "2.0, 0.958, 0.984, 30, 80, 56",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "218-221",
+      "nombre": "condición 10: volume, ma_offset, bb_offset, rsi_1h",
+      "valor": "23, 0.94, 0.994, 39",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "223-228",
+      "nombre": "condición 11: ma_offset, min_inc, rsi_1h_min, rsi_1h_max, rsi, mfi",
+      "valor": "0.938, 0.01, 55, 82, 46, 38",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "230-233",
+      "nombre": "condición 12: volume, ma_offset, rsi, ewo",
+      "valor": "2.0, 0.936, 30, 2.8",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "235-236",
+      "nombre": "condición 13: ma_offset, ewo",
+      "valor": "0.952, -7.9",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "238-241",
+      "nombre": "condición 14: volume, ema_open_mult, bb_offset, ma_offset",
+      "valor": "2.0, 0.014, 0.992, 0.998",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "243-246",
+      "nombre": "condición 15: ema_open_mult, ma_offset, rsi, ema_rel",
+      "valor": "0.026, 0.985, 32, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "248-251",
+      "nombre": "condición 16: volume, ma_offset, rsi, ewo",
+      "valor": "2.0, 0.95, 38, 3.6",
+      "nota": "default; ewo queda fuera del rango declarado"
+    },
+    {
+      "fuente_lineas": "253-254",
+      "nombre": "condición 17: ma_offset, ewo",
+      "valor": "0.958, -12",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "267-283",
+      "nombre": "ventas 1 a 8",
+      "valor": "rsi 79.5; rsi 81; rsi 82; rsi 73.4 y rsi_1h 79.6; ema 0.024 y rsi_diff 4.382; rsi 79; rsi_1h 81.7; bb 1.1",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "285-294",
+      "nombre": "sell_custom_profit_0..4 y sell_custom_rsi_0..4",
+      "valor": "beneficio 0.01, 0.03, 0.05, 0.08, 0.25; RSI 30, 36, 43, 48, 50",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "296-298",
+      "nombre": "sell_custom_under_profit_1..3",
+      "valor": "0.02, 0.035, 0.07",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "300-306",
+      "nombre": "sell_trail (min, max, retroceso) 1 y 2",
+      "valor": "0.15, 0.46, 0.18; 0.01, 0.12, 0.14",
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las ventanas y desplazamientos miran hacia atrás (líneas 372-442), el par de 1 h se une con merge_informative_pair (línea 449) y el iloc[-1] de custom_sell (línea 316) es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 17 condiciones (líneas 460-790) y no cabe entera en el vocabulario, por lo que no se aproxima.",
+    "Las condiciones 2, 4, 5, 6, 7, 9, 10, 12, 14 y 16 comparan el volumen con su media (líneas 441-442, 488, 532, 547, 566, 586, 633, 654, 690, 725, 765).",
+    "Las bandas de Bollinger de 20 periodos se calculan sobre el precio típico (líneas 367-370 y 392-395) y se usan en las entradas 2, 4, 5, 6, 9, 10 y 14.",
+    "La condición 8 usa medias simples de 3, 5 y 8 barras aplicadas sobre SMA de 5, 8 y 13 (líneas 419-424, 607-616), que no están en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones de volumen frente a su media móvil. PIEZA: Bollinger sobre el precio típico. PIEZA: media móvil aplicada sobre otra media (alligator suavizado). PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv4-nostalgiaforinfi.6382c705.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV4/NostalgiaForInfinityV4.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6382c70579453fd000244b9045ccd300428413b56333906210901744cd308314",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:55:17-04:00"
+  }
+}

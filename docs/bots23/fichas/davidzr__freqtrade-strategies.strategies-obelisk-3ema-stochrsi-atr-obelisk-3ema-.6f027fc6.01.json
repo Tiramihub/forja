@@ -1,0 +1,284 @@
+{
+  "nombre": "Triple EMA alineada con cruce de StochRSI (1h)",
+  "descripcion": "Solo largos. Con velas de 1 hora, compra cuando la EMA de 8 está por encima de la de 14, la de 14 por encima de la de 50 y, en esa misma vela, la línea K del RSI estocástico cruza hacia arriba a la línea D. El código calcula la señal en 1h aunque su marco base sea 5m, y entra una sola vez al aparecer la señal.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "87-92,139-142",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "88",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "70",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "71",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "89",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "71",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "72",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "90",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "77-84",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 14,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "85",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 14,
+            "estocastico": 14,
+            "k": 3,
+            "d": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "95-98,146-150,171-179",
+    "descripcion": "Cuando el precio supera el cierre de la vela de señal más 2 ATR, el stop se ajusta a un 0,1 % bajo el precio actual. No hay salida por señal.",
+    "parametros": {
+      "multiplo_atr_objetivo": 2,
+      "periodo_atr": 14,
+      "stop_ajustado": 0.001
+    }
+  },
+  "stop": {
+    "fuente_lineas": "100-108,181-192",
+    "descripcion": "Stop fijado respecto al precio de apertura, a una distancia porcentual igual a 3 ATR(14) dividido por el cierre de la vela de señal.",
+    "parametros": {
+      "multiplo_atr": 3,
+      "periodo_atr": 14
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "54-56",
+    "descripcion": "ROI del 100 % desde el minuto 0; el objetivo efectivo es el de 2 ATR gestionado desde el stop personalizado.",
+    "parametros": {
+      "roi_0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "atr",
+      "valor": 3.0,
+      "periodo_atr": 14,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss: cuando el precio actual supera el cierre de la vela de señal más 2 ATR(14) de 1h, el stop pasa a 0,1 % bajo el precio actual (líneas 95-98 y 171-179)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "70",
+      "nombre": "ema8",
+      "valor": 8,
+      "nota": "EMA rápida"
+    },
+    {
+      "fuente_lineas": "71",
+      "nombre": "ema14",
+      "valor": 14,
+      "nota": "EMA intermedia"
+    },
+    {
+      "fuente_lineas": "72",
+      "nombre": "ema50",
+      "valor": 50,
+      "nota": "EMA lenta"
+    },
+    {
+      "fuente_lineas": "74",
+      "nombre": "atr_periodo",
+      "valor": 14,
+      "nota": "ATR para stop y objetivo"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "RSI base del estocástico"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "period",
+      "valor": 14,
+      "nota": "Ventana del estocástico sobre el RSI"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "SmoothK",
+      "valor": 3,
+      "nota": "Suavizado de K"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "smoothD",
+      "valor": 3,
+      "nota": "Suavizado de D"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Marco base para el backtest"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": "Marco en el que se calcula la señal y el de uso en vivo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. La entrada usa merge_informative_pair (línea 130) y ventanas móviles hacia atrás (línea 83); los rellenos son hacia delante (líneas 98-108). El iloc de custom_stoploss (líneas 163-164) toma la fila de 1h que contiene la apertura, que al entrar con la señal arrastra los valores de la vela de señal."
+  },
+  "cambios": [
+    "La señal se evalúa directamente en velas de 1h; el código usa base de 5m con el par informativo de 1h para simular mejor las salidas (líneas 32-38, 120-133).",
+    "La condición de que la marca de señal cruce por encima de 0 se omite por redundante: el cruce de K sobre D no puede darse en dos velas seguidas (líneas 139-142)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (al superar cierre de señal más 2 ATR, el stop pasa a 0,1 % bajo el precio actual); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-obelisk-3ema-stochrsi-atr-obelisk-3ema-.6f027fc6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Obelisk_3EMA_StochRSI_ATR/Obelisk_3EMA_StochRSI_ATR.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6f027fc6fc1effc26764b462362f0595f3cdd99e26ce5e39e36b6bc90c44129c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:00:18-04:00"
+  }
+}

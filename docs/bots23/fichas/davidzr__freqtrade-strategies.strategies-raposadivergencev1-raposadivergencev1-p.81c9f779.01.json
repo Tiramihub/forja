@@ -1,0 +1,256 @@
+{
+  "nombre": "RaposaDivergenceV1: máximos decrecientes en cierre y RSI con RSI bajo 50",
+  "descripcion": "Compra en M5 cuando el último máximo local confirmado del cierre y el del RSI(14) quedaron marcados como no superiores al anterior, y el RSI está por debajo de 50. Un máximo local es estrictamente mayor que las 5 barras de cada lado y se marca 5 barras después; la marca se mantiene hasta la siguiente. Aunque las columnas se llaman de mínimos, el código las sobrescribe con las de máximos (línea 291), así que los mínimos no intervienen.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "124-131",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "126-127",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "126,291",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": "121,214-230,278-291",
+              "tipo": "indicador",
+              "nombre": "getPeaks_close",
+              "en_catalogo": false,
+              "parametros": {
+                "order": 5,
+                "K": 2
+              },
+              "salida": "close_lows",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": -1,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "127,291",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": "109,122,278-291",
+              "tipo": "indicador",
+              "nombre": "getPeaks_rsi",
+              "en_catalogo": false,
+              "parametros": {
+                "order": 5,
+                "K": 2,
+                "periodo_rsi": 14
+              },
+              "salida": "rsi_lows",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": -1,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "128",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "109",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "40",
+          "tipo": "constante",
+          "valor": 50,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "69,135-151",
+    "descripcion": "La señal de venta está definida pero desactivada (use_sell_signal falso); se sale por ROI, trailing o stop.",
+    "parametros": {
+      "use_sell_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "56-63",
+    "descripcion": "Stop fijo del 30 % con trailing del 1 % activado al alcanzar un 2 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.3,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.02
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "49-54",
+    "descripcion": "ROI por tiempo: 15 % al entrar, 2 % a los 60 min, 1 % a los 120 y 0,1 % a los 180.",
+    "parametros": {
+      "0": 0.15,
+      "60": 0.02,
+      "120": 0.01,
+      "180": 0.001
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.3,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.15
+        },
+        {
+          "minutos": 60,
+          "pct": 0.02
+        },
+        {
+          "minutos": 120,
+          "pct": 0.01
+        },
+        {
+          "minutos": 180,
+          "pct": 0.001
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.02,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "39,91,214",
+      "nombre": "order",
+      "valor": 5,
+      "nota": "De buy_params. getHigherHighs usa además un 5 fijo en argrelextrema, que coincide con este valor."
+    },
+    {
+      "fuente_lineas": "38,92",
+      "nombre": "k_value",
+      "valor": 2,
+      "nota": "De buy_params; número de extremos encadenados (K)."
+    },
+    {
+      "fuente_lineas": "40,90",
+      "nombre": "rsi_buy",
+      "valor": 50,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "periodo_rsi",
+      "valor": 14,
+      "nota": "Valor por defecto de ta.RSI sobre el cierre."
+    },
+    {
+      "fuente_lineas": "74",
+      "nombre": "startup_candle_count",
+      "valor": 40,
+      "nota": "Velas previas requeridas."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: argrelextrema (líneas 162, 189, 214, 241) mira 5 barras posteriores al extremo, pero la marca se coloca en extremo+order y se descartan las que caen fuera de los datos (líneas 260-276); con order=5 solo usa barras ya cerradas y el ffill es causal. Con order menor que 5 la línea 214, con su 5 fijo, sí miraría el futuro."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (línea 129).",
+    "Las columnas close_lows y rsi_lows se reproducen como el código las calcula: copia de las de máximos (línea 291), no de mínimos.",
+    "La marca vale -1 si el último máximo confirmado fue menor o igual que el anterior y 1 si fue mayor; se compara con menor o igual a -1, equivalente a igual a -1."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador getPeaks (estado del último máximo local confirmado, mayor o menor que el anterior, sobre el cierre y sobre el RSI); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-raposadivergencev1-raposadivergencev1-p.81c9f779.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/RaposaDivergenceV1/RaposaDivergenceV1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "81c9f77961080158616bfda0f51063cb920cefd0ef7fe7c40cc5c68ae4485bff",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:01:54-04:00"
+  }
+}

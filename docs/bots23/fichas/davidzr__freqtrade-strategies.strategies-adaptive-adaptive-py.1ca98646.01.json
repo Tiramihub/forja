@@ -1,0 +1,467 @@
+{
+  "nombre": "adaptive: caída fuerte bajo MAMA/FAMA con CTI y Williams %R bajos",
+  "descripcion": "Compra cuando la KAMA(84) está por encima de la FAMA, la FAMA supera el 98,1 % de la MAMA y la distancia MAMA menos FAMA, relativa al precio medio, es menor que -2,5 %. Exige además Williams %R(14) bajo -61,3, CTI(20) bajo -0,715, RSI de 84 y de 112 bajo 60, y que el cierre esté suficientemente por debajo del máximo de cierres de 48 barras (máximo ≥ 1,05 × cierre) y de 288 barras (≥ 1,125 × cierre).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "72-82",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "72",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "56",
+          "tipo": "indicador",
+          "nombre": "kama",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 84
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "53-54",
+          "tipo": "indicador",
+          "nombre": "mama",
+          "en_catalogo": false,
+          "parametros": {
+            "limite_rapido": 0.25,
+            "limite_lento": 0.025,
+            "sobre_precio_medio": true
+          },
+          "salida": "fama",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "73",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "53-54",
+          "tipo": "indicador",
+          "nombre": "mama",
+          "en_catalogo": false,
+          "parametros": {
+            "limite_rapido": 0.25,
+            "limite_lento": 0.025,
+            "sobre_precio_medio": true
+          },
+          "salida": "fama",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "73",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "53-54",
+            "tipo": "indicador",
+            "nombre": "mama",
+            "en_catalogo": false,
+            "parametros": {
+              "limite_rapido": 0.25,
+              "limite_lento": 0.025,
+              "sobre_precio_medio": true
+            },
+            "salida": "mama",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0.981,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "74",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "20-28,62",
+          "tipo": "indicador",
+          "nombre": "williams_r",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -61.3,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "75",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "55",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "55",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "54",
+              "tipo": "indicador",
+              "nombre": "mama",
+              "en_catalogo": false,
+              "parametros": {
+                "limite_rapido": 0.25,
+                "limite_lento": 0.025,
+                "sobre_precio_medio": true
+              },
+              "salida": "mama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "54",
+              "tipo": "indicador",
+              "nombre": "mama",
+              "en_catalogo": false,
+              "parametros": {
+                "limite_rapido": 0.25,
+                "limite_lento": 0.025,
+                "sobre_precio_medio": true
+              },
+              "salida": "fama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "53",
+            "tipo": "precio",
+            "campo": "medio",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.025,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "76",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "59",
+          "tipo": "indicador",
+          "nombre": "cti",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.715,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "78",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "78",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 48,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 1.05,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "79",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "79",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 288,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 1.125,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "81",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "64",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 84
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "82",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "65",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 112
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "87-92",
+    "descripcion": "La función de venta no tiene ninguna condición (tupla vacía), así que no aporta una salida por señal.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "45",
+    "descripcion": "Stop fijo del 10,9 %.",
+    "parametros": {
+      "stoploss": -0.109
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "40-42",
+    "descripcion": "ROI del 2 % desde el primer minuto.",
+    "parametros": {
+      "0": 0.02
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.109,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.02
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "48",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "mama_limite_rapido",
+      "valor": 0.25,
+      "nota": "MAMA de TA-Lib calculada sobre (máximo+mínimo)/2"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "mama_limite_lento",
+      "valor": 0.025,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "kama_periodo",
+      "valor": 84,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "cti_length",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "williams_r_periodo",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "rsi_periodo_corto",
+      "valor": 84,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "rsi_periodo_largo",
+      "valor": 112,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "stoploss",
+      "valor": -0.109,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "40-42",
+      "nombre": "minimal_roi_0",
+      "valor": 0.02,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los máximos móviles (líneas 20-21 y 78-79) usan ventanas hacia atrás sin centrar y no hay desplazamientos negativos ni rellenos hacia atrás."
+  },
+  "cambios": [
+    "La condición de venta vacía (líneas 88-91) se interpreta como que no marca ninguna vela: no se incluye salida por señal."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador MAMA/FAMA de TA-Lib calculado sobre el precio medio (máximo+mínimo)/2. PIEZA: indicador CTI (Correlation Trend Indicator) de pandas_ta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-adaptive-adaptive-py.1ca98646.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/adaptive/adaptive.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1ca98646e843d3a605cacb4fe0b073a0d0d74a3b67a2e47fccd0d65f5f7c4e06",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:08:03-04:00"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La lógica de is_clucha2 (líneas 853-857) no usa horas, días ni franjas. current_time aparece en custom_stoploss y custom_sell, pero no se usa; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas y process_only_new_candles=True (línea 247), así que 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (líneas 250-256) son el tipo de ejecución de freqtrade, no una pendiente en un nivel de la señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, EMA(50), Bollinger(40,2) y ROCR(168) usan solo datos pasados (líneas 465-467, 678-694). La serie de 1h se une con merge_informative_pair (línea 761), que evita la mirada al futuro. repinta='no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_clucha_rocr_1h=0.79492 (línea 189) y buy_clucha_close_bblower=0.0127 (línea 187) salen de buy_params, que en freqtrade sustituye a los default de los DecimalParameter (0.47782 y 0.00799, líneas 326-327). Son los valores efectivos del código y la nota lo indica. Los periodos fijos 168, 50 y 40/2 coinciden con las líneas 467, 694 y 685."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' (líneas 1043-1046) y no tiene lado corto, así que lados_fuente='largo' es correcto. Los árboles están en null con una explicación cierta: Bollinger, EMA y ROCR sobre Heikin Ashi no son expresables (declarado en ambiguedades)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones de is_clucha2 son comparaciones de estado (gt, <, <; líneas 854-856). tipo_senal es null con el árbol en null y una justificación cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado: ROCR(168) sobre ha_close de 1h (línea 467) usado como rocr_1h, no el rocr de 28 de 5m (línea 695); EMA(50) de ha_close (línea 694); BB(40,2) del precio típico HA (líneas 17-19 y 685); desplazamiento 0 en las tres condiciones de la línea 856. La fracción 0,0127 sobre la banda inferior está descrita y declarada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "La entrada de custom_stoploss solo describe el stop de 0,009 entre 0,01 y 0,019 de beneficio. Omite el trailing que se activa por encima de 0,019 (el bucle hace break): interpolación lineal entre pPF_1=0,019/pSL_1=0,017 y pPF_2=0,05/pSL_2=0,045, que luego sube con el beneficio, con stoploss_from_open y pHSL=-0,99 de sell_params. Además, el 0,009 que se devuelve es una distancia relativa al precio actual, no un beneficio asegurado.",
+      "gravedad": "media",
+      "fuente_lineas": "231-235, 499-522"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La entrada de custom_sell dice solo 'anulado desde 0,01'. Por debajo de 0,01 sí hay salidas activas: sell_profit_cti_r_0_1 entre 0 y 0,019 (cti>0,844 y r_14>-19,99), y con pérdida sell_offset (close>sma_9, close>ema_24*0,997, rsi>50, rsi_fast>rsi_slow) y sell_offset2 (close>ema_49*1,006). No aparecen y cambian lo que se mediría.",
+      "gravedad": "media",
+      "fuente_lineas": "226-229, 538-575"
+    },
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "minimal_roi {'0': 100} está en fracción (10000 %), pero la ficha lo pone como pct 100.0. En la práctica está desactivado en ambos casos.",
+      "gravedad": "baja",
+      "fuente_lineas": "238-240"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.07",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:16:57-04:00",
+  "resolucion": null
+}

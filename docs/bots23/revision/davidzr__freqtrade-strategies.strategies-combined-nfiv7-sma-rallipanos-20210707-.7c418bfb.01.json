@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. En custom_sell, current_time solo sirve para medir cuánto dura la operación (timedelta frente a open_date_utc, líneas 1241, 1244, 1247 y 1284), y eso queda fuera de la señal de entrada. zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 67) y la señal sale de populate_buy_trend sobre velas cerradas, así que 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (líneas 78-84) son la forma de ejecutar la compra, no una orden pendiente en un nivel calculado por la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay ZigZag, fractales ni ventanas centradas. Los shift son todos positivos y las ventanas rolling miran hacia atrás. EWO, chopiness, ZEMA y CMF son causales. H1 se une con merge_informative_pair (línea 1574), que solo usa velas de H1 cerradas. La marca 'no' y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado cada valor contra su línea: RSI 4/20 (1519-1520), umbral 35 (1589), factor 0,953 sobre la SMA15 (1517), EMA 20/25 de H1 (1388-1389), buy_rsi_1, buy_mfi_1 y buy_min_inc_1 = 36/36/0,022 (790-794), zema_low_offset 0,93 (890) y ZEMA de 61 (1543). Los interruptores 1-24 y 26 están a True (88-118), y buy_condition_25_enable no tiene efecto. Que haya defaults categóricos fuera de su lista está declarado en ambiguedades; además todas las columnas que referencian existen (safe_dips_80, safe_pump_24_70, ema_20_1h, etc.)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (cierre de largos), sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null y la ficha lo justifica: es un O de 26 bloques que usan Bollinger sobre el precio típico, volumen, CMF, EWO, choppiness y ZEMA. Lo he comprobado en las líneas 1501-1504, 1759, 1891, 2368, 2439-2440, 1534, 1540 y 1543, y la justificación es cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol no hay nodos que revisar. La descripción del bloque SMA/Rallipanos coincide con las líneas 1587-1606: rsi_slow < shift(1), rsi_fast < 35, uptrend_1h, apertura sobre ma_lower y cierre bajo ella, y apertura y mínimo al mismo lado de ema_fast_1h. Que los shift sobre columnas _1h cuenten barras de M5 está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA puede quedarse corta. Las protecciones safe_dips y safe_pump (cocientes entre el máximo de la apertura y el cierre en ventanas de 2, 12 y 144 velas de M5 y de 24, 36 y 48 de H1, con reglas O), el mínimo móvil de la apertura sobre 36 velas (bloques 1 y 11) y la aritmética de Bollinger 40 con closedelta y tail (bloque 3) quizá no quepan en el vocabulario y no aparecen como piezas. No cambia el veredicto, que ya es 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "1305-1373, 1497-1498, 1546-1561, 1654, 1722-1727, 1996"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combined-nfiv7-sma-rallipanos-20210707-.7c418bfb.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:27:47-04:00",
+  "resolucion": null
+}

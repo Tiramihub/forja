@@ -1,0 +1,339 @@
+{
+  "nombre": "Caída bajo banda VWAP móvil con CTI y RSI bajos",
+  "descripcion": "Compra cuando el cierre queda por debajo de la banda inferior de un VWAP móvil de 20 velas (VWAP menos una desviación típica del propio VWAP) y la mayor apertura de las últimas 4 velas supera al cierre en más de un 4 % del cierre. Además exige CTI(20) menor que -0,8, RSI(14) menor que 35 y RSI(84) y RSI(112) menores que 60.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "64-74",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "66",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "66",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "10-16,52-53",
+          "tipo": "indicador",
+          "nombre": "rolling_vwap_bandas",
+          "en_catalogo": false,
+          "parametros": {
+            "window_size": 20,
+            "num_of_std": 1
+          },
+          "salida": "vwap_low",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "67",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "28,54",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "28",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "28",
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "apertura",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 4,
+              "desplazamiento": 0
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.04,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "68",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "55",
+          "tipo": "indicador",
+          "nombre": "cti",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.8,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "69",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "57",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 35,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "70",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "58",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 84
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "71",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "59",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 112
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "77-82",
+    "descripcion": "La función de venta marca la columna de salida con una condición vacía, sin ninguna regla de mercado.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "45",
+    "descripcion": "Stop fijo del 15 %.",
+    "parametros": {
+      "stoploss": -0.15
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "40-42",
+    "descripcion": "ROI del 2 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.02
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.15,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.02
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 77-82) usa una tupla vacía como selector de filas: no es una condición expresable y su efecto (ninguna fila o todas) depende de cómo la trate pandas."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "52",
+      "nombre": "window_size",
+      "valor": 20,
+      "nota": "Ventana del VWAP móvil y de su desviación típica"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "num_of_std",
+      "valor": 1,
+      "nota": "Desviaciones de la banda inferior"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "tcp_length",
+      "valor": 4,
+      "nota": "Velas para la mayor apertura"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "tcp_umbral",
+      "valor": 0.04,
+      "nota": "Fracción mínima de caída"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "cti_length",
+      "valor": 20,
+      "nota": "Periodo del CTI"
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "cti_umbral",
+      "valor": -0.8,
+      "nota": "Máximo del CTI"
+    },
+    {
+      "fuente_lineas": "57-59",
+      "nombre": "rsi_periodos",
+      "valor": "14, 84, 112",
+      "nota": "Periodos de los tres RSI"
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "rsi_umbral",
+      "valor": 35,
+      "nota": "Máximo del RSI(14)"
+    },
+    {
+      "fuente_lineas": "70-71",
+      "nombre": "rsi_largos_umbral",
+      "valor": 60,
+      "nota": "Máximo de RSI(84) y RSI(112)"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; las ventanas móviles de las líneas 12-13 y 28 y los indicadores de las líneas 55-59 solo usan la vela actual y anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 72)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador VWAP móvil de 20 velas con banda inferior por desviación típica del propio VWAP. PIEZA: indicador CTI (Correlation Trend Indicator). PIEZA: aclarar la salida por señal con condición vacía.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-vwap-vwap-py.22c03a36.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/VWAP/VWAP.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "22c03a360e06d99b62c661df17d785223604de4b1d4da40a567c540d5aad7614",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:08-04:00"
+  }
+}

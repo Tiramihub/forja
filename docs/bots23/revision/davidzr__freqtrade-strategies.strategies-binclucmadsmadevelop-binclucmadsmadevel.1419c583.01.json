@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única aritmética de tiempo (timedelta de 240 min en las líneas 370-378) está en custom_stoploss, que está desactivado (línea 47). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend trabaja sobre velas cerradas con process_only_new_candles = True (línea 49). No hay órdenes pendientes ni precios Bid/Ask en las condiciones. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El 1h se une con merge_informative_pair y ffill (líneas 551-557), los ffill del SSL son hacia delante (líneas 1184, 1200) y todos los shift son positivos. El iloc dependiente del tiempo de custom_stoploss (línea 380) está inactivo. repinta = no con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: buy_minimum_conditions 1 (líneas 55, 358-360), las activaciones de buy_params (líneas 58-79), base_nb_candles_buy 20, low_offset 0.975, fast_ewo 50, slow_ewo 200, ewo_low -19.881, ewo_high 5.499, rsi_buy 50, dip_threshold 1/2/3 0.12/0.28/0.36, bb40 0.031/0.021/0.264, buy_rsi_diff 50.48, buy_volume_1 2.0 y buy_ema_open_mult_1 0.02. Todos coinciden con sus líneas."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' (línea 1108) y no tiene lado corto. lados_fuente = largo es correcto. Los árboles a null están justificados en ambiguedades (volumen, Bollinger del precio típico, SSL), y lo que explican es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las ramas son en su mayoría estados que se marcan en cada barra que los cumple. Como el árbol está en null con una explicación correcta, tipo_senal null queda cubierto (declarado)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado: EMA de base_nb_candles_buy (líneas 536-537, 591-594), EWO como EMA(50) menos EMA(200) del cierre dividido por el cierre (líneas 544, 1206-1211), Bollinger(40, 2) del cierre (línea 499), Bollinger(20, 2) del precio típico (líneas 508-510), SSL(20) en 1h (línea 490) y RSI 14 en 5m y 1h. Las descripciones casan; el árbol null está justificado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La rama v8_2 también exige close < 'sma_5', y esa columna es en realidad una EMA(5), no una SMA. La ficha no lo menciona en ningún sitio.",
+      "gravedad": "baja",
+      "fuente_lineas": "524, 689"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Las ramas activas v6_1, v6_2 y v6_3 usan constantes fijas que no aparecen en la lista de parámetros: 0.975·bb_lowerband, volume_mean_slow·20, ·0.4, rsi_1h < 15, volume < volume.shift()·4, y open·0.02 / ·0.03.",
+      "gravedad": "baja",
+      "fuente_lineas": "1015-1027, 1040, 1047-1050, 1063, 1069"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_sell está bien recogido. Aun así, las dos reglas de retroceso dividen (max_rate - open_rate) entre 100 en lugar de entre open_rate, lo que en la práctica casi las anula. La ficha las describe como si funcionaran.",
+      "gravedad": "baja",
+      "fuente_lineas": "444-445, 453-454"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-binclucmadsmadevelop-binclucmadsmadevel.1419c583.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:40-04:00",
+  "resolucion": null
+}

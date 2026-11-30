@@ -1,0 +1,337 @@
+{
+  "nombre": "Cruce de EMA 8/21 con filtro de SMA 50 en H1",
+  "descripcion": "En velas de 5 minutos, compra cuando la EMA de 8 cruza por encima de la EMA de 21 y el cierre está sobre la SMA de 50 de las velas de 1 hora (remuestreadas desde las de 5 minutos). Vende en corto con el cruce inverso y el cierre bajo esa SMA. Sale de ambos lados cuando el ADX de 14 baja de 30, además de por ROI escalonado y stop fijo.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "94-118",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "94-96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "95",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "82-85,95",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "102-107",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "59,70,104",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "60,74,105",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "98-123",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "98-100",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "99",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "82-85,99",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "108-113",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "59,70,110",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "60,74,111",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "127-142",
+    "descripcion": "Cierra largos y cortos cuando el ADX de 14 está por debajo de 30.",
+    "parametros": {
+      "adx_period": 14,
+      "pos_entry_adx": 30.0
+    }
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "33",
+    "descripcion": "ROI escalonado: 5 % desde el inicio, 10 % desde el minuto 30 y 7,5 % desde el minuto 60.",
+    "parametros": {
+      "0": 0.05,
+      "30": 0.1,
+      "60": 0.075
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.05
+        },
+        {
+          "minutos": 30,
+          "pct": 0.1
+        },
+        {
+          "minutos": 60,
+          "pct": 0.075
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "130-137",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "58,66,131",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "54,131",
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": {
+        "fuente_lineas": "130-142",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "58,66,131",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "54,131",
+          "tipo": "constante",
+          "valor": 30,
+          "unidad": "ninguna"
+        }
+      },
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "30",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad base"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "ema_short_period",
+      "valor": 8,
+      "nota": "default de IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "ema_long_period",
+      "valor": 21,
+      "nota": "default de IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "adx_period",
+      "valor": 14,
+      "nota": "default de IntParameter; solo se usa en la salida"
+    },
+    {
+      "fuente_lineas": "54,131",
+      "nombre": "pos_entry_adx",
+      "valor": 30.0,
+      "nota": "default de DecimalParameter; la salida usa este y no pos_exit_adx"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "resample_interval",
+      "valor": 60,
+      "nota": "Minutos: 12 veces la temporalidad base"
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "periodo_sma_resample",
+      "valor": 50,
+      "nota": "SMA del cierre en H1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: líneas 83-85, remuestreo a H1 con resample_to_interval y resampled_merge de la librería technical en lugar de merge_informative_pair; resampled_merge asigna cada vela H1 a la última vela de 5 minutos que la compone y arrastra hacia delante, así que no usa datos aún no cerrados. El código de la librería no está en el fichero."
+  },
+  "cambios": [
+    "La SMA remuestreada se expresa como la SMA(50) de la última vela H1 cerrada al cierre de la vela M5.",
+    "La fuente es una estrategia de futuros con cortos (can_short); en spot el lado corto puede no ser operable."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-freinforcedstrategy-p.4148d3d2.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/futures/FReinforcedStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4148d3d2d736a454a470649646a59b77a62f7d4ccb7f7bc6d2ecc5ad0ec01152",
+    "primer_commit": "2023-07-15T18:06:51Z",
+    "ultimo_commit": "2023-07-15T18:06:51Z",
+    "fecha_publicacion": "2023-07-15T18:06:51Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:12:39-04:00"
+  }
+}

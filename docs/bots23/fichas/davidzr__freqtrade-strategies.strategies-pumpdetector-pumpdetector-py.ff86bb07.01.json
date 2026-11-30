@@ -1,0 +1,180 @@
+{
+  "nombre": "PumpDetector: la línea J del KDJ cruza cero hacia arriba",
+  "descripcion": "Compra cuando la línea J de un KDJ propio pasa de no estar por encima de 0 a estarlo. El valor bruto es la posición del cierre en el rango de 18 velas (0 a 100). K lo suaviza de forma recursiva (un cuarto del dato nuevo y tres cuartos del anterior, arrancando en 0), D suaviza K igual y J es tres veces K menos dos veces D. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "146",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "25-49,110-112,130-133",
+      "tipo": "indicador",
+      "nombre": "kdj_xsa",
+      "en_catalogo": false,
+      "parametros": {
+        "n1": 18,
+        "m1": 4,
+        "m2": 4,
+        "peso": 1
+      },
+      "salida": "j",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "146",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "153-163",
+    "descripcion": "Señal de venta cuando J cruza 90 hacia arriba, o por una segunda condición que combina el cruce de J por debajo de K con un umbral de 50, escrita con una precedencia de operadores dudosa.",
+    "parametros": {
+      "umbral_j": 90,
+      "umbral_secundario": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "60",
+    "descripcion": "Stop del 99 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 158-160) une el cruce de J sobre 90 con una expresión en la que el operador & se aplica antes que la comparación mayor que 50: opera un booleano con la serie J y luego compara. No se puede expresar tal como está escrita."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "110",
+      "nombre": "n1",
+      "valor": 18,
+      "nota": "Ventana de máximos y mínimos del valor bruto"
+    },
+    {
+      "fuente_lineas": "111,131",
+      "nombre": "m1",
+      "valor": 4,
+      "nota": "Longitud del suavizado de K, con peso 1"
+    },
+    {
+      "fuente_lineas": "112,132",
+      "nombre": "m2",
+      "valor": 4,
+      "nota": "Longitud del suavizado de D, con peso 1"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "stoploss",
+      "valor": -0.99,
+      "nota": "Valor fijo de la clase"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "Velas previas exigidas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las líneas 114-133 usan desplazamiento hacia atrás, ventanas móviles pasadas y un suavizado recursivo que recorre las filas en orden (líneas 25-49)."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que 0 (línea 147).",
+    "El suavizado recursivo arranca en 0 al inicio de los datos, así que los primeros valores dependen de dónde empiece la serie (líneas 31-34).",
+    "Los demás cálculos (var1 a var9, líneas 114-128) no intervienen en la entrada ni en la salida."
+  ],
+  "ambiguedades": [
+    "Líneas 158-160: por la precedencia de operadores, la segunda condición de salida evalúa (cruce de J bajo K & J) > 50 y no el cruce junto con J > 50; con una serie booleana y otra decimal el resultado es dudoso o puede dar error.",
+    "El fichero no define minimal_roi (líneas 51-92): el objetivo depende de una configuración que no consta."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador KDJ con suavizado recursivo XSA (líneas J, K y D). PIEZA: salida por señal con la expresión de precedencia dudosa de las líneas 158-160.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-pumpdetector-pumpdetector-py.ff86bb07.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/PumpDetector/PumpDetector.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ff86bb0709fad24ece4c18b60e2eb886bd1f3570ee5968f6527a9e4a3964663b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:00:58-04:00"
+  }
+}

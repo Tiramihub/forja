@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo el timeframe '5m' (línea 48). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_buy_trend (líneas 69-85) marca 'buy' sobre velas cerradas y la entrada se hace en la vela siguiente. No hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "MAMA/FAMA y KAMA de TA-Lib (líneas 54 y 56) son recursivas y causales. CTI de pandas_ta (línea 59) es una correlación móvil hacia atrás. Williams %R (líneas 20-21) y los máximos de cierres (líneas 78-79) usan rolling sin centrar. No hay shift negativo. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: MAMA 0.25/0.025 sobre hl2 (líneas 53-54), KAMA 84 (56), CTI length 20 (59), Williams %R 14 (62), RSI 84 y 112 (64-65), umbrales 0.981, -61.3, -0.025, -0.715, 1.05, 1.125 y 60 (73-82), stoploss -0.109 (45), ROI {0: 0.02} (40-42), timeframe 5m (48)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend con 'buy' (líneas 70-84) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las nueve condiciones son comparaciones de nivel que se mantienen, sin cruces, así que tipo_senal 'estado' es correcto. Los operadores coinciden: '>' en 72-73, '<' en 74-76 y 81-82, '>=' en 78-79."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todo va con desplazamiento 0 sobre la vela evaluada. Las ventanas de máximo son de 48 y 288 sobre el cierre e incluyen la vela actual (líneas 78-79). MAMA va sobre hl2 con salidas mama/fama bien asignadas (54). mama_diff es (mama-fama)/hl2 (55). KAMA va sobre el cierre (56). RSI usa el cierre por defecto (64-65). Todo en la temporalidad base."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal / cambios",
+      "detalle": "La ficha da por hecho que dataframe.loc[(), 'sell'] = 1 no marca ninguna vela. Indexar con una tupla vacía en pandas no tiene un comportamiento evidente: según la versión podría no seleccionar filas, seleccionar todas o lanzar un error. Esta interpretación es una suposición sobre el comportamiento del código y debió ir en 'ambiguedades', no en 'cambios'. Si marcara todas las velas, la salida por señal sería inmediata y cambiaría lo que se mide en las salidas.",
+      "gravedad": "media",
+      "fuente_lineas": "88-91"
+    },
+    {
+      "campo": "fuente_lineas",
+      "detalle": "Varias constantes y precios del árbol llevan fuente_lineas null aunque están en líneas concretas, por ejemplo 0.981 en la 73, -61.3 en la 74 y el cierre y 1.05 en la 78.",
+      "gravedad": "baja",
+      "fuente_lineas": "73-82"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-adaptive-adaptive-py.1ca98646.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:14:58-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,78 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada nfi7_33 ni en el resto de la estrategia (solo `current_time` como argumento, sin usarlo). `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre el dataframe de velas cerradas, con `process_only_new_candles = True` (línea 247). No hay orden pendiente en un nivel: el `limit` de order_types (línea 251) es el tipo de orden de freqtrade, no un nivel de entrada. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "moderi compara la EMA(VWMA) con su shift(1) (líneas 32-34). CTI, EMA13, EWO y RSI son cálculos causales. volume_mean_4 usa rolling(4).mean().shift(1) (línea 670). nfi7_33 no usa columnas de 1h. `repinta: no` y el MIRA_FUTURO citado son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los dos valores listados son los del código: len_slow_ma 96 (línea 746) y multiplicador de volumen 2.0 (línea 954). Los umbrales de la descripción (-0.88, 0.988, 6.4, 32) también coinciden con las líneas 950-953. La omisión del resto de parámetros va en otras discrepancias."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo compra (populate_buy_trend, línea 1046) y no tiene lado corto. `lados_fuente: largo` con árbol null es coherente con la explicación declarada."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ambigüedad sobre el volumen frente a su media es cierta. Todas las condiciones son estados: >= en moderi (línea 34, «no baja») y < / > estrictos en las líneas 950-954, como recoge la descripción."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null con explicación cierta. Los periodos implícitos en la descripción coinciden con el código: VWMA/EMA 96 (línea 746), EMA13 (línea 642), RSI14 (línea 653) y media de volumen de las 4 velas anteriores con shift(1) (línea 670). La falta del periodo del EWO se anota aparte."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Solo se listan dos parámetros. Faltan CTI length 20 (línea 627), EMA 13 (línea 642), factor 0.988 (línea 951), umbral CTI -0.88 (línea 950), RSI 14 y umbral 32 (líneas 653, 953), media de volumen 4 con shift 1 (línea 670) y, sobre todo, el EWO con periodos 50/200 (línea 660). La descripción dice solo «EWO > 6,4»; quien use los valores por defecto de la función (5/35, línea 37) mediría otra cosa.",
+      "gravedad": "media",
+      "fuente_lineas": "627, 642, 653, 660, 670, 950-953"
+    },
+    {
+      "campo": "salidas.otras (custom_stoploss)",
+      "detalle": "Solo se recoge el tramo de 0.01 a 0.019 (devuelve 0.009). Faltan dos tramos. Por encima de 0.019 de beneficio el bucle hace break y se aplica el trailing interpolado con los valores cargados de sell_params: pPF_1 0.019, pSL_1 0.017, pPF_2 0.05, pSL_2 0.045, y sl_2 + (beneficio - pf_2) por encima de 0.05. Por debajo de 0.01 rige el stop duro pHSL -0.99. Además, el 0.009 devuelto es una distancia relativa al precio actual, no un stop en +0.9 % de beneficio.",
+      "gravedad": "alta",
+      "fuente_lineas": "231-235, 499-522"
+    },
+    {
+      "campo": "salidas.otras (custom_sell)",
+      "detalle": "Se dice solo que se anula desde 0.01. Faltan tres salidas activas por debajo de 0.01 de beneficio. Entre 0 y 0.01: cti > 0.844 y r_14 > -19.99 (sell_params). Con pérdida, sell_offset: close > sma_9, close > ema_24*0.997, rsi > 50 y rsi_fast > rsi_slow. También con pérdida, sell_offset2: close > ema_49*1.006. Cambian lo que se mediría en las operaciones perdedoras.",
+      "gravedad": "alta",
+      "fuente_lineas": "226-229, 538-575"
+    },
+    {
+      "campo": "salidas.objetivo",
+      "detalle": "minimal_roi {\"0\": 100} es una fracción de 100 (10000 %). El campo se llama `pct` y lleva 100.0, lo que puede leerse como 100 %. En la práctica el ROI queda desactivado en ambos casos, pero conviene dejar claro que el valor es una fracción.",
+      "gravedad": "baja",
+      "fuente_lineas": "238-240"
+    },
+    {
+      "campo": "nombre / montable_spot.falta",
+      "detalle": "moderi no es un Elder Ray (bull/bear power): es solo que la EMA96 de la VWMA96 no baje respecto a la vela anterior. La PIEZA debería describirse como pendiente no negativa de EMA(VWMA).",
+      "gravedad": "baja",
+      "fuente_lineas": "32-34"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.15",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:18:40-04:00",
+  "resolucion": null
+}

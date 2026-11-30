@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La condición bb (líneas 773-790 y 977) no usa horas, días ni franjas, y `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorizada en populate_buy_trend con `process_only_new_candles = True` (línea 247), es decir, al cierre de la vela de 5m. La orden 'limit' de compra (línea 251) es la orden de entrada habitual de freqtrade y no una pendiente en un nivel calculado. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "is_dip e is_break (773-790) usan solo columnas de 5m calculadas con datos pasados: Bollinger 20 sobre precio típico, CCI, RMI, STOCHRSI y closedelta con shift(). No hay ZigZag, fractales ni desplazamientos negativos. El informativo de 1h no interviene en bb. `repinta: no` con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los ocho valores coinciden con buy_params (líneas 145-154): rmi_length 17, rmi 49, cci_length 25, cci -116, srsi_fk 32, bb_delta 0.025, bb_width 0.095 y bb_factor 0.999. buy_params sustituye a los default de los IntParameter/DecimalParameter (276-288), y los ocho caen dentro de sus rangos. Las constantes fijas que faltan se anotan aparte."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo genera 'buy' (línea 1046) y no tiene lado corto. `lados_fuente: largo` es correcto. El árbol es null y la ficha explica, con razón, que las Bollinger sobre precio típico no caben en el vocabulario (582-595)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con explicación cierta. La descripción da bien los operadores: RMI <, CCI <=, %K <, bb_delta >, bb_width >, closedelta > y close < bb_lowerband3*factor (774-789). Todas son condiciones de estado, sin cruces."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con explicación cierta. La descripción cuadra con el código: bandas de 20 sobre precio típico con 2 y 3 desviaciones (582-590), bb_delta y bb_width (593-595), closedelta como diferencia absoluta con la vela anterior (614) y la condición en la vela recién cerrada sin desplazamientos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Faltan constantes fijas que definen los indicadores de la entrada: RMI con mom=4 (línea 606) y STOCHRSI de TA-Lib con timeperiod 15, fastk_period 20, fastd_period 2 y fastd_matype 2 (línea 609). Tampoco están como parámetros las bandas (window 20, stds 2 y 3, líneas 582 y 587) ni el umbral 17.922/1000 de closedelta (línea 788), aunque la descripción menciona estos dos últimos. Sin las dos primeras no se puede reconstruir el %K ni el RMI medidos.",
+      "gravedad": "media",
+      "fuente_lineas": "582, 587, 606, 609, 788"
+    },
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "minimal_roi es {\"0\": 100}, es decir, una fracción 100 (10000 %). El escalón se registra como \"pct\": 100.0. Si el campo es porcentaje, equivale a un ROI de 1.0 (100 %) y no al del código. Debe ir en fracción (100) o en porcentaje (10000) sin ambigüedad.",
+      "gravedad": "media",
+      "fuente_lineas": "238-240"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La descripción de custom_sell es vaga y omite parámetros. En pérdida hay dos salidas distintas: sell_offset (close > sma_9, close > ema_24*0.997 con high_offset_2, rsi > 50 y rsi_fast > rsi_slow) y sell_offset2 (close > ema_49*1.006). Con beneficio entre 0 y 0.019 vende si cti > 0.844 y r_14 > -19.99 (sell_params). Con beneficio >= 0.019 no hace nada.",
+      "gravedad": "baja",
+      "fuente_lineas": "215-229, 543-575"
+    },
+    {
+      "campo": "repinta.motivo",
+      "detalle": "En freqtrade, iloc[-1] de get_analyzed_dataframe es la última vela cerrada, no una vela en formación. La redacción 'vela actual' es imprecisa, aunque no cambia el veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "527-529"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:15:56-04:00",
+  "resolucion": null
+}

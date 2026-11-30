@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es trade.open_date_utc (línea 96), dentro del custom_stoploss, y solo sirve para localizar la vela de la operación. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 158-176) trabaja sobre el dataframe de velas cerradas de freqtrade, sin precios de tick ni órdenes pendientes. ejecucion 'cierre_barra' es correcto y cambios vacío no oculta nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa Bollinger, EMA, ATR y medias móviles con la fila actual y shift positivos (líneas 160-172), sin desplazamientos negativos ni indicadores que miren al futuro. El iloc[-1] de la línea 92 solo se usa para comprobar que no es None. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con buy_params (líneas 53-66) y sell_params (líneas 71-72), que pisan los default de las líneas 31-47: 21, 14, 0.014, 0.004, 0.47, 1.062, 0.26, 0.979, 20, 50, 20, 30, 91 y 0.014. El 0.001 sale de la constante de la línea 48. Bollinger usa stds=2 (líneas 115 y 123)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 175) y ningún lado corto, así que lados_fuente 'largo' es correcto. entrada_larga es null, y su explicación en ambiguedades es cierta: precio típico en las líneas 123 y 133, volumen en las líneas 130 y 172."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha explica, con razón, que no cabe en el vocabulario, así que tipo_senal null es aceptable. Las condiciones son de estado; la descripción respeta lt, le, gt y < (líneas 160-172), por ejemplo 'no sube' para le en la línea 165."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos coinciden con el código: Bollinger(21) del cierre (línea 115), Bollinger(20) del precio típico (línea 123), EMA(50) del cierre (línea 127), media de volumen de 30 con shift(1) (líneas 130 y 172), media de Bollinger(91) del precio típico (líneas 133-134) y ATR(14)/cierre (línea 137). La banda inferior va con shift(1) (líneas 160 y 164) y el cierre anterior con shift() (líneas 118 y 165)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge explícitamente ignorar_roi_con_entrada. En el código vale False (línea 25). Con un ROI del 300 % el efecto es nulo. solo_con_beneficio=False (línea 24) sí aparece descrito en otras como 'sin exigir beneficio'.",
+      "gravedad": "baja",
+      "fuente_lineas": "23-25"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluchyperv3-combinedbinh.82200df3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:14-04:00",
+  "resolucion": null
+}

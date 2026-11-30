@@ -1,0 +1,364 @@
+{
+  "nombre": "Recuperación MACD con RSI reciente bajo sobre EMA200",
+  "descripcion": "Compra cuando la línea MACD (12, 26, 9) cruza por encima de su señal, el cierre está sobre la EMA de 200 y el RSI(14) ha bajado de 41 en alguna de las últimas 8 velas, incluida la de la señal. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "59-61",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "59",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "59",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": "46",
+            "tipo": "indicador",
+            "nombre": "rsi",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 8,
+          "desplazamiento": 0
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 41,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "60",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "43",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "61",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "49-50",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "49,51",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "67-74",
+    "descripcion": "Cierra el largo cuando la línea MACD, estando sobre cero, cruza por debajo de su señal y el RSI ha superado 93 en alguna de las últimas 8 velas.",
+    "parametros": {
+      "ventana_rsi": 8,
+      "nivel_rsi": 93
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38",
+    "descripcion": "Stop fijo del 4,032 %.",
+    "parametros": {
+      "stoploss": -0.04032
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-35",
+    "descripcion": "Tabla ROI por tiempo de 11 escalones, desde 3,024 % al entrar hasta 0 a los 2113 minutos.",
+    "parametros": {
+      "escalones": 11
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.04032,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "70-72",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "70",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "70",
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": "46",
+                "tipo": "indicador",
+                "nombre": "rsi",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 8,
+              "desplazamiento": 0
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 93,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "71",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "72",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "51",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI de 11 escalones (más de 6), en minutos y fracción: 0: 0.03024; 296: 0.02924; 596: 0.02545; 840: 0.02444; 966: 0.02096; 1258: 0.01709; 1411: 0.01598; 1702: 0.0122; 1893: 0.00732; 2053: 0.00493; 2113: 0 (líneas 23-35)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20",
+      "nombre": "ticker_interval",
+      "valor": "5m",
+      "nota": "temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "periodo_ema",
+      "valor": 200,
+      "nota": "EMA de tendencia sobre el cierre"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "periodo_rsi",
+      "valor": 14,
+      "nota": "valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "macd_rapida",
+      "valor": 12,
+      "nota": "valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "macd_lenta",
+      "valor": 26,
+      "nota": "valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "macd_senal",
+      "valor": 9,
+      "nota": "valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "59,70",
+      "nombre": "ventana_rsi",
+      "valor": 8,
+      "nota": "velas en las que se busca el mínimo del RSI para entrar y el máximo para salir"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "umbral_rsi_entrada",
+      "valor": 41,
+      "nota": "el mínimo reciente debe quedar por debajo"
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "umbral_rsi_salida",
+      "valor": 93,
+      "nota": "el máximo reciente debe quedar por encima"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "stoploss",
+      "valor": -0.04032,
+      "nota": "stop fijo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las ventanas móviles de 8 velas (líneas 59 y 70) y los indicadores (líneas 43-52) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El fichero no fija use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal: se toman los valores por defecto actuales de freqtrade (salida por señal activa, sin exigir beneficio, sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: objetivo ROI de 11 escalones (el máximo admitido es 6); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-macd-recovery-macd-recovery-py.54b38b6f.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/macd_recovery/macd_recovery.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "54b38b6f58f1b779cb66c948edcc24263cc9e2c144395de051e2d18b343bd85a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:10:13-04:00"
+  }
+}

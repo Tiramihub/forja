@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 284-531) no usa horas, días ni franjas. Las únicas referencias temporales son open_date_utc, current_time y timedelta(minutes=50) en custom_stoploss (líneas 194-202). Son duraciones de la operación, quedan fuera del alcance de la entrada y zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 86). populate_buy_trend trabaja sobre velas cerradas con shift() hacia atrás. Las órdenes son de mercado (líneas 92-97) y no hay pendientes disfrazadas. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, MACD y Bollinger de 5 min no repintan, y la fusión de H1 con merge_informative_pair (línea 277) es correcta. La anomalía de la línea 240 (Bollinger del dataframe de 5 min asignado por índice a velas de H1) y la indexación desde el final en custom_stoploss (líneas 202-204) están declaradas con MIRA_FUTURO y en ambiguedades. Por eso 'duda' es una marca prudente y justificada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de buy_params (líneas 116-127: 0.951, 0.981, 8.3, 0.4, 4.1, 20.3, 17.6, 21.4, 36.2, 35.7, 0.01, 0.03) coinciden; en freqtrade buy_params prevalece sobre default al cargarse (load=True). buy_rsi_1/2/3 = 28.0/10.0/14.2 coinciden con las líneas 167-169. buy_volume_drop_2 (línea 155) no se usa en ninguna condición."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend con la columna 'buy' (líneas 526-529) y no hay lógica corta. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null con explicación cierta: la entrada es la unión de 13 condiciones (las 0-12, líneas 288-523; buy_condition_13 no tiene condición), y casi todas exigen comparaciones de volumen y de su media de 48 velas desplazada 48 que la ficha declara fuera del vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null, lo descrito coincide con el código: EMA 200/26/12 (líneas 257-260), MACD 12/26/9 con hist (línea 263), RSI 14 (línea 269), Bollinger 20 y 2 sobre el precio típico (línea 249), media de volumen de 48 frente a shift(48) (líneas 254, 301-302), y EMA 200 y RSI 14 de H1 (líneas 236-238)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "La descripción del custom_stoploss dice que el umbral es del 1,5 % o del 2,5 % si el cierre está sobre la EMA 200. En el código, la comprobación del 1,5 % (líneas 215-216) se aplica siempre, con independencia de la EMA 200. La rama del 2,5 % (líneas 211-213) queda absorbida por ella y es redundante. El umbral efectivo es siempre current_rate*1.015 < open.",
+      "gravedad": "media",
+      "fuente_lineas": "211-216"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se recoge que, entre los minutos 50 y 55, number_of_candle_shift vale 0. En ese caso dataframe.iloc[-0] es iloc[0], es decir, la vela más antigua del dataframe y no la más reciente.",
+      "gravedad": "baja",
+      "fuente_lineas": "202-204"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz04ho-bigz04ho-py.5bd36307.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:23:36-04:00",
+  "resolucion": null
+}

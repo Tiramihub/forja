@@ -1,0 +1,150 @@
+{
+  "nombre": "Cruce de medias de velas Heikin modificadas (estado)",
+  "descripcion": "Solo largos. Construye un cierre sintético (promedio de apertura, máximo, mínimo y cierre de la vela) y una apertura sintética (promedio de apertura y cierre de dos velas atrás). Suaviza cada serie con una media simple de 6 velas. Compra mientras la media de la apertura sintética esté por debajo de la media del cierre sintético, y vende mientras esté por encima. Es una situación mantenida, no un cruce.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "46-51",
+    "descripcion": "Venta por señal cuando la media de 6 de la apertura sintética supera a la media de 6 del cierre sintético.",
+    "parametros": {
+      "periodo_sma": 6
+    }
+  },
+  "stop": {
+    "fuente_lineas": "25",
+    "descripcion": "Stop fijo del 99 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "22-24",
+    "descripcion": "ROI de 10 (1000 %) desde el minuto 0.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (líneas 46-51) compara medias simples calculadas sobre precios sintéticos, no sobre el cierre, y no se puede expresar con el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28,33",
+      "nombre": "periodo_sma_cierre_sintetico",
+      "valor": 6,
+      "nota": "Media simple del promedio apertura, máximo, mínimo y cierre"
+    },
+    {
+      "fuente_lineas": "29,34",
+      "nombre": "periodo_sma_apertura_sintetica",
+      "valor": 6,
+      "nota": "Media simple del promedio de apertura y cierre desplazados"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "desplazamiento_apertura_sintetica",
+      "valor": 2,
+      "nota": "Velas hacia atrás usadas en la apertura sintética; no es el Heikin Ashi estándar"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El único desplazamiento (línea 29) es de dos velas hacia atrás y las medias (líneas 33-34) solo usan velas pasadas y la actual cerrada."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 33-34 y 38-43: la entrada compara medias simples calculadas sobre series derivadas (promedio de los cuatro precios, y promedio de apertura y cierre de dos velas atrás), no sobre el cierre. La media del catálogo no puede representarlas, así que no se escribe el árbol.",
+    "Líneas 46-51: la salida por señal usa las mismas medias sobre series derivadas y tampoco se escribe su árbol."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media simple sobre una serie de precio derivada (cierre y apertura sintéticos), usada en la entrada y en la salida por señal; es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-heikin-heikin-py.07066eaf.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/heikin/heikin.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "07066eafd68797351eb47db30804fbc8776de7e7e25afb651718565e7e387821",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:10:02-04:00"
+  }
+}

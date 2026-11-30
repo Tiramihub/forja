@@ -1,0 +1,426 @@
+{
+  "nombre": "Triple Supertrend en la misma dirección (futuros)",
+  "descripcion": "En velas de una hora, compra cuando tres Supertrend con los ajustes de compra (periodo/multiplicador 8/4, 9/7 y 8/1) están alcistas a la vez. Vende en corto cuando otros tres con los ajustes de venta (16/1, 18/3 y 18/6) están bajistas a la vez. Cierra los largos si el segundo Supertrend de venta está bajista y los cortos si el segundo de compra está alcista.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "156-173",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "158-159",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "31,34,158-159,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8,
+            "multiplicador": 4
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "162-163",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "32,35,162-163,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9,
+            "multiplicador": 7
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "166-167",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "33,36,166-167,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8,
+            "multiplicador": 1
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "175-198",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "177-180",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "41,44,177-180,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 16,
+            "multiplicador": 1
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "183-186",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "42,45,183-186,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 18,
+            "multiplicador": 3
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "189-192",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "43,46,189-192,230-232",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 18,
+            "multiplicador": 6
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "202-221",
+    "descripcion": "Salida por señal: el largo se cierra con el Supertrend 18/3 bajista y el corto con el Supertrend 9/7 alcista.",
+    "parametros": {
+      "sell_p2": 18,
+      "sell_m2": 3,
+      "buy_p2": 9,
+      "buy_m2": 7
+    }
+  },
+  "stop": {
+    "fuente_lineas": "53-60",
+    "descripcion": "Stop fijo del 26,5 % con trailing del 5 % una vez que el beneficio llega al 10 %.",
+    "parametros": {
+      "stoploss": -0.265,
+      "trailing_stop_positive": 0.05,
+      "trailing_stop_positive_offset": 0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "50",
+    "descripcion": "ROI escalonado: 10 % desde el inicio, 75 % desde el minuto 30, 5 % desde el 60 y 2,5 % desde el 120.",
+    "parametros": {
+      "0": 0.1,
+      "30": 0.75,
+      "60": 0.05,
+      "120": 0.025
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.265,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        },
+        {
+          "minutos": 30,
+          "pct": 0.75
+        },
+        {
+          "minutos": 60,
+          "pct": 0.05
+        },
+        {
+          "minutos": 120,
+          "pct": 0.025
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.05,
+      "activar_pct": 0.1,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "203-211",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "42,45,205-208",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 18,
+            "multiplicador": 3
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": {
+        "fuente_lineas": "213-219",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "32,35,215",
+          "tipo": "indicador",
+          "nombre": "supertrend",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9,
+            "multiplicador": 7
+          },
+          "salida": "alcista",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.5,
+          "unidad": "ninguna"
+        }
+      },
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "31,66",
+      "nombre": "buy_m1",
+      "valor": 4,
+      "nota": "De buy_params; pisa el default 1"
+    },
+    {
+      "fuente_lineas": "32,67",
+      "nombre": "buy_m2",
+      "valor": 7,
+      "nota": "De buy_params; pisa el default 3"
+    },
+    {
+      "fuente_lineas": "33,68",
+      "nombre": "buy_m3",
+      "valor": 1,
+      "nota": "De buy_params; pisa el default 4"
+    },
+    {
+      "fuente_lineas": "34,69",
+      "nombre": "buy_p1",
+      "valor": 8,
+      "nota": "De buy_params; pisa el default 14"
+    },
+    {
+      "fuente_lineas": "35,70",
+      "nombre": "buy_p2",
+      "valor": 9,
+      "nota": "De buy_params; pisa el default 10"
+    },
+    {
+      "fuente_lineas": "36,71",
+      "nombre": "buy_p3",
+      "valor": 8,
+      "nota": "De buy_params; pisa el default 10"
+    },
+    {
+      "fuente_lineas": "41,73",
+      "nombre": "sell_m1",
+      "valor": 1,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "42,74",
+      "nombre": "sell_m2",
+      "valor": 3,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "43,75",
+      "nombre": "sell_m3",
+      "valor": 6,
+      "nota": "De sell_params; pisa el default 4"
+    },
+    {
+      "fuente_lineas": "44,76",
+      "nombre": "sell_p1",
+      "valor": 16,
+      "nota": "De sell_params; pisa el default 14"
+    },
+    {
+      "fuente_lineas": "45,77",
+      "nombre": "sell_p2",
+      "valor": 18,
+      "nota": "De sell_params; pisa el default 10"
+    },
+    {
+      "fuente_lineas": "46,78",
+      "nombre": "sell_p3",
+      "valor": 18,
+      "nota": "De sell_params; pisa el default 10"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "startup_candle_count",
+      "valor": 18,
+      "nota": "Velas de calentamiento"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en el fichero; la dirección (líneas 230-232) no usa desplazamientos negativos ni relleno hacia atrás, y el fillna de la línea 232 solo pone texto vacío en los huecos. El cálculo interno está en la librería technical, que no se incluye."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite (líneas 169-171 y 194-196).",
+    "La dirección 'up'/'down' se expresa como la salida alcista del Supertrend mayor o menor que 0,5.",
+    "El original calcula el Supertrend con la librería technical (línea 230); al usar el del catálogo puede haber diferencias de cálculo.",
+    "El fichero marca entradas cortas pero no declara can_short; con el valor por defecto de freqtrade no las abriría. Se describe el lado corto tal como lo marca el código."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fsupertrendstrategy-p.93f31258.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/futures/FSupertrendStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "93f31258c4b6c05cf2380fc81f235f37355d97a3e4d2ebdf075e948e07978e19",
+    "primer_commit": "2026-08-06T04:54:22Z",
+    "ultimo_commit": "2026-08-06T04:54:22Z",
+    "fecha_publicacion": "2026-08-06T04:54:22Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:16-04:00"
+  }
+}

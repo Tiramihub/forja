@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 39-69). Solo depende de las velas, así que es correcto que `zona_horaria` sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado (líneas 48-58). Decide con la vela cerrada y entra a mercado, sin órdenes pendientes. `ejecucion` = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "PLUS_DI, MINUS_DI y MOM de talib (líneas 41-42 y 44) solo usan velas pasadas. No hay shift negativo ni nada que mire el futuro. ADX y SAR (líneas 40 y 43) no intervienen en las señales. `repinta` = no, con su MIRA_FUTURO: no, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: PLUS_DI y MINUS_DI con timeperiod 25 (líneas 41-42), MOM con 14 (línea 44), umbral 48 (líneas 52 y 64), ticker_interval '1m' (línea 37), stoploss -0.32766 (línea 28), trailing 0.32634 y 0.34487 con offset obligatorio (líneas 31-34) y ROI 0.0692, 0.02682, 0.00771 y 0 (líneas 20-25). El ADX de 14 no figura en los parámetros, pero se omite de forma declarada en `cambios`."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo define la columna 'buy' (línea 56) y la columna 'sell' como salida (línea 68). No hay cortos, así que es correcto que `lados_fuente` = largo y `entrada_corta` = null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones (líneas 51-53) son posiciones relativas que se mantienen, no cruces, así que `tipo_senal` = estado es correcto. Los operadores también coinciden: mom<0 se escribe como cierre<cierre[14], minus_di>48 como mayor y plus_di<minus_di como menor, todos estrictos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "MOM(14) = close - close[14], así que mom<0 equivale a cierre(0) < cierre(14): el desplazamiento 14 es correcto (línea 44). Las DI son de periodo 25 con salidas mas_di y menos_di asignadas a las columnas correctas (líneas 41-42), con desplazamiento 0 y temporalidad única de 1m."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-adx-opt-strat-adx-opt-strat-py.d6314b2a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:14:52-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; solo indicadores sobre velas de 1h (línea 38). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade con populate_buy_trend/populate_sell_trend vectorizados (líneas 76-106): decide sobre velas cerradas y no hay órdenes pendientes en un nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ADX, RSI, Bollinger (rolling), STOCHF, MFI y SAR (líneas 51-72) usan solo velas actuales y pasadas; no hay shift negativo ni datos futuros. repinta no con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: ADX 14 (l.51), umbral 47 (l.79), fastd<41 (l.80), Bollinger 20 y 2 sobre precio típico (l.54), STOCHF por defecto 5/3 (l.64) y MFI por defecto 14 (l.69). Coinciden también los de salida 67/97/74 (l.93-96), el stop -0.32237 (l.35), el trailing 0.1195/0.1568 (l.45-46) y el ROI (l.26-32)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se fija 'buy' y 'sell' (líneas 87 y 105) y no hay lógica de corto. lados_fuente largo es correcto. Los dos árboles en null están justificados por la ambigüedad declarada (Bollinger sobre precio típico, líneas 54-55 y 81), y la explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones de entrada son estados con < y > estrictos (líneas 79-81). tipo_senal null acompaña al árbol null, que está justificado y declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol de entrada null (declarado). En el de salida: ADX 14 desplazamiento 0 (l.51,93), MFI 14 (l.69,94) y STOCHF salida d con k=5, d=3 (l.64-65,96). La temporalidad es la del timeframe 1h (l.38)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-adxbbrsi2-adxbbrsi2-py.6b17c426.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:15:11-04:00",
+  "resolucion": null
+}

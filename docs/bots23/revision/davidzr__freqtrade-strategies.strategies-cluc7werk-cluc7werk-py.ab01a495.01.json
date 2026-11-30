@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay referencias temporales salvo timeframe '1m' (línea 53). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade vectorizada sobre velas cerradas (populate_buy_trend, líneas 90-112): decide al cierre de la vela y entra en la siguiente. No hay órdenes pendientes en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los shift son hacia atrás (líneas 75, 101, 102, 107). La media de volumen es rolling no centrado (línea 80). BBANDS, EMA y RSI de TA-Lib son causales. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra las líneas 15-20, 25-26, 66-67, 78-80 y 82: 0.00732, 0.94138, 0.0199, 0.01825, -0.22987, 16, 0.99184, 0.26832, BB 40 y 20, EMA 6 y 48, ventana 24 y RSI 9. Las desviaciones de BBANDS son las de TA-Lib por defecto (2). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 109) y no hay lógica corta: lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambigüedades porque el Fisher del RSI, exigido en ambas ramas, no está en el catálogo (líneas 85-86, 95)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol en null con explicación cierta: la condición común de Fisher del RSI (línea 95), el Bollinger del precio típico (línea 67) y el volumen frente a su media (línea 107) no caben en el vocabulario. La descripción recoge bien los operadores lt, gt y le (líneas 95-107)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: BB(40) sobre close (línea 66) y BB(20) sobre typical_price (línea 67). La banda inferior de BB1 va desplazada 1 en la rama A (línea 101). close frente a close.shift() (líneas 75 y 102). La media de volumen va desplazada 1 (línea 107). EMA 48 en la rama B (línea 105). RSI(9) es la base del Fisher (líneas 82-86). La descripción los refleja correctamente."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La rama A compara expresiones aritméticas entre series: |media−banda inferior| frente a close·k, |close−close anterior| frente a close·k, y la mecha |close−low| frente a k·distancia de bandas. La salida usa close·0,99184 frente a la media de BB2. Si el vocabulario no admite estas combinaciones, falta una PIEZA, y la ficha no las menciona ni en PIEZA ni en ambigüedades. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "74-76,98-100,118"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluc7werk-cluc7werk-py.ab01a495.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:25:28-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,365 @@
+{
+  "nombre": "PrawnstarOBV: OBV frente a su media con RSI bajo",
+  "descripcion": "Compra si se cumple cualquiera de tres ramas: (1) el OBV acumulado cruza por encima de su media simple de 7 velas con RSI(14) menor que 50; (2) la diferencia entre la media del OBV y el cierre, dividida por la media del OBV, supera 0,1, sin filtro de RSI; (3) el OBV sube respecto a la vela anterior, su media es mayor que la de 5 velas antes y el RSI es menor que 50. La agrupación sale de la precedencia de los operadores (la conjunción antes que la disyunción).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "92-101",
+    "op": "o",
+    "args": [
+      {
+        "fuente_lineas": "94-95",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "94",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "obv_acumulado",
+              "en_catalogo": false,
+              "parametros": {},
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "83",
+              "tipo": "indicador",
+              "nombre": "obvSma",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 7
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "95",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "81",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 50,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "96",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "96",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "83",
+              "tipo": "indicador",
+              "nombre": "obvSma",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 7
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "83",
+            "tipo": "indicador",
+            "nombre": "obvSma",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo": 7
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "97-99",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "97",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "obv_acumulado",
+              "en_catalogo": false,
+              "parametros": {},
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "97",
+              "tipo": "indicador",
+              "nombre": "obv_acumulado",
+              "en_catalogo": false,
+              "parametros": {},
+              "salida": null,
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "98",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "83",
+              "tipo": "indicador",
+              "nombre": "obvSma",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 7
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "98",
+              "tipo": "indicador",
+              "nombre": "obvSma",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 7
+              },
+              "salida": null,
+              "desplazamiento": 5,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "99",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "81",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 50,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "37-42,57-60",
+    "descripcion": "Sin salida por señal (desactivada). Salida por tabla ROI escalonada, que no se aplica mientras siga activa la señal de compra.",
+    "parametros": {
+      "use_sell_signal": false,
+      "ignore_roi_if_buy_signal": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "45-51",
+    "descripcion": "Stop del 15 % con trailing del 0,1 % que se activa al alcanzar un 4 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.15,
+      "trailing_stop_positive": 0.001,
+      "trailing_stop_positive_offset": 0.04
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "37-42",
+    "descripcion": "ROI: 29,6 % desde el inicio, 13,7 % a los 179 min, 2,5 % a los 810 min y 0 % a los 1024 min.",
+    "parametros": {
+      "0": 0.296,
+      "179": 0.137,
+      "810": 0.025,
+      "1024": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.15,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.296
+        },
+        {
+          "minutos": 179,
+          "pct": 0.137
+        },
+        {
+          "minutos": 810,
+          "pct": 0.025
+        },
+        {
+          "minutos": 1024,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.001,
+      "activar_pct": 0.04,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "ignore_roi_if_buy_signal está activo con la salida por señal desactivada: el ROI no se aplica mientras la señal de compra siga activa (líneas 57 y 60)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "81",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib; el código no lo fija."
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "obvSma_periodo",
+      "valor": 7,
+      "nota": "Media simple sobre el OBV."
+    },
+    {
+      "fuente_lineas": "95,99",
+      "nombre": "rsi_umbral",
+      "valor": 50,
+      "nota": "Ramas primera y tercera."
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "umbral_distancia",
+      "valor": 0.1,
+      "nota": "Segunda rama."
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "desplazamiento_media_obv",
+      "valor": 5,
+      "nota": "Comparación de la media consigo misma."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 81-99 solo usan la vela actual y anteriores (desplazamientos positivos). El nivel del OBV sí depende de dónde empieza la serie, pero no usa datos futuros."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 82 y 96: la segunda rama resta el cierre (precio) a la media del OBV (volumen acumulado) y divide por esa media. El resultado depende del nivel absoluto del OBV, que cambia según la primera vela cargada, así que la señal no es reproducible sin fijar el inicio de la serie."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador OBV acumulado desde el inicio de la serie. PIEZA: media simple de 7 velas calculada sobre el OBV. PIEZA: ignorar el ROI mientras haya señal de entrada, sin salida por señal. Además hay que resolver la dependencia del nivel del OBV respecto al inicio de los datos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-prawnstarobv-prawnstarobv-py.3534921a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/PrawnstarOBV/PrawnstarOBV.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3534921aec10205007986be7356c427b457e567679526d367bd3ae68a2edc889",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:00:54-04:00"
+  }
+}

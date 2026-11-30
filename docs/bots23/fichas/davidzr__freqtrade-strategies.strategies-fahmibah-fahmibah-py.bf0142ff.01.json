@@ -1,0 +1,233 @@
+{
+  "nombre": "fahmibah: lambo1 o ClucHA sobre Heikin Ashi",
+  "descripcion": "Solo largos en M5; basta con una de dos señales sobre velas Heikin Ashi (HA). A (lambo1): cierre HA menor que 1,054 veces su EMA14, con RSI4 < 18 y RSI14 < 39, ambos del cierre HA. B (ClucHA): ROCR de 168 barras del cierre HA en H1 > 0,79492 y además (1) o (2). (1): Bollinger 40/2 del precio típico HA con banda inferior previa positiva; distancia media-inferior > 0,01889 × cierre HA; cambio absoluto del cierre HA > 0,00916 × cierre HA; distancia cierre-mínimo HA < 0,72235 × distancia media-inferior; cierre HA bajo la banda inferior previa y no mayor que el cierre HA previo. (2): cierre HA bajo su EMA50 y menor que 0,0127 × la banda inferior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "87,248-250",
+    "descripcion": "Sin salida por señal (desactivada). Salidas por ROI escalonado y por un stop dinámico según el beneficio.",
+    "parametros": {
+      "use_sell_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "51-57,72,92,140-165",
+    "descripcion": "Stop fijo del 10 % más custom_stoploss: con beneficio sobre el 2 % asegura entre 1,5 % y 2,5 % interpolando hasta el 3 %; por encima del 3 % sigue al beneficio a 0,5 puntos porcentuales.",
+    "parametros": {
+      "stoploss": -0.1,
+      "pHSL": -0.1,
+      "pPF_1": 0.02,
+      "pSL_1": 0.015,
+      "pPF_2": 0.03,
+      "pSL_2": 0.025
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "65-69",
+    "descripcion": "ROI mínimo: 3,3 % desde la entrada, 2,3 % desde el minuto 10 y 1 % desde el minuto 40.",
+    "parametros": {
+      "0": 0.033,
+      "10": 0.023,
+      "40": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.033
+        },
+        {
+          "minutos": 10,
+          "pct": 0.023
+        },
+        {
+          "minutos": 40,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 92 y 140-165): stop escalonado e interpolado según el beneficio actual (umbrales 2 % y 3 %, beneficio asegurado 1,5 % y 2,5 %, y por encima del 3 % beneficio actual menos 0,5 puntos)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "44,119",
+      "nombre": "lambo1_enabled",
+      "valor": true,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "45,120",
+      "nombre": "lambo1_ema_14_factor",
+      "valor": 1.054,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "46,121",
+      "nombre": "lambo1_rsi_4_limit",
+      "valor": 18,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "47,122",
+      "nombre": "lambo1_rsi_14_limit",
+      "valor": 39,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "38,111",
+      "nombre": "clucha_enabled",
+      "valor": true,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "43,112",
+      "nombre": "rocr_1h",
+      "valor": 0.79492,
+      "nota": "De buy_params; pisa el default 0.54904"
+    },
+    {
+      "fuente_lineas": "39,113",
+      "nombre": "bbdelta_close",
+      "valor": 0.01889,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "42,114",
+      "nombre": "closedelta_close",
+      "valor": 0.00916,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "40,115",
+      "nombre": "bbdelta_tail",
+      "valor": 0.72235,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "41,116,235",
+      "nombre": "close_bblower",
+      "valor": 0.0127,
+      "nota": "De buy_params; multiplica directamente la banda inferior"
+    },
+    {
+      "fuente_lineas": "176",
+      "nombre": "periodo_bollinger",
+      "valor": 40,
+      "nota": "Sobre precio típico HA, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "188",
+      "nombre": "periodo_ema_lenta",
+      "valor": 50,
+      "nota": "Sobre cierre HA"
+    },
+    {
+      "fuente_lineas": "192",
+      "nombre": "periodo_ema_14",
+      "valor": 14,
+      "nota": "Sobre cierre HA"
+    },
+    {
+      "fuente_lineas": "193-194",
+      "nombre": "periodos_rsi",
+      "valor": "4 y 14",
+      "nota": "Sobre cierre HA"
+    },
+    {
+      "fuente_lineas": "196-205",
+      "nombre": "periodo_rocr_1h",
+      "valor": 168,
+      "nota": "Sobre cierre HA de H1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los shift son hacia atrás (líneas 183, 226, 230-231) y la serie de 1h se une con merge_informative_pair (línea 205)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "EMA14 y EMA50 se calculan sobre el cierre Heikin Ashi, no sobre el cierre (líneas 188 y 192): el vocabulario no permite expresarlo.",
+    "RSI4 y RSI14 se calculan sobre el cierre Heikin Ashi (líneas 193-194): no se puede expresar.",
+    "Las bandas de Bollinger se calculan sobre el precio típico Heikin Ashi (líneas 25-27 y 176): no se puede expresar.",
+    "La condición cierre HA < 0,0127 × banda inferior (línea 235) casi nunca podría cumplirse con precios positivos; se describe tal como está en el código, sin corregirla."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: EMA calculada sobre el cierre Heikin Ashi. PIEZA: RSI calculado sobre el cierre Heikin Ashi. PIEZA: Bollinger sobre el precio típico Heikin Ashi. PIEZA: stop personalizado por código, escalonado según el beneficio.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-fahmibah-fahmibah-py.bf0142ff.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/fahmibah/fahmibah.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "bf0142ffd632f36b3180116c61985f017dd15e99fb5f899699a3b75aeea2b4ac",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:09:39-04:00"
+  }
+}

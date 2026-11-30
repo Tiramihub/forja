@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única referencia temporal es custom_stoploss (línea 77), que mide una duración (current_time menos 240 minutos frente a trade.open_date_utc), no una hora del reloj. Por eso zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorizada en populate_buy_trend (líneas 140-175) sobre velas cerradas de freqtrade y no lee Bid ni Ask. Las órdenes 'limit' de las líneas 66-71 son el tipo de orden de entrada a precio de mercado del libro, no una pendiente en un nivel de la estrategia. ejecucion 'cierre_barra' es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de H1 se unen con merge_informative_pair (línea 132), que solo usa velas H1 cerradas. Todos los shift() de las líneas 105, 147, 151-152, 159-160 y 167-168 miran hacia atrás. No hay ZigZag, fractales ni indicadores que miren al futuro. repinta 'no', con su MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado cada valor contra su línea: timeframe 5m (41) e inf 1h (42); EMA50/200 en M5 y H1 (91-92, 117-118); BB 40 y 2 desviaciones sobre el cierre (101); 0,031, 0,018 y 0,233 (148-150); BB 20 y 2 desviaciones sobre el precio típico (109); ema_slow 50 (113); media de volumen de 30 (114); multiplicadores 20 y 4 (159-160, 168); EMA 12/26 (120-121); 0,02×open (166) y open/100 (167); factor 0,985 (158). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 173) y no hay lógica corta. lados_fuente 'largo' es correcto, y los árboles a null están justificados en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La ficha deja el árbol y tipo_senal en null y explica por qué: la señal es un O de tres ramas (141-173) y dos de ellas dependen del volumen (159-160, 168) y de una Bollinger sobre el precio típico (109). Ninguna de las dos cosas está en el vocabulario, así que la explicación es cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol en null con explicación válida. Los periodos y desplazamientos de la descripción coinciden con el código: banda inferior previa en la línea 151, separación de la vela anterior en la 167 y salto entre cierres en la 105."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La rama BinHV45 omite dos condiciones del código: el cierre debe ser menor o igual que el cierre anterior (close.le(close.shift())) y la banda inferior previa debe ser mayor que 0. Como no hay árbol, la descripción es la única constancia de la regla.",
+      "gravedad": "baja",
+      "fuente_lineas": "147,152"
+    },
+    {
+      "campo": "parametros.volumen_media_multiplo",
+      "detalle": "La rama Cluc compara el volumen con la media de 30 velas desplazada una vela (volume_mean_slow.shift(1)). La ficha no anota ese desplazamiento.",
+      "gravedad": "baja",
+      "fuente_lineas": "159"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La tercera PIEZA se llama 'salida personalizada por código', pero lo que hay es un custom_stoploss dependiente del tiempo y de la pérdida, no un custom_exit. La pieza es correcta; el nombre puede confundir.",
+      "gravedad": "baja",
+      "fuente_lineas": "57,73-79"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhclucandmadv3-combinedbinhcl.4ca3200a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:30:03-04:00",
+  "resolucion": null
+}

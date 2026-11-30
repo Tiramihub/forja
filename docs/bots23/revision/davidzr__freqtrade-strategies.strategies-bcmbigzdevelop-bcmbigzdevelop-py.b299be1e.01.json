@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es open_date_utc + 240 minutos en custom_stoploss (línea 453), que pertenece a la salida. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend trabaja sobre el dataframe de velas cerradas con process_only_new_candles = True (línea 53) y órdenes a mercado (líneas 59-64). No hay órdenes pendientes en niveles. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de 1h se fusionan con merge_informative_pair (líneas 579-581). No hay shift negativos. SSLChannels solo arrastra hacia delante con ffill (línea 1242). Las bandas 'de 1h' calculadas sobre el dataframe de 5m (líneas 504-509) solo las usa la condición 10, que está desactivada (línea 80). El iloc de custom_stoploss (línea 465) solo afecta a la salida. repinta = no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor listado coincide con su línea: dip 0.12/0.28/0.36 (254-262), rsi_diff 50.48 (278-280), volume_pump_1 0.4 (166-168), drop_1 3.8 (169-171), drop_3 2.7 (175-177), bb20 safe 0.989/0.982 (159-164), macd 0.02/0.03 (205-210), v8_sell_rsi_main 80 (248-250), buy_minimum_conditions 1 (67). Las condiciones activas salen de buy_params (66-93), que freqtrade carga por encima de los default (load=True). Que la lista esté incompleta va en otras discrepancias."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (línea 1180) y no hay lógica de cortos. lados_fuente = largo es correcto. El árbol largo queda en null y la explicación es cierta: casi todas las condiciones activas filtran por volumen y se unen con O."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null, justificado porque el árbol no cabe en el vocabulario (condiciones de volumen y Bollinger sobre precio típico, declaradas en ambiguedades). La justificación es cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la imposibilidad declarada, no hay nodos que comprobar. La descripción es coherente con el código: BB20 sobre precio típico (530-532), BB40 sobre cierre (565), EMA 12/26/50/200 de 5m (540-542, 559), EMA 50/100/200 y RSI14 de 1h (499-502, 512), máximos de apertura de 2/12/144 velas (625, 632, 712), volume_mean_slow de 48 velas (537)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Faltan umbrales por defecto que usan condiciones activas: bzv7_buy_rsi_1h_1..5 = 16.5/15/20/35/39 (179-193), bzv7_buy_rsi_1/2/3 = 28/10/14.2 (195-203), buy_bb40_bbdelta_close 0.031, buy_bb40_closedelta_close 0.021 y buy_bb40_tail_bbdelta 0.264 (263-271), buy_volume_1 2.0 (293-295), buy_ema_open_mult_1 0.02 (296-298), y las constantes fijas del código: rsi<30, rsi_1h<71/69/72.8/15, multiplicadores 0.975/0.993/0.985 (896-898, 914, 1110-1113, 829, 840).",
+      "gravedad": "media",
+      "fuente_lineas": "179-203,263-271,293-298,829-840,896-898,914,1110-1113"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "La primera ambigüedad cita las líneas 680-684 como ejemplo de condición de volumen activa, pero esas líneas son de v8_buy_condition_1, que está desactivada (línea 89). Además no cita las condiciones de volumen activas de v6_2 (860-864) ni las de bzv7 2-7 (935-937, 953-955, 970-972, 990-992, 1009-1011, 1027-1029).",
+      "gravedad": "baja",
+      "fuente_lineas": "680-689,89,859-865"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bcmbigzdevelop-bcmbigzdevelop-py.b299be1e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:21:18-04:00",
+  "resolucion": null
+}

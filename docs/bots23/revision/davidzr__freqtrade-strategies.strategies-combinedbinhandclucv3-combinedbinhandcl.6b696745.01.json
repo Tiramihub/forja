@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es la duración en custom_stoploss (current_time frente a trade.open_date_utc, línea 54), que pertenece al stop y no a la señal; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 78-96) trabaja sobre el dataframe de velas que freqtrade da por cerradas. process_only_new_candles=False (línea 39) solo recalcula en cada ciclo y no introduce la barra en formación. La orden 'limit' (línea 46) es el tipo de orden de freqtrade, no un nivel pendiente. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las Bollinger (líneas 10-11 y 66), las EMA (70 y 74) y la media de volumen (71) son ventanas hacia atrás. Todos los shift son positivos (63, 81, 85, 86, 92). np.nan_to_num (línea 13) solo pone a cero el calentamiento, y lower.shift().gt(0) lo filtra. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: 40 y 2 (línea 60), 0.008 (82), 0.0175 (83), 0.25 (84), 20 y 2 sobre el precio típico (66), EMA 50 (70), 0.985 (91), media de volumen de 30 (71), múltiplo 20 (92) y startup_candle_count 30 (42). La desviación muestral de la línea 11 (std por defecto de pandas) está bien anotada."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El fichero solo define 'buy' y 'sell' de spot (líneas 94 y 113) y no tiene lado corto. lados_fuente 'largo' es correcto; entrada_larga en null está justificada en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ficha explica por qué: el patrón B usa Bollinger sobre el precio típico y volumen, que no caben en el vocabulario, y va unido con «o» al patrón A (líneas 88-92). Es cierto, así que tipo_senal null es aceptable. En la descripción, los operadores lt/le/gt (líneas 81-86) están bien recogidos: «no sube» corresponde a le."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: banda inferior previa con shift 1 (líneas 81 y 85); closedelta frente al cierre anterior (63); comparación del cierre con el cierre anterior (86); banda inferior Cluc y EMA 50 sin desplazamiento (90-91); media de volumen desplazada una barra (92); Bollinger de 40 sobre el cierre (60) frente a la de 20 sobre el precio típico (66); temporalidad M5 (línea 23)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv3-combinedbinhandcl.6b696745.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:20-04:00",
+  "resolucion": null
+}
