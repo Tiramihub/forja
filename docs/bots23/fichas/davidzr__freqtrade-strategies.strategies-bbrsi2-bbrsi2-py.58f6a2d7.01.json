@@ -1,0 +1,185 @@
+{
+  "nombre": "BBRSI2: cierre bajo la banda inferior de Bollinger (precio típico) con RSI sobre 35",
+  "descripcion": "Solo largos. Compra cuando el RSI(14) es mayor que 35 y el cierre queda por debajo de la banda inferior de Bollinger (20 barras, 2 desviaciones) calculada sobre el precio típico, no sobre el cierre. Sale por señal con RSI mayor que 75 y cierre sobre la banda media, además de ROI escalonado, stop del 20 % y trailing.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "61-67",
+    "descripcion": "Salida por señal: RSI(14) mayor que 75 y cierre por encima de la banda media de Bollinger sobre el precio típico.",
+    "parametros": {
+      "rsi_salida": 75,
+      "periodo_bb": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20,24",
+    "descripcion": "Stop del 20 % con trailing activo desde la entrada.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "13-18",
+    "descripcion": "ROI mínimo escalonado: 30 % al inicio, 20 % a los 120 min, 15 % a los 360 min y 0 % a los 720 min.",
+    "parametros": {
+      "0": 0.3,
+      "120": 0.2,
+      "360": 0.15,
+      "720": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.3
+        },
+        {
+          "minutos": 120,
+          "pct": 0.2
+        },
+        {
+          "minutos": 360,
+          "pct": 0.15
+        },
+        {
+          "minutos": 720,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.2,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal del lado largo (líneas 64-65) compara el cierre con la banda media de Bollinger sobre el precio típico (líneas 43-45), que no cabe en el vocabulario; el fichero no fija use_sell_signal y se toma el comportamiento por defecto de freqtrade."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "40",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "rsi_umbral_compra",
+      "valor": 35,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Calculada sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "rsi_umbral_venta",
+      "valor": 75,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; RSI y Bollinger de ventana móvil sobre barras pasadas y la actual (líneas 40-45)."
+  },
+  "cambios": [
+    "Las órdenes de compra y venta son limit en el original (líneas 26-28); se evalúa como entrada tras el cierre de la barra.",
+    "El original coloca el stop en el exchange (líneas 33-35); es el mismo stop y no se modela aparte."
+  ],
+  "ambiguedades": [
+    "La entrada usa la banda inferior de Bollinger calculada sobre el precio típico (líneas 43-44, 55); el vocabulario no permite expresarla y no se sustituye por la del cierre."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger sobre el precio típico (única pieza que falta, para la entrada y la salida por señal).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsi2-bbrsi2-py.58f6a2d7.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSI2/BBRSI2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58f6a2d72a769ef615f71f0af66d558a1397efd08ab60cabe2625f8e8e60482d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:21:20-04:00"
+  }
+}

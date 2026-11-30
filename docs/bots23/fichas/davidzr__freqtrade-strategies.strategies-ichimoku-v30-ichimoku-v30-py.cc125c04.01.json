@@ -1,0 +1,310 @@
+{
+  "nombre": "Ichimoku: cierre retrasado rompe por encima de la nube",
+  "descripcion": "Compra en H4 cuando el cierre de dos velas atrás, comparado con la nube Ichimoku (20, 60, 120, desplazamiento 30) de la vela actual, pasa a estar por encima del span A o del span B y queda por encima de ambos. Sale cuando aparece el patrón de velas estrella doji vespertina de TA-Lib.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "51-65",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "53,61",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "53",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "53",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "35,39",
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "61",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "61",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "35,40",
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "54,62",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 2,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,39",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "55,63",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 2,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,40",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "46,69-74",
+    "descripcion": "Sale cuando el patrón estrella doji vespertina de TA-Lib da un valor distinto de cero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "19",
+    "descripcion": "Stop del 100 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-17",
+    "descripcion": "ROI de 100 (10000 %), en la práctica inalcanzable.",
+    "parametros": {
+      "minimal_roi_0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "72",
+        "op": "no",
+        "arg": {
+          "fuente_lineas": "72",
+          "op": "entre",
+          "valor": {
+            "fuente_lineas": "46",
+            "tipo": "indicador",
+            "nombre": "CDLEVENINGDOJISTAR",
+            "en_catalogo": false,
+            "parametros": {},
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "minimo": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0,
+            "unidad": "ninguna"
+          },
+          "maximo": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0,
+            "unidad": "ninguna"
+          },
+          "inclusivo": true
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Distinto del periodo de la línea base."
+    },
+    {
+      "fuente_lineas": "21",
+      "nombre": "ticker_interval",
+      "valor": "4h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "stoploss",
+      "valor": -1,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la línea chikou, que en la librería usa datos posteriores, está comentada (línea 36) y no se usa. La regla solo lee los spans adelantados (líneas 39-40) y cierres pasados (líneas 53-63)."
+  },
+  "cambios": [
+    "La salida por señal se toma como activa y sin exigir beneficio: el fichero no define use_sell_signal ni sell_profit_only y se aplican los valores por defecto actuales de freqtrade.",
+    "El cálculo exacto de los spans, incluido su desplazamiento, es el de la función ichimoku de la librería technical (líneas 8 y 35).",
+    "La condición de patrón distinto de cero se escribe como la negación de estar entre 0 y 0."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Ichimoku con desplazamiento de la nube configurable (30), independiente de la línea base. PIEZA: indicador de patrón de velas CDLEVENINGDOJISTAR para la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichimoku-v30-ichimoku-v30-py.cc125c04.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichimoku_v30/Ichimoku_v30.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "cc125c04e31b7a649e07d4866ccb042405949361a54a79c4f9ab44366cde49aa",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:39:52-04:00"
+  }
+}

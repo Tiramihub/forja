@@ -1,0 +1,237 @@
+{
+  "nombre": "CombinedBinHAndClucV6H: unión de BinHV45, Cluc y retroceso largo",
+  "descripcion": "Solo largos en M5. Compra si se cumple al menos una de tres condiciones. 1) BinH: caída brusca bajo la banda inferior anterior de Bollinger(40,2), con amplitud de banda y descenso del cierre mínimos y mecha inferior corta; exige cierre sobre la EMA200 de H1 y EMA50>EMA200 en M5 y H1. 2) Cluc: cierre bajo la EMA50 y bajo 0,993 por la banda inferior de Bollinger(20,2) del precio típico, volumen menor que 21 veces su media de 30 velas anterior, y cierre sobre la EMA200 de M5 y H1. 3) Retroceso: cierre bajo la EMA5, canal SSL con ATR de H1 alcista, EMA50>EMA200 en ambas temporalidades y RSI de M5 más de 43,276 puntos por debajo del de H1.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "80-83,370-386,403-427",
+    "descripcion": "Señal de salida cuando el cierre lleva dos velas sobre la banda superior de Bollinger(20,2) del precio típico, solo con beneficio. Un confirmador anula la salida por ROI si el RSI(14) es de 50 o más.",
+    "parametros": {
+      "sell_profit_offset": 0.001,
+      "sell_roi_override_rsi_threshold": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "61-62,106-110,392-397",
+    "descripcion": "Stop fijo de 0,99. Un stop personalizado lo ajusta a un 1 % del precio actual si la operación lleva más de 5 horas con pérdida.",
+    "parametros": {
+      "stoploss": -0.99,
+      "cstp_bail_time": 5,
+      "cstp_loss_threshold": 0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "54-56,415-425",
+    "descripcion": "ROI de 1,81 % desde el minuto 0, anulable por RSI alto.",
+    "parametros": {
+      "roi_0": 0.0181
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.0181
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.025,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La señal de salida (cierre sobre la banda superior en la vela actual y en la anterior, líneas 374-378) usa Bollinger sobre el precio típico (líneas 226-229), que no cabe en el vocabulario.",
+      "custom_stoploss (líneas 392-397): tras más de 5 horas abierta y con beneficio menor que 0, pone el stop a un 1 % del precio actual.",
+      "confirm_trade_exit (líneas 403-427): rechaza la salida por ROI mientras el RSI(14) de M5 de la última vela sea 50 o más."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87,298",
+      "nombre": "buy_bin_bbdelta_close",
+      "valor": 0.031,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "88,299",
+      "nombre": "buy_bin_closedelta_close",
+      "valor": 0.018,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "89,300",
+      "nombre": "buy_bin_tail_bbdelta",
+      "valor": 0.233,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "90,285-293",
+      "nombre": "buy_bin_guard",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "92,324",
+      "nombre": "buy_cluc_close_bblowerband",
+      "valor": 0.993,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "93,325",
+      "nombre": "buy_cluc_volume",
+      "valor": 21,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "94,313-320",
+      "nombre": "buy_cluc_guard",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "96,338",
+      "nombre": "buy_long_rsi_diff",
+      "valor": 43.276,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "98,304",
+      "nombre": "buy_bin_enable",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "99,326",
+      "nombre": "buy_cluc_enable",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "100,339",
+      "nombre": "buy_long_enable",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "102,348",
+      "nombre": "buy_minimum_conditions",
+      "valor": 1,
+      "nota": "de buy_params; equivale a unir las tres condiciones con O"
+    },
+    {
+      "fuente_lineas": "107,420",
+      "nombre": "sell_roi_override_rsi_threshold",
+      "valor": 50,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "108,394",
+      "nombre": "cstp_loss_threshold",
+      "valor": 0,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "109,394",
+      "nombre": "cstp_bail_time",
+      "valor": 5,
+      "nota": "de sell_params, en horas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Los desplazamientos son hacia atrás (líneas 222, 296, 302, 325), la fusión de H1 usa merge_informative_pair (línea 261), el ffill del SSL solo arrastra el pasado (línea 443) y el iloc[-1] de la línea 405 está en la confirmación de salida, donde es la vela actual."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que 0 se omite como condición (líneas 349 y 377).",
+    "La columna llamada sma_5 se calcula en realidad como EMA(5) (línea 238).",
+    "Las bandas de qtpylib usan la desviación móvil de pandas; hay que comprobar que coincida con la del catálogo (líneas 218 y 226)."
+  ],
+  "ambiguedades": [
+    "La condición Cluc usa Bollinger(20,2) sobre el precio típico y no sobre el cierre (líneas 226-227 y 324); no se puede expresar.",
+    "La condición Cluc compara el volumen con 21 veces la media de volumen de 30 velas de la vela anterior (líneas 231 y 325); el volumen no está en el vocabulario.",
+    "Las tres condiciones se unen con O al pedir al menos una (líneas 345-348), así que no se puede quitar la Cluc sin cambiar la regla y el árbol queda vacío.",
+    "La condición de retroceso usa un canal SSL con ATR de H1 (longitud 20, ATR 14) con estado arrastrado entre barras, que no está en el catálogo (líneas 204-207, 335 y 432-447)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada Cluc y salida por señal). PIEZA: condición de volumen frente a su media móvil. PIEZA: indicador canal SSL con ATR. PIEZA: stop personalizado por tiempo y pérdida. PIEZA: confirmación de salida que anula el ROI según el RSI.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv6h-combinedbinhandc.fe550b05.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV6H/CombinedBinHAndClucV6H.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "fe550b05a056c4b31b164cc85f8861e32bdcc1ee8b942d9241bde2e0b6aa87d1",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:30:45-04:00"
+  }
+}

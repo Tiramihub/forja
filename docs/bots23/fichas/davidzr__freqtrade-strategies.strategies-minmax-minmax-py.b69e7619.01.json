@@ -1,0 +1,237 @@
+{
+  "nombre": "Mínimo local de cierres confirmado por una vela (Minmax)",
+  "descripcion": "Compra cuando el cierre de dos velas antes de la señal fue estrictamente menor que los 100 cierres anteriores a él y también menor que el cierre siguiente, es decir, un mínimo local confirmado por una sola vela. El cierre de la propia vela de la señal no interviene. La salida usa el patrón simétrico de máximo local.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "37-47,89-91",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "39-47",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "40,44",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 2,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "39-40,47",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "35,40,44",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "40,44",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 2,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,40",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "n": 100,
+          "desplazamiento": 3
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "41,48-51,98-102",
+    "descripcion": "Venta por señal cuando el cierre de dos velas antes fue un máximo local: mayor que los 100 cierres anteriores y que el siguiente.",
+    "parametros": {
+      "lookback_size": 100
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16-18",
+    "descripcion": "ROI del 1000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "41,48-51,98-102",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "41,48-51",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "41,48",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "39,41,51",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "35,41,48",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "41,48",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "35,41",
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 100,
+              "desplazamiento": 3
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "lookback_size",
+      "valor": 100,
+      "nota": "Orden de argrelextrema: velas anteriores que el extremo debe superar"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "frame_size",
+      "valor": 500,
+      "nota": "Tamaño de la ventana deslizante; solo actúa como calentamiento, no cambia la condición"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. argrelextrema (líneas 40-41) se aplica a una ventana que termina en la vela anterior a la de la señal (líneas 39 y 47), con el recorte de borde por defecto, así que solo usa velas pasadas. La variante sobre toda la serie, que sí miraría el futuro (líneas 69-77), está comentada y no se ejecuta."
+  },
+  "cambios": [
+    "La detección con argrelextrema por ventanas se reescribe como comparación directa de cierres: el candidato es la vela de desplazamiento 2, confirmado por la de desplazamiento 1 y comparado con las 100 anteriores.",
+    "El original no da señales en las primeras 500 velas del dataframe (líneas 31 y 38); ese calentamiento no forma parte del árbol.",
+    "El fichero no define use_sell_signal ni exit_profit_only; se toman los valores por defecto de IStrategy (salida por señal activa, sin exigir beneficio)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-minmax-minmax-py.b69e7619.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Minmax/Minmax.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b69e76191caee9b44a2f0bc47bc583e59568d90a4838b35c62c10b219b9ef52c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:00-04:00"
+  }
+}

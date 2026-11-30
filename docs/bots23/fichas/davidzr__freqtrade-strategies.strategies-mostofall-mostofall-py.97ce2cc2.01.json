@@ -1,0 +1,245 @@
+{
+  "nombre": "MostOfAll: cruce de la línea MOST sobre su EMA",
+  "descripcion": "Compra cuando la línea MOST (banda de seguimiento a un 2 % de una EMA de 14 del cierre, con estado recursivo) pasa de no estar por encima a estar por encima de esa EMA, es decir, cuando la EMA cae por debajo de MOST. La salida por señal es el cruce contrario y solo actúa con beneficio. Añade ROI escalonado, stop del 20 % y un stop dinámico por código.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "190",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "15-53,172-173",
+      "tipo": "indicador",
+      "nombre": "MOST",
+      "en_catalogo": false,
+      "parametros": {
+        "length": 14,
+        "percent": 2,
+        "MAtype": 1
+      },
+      "salida": "most",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "21-22,172,174",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 14
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "78-80,213",
+    "descripcion": "Cuando la EMA cruza por encima de MOST, solo si la operación está en beneficio.",
+    "parametros": {
+      "sell_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "69,86,119-156",
+    "descripcion": "Stop base del 20 % y stop dinámico por código que, al superar umbrales de beneficio, asegura parte de la ganancia.",
+    "parametros": {
+      "stoploss": -0.2,
+      "pHSL": -0.99,
+      "pPF_1": 0.011,
+      "pSL_1": 0.009,
+      "pPF_2": 0.04,
+      "pSL_2": 0.02
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "93-99",
+    "descripcion": "ROI escalonado de 8 % a 0 % a lo largo de 70 minutos.",
+    "parametros": {
+      "0": 0.08,
+      "36": 0.031,
+      "50": 0.021,
+      "60": 0.01,
+      "70": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.08
+        },
+        {
+          "minutos": 36,
+          "pct": 0.031
+        },
+        {
+          "minutos": 50,
+          "pct": 0.021
+        },
+        {
+          "minutos": 60,
+          "pct": 0.01
+        },
+        {
+          "minutos": 70,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "213",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "22,174",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "15-53,173",
+          "tipo": "indicador",
+          "nombre": "MOST",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 14,
+            "percent": 2,
+            "MAtype": 1
+          },
+          "salida": "most",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 86 y 130-156): con beneficio mayor que 0.04 fija el stop en 0.02 más el exceso sobre 0.04; entre 0.011 y 0.04 interpola el beneficio asegurado de 0.009 a 0.02; por debajo usa -0.99 respecto a la apertura, y devuelve -0.99 si el nivel calculado no queda bajo el beneficio actual."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "172",
+      "nombre": "length",
+      "valor": 14,
+      "nota": "Periodo de la EMA de MOST, pasado en la llamada (pisa el 8 de la función)"
+    },
+    {
+      "fuente_lineas": "15,28-29",
+      "nombre": "percent",
+      "valor": 2,
+      "nota": "Anchura de las bandas en tanto por ciento; valor por defecto de la función"
+    },
+    {
+      "fuente_lineas": "15,21-22",
+      "nombre": "MAtype",
+      "valor": 1,
+      "nota": "1 = EMA; valor por defecto de la función"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "Velas de arranque"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; los bucles de las líneas 34-44 solo usan la barra actual y la anterior, y el relleno de la línea 51 es con ceros, no hacia atrás."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 191 y 214).",
+    "MOST es recursivo: su valor depende de la barra en que empieza la serie (líneas 32-44)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador MOST. PIEZA: stop dinámico por código (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-mostofall-mostofall-py.97ce2cc2.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MostOfAll/MostOfAll.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "97ce2cc284d857971e28d9c2bf2a701ca19401011310e0703a0d9109227cbf1a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:49-04:00"
+  }
+}

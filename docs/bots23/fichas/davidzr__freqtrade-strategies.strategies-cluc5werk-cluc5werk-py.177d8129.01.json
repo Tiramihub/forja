@@ -1,0 +1,225 @@
+{
+  "nombre": "Cluc5werk: caída bajo Bollinger confirmada dos velas, con filtro ROCR 1h",
+  "descripcion": "Largo en M1. Exige que el ROCR de 168 velas H1 supere 0,8973 y una de dos situaciones de caída. A: banda inferior previa positiva (Bollinger 40, 2 desviaciones, sobre cierre); distancia media-banda mayor que 1,853 % del cierre; cambio absoluto del cierre mayor que 0,169 %; distancia cierre-mínimo menor que 0,78758 veces la distancia media-banda; cierre bajo la banda inferior previa y no mayor que el cierre anterior. B: cierre bajo la EMA 50, bajo 0,00931 veces la banda inferior de Bollinger 20 del precio típico, y volumen menor que 35 veces la media de 30 velas de la vela previa. La entrada se da solo si la situación se cumple en la vela actual y en la anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "32-45,129-140",
+    "descripcion": "Salida por señal: dos máximos consecutivos no crecientes, cierre no mayor que el anterior y cierre por 0,97103 por encima de la media de Bollinger 20 del precio típico. Además, tabla ROI de 7 escalones y trailing.",
+    "parametros": {
+      "sell-bbmiddle-close": 0.97103
+    }
+  },
+  "stop": {
+    "fuente_lineas": "48-54",
+    "descripcion": "Stop fijo del 22,405 % y trailing del 18,622 % a partir de un beneficio del 23,091 %.",
+    "parametros": {
+      "stoploss": -0.22405,
+      "trailing_stop_positive": 0.18622,
+      "trailing_stop_positive_offset": 0.23091
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "37-45",
+    "descripcion": "ROI decreciente en el tiempo, de 2,134 % a 0 a los 1074 minutos.",
+    "parametros": {
+      "0": 0.02134,
+      "275": 0.01745,
+      "559": 0.01618,
+      "621": 0.0131,
+      "791": 0.00843,
+      "1048": 0.00443,
+      "1074": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.22405,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.18622,
+      "activar_pct": 0.23091,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "minimal_roi tiene 7 escalones (más de 6): minuto 0: 0.02134; 275: 0.01745; 559: 0.01618; 621: 0.0131; 791: 0.00843; 1048: 0.00443; 1074: 0.",
+      "La salida por señal usa la media de Bollinger 20 calculada sobre el precio típico, que no se puede expresar en el árbol (líneas 80-82 y 132-140)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "91-92,101",
+      "descripcion": "ROCR de 168 periodos en H1 mayor que 0,8973; forma parte de la condición de entrada.",
+      "parametros": {
+        "periodo": 168,
+        "umbral": 0.8973
+      }
+    }
+  ],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23",
+      "nombre": "bbdelta-close",
+      "valor": 0.01853,
+      "nota": "buy_params de la clase base"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "bbdelta-tail",
+      "valor": 0.78758,
+      "nota": "buy_params de la clase base"
+    },
+    {
+      "fuente_lineas": "25,113",
+      "nombre": "close-bblower",
+      "valor": 0.00931,
+      "nota": "buy_params de la clase base; multiplica la banda inferior tal como está escrito"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "closedelta-close",
+      "valor": 0.00169,
+      "nota": "buy_params de la clase base"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "rocr-1h",
+      "valor": 0.8973,
+      "nota": "buy_params de la clase base"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "volume",
+      "valor": 35,
+      "nota": "buy_params de la clase base; múltiplo del volumen medio"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "sell-bbmiddle-close",
+      "valor": 0.97103,
+      "nota": "sell_params de la clase base"
+    },
+    {
+      "fuente_lineas": "8-12,75",
+      "nombre": "ventana_bb_cierre",
+      "valor": 40,
+      "nota": "2 desviaciones, desviación muestral de pandas"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "ventana_bb_tipico",
+      "valor": 20,
+      "nota": "2 desviaciones, sobre precio típico"
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": "EMA del cierre"
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "volume_mean_slow",
+      "valor": 30,
+      "nota": "media simple del volumen"
+    },
+    {
+      "fuente_lineas": "86,91",
+      "nombre": "rocr_1h_periodo",
+      "valor": 168,
+      "nota": "ROCR en H1; el ROCR de 28 en M1 no se usa"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los desplazamientos son hacia atrás (líneas 77-78, 104-121) y el par informativo H1 se une con merge_informative_pair (línea 92)."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 122 y 137).",
+    "El fichero define además las subclases Cluc5werk_ETH, Cluc5werk_BTC y Cluc5werk_USD (líneas 144-268) con la misma lógica y otros parámetros y salidas; la ficha usa los valores de la clase base."
+  ],
+  "ambiguedades": [
+    "La segunda rama de entrada compara el volumen con su media de 30 velas (línea 114); el volumen no está en el vocabulario.",
+    "La segunda rama usa la banda inferior de Bollinger sobre el precio típico (líneas 80-81 y 113), que no se puede expresar.",
+    "Las bandas de 40 periodos usan la desviación muestral de pandas (líneas 8-12 y 75); no consta que coincida con la de bollinger del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de volumen frente a su media móvil. PIEZA: Bollinger sobre precio típico (banda inferior en la entrada y media en la salida). PIEZA: Bollinger con desviación muestral. PIEZA: ROI de 7 escalones.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cluc5werk-cluc5werk-py.177d8129.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Cluc5werk/Cluc5werk.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "177d8129f4219afa755c5564398eae4385f679ef66a3627c31e22281ab1dd66d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:28:12-04:00"
+  }
+}

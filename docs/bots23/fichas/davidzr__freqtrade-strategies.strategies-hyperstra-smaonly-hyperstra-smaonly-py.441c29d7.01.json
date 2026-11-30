@@ -1,0 +1,386 @@
+{
+  "nombre": "HyperStra SMAOnly: tres condiciones sobre medias simples normalizadas",
+  "descripcion": "Solo largos en velas de 5 minutos. Compra cuando se cumplen a la vez tres condiciones sobre medias simples del cierre, cada media reescalada entre 0 y 1 con el mínimo y el máximo de toda la serie cargada: la SMA 5 reescalada dividida por la SMA 110 reescalada es menor que 0,3; la SMA 5 reescalada es menor que 0,5; y la SMA 55 reescalada dividida por la SMA 100 reescalada es menor que 0,9. El reescalado usa datos posteriores a la vela evaluada.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "55-70,113,119-120,245-297",
+    "descripcion": "Señal de venta cuando coinciden en la misma vela: SMA 50 exactamente igual a SMA 15, SMA 50 cruzando por encima de SMA 110 y SMA 110 menor o igual que SMA 5. Además hay tabla de ROI.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "81",
+    "descripcion": "Stop fijo del 5 %",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "73-78",
+    "descripcion": "ROI escalonado: 28,8 % al abrir, 10,1 % desde el minuto 81, 4,9 % desde el 170 y 0 % desde el 491",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.288
+        },
+        {
+          "minutos": 81,
+          "pct": 0.101
+        },
+        {
+          "minutos": 170,
+          "pct": 0.049
+        },
+        {
+          "minutos": 491,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "248-277",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "56-58,284-285",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 50
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 15
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "56-58,284-285",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 50
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 15
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "61-63,293-294",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 50
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 110
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "66-68,290-291",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 110
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 5
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "95-101",
+      "descripcion": "Protección StoplossGuard: tras 1 stop en las últimas 2 velas, en cualquier par, se detienen las operaciones durante 12 velas",
+      "parametros": {
+        "lookback_period_candles": 2,
+        "trade_limit": 1,
+        "stop_duration_candles": 12,
+        "only_per_pair": false
+      }
+    },
+    {
+      "fuente_lineas": "102-105",
+      "descripcion": "Protección CooldownPeriod: pausa de 2 velas tras cerrar una operación",
+      "parametros": {
+        "stop_duration_candles": 2
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38",
+      "nombre": "buy_1_indicator",
+      "valor": 5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "buy_1_indicator_sec",
+      "valor": 110,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "buy_1_operator",
+      "valor": "normalized_devided_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "buy_1_real_number",
+      "valor": 0.3,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "buy_2_indicator",
+      "valor": 5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "buy_2_indicator_sec",
+      "valor": 6,
+      "nota": "de buy_params; el operador elegido no la usa"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "buy_2_operator",
+      "valor": "normalized_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "buy_2_real_number",
+      "valor": 0.5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "buy_3_indicator",
+      "valor": 55,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "buy_3_indicator_sec",
+      "valor": 100,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "buy_3_operator",
+      "valor": "normalized_devided_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "buy_3_real_number",
+      "valor": 0.9,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "sell_1_indicator",
+      "valor": 50,
+      "nota": "de sell_params; operador equal"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "sell_1_indicator_sec",
+      "valor": 15,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "sell_2_indicator",
+      "valor": 50,
+      "nota": "de sell_params; operador cross_above"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "sell_2_indicator_sec",
+      "valor": 110,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "sell_3_indicator",
+      "valor": 110,
+      "nota": "de sell_params; operador below (menor o igual)"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "sell_3_indicator_sec",
+      "valor": 5,
+      "nota": "de sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: la función Normalizer (líneas 328-330), usada por las tres condiciones de compra (líneas 309 y 318), reescala cada media con el mínimo y el máximo de toda la serie, incluidas las velas posteriores a la evaluada."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que 0 en entrada y salida.",
+    "La igualdad entre SMA 50 y SMA 15 de la salida se escribe como mayor o igual y menor o igual a la vez; con decimales casi nunca se cumple."
+  ],
+  "ambiguedades": [
+    "La entrada normaliza las medias con el mínimo y el máximo de toda la serie cargada (líneas 328-330, usadas en 309 y 318): no cabe en el vocabulario y su valor depende de cuántos datos se carguen, así que no se escribe el árbol de entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mínimo-máximo sobre toda la serie (es la única; además mira el futuro).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-hyperstra-smaonly-hyperstra-smaonly-py.441c29d7.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/HyperStra_SMAOnly/HyperStra_SMAOnly.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "441c29d71c2f21235e9933239b1b106def00109fefb8be15834f0e70e5cd62e9",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:38:46-04:00"
+  }
+}

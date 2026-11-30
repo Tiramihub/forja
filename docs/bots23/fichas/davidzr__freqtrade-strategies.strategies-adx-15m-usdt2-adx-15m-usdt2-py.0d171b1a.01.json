@@ -1,0 +1,268 @@
+{
+  "nombre": "Cruce del -DI sobre el +DI (ADX 15M)",
+  "descripcion": "Compra cuando el índice direccional negativo de 25 periodos cruza por encima del positivo de 25 periodos en velas de 15 minutos. No hay otros filtros activos en la entrada. Sale por ROI escalonado, stop porcentual o una señal de salida muy restrictiva.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "46",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "28",
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 25
+      },
+      "salida": "menos_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "27",
+      "tipo": "indicador",
+      "nombre": "adx",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 25
+      },
+      "salida": "mas_di",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "52-63",
+    "descripcion": "Cierra el largo si el ADX(14) supera 91, el -DI(25) supera 91 y el +DI(25) cruza por encima del -DI(25). Con esos umbrales es previsible que casi nunca se active.",
+    "parametros": {
+      "umbral_adx": 91,
+      "umbral_menos_di": 91
+    }
+  },
+  "stop": {
+    "fuente_lineas": "23",
+    "descripcion": "Stop fijo del 31,941 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.31941
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-20",
+    "descripcion": "ROI escalonado: 10,313 % al inicio, 7,627 % desde el minuto 102, 4,228 % desde el 275 y 0 % desde el 588.",
+    "parametros": {
+      "0": 0.10313,
+      "102": 0.07627,
+      "275": 0.04228,
+      "588": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.31941,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.10313
+        },
+        {
+          "minutos": 102,
+          "pct": 0.07627
+        },
+        {
+          "minutos": 275,
+          "pct": 0.04228
+        },
+        {
+          "minutos": 588,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "55-59",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "55",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "26",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "adx",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 91,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "57",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "34",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 91,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "59",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "33",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "mas_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "34",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "27-28",
+      "nombre": "periodo_di",
+      "valor": 25,
+      "nota": "Periodo de +DI y -DI, fijo en el código"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "periodo_adx",
+      "valor": 14,
+      "nota": "Solo se usa en la salida"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "ticker_interval",
+      "valor": "15m",
+      "nota": "Temporalidad de la estrategia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; los indicadores (líneas 26-36) y el cruce (línea 46) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El fichero no define las opciones de salida por señal; se toman los valores por defecto de freqtrade (señal de salida activa, sin exigir beneficio, sin ignorar el ROI).",
+    "Las condiciones de ADX, -DI y +DI comentadas en la entrada no se aplican; el SAR y el momentum se calculan pero no se usan."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-adx-15m-usdt2-adx-15m-usdt2-py.0d171b1a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ADX_15M_USDT2/ADX_15M_USDT2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "0d171b1a50538b7ec79996d348c533c5cbc0fa2fb6e61daf1e4b25a09630510b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:21:00-04:00"
+  }
+}

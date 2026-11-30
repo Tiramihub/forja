@@ -1,0 +1,245 @@
+{
+  "nombre": "NostalgiaForInfinityV1: compra de retrocesos en M5 con tendencia H1",
+  "descripcion": "Solo largos, con tres vías alternativas. (1) Cierre bajo la EMA9, sobre la EMA200 de H1, EMA50>EMA200 en M5 y H1, y caída brusca bajo la banda inferior anterior de Bollinger(40,2): banda ancha (>4,5 % del cierre), salto de cierre >2,3 %, mecha inferior corta (<0,266 del ancho media-inferior) y cierre no mayor que el previo. (2) Cierre bajo EMA9 y EMA50, sobre EMA200 de M5 y H1, bajo 0,992 veces la banda inferior de Bollinger(20,2) del precio típico, con volumen menor que 34 veces su media de 30 velas previa. (3) Cierre bajo la EMA5, canal SSL de H1 alcista, EMA50>EMA200 en M5 y H1, y RSI de M5 más de 36,815 puntos bajo el de H1.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "91-98,201-223",
+    "descripcion": "Vende con tres cierres seguidos sobre la banda superior de Bollinger(20,2) del precio típico, o con RSI>78, o con cierre bajo la EMA200, sobre la EMA50 y RSI>50. Además veta la salida por ROI si el RSI es mayor que 50.",
+    "parametros": {
+      "rsi_salida": 78,
+      "rsi_veto_roi": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "55,68-72",
+    "descripcion": "Stop fijo del 36 % y trailing del 2 % que se activa al alcanzar un 30 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.36,
+      "trailing_stop_positive": 0.02,
+      "trailing_stop_positive_offset": 0.3
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "51-53,66,91-98",
+    "descripcion": "ROI del 25 % desde el minuto 0, ignorado mientras siga la señal de compra y vetable por RSI.",
+    "parametros": {
+      "0": 0.25
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.36,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.25
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.02,
+      "activar_pct": 0.3,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida larga no cabe: una de sus alternativas usa la banda superior de Bollinger calculada sobre el precio típico (líneas 130-133 y 204-206).",
+      "confirm_trade_exit rechaza la salida por ROI cuando el RSI(14) de la última vela analizada es mayor que 50 (líneas 91-98)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "57",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "bb40_periodo",
+      "valor": 40,
+      "nota": "Bollinger sobre el cierre, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "bb20_periodo",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "142",
+      "nombre": "ema_rapida_5",
+      "valor": 5,
+      "nota": "La columna se llama sma_5 pero es una EMA"
+    },
+    {
+      "fuente_lineas": "143",
+      "nombre": "ema_rapida_9",
+      "valor": 9,
+      "nota": "La columna se llama sma_9 pero es una EMA"
+    },
+    {
+      "fuente_lineas": "111,134,138",
+      "nombre": "ema_50",
+      "valor": 50,
+      "nota": "M5 y H1; ema_slow es la misma EMA50 en M5"
+    },
+    {
+      "fuente_lineas": "112,139",
+      "nombre": "ema_200",
+      "valor": 200,
+      "nota": "M5 y H1"
+    },
+    {
+      "fuente_lineas": "114,146",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "M5 y H1"
+    },
+    {
+      "fuente_lineas": "37-46,116",
+      "nombre": "ssl_longitud",
+      "valor": 20,
+      "nota": "SSL en H1, con ATR(14) sumado o restado a las medias de máximos y mínimos"
+    },
+    {
+      "fuente_lineas": "169",
+      "nombre": "bbdelta_factor",
+      "valor": 0.045,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "170",
+      "nombre": "closedelta_factor",
+      "valor": 0.023,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "171",
+      "nombre": "tail_factor",
+      "valor": 0.266,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "183",
+      "nombre": "bb_inferior_factor",
+      "valor": 0.992,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "135",
+      "nombre": "volumen_media_periodo",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "184",
+      "nombre": "volumen_multiplo",
+      "valor": 34,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "193",
+      "nombre": "rsi_diferencia_h1",
+      "valor": 36.815,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El ffill del SSL (línea 43) solo arrastra valores pasados, la fusión con H1 usa merge_informative_pair (línea 153) y el iloc[-1] de la línea 94 está en confirm_trade_exit, donde es la vela actual."
+  },
+  "cambios": [
+    "Las guardas volume > 0 (líneas 174, 194, 207, 212 y 219) son de datos y se omiten.",
+    "Las bandas de qtpylib pueden usar una desviación típica muestral, distinta de la del catálogo (líneas 123 y 130): comprobar al montar."
+  ],
+  "ambiguedades": [
+    "La segunda alternativa de compra usa la banda inferior de Bollinger sobre el precio típico (líneas 130-131 y 183), que no se puede expresar con el vocabulario; al ir unida con O a las otras, el árbol largo completo queda sin escribir.",
+    "La segunda alternativa de compra compara el volumen con 34 veces su media de 30 velas desplazada una barra (líneas 135 y 184), y el volumen no está en el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida). PIEZA: volumen y su media móvil como operandos. PIEZA: indicador SSL Channels con ATR. PIEZA: veto de la salida por ROI según el RSI (confirm_trade_exit).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv1-nostalgiaforinfi.73271ad1.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV1/NostalgiaForInfinityV1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "73271ad1c5f2d271ae03eb5a67855e566bcd9a57b2a36b99b06fcc625bdb12e9",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:51:20-04:00"
+  }
+}

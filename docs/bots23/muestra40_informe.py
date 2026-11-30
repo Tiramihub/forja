@@ -8,7 +8,9 @@
 - Estimación sobre el universo, con intervalo de Wilson.
 - Las piezas que faltan (`PIEZA:`), las causas del generador y las salidas que usan las fichas.
 
-Uso: uv run python docs/bots23/muestra40_informe.py
+Uso: uv run python docs/bots23/muestra40_informe.py [--todas]
+
+Con `--todas`, las 285 (la muestra y las 245 restantes) en `informe285.json`.
 """
 
 from __future__ import annotations
@@ -46,8 +48,12 @@ def discrepancia_alta(rev: dict | None) -> bool:
     return any((o.get("gravedad") == "alta") for o in rev.get("otras_discrepancias") or [])
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    todas = "--todas" in (sys.argv[1:] if argv is None else argv)
     m = json.loads((B / "muestra40.json").read_text(encoding="utf-8"))
+    if todas:  # las 285 enteras (plan §3.2): un recuento, no una estimación
+        m["muestra"] = sorted(m["muestra"] + json.loads((B / "resto285.json").read_text(encoding="utf-8"))["resto"])
+        m["universo"] = len(m["muestra"])
     indice = json.loads((B / "fichas" / "_indice.json").read_text(encoding="utf-8"))
     fallos = json.loads((B / "fichas" / "_fallos.json").read_text(encoding="utf-8")) if (B / "fichas" / "_fallos.json").exists() else {}
     filas, causas, piezas, usos = [], Counter(), Counter(), Counter()
@@ -116,7 +122,7 @@ def main() -> int:
         "salidas_usadas": dict(usos.most_common()),
         "filas": filas,
     }  # fmt: skip
-    (B / "muestra40-informe.json").write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (B / ("informe285.json" if todas else "muestra40-informe.json")).write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in res.items() if k != "filas"}, indent=1, ensure_ascii=False))
     return 0
 

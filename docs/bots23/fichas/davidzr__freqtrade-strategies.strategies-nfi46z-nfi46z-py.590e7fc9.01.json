@@ -1,0 +1,362 @@
+{
+  "nombre": "NFI46Z: compra de caídas con ocho condiciones alternativas (M5 con filtro H1)",
+  "descripcion": "Compra en M5 si se cumple alguna de las condiciones activas por defecto: 2, 3, 5, 10, 14, 17, 24 y 29 (las demás están apagadas). Son compras de caída: cierre bajo la banda inferior de Bollinger o bajo una media, RSI bajo en M5 o H1, diferencia EMA26-EMA12, ruptura bajo la banda de 40 barras o EWO muy negativo. Varias añaden filtros de tendencia (EMA en M5 y H1), protecciones contra caídas bruscas y subidas previas en H1, y condiciones de volumen frente a sus medias o a la barra anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "777-919,1724-1817",
+    "descripcion": "Salida por señal (RSI alto con seis cierres sobre la banda superior, o cierre un 1 % sobre la banda media) y una salida personalizada por tramos de beneficio, RSI, EMA, subidas previas en H1 y retroceso desde el máximo.",
+    "parametros": {
+      "sell_rsi_bb_1": 73.3
+    }
+  },
+  "stop": {
+    "fuente_lineas": "54,63,921-957",
+    "descripcion": "Stop fijo del 99 % más un stop personalizado que, en operaciones en pérdida de más de 50 minutos, puede cerrar según RSI H1 y la caída frente a la apertura de una vela anterior.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-52",
+    "descripcion": "ROI por minutos: 2,8 % al entrar, 1,8 % a los 10, 0,5 % a los 40 y 1,8 % a los 180.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "40": 0.005,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal usa las bandas superior y media de Bollinger calculadas sobre el precio típico, que no se pueden expresar (líneas 1090-1093, 1727-1740, 1804-1809).",
+      "custom_sell: salidas por tramos de beneficio neto con RSI, EMA100/200, SMA200 descendente, subidas previas en H1, retroceso desde el máximo de la operación y cortes de pérdida (líneas 777-919).",
+      "custom_stoploss activo: en pérdida y pasados 50 minutos ajusta el stop según RSI H1, EMA200 y la apertura de una vela anterior; con desplazamiento cero tomaría la primera fila del dataframe (líneas 921-957)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "1139-1153",
+      "descripcion": "Protección contra caídas: distancia relativa del cierre a la apertura actual y a las máximas aperturas de 2, 12 y 144 barras por debajo de umbrales (variante normal en las condiciones 5 y 10, estricta en 14 y 17).",
+      "parametros": {
+        "normal_1": 0.014,
+        "normal_2": 0.127,
+        "normal_3": 0.2,
+        "normal_4": 0.243,
+        "estricta_1": 0.009,
+        "estricta_2": 0.072,
+        "estricta_3": 0.169,
+        "estricta_4": 0.487
+      }
+    },
+    {
+      "fuente_lineas": "999-1009,1054-1064",
+      "descripcion": "Protección contra subidas previas en H1: en ventanas de 24, 36 o 48 barras, la subida de la máxima apertura sobre el mínimo cierre es pequeña, o esa distancia dividida por un factor supera la altura actual del cierre sobre el mínimo (condiciones 2, 3, 5, 10 y 14).",
+      "parametros": {
+        "umbral_24": 0.549,
+        "factor_24": 1.91,
+        "umbral_36": 0.492,
+        "factor_36": 1.53,
+        "umbral_48": 0.453,
+        "factor_48": 2.04,
+        "umbral_24_estricto": 0.732,
+        "factor_24_estricto": 2.08,
+        "umbral_36_estricto": 0.815,
+        "factor_36_estricto": 2.57
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "106-134",
+      "nombre": "condiciones_activas",
+      "valor": "2,3,5,10,14,17,24,29",
+      "nota": "De buy_params, que pisa los valores por defecto"
+    },
+    {
+      "fuente_lineas": "223",
+      "nombre": "buy_volume_2",
+      "valor": 5.6,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "213",
+      "nombre": "buy_rsi_1h_min_2",
+      "valor": 39.9,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "209",
+      "nombre": "buy_rsi_1h_max_2",
+      "valor": 79.7,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "206",
+      "nombre": "buy_rsi_1h_diff_2",
+      "valor": 42.7,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "173",
+      "nombre": "buy_mfi_2",
+      "valor": 56.4,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "buy_bb_offset_2",
+      "valor": 0.983,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "153",
+      "nombre": "buy_ema_rel_3",
+      "valor": 0.992,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "buy_bb40_bbdelta_close_3",
+      "valor": 0.052,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "buy_bb40_closedelta_close_3",
+      "valor": 0.02,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "buy_bb40_tail_bbdelta_3",
+      "valor": 0.397,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "buy_ema_rel_5",
+      "valor": 0.974,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "224",
+      "nombre": "buy_volume_5",
+      "valor": 2.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "149",
+      "nombre": "buy_ema_open_mult_5",
+      "valor": 0.02,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "103",
+      "nombre": "buy_bb_offset_5",
+      "valor": 0.987,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "219",
+      "nombre": "buy_volume_10",
+      "valor": 7.6,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "160",
+      "nombre": "buy_ma_offset_10",
+      "valor": 0.935,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "buy_bb_offset_10",
+      "valor": 0.982,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "201",
+      "nombre": "buy_rsi_1h_10",
+      "valor": 30.0,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "221",
+      "nombre": "buy_volume_14",
+      "valor": 1.0,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "buy_ema_open_mult_14",
+      "valor": 0.025,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "101",
+      "nombre": "buy_bb_offset_14",
+      "valor": 0.981,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "164",
+      "nombre": "buy_ma_offset_14",
+      "valor": 0.975,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "167",
+      "nombre": "buy_ma_offset_17",
+      "valor": 0.931,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "buy_ewo_17",
+      "valor": -11.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "200",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.0,
+      "nota": "buy_params; condición 24"
+    },
+    {
+      "fuente_lineas": "231",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "228",
+      "nombre": "buy_volume_drop_1",
+      "valor": 6.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "204",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 17.6,
+      "nota": "buy_params; condición 29"
+    },
+    {
+      "fuente_lineas": "215",
+      "nombre": "buy_rsi_2",
+      "valor": 39.7,
+      "nota": "buy_params; condición 29"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en la entrada; las ventanas y desplazamientos miran atrás y H1 se une con merge_informative_pair (línea 1169). El iloc[-1] de custom_sell (línea 780) es la vela actual en freqtrade."
+  },
+  "cambios": [
+    "Se omiten las guardas de volumen mayor que cero."
+  ],
+  "ambiguedades": [
+    "Las condiciones activas 2, 5, 10, 14, 24 y 29 comparan el volumen con su media, con la barra anterior o entre medias desplazadas, y el volumen no está en el vocabulario; al unirse todas con OR, el árbol completo no se puede expresar (líneas 1207, 1266, 1373, 1444, 1627-1629, 1709-1711).",
+    "La banda de Bollinger de 20 barras se calcula sobre el precio típico, no sobre el cierre, y la usan las condiciones 2, 5, 10, 14 y 24 y la salida por señal (líneas 1090-1093, 1213, 1271, 1376, 1449, 1625)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (medias, barra anterior y desplazamientos). PIEZA: Bollinger sobre el precio típico. PIEZA: salida personalizada por código (custom_sell). PIEZA: stop dinámico por código (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi46z-nfi46z-py.590e7fc9.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI46Z/NFI46Z.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "590e7fc9a7060f5094d0eb0ad4cf7537f2792d3b0dbc9d01d94f1020ae12d131",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:49:10-04:00"
+  }
+}

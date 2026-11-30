@@ -1,0 +1,211 @@
+{
+  "nombre": "NostalgiaForInfinityV2: compras de retroceso en M5 con filtro de H1",
+  "descripcion": "Solo largos en M5, con tres variantes unidas por O. (1) Cierre bajo la SMA9, sobre la EMA200 de H1 y con EMA50>EMA200 en M5 y H1: caída brusca bajo la banda inferior anterior de Bollinger(40,2), con banda ancha, salto de cierre grande, mecha inferior corta y cierre no mayor que el previo. (2) Cierre bajo la SMA9 y la EMA50, sobre las EMA200 de M5 y H1, bajo 0,992 veces la banda inferior de Bollinger(20,2) del precio típico, y volumen menor que 27 veces la media de 30 velas anterior. (3) Cierre bajo la SMA5, sobre ambas EMA200, tendencia alcista en M5 y H1, canal SSL de H1 alcista y RSI14 de M5 al menos 52,438 puntos bajo el de H1.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "232-263",
+    "descripcion": "Venta por señal con cuatro variantes: RSI alto con tres cierres seguidos sobre la banda superior (precio típico); RSI muy alto; rebote bajo la EMA200 y sobre la EMA50 con RSI alto; o precio poco por debajo de la EMA200 con RSI de M5 por encima del de H1 más un margen.",
+    "parametros": {
+      "sell_rsi_bb": 79.706,
+      "sell_rsi_main": 85.023,
+      "sell_rsi_2": 87.545,
+      "sell_rsi_diff": 0.873,
+      "sell_ema_relative": 0.03
+    }
+  },
+  "stop": {
+    "fuente_lineas": "56",
+    "descripcion": "Stoploss del 100 %, sin efecto práctico.",
+    "parametros": {
+      "stoploss": -1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "52-54",
+    "descripcion": "ROI de 10 (1000 %) desde el minuto 0, prácticamente inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos no cabe en el vocabulario: su primera variante usa la banda superior de Bollinger(20,2) calculada sobre el precio típico (líneas 159-162 y 235-238), y va unida por O con las demás."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "93,115",
+      "nombre": "buy_bb40_bbdelta_close",
+      "valor": 0.017,
+      "nota": "De buy_params; pisa el default 0.049"
+    },
+    {
+      "fuente_lineas": "94,116",
+      "nombre": "buy_bb40_closedelta_close",
+      "valor": 0.013,
+      "nota": "De buy_params; pisa el default 0.023"
+    },
+    {
+      "fuente_lineas": "95,117",
+      "nombre": "buy_bb40_tail_bbdelta",
+      "valor": 0.445,
+      "nota": "De buy_params; pisa el default 0.287"
+    },
+    {
+      "fuente_lineas": "97,118",
+      "nombre": "buy_bb20_close_bblowerband",
+      "valor": 0.992,
+      "nota": "De buy_params; pisa el default 0.991"
+    },
+    {
+      "fuente_lineas": "98,119",
+      "nombre": "buy_bb20_volume",
+      "valor": 27,
+      "nota": "De buy_params; pisa el default 20"
+    },
+    {
+      "fuente_lineas": "100,120",
+      "nombre": "buy_rsi_diff",
+      "valor": 52.438,
+      "nota": "De buy_params; pisa el default 37.0"
+    },
+    {
+      "fuente_lineas": "105,122",
+      "nombre": "sell_rsi_bb",
+      "valor": 79.706,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "107,123",
+      "nombre": "sell_rsi_main",
+      "valor": 85.023,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "109,124",
+      "nombre": "sell_rsi_2",
+      "valor": 87.545,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "111,126",
+      "nombre": "sell_rsi_diff",
+      "valor": 0.873,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "112,125",
+      "nombre": "sell_ema_relative",
+      "valor": 0.03,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "38-47,145",
+      "nombre": "periodo_ssl_1h",
+      "valor": 20,
+      "nota": "Canal SSL en H1: medias de máximos y mínimos más/menos ATR(14), con estado arrastrado"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. El ffill del canal SSL (línea 44) solo arrastra valores pasados, los desplazamientos son positivos (líneas 156, 197-202, 213, 237-238) y los datos de H1 se unen con merge_informative_pair (línea 182)."
+  },
+  "cambios": [
+    "La guarda volume > 0 se omite (líneas 203, 225, 239, 244, 251, 259)."
+  ],
+  "ambiguedades": [
+    "La segunda variante de entrada usa Bollinger(20,2) sobre el precio típico, que el vocabulario no puede expresar (líneas 159-160 y 212).",
+    "La segunda variante compara el volumen con su media de 30 velas de la vela anterior por 27; el volumen no está en el vocabulario (líneas 164 y 213).",
+    "Las tres variantes van unidas por O (líneas 190-229): como una no se puede expresar, el árbol de entrada completo queda en null."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida por señal). PIEZA: condición de volumen frente a su media móvil. PIEZA: indicador canal SSL con ATR en H1.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv2-nostalgiaforinfi.7fb7ad41.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV2/NostalgiaForInfinityV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7fb7ad41e5da73eb55495e56f1d46694762e47731e48e7fe7238900cfc6c5294",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:51:48-04:00"
+  }
+}

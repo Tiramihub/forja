@@ -1,0 +1,315 @@
+{
+  "nombre": "KAMA rápida sobre lenta con CCI extremo",
+  "descripcion": "Compra cuando, en la vela cerrada, el CCI de 18 periodos supera 198 y la KAMA de 11 periodos está por encima de la KAMA de 46. El filtro de RSI está desactivado por defecto. Aunque el modo se llama cruce, es una comparación de estado. Solo opera en largo y cierra por señal cuando la KAMA de 5 queda por debajo de la KAMA de 41, siempre con beneficio.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "180-196",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "183-184",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "160",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 18
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "88",
+          "tipo": "constante",
+          "valor": 198,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "185-186",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "91,168",
+          "tipo": "indicador",
+          "nombre": "kama",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 11,
+            "rapida": 2,
+            "lenta": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "90,169",
+          "tipo": "indicador",
+          "nombre": "kama",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 46,
+            "rapida": 2,
+            "lenta": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "135-138,200-220",
+    "descripcion": "Salida por señal cuando la KAMA de 5 está por debajo de la KAMA de 41, solo con beneficio superior al 1 %.",
+    "parametros": {
+      "sell-kama-short-period": 5,
+      "sell-kama-long-period": 41,
+      "sell_profit_offset": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "120-126",
+    "descripcion": "Stop fijo del 32,982 % y trailing del 28,596 % que se activa al alcanzar un 29,771 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.32982,
+      "trailing_stop_positive": 0.28596,
+      "trailing_stop_positive_offset": 0.29771
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "112-117",
+    "descripcion": "Tabla ROI de cuatro escalones: 11,599 %, 3,112 % a los 18 min, 1,895 % a los 34 min y 0 % a los 131 min.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.32982,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.11599
+        },
+        {
+          "minutos": 18,
+          "pct": 0.03112
+        },
+        {
+          "minutos": 34,
+          "pct": 0.01895
+        },
+        {
+          "minutos": 131,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.28596,
+      "activar_pct": 0.29771,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "207-208",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "104,172",
+          "tipo": "indicador",
+          "nombre": "kama",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 5,
+            "rapida": 2,
+            "lenta": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "103,173",
+          "tipo": "indicador",
+          "nombre": "kama",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 41,
+            "rapida": 2,
+            "lenta": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87",
+      "nombre": "cci-enabled",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "88",
+      "nombre": "cci-limit",
+      "valor": 198,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "cci-period",
+      "valor": 18,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "90",
+      "nombre": "kama-long-period",
+      "valor": 46,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "kama-short-period",
+      "valor": 11,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "kama-trigger",
+      "valor": "cross",
+      "nota": "de buy_params; la rama de pendiente no se usa"
+    },
+    {
+      "fuente_lineas": "93",
+      "nombre": "rsi-enabled",
+      "valor": false,
+      "nota": "de buy_params; el RSI no interviene"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "sell-cci-enabled",
+      "valor": false,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "106",
+      "nombre": "sell-rsi-enabled",
+      "valor": false,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "sell-kama-short-period",
+      "valor": 5,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "103",
+      "nombre": "sell-kama-long-period",
+      "valor": 41,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "105",
+      "nombre": "sell-kama-trigger",
+      "valor": "cross",
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "startup_candle_count",
+      "valor": 72,
+      "nota": "velas de calentamiento"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; los indicadores son causales y el único desplazamiento (líneas 170 y 174) es hacia atrás."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en la entrada y en la salida (líneas 191 y 213)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-kamaccirsi-kamaccirsi-py.85f30514.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/KAMACCIRSI/KAMACCIRSI.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "85f30514549c92f16853e999d2241d7bc8fbcf8bf540394a71f39b5120f273a2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:41:06-04:00"
+  }
+}

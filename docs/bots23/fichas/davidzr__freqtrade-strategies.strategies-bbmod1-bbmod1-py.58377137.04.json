@@ -1,0 +1,433 @@
+{
+  "nombre": "BBMod1 local_dip: caída local con EMA, RSI y CRSI",
+  "descripcion": "Compra con EMA26 sobre EMA12 por más de 0,024 veces la apertura (y en la vela previa por más del 1 % de la apertura actual), cierre bajo EMA20 por 1,014, RSI14 < 21, CRSI > 10 y cambio absoluto del cierre mayor que 12,044 por mil del cierre.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "808-816",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "809",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 26
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 12
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "810",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 26
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 12
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0.024,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "811",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 26
+            },
+            "salida": null,
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 12
+            },
+            "salida": null,
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "apertura",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "812",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 1.014,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "813",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 21,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "633-636,814",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "crsi",
+          "en_catalogo": false,
+          "parametros": {
+            "rsi": 3,
+            "rsi_rachas": 2,
+            "roc": 100
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 10,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "614,815",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 1,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 0.012044,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": null,
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 1,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 0.012044,
+                "unidad": "ninguna"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss escalonado por beneficio (líneas 484-522).",
+      "custom_sell por indicadores y beneficio (líneas 524-575)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "174",
+      "nombre": "buy_ema_diff_local_dip",
+      "valor": 0.024,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "175",
+      "nombre": "buy_ema_high_local_dip",
+      "valor": 1.014,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "176",
+      "nombre": "buy_rsi_local_dip",
+      "valor": 21,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "296",
+      "nombre": "buy_crsi_local_dip",
+      "valor": 10,
+      "nota": "default, no está en buy_params"
+    },
+    {
+      "fuente_lineas": "173",
+      "nombre": "buy_closedelta_local_dip",
+      "valor": 12.044,
+      "nota": "buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: líneas 808-816 usan solo datos pasados."
+  },
+  "cambios": [
+    "Se aísla de la unión de condiciones.",
+    "El valor absoluto del cambio de cierre se escribe como O de las dos diferencias."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador CRSI. PIEZA: stoploss personalizado por código. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.04",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBMod1/BBMod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58377137842064c9caff61ac42f4ed2dd66f9028721ba4340db77a1dc0b4105b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:56-04:00"
+  }
+}

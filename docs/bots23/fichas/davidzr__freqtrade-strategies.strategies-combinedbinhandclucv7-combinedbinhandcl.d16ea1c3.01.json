@@ -1,0 +1,230 @@
+{
+  "nombre": "CombinedBinHAndClucV7: cuatro modos de compra de retroceso (M5 con filtro H1)",
+  "descripcion": "Compra en M5 si se cumple cualquiera de cuatro bloques, todos con tope a la caída desde las aperturas recientes: (1) tendencia alcista en M5 y H1 con ruptura bajo la Bollinger 40 del cierre; (2) precio sobre las EMA 200 pero bajo la EMA 50 y bajo la banda inferior Bollinger 20 del precio típico, con volumen limitado; (3) cierre bajo la EMA 5, canal SSL de H1 alcista, EMAs alcistas y RSI muy por debajo del RSI de H1; (4) medias de 200 ascendentes en M5 y H1, caída acotada en 144 barras, RSI H1 alto y RSI y MFI bajos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "65-69,132-149,293-318",
+    "descripcion": "Salida por señal solo con beneficio: tres cierres seguidos sobre la banda superior Bollinger 20 del precio típico, o RSI(14) mayor que 77. La salida por ROI se puede vetar según beneficio y RSI.",
+    "parametros": {
+      "sell_rsi_main": 77,
+      "sell_profit_offset": 0.001
+    }
+  },
+  "stop": {
+    "fuente_lineas": "60,71-78,125-130",
+    "descripcion": "Stop del 99 % (desactivado en la práctica); tras más de 280 minutos en pérdida, stop personalizado al 1 % del precio actual. Trailing del 1 % activado al alcanzar un 3 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "56-58",
+    "descripcion": "ROI del 1,81 % desde el minuto 0.",
+    "parametros": {
+      "roi_0": 0.0181
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.0181
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 125-130): si la operación va en pérdida y lleva más de 280 minutos abierta, el stop pasa al 1 % del precio actual; en otro caso, 99 %.",
+      "confirm_trade_exit (líneas 132-149): veta la salida por ROI si el beneficio supera 0,10 y el RSI es mayor que 34; si no pasa de 0,10 pero supera 0,03 y el RSI es mayor que 38; o si no pasa de 0,03 pero es positivo y el RSI es mayor que 50.",
+      "Árbol de salida larga no expresado (líneas 296-310): una de sus dos alternativas usa la banda superior Bollinger 20 calculada sobre el precio típico; la otra es RSI(14) mayor que 77."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "96",
+      "nombre": "buy_dip_threshold_1",
+      "valor": 0.14,
+      "nota": "default; caída máxima desde la mayor apertura de 2 barras"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "buy_dip_threshold_2",
+      "valor": 0.34,
+      "nota": "default; igual con 12 barras"
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "buy_dip_threshold_3",
+      "valor": 0.38,
+      "nota": "default; igual con 144 barras"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "buy_bb40_bbdelta_close",
+      "valor": 0.031,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "101",
+      "nombre": "buy_bb40_closedelta_close",
+      "valor": 0.021,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "buy_bb40_tail_bbdelta",
+      "valor": 0.264,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "buy_bb20_close_bblowerband",
+      "valor": 0.992,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "105",
+      "nombre": "buy_bb20_volume",
+      "valor": 29,
+      "nota": "default; múltiplo del volumen medio de 30 barras de la barra anterior"
+    },
+    {
+      "fuente_lineas": "107",
+      "nombre": "buy_rsi_diff",
+      "valor": 50.48,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "buy_min_inc",
+      "valor": 0.01,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "110",
+      "nombre": "buy_rsi_1h",
+      "valor": 67.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "buy_rsi",
+      "valor": 38.5,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "buy_mfi",
+      "valor": 36.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "sell_rsi_main",
+      "valor": 77,
+      "nota": "default; salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia en las señales. Las ventanas y desplazamientos miran hacia atrás (líneas 180, 226-277), el ffill del SSL es hacia delante (línea 47) y H1 se une con merge_informative_pair (línea 210). El iloc[-1] de la línea 135 está en la confirmación de salida y es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que 0 (líneas 235, 264, 281, 301, 308) son de datos y se omiten.",
+    "La columna sma_5 es en realidad una EMA(5) y la sma_200 de M5 una EMA(200) (líneas 196-197); la sma_200 de H1 sí es una SMA (línea 164)."
+  ],
+  "ambiguedades": [
+    "Líneas 184-185 y 248: la banda inferior Bollinger(20, 2) se calcula sobre el precio típico, no sobre el cierre; no se puede expresar.",
+    "Líneas 189 y 249: el segundo bloque exige que el volumen sea menor que 29 veces el volumen medio de 30 barras de la barra anterior; el volumen no está en el vocabulario.",
+    "Líneas 41-50, 168-170 y 256: el canal SSL de H1 (longitud 20, con ATR 14 y estado arrastrado entre barras) no está en el catálogo.",
+    "Líneas 285-289: los cuatro bloques se unen con un «o», así que al no poder expresar uno no se puede escribir el árbol de entrada completo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico. PIEZA: condición de volumen frente a su media. PIEZA: indicador SSL Channels. PIEZA: stop personalizado por tiempo en pérdida. PIEZA: veto de la salida por ROI según beneficio y RSI.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv7-combinedbinhandcl.d16ea1c3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV7/CombinedBinHAndClucV7.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d16ea1c3384ef58832ac6202779f9608eb9f23385d23169e2c5bc2b10f71244a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:31:01-04:00"
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "nombre": "BigZ04HO2: compra de caídas con 13 condiciones alternativas",
+  "descripcion": "Largo en M5 si se cumple cualquiera de 13 condiciones (0 a 12). La mayoría compra caídas: cierre bajo la banda inferior de Bollinger del precio típico, RSI bajo en M5 o H1, o separación bajista entre EMA 12 y 26, a veces con filtro de EMA 200 en M5 o H1. Dos buscan giro o continuación con el histograma MACD y la banda media. Casi todas exigen además condiciones de volumen (media de 48 velas frente a la de 48 velas antes, o volumen frente a la vela anterior). Sale por ROI escalonado o por un stop dinámico por código; la señal de venta nunca se activa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "226-229,575-584",
+    "descripcion": "La señal de venta escribe 0 en la columna de venta (cierre sobre la banda media por 1,01), así que nunca cierra. custom_sell devuelve falso. Se sale por ROI o stop.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "65,83,140-145,231-267",
+    "descripcion": "Stop fijo del 99 % y stop por código: con pérdida y pasados 145 minutos, puede ceñirse al 1 % según el RSI de 1h, la EMA 200 y la caída frente a la apertura de una vela anterior; ante IndexError, 10 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "custom_stoploss_minutes": 145,
+      "custom_stoploss_current_rates_1": 1.056,
+      "custom_stoploss_current_rates_2": 1.0,
+      "custom_stoploss_rsi_1h": 30
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "57-62",
+    "descripcion": "ROI escalonado por minutos, que vuelve a subir en el último escalón.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "40": 0.005,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 83 y 231-267): tras 145 minutos en pérdida ciñe el stop al 1 % según RSI de 1h, EMA 200 y precio actual frente a la apertura de una vela anterior, con 10 % si falla el índice."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "67-68",
+      "nombre": "timeframe / inf_1h",
+      "valor": "5m / 1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "102-115",
+      "nombre": "buy_condition_0_enable a buy_condition_13_enable",
+      "valor": true,
+      "nota": "De buy_params; no existe código para la condición 13"
+    },
+    {
+      "fuente_lineas": "116",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.951,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "117",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.743,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "118",
+      "nombre": "buy_volume_drop_1",
+      "valor": 10.0,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "buy_volume_drop_3",
+      "valor": 4.1,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "121",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.1,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "122",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 20.3,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 17.6,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 21.4,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 36.2,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "126",
+      "nombre": "buy_rsi_1h_5",
+      "valor": 35.7,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "127",
+      "nombre": "buy_macd_1",
+      "valor": 0.01,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "129",
+      "nombre": "buy_condition_0_close",
+      "valor": 1.044,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "buy_condition_0_rsi",
+      "valor": 34,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "buy_condition_0_rsi_1h",
+      "valor": 73,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "132",
+      "nombre": "buy_condition_11_close_1",
+      "valor": 0.115,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "133",
+      "nombre": "buy_condition_11_close_2",
+      "valor": 0.015,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "134",
+      "nombre": "buy_condition_11_rsi",
+      "valor": 49.19,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "135",
+      "nombre": "buy_condition_12_bblower_close",
+      "valor": 0.994,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "136",
+      "nombre": "buy_condition_12_bblower_low",
+      "valor": 0.983,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "buy_condition_12_rsi_1h",
+      "valor": 72.5,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "208",
+      "nombre": "buy_condition_1_rsi_1h",
+      "valor": 69,
+      "nota": "Valor por defecto del parámetro"
+    },
+    {
+      "fuente_lineas": "184",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "Valor por defecto del parámetro"
+    },
+    {
+      "fuente_lineas": "185",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "Valor por defecto del parámetro"
+    },
+    {
+      "fuente_lineas": "186",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "Valor por defecto del parámetro"
+    },
+    {
+      "fuente_lineas": "211",
+      "nombre": "buy_condition_10_rsi",
+      "valor": 40.5,
+      "nota": "Valor por defecto del parámetro"
+    },
+    {
+      "fuente_lineas": "212",
+      "nombre": "buy_condition_10_hist_close",
+      "valor": 0.0012,
+      "nota": "Valor por defecto del parámetro"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: líneas 284-287, la Bollinger de 1h se calcula con el dataframe de 5m y se asigna por índice de fila; según dónde empiece cada serie, una vela de 1h puede recibir datos posteriores (la usa la condición 10, línea 555). Además, líneas 247-248, el stop por código indexa desde el final del dataframe analizado, que en versiones de backtest que lo devuelven completo sería una vela futura."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten.",
+    "La señal de venta asigna 0 y no cierra operaciones: se declara sin salida por señal.",
+    "La condición 13 está habilitada en los parámetros pero no tiene código."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 13 condiciones y la mayoría exige condiciones reales de volumen (media de 48 velas desplazada 48, volumen frente a la vela anterior), fuera del vocabulario (líneas 344-346, 392-393, 409-411, 426-428, 443-445, 459-461, 478-480, 496-498, 513-515, 528, 542-544).",
+    "Las bandas de Bollinger se calculan sobre el precio típico, no sobre el cierre, y no se pueden expresar con el catálogo (línea 293).",
+    "La Bollinger de 1h usa precios de 5m alineados por índice de fila; no está claro qué valor representa (líneas 284-287, 555)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen y su media móvil de 48 velas. PIEZA: Bollinger sobre el precio típico. PIEZA: Bollinger de 1h calculada con precios de 5m alineados por índice. PIEZA: stop personalizado por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bigz04ho2-bigz04ho2-py.00125cd8.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BigZ04HO2/BigZ04HO2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "00125cd82eadac297ad3a62f111ae1ed636c656213da36b1f1b00615e2cb264f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:26:36-04:00"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "nombre": "CombinedBinHAndClucV3: caída bajo la banda inferior (BinHV45 o Cluc)",
+  "descripcion": "Compra en M5 si se cumple cualquiera de dos patrones. A) La banda inferior (40 cierres, 2 desviaciones) de la barra previa es positiva; la distancia media-banda supera el 0,8 % del cierre; el cambio absoluto del cierre supera el 1,75 % del cierre; el tramo cierre-mínimo es menor que la cuarta parte de esa distancia; el cierre queda bajo la banda inferior previa y no sube respecto al anterior. B) El cierre está bajo la EMA 50 y bajo el 98,5 % de la banda inferior (20, 2) del precio típico, y el volumen es menor que 20 veces la media de 30 volúmenes de la barra previa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "25-28,101-114",
+    "descripcion": "Señal de venta, solo con beneficio superior al margen: cierre sobre la banda superior del precio típico en la barra actual y la anterior, y máximo sobre ella en las tres previas a esas.",
+    "parametros": {
+      "sell_profit_offset": 0.001
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21,31-36,52-56",
+    "descripcion": "Stop del 99 %, trailing y stop por código: tras 2200 minutos en pérdida se acerca al 1 % del precio actual; en otro caso devuelve 50 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "minutos": 2200
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "17-19,28",
+    "descripcion": "ROI del 1,8 % desde el minuto 0, ignorado mientras siga activa la señal de compra.",
+    "parametros": {
+      "0": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 36 y 52-56): si han pasado más de 2200 minutos desde la apertura y la operación pierde, stop al 1 % del precio actual; en otro caso, 50 %.",
+      "La salida por señal (líneas 105-111) usa la banda superior de Bollinger (20, 2) sobre el precio típico, que no se puede expresar con el catálogo."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "9-13,60",
+      "nombre": "bb_binh_ventana",
+      "valor": 40,
+      "nota": "Bollinger sobre el cierre, desviación muestral"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "bb_binh_desviaciones",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "bbdelta_factor",
+      "valor": 0.008,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "closedelta_factor",
+      "valor": 0.0175,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "cola_factor",
+      "valor": 0.25,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "bb_cluc_ventana",
+      "valor": 20,
+      "nota": "sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "bb_cluc_desviaciones",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "ema_lenta",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "factor_banda_cluc",
+      "valor": 0.985,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "71",
+      "nombre": "volumen_media_ventana",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "volumen_multiplo",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "menor que las ventanas de 40, 50 y 200 barras que calcula el fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las ventanas móviles son hacia atrás y los desplazamientos de las líneas 63, 81-92 y 106-110 son positivos."
+  },
+  "cambios": [
+    "La salida por señal exige volumen mayor que cero (línea 111): es una guarda de datos y se omite.",
+    "La EMA 200 (línea 74) se calcula pero no interviene en ninguna señal activa."
+  ],
+  "ambiguedades": [
+    "El patrón B usa Bollinger sobre el precio típico (líneas 66-67 y 91), que no se puede expresar con el catálogo; al estar unido con «o» al patrón A, la entrada completa queda sin árbol.",
+    "El patrón B compara el volumen con 20 veces su media de 30 barras desplazada una (líneas 71 y 92); el volumen no está en el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger sobre el precio típico (entrada y salida por señal). PIEZA: volumen y su media móvil en el árbol de entrada. PIEZA: stop personalizado por código según el tiempo abierto y el beneficio.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv3-combinedbinhandcl.6b696745.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV3/CombinedBinHAndClucV3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6b69674564467f3c887e6de1d56afad3de16cc30074cf91cbc6489be39581276",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:30:03-04:00"
+  }
+}

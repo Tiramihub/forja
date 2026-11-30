@@ -1,0 +1,174 @@
+{
+  "nombre": "ROCR por encima de 1,10",
+  "descripcion": "Compra mientras la razón ROCR (precio actual dividido por el de varias velas atrás) supera 1,10, es decir, una subida de más del 10 % en la ventana. El código pide un periodo de 499 con un nombre de argumento que quizá la librería no reconozca. Solo opera en largo, en velas de 1 hora.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "23",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "16",
+      "tipo": "indicador",
+      "nombre": "ROCR",
+      "en_catalogo": false,
+      "parametros": {
+        "period": 499
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "23",
+      "tipo": "constante",
+      "valor": 1.1,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "28-33",
+    "descripcion": "La función de venta marca la columna de salida con una condición vacía; su efecto no queda claro.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "11-12",
+    "descripcion": "Stop del 20 % con trailing activado a la misma distancia.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "7-9",
+    "descripcion": "ROI del 20 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.2
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.2
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.2,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal con condición vacía (líneas 28-33): no se puede escribir como árbol ni saber si marca todas las velas o ninguna."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "16",
+      "nombre": "period (ROCR)",
+      "valor": 499,
+      "nota": "Valor escrito en el código; el parámetro de TA-Lib se llama timeperiod, así que puede que se ignore."
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "umbral ROCR",
+      "valor": 1.1,
+      "nota": "Constante de la condición de compra."
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "trailing_stop",
+      "valor": true,
+      "nota": "Sin trailing_stop_positive: usa la distancia del stoploss."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve ningún acceso a datos futuros; el ROCR (línea 16) y la condición (línea 23) usan solo la vela actual y anteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Línea 16: se pasa period=499 a ta.ROCR, pero el parámetro de TA-Lib es timeperiod; probablemente se ignora y se usa el valor por defecto (10). No está claro si el periodo efectivo es 499 o 10.",
+    "Líneas 28-33: la condición de venta está vacía; no se sabe si marca 'sell' en todas las velas (lo que además podría anular las compras) o en ninguna, y el fichero no fija use_sell_signal."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador ROCR. PIEZA: aclarar el periodo efectivo del ROCR. PIEZA: aclarar la salida por señal de condición vacía.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-justrocr-justrocr-py.0c056ac5.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/JustROCR/JustROCR.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "0c056ac53867e6ea085299c01463ef2b9d0450669e0fc3fdf8afe4d36544740f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:40:43-04:00"
+  }
+}

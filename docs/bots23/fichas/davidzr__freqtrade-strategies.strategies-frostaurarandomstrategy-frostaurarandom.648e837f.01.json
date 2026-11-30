@@ -1,0 +1,187 @@
+{
+  "nombre": "Entrada al azar por umbral de número aleatorio",
+  "descripcion": "A cada vela se le asigna un entero aleatorio uniforme entre 0 y 99, sin semilla. Abre un largo cuando el número de la última vela cerrada es mayor que 76 (23 de los 100 valores posibles). No usa precio ni indicadores de mercado.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "83-93",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "79,87",
+      "tipo": "indicador",
+      "nombre": "random_number",
+      "en_catalogo": false,
+      "parametros": {
+        "minimo": 0,
+        "maximo_exclusivo": 100
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "84",
+      "tipo": "constante",
+      "valor": 76,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "97-107",
+    "descripcion": "Hay salida por señal activada, pero con los valores por defecto pide un número aleatorio menor que 0, que nunca se genera: no se dispara nunca.",
+    "parametros": {
+      "sell_probability": 0,
+      "sell_prediction_delta_direction": "<"
+    }
+  },
+  "stop": {
+    "fuente_lineas": "29-32",
+    "descripcion": "Stop fijo del 23,1 % sin trailing.",
+    "parametros": {
+      "stoploss": -0.231
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "21-26",
+    "descripcion": "ROI mínimo escalonado por tiempo: 34,7 % al entrar, 10,6 % desde el minuto 450, 3,2 % desde el 1169 y 0 % desde el 1624.",
+    "parametros": {
+      "0": 0.347,
+      "450": 0.106,
+      "1169": 0.032,
+      "1624": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.231,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.347
+        },
+        {
+          "minutos": 450,
+          "pct": 0.106
+        },
+        {
+          "minutos": 1169,
+          "pct": 0.032
+        },
+        {
+          "minutos": 1624,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "83",
+      "nombre": "buy_prediction_delta_direction",
+      "valor": ">",
+      "nota": "Valor por defecto del CategoricalParameter; el fichero no define buy_params."
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "buy_probability",
+      "valor": 76,
+      "nota": "Valor por defecto del IntParameter; el fichero no define buy_params."
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "sell_prediction_delta_direction",
+      "valor": "<",
+      "nota": "Valor por defecto; no hay sell_params."
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "sell_probability",
+      "valor": 0,
+      "nota": "Valor por defecto; con '<' la salida por señal nunca se cumple."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: no lee datos futuros, pero la línea 79 vuelve a sortear toda la columna en cada recálculo y la línea 38 permite recalcular sin vela nueva, así que las señales pasadas cambian y no se pueden reproducir."
+  },
+  "cambios": [
+    "El original puede volver a sortear el número en cada ciclo del bot dentro de la misma hora (process_only_new_candles falso); al evaluar al cierre habría un solo sorteo por vela, lo que cambia la frecuencia de entrada en vivo."
+  ],
+  "ambiguedades": [
+    "Línea 79: el número aleatorio se genera sin semilla; la señal de una vela dada no está determinada y cambia en cada ejecución o recálculo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: generador de número aleatorio entero por vela (random_number); es la única pieza que falta, además de resolver que la señal no es reproducible.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-frostaurarandomstrategy-frostaurarandom.648e837f.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/FrostAuraRandomStrategy/FrostAuraRandomStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "648e837f4bd1c197ec40784458a0c0762f849cab7d528b5ba84b4881e74dcc43",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:37:55-04:00"
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "nombre": "BBMod1 nfi7_33: Elder Ray modificado con filtro de volumen",
+  "descripcion": "Compra cuando la EMA96 de la VWMA96 no baja, CTI < -0,88, cierre bajo EMA13 por 0,988, EWO > 6,4, RSI14 < 32 y volumen menor que 2 veces la media de las 4 velas anteriores.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 484-522); con esta única etiqueta, stop de 0,009 entre 0,01 y 0,019 de beneficio.",
+      "custom_sell (líneas 524-575), anulado desde 0,01 con esta única etiqueta."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "746",
+      "nombre": "len_slow_ma",
+      "valor": 96,
+      "nota": "constante"
+    },
+    {
+      "fuente_lineas": "954",
+      "nombre": "multiplo_volumen",
+      "valor": 2.0,
+      "nota": "constante"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: líneas 32-34 y 948-955 usan datos pasados."
+  },
+  "cambios": [
+    "Se aísla de la unión de condiciones."
+  ],
+  "ambiguedades": [
+    "La condición de volumen frente a su media no está en el vocabulario (líneas 670, 954)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición sobre volumen. PIEZA: indicador Elder Ray modificado. PIEZA: indicador CTI. PIEZA: stoploss personalizado por código. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.15",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBMod1/BBMod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58377137842064c9caff61ac42f4ed2dd66f9028721ba4340db77a1dc0b4105b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:56-04:00"
+  }
+}

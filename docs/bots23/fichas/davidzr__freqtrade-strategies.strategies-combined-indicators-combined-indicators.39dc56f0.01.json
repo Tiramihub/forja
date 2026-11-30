@@ -1,0 +1,205 @@
+{
+  "nombre": "Combinada BinHV45 + ClucMay72018 (rebote bajo banda de Bollinger)",
+  "descripcion": "Solo largos, si se cumple cualquiera de dos bloques. A: la banda inferior (40, 2 desviaciones, cierre) previa es positiva; la distancia media-banda supera 0,703 % del cierre; el cambio de cierre supera 1,476 % del cierre; la distancia cierre-mínimo es menor que 0,03632 veces la distancia media-banda; el cierre queda bajo la banda inferior previa y no supera el cierre previo. B: cierre bajo la EMA 50 y bajo 0,98863 veces la banda inferior (20, 2) del precio típico, con volumen menor que 34 veces la media de 30 volúmenes de la vela anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "49-51,79-82",
+    "descripcion": "Vende cuando el cierre supera la media de la banda de Bollinger de 20 periodos del precio típico.",
+    "parametros": {
+      "periodo": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31-37",
+    "descripcion": "Stop fijo del 6,58 % y trailing del 1,98 % que se activa al alcanzar un 3,082 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.0658,
+      "trailing_stop_positive": 0.0198,
+      "trailing_stop_positive_offset": 0.03082
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI del 1,5 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.015
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.0658,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.015
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.0198,
+      "activar_pct": 0.03082,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (cierre por encima de la media de 20 del precio típico, líneas 49-51 y 79-82) no cabe en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "43",
+      "nombre": "periodo_bb_cierre",
+      "valor": 40,
+      "nota": "Bloque A, sobre el cierre"
+    },
+    {
+      "fuente_lineas": "10-14,43",
+      "nombre": "desviaciones_bb_cierre",
+      "valor": 2,
+      "nota": "Desviación típica muestral de pandas"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "factor_bbdelta",
+      "valor": 0.00703,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "factor_closedelta",
+      "valor": 0.01476,
+      "nota": "Fracción del cierre"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "factor_cola",
+      "valor": 0.03632,
+      "nota": "Fracción de la distancia media-banda"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "periodo_bb_tipico",
+      "valor": 20,
+      "nota": "Bloque B y salida, sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "desviaciones_bb_tipico",
+      "valor": 2,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "periodo_ema_lenta",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "factor_banda_inferior",
+      "valor": 0.98863,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "53,70",
+      "nombre": "periodo_media_volumen",
+      "valor": 30,
+      "nota": "La media se toma desplazada una vela"
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "multiplo_volumen",
+      "valor": 34,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las ventanas móviles son hacia atrás y los desplazamientos de las líneas 46, 60, 64, 65 y 70 son positivos. La sustitución de nulos por cero (línea 14) no usa datos posteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 49-51 y 69: el bloque B usa una banda de Bollinger calculada sobre el precio típico, que no se puede expresar con el vocabulario.",
+    "Líneas 53 y 70: el bloque B compara el volumen con 34 veces su media de 30 velas; el volumen no está en el vocabulario. Como los bloques se unen con «o», todo el lado largo queda sin árbol.",
+    "Líneas 10-14: la banda del bloque A usa la desviación típica muestral de pandas; no consta que la de «bollinger» del catálogo sea la misma."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida por señal). PIEZA: volumen y su media móvil como operandos. PIEZA: Bollinger con desviación típica muestral.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combined-indicators-combined-indicators.39dc56f0.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Combined_Indicators/Combined_Indicators.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "39dc56f0be05e4dbfacf08f203b6ad7baa9d8a06cbd1ed5f593799ef26657de9",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:32:17-04:00"
+  }
+}

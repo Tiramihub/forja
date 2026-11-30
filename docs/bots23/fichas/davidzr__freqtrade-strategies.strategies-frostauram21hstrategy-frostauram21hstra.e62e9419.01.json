@@ -1,0 +1,343 @@
+{
+  "nombre": "FrostAura M21: RSI y estocástico lento altos",
+  "descripcion": "Compra en velas de 15 minutos cuando el RSI(14) supera 48, la línea D del estocástico lento supera 79, la línea K supera 77 y el cierre está por encima de un precio mínimo de 0,0000015. Es una condición de estado, solo en largo. Sale por señal cuando RSI, D y K quedan por debajo de 48, 79 y 77, o por la tabla de ROI o el stop.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "98-105",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "100",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "86",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 48,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "101",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "89-90",
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 5,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "d",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 79,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "102",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "89,91",
+          "tipo": "indicador",
+          "nombre": "estocastico",
+          "en_catalogo": true,
+          "parametros": {
+            "k": 5,
+            "d": 3,
+            "lento": 3
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 77,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "103",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "96",
+          "tipo": "constante",
+          "valor": 1.5e-06,
+          "unidad": "precio"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "109-116",
+    "descripcion": "Salida por señal cuando RSI < 48, D < 79 y K < 77.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop fijo del 44,897 %.",
+    "parametros": {
+      "stoploss": -0.44897
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-29",
+    "descripcion": "ROI mínimo escalonado por minutos.",
+    "parametros": {
+      "0": 0.32365,
+      "359": 0.12673,
+      "934": 0.08834,
+      "2090": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.44897,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.32365
+        },
+        {
+          "minutos": 359,
+          "pct": 0.12673
+        },
+        {
+          "minutos": 934,
+          "pct": 0.08834
+        },
+        {
+          "minutos": 2090,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "110-116",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "112",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "86",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 48,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "113",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "89-90",
+              "tipo": "indicador",
+              "nombre": "estocastico",
+              "en_catalogo": true,
+              "parametros": {
+                "k": 5,
+                "d": 3,
+                "lento": 3
+              },
+              "salida": "d",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 79,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "114",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "89,91",
+              "tipo": "indicador",
+              "nombre": "estocastico",
+              "en_catalogo": true,
+              "parametros": {
+                "k": 5,
+                "d": 3,
+                "lento": 3
+              },
+              "salida": "k",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 77,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "86",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib RSI"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "estocastico_k_d_lento",
+      "valor": "5/3/3",
+      "nota": "Valores por defecto de TA-Lib STOCH, con medias simples"
+    },
+    {
+      "fuente_lineas": "100,112",
+      "nombre": "umbral_rsi",
+      "valor": 48,
+      "nota": "Entrada y salida"
+    },
+    {
+      "fuente_lineas": "101,113",
+      "nombre": "umbral_slowd",
+      "valor": 79,
+      "nota": "Entrada y salida"
+    },
+    {
+      "fuente_lineas": "102,114",
+      "nombre": "umbral_slowk",
+      "valor": 77,
+      "nota": "Entrada y salida"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "minimum_coin_price",
+      "valor": 1.5e-06,
+      "nota": "Precio mínimo del cierre"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 86-116 solo usan indicadores causales y la vela actual cerrada."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-frostauram21hstrategy-frostauram21hstra.e62e9419.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/FrostAuraM21hStrategy/FrostAuraM21hStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e62e94197d80ffbf98f67d591241d4a024649c43b2b7c0c68205314dee734f02",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:37:31-04:00"
+  }
+}

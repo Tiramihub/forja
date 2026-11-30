@@ -1,0 +1,269 @@
+{
+  "nombre": "Cruce MACD con cierre previo sobre TEMA",
+  "descripcion": "Compra cuando la línea MACD (12, 26, 9) cruza por encima de su señal en la vela recién cerrada y, en la vela anterior, el cierre estaba por encima de la TEMA de 13 periodos. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "45-46",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "45",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "35-36",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,37",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "46",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "46",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "39,46",
+          "tipo": "indicador",
+          "nombre": "tema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "52-57",
+    "descripcion": "Cierra el largo cuando la señal del MACD cruza por encima de la línea MACD.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "29",
+    "descripcion": "Stop fijo del 3 %.",
+    "parametros": {
+      "stoploss": -0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20-25",
+    "descripcion": "ROI mínimo escalonado: 15 % desde el minuto 10, 6 % desde el 15, 4 % desde el 30 y 0 % desde el 120.",
+    "parametros": {
+      "10": 0.15,
+      "15": 0.06,
+      "30": 0.04,
+      "120": 0.0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.03,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 10,
+          "pct": 0.15
+        },
+        {
+          "minutos": 15,
+          "pct": 0.06
+        },
+        {
+          "minutos": 30,
+          "pct": 0.04
+        },
+        {
+          "minutos": 120,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "55",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "37",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "36",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_rapida",
+      "valor": 12,
+      "nota": "valor por defecto de TA-Lib MACD"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_lenta",
+      "valor": 26,
+      "nota": "valor por defecto de TA-Lib MACD"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "macd_senal",
+      "valor": 9,
+      "nota": "valor por defecto de TA-Lib MACD"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "tema_periodo",
+      "valor": 13,
+      "nota": "sobre el cierre"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "stoploss",
+      "valor": -0.03,
+      "nota": "la configuración podría sobrescribirlo"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; MACD y TEMA son causales y el único desplazamiento es shift(1), hacia atrás (línea 46)."
+  },
+  "cambios": [
+    "La fuente no fija use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal: se toman los valores por defecto de freqtrade (salida por señal activa, sin exigir beneficio, sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-macd-tri-ema-macd-tri-ema-py.4c459d41.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MACD_TRI_EMA/MACD_TRI_EMA.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4c459d412a21b8335672ba7e6b2fc2761d823bafe90eac0f153ace459c254f0d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:42:14-04:00"
+  }
+}

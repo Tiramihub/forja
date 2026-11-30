@@ -1,0 +1,253 @@
+{
+  "nombre": "CombinedBinHAndClucV8XH: cinco compras en caída (BinH, Cluc y variantes)",
+  "descripcion": "Solo largos en 5m. Compra si se cumple cualquiera de cinco bloques: (1) tendencia EMA alcista en 5m y 1h y cierre bajo la banda inferior Bollinger 40 previa, con salto y cola acotados; (2) tendencia alcista, cierre bajo EMA50 y bajo 0,917 por la banda inferior Bollinger 20 del precio típico, con volumen limitado; (3) cierre bajo SMA5, canal SSL de 1h alcista y RSI 5m muy por debajo del RSI 1h; (4) SMA200 subiendo, RSI 1h alto y RSI y MFI bajos; (5) EMA12 muy por debajo de EMA26 y cierre bajo la banda inferior, con filtro de volumen. Casi todos limitan además la caída desde aperturas máximas recientes.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "250-272,451-477",
+    "descripcion": "Salida por señal (cuatro cierres seguidos sobre la banda superior Bollinger 20 del precio típico, o RSI mayor que 72,19), solo con beneficio, más una salida personalizada por tramos de beneficio, RSI, SMA200 y retroceso.",
+    "parametros": {
+      "sell_rsi_main": 72.19,
+      "sell_profit_offset": 0.001
+    }
+  },
+  "stop": {
+    "fuente_lineas": "106,125,227-248",
+    "descripcion": "Stop fijo del 99 % (en la práctica desactivado) y stop personalizado que se ajusta al 1 % del precio actual según antigüedad, pérdida e indicadores.",
+    "parametros": {
+      "stoploss": -0.99,
+      "sell_custom_stoploss_1": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "102-104",
+    "descripcion": "ROI de un solo escalón al 1000 %, inalcanzable en la práctica.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal no cabe: usa la banda superior de Bollinger 20 sobre el precio típico en las cuatro últimas velas, en alternativa con RSI(14) mayor que 72,19 (líneas 310-314 y 454-469).",
+      "custom_stoploss: pone el stop al 1 % si la operación pierde y lleva más de 280 minutos abierta (líneas 234-235).",
+      "custom_stoploss: pone el stop al 1 % si la pérdida supera el 5 % y la SMA200 desciende en 5m y en 1h (líneas 236-239).",
+      "custom_stoploss: con resultado entre -5 % y 0, pone el stop al 1 % si la SMA200 desciende, el cierre supera la banda media y el RSI es mayor que 39,84 (líneas 242-247).",
+      "custom_sell: sale con beneficio mayor que 14, 8, 4 o 1 % si el RSI está por debajo de 58, 56, 50 o 50 respectivamente (líneas 256-263).",
+      "custom_sell: sale con beneficio entre 0 y 4 % si la SMA200 de 5m desciende (líneas 264-265).",
+      "custom_sell: dos salidas por retroceso (beneficio entre 10 y 40 %, o entre 2 y 10 %) que comparan la diferencia de precio máximo menos precio de entrada, dividida por 100, con el beneficio más 0,03 o 0,015 (líneas 267-270)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "72,360",
+      "nombre": "buy_dip_threshold_1",
+      "valor": 0.12,
+      "nota": "De buy_params. Caída máxima desde la mayor apertura de 2 velas."
+    },
+    {
+      "fuente_lineas": "73,361",
+      "nombre": "buy_dip_threshold_2",
+      "valor": 0.28,
+      "nota": "De buy_params. Igual con 12 velas."
+    },
+    {
+      "fuente_lineas": "74,399",
+      "nombre": "buy_dip_threshold_3",
+      "valor": 0.36,
+      "nota": "De buy_params. Igual con 144 velas."
+    },
+    {
+      "fuente_lineas": "63,364",
+      "nombre": "buy_bb40_bbdelta_close",
+      "valor": 0.039,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "64,365",
+      "nombre": "buy_bb40_closedelta_close",
+      "valor": 0.02,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "65,366",
+      "nombre": "buy_bb40_tail_bbdelta",
+      "valor": 0.239,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "61,384",
+      "nombre": "buy_bb20_close_bblowerband",
+      "valor": 0.917,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "62,385-386",
+      "nombre": "buy_bb20_volume",
+      "valor": 32,
+      "nota": "De buy_params. Multiplicador del volumen medio de 30 velas."
+    },
+    {
+      "fuente_lineas": "70,401",
+      "nombre": "buy_rsi_diff",
+      "valor": 49.29,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "67,415",
+      "nombre": "buy_min_inc",
+      "valor": 0.01,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "69,416",
+      "nombre": "buy_rsi_1h",
+      "valor": 66.97,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "68,417",
+      "nombre": "buy_rsi",
+      "valor": 35.74,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "66,418",
+      "nombre": "buy_mfi",
+      "valor": 37.77,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "76,432",
+      "nombre": "buy_volume_1",
+      "valor": 2.0,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "75,435",
+      "nombre": "buy_ema_open_mult_1",
+      "valor": 0.02,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "81,466",
+      "nombre": "sell_rsi_main",
+      "valor": 72.19,
+      "nota": "De sell_params."
+    },
+    {
+      "fuente_lineas": "82,246",
+      "nombre": "sell_rsi_parachute",
+      "valor": 39.84,
+      "nota": "De sell_params."
+    },
+    {
+      "fuente_lineas": "92,236",
+      "nombre": "sell_custom_stoploss_1",
+      "valor": -0.05,
+      "nota": "De sell_params."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. El par de 1h se une con merge_informative_pair (líneas 343-344), el relleno del canal SSL es hacia delante (línea 49), los desplazamientos son positivos y el iloc[-1] de las salidas personalizadas (líneas 231 y 253) es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que 0 se omiten como guardas de datos (líneas 369, 402, 419, 439, 460, 468).",
+    "Las bandas de Bollinger de qtpylib usan desviación muestral; hay que comprobarlo frente al indicador del catálogo (líneas 302 y 310-311)."
+  ],
+  "ambiguedades": [
+    "Los bloques 2 y 5 tienen condiciones reales sobre el volumen frente a su media, que no están en el vocabulario (líneas 385-386 y 432); por eso la entrada completa queda sin árbol.",
+    "La banda inferior de Bollinger 20 se calcula sobre el precio típico, no sobre el cierre, y no se puede expresar con el catálogo (líneas 310-312, 384 y 437).",
+    "El canal SSL de 1h (longitud 20, medias de máximos y mínimos desplazadas por ATR 14, con estado arrastrado) no está en el catálogo (líneas 42-52, 295-297 y 393).",
+    "La SMA200 de 1h se compara con su valor 16 filas atrás de la tabla de 5m, es decir 16 velas de 5 minutos y no 16 velas de 1h (línea 409)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición sobre volumen frente a su media. PIEZA: Bollinger sobre precio típico. PIEZA: indicador SSL Channels. PIEZA: desplazamiento en velas base sobre una serie de otra temporalidad. PIEZA: salida personalizada por código (custom_sell). PIEZA: stop personalizado por código (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv8xh-combinedbinhand.c31f2e1a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV8XH/CombinedBinHAndClucV8XH.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c31f2e1a690ff03d2020b0755754bfe070fece8b44692fa02ed0cf7ce7b745cf",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:31:45-04:00"
+  }
+}

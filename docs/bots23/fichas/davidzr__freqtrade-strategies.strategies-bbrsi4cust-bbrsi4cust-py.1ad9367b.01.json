@@ -1,0 +1,167 @@
+{
+  "nombre": "Mínimo perfora la banda inferior de Bollinger (precio típico) con +DI alto",
+  "descripcion": "Compra en la vela cerrada en la que el mínimo pasa a quedar por debajo de la banda inferior de Bollinger (20 barras, 1 desviación, calculada sobre el precio típico), siempre que el indicador direccional positivo (+DI) sea mayor que 20. Solo opera en largo. El RSI se calcula, pero no interviene en la entrada.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "30-34,140-172",
+    "descripcion": "Salida por señal cuando el máximo cruza hacia arriba la media de Bollinger del precio típico. Además, una salida personalizada compara el precio actual con esa media. El ROI es del 0,3 % desde el minuto 0.",
+    "parametros": {
+      "sell_bb": 1,
+      "ventana": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38",
+    "descripcion": "Stop fijo del 10 %.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "30-34",
+    "descripcion": "ROI mínimo del 0,3 % desde el inicio de la operación.",
+    "parametros": {
+      "0": 0.003
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.003
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (el máximo cruza hacia arriba la media de 20 barras del precio típico, con volumen mayor que 0; líneas 119-121 y 145-149) no se expresa en el árbol porque esa media de Bollinger no se calcula sobre el cierre.",
+      "custom_exit (líneas 154-172) intenta cerrar cuando el precio actual cruza hacia arriba la media de la última vela analizada. Pasa dos valores sueltos a una función de cruce pensada para series, así que su comportamiento real es dudoso."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "59,114",
+      "nombre": "buy_bb",
+      "valor": 1,
+      "nota": "Desviaciones de la banda de entrada; valor default del IntParameter, no hay buy_params"
+    },
+    {
+      "fuente_lineas": "60,132",
+      "nombre": "buy_di",
+      "valor": 20,
+      "nota": "Umbral de +DI; valor default del IntParameter"
+    },
+    {
+      "fuente_lineas": "62,119",
+      "nombre": "sell_bb",
+      "valor": 1,
+      "nota": "Desviaciones de las bandas de salida; valor default del IntParameter, no hay sell_params"
+    },
+    {
+      "fuente_lineas": "114,119",
+      "nombre": "ventana_bollinger",
+      "valor": 20,
+      "nota": "Ventana de las bandas, sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "106",
+      "nombre": "periodo_plus_di",
+      "valor": 14,
+      "nota": "No se pasa en el código; es el valor por defecto de TA-Lib para PLUS_DI"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El .iloc[-1] de la línea 163 está en custom_exit y toma la última vela disponible en ese momento; la entrada y los indicadores no usan datos futuros."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que 0 (líneas 134 y 146).",
+    "process_only_new_candles es falso (línea 50); la señal se evalúa una vez por vela cerrada."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger de la entrada se calcula sobre el precio típico y no sobre el cierre (línea 114): no se puede expresar con el bollinger del catálogo, así que el árbol de entrada queda vacío.",
+    "La media de Bollinger usada en la salida también es sobre el precio típico (líneas 119-121 y 145)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: bandas de Bollinger sobre el precio típico (para la entrada y la salida por señal). PIEZA: salida personalizada por código (custom_exit).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsi4cust-bbrsi4cust-py.1ad9367b.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSI4cust/BBRSI4cust.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1ad9367b43fbf398c6ab05e4bf5d5cd122baa27b0dff8f87a6d255004b740cce",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:21:46-04:00"
+  }
+}

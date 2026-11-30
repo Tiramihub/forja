@@ -1,0 +1,209 @@
+{
+  "nombre": "FrostAura M3 15m: cierre bajo la banda inferior de 3 desviaciones",
+  "descripcion": "Solo largos en velas de 15 minutos. Compra cuando, en la vela cerrada, el RSI(14) supera 22, la línea K del estocástico lento (5, 3, 3) está por debajo de la D y el cierre queda bajo la banda inferior de Bollinger (20 periodos, 3 desviaciones) calculada sobre el precio típico. Exige además un precio de cierre mayor que 0,0000015. La banda sobre precio típico no cabe en el vocabulario, por lo que no se escribe el árbol de entrada.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "132-139",
+    "descripcion": "Vende cuando K está por debajo de D, el RSI supera 72 y el cierre está por encima de la banda media de Bollinger (20) del precio típico.",
+    "parametros": {
+      "rsi_minimo": 72,
+      "periodo_banda": 20
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop fijo del 41,114 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.41114
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-29",
+    "descripcion": "ROI mínimo por tiempo: 18,418 % al entrar, 10,736 % a los 36 min, 2,998 % a los 91 min y 0 % a los 438 min.",
+    "parametros": {
+      "0": 0.18418,
+      "36": 0.10736,
+      "91": 0.02998,
+      "438": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.41114,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.18418
+        },
+        {
+          "minutos": 36,
+          "pct": 0.10736
+        },
+        {
+          "minutos": 91,
+          "pct": 0.02998
+        },
+        {
+          "minutos": 438,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos compara el cierre con la banda media de Bollinger del precio típico (media de 20 del precio típico), que no cabe en el vocabulario (líneas 94-96 y 135-137)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "117,126",
+      "descripcion": "Precio de cierre mínimo de la moneda para permitir la compra; forma parte de la condición de entrada.",
+      "parametros": {
+        "minimum_coin_price": 1.5e-06
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "86",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib RSI"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "rsi_minimo_compra",
+      "valor": 22,
+      "nota": "Umbral de entrada"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "estocastico_k",
+      "valor": 5,
+      "nota": "fastk por defecto de TA-Lib STOCH"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "estocastico_lento",
+      "valor": 3,
+      "nota": "slowk por defecto de TA-Lib STOCH (media simple)"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "estocastico_d",
+      "valor": 3,
+      "nota": "slowd por defecto de TA-Lib STOCH (media simple)"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "104-105,125",
+      "nombre": "bb_desviaciones_compra",
+      "valor": 3,
+      "nota": "Banda inferior usada en la entrada"
+    },
+    {
+      "fuente_lineas": "117",
+      "nombre": "minimum_coin_price",
+      "valor": 1.5e-06,
+      "nota": "Precio mínimo de cierre"
+    },
+    {
+      "fuente_lineas": "136",
+      "nombre": "rsi_minimo_venta",
+      "valor": 72,
+      "nota": "Umbral de la salida por señal"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; RSI, estocástico y bandas móviles usan solo la vela actual y las anteriores (líneas 84-114), sin desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (líneas 94-112); la condición de entrada de la línea 125 no se puede expresar con el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (banda inferior de 3 desviaciones en la entrada y banda media en la salida por señal); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-frostauram315mstrategy-frostauram315mst.10bba7a0.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/FrostAuraM315mStrategy/FrostAuraM315mStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "10bba7a00490c0301db8c22ae50218e0d942efd502eb7ac51e4f512f937d7c81",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:37:49-04:00"
+  }
+}

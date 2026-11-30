@@ -1,0 +1,245 @@
+{
+  "nombre": "CBPete9: compra de caídas con diez señales alternativas (5m y 1h)",
+  "descripcion": "Solo largos; basta una de diez señales, con Bollinger(20,2) sobre precio típico, RSI14 y EMA en 5m y 1h. 1: cierre sobre EMA200 de 5m y 1h y bajo 0,99×banda inferior. 2: cierre sobre EMA200 y bajo 0,982×banda. 3: sobre EMA200 1h, bajo la banda, RSI<14,2. 4: RSI 1h<16,5 y bajo la banda. 5-7: EMA26−EMA12 mayor que 2 % (6: 3 %) de la apertura y antes mayor que 1 %; 5 y 6 bajo la banda; 5 con EMA200; 7 con RSI 1h<15. 8: RSI 1h<20 y RSI<28. 9: RSI 1h<35 y RSI<10. 10: cierre bajo EMA5, canal SSL 1h alcista, EMA50>EMA200 en 1h y RSI inferior al de 1h menos 43,276. Las señales 1-9 filtran además por volumen.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "71-75,83,89-92,162-190,379-387",
+    "descripcion": "ROI escalonado, trailing y stoploss personalizado; la señal de venta (cierre sobre 1,01×banda media) está desactivada.",
+    "parametros": {
+      "use_sell_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "77,95,162-190",
+    "descripcion": "Stop fijo del 99 % (en la práctica desactivado) y stoploss personalizado que puede apretarlo al 1 % en operaciones perdedoras de más de 50 minutos.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "71-75",
+    "descripcion": "ROI: 2,8 % al inicio, 1,8 % desde el minuto 10 y 0,5 % desde el 40.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "40": 0.005
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.003,
+      "activar_pct": 0.0187,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 162-190): con pérdida o beneficio nulo y más de 50 minutos abierta, toma una vela pasada según el tiempo transcurrido y, si el precio actual por 1,015 queda bajo su apertura, o si el índice no existe, fija un stop del 1 %."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "115-124",
+      "nombre": "buy_condition_1_enable a buy_condition_10_enable",
+      "valor": true,
+      "nota": "De buy_params; las diez señales están activas"
+    },
+    {
+      "fuente_lineas": "114,132",
+      "nombre": "buy_condition_0_enable",
+      "valor": false,
+      "nota": "De buy_params; no hay ninguna condición 0 en la entrada"
+    },
+    {
+      "fuente_lineas": "144",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.99,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "buy_volume_drop_1",
+      "valor": 4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "153",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "156",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "157",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "160",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "57-66,208",
+      "nombre": "SSL longitud (1h)",
+      "valor": 20,
+      "nota": "Medias de máximos y mínimos más y menos ATR14"
+    },
+    {
+      "fuente_lineas": "229",
+      "nombre": "sma_5",
+      "valor": 5,
+      "nota": "Pese al nombre, se calcula como EMA"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. El par de 1h se une con merge_informative_pair (línea 240), el ffill del canal SSL (línea 63) solo arrastra valores pasados y el iloc negativo de custom_stoploss (línea 179) lee una vela ya existente del dataframe analizado."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite (líneas 262, 275, 287, 298, 314, 326, 340, 351, 362, 372)."
+  ],
+  "ambiguedades": [
+    "Las señales 1 a 9 comparan el volumen con el de la vela anterior o su media de 30 con la de 30 velas atrás (líneas 259-260, 272-273, 286, 297, 312-313, 325, 338-339, 349-350, 360-361): el volumen no está en el vocabulario, y como la entrada es la unión de las diez señales el árbol largo queda en null.",
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (línea 216); las usan las señales 1 a 6 y no se pueden expresar con el indicador del catálogo.",
+    "La señal 10 usa un canal SSL propio en 1h, con estado arrastrado entre barras (líneas 57-66, 208-210, 369), que no está en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen y su media móvil. PIEZA: Bollinger sobre el precio típico. PIEZA: indicador canal SSL con ATR. PIEZA: stoploss personalizado por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cbpete9-cbpete9-py.590f9240.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CBPete9/CBPete9.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "590f9240d3b9b4f5103da30525640a254ebf870477b684ea51430ffb4d372371",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:55-04:00"
+  }
+}

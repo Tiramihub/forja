@@ -1,0 +1,397 @@
+{
+  "nombre": "Doble cruce MACD y SMA 6/14 bajo la SMA 26",
+  "descripcion": "Compra cuando, en la misma vela cerrada, la línea MACD cruza por encima de su señal y la SMA de 6 cruza por encima de la SMA de 14, estando la SMA de 26 todavía por encima de la SMA de 6. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "62-69",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "64",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "47-48",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "47,49",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "65",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "43,53",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 6
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "44,55",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "66",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "45,54",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 26
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "43,53",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 6
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "20-26,72-82",
+    "descripcion": "Salida por señal: MACD cruza bajo su señal y SMA 6 cruza bajo SMA 14 en la misma vela, con la SMA 26 por debajo de ambas. Además, tabla de ROI y trailing.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "29-35",
+    "descripcion": "Stop fijo del 3 % y trailing del 14,55 % que se activa al alcanzar un 15,434 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.03,
+      "trailing_stop_positive": 0.1455,
+      "trailing_stop_positive_offset": 0.15434
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20-26",
+    "descripcion": "ROI escalonado desde el 15,825 % hasta 0 a los 120 minutos.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.03,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.15825
+        },
+        {
+          "minutos": 28,
+          "pct": 0.08491
+        },
+        {
+          "minutos": 45,
+          "pct": 0.04
+        },
+        {
+          "minutos": 88,
+          "pct": 0.0194
+        },
+        {
+          "minutos": 120,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.1455,
+      "activar_pct": 0.15434,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "72-82",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "75",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "47-48",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "47,49",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "76",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "53",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 6
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "55",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "77",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "54",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 26
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "53",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 6
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "78",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "54",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 26
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "55",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "43",
+      "nombre": "SMA6",
+      "valor": 6,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "SMA14",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "SMA26",
+      "valor": 26,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "MACD rapida",
+      "valor": 12,
+      "nota": "Valor por defecto de TA-Lib; el código no pasa parámetros"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "MACD lenta",
+      "valor": 26,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "MACD senal",
+      "valor": 9,
+      "nota": "Valor por defecto de TA-Lib"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 47-81 usan solo MACD, SMA y cruces con la vela actual y anteriores."
+  },
+  "cambios": [
+    "El fichero no define las opciones de la salida por señal; se toman los valores por defecto de freqtrade (salida por señal activa, no solo con beneficio, sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-macd-triple-ma-macd-triple-ma-py.19fb2fe6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MACD_TRIPLE_MA/MACD_TRIPLE_MA.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "19fb2fe6b462f0f2f7f7a7a6caf7832c5950baf3cff3f81f436e6ca4c22960d4",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:42:11-04:00"
+  }
+}

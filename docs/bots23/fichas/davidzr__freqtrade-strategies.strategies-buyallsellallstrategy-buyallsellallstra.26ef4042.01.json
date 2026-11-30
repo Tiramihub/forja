@@ -1,0 +1,143 @@
+{
+  "nombre": "Compra al azar y venta inmediata",
+  "descripcion": "En cada vela de 5 minutos decide la compra larga con un sorteo al azar entre 0 y 1, sin mirar precio ni indicadores. Una salida personalizada ordena cerrar cualquier operación abierta en cuanto se consulta, siempre que haya datos analizados.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "23-34",
+    "descripcion": "La salida personalizada devuelve verdadero siempre que exista la última vela, así que cierra la posición en la primera comprobación. La columna de venta queda siempre en cero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "9",
+    "descripcion": "Stop fijo del 25 %.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.25,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell cierra toda operación abierta en cuanto se evalúa, sin condición de precio ni de beneficio (líneas 27-34)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "9",
+      "nombre": "stoploss",
+      "valor": -0.25,
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "10",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "use_sell_signal",
+      "valor": true,
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "sell_profit_only",
+      "valor": false,
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "ignore_roi_if_buy_signal",
+      "valor": false,
+      "nota": "Atributo de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se usan datos futuros; el iloc[-1] de la línea 31 está en la salida personalizada y es la vela actual. La columna aleatoria de la línea 20 no es reproducible y cambia en cada recálculo, pero no por mirar adelante."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada es un sorteo aleatorio sin semilla (línea 20): no cabe en el vocabulario de condiciones y no es reproducible.",
+    "El fichero no define minimal_roi (líneas 8-14): si hubiera un objetivo, vendría de la configuración y no consta."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: entrada aleatoria por vela. PIEZA: salida personalizada por código que cierra de inmediato.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-buyallsellallstrategy-buyallsellallstra.26ef4042.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BuyAllSellAllStrategy/BuyAllSellAllStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "26ef4042d8ca097aa8e2925716eb308e43e1515313b058b7953fdc8873e2320f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:30-04:00"
+  }
+}

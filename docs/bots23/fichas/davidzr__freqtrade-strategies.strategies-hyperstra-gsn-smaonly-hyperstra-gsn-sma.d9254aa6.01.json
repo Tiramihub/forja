@@ -1,0 +1,352 @@
+{
+  "nombre": "HyperStra GSN: medias simples normalizadas con toda la serie",
+  "descripcion": "Compra en M5 cuando se cumplen a la vez tres condiciones sobre medias simples reescaladas de 0 a 1 con el mínimo y el máximo de toda la serie cargada: el cociente entre la SMA 5 y la SMA 110 reescaladas es menor que 0,3; la SMA 5 reescalada es menor que 0,5; y el cociente entre la SMA 55 y la SMA 100 reescaladas es menor que 0,9. No opera en corto. La salida por señal combina igualdad, cruce y orden entre medias simples sin reescalar.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "55-68,72-77,247-276",
+    "descripcion": "Tabla ROI por minutos y señal de venta: SMA 50 igual a SMA 15, SMA 50 cruzando al alza la SMA 110 y SMA 110 no mayor que SMA 5, todo en la misma vela.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "80",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "72-77",
+    "descripcion": "ROI escalonado: 28,8 % al inicio, 10,1 % a los 81 min, 4,9 % a los 170 min y 0 a los 491 min.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.288
+        },
+        {
+          "minutos": 81,
+          "pct": 0.101
+        },
+        {
+          "minutos": 170,
+          "pct": 0.049
+        },
+        {
+          "minutos": 491,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "247-276",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "283-284",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "55-57,283-284",
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 50
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 15
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "55-57,283-284",
+                "op": "menor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 50
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 15
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "60-62,292-293",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 50
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 110
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "65-67,289-290",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 110
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 5
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "94-100",
+      "descripcion": "Protección StoplossGuard: tras un stop en las últimas 2 velas, se detiene la operativa en todos los pares durante 12 velas.",
+      "parametros": {
+        "lookback_period_candles": 2,
+        "trade_limit": 1,
+        "stop_duration_candles": 12,
+        "only_per_pair": false
+      }
+    },
+    {
+      "fuente_lineas": "101-104",
+      "descripcion": "Periodo de enfriamiento de 2 velas.",
+      "parametros": {
+        "stop_duration_candles": 2
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "buy_1_indicator",
+      "valor": 5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "buy_1_indicator_sec",
+      "valor": 110,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "buy_1_operator",
+      "valor": "normalized_devided_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "40",
+      "nombre": "buy_1_real_number",
+      "valor": 0.3,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "buy_2_indicator",
+      "valor": 5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "buy_2_indicator_sec",
+      "valor": 6,
+      "nota": "de buy_params; el operador elegido no lo usa"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "buy_2_operator",
+      "valor": "normalized_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "buy_2_real_number",
+      "valor": 0.5,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "buy_3_indicator",
+      "valor": 55,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "buy_3_indicator_sec",
+      "valor": 100,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "buy_3_operator",
+      "valor": "normalized_devided_smaller_n",
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "buy_3_real_number",
+      "valor": 0.9,
+      "nota": "de buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: líneas 327-329, la normalización usa el mínimo y el máximo de toda la columna, incluidas velas posteriores a la evaluada; la usan las tres condiciones de compra (líneas 307-317)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite (líneas 211 y 249)."
+  ],
+  "ambiguedades": [
+    "La entrada no cabe en el vocabulario: las tres condiciones reescalan las medias con el mínimo y el máximo de toda la serie cargada (líneas 307-317 y 327-329), cuyo resultado depende del tramo de datos y de velas futuras."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mínimo-máximo sobre toda la serie (es la única; además mira el futuro).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-hyperstra-gsn-smaonly-hyperstra-gsn-sma.d9254aa6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/HyperStra_GSN_SMAOnly/HyperStra_GSN_SMAOnly.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d9254aa62eb976592a5d5cc5320b2cc1fadb3d88d52432653de23213c8516b9f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:38:40-04:00"
+  }
+}

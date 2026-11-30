@@ -1,0 +1,596 @@
+{
+  "nombre": "Machete offset: retroceso bajo EMA con EWO positivo",
+  "descripcion": "Compra en M5 cuando la SMA(9) está bajo la EMA(14), el RSI(4) está entre 4 y 35 (sin incluirlos) y por debajo del RSI(20), el RSI(14) es menor que 45, el cierre está más de un 3 % bajo la EMA(14) y el oscilador EWO (diferencia EMA50 menos EMA200, en porcentaje del mínimo de la vela) supera 2,327. Es el modo de entrada activo por defecto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "285-297",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "289",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "188",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "36,191-192",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "290",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "197",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 4
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "198",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "291",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "197",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 4
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 35,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "292",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "197",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 4
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 4,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "293",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "189,545-550",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": "99,547",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 50
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "100,548",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 200
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "549",
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          }
+        },
+        "b": {
+          "fuente_lineas": "34,101",
+          "tipo": "constante",
+          "valor": 2.327,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "294",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 14
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0.97,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "295",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "199",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,102",
+          "tipo": "constante",
+          "valor": 45,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "320-345,388-447",
+    "descripcion": "Salida por señal basada en SSL, Ichimoku H1 y medias M5, más un ROI dinámico por código.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "68",
+    "descripcion": "Stop fijo del 5 %",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65,388-447",
+    "descripcion": "Tabla de ROI modificada en ejecución según la tendencia H1",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.279
+        },
+        {
+          "minutos": 92,
+          "pct": 0.109
+        },
+        {
+          "minutos": 245,
+          "pct": 0.059
+        },
+        {
+          "minutos": 561,
+          "pct": 0.02
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "320-343",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "322",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "225-226,519-534",
+              "tipo": "indicador",
+              "nombre": "SSLChannels_ATR",
+              "en_catalogo": false,
+              "parametros": {
+                "longitud": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslDown",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            },
+            "b": {
+              "fuente_lineas": "225-227,519-534",
+              "tipo": "indicador",
+              "nombre": "SSLChannels_ATR",
+              "en_catalogo": false,
+              "parametros": {
+                "longitud": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslUp",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            }
+          },
+          {
+            "fuente_lineas": "323-337",
+            "op": "o",
+            "args": [
+              {
+                "fuente_lineas": "324",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": "214,216",
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "tenkan",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": "214,217",
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "325",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "328-335",
+                "op": "y",
+                "args": [
+                  {
+                    "fuente_lineas": "330",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "sma",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 9
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  },
+                  {
+                    "fuente_lineas": "331",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "producto",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 24
+                        },
+                        "salida": null,
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "constante",
+                        "valor": 0.995,
+                        "unidad": "ninguna"
+                      }
+                    }
+                  },
+                  {
+                    "fuente_lineas": "334",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 4
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 20
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI dinámico que sustituye a min_roi_reached (líneas 388-447): con tendencia H1 (RMI, SSL o velas) el objetivo se anula; tras un retroceso de 0,01 desde el máximo pasa a ser el beneficio actual dividido entre 1,5; sin tendencia usa la tabla, con la duración contada en bloques de 120 segundos (los escalones tardan el doble)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "36,103",
+      "nombre": "base_nb_candles_buy",
+      "valor": 14,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "34,101",
+      "nombre": "ewo_high",
+      "valor": 2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "35,102",
+      "nombre": "rsi_buy",
+      "valor": 45,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "constante de clase"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "constante de clase"
+    },
+    {
+      "fuente_lineas": "294",
+      "nombre": "factor_descuento_ema",
+      "valor": 0.97,
+      "nota": "literal en la condición; low_offset (0.965) no se usa"
+    },
+    {
+      "fuente_lineas": "54,105",
+      "nombre": "base_nb_candles_sell",
+      "valor": 24,
+      "nota": "de sell_params; salida"
+    },
+    {
+      "fuente_lineas": "56,107",
+      "nombre": "high_offset_2",
+      "valor": 0.995,
+      "nota": "de sell_params; salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: la entrada no mira el futuro; en backtest el ROI dinámico lee con .loc[current_time] (líneas 402-404) datos H1 de la vela M5 aún en curso. chikou_span (línea 215) es una serie adelantada, pero no entra en ninguna señal."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 en entrada y salida.",
+    "custom_stoploss está definido pero desactivado (use_custom_stoploss = False, línea 76).",
+    "En la salida, los cruces H1 se calculan en el original sobre las columnas fusionadas en M5, por lo que solo se cumplen en la vela M5 en que aparece el nuevo valor H1."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ROI dinámico por código (min_roi_reached sobrescrito). PIEZA: indicador SSL con canales ATR (salida por señal).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-machetev8brallimod2-machetev8brallimod2.1cddafe6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MacheteV8bRallimod2/MacheteV8bRallimod2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1cddafe6cb5c1abf0f1038016f0d3df5803801ce137cb64d351d9b01cdcc9a1c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:23-04:00"
+  }
+}

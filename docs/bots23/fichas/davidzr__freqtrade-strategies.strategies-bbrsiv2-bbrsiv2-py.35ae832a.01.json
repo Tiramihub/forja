@@ -1,0 +1,235 @@
+{
+  "nombre": "BBRSIv2: rebote de RSI bajo la banda inferior de Bollinger",
+  "descripcion": "Solo largos, con dos disparadores alternativos. Primero: el RSI(14) cruza hacia arriba el nivel 35 y el cierre está por debajo de la banda inferior de Bollinger (20, 2) calculada sobre el precio típico. Segundo: el RSI está por debajo de 23, la TEMA(9) del cierre está bajo esa misma banda inferior y la TEMA es mayor que en la vela anterior. Basta con que se cumpla uno de los dos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "34-36,100,147-161",
+    "descripcion": "Salida por señal si el RSI(14) supera 70 o si el máximo de la vela supera el mayor cierre de las últimas 60 velas; solo se admite con beneficio por encima del 1 %.",
+    "parametros": {
+      "rsi_salida": 70,
+      "velas_maximo_cierre": 60,
+      "margen_beneficio": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31,38,68-84",
+    "descripcion": "Stop fijo del 99 % y un stop personalizado que, según el beneficio alcanzado, sigue al precio a distancias del 5 %, 3 %, 2 % o 1 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "use_custom_stoploss": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI único del 30 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.3
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.3
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "147-161",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "147",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "87",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 70,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "151",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "100",
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 60,
+              "desplazamiento": 0
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 38 y 68-84): con beneficio superior al 3 %, 6 %, 10 % o 20 % coloca el stop a un 1 %, 2 %, 3 % o 5 % del precio actual. Por debajo del 3 % devuelve 1 en backtest (sin efecto práctico) y 0.001 en real o simulado, es decir, el comportamiento depende del modo de ejecución."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "RSI de talib"
+    },
+    {
+      "fuente_lineas": "90",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre precio típico"
+    },
+    {
+      "fuente_lineas": "90",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Bollinger sobre precio típico"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "tema_periodo",
+      "valor": 9,
+      "nota": "TEMA del cierre"
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "rsi_cruce_entrada",
+      "valor": 35,
+      "nota": "Primer disparador"
+    },
+    {
+      "fuente_lineas": "121",
+      "nombre": "rsi_sobreventa",
+      "valor": 23,
+      "nota": "Segundo disparador"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "rsi_salida",
+      "valor": 70,
+      "nota": "Salida por señal"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "velas_maximo_cierre",
+      "valor": 60,
+      "nota": "Ventana del mayor cierre usado en la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; las ventanas de 60 velas (líneas 100-103) son hacia atrás y el desplazamiento de la línea 123 es de una vela anterior."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero del segundo disparador (línea 124)."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger se calcula sobre el precio típico (línea 90) y el vocabulario solo ofrece la del cierre. La usan los dos disparadores (líneas 115 y 122), así que la entrada larga no se puede expresar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger sobre precio típico. PIEZA: stop personalizado por código, escalonado según el beneficio.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsiv2-bbrsiv2-py.35ae832a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSIv2/BBRSIv2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "35ae832a078229ab3f97fd9c7111f027b7ddec96898e60dc272875d0a684d82b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:22:56-04:00"
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "nombre": "Dracula: rebote en banda inferior sobre soporte dinámico (1m)",
+  "descripcion": "Solo largos, con dos variantes unidas por O. Ambas exigen flujo de dinero de Chaikin (20) positivo, vela actual alcista, cierre anterior sobre la EMA(150), ancho relativo de Bollinger(20) mayor que 0,035 y que en las últimas 10 velas la EMA(150) no haya superado al cierre en más de un 7 %. La primera pide además que la vela anterior sea bajista, que su mínimo perfore la banda inferior calculada sobre mínimos y que su cierre no quede bajo el soporte de dos velas atrás. La segunda pide la perforación en la vela actual y que su apertura no quede bajo ese soporte. El soporte es el último nivel marcado por un patrón de rebote en la banda inferior, arrastrado hasta que aparece otro.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "206-238",
+    "descripcion": "Salida personalizada por código: giro bajista tras tocar la banda superior bajo la resistencia dinámica (dos variantes), pérdida de la EMA(150) por más de un 7 % con vela bajista, o vela bajista junto a la banda inferior sin pérdidas. La columna de venta está siempre a cero.",
+    "parametros": {
+      "factor_ema": 1.07,
+      "factor_banda_inferior": 1.002
+    }
+  },
+  "stop": {
+    "fuente_lineas": "134",
+    "descripcion": "Stop fijo del 20 %",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "128-130",
+    "descripcion": "ROI de un solo escalón del 1000 % desde el minuto 0, en la práctica inalcanzable",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell (líneas 212-222): dos salidas por giro bajista tras tocar la banda superior de Bollinger, comparando con la resistencia dinámica calculada por bucle.",
+      "custom_sell (líneas 223-226): sale con vela bajista si la EMA(150) supera al cierre en más de un 7 %.",
+      "custom_sell (línea 227): sale con vela bajista cuyo cierre está como mucho un 0,2 % sobre la banda inferior, si el beneficio no es negativo.",
+      "custom_sell (líneas 229-232): ramas para etiquetas con 'sma' que no se alcanzan, porque las entradas solo se etiquetan buy_1 y buy_2; además usan una columna y un atributo que el fichero no define."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "116,137-138",
+      "nombre": "buy_bbt",
+      "valor": 0.035,
+      "nota": "De buy_params; pisa el valor por defecto 0.023"
+    },
+    {
+      "fuente_lineas": "153-158",
+      "nombre": "ventana_bollinger",
+      "valor": 20,
+      "nota": "Desviaciones por defecto de la librería ta (2)"
+    },
+    {
+      "fuente_lineas": "161",
+      "nombre": "periodo_ema",
+      "valor": 150,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "165",
+      "nombre": "periodo_cmf",
+      "valor": 20,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "175",
+      "nombre": "factor_proteccion",
+      "valor": 1.07,
+      "nota": "EMA frente al cierre"
+    },
+    {
+      "fuente_lineas": "175",
+      "nombre": "velas_proteccion",
+      "valor": 10,
+      "nota": ""
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en las señales. El soporte y la resistencia de cada fila usan la vela siguiente (líneas 70-71 y 75-77, bucles en 84-91 y 99-106), pero la entrada los lee con dos velas de retraso (líneas 174, 181 y 195), así que solo usa datos ya cerrados. Los .iloc de custom_sell (líneas 209-211) corresponden a la vela actual y anteriores."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero (líneas 178 y 192) es de datos y se omite."
+  ],
+  "ambiguedades": [
+    "El soporte (líneas 81-94, usado en 181 y 195) es un nivel con estado, construido por un bucle que arrastra el último soporte detectado desde el inicio de los datos; no cabe en el vocabulario.",
+    "El indicador de banda inferior (líneas 157-158, usado en 180 y 194) calcula las bandas de Bollinger sobre los mínimos y no sobre el cierre; no se puede expresar con el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: nivel de soporte y resistencia dinámico con estado por patrón en las bandas de Bollinger. PIEZA: Bollinger calculado sobre los mínimos. PIEZA: indicador Chaikin Money Flow. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-dracula-dracula-py.ed21b57c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Dracula/Dracula.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ed21b57cd79e668a47ecaed27a1cfc835359a7f152e3c555ef06aa6b4a9ef558",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:34:28-04:00"
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "nombre": "ClucFiatROI: Fisher-RSI en sobreventa con dos patrones de Bollinger",
+  "descripcion": "Solo largos en M5. Exige que la transformada inversa de Fisher del RSI(9) esté por debajo de -0,97101 y además uno de dos patrones. Primero: Bollinger(40, 2) del cierre con distancia media-inferior mayor que el 0,642 % del cierre, cambio absoluto del cierre mayor que el 0,883 % del cierre, distancia cierre-mínimo menor que 0,75559 veces la distancia media-inferior, cierre bajo la banda inferior de la vela anterior y no superior al cierre previo. Segundo: cierre bajo la EMA(48), cierre menor que 0,01415 veces la banda inferior de Bollinger(20) del precio típico y volumen menor que 18 veces su media de 24 velas de la vela anterior. En real o simulado, con una operación abierta en el par, la señal cambia a cierre mayor que el anterior y mayor que el SAR.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "55-58,140-152",
+    "descripcion": "Salida por señal: el cierre multiplicado por 0,95153 supera la media de Bollinger(20) del precio típico, la EMA(6) está sobre el cierre y la Fisher del RSI supera 0,60924. Incluye trailing y ROI escalonado.",
+    "parametros": {
+      "sell-bbmiddle-close": 0.95153,
+      "sell-fisher": 0.60924
+    }
+  },
+  "stop": {
+    "fuente_lineas": "40-47",
+    "descripcion": "Stop fijo del 34,299 % y trailing del 1,057 % que se activa al alcanzar un 3,668 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.34299,
+      "trailing_stop_positive": 0.01057,
+      "trailing_stop_positive_offset": 0.03668
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "29-38",
+    "descripcion": "ROI de siete escalones por minutos: 0: 4,354 %; 5: 3,734 %; 8: 2,569 %; 10: 1,9 %; 76: 1,283 %; 235: 0,7 %; 415: 0 %.",
+    "parametros": {
+      "0": 0.04354,
+      "5": 0.03734,
+      "8": 0.02569,
+      "10": 0.019,
+      "76": 0.01283,
+      "235": 0.007,
+      "415": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.34299,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01057,
+      "activar_pct": 0.03668,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI de 7 escalones (más de 6), en minutos y fracción: 0: 0.04354; 5: 0.03734; 8: 0.02569; 10: 0.019; 76: 0.01283; 235: 0.007; 415: 0 (líneas 30-38).",
+      "El árbol de salida larga no cabe en el vocabulario: usa la media de Bollinger(20) del precio típico y la transformada inversa de Fisher del RSI(9) (líneas 66, 84-85, 143-150)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "159-174",
+      "descripcion": "Cancelación de órdenes sin ejecutar: la de compra si el mejor bid supera en más de un 1 % el precio de la orden, y la de venta si el mejor ask cae más de un 1 % por debajo.",
+      "parametros": {
+        "margen": 0.01
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "19,111",
+      "nombre": "fisher",
+      "valor": -0.97101,
+      "nota": "De buy_params; umbral de la Fisher del RSI"
+    },
+    {
+      "fuente_lineas": "15,114",
+      "nombre": "bbdelta-close",
+      "valor": 0.00642,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "18,115",
+      "nombre": "closedelta-close",
+      "valor": 0.00883,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "16,116",
+      "nombre": "bbdelta-tail",
+      "valor": 0.75559,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "17,122",
+      "nombre": "close-bblower",
+      "valor": 0.01415,
+      "nota": "De buy_params; multiplica directamente la banda inferior, así que el segundo patrón exige un cierre cercano al 1,4 % de esa banda"
+    },
+    {
+      "fuente_lineas": "20,123",
+      "nombre": "volume",
+      "valor": 18,
+      "nota": "De buy_params; múltiplo de la media de volumen"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "periodo Bollinger 1",
+      "valor": 40,
+      "nota": "Sobre el cierre, desviaciones por defecto de TA-Lib (2)"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "periodo Bollinger 2",
+      "valor": 20,
+      "nota": "Sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "ema_fast",
+      "valor": 6,
+      "nota": "Usada en la salida"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "ema_slow",
+      "valor": 48,
+      "nota": "Usada en la entrada"
+    },
+    {
+      "fuente_lineas": "79,123",
+      "nombre": "ventana media de volumen",
+      "valor": 24,
+      "nota": "Se usa desplazada una vela"
+    },
+    {
+      "fuente_lineas": "81-85",
+      "nombre": "periodo RSI",
+      "valor": 9,
+      "nota": "Base de la transformada de Fisher"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los desplazamientos son hacia atrás (líneas 74, 117-118, 123) y la media móvil de volumen no está centrada (línea 79)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite (líneas 131 y 147).",
+    "En real o simulado, con una operación abierta, la señal de compra se sustituye por cierre mayor que el anterior y mayor que el SAR para mantenerla viva e ignorar el ROI (líneas 98-99, 127-129); se describe como primera entrada la rama sin operación abierta, que es la que usa el backtest."
+  ],
+  "ambiguedades": [
+    "El segundo patrón usa la banda inferior de Bollinger calculada sobre el precio típico, que no se puede expresar con el vocabulario (líneas 66, 70, 122).",
+    "La entrada incluye una condición real de volumen frente a su media de 24 velas, fuera del vocabulario (líneas 79, 123)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (banda inferior en la entrada y media en la salida). PIEZA: condición de volumen frente a su media móvil. PIEZA: indicador transformada inversa de Fisher del RSI. PIEZA: ROI de más de 6 escalones.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-clucfiatroi-clucfiatroi-py.8373aa7b.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ClucFiatROI/ClucFiatROI.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8373aa7b2eb7606bf477bd7c5dd28ad462a3959321ef4546632576fe57b8365a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:28:29-04:00"
+  }
+}

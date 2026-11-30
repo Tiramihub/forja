@@ -1,0 +1,255 @@
+{
+  "nombre": "BigZ03: compra de caídas con varias condiciones alternativas",
+  "descripcion": "Compra en M5 si se cumple cualquiera de las ramas activas (0 a 9 y 12; la 10 y la 11 están desactivadas). Buscan caídas: cierre bajo la banda inferior de Bollinger (20, 2, sobre precio típico), a veces con margen; RSI(14) de M5 o de H1 muy bajo; EMA26 muy por encima de EMA12; o desplome frente a la apertura de 3 velas antes. Según la rama se exige además cierre sobre la EMA200 de M5 y/o de H1, vela bajista o límites al tamaño de la vela. Todas las ramas activas filtran por la media de volumen de 48 velas frente a la de 48 velas atrás, y casi todas limitan el volumen respecto a la vela previa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "57-62,70-73,443-452",
+    "descripcion": "ROI escalonado. La salida por señal está activada, pero la función de venta escribe 0 en la columna de venta (cierre sobre la banda media por 1,01), así que nunca genera salida.",
+    "parametros": {
+      "roi_0": 0.028,
+      "roi_10": 0.018,
+      "roi_40": 0.005,
+      "roi_180": 0.018
+    }
+  },
+  "stop": {
+    "fuente_lineas": "64,82,158-194",
+    "descripcion": "Stop fijo de 0,99 (casi desactivado) más un stop por código: con pérdida y más de 50 minutos abierta, según RSI de H1, EMA200 y caída del precio frente a la apertura de una vela anterior, aprieta el stop para cerrar.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "57-62",
+    "descripcion": "ROI mínimo por minutos; el último escalón vuelve a subir.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 82 y 158-194): con pérdida y más de 50 minutos abierta, devuelve un stop de 0,01 o 0,5 según el RSI de H1, la EMA200 y la caída del precio actual frente a la apertura de una vela pasada; en otro caso 0,99."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "220,265-267,302-303,347-349",
+      "descripcion": "Filtro de volumen dentro de las ramas de entrada: media de 48 velas comparada con la de 48 velas antes en ambos sentidos, y en varias ramas volumen menor que un múltiplo del de la vela previa.",
+      "parametros": {
+        "ventana": 48,
+        "buy_volume_pump_1": 0.4,
+        "buy_volume_drop_1": 3.8,
+        "buy_volume_drop_3": 2.7
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "98-114",
+      "nombre": "ramas_activas",
+      "valor": "0,1,2,3,4,5,6,7,8,9,12",
+      "nota": "De buy_params; la 10 y la 11 en False (la 10 no tiene código)"
+    },
+    {
+      "fuente_lineas": "215",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Sobre precio típico, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.989,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "138",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "buy_volume_drop_1",
+      "valor": 3.8,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "143",
+      "nombre": "buy_volume_drop_3",
+      "valor": 2.7,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "146",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "149",
+      "nombre": "buy_rsi_1h_5",
+      "valor": 39.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "153",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "156",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en la entrada: los desplazamientos son hacia atrás (líneas 261-435) y H1 se une con merge_informative_pair (línea 243). El iloc negativo de la línea 175 está en el stop por código y cuenta desde la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero.",
+    "El original recalcula indicadores en cada iteración (process_only_new_candles en False, línea 85); se evalúa al cierre de la vela."
+  ],
+  "ambiguedades": [
+    "Todas las ramas activas usan condiciones reales sobre el volumen (media de 48 velas y su valor 48 velas atrás; volumen frente a la vela previa), que no caben en el vocabulario (líneas 220, 265-267, 302-303, 317-319, 332-334, 347-349, 361-363, 378-380, 394-396, 409-411, 421-423, 433-435); por eso el árbol de entrada es null.",
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (línea 215); no se pueden expresar con el indicador del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (media móvil de volumen, su valor desplazado y volumen frente a la vela previa). PIEZA: Bollinger sobre el precio típico. PIEZA: salida personalizada por código (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bigz03-bigz03-py.cf4f30a0.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BigZ03/BigZ03.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "cf4f30a01aa616728509d430d0b28a111d9e69de4a1c4cd0e2a00187e04057b9",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:24:45-04:00"
+  }
+}

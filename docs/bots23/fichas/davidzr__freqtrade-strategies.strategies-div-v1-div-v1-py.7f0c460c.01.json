@@ -1,0 +1,179 @@
+{
+  "nombre": "Divergencia alcista precio/RSI con sobreventa",
+  "descripcion": "Solo largos. Guarda el último suelo local del cierre (la vela anterior no supera a la de dos atrás y la actual no queda por debajo de ella) y, por separado, el último suelo local del RSI(14), arrastrando cada valor hasta que aparece otro. Hay divergencia si, para alguna distancia de 2 a 14 velas, el suelo de precio actual es menor que el de entonces, el suelo de RSI es mayor, el suelo de precio no supera al de la vela previa y ninguno de los valores intermedios queda por debajo del de entonces. Compra si hay divergencia y el RSI actual es menor que 30.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "27-30,93-94",
+    "descripcion": "Sin salida por señal: la función de venta no marca nada. Trailing del 0,1 % que solo actúa tras alcanzar un 2 % de beneficio.",
+    "parametros": {
+      "trailing_stop_positive": 0.001,
+      "trailing_stop_positive_offset": 0.02
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21",
+    "descripcion": "Stop fijo del 15 %.",
+    "parametros": {
+      "stoploss": -0.15
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "12-20",
+    "descripcion": "ROI escalonado por minutos, desde cerca del 10,3 % hasta 0 a los 399 minutos.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.15,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.10347601757573865
+        },
+        {
+          "minutos": 3,
+          "pct": 0.050495605759981035
+        },
+        {
+          "minutos": 5,
+          "pct": 0.03350898081823659
+        },
+        {
+          "minutos": 61,
+          "pct": 0.0275218557571848
+        },
+        {
+          "minutos": 292,
+          "pct": 0.005185372158403069
+        },
+        {
+          "minutos": 399,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.001,
+      "activar_pct": 0.02,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "75",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "periodo del RSI"
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "rsi_umbral_compra",
+      "valor": 30,
+      "nota": "el RSI de la vela de señal debe ser menor"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "distancia_divergencia_min",
+      "valor": 2,
+      "nota": "inicio del bucle"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "distancia_divergencia_max",
+      "valor": 14,
+      "nota": "el límite 15 del rango queda excluido"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "startup_candle_count",
+      "valor": 200,
+      "nota": "velas de calentamiento"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Los suelos (líneas 103-104) usan la vela actual y las dos anteriores, el relleno es hacia delante (líneas 105-106) y las comparaciones del bucle usan solo desplazamientos positivos (líneas 111-122)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero (línea 87) es de datos y se omite."
+  ],
+  "ambiguedades": [
+    "Líneas 101-106: los suelos de precio y de RSI son el último valor que cumplió una condición, arrastrado sin límite de barras; ese estado entre barras no cabe en el vocabulario.",
+    "Líneas 111-122: la divergencia se busca con un bucle sobre distancias de 2 a 14 velas que compara esos valores arrastrados y los intermedios; no se puede expresar sin esa pieza."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador de divergencia alcista entre los suelos arrastrados del cierre y del RSI(14), con búsqueda de 2 a 14 velas (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-div-v1-div-v1-py.7f0c460c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/DIV_v1/DIV_v1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7f0c460c9ef75d3ddfe6679a93fcaef11d225d4131c4a8ae61d6b5018fa18b53",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:33:52-04:00"
+  }
+}

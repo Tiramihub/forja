@@ -1,0 +1,247 @@
+{
+  "nombre": "CombinedBinHClucAndMADV3: tres entradas por sobreventa en M5",
+  "descripcion": "Solo largos en M5, con cualquiera de tres patrones. (1) Tipo BinHV45: tendencia alcista (cierre sobre la EMA200 de H1, EMA50 sobre EMA200 en M5 y en H1) y caída brusca que cierra bajo la banda inferior de Bollinger(40, 2) previa, con banda ancha, salto grande entre cierres y mecha inferior corta. (2) Tipo Cluc: cierre bajo la EMA50 y por debajo del 98,5 % de la banda inferior de Bollinger(20, 2) del precio típico, con volumen limitado frente a su media y a la vela anterior. (3) EMA26 sobre EMA12 con separación amplia ahora y en la vela previa, cierre bajo esa banda inferior y volumen no disparado.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "35-48,177-185",
+    "descripcion": "Señal de salida cuando el cierre supera en un 1 % la media de Bollinger(20) del precio típico; ROI del 2,1 % neto, que se ignora mientras siga la señal de compra.",
+    "parametros": {
+      "roi_0": 0.021,
+      "factor_media": 1.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "39,57,73-79",
+    "descripcion": "Stop fijo del 99 % (prácticamente desactivado) y stop por código: con pérdida y más de 240 minutos abierta, pasa a un 1 % del precio actual.",
+    "parametros": {
+      "stoploss": 0.99,
+      "minutos": 240,
+      "stop_tardio": 0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "35-37",
+    "descripcion": "ROI único del 2,1 % desde el minuto 0.",
+    "parametros": {
+      "roi_0": 0.021
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.021
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 57 y 73-79): si la operación va en pérdida y lleva más de 240 minutos, el stop se coloca a un 1 % del precio actual; en otro caso devuelve 0,99.",
+      "La salida por señal (líneas 177-185) compara el cierre con 1,01 veces la media de Bollinger(20) calculada sobre el precio típico, que no se puede expresar con el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "91,117",
+      "nombre": "ema_tendencia_rapida",
+      "valor": 50,
+      "nota": "EMA en M5 y H1"
+    },
+    {
+      "fuente_lineas": "92,118",
+      "nombre": "ema_tendencia_lenta",
+      "valor": 200,
+      "nota": "EMA en M5 y H1"
+    },
+    {
+      "fuente_lineas": "101",
+      "nombre": "bb_binh_periodo",
+      "valor": 40,
+      "nota": "sobre el cierre, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "bbdelta_factor",
+      "valor": 0.031,
+      "nota": "ancho media-banda inferior frente al cierre"
+    },
+    {
+      "fuente_lineas": "149",
+      "nombre": "closedelta_factor",
+      "valor": 0.018,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "cola_factor",
+      "valor": 0.233,
+      "nota": "mecha inferior frente a bbdelta"
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "bb_cluc_periodo",
+      "valor": 20,
+      "nota": "sobre el precio típico, 2 desviaciones"
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "158",
+      "nombre": "bb_cluc_factor",
+      "valor": 0.985,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "volumen_media_periodo",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "volumen_media_multiplo",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "160,168",
+      "nombre": "volumen_previo_multiplo",
+      "valor": 4,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "121",
+      "nombre": "ema_macd_rapida",
+      "valor": 12,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "ema_macd_lenta",
+      "valor": 26,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "166",
+      "nombre": "macd_separacion_actual",
+      "valor": 0.02,
+      "nota": "fracción de la apertura actual"
+    },
+    {
+      "fuente_lineas": "167",
+      "nombre": "macd_separacion_previa",
+      "valor": 0.01,
+      "nota": "separación de la vela anterior frente a la apertura actual"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. Los datos de H1 se unen con merge_informative_pair (línea 132) y los desplazamientos de las líneas 105, 151-152, 159-160 y 167-168 miran hacia atrás."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 153, 161, 170 y 181)."
+  ],
+  "ambiguedades": [
+    "Líneas 159-160 y 168: las entradas segunda y tercera exigen condiciones reales sobre el volumen (frente a su media de 30 y a la vela anterior), que no están en el vocabulario.",
+    "Líneas 109-112, 158 y 169: la banda de Bollinger se calcula sobre el precio típico y no se puede expresar con la del catálogo, que usa el cierre.",
+    "Líneas 141-173: las tres condiciones forman una sola señal unida por O; al no poder expresarse dos de ellas, no se escribe árbol para la entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (media móvil de volumen y volumen de la vela anterior). PIEZA: Bollinger sobre el precio típico (entrada y salida por señal). PIEZA: salida personalizada por código (custom_stoploss dependiente del tiempo y de la pérdida).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhclucandmadv3-combinedbinhcl.4ca3200a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHClucAndMADV3/CombinedBinHClucAndMADV3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4ca3200a239bf843a26cda39bdc4bd0a4cf67ed5d7de7ff8d196781d7a042840",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:31:51-04:00"
+  }
+}
