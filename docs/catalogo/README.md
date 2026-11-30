@@ -1,12 +1,16 @@
 # Catálogo único de estrategias
 
 **Todas las estrategias que Forja ha revisado, medido o recogido, en una sola base:**
-`estrategias.sqlite`, con su copia en `estrategias.csv` (se abre en Excel). A día de 2026-11-29 tiene
-**3704 estrategias, 1984 de ellas medidas.**
+`estrategias.sqlite`, con su copia en `estrategias.csv` (se abre en Excel). A día de 2026-11-30 tiene
+**18550 estrategias, 1984 de ellas medidas.** 14846 vienen de la recogida de Antigravity, sin revisar.
 
 - **Las campañas de las fases 9 a 12** están en el almacén (fuera de git):
   `uv run python docs/catalogo/exportar_campanas.py` las copia a `campanas-9-12.jsonl` antes de
   reconstruir.
+- **Lo que recogió Antigravity** está en el cerebro (`D:/Cerebro/Antigravity`), que solo se lee:
+  `uv run python -I docs/catalogo/exportar_antigravity.py` copia sus metadatos, sin código, a
+  `antigravity.jsonl.gz`. Quita las que son copia exacta (mismo sha256) de un fichero de nuestros
+  inventarios. Sus dos carteras propias entran con sus cifras, «sin verificar en Forja».
 - **Se reconstruye, no se edita a mano:** `uv run python docs/catalogo/construir.py` lee las
   colecciones del repo y vuelve a escribir la base.
 - **Cada estrategia nueva que se revise** entra en su colección (una ficha, un grafo, una fila de la
@@ -22,7 +26,9 @@
 
 | Colección | Fase | Estrategias | Medidas |
 |---|---|---|---|
+| antigravity: repos abiertos | Antigravity 2026-11-29 | 14841 | 0 |
 | bots de código abierto | catálogo 2026-11-29 | 1463 | 0 |
+| antigravity: carteras propias (cifras sin verificar en Forja) | Antigravity 2026-11-24 | 5 | 0 |
 | campaña spot v3 (horizontes de 1, 3 y 6 barras) | 12 | 527 | 527 |
 | radiografía spot (patrones v1) | 9 | 450 | 450 |
 | campaña spot H1 (reglas de evento) | 17 | 416 | 416 |
