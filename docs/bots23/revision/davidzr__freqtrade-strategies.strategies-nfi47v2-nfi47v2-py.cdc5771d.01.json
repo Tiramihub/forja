@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay filtros de hora, día ni franja en la entrada. La única referencia temporal es current_time frente a trade.open_date_utc, en la salida por duración de custom_sell (línea 783), que está fuera del alcance. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La compra se calcula de forma vectorizada en populate_buy_trend con process_only_new_candles = True (línea 68) y órdenes 'market' (líneas 79-85). Decide al cierre de la vela de 5m y no hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de 1h se unen con merge_informative_pair (línea 1008), que no mira al futuro. Todas las ventanas (rolling) y los shift miran hacia atrás, y volume_mean_4 lleva además shift(1) (línea 1000). Los indicadores que podrían ser dudosos (zema, chop, cmf) no se usan en la entrada. repinta = 'no' y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno: dip 1-8 (107-114), pump/pull 1-5 (119-129), condiciones 1-12 y 14-16 (137-197) y condiciones 13 y 17 (369-370, 390-391). Todos coinciden. Los valores salen del dict buy_params del propio código, que freqtrade aplica sobre los default de los DecimalParameter (load=True), así que no vienen de un .set. Que la condición 7 use buy_volume_6 (línea 1144) está anotado."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 1345-1348) y no hay lógica de cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal quedan en null con una explicación cierta: la entrada es la unión de 17 condiciones (líneas 1344-1348). Diez de ellas comparan el volumen con su media (líneas 1046, 1090, 1105, 1124, 1144, 1191, 1212, 1248, 1283, 1323) y siete usan la Bollinger sobre el precio típico (línea 928). Está declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol no hay periodos que contrastar nodo a nodo. Los que se citan en texto son correctos: EWO = (EMA50 − EMA200)/cierre·100 (líneas 959, 1441-1446), ventanas de 2/12/144 velas en los dips (979-982) y de 24/36/48 velas de 1h en las protecciones de subida (894-896). El shift(24) sobre sma_200_1h en velas de 5m está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La descripción de la señal de venta omite tres condiciones: la 4 (RSI 5m > 73.4 y RSI 1h > 79.6), la 6 (cierre bajo la EMA 200 y sobre la EMA 50 con RSI > 79) y la 8 (cierre por encima de la banda superior de 1h × 1.1). No afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "1391-1399,1401-1410,1422-1430"
+    },
+    {
+      "campo": "filtros[1].descripcion",
+      "detalle": "La primera rama de safe_pump no compara el rango en precio con el umbral. Compara el rango relativo, dividido entre el cierre mínimo de la ventana. La descripción no lo dice.",
+      "gravedad": "baja",
+      "fuente_lineas": "796,838,894-896"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi47v2-nfi47v2-py.cdc5771d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:47:48-04:00",
+  "resolucion": null
+}

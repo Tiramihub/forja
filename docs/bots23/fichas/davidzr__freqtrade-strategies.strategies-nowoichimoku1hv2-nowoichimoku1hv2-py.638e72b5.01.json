@@ -1,0 +1,205 @@
+{
+  "nombre": "NowoIchimoku 1h V2: primera señal Ichimoku por tramo de nube verde",
+  "descripcion": "Largo en H1 si en la vela cerrada: cierre > apertura; Tenkan > Kijun; span adelantado A > span B (sin desplazar, nube verde); cierre > Tenkan de 25 velas antes; cierre > 0,603 × el mayor de ambos spans de 25 velas antes; cierre > el menor de ellos; y cierre > el mayor de los spans de 50 velas antes. Además hay un bloqueo con memoria: tras una compra no se admite otra hasta que alguna vela tenga la nube no verde. El recorrido que aplica ese bloqueo empieza a partir de la fila 101 de los datos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "68-70,119-158",
+    "descripcion": "Stop dinámico por código que, con la vela de entrada disponible, cierra casi de inmediato (stop a 0,01 %) si se cumple alguna: StochRSI K > 80 con beneficio > 0,036; precio actual sobre la banda superior (HMA propia + 2,5 desviaciones) habiendo cerrado la vela anterior por debajo, con beneficio > 0,011; precio por encima de la apertura + 1,918 × (apertura - nube inferior desplazada de la vela de entrada); o precio por debajo de 0,971 × esa nube inferior. Sin salida por señal.",
+    "parametros": {
+      "srsi_k_min_profit": 0.036,
+      "above_upper_min_profit": 0.011,
+      "limit_factor": 1.918,
+      "lower_cloud_factor": 0.971
+    }
+  },
+  "stop": {
+    "fuente_lineas": "72,81",
+    "descripcion": "Stop del 34,5 % con trailing activado.",
+    "parametros": {
+      "stoploss": -0.345,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "74-79",
+    "descripcion": "ROI escalonado por minutos desde la entrada.",
+    "parametros": {
+      "0": 0.427,
+      "448": 0.202,
+      "1123": 0.089,
+      "2355": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.345,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.427
+        },
+        {
+          "minutos": 448,
+          "pct": 0.202
+        },
+        {
+          "minutos": 1123,
+          "pct": 0.089
+        },
+        {
+          "minutos": 2355,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.345,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss con use_custom_stoploss activo (líneas 125-158): ajusta el stop a 0,01 % según StochRSI, banda superior sobre HMA y niveles derivados de la nube inferior de la vela de entrada."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "217-229",
+      "descripcion": "Bloqueo con memoria: una sola compra hasta que la nube (spans sin desplazar) deje de ser verde.",
+      "parametros": {
+        "filas_iniciales_sin_senal": 100
+      }
+    }
+  ],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "123",
+      "nombre": "close_above_shifted_upper_cloud",
+      "valor": 0.603,
+      "nota": "default del DecimalParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "163",
+      "nombre": "ichimoku",
+      "valor": null,
+      "nota": "se llama a technical.indicators.ichimoku sin argumentos; los periodos son los de la librería y no constan en el fichero"
+    },
+    {
+      "fuente_lineas": "176-177,207",
+      "nombre": "desplazamiento_nube",
+      "valor": 25,
+      "nota": "desplazamiento de las nubes y de la línea de conversión"
+    },
+    {
+      "fuente_lineas": "200",
+      "nombre": "desplazamiento_doble_nube",
+      "valor": 50,
+      "nota": "desplazamiento de la nube superior"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "srsi_k_min_profit",
+      "valor": 0.036,
+      "nota": "default; solo salida"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "above_upper_min_profit",
+      "valor": 0.011,
+      "nota": "default; solo salida"
+    },
+    {
+      "fuente_lineas": "121",
+      "nombre": "limit_factor",
+      "valor": 1.918,
+      "nota": "default; solo salida"
+    },
+    {
+      "fuente_lineas": "122",
+      "nombre": "lower_cloud_factor",
+      "valor": 0.971,
+      "nota": "default; solo salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en el fichero; las líneas 168-177 y 200-207 usan los spans adelantados sin desplazamiento negativo y con shift positivo, y el iloc[-1] de la línea 129 está en la salida personalizada, donde es la vela actual."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada depende de un estado acumulado vela a vela (buy_allowed: se bloquea tras una compra y se libera cuando la nube no es verde, líneas 217-229), con una búsqueda hacia atrás sin límite que no cabe en el vocabulario del árbol.",
+    "Los periodos del Ichimoku no constan en el fichero: dependen de los valores por defecto de la librería technical (línea 163)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de entrada con estado entre velas (una compra por tramo hasta que la nube deje de ser verde). PIEZA: salida personalizada por código (custom_stoploss con StochRSI, banda sobre HMA propia y niveles de la nube de la vela de entrada).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nowoichimoku1hv2-nowoichimoku1hv2-py.638e72b5.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NowoIchimoku1hV2/NowoIchimoku1hV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "638e72b5ab6af13d0ca0f30747ec361e3ac5fb3843ccb4ba7ee4dd1534fe19a4",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:15-04:00"
+  }
+}

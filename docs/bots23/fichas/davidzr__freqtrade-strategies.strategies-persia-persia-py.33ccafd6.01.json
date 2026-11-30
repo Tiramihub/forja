@@ -1,0 +1,441 @@
+{
+  "nombre": "Persia: medias retrasadas comparadas con constantes",
+  "descripcion": "Solo largos en M5. Con medias del cierre retrasadas una vela, compra cuando la TEMA(9) es distinta de 0,5, la DEMA(3) está entre 0 y 1 (en unidades de precio) y el cociente de la DEMA(27) consigo misma supera -1,4, lo que se cumple siempre que esa media exista y no sea cero. En la práctica solo entra en pares cuyo precio suavizado no pasa de 1. El segundo indicador configurado en cada condición no se usa, porque el código pone en B la misma serie que en A.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "2583-2601",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "87,2596",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "87,2593-2596",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "87,90,93,2558-2565",
+              "tipo": "indicador",
+              "nombre": "tema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 9
+              },
+              "salida": "valor",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "102",
+              "tipo": "constante",
+              "valor": 0.5,
+              "unidad": "precio"
+            }
+          },
+          {
+            "fuente_lineas": "87,2593-2596",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "87,90,93,2558-2565",
+              "tipo": "indicador",
+              "nombre": "tema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 9
+              },
+              "salida": "valor",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "102",
+              "tipo": "constante",
+              "valor": 0.5,
+              "unidad": "precio"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "88,2594-2596",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "91,94,2558-2565",
+          "tipo": "indicador",
+          "nombre": "dema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 3
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "minimo": {
+          "fuente_lineas": "88",
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "precio"
+        },
+        "maximo": {
+          "fuente_lineas": "88",
+          "tipo": "constante",
+          "valor": 1,
+          "unidad": "precio"
+        },
+        "inclusivo": true
+      },
+      {
+        "fuente_lineas": "89,2594-2596",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "89,2594",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "92,95,2558-2565",
+            "tipo": "indicador",
+            "nombre": "dema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 27
+            },
+            "salida": "valor",
+            "desplazamiento": 1,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "92,95,2558-2565",
+            "tipo": "indicador",
+            "nombre": "dema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 27
+            },
+            "salida": "valor",
+            "desplazamiento": 1,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "104",
+          "tipo": "constante",
+          "valor": -1.4,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "106-133,2605-2633",
+    "descripcion": "ROI escalonado y señal de venta que exige a la vez EMA(21) igual a 1,5, un cociente de una serie consigo misma mayor que 1,4 y TEMA(3) distinta de 1,6; como ese cociente vale 1, la señal nunca se activa.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "136",
+    "descripcion": "Stop fijo del 19 %",
+    "parametros": {
+      "stoploss": -0.19
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "128-133",
+    "descripcion": "ROI: 27,3 % al entrar, 8,4 % a los 26 min, 3,3 % a los 79 min y 0 a los 187 min",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.19,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.273
+        },
+        {
+          "minutos": 26,
+          "pct": 0.084
+        },
+        {
+          "minutos": 79,
+          "pct": 0.033
+        },
+        {
+          "minutos": 187,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "2613-2631",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "107,2624-2626",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "107",
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": "110,113,2558-2565",
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 21
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "122",
+                  "tipo": "constante",
+                  "valor": 1.5,
+                  "unidad": "precio"
+                }
+              },
+              {
+                "fuente_lineas": "107",
+                "op": "menor_igual",
+                "a": {
+                  "fuente_lineas": "110,113,2558-2565",
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 21
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "122",
+                  "tipo": "constante",
+                  "valor": 1.5,
+                  "unidad": "precio"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "108,2624-2626",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "108,2624",
+              "tipo": "cociente",
+              "a": {
+                "fuente_lineas": "111,114",
+                "tipo": "indicador",
+                "nombre": "dema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 21
+                },
+                "salida": "valor",
+                "desplazamiento": 1,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "111,114",
+                "tipo": "indicador",
+                "nombre": "dema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 21
+                },
+                "salida": "valor",
+                "desplazamiento": 1,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "123",
+              "tipo": "constante",
+              "valor": 1.4,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "109,2624-2626",
+            "op": "o",
+            "args": [
+              {
+                "fuente_lineas": "109",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "112,115",
+                  "tipo": "indicador",
+                  "nombre": "tema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 3
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "124",
+                  "tipo": "constante",
+                  "valor": 1.6,
+                  "unidad": "precio"
+                }
+              },
+              {
+                "fuente_lineas": "109",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "112,115",
+                  "tipo": "indicador",
+                  "nombre": "tema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 3
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "124",
+                  "tipo": "constante",
+                  "valor": 1.6,
+                  "unidad": "precio"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "40",
+      "nombre": "CONDITIONS",
+      "valor": 3,
+      "nota": "Solo se usan los índices 0 a 2"
+    },
+    {
+      "fuente_lineas": "87,90,93,102",
+      "nombre": "formula0 / indicator0 / timeframe0 / real0",
+      "valor": "A!=R / TEMA / 9 / 0.5",
+      "nota": "De buy_params; timeframe es el periodo de la media"
+    },
+    {
+      "fuente_lineas": "88,91,94,103",
+      "nombre": "formula1 / indicator1 / timeframe1 / real1",
+      "valor": "0<=B<=1 / DEMA / 3 / 1.8",
+      "nota": "De buy_params; real1 no interviene en esta fórmula"
+    },
+    {
+      "fuente_lineas": "89,92,95,104",
+      "nombre": "formula2 / indicator2 / timeframe2 / real2",
+      "valor": "B/A>R / DEMA / 27 / -1.4",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "96-101,2592-2594",
+      "nombre": "crossed0-2 / crossed_timeframe0-2",
+      "valor": "TEMA 81, EMA 27, DEMA 63",
+      "nota": "Se leen pero no afectan: B recibe la serie A"
+    },
+    {
+      "fuente_lineas": "106-125",
+      "nombre": "sell_params",
+      "valor": "A==R EMA 21 1.5; B/A>R DEMA 21 1.4; A!=R TEMA 3 1.6",
+      "nota": "De sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las medias se calculan sobre el dataframe desplazado una vela hacia atrás (líneas 2558-2565), así que solo usan datos pasados."
+  },
+  "cambios": [
+    "Las medias se evalúan con una vela de retraso (desplazamiento 1), como hace el código.",
+    "B es la misma serie que A (líneas 2594 y 2624); los indicadores 'crossed' se omiten.",
+    "La desigualdad A!=R se escribe como mayor o menor, y la igualdad A==R como mayor_igual y menor_igual.",
+    "La señal de venta se transcribe tal cual, aunque nunca puede cumplirse."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-persia-persia-py.33ccafd6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Persia/Persia.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "33ccafd6fae4d8191d8c3dd957cd21b300833457c0aca9c4d00aa1260ce249e6",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:25-04:00"
+  }
+}

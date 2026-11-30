@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal está en custom_stoploss (línea 119, open_date_utc), que está desactivado (línea 114) y queda fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles = True (línea 104) y señales vectorizadas sobre velas cerradas en populate_buy_trend (líneas 179-213). No hay órdenes pendientes en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y EWO son causales. El H1 se une con merge_informative_pair (línea 150), que desplaza la vela informativa hasta su cierre. No hay shift negativo ni cálculos sobre toda la serie, así que repinta 'no' con MIRA_FUTURO 'no se observa' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con buy_params, sell_params (líneas 20-33) y sus defaults (líneas 62-80): 14, 0.975, 2.327, -19.988 y 69 en la compra; 24, 0.991 y 0.997 en la venta. fast_ewo 50 y slow_ewo 200 (líneas 74-75), EMA H1 20/25 (líneas 137-138) y RSI 4/14 (líneas 172-173) también coinciden. El umbral 35 está fijo en las líneas 185 y 200."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 210-213) y ninguna lógica de cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel con < y > estrictos (líneas 184-190 y 199-204), sin cruces. tipo_senal 'estado' y los operadores mayor/menor están bien elegidos. La factorización (condiciones comunes Y (EWO>alto Y RSI<69 O EWO<bajo)) equivale a la OR de las dos ramas (línea 211)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos coinciden: EMA H1 20>25 vía uptrend_1h (líneas 137-141, 150); RSI(4) <35 y RSI(14) <69 (líneas 172-173); ma_buy EMA(14) y ma_sell EMA(24) (líneas 153, 159); EWO = (EMA50-EMA200)/close*100 (líneas 35-39, 166). Los desplazamientos 0 corresponden a la vela cerrada y el H1 está marcado con temporalidad H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv7-elliotv7-py.d4ab1bd6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:23-04:00",
+  "resolucion": null
+}

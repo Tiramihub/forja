@@ -1,0 +1,216 @@
+{
+  "nombre": "Combinada NostalgiaForInfinity V6 + caída bajo SMA con desplazamiento",
+  "descripcion": "Solo largos en 5m. Entra si se cumple cualquiera de 23 bloques activos: uno propio (RSI20 bajando, RSI4 < 35, EMA20 > EMA25 en 1h, apertura sobre SMA15×0,953 y cierre por debajo, y posición de apertura y mínimo respecto a la EMA20 de 1h) y las condiciones 1-4, 6-14 y 16-24 de NostalgiaForInfinity. Estas compran retrocesos o rebotes combinando EMAs y SMA200 de 5m y 1h, protecciones contra caídas y subidas bruscas, Bollinger, RSI, MFI, EWO, CMF, índice de lateralidad y volumen. Las condiciones 5 y 15 están desactivadas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "943-1085,2170-2258",
+    "descripcion": "Salida por señal (RSI alto, cierres sobre la banda superior, cruce bajista de EMA12/26) y una salida personalizada por tramos de beneficio, RSI, EMA200, subidas previas y retroceso desde el máximo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "51-59",
+    "descripcion": "Stop fijo del 99 % y trailing del 0,5 % que se activa al ganar un 3,5 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.035
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI de 1000 % desde el minuto 0 (en la práctica no actúa).",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.035,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal no se expresa entera: usa la banda superior de Bollinger sobre el precio típico en 5m y en 1h (líneas 2179-2249).",
+      "Salida personalizada por código (custom_sell): tramos de beneficio con RSI, EMA200, marcas de subida en 1h, SMA200 descendente, retroceso desde el máximo de la operación y cortes de pérdida (líneas 943-1085)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "62",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "87-115,132",
+      "nombre": "buy_condition_1..4, 6..14, 16..24_enable",
+      "valor": true,
+      "nota": "De buy_params, que pisa los valores por defecto (la condición 1 tiene default False)"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "buy_condition_5_enable",
+      "valor": false,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "buy_condition_15_enable",
+      "valor": false,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "1231",
+      "nombre": "ma_lower (periodo SMA)",
+      "valor": 15,
+      "nota": "Multiplicada por 0,953"
+    },
+    {
+      "fuente_lineas": "1233,1312",
+      "nombre": "rsi_fast (periodo)",
+      "valor": 4,
+      "nota": "Umbral < 35 en el bloque propio"
+    },
+    {
+      "fuente_lineas": "1234-1235",
+      "nombre": "rsi_slow (periodo)",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1150-1151",
+      "nombre": "EMA rápida y lenta 1h (bloque propio)",
+      "valor": "20/25",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "589-602",
+      "nombre": "umbrales de caída (normal, estricto, laxo)",
+      "valor": "0.02/0.14/0.32/0.5; 0.015/0.1/0.24/0.42; 0.026/0.24/0.42/0.8",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "605-632",
+      "nombre": "umbrales de subida (24/36/48 h)",
+      "valor": "valores por defecto de buy_pump_threshold_1..9 y buy_pump_pull_threshold_1..9",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "634-732",
+      "nombre": "umbrales de las condiciones 1-24",
+      "valor": "valores por defecto de cada DecimalParameter",
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en el código. La serie de 1h se une con merge_informative_pair (línea 1296), solo hay desplazamientos positivos y ventanas hacia atrás, y el .iloc[-1] de la línea 946 está en la salida personalizada, donde es la vela actual."
+  },
+  "cambios": [
+    "volume > 0 es una guarda de datos y se omite como condición.",
+    "use_custom_stoploss es True (línea 59), pero custom_stoploss está sangrado dentro de normal_tf_indicators, después del return (líneas 1283-1291): no es método de la clase y queda el stop fijo de -0,99.",
+    "Los desplazamientos aplicados a columnas de 1h ya unidas (p. ej. shift(36) o shift(12), líneas 1366, 1946, 2075-2076, 2149-2152) cuentan velas de 5m, no de 1h."
+  ],
+  "ambiguedades": [
+    "Muchos bloques y la salida usan Bollinger(20, 2) sobre el precio típico (líneas 1226-1229, 1181-1184), que el vocabulario no puede expresar.",
+    "Las condiciones 4, 8 y 22 comparan el volumen con su media o con la vela anterior (líneas 1481, 1612, 2081); el volumen no está en el vocabulario.",
+    "La condición 24 usa Chaikin Money Flow de 20 periodos en 1h (líneas 1187, 2152-2153, 2270-2289), que no está en el catálogo.",
+    "La condición 19 usa el índice de lateralidad (chopiness, 14) de qtpylib (líneas 1261, 1987), que no está en el catálogo.",
+    "La entrada es la unión (O) de todos los bloques activos (líneas 2162-2166), así que no se puede expresar sin los bloques anteriores."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico. PIEZA: condiciones sobre el volumen (vela anterior y media móvil de volumen). PIEZA: indicador Chaikin Money Flow. PIEZA: indicador Choppiness Index. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combined-nfiv6-sma-combined-nfiv6-sma-p.34426e74.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Combined_NFIv6_SMA/Combined_NFIv6_SMA.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "34426e74e0bc2d74b6dfb25d6b7a414101f0bf7dcdafc5005a92d0ab671ee032",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:52:03-04:00"
+  }
+}

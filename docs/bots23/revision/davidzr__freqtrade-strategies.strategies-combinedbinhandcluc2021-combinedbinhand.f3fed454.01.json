@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 1-93). Que zona_horaria sea null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan en populate_buy_trend y populate_sell_trend (líneas 59-93) sobre el dataframe de velas que freqtrade entrega cerradas. process_only_new_candles = False (línea 34) solo recalcula sobre los mismos datos y no lee la vela en formación. No hay órdenes pendientes. ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los shift de las líneas 45, 62, 66, 67 y 73 miran hacia atrás. Las medias y desviaciones móviles (líneas 11-12, 48, 52 y 55) no están centradas, y EMA y RSI de TA-Lib (líneas 51 y 54) son causales. repinta no, con su MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado cada valor contra su línea: 40 y 2 (42), 0.008 (63), 0.0175 (64), 0.25 (65), 20 y 2 (48), 0.985 (72), EMA 50 (51), 30 (52), 20 (73), RSI 14 por defecto de ta.RSI (54), 12 (77) y 4 desviaciones (55)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 80) y salida 'sell' (línea 91), sin cortos. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol queda en null y la explicación es cierta: Bollinger sobre el precio típico (líneas 48 y 55) y la condición de volumen (línea 73) no caben en el vocabulario. Todas las condiciones son comparaciones de estado (lt, gt, le, <) en cada vela."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y justificado, la descripción y los parámetros coinciden con el código. La banda inferior previa es lower.shift() (línea 66), la media de volumen está desplazada una vela (línea 73), la EMA es de 50 sobre el cierre (línea 51) y las bandas de las ramas Cluc y BBRSI son sobre el precio típico (líneas 48 y 55)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha llama 'mecha inferior' a tail, pero el código la define como |cierre − mínimo|, no como min(apertura, cierre) − mínimo. Además, la descripción omite la guarda lower.shift() > 0 (línea 62), que solo excluye el calentamiento. Ninguna de las dos cosas cambia la medición, porque el árbol está en null.",
+      "gravedad": "baja",
+      "fuente_lineas": "46,62,65"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluc2021-combinedbinhand.f3fed454.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:01:14-04:00",
+  "resolucion": null
+}

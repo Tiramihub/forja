@@ -1,0 +1,211 @@
+{
+  "nombre": "NFI5 + offsets de medias (21 condiciones de compra en caídas más 5 de media desplazada)",
+  "descripcion": "Solo largos en M5 con apoyo de H1. Compra si se cumple cualquiera de 21 bloques, casi todos de retroceso dentro de tendencia. Combinan EMA y SMA de M5 y H1, RSI, MFI, Bollinger, EWO, índice de choppiness, volumen relativo y protecciones contra caídas y subidas bruscas. Hay además cinco bloques extra: el cierre queda por debajo de 0,958 veces una media de 20 barras (SMA, EMA, TRIMA, T3 o KAMA) y el oscilador EMA50−EMA200, en porcentaje del cierre, es menor que -11,101 o mayor que 3,319.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "487-532,1083-1179",
+    "descripcion": "Salida personalizada según el beneficio actual, el beneficio máximo, el RSI y las medias. La señal de venta del dataframe se escribe con valor 0 y por tanto nunca se activa.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "142",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "135-140,211-214",
+    "descripcion": "ROI escalonado: 8 % al entrar, 4 % a los 10 min, 2 % a los 30 y 1 % a los 60. Trailing del 1 % que se activa al ganar un 4 %.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.08
+        },
+        {
+          "minutos": 10,
+          "pct": 0.04
+        },
+        {
+          "minutos": 30,
+          "pct": 0.02
+        },
+        {
+          "minutos": 60,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.04,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell (líneas 487-532): cierra según tramos de beneficio con RSI, EMA 100/200, SMA 200 descendente, retroceso desde el máximo de la operación y comparación del RSI de M5 con el de H1; incluye un corte en pérdidas."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "266-279,617-630",
+      "descripcion": "Protección contra caídas: limita la caída desde la apertura actual y desde el máximo de las aperturas de 2, 12 y 144 barras, con tres niveles (normal, estricto y laxo).",
+      "parametros": {
+        "normal": "0.02/0.14/0.32/0.5",
+        "estricto": "0.015/0.06/0.24/0.4",
+        "laxo": "0.026/0.24/0.42/0.66"
+      }
+    },
+    {
+      "fuente_lineas": "282-309,560-570",
+      "descripcion": "Protección contra subidas bruscas en H1: compara el rango entre la apertura máxima y el cierre mínimo de 24, 36 y 48 barras con umbrales, en variantes normal, estricta y laxa.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88-100,145-146",
+      "nombre": "base_nb_candles_buy",
+      "valor": 20,
+      "nota": "Valor por defecto. El 72 escrito en buy_params no se aplica: la cadena entre comillas triples que le precede se concatena con la clave y la deja con otro nombre."
+    },
+    {
+      "fuente_lineas": "105-109,149-168,182-208,640",
+      "nombre": "low_offset (sma, ema, trima, t3, kama)",
+      "valor": 0.958,
+      "nota": "ma_map copia el valor al definir la clase, antes de cargar buy_params; los valores de las líneas 105-109 no llegan al cálculo."
+    },
+    {
+      "fuente_lineas": "104,171",
+      "nombre": "ewo_low",
+      "valor": -11.101,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "103,173",
+      "nombre": "ewo_high",
+      "valor": 3.319,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "175",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "Valor por defecto."
+    },
+    {
+      "fuente_lineas": "177",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "Valor por defecto."
+    },
+    {
+      "fuente_lineas": "101,401,1024",
+      "nombre": "buy_chop_min_19",
+      "valor": 58.2,
+      "nota": "De buy_params; se usa como límite superior del índice de choppiness."
+    },
+    {
+      "fuente_lineas": "102,400,1023",
+      "nombre": "buy_rsi_1h_min_19",
+      "valor": 65.3,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "65-85",
+      "nombre": "buy_condition_1..21_enable",
+      "valor": true,
+      "nota": "Las 21 condiciones están activas."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en la entrada. Los datos de H1 se unen con merge_informative_pair (línea 650) y las ventanas y desplazamientos miran hacia atrás. El iloc[-1] de la línea 490 está en la salida personalizada y corresponde a la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0.",
+    "ignore_roi_if_buy_signal está activo (línea 228): el ROI no se aplica mientras siga la señal de compra.",
+    "La señal de venta de populate_sell_trend se asigna con valor 0 (líneas 1173-1178), así que no hay salida por señal."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión (O) de todos los bloques, y varios comparan el volumen con su media o con el de la barra anterior (líneas 689, 732, 782, 803, 821, 842, 881, 901, 919, 960, 976, 1000, 1038, 1055); el vocabulario no admite volumen y no se puede escribir el árbol.",
+    "Varios bloques usan Bollinger sobre el precio típico (líneas 584-587; usado en 695, 731, 749, 767, 824, 845, 924, 1003), que no se puede expresar con la del cierre."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (volumen frente a su media o a la barra anterior). PIEZA: Bollinger sobre el precio típico. PIEZA: indicador TRIMA. PIEZA: indicador T3. PIEZA: indicador de choppiness. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi5moho-wip-2-nfi5moho-wip-2-py.002b0361.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI5MOHO_WIP_2/NFI5MOHO_WIP_2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "002b036116e7ccc6ec4cf03cbae17c58367c4c7731f5aeab913d9c9289fb94a4",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:55:03-04:00"
+  }
+}

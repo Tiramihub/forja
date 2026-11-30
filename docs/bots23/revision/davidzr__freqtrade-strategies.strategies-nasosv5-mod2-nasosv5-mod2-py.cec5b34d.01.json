@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m (línea 128) y el par informativo de 15m (líneas 129 y 330). `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "`process_only_new_candles = True` (línea 132) y las señales se calculan vectorizadas en populate_buy_trend, así que la decisión se toma al cierre de la vela. No hay órdenes pendientes en un nivel: la de compra es gtc a mercado según la configuración (líneas 122-125). `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son EMA, SMA, RSI de talib y el EWO, que solo usan el pasado. El close_15m llega con merge_informative_pair (líneas 330-331), que desplaza la vela informativa a la última de 15m ya cerrada. El .iloc[-1] de confirm_trade_exit (líneas 212 y 225) lee la última vela analizada. `repinta` no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con buy_params y sell_params (líneas 43-59): base_nb_candles 20/20, low_offset 0.984, low_offset_2 0.901, high_offset 1.01, high_offset_2 1.142, ewo_high 4.299, ewo_high_2 8.492, ewo_low -8.476, lookback_candles 7, profit_threshold 1.036, rsi_buy 80, rsi_fast_buy 27. También coinciden fast_ewo 50 y slow_ewo 200 (líneas 93-94) y las constantes 31 y 25 (líneas 359 y 371)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La clase NASOSv5_mod2 solo define populate_buy_trend (líneas 338-390), sin lógica de cortos. `lados_fuente` largo y `entrada_corta` null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de las líneas 345-384 son comparaciones de nivel, sin cruces, así que `tipo_senal` estado es correcto. Operadores: todos los < son estrictos y la ficha usa `menor`. El veto de la línea 345 es max < close*1.036, cuya negación es `mayor_igual`, bien elegido."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(5) es rsi_fast (línea 296) y RSI(20) es rsi (línea 295). ma_buy_20 y ma_sell_20 son EMA(20) (líneas 281 y 285). El EWO es (EMA50-EMA200)/low*120 (líneas 30-35 y 292). El máximo rodante es de 7 filas de 5m sobre close_15m (línea 345). Todo con desplazamiento 0 sobre la vela cerrada. Las tres ramas del O (líneas 350-384) y sus umbrales están bien transcritos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "El veto de entrada usa el cierre de un par informativo de 15m fusionado con desplazamiento a la vela cerrada y relleno hacia delante. Encima se aplica un máximo rodante en filas de 5m. Si la convención no da ese cruce de temporalidades como pieza disponible, falta una PIEZA para él. No cambia el veredicto, que ya es «no».",
+      "gravedad": "baja",
+      "fuente_lineas": "260-275,329-331,345"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod2-nasosv5-mod2-py.cec5b34d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:45:58-04:00",
+  "resolucion": null
+}

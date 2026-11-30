@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (ni dataframe['date'] ni constantes horarias); la ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre el dataframe de velas cerradas de freqtrade (líneas 106-117). process_only_new_candles=False (línea 41) solo hace que los indicadores se recalculen en cada iteración, sin que cambie la vela evaluada. Las órdenes 'limit' (líneas 52-57) son la orden de entrada normal de freqtrade, no una pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI (línea 86) y Bollinger de ventana móvil de 20 velas sobre el precio típico (líneas 89-102) solo miran hacia atrás. No hay shift negativo ni estadísticas de toda la serie, así que repinta='no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno: timeframe '1h' (l. 38), ventana 20 y 2 desviaciones de la banda de entrada (l. 94), minimum_coin_price 0.0000015 (l. 107), 1 desviación de la banda de salida (l. 89), RSI con el periodo por defecto de TA-Lib, 14 (l. 86), y umbral 97 (l. 122). Coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin lado corto ni can_short, así que lados_fuente='largo' es correcto. El árbol largo está en null y la ficha explica que la Bollinger sobre precio típico (l. 94, 112) no cabe en el vocabulario, lo que es cierto. El lado corto también está en null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es la condición de estado close < bb_lowerband2 (l. 112). Con el árbol en null por una causa cierta y declarada, tipo_senal null se acepta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La entrada usa bb_lowerband2: precio típico, ventana 20, stds=2 (l. 94-95), en la vela actual sin desplazamiento. La salida usa bb_upperband1: stds=1 (l. 89, 92). Coincide con la ficha. El árbol en null está justificado por el precio típico, como se declara en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-frostauram11hstrategy-frostauram11hstra.7efa5404.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:02:31-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay velas de 5m y un par informativo de 1h (líneas 46-47, 253, 335), así que `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan sobre el dataframe de velas con process_only_new_candles = True (línea 67), sin Bid/Ask ni barra en formación. `cierre_barra` es correcto. La orden 'limit' (líneas 73-78) es la orden de entrada habitual de freqtrade, no una pendiente en un nivel de la señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas son rolling y shift positivos y miran atrás (líneas 284-328). El 1h se une con merge_informative_pair (línea 335). El iloc[-1] de la línea 225 está en custom_sell y es la última vela cerrada. No hay ZigZag, fractales ni shift negativo. `repinta` = no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé uno a uno los defaults contra las líneas 114-168. Umbrales de caída: 0.03, 0.12, 0.3, 0.4. Patrón 1: 2.0, 0.029, 45.25, 85.06, 36.64, 45.25. Patrón 2: 2.96, 0.006, 63.91, 89.94, 38.69, 53.89. Patrón 3: 0.057, 0.023, 0.418. Patrón 4: 0.98, 24. Patrones 5-7: 4.12/0.019, 1.48/0.033, 7.04/0.02. RSI 7 y 8: 41.09 y 46.0. Patrón 9: 17.0/0.98. Patrón 10: 9.6/0.994/30.2. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 342-565) y ninguna señal corta. `lados_fuente` largo con `entrada_corta` null es correcto. `entrada_larga` es null y la ficha explica el motivo en `ambiguedades`."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol null y `tipo_senal` null, con explicación cierta en `ambiguedades`. Ocho de los diez patrones comparan el volumen con su media (líneas 355, 380, 430, 444, 463, 484, 534, 550). Seis usan la Bollinger sobre el precio típico (líneas 288-291, 387, 429, 449, 468, 537, 553). Declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol, por la explicación declarada. Comprobé los periodos que cita la descripción: BB40 sobre el cierre (línea 280), BB20 sobre el precio típico (líneas 271, 288), EMA 12/26/50/100/200, RSI y MFI 14, volume_mean_4 con shift(1) (línea 322) y ventanas de 2/12/144 velas (líneas 325-328). La ficha recoge bien que el shift(24) de sma_200_1h son 24 velas de 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "cambios",
+      "detalle": "La nota sobre el shift(24) de sma_200_1h describe lo que hace el código, no un ajuste a la convención de Forja: encaja mejor en `ambiguedades` o en la descripción. Además cita solo las líneas 351, 376 y 459, cuando el mismo desplazamiento aparece también en 480, 501, 530 y 546.",
+      "gravedad": "baja",
+      "fuente_lineas": "351,376,459,480,501,530,546"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción presenta el filtro de caída reciente como común a los patrones. El patrón 4 no usa safe_dips: aplica solo los umbrales 1-3, sin dip_threshold_0, y el patrón 3 lo combina con BB40. Es una imprecisión menor que no cambia la marca ni el veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "424-426"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las medias del patrón 8 (smma_lips, smma_teeth, smma_jaw) son medias móviles simples de una SMA, es decir un indicador sobre otro indicador. Si el vocabulario no lo admite, falta como PIEZA. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "314-319,506-515"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv3-nostalgiaforinfi.46c2fc7f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:48:24-04:00",
+  "resolucion": null
+}

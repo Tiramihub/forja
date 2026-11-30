@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Las condiciones de entrada (líneas 77-101) no usan horas, días ni franjas. La única fecha del fichero, datetime.now() en la línea 26, solo da nombre al fichero de log; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend trabaja sobre velas cerradas: la fila actual es la vela recién cerrada y shift(1) es la anterior. ejecucion=cierre_barra es correcto. Las órdenes límite de entrada y salida (líneas 38-43) ya están declaradas en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada solo usa senkou_b (línea 64), que en technical se calcula con máximos y mínimos pasados desplazados hacia delante. chikou (línea 67) es close.shift(-26), que mira al futuro, pero ninguna condición activa la usa. Los shift(-26) de las líneas 89 y 106 están comentados. repinta=no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "timeframe '15m' (línea 54) y stoploss -0.20 (línea 55) coinciden. ichimoku(dataframe) en la línea 60 no pasa argumentos, así que rigen los valores por defecto de technical: 9, 26 y 52, con desplazamiento 26. Ese desplazamiento no figura como parámetro, pero la ficha lo declara en cambios."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 77-101), y populate_sell_trend (103-109) no marca nada. lados_fuente=largo y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las líneas 81-84 exigen que la vela anterior abra por debajo y cierre por encima de Senkou B, y que la actual quede entera por encima. Es un patrón de ruptura puntual, así que tipo_senal=evento es correcto. Los operadores estrictos < y > se corresponden con menor y mayor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé las cuatro condiciones. Las líneas 81-82 usan open y close con shift(1) frente a senkou_b con shift(1), y la ficha pone desplazamiento 1 en ambos lados. Las líneas 83-84 usan open y close frente a senkou_b sin shift, y la ficha pone desplazamiento 0. La salida nube_b corresponde a senkou_span_b (línea 64) y la temporalidad es la base."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichi-ichi-py.87916f28.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:45:24-04:00",
+  "resolucion": null
+}

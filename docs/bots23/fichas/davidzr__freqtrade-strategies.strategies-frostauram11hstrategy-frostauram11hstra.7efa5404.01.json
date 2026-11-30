@@ -1,0 +1,191 @@
+{
+  "nombre": "FrostAura M1 1h: cierre bajo la banda inferior de Bollinger del precio típico",
+  "descripcion": "Compra cuando el cierre de la vela de 1 hora queda por debajo de la banda inferior de Bollinger (20 velas, 2 desviaciones) calculada sobre el precio típico, y además supera un precio mínimo de 0,0000015. No tiene lado corto. Sale por ROI escalonado, stop fijo o señal de RSI muy alto con cierre sobre la banda superior de 1 desviación.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "86-92,119-125",
+    "descripcion": "Señal de salida cuando el RSI(14) supera 97 y el cierre está por encima de la banda superior de Bollinger (20, 1 desviación) del precio típico.",
+    "parametros": {
+      "rsi_periodo": 14,
+      "rsi_umbral": 97,
+      "bb_ventana": 20,
+      "bb_desviaciones": 1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "32",
+    "descripcion": "Stop fijo del 40,618 %.",
+    "parametros": {
+      "stoploss": -0.40618
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-29",
+    "descripcion": "ROI mínimo escalonado según los minutos transcurridos desde la entrada.",
+    "parametros": {
+      "0": 0.31637,
+      "467": 0.10191,
+      "1143": 0.0253,
+      "2368": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.40618,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.31637
+        },
+        {
+          "minutos": 467,
+          "pct": 0.10191
+        },
+        {
+          "minutos": 1143,
+          "pct": 0.0253
+        },
+        {
+          "minutos": 2368,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (RSI(14) > 97 y cierre sobre la banda superior de Bollinger de 20 velas y 1 desviación) no cabe en el vocabulario porque la banda se calcula sobre el precio típico (líneas 89-92 y 119-125)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre precio típico"
+    },
+    {
+      "fuente_lineas": "94-95,112",
+      "nombre": "bb_desviaciones_entrada",
+      "valor": 2,
+      "nota": "Banda inferior usada en la entrada"
+    },
+    {
+      "fuente_lineas": "107,113",
+      "nombre": "minimum_coin_price",
+      "valor": 1.5e-06,
+      "nota": "El cierre debe superar este precio"
+    },
+    {
+      "fuente_lineas": "89,92,123",
+      "nombre": "bb_desviaciones_salida",
+      "valor": 1,
+      "nota": "Banda superior usada en la salida"
+    },
+    {
+      "fuente_lineas": "86",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib; solo se usa en la salida"
+    },
+    {
+      "fuente_lineas": "122",
+      "nombre": "rsi_salida",
+      "valor": 97,
+      "nota": "Umbral de salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; RSI y Bollinger de ventana móvil hacia atrás (líneas 86-102), sin desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La entrada usa Bollinger calculado sobre el precio típico, no sobre el cierre (líneas 94-95 y 112): no se puede expresar con el indicador bollinger del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico, para la entrada y la salida por señal (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-frostauram11hstrategy-frostauram11hstra.7efa5404.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/FrostAuraM11hStrategy/FrostAuraM11hStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7efa54048d03a869bb55f4abfa499e2dc3b9c4a5eac62d1a752acd319fe9c8ea",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:52:24-04:00"
+  }
+}

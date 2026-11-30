@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las únicas referencias temporales son las temporalidades '5m' y '1h' (líneas 41-42), y zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend (líneas 129-150) sobre velas cerradas y no hay órdenes pendientes en un nivel, así que 'cierre_barra' es correcto. Los datos de H1 entran con merge_informative_pair (líneas 99-100), que solo expone la vela de 1h ya cerrada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Ningún indicador mira al futuro. El ffill del SSL (línea 27) arrastra estados pasados, todos los shift (líneas 84, 86, 116, 135, 139, 140, 145) son hacia atrás y merge_informative_pair alinea H1 sin adelanto. 'repinta: no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: SSL 25 (l.70, pisa el 7 de l.21), ATR 14 (l.23), MFI 30 (l.74), STOCHRSI 30/35 (l.75), Bollinger 40 y 2 (l.111), 0.008 (l.136), 0.0175 (l.137), 0.25 (l.138), Bollinger 20 y 2 (l.120), EMA 50 (l.124), volumen 30 (l.125), 0.985 (l.144) y 20 (l.145)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 148), sin lógica corta. 'lados_fuente: largo' con árboles null es correcto, y la ficha explica de forma veraz por qué no cabe: Bollinger sobre precio típico y volumen."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol en null y la justificación es cierta. Los operadores descritos coinciden con el código: gt/lt estrictos y le para 'sin subir' (línea 140)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno a uno. La media de 3 barras anteriores es shift().rolling(3) (líneas 84 y 86). La banda inferior previa es lower.shift() (líneas 135 y 139). El volumen se compara con su media desplazada 1 (línea 145). %K es stoch['fastk'] (línea 76), con STOCHRSI(timeperiod=30, fastk=35). La EMA 50 es sobre el cierre (línea 124). Las Bollinger se calculan sobre el precio típico de M5 (líneas 108, 111 y 120). SSL, MFI y StochRSI van en H1 (líneas 95-97)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "Llama 'mecha inferior' a tail = |close - low|. Es la distancia del cierre al mínimo, no la mecha inferior (min(open, close) - low). La descripción es imprecisa, pero no cambia la regla.",
+      "gravedad": "baja",
+      "fuente_lineas": "117,138"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv2-combinedbinhandcl.df6a01ba.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:01:48-04:00",
+  "resolucion": null
+}

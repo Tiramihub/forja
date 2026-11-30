@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Ni la entrada ni la salida usan horas, días ni franjas. Las únicas referencias temporales son current_time en las firmas (líneas 189, 209, 543), que no se emplean para decidir. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe en populate_buy_trend (líneas 338-390) con process_only_new_candles = True (línea 132), así que se decide al cierre de la vela de 5m. No hay órdenes pendientes. El trailing buy pertenece a otra clase (TrailingBuyStrat, líneas 571-697) y no a NASOSv5SL. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, RSI, EWO (líneas 30-35) y la HMA de qtpylib (línea 287) solo usan datos pasados. close_15m llega por merge_informative_pair con ffill (líneas 330-331), que alinea la vela de 15m ya cerrada. No hay shift negativo. La marca repinta 'no' y su MIRA_FUTURO: no son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno contra las líneas citadas. buy_params heredado: 20, 4.299, 8.492, -8.476, 0.984, 0.901, 7, 1.036, 80, 27 (líneas 43-52). sell_params de NASOSv5SL: 12, 1.01, 1.142, -0.178, 0.019, 0.065, 0.019, 0.062 (líneas 517-526). Freqtrade carga los valores de los dicts de la clase, que prevalecen sobre los default de los DecimalParameter (líneas 529-536). Los umbrales fijos rsi<31 y rsi<25 (líneas 359 y 371) están en el árbol."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, con INTERFACE_VERSION 2 y sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son niveles relativos que se evalúan en cada vela (líneas 352-382), sin cruces, así que tipo_senal estado es correcto. Los operadores son estrictos en el código (<, >) y en la ficha (menor, mayor). El veto se invierte bien: 'max < close*umbral' anula la compra (línea 345-346), luego entrar exige mayor_igual."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "discrepancia",
+      "detalle": "En la línea 345, rolling(self.lookback_candles.value).max() se aplica sobre close_15m ya fusionado en el dataframe de 5m. La ventana es de 7 filas de 5m (unos 35 minutos de cierres de 15m repetidos por el ffill), no de 7 velas de 15m. La ficha pone maximo_n n=7 sobre una serie con temporalidad M15. Una binaria montada con ese árbol tomaría el máximo de 7 velas M15 (unos 105 minutos) y mediría otra condición. Debió expresarse como ventana de 7 barras M5 sobre el cierre M15 alineado, o declararse en ambiguedades. El resto está bien: ma_buy EMA 20 y ma_sell EMA 12 (líneas 281, 285, 523), EWO con EMA 50/200 sobre el mínimo ×120 (líneas 30-35, 93-94, 292), RSI 20/5/25 (líneas 295-297), SMA 9 (línea 290), EMA 100 (línea 288) y HMA 50 (línea 287), todos con desplazamiento 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].a",
+      "detalle": "La ventana del máximo sobre close_15m cuenta filas de 5m (7 × 5m), no velas de 15m. Cambia la longitud del veto de beneficio potencial, que filtra toda entrada, y no está en ambiguedades.",
+      "gravedad": "alta",
+      "fuente_lineas": "330-331,345-346"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se recoge order_time_in_force con la venta en 'ioc'. Afecta a la ejecución de la salida, no a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "122-125"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod2-nasosv5-mod2-py.cec5b34d.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:46:59-04:00",
+  "resolucion": null
+}

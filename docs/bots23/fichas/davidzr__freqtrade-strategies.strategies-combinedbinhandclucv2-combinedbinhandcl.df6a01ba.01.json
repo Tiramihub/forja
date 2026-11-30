@@ -1,0 +1,267 @@
+{
+  "nombre": "CombinedBinHAndClucV2: retroceso en M5 con filtro alcista de H1",
+  "descripcion": "Solo largos. Exige en H1: canal SSL de 25 barras (con ATR 14) en estado alcista, y MFI(30) y %K sin suavizar del StochRSI(30, 35) por debajo de la media de sus tres barras anteriores. En M5 basta uno de dos patrones. A: con Bollinger(40, 2) del precio típico, la banda inferior previa es positiva, la distancia media-banda supera el 0,8 % del cierre, el cierre varía más del 1,75 %, la mecha inferior es menor que la cuarta parte de esa distancia, y el cierre queda bajo la banda inferior previa sin subir. B: cierre bajo la EMA(50) y bajo el 98,5 % de la banda inferior Bollinger(20, 2) del precio típico, con volumen menor que 20 veces la media de 30 barras de la vela anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "46-48,120-123,152-160",
+    "descripcion": "Salida cuando el cierre cruza hacia abajo la banda superior Bollinger(20, 2) del precio típico; además, ROI escalonado.",
+    "parametros": {
+      "ventana": 20,
+      "desviaciones": 2
+    }
+  },
+  "stop": {
+    "fuente_lineas": "44",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "34-39",
+    "descripcion": "ROI mínimo: 10 % al entrar, 5 % desde 30 min, 2 % desde 60 min y 1 % desde 120 min.",
+    "parametros": {
+      "0": 0.1,
+      "30": 0.05,
+      "60": 0.02,
+      "120": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        },
+        {
+          "minutos": 30,
+          "pct": 0.05
+        },
+        {
+          "minutos": 60,
+          "pct": 0.02
+        },
+        {
+          "minutos": 120,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (cierre que cruza hacia abajo la banda superior Bollinger 20, 2 calculada sobre el precio típico, líneas 120-123 y 155-160) no cabe en el vocabulario."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "50-58",
+      "descripcion": "Protección StoplossGuard por par: tras 2 stops en las últimas 24 velas, detiene las entradas de ese par durante 12 velas.",
+      "parametros": {
+        "lookback_period_candles": 24,
+        "trade_limit": 2,
+        "stop_duration_candles": 12,
+        "only_per_pair": true
+      }
+    },
+    {
+      "fuente_lineas": "21-30,70-87,131",
+      "descripcion": "Filtro de H1, parte de la entrada: SSL alcista (el último cierre fuera del canal fue por arriba, o aún no hubo ninguno), MFI(30) menor que la media de sus 3 valores anteriores y %K del StochRSI(30, 35) menor que la media de sus 3 valores anteriores. El árbol completo no se escribe porque el resto de la entrada no es expresable.",
+      "parametros": {
+        "ssl_longitud": 25,
+        "ssl_atr": 14,
+        "mfi_periodo": 30,
+        "stochrsi_rsi": 30,
+        "stochrsi_estocastico": 35,
+        "media_previa": 3
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "70",
+      "nombre": "ssl_length",
+      "valor": 25,
+      "nota": "Pisa el valor 7 por defecto de la función"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "ssl_atr_period",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "74",
+      "nombre": "mfi_period",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "stochrsi_timeperiod",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "stochrsi_fastk_period",
+      "valor": 35,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "bb_binh_window",
+      "valor": 40,
+      "nota": "2 desviaciones, sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "136",
+      "nombre": "bbdelta_factor",
+      "valor": 0.008,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "closedelta_factor",
+      "valor": 0.0175,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "138",
+      "nombre": "tail_factor",
+      "valor": 0.25,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "bb_cluc_window",
+      "valor": 20,
+      "nota": "2 desviaciones, sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "144",
+      "nombre": "cluc_band_factor",
+      "valor": 0.985,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "volume_mean_window",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "volume_multiplier",
+      "valor": 20,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Los datos de H1 se unen con merge_informative_pair (líneas 99-100), el ffill del SSL (línea 27) solo arrastra valores pasados y los desplazamientos (líneas 84, 86, 116, 135-145) son hacia atrás."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger de 40 y de 20 barras se calculan sobre el precio típico, no sobre el cierre (líneas 108-123): no se pueden expresar con el vocabulario.",
+    "La rama ClucMay72018 compara el volumen con 20 veces su media de 30 barras desplazada una vela (líneas 125 y 145): el volumen no está en el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (entrada y salida por señal). PIEZA: condición de volumen frente a su media móvil. PIEZA: indicador canal SSL con ATR y estado arrastrado. PIEZA: protección StoplossGuard.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv2-combinedbinhandcl.df6a01ba.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucV2/CombinedBinHAndClucV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "df6a01ba2c9a56db7efba13ecae0e224fb93cc8c90f5798b471cd18fb1d63d76",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:51:58-04:00"
+  }
+}

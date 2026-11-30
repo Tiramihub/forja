@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única manipulación de fechas es el remuestreo de la columna 'date' (líneas 68, 75, 81-83), que no condiciona la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 42-46). No hay órdenes pendientes ni lectura de precio en vivo. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El CCI (línea 32) es talib sobre las velas de 1m originales, que el merge izquierdo conserva (líneas 80 y 85), y no repinta. El remuestreo con label='right' e interpolate(method='time') (líneas 75-82) sí usa datos posteriores, pero solo alimenta las columnas resample_* (líneas 76-79), que ninguna señal usa. La marca 'no' con su MIRA_FUTURO lo explica bien."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: timeperiod=18 (línea 32), umbral -198 (línea 44), umbral 197 (línea 58), timeframe '1m' (línea 27), stoploss -0.23 (línea 24) y ROI 0.18967/0.07749/0.03823/0 en los minutos 0/28/72/180 (líneas 15-20)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 46). No hay can_short ni señales de corto, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es la posición relativa estricta cci < -198 (línea 44), activa mientras dure, no un cruce. tipo_senal 'estado' y op 'menor' (estricto) son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El CCI(18) usa high/low/close de 1m (línea 32; el merge de la línea 85 mantiene las columnas originales). desplazamiento 0 es la vela recién cerrada en freqtrade y temporalidad null hereda M1. No hay otros indicadores en la señal."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cci-cci-py.8b67ced3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:56-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,211 @@
+{
+  "nombre": "CCI en sobreventa extrema (M1)",
+  "descripcion": "Compra cuando el CCI de 18 periodos, calculado sobre las velas de un minuto, está por debajo de -198 en la vela cerrada. La posición se cierra por señal cuando el CCI supera 197, además de por la tabla de ROI o por el stop. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "42-46",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "32",
+      "tipo": "indicador",
+      "nombre": "cci",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 18
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "44",
+      "tipo": "constante",
+      "valor": -198,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "56-60",
+    "descripcion": "Salida por señal cuando el CCI(18) está por encima de 197.",
+    "parametros": {
+      "umbral_cci": 197
+    }
+  },
+  "stop": {
+    "fuente_lineas": "24",
+    "descripcion": "Stop fijo del 23 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.23
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-20",
+    "descripcion": "ROI mínimo escalonado por minutos: 18,967 % al entrar, 7,749 % a los 28, 3,823 % a los 72 y 0 % a los 180.",
+    "parametros": {
+      "0": 0.18967,
+      "28": 0.07749,
+      "72": 0.03823,
+      "180": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.23,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.18967
+        },
+        {
+          "minutos": 28,
+          "pct": 0.07749
+        },
+        {
+          "minutos": 72,
+          "pct": 0.03823
+        },
+        {
+          "minutos": 180,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "56-60",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "32",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 18
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "58",
+          "tipo": "constante",
+          "valor": 197,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "27",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": "temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "cci_periodo",
+      "valor": 18,
+      "nota": "periodo del CCI"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "umbral_compra",
+      "valor": -198,
+      "nota": "la entrada exige un CCI inferior"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "umbral_venta",
+      "valor": 197,
+      "nota": "la salida exige un CCI superior"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: el remuestreo a 5 minutos con interpolación temporal (líneas 75-82) rellena las medias remuestreadas con valores posteriores, pero ni la entrada ni la salida usan esas columnas; el CCI (línea 32) se calcula sobre las velas originales de un minuto."
+  },
+  "cambios": [
+    "Se omite el remuestreo a 5 minutos y sus medias (SMA 25, 50, 100 y 200): no intervienen en ninguna señal y la interpolación miraría el futuro.",
+    "El fichero no fija las opciones de salida por señal: se toman los valores por defecto de freqtrade (activa, sin exigir beneficio, sin margen y sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cci-cci-py.8b67ced3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Cci/Cci.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8b67ced31386a8960ba42e7ea894a61f6cb136b1acbae17202d6955d775f8cf0",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:49:42-04:00"
+  }
+}

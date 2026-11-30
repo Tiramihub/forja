@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo usa velas de 5m y de 1h unidas con merge_informative_pair (línea 303). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe con process_only_new_candles = True (línea 93) y las órdenes son a mercado (líneas 99-104). No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los desplazamientos son shift() positivos, hacia atrás (líneas 323-547). Las medias y ventanas son causales (líneas 259, 268, 273). Los datos de 1h (close_1h, rsi_1h, bb_lowerband_1h, ema_200_1h) llegan vía merge_informative_pair (línea 303), que alinea con velas de 1h cerradas. 'repinta: no' con MIRA_FUTURO negativo es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha coinciden con los default de las líneas 158-182 y con buy_params (106-123): 0.989, 0.982, 0.4, 3.8, 2.7, 71, 69, 16.5, 15, 20, 35, 39, 30, 28, 10, 14.2, 0.02, 0.03 y 1.024. Las salvedades de redondeo y de constantes no listadas van en otras_discrepancias."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (310-560) y no hay lógica corta. 'largo' con entrada_corta null es correcto. entrada_larga es null, y la explicación (condiciones de volumen fuera del vocabulario unidas con O) es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null por un motivo explicado y cierto (líneas 327-329, 556). Mezcla estados (RSI bajo, cierre bajo la banda) con condiciones de tipo evento (cond. 10: hist > 0 y hist.shift(2) < 0, líneas 544-545; cond. 11: cruce de la banda media, líneas 357-358). tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una explicación cierta, así que no hay periodos que contrastar. Se verificó lo descrito: BB 20/2 sobre precio típico (259, 268), 'ema_200' que es SMA 200 (255, 276), EMA 12/26 (278-279), MACD 12/26/9 (282), RSI 14 (257, 288), volumen medio de 48 (273) y shift(48) (327)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "nombre/descripcion",
+      "detalle": "La ficha habla de 'doce condiciones alternativas', pero se añaden trece bloques a conditions: 12, 11, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 y 10. Las trece están activas por defecto, como reconoce la propia nota del parámetro buy_condition_0_enable a buy_condition_12_enable.",
+      "gravedad": "baja",
+      "fuente_lineas": "314-552"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "buy_bb20_close_bblowerband_safe_2 declara decimals=2 con default 0.982. Si freqtrade redondea el default a los decimales declarados, el valor efectivo sería 0.98 y no 0.982. La ficha debió anotarlo en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "159"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "No se listan las constantes fijas de la entrada:\n- cond. 12: 0.993, 0.985 y RSI 1h < 72.8;\n- cond. 11: RSI > 51, ancho de BB < 10 % del cierre, 0.018, /200 y /100;\n- cond. 5-7: /100;\n- cond. 10: RSI < 40.5 y hist > close*0.0012.",
+      "gravedad": "baja",
+      "fuente_lineas": "321-324,348-352,461,479,497,546-547"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las piezas no mencionan el uso de una segunda temporalidad (1h informativa: rsi_1h, ema_200_1h, close_1h, bb_lowerband_1h) combinada con 5m. Conviene declararla si el vocabulario no la cubre.",
+      "gravedad": "baja",
+      "fuente_lineas": "244-264,303,319,542"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz04-tsl4-bigz04-tsl4-py.98169a55.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:22-04:00",
+  "resolucion": null
+}

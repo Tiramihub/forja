@@ -1,0 +1,380 @@
+{
+  "nombre": "Gumbo1: EWO negativo con filtros T3 en M5 y H1",
+  "descripcion": "Compra en M5 cuando el oscilador (EMA 5 menos EMA 35, dividido por el mínimo de la vela y en porcentaje) es menor que 0, el T3 de 5 periodos no supera la EMA de 30 y, en H1, la media central de Bollinger(20) es mayor o igual que el T3(5). Sale por ROI escalonado, stop del 25 % o señal: estocástico suavizado por encima de 80 o T3 en o sobre la media de Bollinger(40).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "93-101",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "95",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "74,146",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "146",
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": "146",
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": "142,144",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 5
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "142,145",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 35
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": "146",
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "146",
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          }
+        },
+        "b": {
+          "fuente_lineas": "29",
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "97",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "61-63",
+          "tipo": "indicador",
+          "nombre": "bollinger",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": "media",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "59,119-139",
+          "tipo": "indicador",
+          "nombre": "T3",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 5,
+            "b": 0.7
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "99",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "30,79,119-139",
+          "tipo": "indicador",
+          "nombre": "T3",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 5,
+            "b": 0.7
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "76",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "104-116,150-153",
+    "descripcion": "Cierra si la media de 10 del promedio de %K y %D lentos del estocástico de 80 supera 80, o si el T3(5) es mayor o igual que la media de Bollinger(40).",
+    "parametros": {
+      "stoch_high": 80,
+      "stock_periods": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38",
+    "descripcion": "Stop fijo del 25 %.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "37",
+    "descripcion": "ROI escalonado: 10 % al inicio, 5 % a los 20 min, 3 % a los 64 y 0 % a los 168.",
+    "parametros": {
+      "0": 0.1,
+      "20": 0.05,
+      "64": 0.03,
+      "168": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.25,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        },
+        {
+          "minutos": 20,
+          "pct": 0.05
+        },
+        {
+          "minutos": 64,
+          "pct": 0.03
+        },
+        {
+          "minutos": 168,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "104-116",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "107-109",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "33,88,150-153",
+              "tipo": "indicador",
+              "nombre": "stoch_sma",
+              "en_catalogo": false,
+              "parametros": {
+                "ventana": 80,
+                "suavizado_k": 3,
+                "suavizado_d": 3,
+                "media": 10
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "32",
+              "tipo": "constante",
+              "valor": 80,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "111-113",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "79,119-139",
+              "tipo": "indicador",
+              "nombre": "T3",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 5,
+                "b": 0.7
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "81-83",
+              "tipo": "indicador",
+              "nombre": "bollinger",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 40,
+                "desviaciones": 2.0
+              },
+              "salida": "media",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "29",
+      "nombre": "ewo_low",
+      "valor": 0,
+      "nota": "Valor default de DecimalParameter; no hay buy_params."
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "t3_periods",
+      "valor": 5,
+      "nota": "Valor default de IntParameter; usado en el T3 de M5."
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "stoch_high",
+      "valor": 80,
+      "nota": "Default; usado en la salida."
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "stock_periods",
+      "valor": 80,
+      "nota": "Default; ventana del estocástico de salida."
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "ema_periodo",
+      "valor": 30,
+      "nota": "ta.EMA sin periodo: se aplica el valor por defecto de TA-Lib (30) sobre el cierre."
+    },
+    {
+      "fuente_lineas": "142",
+      "nombre": "ewo_ema_rapida",
+      "valor": 5,
+      "nota": "Argumento por defecto de EWO."
+    },
+    {
+      "fuente_lineas": "142",
+      "nombre": "ewo_ema_lenta",
+      "valor": 35,
+      "nota": "Argumento por defecto de EWO."
+    },
+    {
+      "fuente_lineas": "59,119",
+      "nombre": "t3_h1_periodo",
+      "valor": 5,
+      "nota": "Argumento por defecto de T3 en H1."
+    },
+    {
+      "fuente_lineas": "126-137",
+      "nombre": "t3_b",
+      "valor": 0.7,
+      "nota": "Factor fijo del T3: seis EMA encadenadas combinadas con los coeficientes de Tillson."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los indicadores son causales y el par de H1 se une con merge_informative_pair (líneas 66-68)."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador T3 (seis EMA encadenadas con factor 0.7), en M5 y H1. PIEZA: indicador stoch_sma (media de 10 del promedio de %K y %D lentos del estocástico de 80) para la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-gumbo1-gumbo1-py.5e3498b3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Gumbo1/Gumbo1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "5e3498b397df229436fa78b9069089645e6283dee974271187d6bce72c37dc59",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:53:21-04:00"
+  }
+}

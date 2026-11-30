@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ningún punto (líneas 1-62); `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia de freqtrade vectorizada: populate_buy_trend (40-50) marca la columna 'buy' sobre velas cerradas, sin precio de tick ni orden pendiente; `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ADX, PLUS_DI y MINUS_DI de talib (26-28) son causales, y crossed_above (46) compara solo con la vela anterior; no hay shift negativo ni otra mirada al futuro. `repinta` no, con MIRA_FUTURO: no, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ADX 14 (26), +DI 25 (27), -DI 25 (28), umbrales de entrada 16/4/20 (43-45) y de salida 43/22/20 (55-57) coinciden con el código; ROI (15-20) y stop -0.1255 (23) también."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin señales de corto (40-62); lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La señal la dispara qtpylib.crossed_above(plus_di, minus_di) (46), que solo es cierta en la vela del cruce; tipo_senal 'evento' con cruza_arriba (a=+DI, b=-DI) es correcto, y los filtros de las líneas 43-45 usan '>' estricto, recogido como 'mayor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Cada nodo usa el periodo correcto (ADX 14, +DI/-DI 25), la salida adecuada (adx/mas_di/menos_di) y desplazamiento 0 sobre la vela cerrada; la temporalidad es única (M15, línea 12)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "cambios",
+      "detalle": "La ficha dice que el SAR y el momentum calculados no se usan, pero omite que 'sell-adx' (línea 32) también se calcula y no se usa: la salida emplea 'adx' (línea 55). No afecta a la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "32, 55"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-adx-15m-usdt-adx-15m-usdt-py.1cf6c1e6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T11:59:42-04:00",
+  "resolucion": null
+}

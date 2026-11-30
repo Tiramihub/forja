@@ -1,0 +1,279 @@
+{
+  "nombre": "Heracles: cociente entre %B de Donchian y anchura de Keltner desplazados",
+  "descripcion": "Compra cuando la posición del cierre dentro del canal Donchian de 10 velas, tomada 15 velas atrás, dividida por la anchura porcentual del canal Keltner (versión original, ventana 20) de 9 velas atrás, queda entre 0,16 y 0,75, ambos incluidos. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "106-112",
+    "op": "entre",
+    "valor": {
+      "fuente_lineas": "102-103",
+      "tipo": "cociente",
+      "a": {
+        "fuente_lineas": "80-87,97,102",
+        "tipo": "cociente",
+        "a": {
+          "fuente_lineas": "80-87",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "80-87,102",
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 15,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "80-87,102",
+            "tipo": "minimo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 10,
+            "desplazamiento": 15
+          }
+        },
+        "b": {
+          "fuente_lineas": "80-87",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "80-87,102",
+            "tipo": "maximo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "maximo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 10,
+            "desplazamiento": 15
+          },
+          "b": {
+            "fuente_lineas": "80-87,102",
+            "tipo": "minimo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 10,
+            "desplazamiento": 15
+          }
+        }
+      },
+      "b": {
+        "fuente_lineas": "70-78,103",
+        "tipo": "indicador",
+        "nombre": "keltner_channel_wband",
+        "en_catalogo": false,
+        "parametros": {
+          "window": 20,
+          "window_atr": 10,
+          "original_version": true
+        },
+        "salida": null,
+        "desplazamiento": 9,
+        "temporalidad": null
+      }
+    },
+    "minimo": {
+      "fuente_lineas": "37",
+      "tipo": "constante",
+      "valor": 0.16,
+      "unidad": "ninguna"
+    },
+    "maximo": {
+      "fuente_lineas": "36",
+      "tipo": "constante",
+      "valor": 0.75,
+      "unidad": "ninguna"
+    },
+    "inclusivo": true
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "116-121",
+    "descripcion": "Sin salida por señal: la columna de salida se pone siempre a cero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "54",
+    "descripcion": "Stop fijo del 25,6 %.",
+    "parametros": {
+      "stoploss": -0.256
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "46-51",
+    "descripcion": "Tabla ROI de cuatro escalones: 59,8 % al entrar, 16,6 % a los 644 min, 11,5 % a los 3269 min y 0 % a los 7289 min.",
+    "parametros": {
+      "0": 0.598,
+      "644": 0.166,
+      "3269": 0.115,
+      "7289": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.256,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.598
+        },
+        {
+          "minutos": 644,
+          "pct": 0.166
+        },
+        {
+          "minutos": 3269,
+          "pct": 0.115
+        },
+        {
+          "minutos": 7289,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "5-9",
+      "descripcion": "Un comentario pide configurar en la lista de pares un filtro de antigüedad de al menos 100 días cotizados; no está en el código de la estrategia.",
+      "parametros": {
+        "min_days_listed": 100
+      }
+    }
+  ],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38,64",
+      "nombre": "buy_indicator_shift",
+      "valor": 15,
+      "nota": "De buy_params, que pisa el default 16 de IntParameter."
+    },
+    {
+      "fuente_lineas": "35,65",
+      "nombre": "buy_crossed_indicator_shift",
+      "valor": 9,
+      "nota": "De buy_params; coincide con el default."
+    },
+    {
+      "fuente_lineas": "37,62",
+      "nombre": "buy_div_min",
+      "valor": 0.16,
+      "nota": "De buy_params; coincide con el default."
+    },
+    {
+      "fuente_lineas": "36,63",
+      "nombre": "buy_div_max",
+      "valor": 0.75,
+      "nota": "De buy_params; coincide con el default."
+    },
+    {
+      "fuente_lineas": "84-85",
+      "nombre": "donchian_window",
+      "valor": 10,
+      "nota": "Ventana del %B de Donchian, con offset 0."
+    },
+    {
+      "fuente_lineas": "74,77",
+      "nombre": "keltner_window",
+      "valor": 20,
+      "nota": "Ventana de la anchura de Keltner, versión original."
+    },
+    {
+      "fuente_lineas": "75,77",
+      "nombre": "keltner_window_atr",
+      "valor": 10,
+      "nota": "Se pasa a la función; en la versión original de la librería ta no debería intervenir en la anchura."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los desplazamientos son positivos (líneas 102-103), los indicadores usan ventanas hacia atrás con fillna falso (líneas 70-87) y la limpieza de filas de la línea 68 no toma datos posteriores."
+  },
+  "cambios": [
+    "El %B de Donchian se expresa como (cierre - mínimo de 10) / (máximo de 10 - mínimo de 10), con la vela actual incluida en la ventana.",
+    "La limpieza de filas con datos nulos o a cero previa a los indicadores (línea 68) es una guarda de datos y se omite."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador anchura porcentual de Keltner en versión original (keltner_channel_wband de la librería ta, ventana 20); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-heracles-py.5b25d852.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/Heracles.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "5b25d85297329243d7a3c65770975b5a70e52ec2684b1e007e5d8a3d1a7e3718",
+    "primer_commit": "2026-09-08T08:15:10Z",
+    "ultimo_commit": "2026-09-08T08:15:10Z",
+    "fecha_publicacion": "2026-09-08T08:15:10Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:55-04:00"
+  }
+}

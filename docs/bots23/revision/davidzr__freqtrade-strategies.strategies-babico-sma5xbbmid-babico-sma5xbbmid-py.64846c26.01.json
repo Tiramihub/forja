@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay filtro temporal más allá de timeframe = '1d' (línea 36). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 24) y las señales se calculan en populate_buy_trend/populate_sell_trend sobre velas cerradas. 'cierre_barra' es correcto. Los order_types 'limit' (líneas 27-33) son la ejecución habitual de freqtrade y no esconden una orden pendiente en un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Bollinger sobre precio típico (línea 40), EMA 5 (línea 45) y qtpylib.crossed_above (líneas 52 y 60) usan solo la vela actual y las anteriores. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "window=20 y stds=2 (línea 40), timeperiod=5 (línea 45), stoploss=-0.99 (línea 14), minimal_roi {'0': 99999999} (líneas 10-12), use_sell_signal y sell_profit_only True (líneas 22-23). Todos coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin lado corto: 'largo' es correcto. Los árboles en null están justificados en ambiguedades: la media es del precio típico (líneas 40 y 42), y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un cruce (crossed_above, línea 52), es decir, un evento. tipo_senal null es coherente con el árbol null, que la ficha declara y justifica."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La banda media es la media de 20 del precio típico (bb['mid'], líneas 40 y 42) y la EMA 5 se calcula sobre el cierre (ta.EMA con columna por defecto, línea 45). La salida crossed_above(bb_mid, ema5) (línea 60) equivale a que la EMA cruce por debajo de la media, como dice la ficha. Temporalidad 1d (línea 36). Todo coincide; el árbol null está declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-babico-sma5xbbmid-babico-sma5xbbmid-py.64846c26.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T11:59:45-04:00",
+  "resolucion": null
+}

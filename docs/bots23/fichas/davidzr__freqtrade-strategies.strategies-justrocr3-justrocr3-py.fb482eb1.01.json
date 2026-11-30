@@ -1,0 +1,172 @@
+{
+  "nombre": "JustROCR3: ratio de cambio alto",
+  "descripcion": "Compra mientras el ROCR (cierre actual dividido por el cierre de hace N velas) está por encima de 1,10. El código pide N=499 con un nombre de parámetro que TA-Lib probablemente no reconoce. No hay lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "23",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "16",
+      "tipo": "indicador",
+      "nombre": "ROCR",
+      "en_catalogo": false,
+      "parametros": {
+        "period": 499
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "23",
+      "tipo": "constante",
+      "valor": 1.1,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "28-33",
+    "descripcion": "El bloque de venta marca la columna de salida con una condición vacía; no define una regla de salida legible.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "11-12",
+    "descripcion": "Stop del 1 % con trailing activado a la misma distancia desde la entrada.",
+    "parametros": {
+      "stoploss": -0.01,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "7-9",
+    "descripcion": "ROI del 50 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.5
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.01,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.5
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "16",
+      "nombre": "period (ROCR)",
+      "valor": 499,
+      "nota": "Valor escrito en el código; TA-Lib nombra este parámetro timeperiod, así que puede no aplicarse."
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "umbral ROCR",
+      "valor": 1.1,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "stoploss",
+      "valor": -0.01,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "trailing_stop",
+      "valor": true,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; el ROCR de la línea 16 solo usa la vela actual y velas pasadas, y la condición de la línea 23 lee la fila actual."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Línea 16: se pasa 'period=499' a ROCR, pero el parámetro de TA-Lib es 'timeperiod'. La librería probablemente lo ignora y usa su valor por defecto (10), así que no está claro si el periodo efectivo es 499 o 10.",
+    "Líneas 28-33: la salida por señal tiene una condición vacía. No está claro qué filas marca, y el fichero no fija si la señal de venta está activada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador ROCR. Además hay que resolver el periodo efectivo (línea 16) y la salida con condición vacía (líneas 28-33).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-justrocr3-justrocr3-py.fb482eb1.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/JustROCR3/JustROCR3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "fb482eb1d59f3e79f0d2adddb16ed6394f2230232c02ecc70e9ff0c283b207d6",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:53:45-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay horas, días ni franjas en la entrada. Las únicas referencias temporales son duraciones relativas a trade.open_date_utc dentro de custom_sell (líneas 1241, 1244, 1247, 1284), que no dependen de la zona horaria. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 67) y la señal se calcula vectorialmente en populate_buy_trend, así que decide al cierre de la vela: ejecucion 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (líneas 78-84) son la ejecución de la orden, no niveles pendientes de entrada, y la ficha lo declara en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay shift negativos ni ventanas rolling centradas. La 1 h se une con merge_informative_pair (línea 1574). zema, chopiness, EWO y CMF solo usan datos pasados. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He contrastado cada valor con su línea y todos coinciden: c1-c24, c26 (líneas 790-890), RSI 4/30, umbral 35 y factor 0,953 (líneas 1517-1520, 1589), EMA 20/25 de 1 h (1388-1389), RSI 45 en 5 min (1537) y 30 en 1 h (1409). Los default de CategoricalParameter fuera de categoría están declarados en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y la columna 'buy'; no hay lógica de cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha explica por qué: la entrada es la unión de 26 bloques con Bollinger sobre precio típico, EWO, ZEMA, CHOP, CMF y volumen. Todo eso está en el código (líneas 1501, 1534, 1540, 1543, 1418, 2368, 2479-2483), así que tipo_senal null queda justificado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol, he revisado los periodos citados en parámetros: SMA15 (1517), RSI 4/30 con descenso respecto a shift(1) (1519-1521), EMA20/25 de 1 h (1388-1389), RSI 45/30 (1537/1409) y ZEMA 100 (1543). Coinciden con el código."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Varios default de DecimalParameter caen fuera de su rango declarado y la ficha solo avisa de los CategoricalParameter fuera de categoría: buy_ema_rel_5 = 0.944 con rango 0.97-0.999, buy_bb_offset_9 = 0.942 con rango 0.96-0.98, buy_ma_offset_12 = 0.922 con rango 0.93-0.97 y buy_ma_offset_13 = 0.99 con rango 0.93-0.98. La ficha usa el default, que es lo que toma freqtrade fuera de hyperopt, así que no cambia los valores; debió anotarse igual que los categóricos.",
+      "gravedad": "baja",
+      "fuente_lineas": "812,825,841,845"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv7-smav2-1-nostalgi.c9f4a8f1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:49:04-04:00",
+  "resolucion": null
+}

@@ -1456,8 +1456,8 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 > `generar_spot_autor`. Plan: `docs/plan-fase-23b.md`.
 
 - [x] ADR-0072 y el plan de la parte B aprobados
-- [ ] Los tres nodos con lookahead, MQL, golden y casos de semántica; gemelos con las mismas salidas
-- [ ] Esquema 2, generador nuevo y muestra de 40 de freqtrade
+- [x] Los tres nodos con lookahead, MQL, golden y casos de semántica; gemelos con las mismas salidas
+- [x] Esquema 2, generador nuevo y muestra de 40 de freqtrade (6 de 40 montables; `docs/bots23/muestra40.md`)
 - [ ] Paridad real de la familia (aparcada hasta que Adrián entre en MT5)
 
 ### Fase 24: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)

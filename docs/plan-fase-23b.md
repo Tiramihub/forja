@@ -167,15 +167,17 @@ Es una parte de la fase 23: la medida de los bots espera a que cierre.
 
 - [x] ADR-0072 y el plan aprobados, con las seis decisiones
 - [x] `docs/bots23/lectura-freqtrade.md` commiteado antes del código
-- [ ] `salida.roi`, `salida.trailing_pct` y `salida.senal_con_beneficio`, con lookahead, MQL, golden y
-  un caso de prueba por regla de la lectura de freqtrade; regla G18
-- [ ] `simular_lote` con el ROI y el trailing en %, probado
-- [ ] Hashes (cero grafos sin cargar), golden, instantáneas y grafos de las fichas de la versión 1,
+- [x] `salida.roi`, `salida.trailing_pct` y `salida.senal_con_beneficio`, con lookahead, MQL, golden y
+  un caso de prueba por regla de la lectura de freqtrade; regla G18 (las golden de nodos son series
+  medidas en MT5; estas salidas no tienen serie y su comprobación con MT5 es la paridad real, aparcada)
+- [x] `simular_lote` con el ROI y el trailing en %, probado
+- [x] Hashes (cero grafos sin cargar), golden, instantáneas y grafos de las fichas de la versión 1,
   idénticos
-- [ ] Esquema 2, `generar_spot_autor`, camino spot de la evaluación e instrucciones 2, con sus pruebas
-- [ ] Muestra nueva de 40 con su estimación de montables e intervalo
+- [x] Esquema 2, `generar_spot_autor`, camino spot de la evaluación e instrucciones 2, con sus pruebas
+- [x] Muestra nueva de 40 con su estimación de montables e intervalo: 6 de 40 (15 %), unas 43 de las
+  285 (de 20 a 83); `docs/bots23/muestra40.md`
 - [ ] Batería local en verde y fusión en `main`
-- [ ] Paridad real de la familia: aparcada, con la marca y el aviso puestos
+- [x] Paridad real de la familia: aparcada, con la marca y el aviso puestos
 
 ## Auditoría de la primera versión (2026-11-29)
 

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas en ninguna condición (líneas 43-73). zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend sobre velas cerradas del dataframe (líneas 51-62) y entra a mercado sin orden pendiente en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay EMA de TA-Lib (líneas 45-47), crossed_above y crossed_below de qtpylib, que comparan con la vela anterior (líneas 56 y 69), y el mínimo de la vela (líneas 57 y 70). No hay shift negativo ni nada que mire el futuro. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: periodos 9, 21 y 200 (líneas 45-47), stoploss -0.2 (línea 33) y timeframe '1h' (línea 36). Los parámetros de trailing (líneas 40-41) están declarados como inactivos en cambios."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (líneas 51-73), sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparador es qtpylib.crossed_above (línea 56), un evento, y el filtro low > ema200 es un estado con '>' estricto (línea 57). tipo_senal 'evento', cruza_arriba y mayor son correctos. En la salida, crossed_below y '<' estricto (líneas 69-70) corresponden a cruza_abajo y menor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno: EMA 9, 21 y 200 de ta.EMA sobre el cierre por defecto (líneas 45-47), desplazamiento 0 sobre la vela evaluada, campo 'minimo' de dataframe['low'] (líneas 57 y 70) y temporalidad única de 1h. Las citas de líneas de cada nodo corresponden al código."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "paulcpk__freqtrade-strategies-that-work.doubleemacrossoverwithtrend-py.d21d3846.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:50:24-04:00",
+  "resolucion": null
+}

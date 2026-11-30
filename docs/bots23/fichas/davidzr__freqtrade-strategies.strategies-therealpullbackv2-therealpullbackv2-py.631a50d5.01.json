@@ -1,0 +1,500 @@
+{
+  "nombre": "Caída profunda con doble ruptura de la banda inferior de Bollinger",
+  "descripcion": "Compra en una caída fuerte: RMI(8, momento 4) bajo 20, CCI(30) en -150 o menos, %K rápido del RSI estocástico bajo 20, MFI(14) bajo 25 y flujo monetario de Chaikin(20) en -0,1 o menos. Además, el ancho relativo de Bollinger(20, 2) supera 0,025, el cierre ha cruzado bajo la banda inferior al menos dos veces en las últimas 10 velas y está por debajo del 99 % de esa banda.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "67-93,99-101",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "68",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "57",
+          "tipo": "indicador",
+          "nombre": "RMI",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 8,
+            "mom": 4
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 20,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "70",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "51",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 30
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -150,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "72",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "59-60",
+          "tipo": "indicador",
+          "nombre": "stoch_rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "rsi": 15,
+            "estocastico": 20,
+            "k": 1,
+            "d": 2
+          },
+          "salida": "k",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 20,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "75",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "53",
+          "tipo": "indicador",
+          "nombre": "mfi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 25,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "11-20,55",
+          "tipo": "indicador",
+          "nombre": "chaikin_mf",
+          "en_catalogo": false,
+          "parametros": {
+            "periods": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "81",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "43",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "39,42",
+              "tipo": "indicador",
+              "nombre": "bollinger",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20,
+                "desviaciones": 2.0
+              },
+              "salida": "superior",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "39-40",
+              "tipo": "indicador",
+              "nombre": "bollinger",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20,
+                "desviaciones": 2.0
+              },
+              "salida": "inferior",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "39,41",
+            "tipo": "indicador",
+            "nombre": "bollinger",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20,
+              "desviaciones": 2.0
+            },
+            "salida": "media",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.025,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "83",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "44,83",
+          "tipo": "indicador",
+          "nombre": "bb_bottom_cross_sum",
+          "en_catalogo": false,
+          "parametros": {
+            "ventana": 10,
+            "periodo": 20,
+            "desviaciones": 2.0
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "85",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 0.99,
+            "unidad": "ninguna"
+          },
+          "b": {
+            "fuente_lineas": "39-40",
+            "tipo": "indicador",
+            "nombre": "bollinger",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20,
+              "desviaciones": 2.0
+            },
+            "salida": "inferior",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "105-113",
+    "descripcion": "Vende cuando el cierre cruza hacia abajo la banda media o la banda superior de Bollinger.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "29",
+    "descripcion": "Stop fijo del 3,5 %.",
+    "parametros": {
+      "stoploss": -0.035
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "25-27",
+    "descripcion": "ROI de 100 (10000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.035,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "107-113",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "109",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "39,41",
+              "tipo": "indicador",
+              "nombre": "bollinger",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20,
+                "desviaciones": 2.0
+              },
+              "salida": "media",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "111",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "39,42",
+              "tipo": "indicador",
+              "nombre": "bollinger",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20,
+                "desviaciones": 2.0
+              },
+              "salida": "superior",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "39",
+      "nombre": "bb_window",
+      "valor": 20,
+      "nota": "Bollinger sobre el cierre"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "bb_stds",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "cci_periodo",
+      "valor": 30,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "mfi_periodo",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "11",
+      "nombre": "cmf_periodo",
+      "valor": 20,
+      "nota": "valor por defecto de la función"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "rmi_length",
+      "valor": 8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "rmi_mom",
+      "valor": 4,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "stochrsi_timeperiod",
+      "valor": 15,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "stochrsi_fastk_period",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "stochrsi_fastd_period",
+      "valor": 2,
+      "nota": "solo afecta a %D, que no se usa"
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "umbral_ancho_bb",
+      "valor": 0.025,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "ventana_cruces",
+      "valor": 10,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "85",
+      "nombre": "factor_banda_inferior",
+      "valor": 0.99,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "stoploss",
+      "valor": -0.035,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia; las sumas móviles (líneas 19 y 83) y los cruces (líneas 44, 109-111) solo usan la vela actual y anteriores."
+  },
+  "cambios": [
+    "El RSI(10), DI+, DI- y el PVO se calculan pero no intervienen en la entrada.",
+    "Las bandas de qtpylib pueden calcular la desviación típica de forma distinta a la del catálogo; conviene comprobarlo.",
+    "El RSI estocástico es el %K rápido de TA-Lib, sin suavizado (k=1)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador RMI (Relative Momentum Index). PIEZA: indicador Chaikin Money Flow. PIEZA: recuento de cruces bajo la banda inferior de Bollinger en las últimas 10 velas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-therealpullbackv2-therealpullbackv2-py.631a50d5.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/TheRealPullbackV2/TheRealPullbackV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "631a50d574af0e0cb36a3cb538c4abe04614c4dcbf7afbfd2d8efc5bb97a19fc",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:58:57-04:00"
+  }
+}

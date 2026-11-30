@@ -1,0 +1,261 @@
+{
+  "nombre": "Cruce EMA 9/21 con filtro de tendencia EMA 200",
+  "descripcion": "Compra cuando la EMA de 9 cruza por encima de la EMA de 21 y el mínimo de la vela de la señal queda por encima de la EMA de 200. Cierra el largo con el cruce contrario de las dos medias cortas o cuando el mínimo de una vela queda por debajo de la EMA de 200. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "55-60",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "56",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "45",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 9
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "46",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "57",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "57",
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "47",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "64-72",
+    "descripcion": "Cruce a la baja de la EMA 9 sobre la EMA 21, o mínimo de la vela por debajo de la EMA 200.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "33",
+    "descripcion": "Stop fijo del 20 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "66-72",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "69",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "45",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 9
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "46",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 21
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "70",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "70",
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "47",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 200
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "ema_rapida",
+      "valor": 9,
+      "nota": "Periodo fijo en el código"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "ema_lenta",
+      "valor": 21,
+      "nota": "Periodo fijo en el código"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "ema_tendencia",
+      "valor": 200,
+      "nota": "Periodo fijo en el código"
+    },
+    {
+      "fuente_lineas": "32-33",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "El fichero avisa de que la configuración puede sustituirlo"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "Valor de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las líneas 45-71 solo usan medias exponenciales causales, cruces con la vela anterior y el mínimo de la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 59).",
+    "El ROI mínimo está comentado en el fichero (líneas 25-30): se toma sin objetivo.",
+    "Los parámetros de trailing positivo (líneas 40-41) no se aplican porque el trailing está desactivado (línea 39).",
+    "El fichero no define las opciones de salida por señal: se toman los valores por defecto de freqtrade (señal activa, sin exigir beneficio)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "paulcpk__freqtrade-strategies-that-work.doubleemacrossoverwithtrend-py.d21d3846.01",
+  "fuente": {
+    "repo_id": "paulcpk__freqtrade-strategies-that-work",
+    "ruta": "DoubleEMACrossoverWithTrend.py",
+    "url": "https://github.com/paulcpk/freqtrade-strategies-that-work",
+    "licencia": "MIT",
+    "sha256": "d21d384643620fcef42071a3db9e80d06621a3eccb37c09e082e5df45be2202d",
+    "primer_commit": "2020-11-29T21:59:11Z",
+    "ultimo_commit": "2020-11-29T21:59:11Z",
+    "fecha_publicacion": "2020-11-29T21:59:11Z",
+    "repo_commit": "1e154a2f6b9aeecbaacb7db5ed6b866603daee2c",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:59:18-04:00"
+  }
+}

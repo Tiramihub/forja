@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición. Se importa datetime y confirm_trade_exit recibe current_time (línea 183), pero no lo usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula las señales sobre el dataframe de velas cerradas y process_only_new_candles = True (línea 164). No hay órdenes pendientes en un nivel: la entrada es por señal. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, RSI y EWO son causales (líneas 93-98, 216-232). La media de Hull de qtpylib (línea 222) se construye con medias ponderadas exponenciales hacia atrás y no mira al futuro. Los .iloc[-1] de las líneas 186 y 199 están en confirm_trade_exit y leen la última vela analizada. repinta no con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con los buy_params y sell_params activos (líneas 75-90): 16, 0.966, 0.951, 3.422, -4.58, -8.562, 52, 10, 1.014 y 1.002. fast_ewo 50 y slow_ewo 200 coinciden con las líneas 130-131. Los bloques comentados de las líneas 20-72 no se usaron."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, con INTERFACE_VERSION 2 y sin cortos. lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel evaluadas vela a vela, sin cruces (líneas 240-269). tipo_senal estado es correcto y los operadores estrictos menor y mayor corresponden a los < y > del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno: rsi_fast es RSI(4) (línea 231), rsi es RSI(14) (línea 230) y rsi_slow es RSI(20) (línea 232). ma_buy_16 y ma_sell_10 son EMA sobre el cierre (líneas 216 y 220). EWO es (EMA50−EMA200)/low*100 (línea 97). Todos los desplazamientos son 0 sobre la vela cerrada y la temporalidad es 5m (línea 161)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategyho-notanothe.9a616cb5.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:49:18-04:00",
+  "resolucion": null
+}

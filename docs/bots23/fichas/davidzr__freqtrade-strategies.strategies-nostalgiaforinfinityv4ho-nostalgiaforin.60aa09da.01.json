@@ -1,0 +1,451 @@
+{
+  "nombre": "NostalgiaForInfinity V4 HO: compras de caídas en M5 con contexto H1",
+  "descripcion": "Compra en M5 si se cumple cualquiera de las 11 condiciones activas (1, 2, 3, 4, 7, 9, 11, 12, 13, 14 y 16). Buscan retrocesos o sobreventa con RSI, MFI, medias, Bollinger de 20 y 40 y el oscilador EWO (diferencia de EMA 50 y 200 sobre el cierre, en %). Casi todas piden además tendencia en H1 o M5, protecciones contra caídas recientes y subidas bruscas en H1, y varias comparan el volumen con su media. Las condiciones 5, 6, 8, 10, 15 y 17 están desactivadas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "424-455,905-1002",
+    "descripcion": "Salida por señal (RSI muy alto; cierre algo por debajo de la EMA200 con RSI muy superior al de H1; o cierre muy por encima de la banda superior de H1) y una salida personalizada según beneficio, RSI, medias y retroceso desde el máximo.",
+    "parametros": {
+      "sell_rsi_main_3": 81.1,
+      "sell_ema_relative_5": 0.015,
+      "sell_rsi_diff_5": 3.116,
+      "sell_bb_relative_8": 1.293
+    }
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop del 100 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI del 1000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "minimal_roi_0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (condiciones 3, 5 y 8 activas, unidas con O) no cabe en el árbol porque la 8 compara el cierre con la banda superior de Bollinger de H1 calculada sobre el precio típico, multiplicada por 1.293 (líneas 478-481 y 990).",
+      "custom_sell: sale si el beneficio supera un umbral y el RSI está bajo un límite (0.587/54.5, 0.067/47.92, 0.083/45.91, 0.012/48.33, 0.04/39.492, evaluados en ese orden) (líneas 432-441).",
+      "custom_sell: sale con beneficio mayor que 0.012 y cierre bajo la EMA200; mayor que 0.088 y SMA200 por debajo de su valor de 20 velas antes; o mayor que 0.121 y cierre bajo la EMA100 (líneas 443-448).",
+      "custom_sell: sale por retroceso desde el beneficio máximo: beneficio entre 0.193 y 0.5 con caída mayor que 0.154, o entre 0.046 y 0.13 con caída mayor que 0.089 (líneas 450-453)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "541-549",
+      "descripcion": "Protección contra caídas: limita la distancia relativa entre el cierre y la apertura actual o las máximas aperturas de 2, 12 y 144 velas, en versión normal y estricta. Forma parte de las condiciones de entrada.",
+      "parametros": {
+        "normal_1": 0.019,
+        "normal_2": 0.12,
+        "normal_3": 0.248,
+        "normal_4": 0.392,
+        "estricta_1": 0.023,
+        "estricta_2": 0.2,
+        "estricta_3": 0.397,
+        "estricta_4": 0.295
+      }
+    },
+    {
+      "fuente_lineas": "483-489",
+      "descripcion": "Protección contra subidas bruscas en H1 sobre ventanas de 24, 36 y 48 velas, comparando la máxima apertura con el mínimo cierre. Forma parte de las condiciones de entrada.",
+      "parametros": {
+        "umbral_24": 0.601,
+        "retroceso_24": 1.56,
+        "umbral_36": 0.886,
+        "retroceso_36": 2.88,
+        "umbral_48": 0.691,
+        "retroceso_48": 2.88,
+        "umbral_24_estricto": 0.599,
+        "retroceso_24_estricto": 2.42
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "100-116",
+      "nombre": "condiciones_activas",
+      "valor": "1,2,3,4,7,9,11,12,13,14,16",
+      "nota": "Según buy_params, que pisa los valores por defecto"
+    },
+    {
+      "fuente_lineas": "151,581",
+      "nombre": "buy_min_inc_1",
+      "valor": 0.032,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "176,582",
+      "nombre": "buy_rsi_1h_min_1",
+      "valor": 25.2,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "172,583",
+      "nombre": "buy_rsi_1h_max_1",
+      "valor": 88.9,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "165,584",
+      "nombre": "buy_rsi_1",
+      "valor": 23.4,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "147,585",
+      "nombre": "buy_mfi_1",
+      "valor": 21.7,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "186,599",
+      "nombre": "buy_volume_2",
+      "valor": 8.3,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "178,601",
+      "nombre": "buy_rsi_1h_min_2",
+      "valor": 31.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "174,602",
+      "nombre": "buy_rsi_1h_max_2",
+      "valor": 88.2,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "171,603",
+      "nombre": "buy_rsi_1h_diff_2",
+      "valor": 45.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "149,604",
+      "nombre": "buy_mfi_2",
+      "valor": 36.5,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "96,605",
+      "nombre": "buy_bb_offset_2",
+      "valor": 0.977,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "131,615",
+      "nombre": "buy_ema_rel_3",
+      "valor": 0.979,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "91,623",
+      "nombre": "buy_bb40_bbdelta_close_3",
+      "valor": 0.024,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "92,624",
+      "nombre": "buy_bb40_closedelta_close_3",
+      "valor": 0.022,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "93,625",
+      "nombre": "buy_bb40_tail_bbdelta_3",
+      "valor": 0.329,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "89,642",
+      "nombre": "buy_bb20_close_bblowerband_4",
+      "valor": 0.933,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "90,643",
+      "nombre": "buy_bb20_volume_4",
+      "valor": 32,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "188,697",
+      "nombre": "buy_volume_6",
+      "valor": 1.5,
+      "nota": "buy_params; la condición 7 usa este parámetro y no buy_volume_7"
+    },
+    {
+      "fuente_lineas": "129,700",
+      "nombre": "buy_ema_open_mult_7",
+      "valor": 0.038,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "180,702",
+      "nombre": "buy_rsi_7",
+      "valor": 39.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "190,744",
+      "nombre": "buy_volume_9",
+      "valor": 3.93,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "146,746",
+      "nombre": "buy_ma_offset_9",
+      "valor": 0.977,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "99,747",
+      "nombre": "buy_bb_offset_9",
+      "valor": 0.978,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "179,748",
+      "nombre": "buy_rsi_1h_min_9",
+      "valor": 38.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "175,749",
+      "nombre": "buy_rsi_1h_max_9",
+      "valor": 78.4,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "150,750",
+      "nombre": "buy_mfi_9",
+      "valor": 40.7,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "152,782",
+      "nombre": "buy_min_inc_11",
+      "valor": 0.036,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "139,783",
+      "nombre": "buy_ma_offset_11",
+      "valor": 0.948,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "177,784",
+      "nombre": "buy_rsi_1h_min_11",
+      "valor": 40.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "173,785",
+      "nombre": "buy_rsi_1h_max_11",
+      "valor": 80.3,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "166,786",
+      "nombre": "buy_rsi_11",
+      "valor": 42.0,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "148,787",
+      "nombre": "buy_mfi_11",
+      "valor": 53.7,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "183,801",
+      "nombre": "buy_volume_12",
+      "valor": 10.0,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "140,803",
+      "nombre": "buy_ma_offset_12",
+      "valor": 0.941,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "134,804",
+      "nombre": "buy_ewo_12",
+      "valor": 2.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "167,805",
+      "nombre": "buy_rsi_12",
+      "valor": 39.8,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "141,820",
+      "nombre": "buy_ma_offset_13",
+      "valor": 0.971,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "135,821",
+      "nombre": "buy_ewo_13",
+      "valor": -8.0,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "184,836",
+      "nombre": "buy_volume_14",
+      "valor": 7.3,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "125,839",
+      "nombre": "buy_ema_open_mult_14",
+      "valor": 0.011,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "95,841",
+      "nombre": "buy_bb_offset_14",
+      "valor": 0.99,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "142,842",
+      "nombre": "buy_ma_offset_14",
+      "valor": 0.957,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "185,876",
+      "nombre": "buy_volume_16",
+      "valor": 3.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "144,878",
+      "nombre": "buy_ma_offset_16",
+      "valor": 0.96,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "136,879",
+      "nombre": "buy_ewo_16",
+      "valor": 5.1,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "169,880",
+      "nombre": "buy_rsi_16",
+      "valor": 40.1,
+      "nota": "buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Las ventanas y desplazamientos miran hacia atrás (líneas 483-553), H1 se fusiona con merge_informative_pair (línea 560) y el iloc[-1] de custom_sell (línea 427) lee la vela vigente en la salida."
+  },
+  "cambios": [
+    "Las guardas volume > 0 se omiten por ser de datos."
+  ],
+  "ambiguedades": [
+    "Las condiciones activas 2, 4, 7, 9, 12, 14 y 16 comparan el volumen con una media de volumen (líneas 599, 643, 697, 744, 801, 836, 876), que no está en el vocabulario; al unirse con O al resto, la entrada completa no se puede expresar.",
+    "Las condiciones activas 2, 4, 9 y 14 usan la banda inferior de Bollinger calculada sobre el precio típico (líneas 503-504, 605, 642, 747, 841), que no se puede expresar con el Bollinger del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones de volumen frente a su media. PIEZA: Bollinger sobre el precio típico (entrada en M5 y salida en H1). PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv4ho-nostalgiaforin.60aa09da.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV4HO/NostalgiaForInfinityV4HO.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "60aa09daffcd6b8b50b7a796ac7fc5ae0487c851cef3c72bffbf4d0c3f5bab2d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-29T11:56:15-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay velas de 1m y cálculos sobre close/low/open (líneas 40-58). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas (líneas 50-60) y no hay órdenes pendientes en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay medias y desviaciones móviles hacia atrás (líneas 15-16) y shift() positivo (líneas 46, 53, 57, 58). Nada mira al futuro, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los tres DecimalParameter tienen load=True (líneas 36-38), por lo que toman los valores de buy_params definido en la propia clase: 0.057, 0.016 y 0.293 (líneas 24-26). La ficha lo anota. window_size=40 y num_of_std=2 (línea 41), stoploss -0.19 (línea 33) y ROI 0.0125 (línea 30) coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 60) y no hay lógica corta. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones se evalúan barra a barra y exigen una caída en la propia vela (closedelta, líneas 55 y 58). 'evento' es defendible. Los operadores coinciden: gt→mayor (53-55), lt→menor (56-57), le→menor_igual (58)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Bollinger de 40 y 2 sobre close (línea 41). lower.shift() es desplazamiento 1 (líneas 53 y 57); mid, lower, close y low actuales son desplazamiento 0 (líneas 44, 47, 54-56); close.shift() es desplazamiento 1 (líneas 46 y 58). Las salidas media e inferior son correctas. La desviación muestral está declarada en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-binhv45ho-binhv45ho-py.137f88a1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-29T12:00:45-04:00",
+  "resolucion": null
+}

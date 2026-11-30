@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay current_time en las reglas de entrada, y el current_time de confirm_trade_exit (líneas 118-120) no se lee. Por eso zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan en populate_buy_trend sobre el dataframe de velas cerradas, con process_only_new_candles = True (línea 109). No hay órdenes pendientes en niveles: order_time_in_force es gtc sin precios límite propios. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores usan solo velas pasadas: EMA, SMA, RSI, EWO (líneas 38-43), la Hull de qtpylib (línea 149) y las ventanas rolling de volumen (líneas 160-167). No hay shift negativo. El iloc[-1] de la línea 123 es la última vela analizada dentro de confirm_trade_exit. repinta = no, con MIRA_FUTURO justificado, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisé cada valor contra buy_params y sell_params (líneas 21-36) y las constantes. Coinciden: 14, 24, 0.975, 0.955, 0.998, 1, 2.327, -2.327, -20.988, 69, fast_ewo 50 (línea 75), slow_ewo 200 (línea 76), ventana de volumen 20 (líneas 160 y 162) y SMA 5 (línea 165). La nota sobre ewo_low fuera del rango -20..-8 (línea 77) es cierta."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos, en INTERFACE_VERSION 2. lados_fuente = largo es correcto. El árbol de entrada queda en null por el oscilador de volumen, y eso está declarado y es cierto: vol_base, líneas 160-165."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha explica, con razón, que el oscilador de volumen no cabe en el vocabulario. Todas las condiciones son comparaciones de estado (<, >) sin cruces. La descripción recoge bien los operadores estrictos de las líneas 176-223."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada es null y está declarado. La descripción coincide con el código: RSI(4) en la línea 158, RSI(14) en la 157, EMA(14) en la 143, EMA(24) en la 147, EWO(50,200)/low*100 en las 42 y 154, y oscilador sobre max/min de 20 con SMA 5 en las 160-165. La variante 2 (líneas 189-190) queda en vol_base > -20, y la variante 3 combina rsi < 69 con rsi < 25 (líneas 207 y 210), como dice la ficha."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "El oscilador de volumen divide por (máximo de 20 − mínimo de 20). Con volumen constante en 20 velas sale 0/0 = NaN y la condición es falsa. La ficha no menciona este caso límite, que afecta a la definición de la PIEZA del oscilador.",
+      "gravedad": "baja",
+      "fuente_lineas": "164-165"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategy-v2-notanoth.ac6d4744.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:49:16-04:00",
+  "resolucion": null
+}

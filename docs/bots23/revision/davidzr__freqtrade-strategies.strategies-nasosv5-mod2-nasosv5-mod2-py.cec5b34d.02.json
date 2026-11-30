@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y la informativa de 15m (líneas 128-129 y 329-331), así que `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "`process_only_new_candles = True` (línea 132): las señales se calculan con la vela cerrada en `populate_buy_trend` (líneas 338-390). No hay órdenes pendientes en NASOSv5HO, porque el trailing buy es de la clase TrailingBuyStrat, que no se hereda aquí. `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Ningún indicador repinta: EMA, SMA, RSI, HMA y EWO se calculan sobre velas cerradas. `close_15m` llega mediante `merge_informative_pair` con ffill (líneas 330-331), que desplaza la vela de 15m hasta que cierra. El `.iloc[-1]` solo aparece en `confirm_trade_exit` (líneas 212 y 225), sobre la última vela analizada. `repinta` no, con su MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los trece valores coinciden con los `buy_params` y `sell_params` de NASOSv5HO (líneas 423-439), y cada cita apunta a su línea. Freqtrade carga esos diccionarios de la subclase sobre los `IntParameter` y `DecimalParameter` heredados, así que los valores efectivos son estos y no los 20, 4.299, etc. de la clase base. El stop -0.1, el ROI 0.1 y el trailing (líneas 443-454) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia es de interfaz v2 y solo tiene `buy` y `sell` (líneas 361, 373, 384 y 416), sin cortos. `lados_fuente` largo y `entrada_corta` null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel sin cruces (líneas 352-359, 365-371 y 377-382), por lo que `tipo_senal` estado es correcto. Los operadores estrictos `<` y `>` están bien trasladados. El veto `max < close*1.049 → buy=0` (líneas 345-346 y 388) se invierte correctamente como `mayor_igual`."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. `ma_buy` y `ma_sell` son EMA(8) (líneas 281, 285, 423 y 437). EWO = (EMA50−EMA200)/low·120 (líneas 30-35, 93-94 y 292). Los RSI son 20, 5 y 25 (líneas 295-297), la SMA es de 9 (línea 290), la HMA de 50 (línea 287) y la EMA de 100 (línea 288). El máximo usa n=27 sobre `close_15m` contado en filas de 5m, lo que está declarado en `cambios`. Todos los desplazamientos son 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod2-nasosv5-mod2-py.cec5b34d.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T07:46:51-04:00",
+  "resolucion": null
+}
