@@ -1,0 +1,265 @@
+{
+  "nombre": "BinClucMadSMA: unión de ocho condiciones de compra en caída (5m con filtros 1h)",
+  "descripcion": "Solo largos en 5 minutos: compra si se cumple al menos una de ocho condiciones activas. Dos piden cierre bajo 0,975 veces la EMA(20), con el oscilador EWO(50,200) sobre 5,499 y RSI bajo 50, o con EWO bajo -19,881. Las otras seis buscan caídas: bajo la Bollinger(40) del cierre o la Bollinger(20) del precio típico, diferencia entre EMA 26 y 12, retroceso frente al RSI de 1 hora o RSI de 1 hora muy bajo, varias con filtros de tendencia (EMAs, canal SSL de 1 hora), de tamaño de la caída o de volumen.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "404-462,1145-1163",
+    "descripcion": "Salida por señal (tres cierres seguidos sobre la banda superior del precio típico, o RSI de 1h mayor que 80), ROI escalonado y salida personalizada por beneficio, RSI, SMA200 descendente y retroceso desde el máximo.",
+    "parametros": {
+      "v8_sell_rsi_main": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "29,40-47",
+    "descripcion": "Stop fijo del 22,8 % y trailing del 0,5 % activado al alcanzar un 4,9 % de beneficio. El stoploss personalizado está desactivado.",
+    "parametros": {
+      "stoploss": -0.228,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.049
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "28",
+    "descripcion": "ROI por tiempo: 20 % al inicio, 7,4 % a los 38 min, 2,5 % a los 78 min y 0 % a los 194 min.",
+    "parametros": {
+      "0": 0.2,
+      "38": 0.074,
+      "78": 0.025,
+      "194": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.228,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.2
+        },
+        {
+          "minutos": 38,
+          "pct": 0.074
+        },
+        {
+          "minutos": 78,
+          "pct": 0.025
+        },
+        {
+          "minutos": 194,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.049,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal larga no se puede escribir: usa la banda superior de Bollinger(20, 2) sobre el precio típico en tres barras seguidas, unida con O a RSI de 1h mayor que 80 (líneas 508-513, 1145-1163).",
+      "custom_sell: vende por escalones de beneficio con RSI bajo un umbral, por beneficio pequeño con SMA200 descendente y por dos reglas de retroceso basadas en el máximo de la operación (líneas 404-462)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "55,358-360",
+      "nombre": "buy_minimum_conditions",
+      "valor": 1,
+      "nota": "De buy_params: basta una condición"
+    },
+    {
+      "fuente_lineas": "54-80",
+      "nombre": "condiciones activas",
+      "valor": "smaoffset 0 y 1; v6 1, 2 y 3; v8 0, 2 y 4",
+      "nota": "De buy_params; v6_0, v8_1, v8_3 y todas las v9 desactivadas"
+    },
+    {
+      "fuente_lineas": "117-119",
+      "nombre": "base_nb_candles_buy",
+      "valor": 20,
+      "nota": "default; periodo de EMA"
+    },
+    {
+      "fuente_lineas": "123-125",
+      "nombre": "low_offset",
+      "valor": 0.975,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "131-133",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "134-136",
+      "nombre": "ewo_low",
+      "valor": -19.881,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "137-139",
+      "nombre": "ewo_high",
+      "valor": 5.499,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "rsi_buy",
+      "valor": 50,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "185-187",
+      "nombre": "buy_dip_threshold_1",
+      "valor": 0.12,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "188-190",
+      "nombre": "buy_dip_threshold_2",
+      "valor": 0.28,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "191-193",
+      "nombre": "buy_dip_threshold_3",
+      "valor": 0.36,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "194-196",
+      "nombre": "buy_bb40_bbdelta_close",
+      "valor": 0.031,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "197-199",
+      "nombre": "buy_bb40_closedelta_close",
+      "valor": 0.021,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "200-202",
+      "nombre": "buy_bb40_tail_bbdelta",
+      "valor": 0.264,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "209-211",
+      "nombre": "buy_rsi_diff",
+      "valor": 50.48,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "224-226",
+      "nombre": "buy_volume_1",
+      "valor": 2.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "227-229",
+      "nombre": "buy_ema_open_mult_1",
+      "valor": 0.02,
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. El par de 1h se une con merge_informative_pair (líneas 551-557), los rellenos son hacia delante (líneas 1184, 1200) y los desplazamientos son positivos. El iloc[-1] de custom_sell (línea 414) es la vela actual en freqtrade."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que 0 se omite como condición de datos (líneas 1105, 1132, 1151, 1158)."
+  ],
+  "ambiguedades": [
+    "La entrada es una unión (O) y varias ramas activas ponen condiciones reales sobre el volumen, que no están en el vocabulario (líneas 786-789, 1017-1027, 1046-1052, 1069); el árbol no se puede escribir completo.",
+    "Varias ramas activas y la salida usan Bollinger sobre el precio típico, que no se puede expresar con el Bollinger del catálogo (líneas 508-513, 799, 1015, 1053, 1070).",
+    "Una rama activa usa un canal SSL de 1h con estado entre barras, que no está en el catálogo (líneas 490-492, 690, 1192-1203)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen de la barra frente a la barra anterior y a sus medias móviles. PIEZA: Bandas de Bollinger sobre el precio típico. PIEZA: indicador SSL Channels en 1h. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-binclucmadsmadevelop-binclucmadsmadevel.1419c583.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BinClucMadSMADevelop/BinClucMadSMADevelop.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1419c5836c4d813f137615b4e54cca8373bf1407e802428f638c18498687d23d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:39-04:00"
+  }
+}

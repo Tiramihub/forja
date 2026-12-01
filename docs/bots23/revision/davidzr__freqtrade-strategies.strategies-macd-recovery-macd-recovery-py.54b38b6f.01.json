@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; la ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado (líneas 56-63), que se evalúa sobre velas cerradas. No hay órdenes pendientes en un nivel. ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y MACD de TA-Lib (líneas 43-51) y rolling(8).min()/max() (líneas 59 y 70) solo usan la vela actual y las anteriores. No hay shift negativo ni indicador que mire al futuro. repinta='no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado cada valor contra el código: EMA 200 (l.43); RSI 14 por defecto de TA-Lib (l.46); MACD 12/26/9 por defecto de TA-Lib (l.49); ventana 8, umbral 41 (l.59) y 93 (l.70); stoploss -0.04032 (l.38); 5m (l.20). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (l.63). No hay lógica de cortos, así que lados_fuente='largo' y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La señal la dispara qtpylib.crossed_above (l.61), que es un evento, filtrado por dos estados: RSI mínimo < 41 y close > ema200. tipo_senal='evento', y los operadores cruza_arriba, menor (<) y mayor (>) coinciden con l.59-61."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "minimo_n con n=8 y desplazamiento 0 incluye la vela de la señal, igual que rolling(8) (l.59). Las salidas 'linea' y 'senal' del MACD corresponden a macd['macd'] y macd['macdsignal'] (l.50-51). La EMA es de 200 sobre el cierre. Todos los desplazamientos son 0 y no hay temporalidad informativa."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "fuente.licencia_cabecera",
+      "detalle": "El fichero declara __license__ = \"MIT\" en su cabecera, pero la ficha pone licencia_cabecera null. No afecta a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "10"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macd-recovery-macd-recovery-py.54b38b6f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:07:51-04:00",
+  "resolucion": null
+}

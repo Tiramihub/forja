@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni current_time en la entrada ni constantes horarias. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 66) y la señal se calcula en populate_buy_trend sobre velas cerradas, así que ejecucion = cierre_barra es correcto. Las órdenes 'limit' (líneas 77-83) son el tipo de orden de freqtrade para la señal, no una orden pendiente en un nivel calculado por la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los shift son positivos y todos los rolling son hacia atrás. H1 se une con merge_informative_pair con ffill (línea 1272), que desplaza la vela H1 hasta su cierre. No hay ZigZag, fractales ni ventanas centradas. El iloc[-1] de la línea 947 solo se usa en custom_sell. repinta = no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisé uno por uno los umbrales de C1 a C24 (líneas 635-733), los dips 1-12 (590-603), los pumps 1-9 (606-633) y los enable (87-115, que pisan los default con load=True, incluido el False de la línea 132). Todos coinciden con el código. El EWO (EMA50 menos EMA200, en % del cierre, líneas 1239 y 2188-2193) también es correcto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 2090-2094) y venta de cierre. No hay can_short ni lógica de cortos, así que lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null, con explicación. La explicación es cierta: hay Bollinger sobre el precio típico (línea 1215), condiciones de volumen (líneas 1409, 1540 y 2009) y desplazamientos H1 en velas M5 que no son múltiplos de 12 (líneas 1328, 1397 y 1734)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y está justificado. Los periodos citados coinciden con el código: BB40 sobre el cierre y BB20 sobre el precio típico, EMA 12/20/26/50/100/200, SMA 30/200, RSI 14, chop 14, CMF 20 en H1, ventanas de dips 2/12/144, open.rolling(36) en C1 y C11, y en C24 shift(12) de las series H1. La ambigüedad de los desplazamientos H1 contados en M5 está declarada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros/parametros",
+      "detalle": "La ficha no recoge los valores de las protecciones de cada disparador, y los filtros tienen parametros vacíos. Faltan las longitudes de EMA, los valores de sma200_rising y sma200_1h_rising y los tipos y periodos de safe_dips y safe_pump, todos distintos por disparador; estos valores cambian la entrada. Además, varios default quedan fuera de la lista categórica: '24' en las líneas 330, 366 y 384 y '72' en la 474. Como se usan tal cual en el shift, esto debió figurar en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "157-587,330,366,384,474"
+    },
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "El ROI {'0': 10} es una fracción de 10, es decir, un 1000 %. La ficha guarda pct 10.0, que es coherente si 'pct' es fracción, como en el stop 0.99, pero el nombre del campo puede inducir a error.",
+      "gravedad": "baja",
+      "fuente_lineas": "47-49"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv6ho-nostalgiaforin.3d156f51.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:18:08-04:00",
+  "resolucion": null
+}

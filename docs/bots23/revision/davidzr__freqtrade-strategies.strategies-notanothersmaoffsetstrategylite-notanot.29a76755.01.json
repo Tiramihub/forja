@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La lógica de entrada no usa horas, días ni franjas. El único uso de tiempo está en custom_stoploss (líneas 69-72), que está inactivo y cae fuera de la entrada. Es correcto que zona_horaria sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia de freqtrade tiene process_only_new_candles = True (línea 59) y las señales se calculan sobre velas cerradas en populate_buy_trend (líneas 80-87). No hay órdenes pendientes en niveles. Es correcto ejecucion = cierre_barra."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa EMA de talib (líneas 18-19 y 76) y el cierre, sin desplazamientos negativos ni datos futuros. Son correctos repinta = no y su MIRA_FUTURO: no."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: base_nb_candles_buy 14 (líneas 29 y 44), low_offset 0.975 (30, 46), base_nb_candles_sell 24 (35, 45), high_offset 0.991 (36, 47), fast_ewo 50 (50) y slow_ewo 200 (51). Los valores 50/200 sustituyen a los argumentos por defecto 5/35 de ewo() en la llamada de la línea 77."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend con INTERFACE_VERSION 2 y no hay lógica de cortos. Son correctos lados_fuente = largo y entrada_corta = null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las dos condiciones de las líneas 82 y 84 son comparaciones de posición (< y >), no cruces. La señal se mantiene mientras dure la condición, así que tipo_senal = estado es correcto. Los operadores menor/mayor estrictos coinciden con < y >."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La EMA de compra es de 14 periodos (líneas 76 y 82). El EWO es (EMA50 − EMA200)/close×100 (líneas 18-20 y 77), con talib sobre close por defecto. Todos los nodos tienen desplazamiento 0 sobre la vela cerrada y la temporalidad es la base de 5m (línea 58)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategylite-notanot.29a76755.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:19:19-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,365 @@
+{
+  "nombre": "Cruce del precio con EMA 20 confirmado por OBV",
+  "descripcion": "Largo cuando el cierre cruza hacia arriba la media exponencial de 20 y el OBV sube respecto a la barra anterior. Corto cuando el cierre cruza hacia abajo esa media y el OBV baja respecto a la barra anterior.",
+  "lados_fuente": "ambos",
+  "entrada_larga": {
+    "fuente_lineas": "38-42",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "39-40",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "39-40",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "32",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "41",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "29,41",
+          "tipo": "indicador",
+          "nombre": "obv",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "29,41",
+          "tipo": "indicador",
+          "nombre": "obv",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": {
+    "fuente_lineas": "45-49",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "46-47",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "46-47",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "32",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "48",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "29,48",
+          "tipo": "indicador",
+          "nombre": "obv",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "29,48",
+          "tipo": "indicador",
+          "nombre": "obv",
+          "en_catalogo": true,
+          "parametros": {},
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "53-68",
+    "descripcion": "Cierra largos si el cierre cruza hacia abajo la EMA 20 con OBV subiendo; cierra cortos si cruza hacia arriba con OBV bajando.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "17-23",
+    "descripcion": "Stop fijo del 26,5 % con trailing del 5 % a partir de un 10 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.265,
+      "trailing_stop_positive": 0.05,
+      "trailing_stop_positive_offset": 0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "13",
+    "descripcion": "ROI escalonado: 15 % desde el inicio, 10 % a los 30 minutos y 5 % a los 60.",
+    "parametros": {
+      "0": 0.15,
+      "30": 0.1,
+      "60": 0.05
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.265,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.15
+        },
+        {
+          "minutos": 30,
+          "pct": 0.1
+        },
+        {
+          "minutos": 60,
+          "pct": 0.05
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.05,
+      "activar_pct": 0.1,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "55-59",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "56-57",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "32",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "58",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "obv",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "obv",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "valor",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": {
+        "fuente_lineas": "62-66",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "63-64",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "32",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "65",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "obv",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "obv",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "valor",
+              "desplazamiento": 1,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "32",
+      "nombre": "span de la media de tendencia",
+      "valor": 20,
+      "nota": "Media exponencial del cierre sin ajuste"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la media exponencial (línea 32) y el OBV (línea 29) solo usan barras pasadas y la actual, y los desplazamientos son shift(1)."
+  },
+  "cambios": [
+    "El OBV solo se compara con su valor de la barra anterior (líneas 41, 48, 58, 65), así que el origen de la acumulación de la fuente no influye; conviene comprobar que el OBV del catálogo conserve esa comparación.",
+    "El fichero marca entradas cortas pero no declara can_short; con el valor por defecto de freqtrade no las ejecutaría. Se describen los dos lados tal como los marca el código.",
+    "La salida por señal queda activa por el valor por defecto de freqtrade, ya que el fichero no la desactiva."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-trendfollowingstrateg.6b8f3e27.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/futures/TrendFollowingStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6b8f3e272acfd4923539120364b9ddceccc17a385117d12a249dc1460ea53c4f",
+    "primer_commit": "2024-06-25T05:52:16Z",
+    "ultimo_commit": "2024-06-25T05:52:16Z",
+    "fecha_publicacion": "2024-06-25T05:52:16Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:16-04:00"
+  }
+}

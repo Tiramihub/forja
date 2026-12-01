@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay condiciones de hora, día ni franja en la entrada. El único uso del tiempo (línea 59) mide los 300 minutos de duración de la operación en custom_stoploss, con current_time y open_date_utc. Es una duración, no una hora de reloj, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula las señales sobre velas cerradas; process_only_new_candles=False (línea 43) solo recalcula más a menudo sobre los mismos datos. 'limit' en order_types (línea 50) es el tipo de orden de la entrada inmediata, no un nivel pendiente. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling (líneas 10-11 y 77), el Bollinger de qtpylib (línea 72) y la EMA (línea 76) miran hacia atrás, y todos los shift son positivos (líneas 84-111). nan_to_num (línea 13) pone a 0 los huecos iniciales y la guarda de la línea 84 los filtra. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: ventana 40 y 2 desviaciones (línea 65); 0.008, 0.0175 y 0.25 (líneas 85-87); Bollinger 20 y 2 (línea 72); 0.985 (línea 95); EMA 50 (línea 76); media de volumen 30 (línea 77); múltiplo 20 (línea 96)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 81-101) y no se definen cortos, así que 'largo' es correcto. Los árboles en null están justificados en ambiguedades: Bollinger sobre el precio típico y volumen fuera del vocabulario, en una unión O (líneas 72, 77, 92-96). La explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol no cabe, y la ficha lo explica. Las condiciones son estados que se evalúan en cada barra (líneas 84-97). La descripción recoge bien los operadores: gt, lt, le en 'sin subir' (línea 89) y < estrictos (líneas 94-96)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los desplazamientos están descritos correctamente: banda inferior de la barra previa (líneas 84 y 88), cierre anterior (líneas 68 y 89) y media de volumen desplazada una barra (línea 96). Bollinger se calcula sobre el cierre (línea 65) y sobre el precio típico (línea 72); la EMA usa el cierre por defecto (línea 76). La temporalidad M5 sale de la línea 25. Al no haber árbol, lo no expresable está declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv4-combinedbinhandcl.5b63903c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:21-04:00",
+  "resolucion": null
+}

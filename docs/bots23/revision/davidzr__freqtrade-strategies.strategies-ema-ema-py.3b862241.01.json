@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no aparece ninguna función de tiempo ni constante horaria (el `import datetime` de la línea 8 no se usa). `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade: la señal se calcula sobre el dataframe de velas cerradas (líneas 82-85). `process_only_new_candles = False` (línea 38) solo hace que se recalcule en cada iteración, pero no usa una vela en formación. Las órdenes 'limit' (líneas 46-51) son el tipo de orden de entrada, no una pendiente en un nivel de señal. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay EMA y SMA de talib y cruces de qtpylib (líneas 61-71, 84 y 95). Todos usan la vela actual y las anteriores, y nada desplaza datos hacia atrás. `repinta: no` con `MIRA_FUTURO: no` es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: EMA 9, 18, 32 y 64 (líneas 61-65), pesos 0,6 y 0,5 (línea 70), SMA de 29 (línea 71), stoploss -1 (línea 23), ROI {\"0\": 10} (líneas 25-27) y timeframe '5m' (línea 30). La ficha anota bien que los nombres de columna (ema6, ema24) no coinciden con los periodos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 85) y 'sell' como cierre del largo (línea 95). No hay lado corto, así que `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es qtpylib.crossed_above (línea 84), un evento que solo marca la vela del cruce. `tipo_senal: evento` y el operador `cruza_arriba` son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno a uno: EMA 9 menos EMA 18 por 0,6, más EMA 32 menos EMA 64 por 0,5, todas sobre el cierre por defecto de ta.EMA (líneas 61-70). La señal es la SMA(29) del oscilador (línea 71). Todos los desplazamientos son 0 sobre la última vela cerrada y la temporalidad es la de la estrategia (M5)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.b.salida",
+      "detalle": "La salida del indicador personalizado se llama \"ema2\", que es el nombre de la columna del código. Debería ser un nombre descriptivo de la salida, por ejemplo \"valor\". No cambia la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "71"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo.b.salida",
+      "detalle": "Es el mismo caso: la salida \"ema2\" está copiada del nombre de columna del código.",
+      "gravedad": "baja",
+      "fuente_lineas": "71"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ema-ema-py.3b862241.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:02:27-04:00",
+  "resolucion": null
+}

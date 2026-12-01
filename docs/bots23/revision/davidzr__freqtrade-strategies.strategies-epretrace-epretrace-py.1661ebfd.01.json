@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas (líneas 145-149). La única referencia temporal es trade.open_date_utc con timeframe_to_prev_date en custom_stoploss y custom_sell (líneas 169, 197), y solo sirve para localizar la vela de apertura, no como condición horaria. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre el dataframe de velas cerradas de freqtrade (líneas 135-152), así que 'cierre_barra' es correcto. No hay órdenes pendientes en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El máximo móvil se calcula sobre shift(1).rolling(50) con velas pasadas (líneas 145-146). No hay indicadores que repinten, y las funciones personalizadas solo buscan la vela de apertura sin usar valores futuros (líneas 168-173, 196-201). repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con sus líneas: ep_retracement_window=50 (l.50), ep_retracement=0.95 (l.52-53), ep_retracement2=0.75 (l.54-55), epcat1='close' (l.60-62), ep_target=0.31 (l.64-65), ep_stop=0.21 (l.66-67), stoploss=-0.999 (l.38) y ROI {'0': 1000} (l.34). Los parámetros del docstring de las líneas 74-101 están desactivados y la ficha no los usa, correctamente."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se marca 'buy' (línea 151) y no hay lógica de cortos ni can_short, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las dos condiciones son posiciones relativas que se mantienen, no cruces (líneas 145-146), así que 'estado' es correcto. Los operadores estrictos '<' y '>' están recogidos como 'menor' y 'mayor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La serie es el cierre (epcat1='close') en la vela actual, desplazamiento 0. El máximo es de 50 cierres con shift(1), desplazamiento 1 sobre maximo_n (líneas 145-146), y los multiplicadores son 0.95 y 0.75. La temporalidad es 5m (línea 47) y ningún indicador usa otra."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[*].b.a.serie.fuente_lineas",
+      "detalle": "La serie interna del maximo_n tiene fuente_lineas null, aunque procede de dataframe[self.epcat1.value] en las líneas 145-146 (con epcat1 en las líneas 60-62). Es una cita incompleta sin efecto en la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "60-62,145-146"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-epretrace-epretrace-py.1661ebfd.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:02:54-04:00",
+  "resolucion": null
+}

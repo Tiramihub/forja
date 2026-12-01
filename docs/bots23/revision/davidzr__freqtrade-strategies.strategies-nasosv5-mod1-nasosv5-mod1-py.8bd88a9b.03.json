@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "NASOSv5PD y su base no usan horas, días ni franjas en la entrada (líneas 277-336 y 455-511). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 132) y la señal se calcula vectorizada en populate_buy_trend (líneas 456-511), sin precio en vivo ni órdenes pendientes. TrailingBuyStrat no pertenece a esta clase. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "pct_change(8), rolling(20/30/300), EMA, RSI y EWO miran solo hacia atrás (líneas 281-320). Los 15m se unen con merge_informative_pair y ffill (líneas 330-331), que usa la vela de 15m ya cerrada. El iloc[-1] de confirm_trade_exit (líneas 212 y 225) es la última vela analizada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra buy_params y sell_params (líneas 43-59), que son los default de los IntParameter/DecimalParameter (líneas 79-112): 20, 20, 27, 7, 1.036, 0.984, 0.901, 4.299, 8.492, -8.476, 80, 1.01 y 1.142. EWO usa 50/200 (líneas 93-94). Umbral antipump 0.15 (línea 303). La ventana efectiva 30+300-1=329 sale de las líneas 313 y 320."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, con INTERFACE_VERSION 2 y sin cortos (líneas 39 y 456-511). lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La compra se marca en toda vela en que se cumplen las condiciones, sin cruces (líneas 472-505), y el veto se aplica después (líneas 507-509). Es un estado. Operadores comprobados: '<' estrictos en las ramas; el veto de beneficio max < close*1.036 se niega correctamente a mayor_igual; el antipump con |pct| > 0.15 se niega correctamente a max ROC <= 15 y min ROC >= -15."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsi 20, rsi_fast 5 y rsi_slow 25 (líneas 295-297). ma_buy y ma_sell son EMA(20) sobre el cierre (líneas 281 y 285). EWO = (EMA50-EMA200)/low*100 (líneas 30-35 y 292). ROC(8) (línea 302). Máximo de close_15m en 7 filas (línea 463), con el recorrido sobre filas de 5m declarado en cambios. Todos con desplazamiento 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA describe la media de Hull de qtpylib como hecha 'con medias exponenciales'. El fichero solo llama a qtpylib.hull_moving_average(close, window=50) y no lo prueba. La implementación vendorizada de qtpylib usa medias móviles simples (rolling().mean()), no EMA ni WMA. La pieza que falta es correcta, pero construirla con EMA daría otra serie para la salida.",
+      "gravedad": "media",
+      "fuente_lineas": "287"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La protección de deslizamiento de confirm_trade_exit veta cualquier salida (no solo sell_signal) hasta 3 reintentos si rate/close-1 < -0.02. La ficha la omite en cambios, pero no la recoge en otras. Es menor y no afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "153-156,219-234"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:11:17-04:00",
+  "resolucion": null
+}

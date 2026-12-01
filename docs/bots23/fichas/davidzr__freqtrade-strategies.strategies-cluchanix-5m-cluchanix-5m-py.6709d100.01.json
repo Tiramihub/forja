@@ -1,0 +1,205 @@
+{
+  "nombre": "ClucHAnix: caída bajo Bollinger en Heikin Ashi con filtro ROCR de 1h",
+  "descripcion": "Solo largos en 5m. Exige que el ROCR(168) del cierre Heikin Ashi de 1h supere 0,79492 y además una de dos ramas. Rama A: la banda inferior previa (Bollinger 40, 2 desviaciones, sobre el precio típico Heikin Ashi) es positiva; la distancia entre media y banda inferior y el cambio absoluto del cierre HA superan fracciones del cierre HA; la distancia del cierre HA a su mínimo HA es menor que 0,72235 veces el ancho media-banda; el cierre HA queda bajo la banda inferior previa y no supera al cierre HA anterior. Rama B: el cierre HA está bajo su EMA 50 y bajo 0,0127 veces la banda inferior, según el código literal.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "212-223",
+    "descripcion": "Señal de venta: Fisher del RSI por encima de 0,39075, dos máximos HA seguidos sin subir, cierre HA sin subir, EMA 3 del cierre HA por encima de él y cierre HA por 0,99754 mayor que la media de Bollinger.",
+    "parametros": {
+      "sell_fisher": 0.39075,
+      "sell_bbmiddle_close": 0.99754
+    }
+  },
+  "stop": {
+    "fuente_lineas": "54,74,119-144",
+    "descripcion": "Stop base del 99 % sustituido por un stop personalizado: nivel de -35 % desde la apertura hasta un 1,1 % de beneficio; entre 1,1 % y 6,4 % asegura un beneficio interpolado de 1,1 % a 6,2 %; por encima sube con el beneficio.",
+    "parametros": {
+      "pHSL": -0.35,
+      "pPF_1": 0.011,
+      "pPF_2": 0.064,
+      "pSL_1": 0.011,
+      "pSL_2": 0.062
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "49-51",
+    "descripcion": "ROI de 10000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 74 y 119-144): stop por tramos según el beneficio actual, con -0,35 desde la apertura por debajo de 0,011, interpolación entre 0,011 y 0,062 hasta un beneficio de 0,064 y seguimiento por encima.",
+      "La salida por señal (líneas 214-223) no cabe en el vocabulario: usa la transformada de Fisher del RSI, una EMA 3 del cierre Heikin Ashi y la media de Bollinger del precio típico Heikin Ashi."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "31,93,193",
+      "nombre": "rocr_1h",
+      "valor": 0.79492,
+      "nota": "De buy_params, que pisa el default 0.54904"
+    },
+    {
+      "fuente_lineas": "27,197",
+      "nombre": "bbdelta_close",
+      "valor": 0.01889,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "30,198",
+      "nombre": "closedelta_close",
+      "valor": 0.00916,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "28,199",
+      "nombre": "bbdelta_tail",
+      "valor": 0.72235,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "29,205",
+      "nombre": "close_bblower",
+      "valor": 0.0127,
+      "nota": "De buy_params. Multiplica directamente la banda inferior, por lo que la rama B casi nunca puede cumplirse"
+    },
+    {
+      "fuente_lineas": "9-17,155",
+      "nombre": "bollinger_periodo",
+      "valor": 40,
+      "nota": "Sobre el precio típico Heikin Ashi, desviación muestral de pandas"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "bollinger_desviaciones",
+      "valor": 2,
+      "nota": "Constante en la llamada"
+    },
+    {
+      "fuente_lineas": "167",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": "EMA del cierre Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "183",
+      "nombre": "rocr_1h_periodo",
+      "valor": 168,
+      "nota": "ROCR del cierre Heikin Ashi de 1h"
+    },
+    {
+      "fuente_lineas": "44,215",
+      "nombre": "sell_fisher",
+      "valor": 0.39075,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "45,220",
+      "nombre": "sell_bbmiddle_close",
+      "valor": 0.99754,
+      "nota": "De sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los desplazamientos son hacia atrás (líneas 160, 196-201, 216-218) y el par de 1h se une con merge_informative_pair (línea 185)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico Heikin Ashi y no sobre el cierre (líneas 9-17 y 155); no se pueden expresar con el vocabulario.",
+    "La EMA 50 se calcula sobre el cierre Heikin Ashi (línea 167), no sobre el cierre normal; no se puede expresar.",
+    "El filtro de 1h usa ROCR (cociente de precios) sobre el cierre Heikin Ashi (líneas 180-183 y 193), que no está en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bandas de Bollinger sobre el precio típico Heikin Ashi. PIEZA: EMA sobre el cierre Heikin Ashi. PIEZA: indicador ROCR sobre el cierre Heikin Ashi en H1. PIEZA: transformada de Fisher del RSI para la salida por señal. PIEZA: salida personalizada por código (custom_stoploss por tramos).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cluchanix-5m-cluchanix-5m-py.6709d100.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ClucHAnix_5m/ClucHAnix_5m.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6709d100369d2c8874dff9621274d7116bd99c63c766369ded945fddc69131d7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:29:01-04:00"
+  }
+}

@@ -1,0 +1,243 @@
+{
+  "nombre": "BcmbigzV1: compra en caídas con 14 condiciones alternativas",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 14 condiciones activas. La mayoría busca caídas: cierre bajo la banda inferior de Bollinger (20, 2, sobre precio típico), RSI bajo en M5 o H1, o separación amplia entre EMA 26 y EMA 12. Varias exigen además cierre sobre la EMA 200 de M5 o H1. Una usa CMF muy negativo, otra un rebote sobre la banda media con histograma MACD positivo y otra un giro del histograma con la vela H1 bajo su banda. Muchas filtran por volumen: media de 48 velas frente a la de 48 velas antes, o volumen frente al de la vela previa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "16-21,117-149,513-522",
+    "descripcion": "ROI escalonado. La señal de venta se escribe con valor 0, así que nunca se activa. La venta personalizada y la confirmación de salida devuelven un resultado fijo al principio y el resto de su código no se ejecuta.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "24,42,151-186",
+    "descripcion": "Stop fijo del 99 % (en la práctica desactivado) más un stop por código que, pasados 50 minutos en pérdida, puede ajustarse según indicadores.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16-21",
+    "descripcion": "ROI mínimo: 3,8 % desde el inicio, 2,8 % a los 10 min, 1,5 % a los 40 min y 1,8 % a los 180 min.",
+    "parametros": {
+      "0": 0.038,
+      "10": 0.028,
+      "40": 0.015,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.038
+        },
+        {
+          "minutos": 10,
+          "pct": 0.028
+        },
+        {
+          "minutos": 40,
+          "pct": 0.015
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 42 y 151-186): en pérdida y tras 50 minutos, toma una vela pasada según el tiempo transcurrido; si su RSI de H1 es menor que 40 no ajusta; si no, si la apertura H1 supera la EMA 200 de H1 pone un stop del 10 %; si no, si el precio actual por 1,025 queda bajo la apertura de esa vela pone un 1 %; si falla el índice pone un 10 %."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "58-75",
+      "nombre": "bzv7_buy_condition_0_enable..13_enable",
+      "valor": true,
+      "nota": "Las 14 condiciones activas, según buy_params"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "bzv7_buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.989,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "97",
+      "nombre": "bzv7_buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "99",
+      "nombre": "bzv7_buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "bzv7_buy_volume_drop_1",
+      "valor": 3.8,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "102",
+      "nombre": "bzv7_buy_volume_drop_3",
+      "valor": 2.7,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "bzv7_buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "105",
+      "nombre": "bzv7_buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "106",
+      "nombre": "bzv7_buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "107",
+      "nombre": "bzv7_buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "108",
+      "nombre": "bzv7_buy_rsi_1h_5",
+      "valor": 39.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "110",
+      "nombre": "bzv7_buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "bzv7_buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "bzv7_buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "bzv7_buy_macd_1",
+      "valor": 0.02,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "115",
+      "nombre": "bzv7_buy_macd_2",
+      "valor": 0.03,
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: línea 203, las Bollinger de H1 se calculan con el dataframe de M5 y se asignan a H1 por índice; una fila H1 podría recibir datos posteriores según dónde empiece cada serie (afecta a la línea 493). La línea 168 indexa desde el final del dataframe en el stop; depende de si freqtrade lo recorta a la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten (p. ej. líneas 263, 315, 501).",
+    "La columna de venta se pone a 0 (líneas 514-521): se evalúa sin salida por señal."
+  ],
+  "ambiguedades": [
+    "Condiciones sobre el volumen fuera del vocabulario: media de volumen de 48 velas frente a la de 48 velas antes, y volumen frente al de la vela previa por un factor (líneas 217, 261-262, 281-283, 329-330, 346-348, 363-365, 380-382, 396-398, 415-417, 433-435, 450-452, 466, 480-482). Como las 14 condiciones se unen con O (líneas 505-509), la entrada completa no se puede expresar.",
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (líneas 212-215), así que no equivalen a las del catálogo.",
+    "La condición 13 usa un CMF de 20 velas basado en volumen, que no está en el catálogo (líneas 232-233, 258, 525-529).",
+    "Las bandas de H1 se calculan con datos de M5 alineados por índice (líneas 203-206), y la condición 10 compara el cierre H1 con esa banda (línea 493); su significado depende de los datos cargados."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre volumen (media móvil de volumen y volumen frente a la vela previa). PIEZA: Bollinger sobre precio típico. PIEZA: indicador CMF. PIEZA: Bollinger de H1 calculada con datos de M5 alineados por índice. PIEZA: stop personalizado por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bcmbigzv1-bcmbigzv1-py.bdf45746.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BcmbigzV1/BcmbigzV1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "bdf457464be5b1b864c0964a89c3ea78ed6b008a1b5c8b15d21aa339cfa43c04",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:24:34-04:00"
+  }
+}

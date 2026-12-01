@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Ni la entrada (líneas 142-158) ni la señal de salida (línea 164) usan horas, días o franjas. Las fechas de custom_stoploss (línea 85) solo sirven para localizar la vela de la operación, y eso queda fuera de la señal de entrada."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade evalúa populate_buy_trend sobre velas cerradas con columnas vectorizadas (líneas 142-158). No hay órdenes pendientes en un nivel, así que 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas son rolling no centradas, EMA y Bollinger de qtpylib, y los shift son hacia atrás (líneas 104-123, 144-155). El iloc[-1] de la línea 81 está en custom_stoploss y solo se compara con None. La marca 'no' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con buy_params y sell_params (líneas 45-55 y 60-61), que en freqtrade sustituyen a los default de los Parameter, y con la constante de la línea 40: 21, 0.016, 0.0088, 0.9, 1.03, 0.979, 20, 50, 20, 30, 91, 0.008 y 0.001. La ficha anota que 0.9 queda fuera del rango declarado."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' y salida 'sell' (líneas 157 y 164), así que 'largo' es correcto. Los árboles en null se justifican en ambiguedades con razones ciertas: precio típico en las líneas 112 y 122, volumen en las líneas 119 y 155."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no cabe en el vocabulario, y la explicación es cierta. La descripción refleja bien los operadores: gt/lt estrictos, le en 'no sube' (línea 149) y < estricto en la regla B (líneas 153-155)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "He revisado uno por uno: Bollinger(21, 2) del cierre con lower.shift(1) (líneas 104, 144 y 148), closedelta con shift(1) (línea 107), media de Bollinger(91) del precio típico (líneas 122-123), Bollinger(20, 2) del precio típico (línea 112), EMA(50) del cierre (línea 116) y media de volumen de 30 barras con shift(1) (líneas 119 y 155). Todo coincide con la descripción."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluchyperv0-combinedbinh.1f9bfbc3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:27:55-04:00",
+  "resolucion": null
+}

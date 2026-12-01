@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición. La única referencia temporal es current_time en la firma de custom_stoploss (línea 150), que no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles = True (línea 139). Las señales se calculan sobre velas cerradas en populate_buy_trend, y la entrada es a mercado, sin órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, TRIMA, RSI y zema de technical son causales. roc_max (línea 174) usa pct_change y rolling, que también son causales, y no entra en la señal. El iloc[-1] de la línea 157 está en custom_stoploss, solo fuera de backtest, y lee la última vela analizada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de entrada coinciden con buy_params (líneas 29-43), que freqtrade carga sobre los default de los IntParameter/DecimalParameter: EMA 50 ×1,061, ZEMA 30 ×0,963, TRIMA 14 ×0,963 y RSI de compra 50/50. Los parámetros sin entrada en buy_params usan su default: ewo_low -20, ewo_high 6, fast_ewo 50, slow_ewo 200 y buy_rsi_fast 35 (líneas 84-90). Los de salida coinciden con sell_params (líneas 47-51)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Es INTERFACE_VERSION 2 (línea 26) y solo hay populate_buy_trend y populate_sell_trend, sin cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel que se mantienen mientras duran: <, > estrictos en las líneas 191-198, 207-214, 222 y 224. tipo_senal 'estado' y los operadores menor/mayor son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: RSI 14 y RSI 4 (líneas 171-172), EWO = (EMA50 − EMA200)/cierre ×100, con EMA y no SMA pese al nombre (líneas 168, 272-276), EMA 50, ZEMA 30 y TRIMA 14 (líneas 181-183). Todos con desplazamiento 0 sobre la vela cerrada, en temporalidad 5m. La estructura AND(rsi_fast, ema) AND OR(trima, zema) coincide con las líneas 229-233."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros",
+      "detalle": "Los parámetros de LowProfitPairs se toman de los default de los IntParameter/DecimalParameter: lookback 20, stop_duration 20, min_req -0,05. Pero la clase define protection_params con lookback 60, min_req 0,03 y stop_duration 29, que freqtrade carga igual que buy_params. La ficha es incoherente con el criterio que aplica a buy_params. No afecta a la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "101-109,113-115"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-multima-tsl-multima-tsl-py.0f11f226.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:09:56-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,234 @@
+{
+  "nombre": "NFI46FrogZ: 17 compras en caída más bloque FrogZ",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 17 condiciones activas o un bloque adicional. Las 17 combinan tendencia por EMA/SMA en M5 y H1, protecciones contra caídas y subidas bruscas y señales de retroceso (RSI, MFI, Bollinger sobre precio típico, distancia a medias, EWO, medias tipo Alligator, volumen relativo). El bloque adicional exige cierre bajo el mínimo Heikin Ashi suavizado de H1 y media Hansen de cierre bajo la de apertura en H1, junto con expansión del ancho de Bollinger sin compresión, o sobreventa (SAR, estocásticos), o giro del DMI o compresión SQZMI; las dos últimas alternativas piden además VFI negativo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "612-754,1392-1478",
+    "descripcion": "Salida por señal: RSI alto con varios cierres sobre la banda superior, RSI extremo en M5 o M5 y H1, rebote bajo la EMA200, cruce bajista de EMA 12/26 con RSI H1 alto o cierre muy sobre la banda superior de H1. Además, una salida personalizada escalonada por beneficio, RSI, medias, subidas previas y retroceso desde el máximo, que también corta pérdidas en algunos casos.",
+    "parametros": {
+      "sell_rsi_bb_1": 79.5,
+      "sell_rsi_bb_2": 81,
+      "sell_rsi_main_3": 82,
+      "sell_dual_rsi_rsi_4": 73.4,
+      "sell_dual_rsi_rsi_1h_4": 79.6,
+      "sell_rsi_under_6": 79.0,
+      "sell_rsi_1h_7": 81.7,
+      "sell_bb_relative_8": 1.1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "59,68",
+    "descripcion": "Stop fijo del 99 %. El stop personalizado está desactivado.",
+    "parametros": {
+      "stoploss": -0.99,
+      "use_custom_stoploss": false
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "52-57",
+    "descripcion": "Tabla ROI por minutos, con un último escalón que vuelve a subir.",
+    "parametros": {
+      "0": 0.028,
+      "10": 0.018,
+      "40": 0.005,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal no cabe en el vocabulario porque varias de sus alternativas usan bandas de Bollinger sobre el precio típico, en M5 y en H1 (líneas 838-841, 887-890, 1395-1470).",
+      "Salida personalizada por código (custom_sell) que depende del beneficio actual, del máximo beneficio de la operación, de RSI, medias y detectores de subidas en H1 (líneas 612-754)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "100-120",
+      "nombre": "buy_condition_1..17_enable",
+      "valor": true,
+      "nota": "De buy_params; las 17 condiciones activas"
+    },
+    {
+      "fuente_lineas": "157-160",
+      "nombre": "buy_dip_threshold_1..4",
+      "valor": "0.02 / 0.14 / 0.32 / 0.5",
+      "nota": "default; caídas normales"
+    },
+    {
+      "fuente_lineas": "162-165",
+      "nombre": "buy_dip_threshold_5..8",
+      "valor": "0.015 / 0.06 / 0.24 / 0.4",
+      "nota": "default; caídas estrictas"
+    },
+    {
+      "fuente_lineas": "174-199",
+      "nombre": "buy_pump_threshold_1..9",
+      "valor": "0.46 / 0.56 / 0.85 / 0.4 / 0.56 / 0.68 / 0.66 / 0.7 / 1.6",
+      "nota": "default; protección de subidas en H1"
+    },
+    {
+      "fuente_lineas": "173-198",
+      "nombre": "buy_pump_pull_threshold_1..9",
+      "valor": "1.75 / 1.75 / 1.75 / 2.2 / 2.0 / 2.0 / 1.7 / 1.7 / 1.4",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "201-205",
+      "nombre": "condición 1: min_inc, rsi_1h_min, rsi_1h_max, rsi, mfi",
+      "valor": "0.022 / 30 / 80 / 36 / 26",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "207-212",
+      "nombre": "condición 2: volume, rsi_1h_min, rsi_1h_max, rsi_1h_diff, mfi, bb_offset",
+      "valor": "2.0 / 36 / 90 / 34 / 56 / 0.983",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "214-220",
+      "nombre": "condiciones 3 y 4",
+      "valor": "bbdelta 0.057, closedelta 0.023, tail 0.418, ema_rel 0.988; bb 0.979, volumen 18",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "222-236,1125",
+      "nombre": "condiciones 5 a 8",
+      "valor": "c5: vol 6.0, ema 0.019, bb 0.999, rel 0.988; c6: vol 1.5, ema 0.025, bb 0.995; c7: ema 0.03, rsi 36; c8: rsi 46, rel 0.988",
+      "nota": "default; la condición 7 usa el volumen de la 6"
+    },
+    {
+      "fuente_lineas": "238-255",
+      "nombre": "condiciones 9 a 11",
+      "valor": "c9: vol 2.0, ma 0.958, bb 0.984, rsi_1h 30-80, mfi 56; c10: vol 23, ma 0.94, bb 0.994, rsi_1h 39; c11: ma 0.938, inc 0.01, rsi_1h 55-82, rsi 46, mfi 38",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "257-268",
+      "nombre": "condiciones 12 a 14",
+      "valor": "c12: vol 2.0, ma 0.936, rsi 30, ewo 2.8; c13: ma 0.952, ewo -7.9; c14: vol 2.0, ema 0.014, bb 0.992, ma 0.998",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "270-281",
+      "nombre": "condiciones 15 a 17",
+      "valor": "c15: ema 0.026, ma 0.985, rsi 32, rel 0.988; c16: vol 2.0, ma 0.95, rsi 38, ewo 3.6; c17: ma 0.958, ewo -12.0",
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en la entrada. Las dos fusiones de H1 usan merge_informative_pair (líneas 975 y 989), las ventanas y desplazamientos miran atrás y el iloc[-1] de la salida personalizada (línea 615) es la vela actual. El código de los indicadores de finta (líneas 581-592) no está en el fichero."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten.",
+    "Las columnas calculadas en H1 y renombradas sin sufijo (líneas 973-978) alimentan el bloque FrogZ con valores de H1, salvo MFI y Bollinger, que se sobrescriben con los de M5 (líneas 887-890 y 908)."
+  ],
+  "ambiguedades": [
+    "Varias condiciones comparan el volumen con su media móvil, algo que no está en el vocabulario (líneas 950-951, 1027, 1071, 1086, 1105, 1125, 1172, 1193, 1229, 1264, 1304).",
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (líneas 559, 838, 887-890).",
+    "El bloque FrogZ usa indicadores propios o externos fuera del catálogo: Heikin Ashi suavizado, medias Hansen, expansión del ancho de banda, SQZMI, VFI y DMI de finta (líneas 490-540, 569-592, 1331-1388).",
+    "Las líneas tipo Alligator de la condición 8 son medias móviles de otra media, sin equivalente directo en el vocabulario (líneas 914-919, 1146-1155).",
+    "La entrada es la unión de las 17 condiciones y del bloque FrogZ; al no poder expresar varias de ellas no se escribe un árbol parcial (líneas 999-1388)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones de volumen frente a su media móvil. PIEZA: Bollinger sobre el precio típico. PIEZA: indicador Heikin Ashi suavizado con EMA. PIEZA: indicador de medias Hansen. PIEZA: indicador de expansión del ancho de Bollinger. PIEZA: indicador SQZMI. PIEZA: indicador VFI. PIEZA: indicador DMI de finta. PIEZA: media móvil de otra media (Alligator). PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi46frogz-nfi46frogz-py.6f9f3884.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI46FrogZ/NFI46FrogZ.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6f9f3884189e82a5589e10e339bb04fea3449b3d2bd4351566d042e24eeafab5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:47:51-04:00"
+  }
+}

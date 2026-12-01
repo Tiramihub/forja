@@ -1,0 +1,220 @@
+{
+  "nombre": "CombinedBinHAndClucHyperV3: BinHV45 o ClucMay72018",
+  "descripcion": "Solo largos, en M1; basta con que se cumpla una de dos ramas. Rama A: con Bollinger(21, 2) del cierre, la distancia media-inferior supera el 1,4 % del cierre; la caída del cierre frente al anterior supera el 0,4 %; la distancia cierre-mínimo es menor que 0,47 veces esa anchura; el cierre queda bajo la banda inferior anterior (positiva) y no sube; y la media de 91 barras del precio típico supera cierre × (1,062 + 0,26 × ATR(14)/cierre). Rama B: cierre bajo la EMA(50) y bajo 0,979 veces la banda inferior (20, 2) del precio típico, con volumen menor que 20 veces la media de volumen de 30 barras de la barra anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "86-110,180-183",
+    "descripcion": "Salida por señal cuando el cierre supera la media de 91 barras del precio típico. Además, un stop dinámico que, al alcanzar un 1,4 % de beneficio compensado por deslizamiento, sigue al precio a un 0,1 %.",
+    "parametros": {
+      "sell_bb_mid_slow_window": 91,
+      "sell_trailing_stop_positive_offset": 0.014,
+      "sell_trailing_stop_positive": 0.001
+    }
+  },
+  "stop": {
+    "fuente_lineas": "81,84",
+    "descripcion": "Stop fijo inicial del 6 %, que el stop por código solo puede subir.",
+    "parametros": {
+      "stoploss": -0.06
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "76-78",
+    "descripcion": "ROI de un solo escalón del 300 % desde el minuto 0.",
+    "parametros": {
+      "0": 3
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.06,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 3.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 84-110): suma al beneficio actual el deslizamiento entre el precio de apertura y el cierre de la vela de señal; al llegar a 0,014 coloca un stop a 0,001 del precio actual.",
+      "Salida por señal (líneas 180-183), activa y sin exigir beneficio: cierre por encima de la media de 91 barras del precio típico; no cabe en el vocabulario porque la media no es del cierre."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "31,54",
+      "nombre": "buy_a_time_window",
+      "valor": 21,
+      "nota": "De buy_params; pisa el default 30"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "buy_a_atr_window",
+      "valor": 14,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "buy_a_bbdelta_rate",
+      "valor": 0.014,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "buy_a_closedelta_rate",
+      "valor": 0.004,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "buy_a_tail_rate",
+      "valor": 0.47,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "buy_a_min_sell_rate",
+      "valor": 1.062,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "buy_a_atr_rate",
+      "valor": 0.26,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "buy_b_close_rate",
+      "valor": 0.979,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "buy_b_time_window",
+      "valor": 20,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "buy_b_ema_slow",
+      "valor": 50,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "buy_b_volume_mean_slow_num",
+      "valor": 20,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "buy_b_volume_mean_slow_window",
+      "valor": 30,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "71",
+      "nombre": "sell_bb_mid_slow_window",
+      "valor": 91,
+      "nota": "De sell_params; se usa en la entrada y en la salida"
+    },
+    {
+      "fuente_lineas": "72",
+      "nombre": "sell_trailing_stop_positive_offset",
+      "valor": 0.014,
+      "nota": "De sell_params; pisa el default 0.012"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "sell_trailing_stop_positive",
+      "valor": 0.001,
+      "nota": "Constante de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. La entrada usa la fila actual y shift positivos (líneas 158-173). El iloc[-1] de la línea 92 está en el stop por código y su valor no entra en el cálculo; la vela de la operación (líneas 96-97) es anterior a la apertura."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 133-134 y 166: la rama A compara con la media de 91 barras del precio típico, que no se puede expresar con el vocabulario (no es una media del cierre).",
+    "Líneas 123-124 y 171: la rama B usa la banda inferior de Bollinger(20, 2) sobre el precio típico, que no se puede expresar.",
+    "Líneas 129-130 y 172: la rama B exige una condición real de volumen frente a su media, y el volumen no está en el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media y bandas de Bollinger sobre el precio típico. PIEZA: volumen y su media móvil como operandos. PIEZA: stop personalizado por código con compensación de deslizamiento.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combinedbinhandcluchyperv3-combinedbinh.82200df3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CombinedBinHAndClucHyperV3/CombinedBinHAndClucHyperV3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "82200df31c45c2cb8b5c3ad3199c9d9cd0866d995374ba392cda4e752cdb88be",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:29:39-04:00"
+  }
+}

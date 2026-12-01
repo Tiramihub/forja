@@ -1,0 +1,218 @@
+{
+  "nombre": "Cierre sobre la línea media de Keltner (buy6)",
+  "descripcion": "Solo largos: marca compra en cada vela de 5 minutos cerrada cuyo cierre queda por encima de la línea media de un canal de Keltner de qtpylib (ventana 17, 2 ATR). Es una situación sostenida, no un cruce. Un interruptor activado por defecto habilita la señal. La salida propia cierra la operación en cuanto el resultado deja de ser cero, con ganancia o con pérdida, y se vetan las salidas por ROI.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "149-156",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "153",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "141,143",
+      "tipo": "indicador",
+      "nombre": "qtpylib_keltner_channel",
+      "en_catalogo": false,
+      "parametros": {
+        "window": 17,
+        "atrs": 2
+      },
+      "salida": "mid",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "98-127,161-163",
+    "descripcion": "Salida personalizada: para las operaciones con etiqueta buy6, vende si el beneficio actual es mayor o menor que cero. La confirmación de salida rechaza las ventas por ROI de esa etiqueta. La señal de venta del dataframe nunca se activa.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "32-39,85",
+    "descripcion": "Stop fijo del 34,7 %, configurado también para colocarse en el exchange.",
+    "parametros": {
+      "stoploss": -0.347
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "71-76,122-124",
+    "descripcion": "Tabla de ROI de cuatro escalones, anulada en la práctica porque la confirmación de salida la rechaza para buy6.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.347,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.034
+        },
+        {
+          "minutos": 35,
+          "pct": 0.024
+        },
+        {
+          "minutos": 92,
+          "pct": 0.011
+        },
+        {
+          "minutos": 170,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell cierra las operaciones buy6 en cuanto el beneficio actual es distinto de cero, positivo o negativo (líneas 98-114).",
+      "confirm_trade_exit rechaza toda salida por ROI de las operaciones buy6, que son las únicas que abre la estrategia, así que la tabla de ROI no llega a ejecutarse (líneas 116-127)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "43-49",
+      "descripcion": "Protección StoplossGuard: tras 2 stops en 300 velas, detiene el par durante 300 velas.",
+      "parametros": {
+        "lookback_period_candles": 300,
+        "trade_limit": 2,
+        "stop_duration_candles": 300
+      }
+    },
+    {
+      "fuente_lineas": "50-56",
+      "descripcion": "Protección LowProfitPairs: bloquea pares con poco beneficio reciente.",
+      "parametros": {
+        "lookback_period_candles": 24,
+        "trade_limit": 1,
+        "stop_duration": 300,
+        "required_profit": 0.001
+      }
+    },
+    {
+      "fuente_lineas": "57-60",
+      "descripcion": "Protección CooldownPeriod: espera de 2 velas.",
+      "parametros": {
+        "stop_duration_candles": 2
+      }
+    },
+    {
+      "fuente_lineas": "61-67",
+      "descripcion": "Protección MaxDrawdown: pausa al superar la caída máxima permitida.",
+      "parametros": {
+        "lookback_period_candles": 96,
+        "trade_limit": 5,
+        "stop_duration_candles": 48,
+        "max_allowed_drawdown": 0.2
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "30,149",
+      "nombre": "buy_signal_buy6",
+      "valor": true,
+      "nota": "Valor default del CategoricalParameter; no hay buy_params."
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "keltner_window",
+      "valor": 17,
+      "nota": "Constante en el código."
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "keltner_atrs",
+      "valor": 2,
+      "nota": "No afecta a la línea media que usa la entrada."
+    },
+    {
+      "fuente_lineas": "88",
+      "nombre": "startup_candle_count",
+      "valor": 450,
+      "nota": "Velas de calentamiento."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": "La entrada usa solo velas cerradas; la salida propia sí depende del precio actual y se declara en las salidas."
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. El iloc[-1] de la línea 102 está dentro de la salida personalizada, lee la vela actual y su resultado no se usa; la entrada (líneas 141-156) solo emplea datos hasta la vela cerrada."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "La línea media de Keltner viene de qtpylib.keltner_channel (líneas 141-143), cuya fórmula no está en el fichero. En esa librería se calcula como media simple del precio típico, no sobre el cierre, así que no equivale al keltner del catálogo y no se puede expresar con él."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador línea media de Keltner de qtpylib (media simple del precio típico, ventana 17). PIEZA: salida personalizada por código que cierra con cualquier beneficio distinto de cero. PIEZA: confirmación de salida que veta el ROI según la etiqueta de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-custom-sell-custom-sell-py.67aec064.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/custom_sell/custom_sell.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "67aec064c2a1f5abc0b4210add2845c776c0df8d193f81fc91295a01b81f8292",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:09:00-04:00"
+  }
+}

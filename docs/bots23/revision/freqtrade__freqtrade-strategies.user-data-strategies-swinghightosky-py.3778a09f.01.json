@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo compara CCI y RSI (líneas 92-108), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_entry_trend vectorizado sobre velas cerradas de 15m (líneas 39 y 90-97). No hay órdenes pendientes ni lógica por tick, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.CCI y ta.RSI (líneas 77, 80, 83 y 86) son causales. No hay shift negativo ni agregados de toda la serie, así que repinta no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_params (líneas 56-61) y sell_params (líneas 64-69) pisan los default de IntParameter (líneas 45-53), como dice la ficha. Los valores son -175/72/90/36 para entrada y -106/66/88/45 para salida, y coinciden también con las constantes de módulo de las líneas 24-33. Stop -0.34338 (línea 41) y ROI (línea 43) correctos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 97) y exit_long (línea 108). No hay can_short ni enter_short, así que lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada son comparaciones de nivel (cci < buy_cci, rsi < buy_rsi, línea 94-95) que se cumplen mientras dure la condición. tipo_senal estado y op menor (estricto, '<') son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Entrada: CCI(72) en la columna cci-72 y RSI(36) en rsi-36 (líneas 76-77, 82-83, 94-95), con desplazamiento 0 sobre la vela recién cerrada. Salida: CCI(66) y RSI(45) en las columnas -sell- (líneas 79-80, 85-86, 105-106). Temporalidad 15m (línea 39)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-swinghightosky-py.3778a09f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:29:04-04:00",
+  "resolucion": null
+}

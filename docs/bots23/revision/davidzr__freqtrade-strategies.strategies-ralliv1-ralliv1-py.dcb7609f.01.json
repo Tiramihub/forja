@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es `current_time - timedelta(minutes=140) > trade.open_date_utc`, en custom_stoploss (línea 142). Es una duración de la operación en UTC, pertenece al stop y queda fuera de alcance. `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con `process_only_new_candles = True` (línea 112). populate_buy_trend evalúa vectorialmente las velas cerradas y la entrada es a mercado en la vela siguiente, sin órdenes pendientes en un nivel. Por eso `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, RSI y el EWO (líneas 39-44, 152-170) son causales. La HMA de qtpylib solo interviene en la salida y en confirm_trade_exit. Los `.iloc[-1]` de las líneas 126 y 140 leen la última vela analizada dentro de callbacks de salida y stop. `repinta: no` con `MIRA_FUTURO: no` es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params (líneas 21-37) y las constantes 77-78: base_nb_candles_buy 14, base_nb_candles_sell 24, low_offset 0.975, low_offset_2 0.955, high_offset 0.991, high_offset_2 0.997, ewo_high 2.327, ewo_high_2 -2.327, ewo_low -20.988, rsi_buy 60, rsi_buy_2 45, fast_ewo 50 y slow_ewo 200. También las constantes literales 35, 4 y 25 (líneas 182-183, 203, 244)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend, que pone 'buy', y populate_sell_trend, que es salida. No hay entradas cortas, así que `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las seis condiciones son comparaciones de nivel evaluadas en cada vela (líneas 178-257), sin cruces, así que `estado` es correcto. Los operadores estrictos `<` y `>` se recogen como menor/mayor y como `entre` con `inclusivo: false` para 4 < RSI(4) < 35."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisadas una a una:\n- ma_buy es EMA(14) (línea 152, valor 14) y ma_sell es EMA(24) (línea 156).\n- ema_100, sma_9, rsi 14 y rsi_fast 4 corresponden a las líneas 160-169.\n- EWO = (EMA50 - EMA200) / low * 100, con EMA sobre el cierre por defecto de talib (líneas 41-43 y 165).\n- Los seis grupos coinciden en orden, offsets (0.975/0.955), umbrales EWO (>2.327, >-2.327, <-20.988), RSI(14) (<45 o <60, más <25 en los grupos 2 y 5) y la condición SMA9 < EMA14 solo en los tres primeros.\n- Desplazamiento 0 sobre vela cerrada y temporalidad 5m (línea 109)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ralliv1-ralliv1-py.dcb7609f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:04-04:00",
+  "resolucion": null
+}

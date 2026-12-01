@@ -1,0 +1,260 @@
+{
+  "nombre": "BigZ04_TSL3: compra de caídas con 13 condiciones alternativas (5m con filtro 1h)",
+  "descripcion": "Solo largos en 5m. Compra si se cumple cualquiera de 13 bloques activos (0 a 12). La mayoría busca caídas: cierre bajo la banda inferior de Bollinger(20, 2) del precio típico, RSI(14) bajo en 5m o 1h, o EMA26 muy por encima de EMA12. Varios exigen cierre sobre la EMA200 de 5m y/o 1h. El bloque 11 busca continuación alcista (histograma MACD positivo, banda media subiendo, recuperación de la banda media) y el 10 un giro del MACD con el cierre de 1h bajo su banda inferior. Casi todos añaden condiciones de volumen: media de 48 velas frente a la de 48 velas antes y volumen frente al de la vela anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "199-201,550-576",
+    "descripcion": "No hay salida por señal efectiva: la tendencia de venta escribe 0 (no 1) en la columna de venta cuando el cierre supera 1,006 veces la EMA(49). La salida personalizada devuelve siempre falso. En la práctica se sale por el stop personalizado.",
+    "parametros": {
+      "base_nb_candles_sell": 49,
+      "high_offset": 1.006
+    }
+  },
+  "stop": {
+    "fuente_lineas": "65,83,121-129,207-232",
+    "descripcion": "Stop personalizado: -8 % desde la apertura mientras el beneficio no supere 1,6 %. Entre 1,6 % y 8 % el beneficio asegurado se interpola de 1,1 % a 4 %. Por encima de 8 % es 4 % más el exceso sobre 8 %. El stoploss base es -0,99.",
+    "parametros": {
+      "pHSL": -0.08,
+      "pPF_1": 0.016,
+      "pSL_1": 0.011,
+      "pPF_2": 0.08,
+      "pSL_2": 0.04
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "61-63",
+    "descripcion": "ROI de 100 (10000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 100.0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Stop personalizado por código y escalonado según el beneficio actual: -8 % desde la apertura hasta 1,6 % de beneficio; luego asegura de 1,1 % a 4 % interpolando hasta 8 %; por encima asegura 4 % más el exceso sobre 8 % (líneas 207-232)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "99-116,136-149",
+      "nombre": "buy_condition_0_enable a buy_condition_12_enable",
+      "valor": true,
+      "nota": "De buy_params; los 13 bloques activos. buy_condition_13_enable es False y no tiene bloque."
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.989,
+      "nota": "default; bloque 1"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default; bloque 2"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "buy_volume_drop_1",
+      "valor": 3.8,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "157",
+      "nombre": "buy_volume_drop_3",
+      "valor": 2.7,
+      "nota": "default; bloque 3"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default; bloque 4"
+    },
+    {
+      "fuente_lineas": "160",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default; bloque 7"
+    },
+    {
+      "fuente_lineas": "161",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default; bloque 8"
+    },
+    {
+      "fuente_lineas": "162",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default; bloques 9 y 10"
+    },
+    {
+      "fuente_lineas": "163",
+      "nombre": "buy_rsi_1h_5",
+      "valor": 39.0,
+      "nota": "default; bloque 6"
+    },
+    {
+      "fuente_lineas": "165",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default; bloque 8"
+    },
+    {
+      "fuente_lineas": "166",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default; bloque 9"
+    },
+    {
+      "fuente_lineas": "167",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default; bloque 3"
+    },
+    {
+      "fuente_lineas": "169",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default; bloques 5 y 7"
+    },
+    {
+      "fuente_lineas": "170",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default; bloque 6"
+    },
+    {
+      "fuente_lineas": "124",
+      "nombre": "pHSL",
+      "valor": -0.08,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "pPF_1",
+      "valor": 0.016,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "126",
+      "nombre": "pSL_1",
+      "valor": 0.011,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "127",
+      "nombre": "pPF_2",
+      "valor": 0.08,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "pSL_2",
+      "valor": 0.04,
+      "nota": "De sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los desplazamientos son hacia atrás (líneas 314-534) y los datos de 1h se unen con merge_informative_pair (línea 294)."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omitirían como guardas de datos.",
+    "La señal de venta escribe 0 en la columna de venta (líneas 571-575), así que no genera salidas y se deja sin salida por señal."
+  ],
+  "ambiguedades": [
+    "La entrada usa condiciones reales de volumen (media de 48 velas frente a la de 48 velas antes; volumen frente al de la vela anterior) que no caben en el vocabulario (líneas 318-320, 366-367, 383-385, 400-402, 417-419, 433-435, 452-454, 470-472, 487-489, 503, 517-519).",
+    "Las bandas de Bollinger de 5m y de 1h se calculan sobre el precio típico, no sobre el cierre, y no se pueden expresar (líneas 250-253, 259-262; usadas en 312-534)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (media móvil de volumen y comparación con velas anteriores). PIEZA: Bollinger sobre el precio típico. PIEZA: stop personalizado escalonado según el beneficio.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bigz04-tsl3-bigz04-tsl3-py.49aae769.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BigZ04_TSL3/BigZ04_TSL3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "49aae769360226b3ae0115efa042afa218717141e9141ad618954fc14e7d3bbf",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:26:29-04:00"
+  }
+}

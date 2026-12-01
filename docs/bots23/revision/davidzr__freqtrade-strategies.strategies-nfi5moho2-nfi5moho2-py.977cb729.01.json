@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y 1h (líneas 214-215), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles=True (línea 218) y populate_buy_trend marca 'buy' sobre el dataframe de velas cerradas (líneas 1070-1074), luego cierre_barra es correcto. Las órdenes 'limit' (líneas 52-58) son la forma de ejecución de freqtrade al precio actual, no una orden pendiente en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling y los shift van hacia atrás (líneas 555-638). El H1 se une con merge_informative_pair (línea 645), que no adelanta datos. El EWO (líneas 1176-1181) y chopiness (línea 609) son causales, y el iloc[-1] de custom_sell (línea 485) es la última vela analizada. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno. De buy_params/sell_params, que se leen en ejecución con .value: base_nb_candles_buy 47 (l.88), base_nb_candles_sell 34 (l.116), ewo_low -14.969 (l.92), ewo_high 3.183 (l.91), fast_ewo 15 (l.93), slow_ewo 133 (l.94), buy_rsi_1h_min_19 50.5 (l.90), buy_chop_min_19 37.4 (l.89). Los offsets 0.958/1.012 son los default, porque ma_map los congela al definir la clase (l.142-161, 177-203). Default: buy_rsi_1 36 (l.309), buy_mfi_1 26 (l.310), buy_rsi_1h_diff_2 39 (l.315), buy_ewo_12 2.0 (l.365), buy_ewo_13 -10.4 (l.369), buy_ewo_16 2.8 (l.385), buy_ewo_17 -12.0 (l.389), sell_rsi_main_3 82 (l.423). Los umbrales de caídas de los filtros también coinciden (l.261-274)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend de cierre, sin cortos (líneas 653-1172). lados_fuente 'largo' es correcto, y los árboles null están explicados en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y tipo_senal null. La explicación es cierta: la entrada es un O de 26 ramas (línea 1072) y 14 de ellas comparan el volumen con su media o con la vela anterior; las líneas citadas (684, 727, 777, 798, 816, 837, 876, 896, 914, 955, 971, 995, 1033, 1050) contienen esas comparaciones. Declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una explicación cierta. La descripción coincide con el código: medias SMA/EMA/TRIMA/T3/KAMA de base_nb_candles_buy=47 por 0,958 (líneas 632-638, 1059-1068) y EWO de EMA 15/133 (líneas 603, 1176-1181). En cambios se declara que los shift sobre columnas H1 unidas cuentan velas M5 (líneas 680, 832, 989-990), lo cual es cierto."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi5moho2-nfi5moho2-py.977cb729.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:15:51-04:00",
+  "resolucion": null
+}

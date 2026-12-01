@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m (línea 89) y con current_time en la firma de custom_stoploss (línea 130), que no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con populate_buy_trend/populate_sell_trend vectorizados sobre velas cerradas (líneas 180-223). No hay órdenes pendientes ni lectura de precio en tiempo real en la condición, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los bucles de las líneas 34-44 solo leen las posiciones i e i-1. El relleno de la línea 51 es fillna(0), no hacia atrás, y no hay shift negativo. 'repinta: no' con 'MIRA_FUTURO: no' es correcto. La dependencia del punto de arranque está declarada en cambios."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: length=14 en la llamada (línea 172, pisa el 8 de la línea 15); percent=2 y MAtype=1 por defecto (línea 15); timeframe '5m' (línea 89); startup_candle_count 30 (línea 83); stoploss -0.2 (línea 69); ROI 0/36/50/60/70 → 0.08/0.031/0.021/0.01/0 (líneas 93-99); pHSL -0.99, pPF_1 0.011, pSL_1 0.009, pPF_2 0.04 y pSL_2 0.02 son los default de las líneas 119-127."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 198) y 'sell' como salida (línea 221), sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(most, exma) (línea 190) es un cruce que solo es cierto en la barra del cruce. 'evento' con op 'cruza_arriba', a=MOST y b=ema en ese orden, es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El EMA de MOST es ta.EMA(data, timeperiod=length) con length=14 sobre close, el precio por defecto de talib abstract (líneas 22 y 172). 'exma' es esa misma EMA (línea 174). La salida 'most' es la columna de la línea 173. Desplazamiento 0 en ambos operandos, sobre la temporalidad base. El orden de los operandos coincide con la línea 190."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga",
+      "detalle": "Hay un artefacto de arranque. MOST vale 0 hasta i<length y en i=length salta a final_ub = exma*1.02. Por eso crossed_above(most, exma) es cierto en la barra 14 de cualquier serie. startup_candle_count=30 lo descarta en freqtrade, pero una binaria que empiece la serie sin ese recorte mediría una entrada espuria. Está cubierto en parte por el cambio sobre recursividad.",
+      "gravedad": "baja",
+      "fuente_lineas": "39-41,83,190"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-mostofall-mostofall-py.97ce2cc2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:09:54-04:00",
+  "resolucion": null
+}

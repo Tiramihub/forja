@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La condición cofi (859-868) no usa horas, días ni franjas. Tampoco custom_stoploss ni custom_sell condicionan por current_time. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (247). populate_buy_trend calcula la señal sobre velas de 5m cerradas y no usa precios del tick. La orden 'buy': 'limit' (251) es el tipo de orden de entrada estándar de freqtrade, no una pendiente en un nivel propio de la estrategia. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA8, STOCHF, ADX, EWO (EMA50/EMA200 sobre low), CTI y Williams %R (rolling sin center, 72-73) son causales y se calculan sobre velas cerradas. crossed_above solo compara con la vela anterior. La condición cofi no usa datos de 1h. repinta = no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con buy_params, que freqtrade carga sobre los default de los Parameter: buy_adx 13 (191), buy_cofi_r14 -85.016 (192), buy_cofi_cti -0.892 (193), buy_ema_cofi 1.147 (194), buy_ewo_high 8.594 (195), buy_fastd 28 (196), buy_fastk 39 (197). Los default de 330-338 (0.97, 20, 20, 30, 3.553, -0.5, -60) quedan sustituidos por esos valores, que están en el propio código. La ficha lo indica con la nota 'buy_params'."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena 'buy' (1044-1046) y no hay can_short ni señales de corto. lados_fuente = largo y entrada_corta = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(fastk, fastd) (861) solo es cierto en la vela del cruce, así que tipo_senal = evento es correcto. Todos los umbrales son estrictos (<, >) en 860 y 862-867, igual que los operadores menor/mayor de la ficha."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: ema_8 con timeperiod 8 sobre close (640). STOCHF(dataframe, 5, 3, 0, ...) (698) da fastk 5 y fastd 3 SMA, sin suavizado lento, con salidas k/d bien asignadas (699-700). ADX con el periodo por defecto 14 (701). EWO(df, 50, 200) = (EMA50-EMA200)/low*100 (37-42, 660). cti = pta.cti(close, 20) (627). r_14 = williams_r(period=14) (663). Todo en 5m y con desplazamiento 0, la vela cerrada. Los cinco argumentos posicionales de STOCHF (el quinto sobra) no alteran los periodos efectivos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras (custom_stoploss)",
+      "detalle": "La ficha solo describe el tramo de 0,009 entre 0,01 y 0,019 de beneficio. Omite lo que hace el custom_stoploss por encima de 0,019: el break de 503 cae en la interpolación de 511-516 con los sell_params pPF_1 0.019, pSL_1 0.017, pPF_2 0.05 y pSL_2 0.045 (232-235), y desde 0,05 el stop sube linealmente con el beneficio, vía stoploss_from_open (522). Por debajo de 0,01 usa pHSL -0.99 (231). Además, el 0.009 devuelto en 505 es una distancia relativa al precio actual, no un nivel de beneficio fijado; la redacción de la ficha es ambigua.",
+      "gravedad": "media",
+      "fuente_lineas": "484-522, 231-235"
+    },
+    {
+      "campo": "salidas.otras (custom_sell)",
+      "detalle": "La ficha dice que custom_sell queda anulado desde 0,01 con la etiqueta cofi, pero no recoge las salidas que sí actúan por debajo de 0,01. Entre 0 y 0,01: cti > 0.844 y r_14 > -19.99 (547, sell_params 226-227). Con pérdida: sell_offset, con close > sma_9, close > ema_24*0.997, rsi > 50 y rsi_fast > rsi_slow (562-569). También con pérdida: sell_offset2, con close > ema_49*1.006 (571-575).",
+      "gravedad": "media",
+      "fuente_lineas": "524-575, 226-229"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.08",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:17:12-04:00",
+  "resolucion": null
+}

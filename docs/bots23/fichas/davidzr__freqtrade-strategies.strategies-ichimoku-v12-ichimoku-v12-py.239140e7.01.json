@@ -1,0 +1,208 @@
+{
+  "nombre": "Precio por encima de la nube Ichimoku (20/60/120, desplazamiento 30)",
+  "descripcion": "Compra cuando el cierre de la vela está por encima de las dos líneas adelantadas (A y B) de la nube Ichimoku, calculada con conversión 20, base 60, línea B 120 y desplazamiento 30. Solo opera en largo. El bloque de compra está repetido dos veces con la misma condición, sin efecto adicional.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "47-59",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "49",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "49",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,39",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "50",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "50",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "35,40",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "19",
+    "descripcion": "Stop del 100 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-17",
+    "descripcion": "Objetivo de beneficio del 5 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.05
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.05
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "35",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": "Periodo de la línea de conversión"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": "Periodo de la línea base"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": "Periodo de la línea adelantada B"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Desplazamiento de la nube, distinto del periodo base; lo aplica la función ichimoku de la librería technical"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "stoploss",
+      "valor": -1,
+      "nota": "El valor -0.35 solo aparece en un comentario"
+    },
+    {
+      "fuente_lineas": "15-17",
+      "nombre": "minimal_roi_0",
+      "valor": 0.05,
+      "nota": "ROI desde el minuto 0"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en lo que usa la regla; las líneas 37-40 toman las líneas de la nube que la librería desplaza hacia delante, y la línea chikou, que sí usaría datos posteriores, está comentada (línea 36) y no interviene."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Ichimoku de la librería technical con desplazamiento de la nube configurable (30, independiente del periodo base 60); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichimoku-v12-ichimoku-v12-py.239140e7.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichimoku_v12/Ichimoku_v12.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "239140e7a000af8448378f1129df61e02ca83b5594e09cb3d33a494e39973932",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:39:38-04:00"
+  }
+}

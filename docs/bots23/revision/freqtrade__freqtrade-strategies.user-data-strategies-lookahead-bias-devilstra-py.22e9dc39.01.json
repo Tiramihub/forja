@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ningún sitio. Solo fija timeframe='4h' en la línea 563. zona_horaria=null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade: populate_entry_trend (líneas 586-654) marca enter_long sobre velas cerradas y no hay órdenes pendientes ni lectura de precio en tiempo real. ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "normalize (líneas 330-332) reescala con df.min() y df.max() de toda la serie. Se aplica en las líneas 361, 369, 379, 389 y 400, así que el valor de cada vela depende de velas posteriores. La marca repinta='si' con MIRA_FUTURO y esas líneas citadas es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "PAIR_LIST_LENGHT=269 (l.30), TREND_CHECK_CANDLES=4 (l.32) y PAIN_RANGE=1000 (l.34) coinciden con el código. buy_spell y sell_spell salen de buy_params y sell_params (l.542 y l.547), que freqtrade carga en lugar del default aleatorio de las líneas 577-580. stoploss=-0.28 (l.559) y la tabla ROI (l.551-556) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe enter_long (l.650) y exit_long (l.720), sin lado corto. lados_fuente='largo' es correcto. entrada_larga=null está justificado porque la regla depende del índice del par en la lista blanca (l.588-604) y de la normalización sobre toda la serie, y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal=null está justificado: cada hechizo mezcla eventos (C, CA, CB, CUT, CDT, COT) con estados (>, <, >R, <R, UT, DT), según las líneas 418-530. Además, el hechizo varía por par. La explicación del árbol nulo es cierta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la explicación correcta (declarado en ambiguedades), no hay periodos ni desplazamientos de árbol que contrastar. La media de tendencia de 4 velas (l.389 y l.400) y el periodo 0 forzado a los patrones CDL (l.337-342) están recogidos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha afirma que todos los indicadores comparados están reescalados entre 0 y 1, y no es así con los operadores de tendencia (UT, DT, OT, CUT, CDT, COT). Primero la línea 409 guarda en dataframe[indicator] la serie normalizada. Después, al calcular '<indicador>-SMA-4', las ramas gene_len 4 y 5 (l.385 y l.396) sobrescriben esa misma columna (sharp_indicator = el nombre del indicador sin CDL) con el valor bruto sin normalizar. Las líneas 473, 477, 482 y 487-528 acaban comparando el indicador bruto con su SMA de 4 velas normalizada. Esto afecta a hechizos de entrada como Lu (buy_operator0 'DT' sobre ADD-28) y Zi (buy_operator2 'CDT' sobre CORREL-128). La ficha no lo recoge ni en la descripción ni en ambiguedades. No da la vuelta a ningún veredicto, porque la ficha ya es no montable.",
+      "gravedad": "media",
+      "fuente_lineas": "381-400,409,413-416,471-530"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-lookahead-bias-devilstra-py.22e9dc39.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:59-04:00",
+  "resolucion": null
+}

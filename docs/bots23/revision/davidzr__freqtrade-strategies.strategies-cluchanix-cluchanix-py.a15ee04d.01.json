@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; la única referencia temporal es la temporalidad informativa de 1h (líneas 106, 166). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 78) y la señal se calcula vectorizada sobre velas cerradas con órdenes a mercado (líneas 81-87). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, Bollinger con rolling, EMA y ROCR solo miran hacia atrás. Los shift son positivos (líneas 150, 187, 191, 192, 208-210). El H1 se une con merge_informative_pair y ffill (línea 175), que desplaza la vela informativa. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los umbrales de entrada coinciden con buy_params (líneas 30-34): rocr-1h 0.54904, bbdelta-close 0.01965, closedelta-close 0.00556, bbdelta-tail 0.95089, close-bblower 0.00799. Bollinger 40/2 (línea 145), EMA 50 (línea 157) y ROCR 168 en H1 (línea 173) también coinciden. Los valores de sell_params (líneas 40-47) se cargan con load=True y la ficha anota la sustitución del default de pHSL."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 179-201) y no hay lógica de cortos. lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal quedan en null. Lo justifican las ambigüedades: las bandas de Bollinger van sobre el precio típico Heikin Ashi y la EMA sobre el cierre HA (líneas 145, 157), y eso es cierto. Los operadores de la descripción coinciden con el código: gt y lt estrictos, le en la línea 192, < en las líneas 195-196."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: la banda inferior se toma con shift(1) en las líneas 187 y 191, el cierre HA anterior con shift(1) en las líneas 150 y 192, y la banda actual sin desplazar en la rama B (línea 196). La desviación estándar es muestral (línea 12). ROCR(168) va sobre el cierre HA de H1 (líneas 172-173) y se usa como rocr_1h (línea 184). La EMA(50) va sobre ha_close (línea 157). La ficha recoge todo correctamente."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las PIEZA no recogen las velas Heikin Ashi en sí. La entrada usa closedelta y tail sobre ha_close y ha_low (líneas 150-151) y el filtro ROCR(168) se calcula sobre el cierre Heikin Ashi de H1, no sobre el cierre (líneas 170-173). Falta una PIEZA para Heikin Ashi, al menos para el ROCR sobre HA de H1. Las ambigüedades tampoco mencionan el ROCR sobre HA. El veredicto 'no' no cambia.",
+      "gravedad": "media",
+      "fuente_lineas": "150-151,170-173,184"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "En la rama B, ha_close < 0.00799 * bb_lowerband (línea 196) en la práctica no se cumple nunca con precios positivos, así que la rama queda muerta. La ficha solo lo anota en la nota del parámetro ('tal como está escrito'). Debió declararlo en ambiguedades como posible error de la fuente.",
+      "gravedad": "baja",
+      "fuente_lineas": "196"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La descripción de custom_stoploss omite que devuelve -0.99 cuando sl_profit >= current_profit (líneas 131-132). Es un detalle menor del stop.",
+      "gravedad": "baja",
+      "fuente_lineas": "131-132"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluchanix-cluchanix-py.a15ee04d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:26:17-04:00",
+  "resolucion": null
+}

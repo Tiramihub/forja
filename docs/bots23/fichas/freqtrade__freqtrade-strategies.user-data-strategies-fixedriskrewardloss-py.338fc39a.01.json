@@ -1,0 +1,167 @@
+{
+  "nombre": "Compra en todas las velas con stop por riesgo/beneficio",
+  "descripcion": "Marca entrada larga en cada vela, sin ninguna condición de mercado: es una entrada de relleno. Lo propio de la estrategia está en la gestión del stop, basada en el ATR y en una relación riesgo/beneficio.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "107-108",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "108",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "108",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "precio"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "119-120",
+    "descripcion": "No hay señal de salida: la columna de salida queda siempre a cero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "33-88,91-93",
+    "descripcion": "Stop fijo del 90 % y stop por código: parte del cierre menos 2 ATR de la vela de apertura, pasa a precio de entrada más comisiones cuando la ganancia alcanza el umbral ligado al riesgo inicial y se sitúa en el nivel de 3,5 veces el riesgo cuando se supera ese objetivo.",
+    "parametros": {
+      "stoploss": -0.9,
+      "multiplo_atr": 2,
+      "risk_reward_ratio": 3.5,
+      "set_to_break_even_at_profit": 1
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.9,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 37 y 40-88): stop inicial en el cierre menos 2 ATR(14) de la fila correspondiente a la fecha de apertura de la operación.",
+      "custom_stoploss: al alcanzar la ganancia el umbral derivado del riesgo inicial (múltiplo 1, calculado con el precio actual), el stop pasa al precio de entrada más las comisiones de apertura y cierre (líneas 74-82).",
+      "custom_stoploss: al alcanzar la ganancia 3,5 veces el riesgo inicial, el stop se coloca en ese nivel de precio para asegurar el beneficio (líneas 64-72 y 84-86)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": null,
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38",
+      "nombre": "stoploss",
+      "valor": -0.9,
+      "nota": "Stop fijo de la clase"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "risk_reward_ratio",
+      "valor": 3.5,
+      "nota": "Multiplica el riesgo inicial para fijar el nivel de beneficio"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "set_to_break_even_at_profit",
+      "valor": 1,
+      "nota": "Múltiplo del riesgo inicial que activa el paso a punto de equilibrio"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "periodo_atr",
+      "valor": 14,
+      "nota": "Valor por defecto de ATR en TA-Lib; el código no pasa periodo"
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "multiplo_atr_stop",
+      "valor": 2,
+      "nota": "Distancia del stop inicial bajo el cierre"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: líneas 52-53 y 92-93. El stop busca la fila por la fecha de apertura de la operación; en backtest esa fecha es la de la vela en la que se entra, así que usa el cierre y el ATR de una vela aún no cerrada al entrar. Afecta a la salida, no a la señal de entrada."
+  },
+  "cambios": [
+    "La entrada incondicional se expresa como cierre mayor que cero, que se cumple en todas las velas.",
+    "El comentario de la función de entrada habla de una condición con SAR que el código no implementa; se sigue el código."
+  ],
+  "ambiguedades": [
+    "El fichero no define minimal_roi (líneas 20-38): el objetivo dependería de la configuración, que no consta; se ha puesto 'ninguno' en salidas.",
+    "El fichero no define timeframe (líneas 20-38): la temporalidad vendría de la configuración."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: stop personalizado por código (ATR inicial, punto de equilibrio y bloqueo de beneficio por riesgo/beneficio); es la única pieza. Además, el original mira el futuro en ese stop y no constan minimal_roi ni timeframe.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-fixedriskrewardloss-py.338fc39a.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/FixedRiskRewardLoss.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "338fc39a8f236d0ddb79c0f7e6a1f593be721bdb2a598815347e0883cc7696fc",
+    "primer_commit": "2025-04-16T09:46:10Z",
+    "ultimo_commit": "2025-04-16T09:46:10Z",
+    "fecha_publicacion": "2025-04-16T09:46:10Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:11:18-04:00"
+  }
+}

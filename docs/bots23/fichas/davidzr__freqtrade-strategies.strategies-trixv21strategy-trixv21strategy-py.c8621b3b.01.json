@@ -1,0 +1,240 @@
+{
+  "nombre": "TrixV21: disparo TRIX con filtros de EMA y StochRSI",
+  "descripcion": "Compra en H1 cuando la variación porcentual de la triple EMA(8) del mínimo cruza por encima de su SMA(19). Exige además: cierre sobre 0,994 veces la EMA(238) del cierre; variación de la triple EMA(10) del máximo por encima de su SMA(19); RSI estocástico sin suavizar (14, 14, escala 0 a 1) menor que 0,901; y cierre sobre 0,85 veces la EMA(10) de la apertura.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "122-124,263-286",
+    "descripcion": "Salida por señal solo con beneficio: RSI estocástico sin suavizar mayor que 0,183 y variación de la triple EMA(10) del máximo por debajo de su SMA(19).",
+    "parametros": {
+      "sell_stoch_rsi": 0.183,
+      "sell_trix_timeperiod": 10,
+      "sell_trix_signal_timeperiod": 19
+    }
+  },
+  "stop": {
+    "fuente_lineas": "48,126,168-182",
+    "descripcion": "Stop fijo del 31 % y stop por código que lo ciñe al mínimo de la última vela menos 4,99 veces el ATR(30).",
+    "parametros": {
+      "stoploss": -0.31,
+      "sell_atr_multiplier": 4.99,
+      "sell_atr_timeperiod": 30
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "39-44",
+    "descripcion": "ROI escalonado: 55,3 % al entrar, 14,4 % a los 423 minutos, 5,9 % a los 751 y 2 % a los 1342.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.31,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.553
+        },
+        {
+          "minutos": 423,
+          "pct": 0.144
+        },
+        {
+          "minutos": 751,
+          "pct": 0.059
+        },
+        {
+          "minutos": 1342,
+          "pct": 0.02
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 126 y 168-182): coloca el stop en el mínimo de la última vela menos 4,99 por ATR(30), siempre que ese nivel quede bajo el precio actual.",
+      "La salida por señal de los largos (líneas 273-285) no cabe en el árbol: usa la triple EMA del máximo, que no es el cierre, su variación porcentual suavizada y un RSI estocástico sin suavizar."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "67",
+      "nombre": "buy_trix_timeperiod",
+      "valor": 8,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "buy_trix_src",
+      "valor": "low",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "buy_trix_signal_timeperiod",
+      "valor": 19,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "buy_trix_signal_type",
+      "valor": "trigger",
+      "nota": "De buy_params: la entrada es un cruce"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "sell_trix_timeperiod",
+      "valor": 10,
+      "nota": "De sell_params; también se usa en la entrada"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "sell_trix_src",
+      "valor": "high",
+      "nota": "De sell_params; también se usa en la entrada"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "sell_trix_signal_timeperiod",
+      "valor": 19,
+      "nota": "De sell_params; también se usa en la entrada"
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "buy_stoch_rsi_enabled",
+      "valor": true,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "buy_stoch_rsi",
+      "valor": 0.901,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "buy_ema_timeperiod_enabled",
+      "valor": true,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "61",
+      "nombre": "buy_ema_timeperiod",
+      "valor": 10,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "buy_ema_src",
+      "valor": "open",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "buy_ema_multiplier",
+      "valor": 0.85,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "69",
+      "nombre": "buy_ema_guard_timeperiod",
+      "valor": 238,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "buy_ema_guard_multiplier",
+      "valor": 0.994,
+      "nota": "De buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las EMA, SMA, ATR, pct_change y ventanas móviles (líneas 197-229) solo usan datos pasados; el iloc[-1] de la línea 175 está en el stop personalizado y es la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (líneas 243 y 273)."
+  ],
+  "ambiguedades": [
+    "La EMA(10) del filtro de entrada se calcula sobre la apertura y no sobre el cierre (líneas 60, 207-208 y 249): no se puede expresar con el vocabulario.",
+    "La triple EMA del disparo usa el mínimo y la del filtro de tendencia usa el máximo (líneas 66, 77, 214-224, 245 y 255), con variación porcentual y SMA sobre ella: no se puede expresar con el vocabulario.",
+    "El RSI estocástico es un cálculo propio sin suavizado y en escala 0 a 1 (líneas 199-203), distinto del stoch_rsi del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: EMA calculada sobre la apertura. PIEZA: indicador TRIX (variación porcentual de triple EMA) sobre mínimo y máximo, con SMA de señal. PIEZA: RSI estocástico sin suavizar en escala 0 a 1. PIEZA: stop personalizado por código basado en mínimo menos múltiplo de ATR.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-trixv21strategy-trixv21strategy-py.c8621b3b.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/TrixV21Strategy/TrixV21Strategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c8621b3bf9ce8fa84d6bc2f97b426e42822c8cb6520cc06c47b0e15f440d2433",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:06:35-04:00"
+  }
+}

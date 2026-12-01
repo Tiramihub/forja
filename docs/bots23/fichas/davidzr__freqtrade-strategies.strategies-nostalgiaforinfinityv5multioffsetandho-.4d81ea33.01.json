@@ -1,0 +1,201 @@
+{
+  "nombre": "NostalgiaForInfinityV5 + MultiOffset (26 condiciones de compra en OR)",
+  "descripcion": "Solo largos en 5 minutos. Compra si se cumple cualquiera de 21 patrones de caída o retroceso, o de 5 de media desplazada. Los 21 patrones combinan, según el caso, tendencia en 5m y 1h (EMA y SMA), protecciones contra desplomes y subidas bruscas, RSI, MFI, bandas de Bollinger, volumen relativo, oscilador de Elliott (EWO) e índice de choppiness. Las otras 5 compran cuando el cierre está bajo una SMA, EMA, TRIMA, T3 o KAMA de 47 velas multiplicada por un factor, con EWO muy bajo o muy alto.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "472-517,1068-1162",
+    "descripcion": "Salida por señal (RSI alto, cierres sobre la banda superior, cruce bajista de EMA 12/26 con RSI de 1h alto, cierre sobre medias desplazadas) y salida personalizada según beneficio, RSI, medias y retroceso desde el máximo de la operación.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "127",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "123-125,213",
+    "descripcion": "ROI del 1 % desde el minuto 0, ignorado mientras haya señal de compra.",
+    "parametros": {
+      "0": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal no se puede expresar: usa Bollinger sobre el precio típico (5m y 1h) y medias TRIMA y T3 (líneas 540-543, 569-572, 1071-1154).",
+      "custom_sell: salidas por beneficio mínimo combinado con RSI, posición frente a EMA 100/200, SMA 200 descendente, retroceso desde el máximo de la operación y comparación del RSI de 5m con el de 1h, incluida una salida en pérdidas (líneas 472-517)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88,624",
+      "nombre": "base_nb_candles_buy",
+      "valor": 47,
+      "nota": "De buy_params; se lee al calcular los indicadores."
+    },
+    {
+      "fuente_lineas": "114,627",
+      "nombre": "base_nb_candles_sell",
+      "valor": 34,
+      "nota": "De sell_params."
+    },
+    {
+      "fuente_lineas": "134-153,167-193",
+      "nombre": "low_offset (sma, ema, trima, t3, kama)",
+      "valor": 0.958,
+      "nota": "Valor por defecto del parámetro: la tabla de medias copia .value al definir la clase, antes de aplicar buy_params, así que los valores de buy_params (líneas 93-97) no llegan a usarse."
+    },
+    {
+      "fuente_lineas": "136-153,167-193",
+      "nombre": "high_offset (sma, ema, trima, t3, kama)",
+      "valor": 1.012,
+      "nota": "Igual que low_offset: los valores de sell_params (líneas 115-119) no se usan."
+    },
+    {
+      "fuente_lineas": "92,1054",
+      "nombre": "ewo_low",
+      "valor": -16.004,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "91,1055",
+      "nombre": "ewo_high",
+      "valor": 3.28,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "160-161",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "Valor por defecto."
+    },
+    {
+      "fuente_lineas": "162-163",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "Valor por defecto."
+    },
+    {
+      "fuente_lineas": "90,1008",
+      "nombre": "buy_rsi_1h_min_19",
+      "valor": 50.9,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "89,1009",
+      "nombre": "buy_chop_min_19",
+      "valor": 41.0,
+      "nota": "De buy_params; se usa como techo del choppiness."
+    },
+    {
+      "fuente_lineas": "65-85",
+      "nombre": "buy_condition_1..21_enable",
+      "valor": true,
+      "nota": "Las 21 condiciones están activas según buy_params."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. Los datos de 1h se unen con merge_informative_pair (línea 635), las ventanas y desplazamientos miran hacia atrás, y el .iloc[-1] de la línea 475 está en la salida personalizada, donde es la vela actual."
+  },
+  "cambios": [
+    "Se omiten las guardas volume > 0.",
+    "Los factores de las medias desplazadas son los que el código usa de verdad (0.958 y 1.012), no los de buy_params y sell_params."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 26 condiciones y muchas dependen del volumen (media de 4 y de 30 velas, volumen anterior), que no está en el vocabulario (líneas 618-619, 674, 717, 767, 788, 806-1040).",
+    "Las bandas de Bollinger de 20 periodos se calculan sobre el precio típico y no se pueden expresar con las del catálogo (líneas 569-572, 680, 716, 734, 752, 809, 830, 909, 988).",
+    "La condición 19 usa el índice de choppiness y las condiciones de media desplazada usan TRIMA y T3, que no están en el catálogo (líneas 599, 1009, 165-193, 1049-1058)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (media móvil de volumen y volumen anterior). PIEZA: Bollinger sobre el precio típico. PIEZA: indicador choppiness. PIEZA: media TRIMA. PIEZA: media T3. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv5multioffsetandho-.4d81ea33.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV5MultiOffsetAndHO/NostalgiaForInfinityV5MultiOffsetAndHO.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4d81ea333efe82fe33418de882828abaf285d14df7dd029145bab5fea3449cda",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:55:55-04:00"
+  }
+}

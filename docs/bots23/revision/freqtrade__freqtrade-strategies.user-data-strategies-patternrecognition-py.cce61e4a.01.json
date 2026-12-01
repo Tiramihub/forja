@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. La única referencia temporal es timeframe='1d' (línea 55), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_entry_trend sobre el dataframe de velas (líneas 70-76). Freqtrade la evalúa con la vela cerrada y entra en la siguiente, por lo que ejecucion 'cierre_barra' es correcto. No hay órdenes pendientes en niveles."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "CDLHIGHWAVE de TA-Lib (líneas 65-66) usa la vela actual y medias de velas anteriores. No hay shift negativo ni estadísticas de toda la serie, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_pr1='CDLHIGHWAVE' (línea 33) y buy_vol1=-100 (línea 34) están en buy_params, que freqtrade carga sobre los defaults de las líneas 59-60. La ficha lo explica en las notas. timeframe '1d' coincide con la línea 55."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 76) y no hay enter_short ni can_short, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es una igualdad del valor del patrón en cada vela (línea 73) y solo es cierta en la vela donde aparece el patrón, por lo que 'evento' es correcto. 'entre' con mínimo=máximo=-100 inclusivo equivale a ==."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "CDLHIGHWAVE se llama sin parámetros sobre el dataframe OHLC (línea 66), con desplazamiento 0 (vela recién cerrada) y la temporalidad de la estrategia (D1). La salida es única, así que salida null es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge solo_con_beneficio, margen_pct ni ignorar_roi_con_entrada. El fichero no los define, así que valen los defaults de freqtrade (false, 0, false) y conviene escribirlos explícitamente. Stop 0.288, los cuatro escalones de ROI, el trailing 0.032/0.084 y solo_tras_activar (línea 52) son correctos. La salida por señal con selector vacío ya está declarada en ambiguedades y en otras.",
+      "gravedad": "baja",
+      "fuente_lineas": "38-52,80-86"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-patternrecognition-py.cce61e4a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:28:43-04:00",
+  "resolucion": null
+}

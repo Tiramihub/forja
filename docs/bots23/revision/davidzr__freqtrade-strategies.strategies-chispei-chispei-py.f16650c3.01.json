@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 39-63). Solo trabaja con velas de 4h (línea 37), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend sobre velas cerradas y entra en la vela siguiente. No hay órdenes pendientes ni lectura de Bid/Ask (líneas 46-52), así que ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.SMA y ta.MOM de TA-Lib son causales (líneas 41-43): no hay shift negativo ni cálculos sobre toda la serie. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con el código: SMA 13 (línea 41), SMA 25 (línea 42), MOM 21 (línea 43), umbral de compra 15 (línea 49), umbral de venta 80 (línea 59), stoploss -0.32336 (línea 36) e intervalo 4h (línea 37)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin short (líneas 46-63). lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La línea 50 compara fastMA > slowMA en cada vela y no comprueba ningún cruce, así que es un estado. 'mayor' (estricto, >) y 'menor' (estricto, < 15, línea 49) están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA 13 y SMA 25 sobre el cierre con desplazamiento 0 (líneas 41-42, 50) son correctos. MOM 21 se modela como cierre[0] - cierre[21], que es la definición de TA-Lib (línea 43). La temporalidad es única (H4)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-chispei-chispei-py.f16650c3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:59-04:00",
+  "resolucion": null
+}

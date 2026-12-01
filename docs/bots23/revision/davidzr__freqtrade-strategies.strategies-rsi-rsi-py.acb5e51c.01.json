@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe '15m' (línea 30) y el informative '30m' (línea 59), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 39) y la señal es vectorial sobre velas cerradas (línea 85), así que ejecucion 'cierre_barra' es correcta. Las órdenes 'limit' de order_types (líneas 47-52) son la forma de ejecutar en freqtrade, no una pendiente a un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI y WILLR de talib son causales (líneas 61-62 y 74-75). El decorador @informative (línea 59) une las velas de 30m sin mirar al futuro. Los .iloc[-1] de las líneas 84 y 86 están comentados. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: timeperiod 14 de RSI y WILLR en M15 y M30 (líneas 61-62 y 74-75), umbrales de entrada 30 y -80 (línea 85), salida 70 y -20 (líneas 96-97), stoploss -0.99 (línea 27), ROI {0: 0.09} (líneas 21-23), sell_profit_only True e ignore_roi_if_buy_signal False (líneas 43-44)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 85) y no hay shorting, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "buy=1 en toda vela que cumpla rsi<30 y rperc<-80 (línea 85). Es un estado, no un cruce, y los operadores estrictos 'menor' coinciden con el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La entrada usa 'rsi' y 'rperc' de M15 con periodo 14 y desplazamiento 0 (líneas 74-75 y 85), y temporalidad null es la base M15. La salida usa 'rsi_30m' y 'rperc_30m' de M30 (líneas 59-62 y 96-97). williams_r está bien mapeado a ta.WILLR."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-rsi-rsi-py.acb5e51c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:40-04:00",
+  "resolucion": null
+}

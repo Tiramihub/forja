@@ -1,0 +1,233 @@
+{
+  "nombre": "LuxOSC: salida del extremo inferior del oscilador SuperTrend",
+  "descripcion": "Compra cuando el oscilador SuperTrend de LuxAlgo (distancia del cierre a la línea SuperTrend dividida por el ancho entre bandas, acotada y escalada a -100..100) cruza hacia arriba el nivel -100, estando la línea SuperTrend por encima del cierre. Las bandas son el punto medio de la vela más y menos 9 veces el ATR(6), con arrastre recursivo según el cierre anterior; la tendencia cambia cuando el cierre supera la banda superior previa o pierde la inferior previa. Cierra cuando el oscilador cruza hacia abajo el nivel 50.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "189-196",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "192",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "42-98,111,185",
+          "tipo": "indicador",
+          "nombre": "LUX_SuperTrendOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 6,
+            "mult": 9,
+            "smooth": 72
+          },
+          "salida": "osc",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "119,132",
+          "tipo": "constante",
+          "valor": -100,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "193",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "42-95,111,185",
+          "tipo": "indicador",
+          "nombre": "LUX_SuperTrendOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 6,
+            "mult": 9,
+            "smooth": 72
+          },
+          "salida": "supertrend",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "193",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "147-149,199-205",
+    "descripcion": "Venta cuando el oscilador cruza hacia abajo el nivel 50, con o sin beneficio.",
+    "parametros": {
+      "cross_sell": 50
+    }
+  },
+  "stop": {
+    "fuente_lineas": "135-138",
+    "descripcion": "Stop fijo del 99 %, sin trailing.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "202",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "96-98,111,185",
+          "tipo": "indicador",
+          "nombre": "LUX_SuperTrendOscillator",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 6,
+            "mult": 9,
+            "smooth": 72
+          },
+          "salida": "osc",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "126-128,133",
+          "tipo": "constante",
+          "valor": 50,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "120,129",
+      "nombre": "length_buy",
+      "valor": 6,
+      "nota": "De buy_params; periodo del ATR"
+    },
+    {
+      "fuente_lineas": "121,130",
+      "nombre": "mult_buy",
+      "valor": 9,
+      "nota": "De buy_params; múltiplo del ATR"
+    },
+    {
+      "fuente_lineas": "122,131",
+      "nombre": "smooth_buy",
+      "valor": 72,
+      "nota": "De buy_params; solo afecta al histograma, que no se usa en las señales"
+    },
+    {
+      "fuente_lineas": "119,132",
+      "nombre": "cross_buy",
+      "valor": -100,
+      "nota": "De buy_params; nivel de entrada"
+    },
+    {
+      "fuente_lineas": "127,133",
+      "nombre": "cross_sell",
+      "valor": 50,
+      "nota": "De sell_params; nivel de salida"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "startup_candle_count",
+      "valor": 30,
+      "nota": "Velas de arranque declaradas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia; los recorridos recursivos de las líneas 47-108 solo usan la fila actual y estado de filas anteriores, sin desplazamientos negativos ni estadísticas de toda la serie. Al ser recursivos, los valores iniciales dependen de dónde empiecen los datos."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 194 y 203)."
+  ],
+  "ambiguedades": [
+    "El fichero no define minimal_roi (líneas 113-166): el objetivo por ROI vendría de la configuración, que no consta; 'ninguno' en salidas no está confirmado por la fuente."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador LuxAlgo SuperTrend Oscillator con sus salidas osc y línea supertrend (es la única pieza que falta; además queda sin resolver el minimal_roi ausente).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-luxosc-luxosc-py.6d56fea1.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/LuxOSC/LuxOSC.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "6d56fea1a6fc415722230657df7c210262736616e285ababa5d3865ff10f1dd1",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:41:55-04:00"
+  }
+}

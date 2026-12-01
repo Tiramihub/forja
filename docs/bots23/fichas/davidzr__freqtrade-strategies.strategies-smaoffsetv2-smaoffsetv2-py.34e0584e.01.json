@@ -1,0 +1,317 @@
+{
+  "nombre": "SMA con descuento y tendencia EMA en H1",
+  "descripcion": "Compra en M5 cuando la tendencia de una hora es alcista (EMA 20 por encima de EMA 25 en H1) y el cierre de M5 queda por debajo del 96 % de su media simple de 20 barras, es decir, más de un 4 % bajo la media. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "88-96",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "53-55,90",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "50,63-74",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "51,63-74",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "92",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "92",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "82",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "80,82",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 20
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "78",
+            "tipo": "constante",
+            "valor": 0.96,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "99-111",
+    "descripcion": "Cierra si la EMA 20 de H1 deja de estar por encima de la EMA 25, o si el cierre de M5 supera en un 1,2 % la SMA 20.",
+    "parametros": {
+      "sma_offset_pos": 1.012
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22,29-38",
+    "descripcion": "Stop fijo del 20 %; pasados 40 minutos y con una pérdida mayor del 10 %, se ajusta a un 1 % del precio actual.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "18-20",
+    "descripcion": "ROI del 100 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "101-110",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "53-55,103",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 20
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            },
+            "b": {
+              "fuente_lineas": "51",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            }
+          },
+          {
+            "fuente_lineas": "105",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "105",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "83",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "80,83",
+                "tipo": "indicador",
+                "nombre": "sma",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 20
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "79",
+                "tipo": "constante",
+                "valor": 1.012,
+                "unidad": "ninguna"
+              }
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 29-38): si la operación lleva más de 40 minutos y pierde más del 10 %, el stop pasa a un 1 % por debajo del precio actual; en otro caso devuelve -0.99 y sigue valiendo el stop previo."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "23",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "ema_fast",
+      "valor": 20,
+      "nota": "periodo en H1"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "ema_slow",
+      "valor": 25,
+      "nota": "periodo en H1"
+    },
+    {
+      "fuente_lineas": "80",
+      "nombre": "base_nb_candles",
+      "valor": 20,
+      "nota": "periodo de la SMA, aunque las columnas se llamen sma_30"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "sma_offset",
+      "valor": 0.96,
+      "nota": "1 - 0.04"
+    },
+    {
+      "fuente_lineas": "79",
+      "nombre": "sma_offset_pos",
+      "valor": 1.012,
+      "nota": "1 + 0.012, solo salida"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "startup_candle_count",
+      "valor": 200,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia; los datos de H1 se unen con merge_informative_pair (líneas 67-68), que solo usa velas horarias ya cerradas, con relleno hacia delante."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 94 y 108)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (custom_stoploss dependiente del tiempo abierto y del beneficio); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-smaoffsetv2-smaoffsetv2-py.34e0584e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SMAOffsetV2/SMAOffsetV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "34e0584ebcfc856146c507a49e30684ff3eff356aef78756736f6be5e7bf2d67",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:04:18-04:00"
+  }
+}

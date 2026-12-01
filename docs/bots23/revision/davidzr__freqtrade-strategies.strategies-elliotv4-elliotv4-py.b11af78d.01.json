@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La lógica de entrada (líneas 320-344) no usa horas, días ni franjas. El único dato temporal es el timeframe 5m (línea 272), recogido como M5. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 275). Decide sobre velas cerradas y entra en la siguiente, así que ejecucion = cierre_barra es correcto. No hay órdenes pendientes en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La señal usa EMA de talib (306), un EWO hecho con EMA y cierre (18-23, 313) y RSI(14) (316), todos causales y sin shift negativo. El par informativo 1h (287-300) se define pero no se fusiona ni se usa en la señal. repinta = no con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores verificados: base_nb_candles_buy 14 (205, 234-235), low_offset 0.983 (208, 238-239), ewo_high 2.34 (206, 248-249), ewo_low -17.457 (207, 246-247), rsi_buy 61 (209, 250-251), fast_ewo 50 (244), slow_ewo 200 (245) y RSI 14 (316). Coinciden con los defaults de los parámetros, que toman buy_params dentro del propio fichero."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo rellena la columna 'buy' (líneas 341-344) y no hay lógica de cortos. lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "buy = 1 en toda vela que cumple las comparaciones de nivel (325-327 y 334-335), sin cruces, así que tipo_senal = estado es correcto. Los operadores menor/mayor corresponden a los < y > estrictos del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Verificados: EMA de periodo base_nb_candles_buy = 14 sobre el cierre (306, 325), EWO con EMA50 y EMA200 por cociente del cierre ×100 (20-22, 313), y RSI de periodo 14 sobre el cierre (316). Todos con desplazamiento 0 sobre la vela recién cerrada y en la temporalidad base. La estructura y del filtro común con o de las dos ramas equivale al reduce con | (342)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv4-elliotv4-py.b11af78d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:00:51-04:00",
+  "resolucion": null
+}

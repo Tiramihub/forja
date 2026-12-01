@@ -1,0 +1,231 @@
+{
+  "nombre": "SMAOffset: cierre por debajo de una SMA descontada",
+  "descripcion": "Compra cuando el cierre de la vela queda por debajo de la SMA de 30 velas multiplicada por 0,958, es decir, más de un 4,2 % bajo la media. Sale por señal cuando el cierre supera la EMA de 30 velas multiplicada por 1,012. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "97",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "97",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "87",
+      "tipo": "producto",
+      "a": {
+        "fuente_lineas": "20,30-31,87",
+        "tipo": "indicador",
+        "nombre": "sma",
+        "en_catalogo": true,
+        "parametros": {
+          "periodo": 30
+        },
+        "salida": "valor",
+        "desplazamiento": 0,
+        "temporalidad": null
+      },
+      "b": {
+        "fuente_lineas": "32,52",
+        "tipo": "constante",
+        "valor": 0.958,
+        "unidad": "ninguna"
+      }
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "36-40,88,107-112",
+    "descripcion": "Salida por señal cuando el cierre supera la EMA(30) multiplicada por 1,012.",
+    "parametros": {
+      "base_nb_candles_sell": 30,
+      "high_offset": 1.012
+    }
+  },
+  "stop": {
+    "fuente_lineas": "43",
+    "descripcion": "Stop fijo del 50 %.",
+    "parametros": {
+      "stoploss": -0.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "46-48",
+    "descripcion": "ROI mínimo del 100 % desde el minuto 0.",
+    "parametros": {
+      "0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.5,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "109",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "109",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "88",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "21,37,39,88",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 30
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "38,53",
+            "tipo": "constante",
+            "valor": 1.012,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "30,50",
+      "nombre": "base_nb_candles_buy",
+      "valor": 30,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "31,54",
+      "nombre": "buy_trigger",
+      "valor": "SMA",
+      "nota": "De buy_params; tipo de media de la entrada"
+    },
+    {
+      "fuente_lineas": "32,52",
+      "nombre": "low_offset",
+      "valor": 0.958,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "37,51",
+      "nombre": "base_nb_candles_sell",
+      "valor": 30,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "38,53",
+      "nombre": "high_offset",
+      "valor": 1.012,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "39,55",
+      "nombre": "sell_trigger",
+      "valor": "EMA",
+      "nota": "De sell_params; tipo de media de la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las medias de las líneas 87-88 y 93 son causales y las condiciones usan solo la vela actual. Las funciones de remuestreo importadas en la línea 12 no se usan."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 98 y 110).",
+    "El custom_stoploss de las líneas 81-83 está desactivado (use_custom_stoploss falso, línea 79) y no se incluye."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-smaoffset-smaoffset-py.21845e9a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SMAOffset/SMAOffset.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "21845e9a1cf6c02bad9769be970c1e877e86dedc2459f6eb46c7ef6dcf74bb33",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:02:58-04:00"
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "nombre": "NFI7 MOHO: compras en caída con múltiples condiciones y medias desplazadas",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 25 condiciones propias (1 a 24 y 26) o de 5 de media desplazada. Las primeras combinan protecciones (tendencia de EMA/SMA en M5 y H1, límites de caída reciente y de subida previa) con disparadores de retroceso: RSI, MFI, bandas de Bollinger, distancia a medias, oscilador de Elliott, ZEMA, índice de choppiness, flujo de dinero y volumen. Las de media desplazada compran si el cierre está bajo SMA, EMA, TRIMA, T3 o KAMA de 28 barras por 0,958 y el oscilador de Elliott es menor que -19,71 o mayor que 3,209.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1373-1536,2694-2788",
+    "descripcion": "Salida por señal (RSI alto, cierres sobre la banda superior, cruce de EMA 12/26 con RSI de H1 alto, cierre sobre medias desplazadas) y salida personalizada por tramos de beneficio, pérdida, caída desde el máximo y duración.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50,146",
+    "descripcion": "ROI del 1 % desde el minuto 0, ignorado mientras haya señal de compra.",
+    "parametros": {
+      "minimal_roi_0": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de largos no cabe en el vocabulario: usa Bollinger sobre el precio típico (M5 y H1), medias TRIMA y T3 y una guarda de volumen (líneas 2697-2780).",
+      "custom_sell: decenas de salidas según beneficio actual, máximo beneficio y máxima pérdida de la operación, RSI, EMA, estado de subida previa en H1 y tiempo abierta (líneas 1373-1536)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "137",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "138",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": "temporalidad informativa"
+    },
+    {
+      "fuente_lineas": "348",
+      "nombre": "base_nb_candles_buy",
+      "valor": 28,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "373",
+      "nombre": "base_nb_candles_sell",
+      "valor": 34,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "65-84,100-126",
+      "nombre": "low_offset (sma, ema, trima, t3, kama)",
+      "valor": 0.958,
+      "nota": "ma_map toma el valor por defecto al definirse la clase; los de buy_params no llegan a ese diccionario"
+    },
+    {
+      "fuente_lineas": "67-84,100-126",
+      "nombre": "high_offset (sma, ema, trima, t3, kama)",
+      "valor": 1.012,
+      "nota": "igual que low_offset: valor por defecto capturado en ma_map"
+    },
+    {
+      "fuente_lineas": "354",
+      "nombre": "ewo_low",
+      "valor": -19.71,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "353",
+      "nombre": "ewo_high",
+      "valor": 3.209,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "1770,2792-2797",
+      "nombre": "EWO periodos",
+      "valor": "50/200",
+      "nota": "fijos en la llamada; fast_ewo y slow_ewo no se usan"
+    },
+    {
+      "fuente_lineas": "171-196,840",
+      "nombre": "buy_condition_1..24,26_enable",
+      "valor": true,
+      "nota": "todas las condiciones activas"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. La fusión de H1 usa merge_informative_pair (línea 1817), los desplazamientos y ventanas miran hacia atrás, y el .iloc[-1] de custom_sell (línea 1376) es la vela actual en la salida personalizada."
+  },
+  "cambios": [
+    "Las guardas volume > 0 se omitirían por ser de datos; las condiciones reales sobre volumen no se pueden expresar."
+  ],
+  "ambiguedades": [
+    "La señal es la unión (O) de todas las condiciones (líneas 2675-2690); no se puede escribir el árbol sin quitar ramas, porque varias no caben en el vocabulario.",
+    "Bollinger de 20 barras calculada sobre el precio típico, usada en varias condiciones de compra (líneas 1743-1746, 1887, 1954, 1989, 2022, 2123, 2158, 2298, 2433, 2566, 2598).",
+    "Condiciones reales sobre volumen: media de 30 barras, volumen de la barra anterior y media de 4 barras (líneas 1800-1801, 1955, 2087, 2564).",
+    "TRIMA y T3 no están en el catálogo (líneas 111-120, 1804-1807, 2675-2684).",
+    "ZEMA de 61 barras, de la librería technical, fuera del catálogo (líneas 1779, 2668).",
+    "Índice de choppiness fuera del catálogo (líneas 1776, 2468).",
+    "Chaikin Money Flow de H1, fuera del catálogo y basado en volumen (líneas 1660, 2635-2636, 2800-2819)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico. PIEZA: volumen y media de volumen como operandos. PIEZA: indicador TRIMA. PIEZA: indicador T3. PIEZA: indicador ZEMA. PIEZA: índice de choppiness. PIEZA: indicador Chaikin Money Flow. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi7moho-nfi7moho-py.fd4b8fbc.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI7MOHO/NFI7MOHO.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "fd4b8fbca94279364e303b10f769aec62945d3d5a528c92f83fce66256e7200c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:50:42-04:00"
+  }
+}

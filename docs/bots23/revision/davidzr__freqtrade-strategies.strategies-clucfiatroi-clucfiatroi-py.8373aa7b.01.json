@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m (línea 53), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend sobre velas cerradas (líneas 94-138) y no hay órdenes pendientes en niveles. Las órdenes que se cancelan por timeout (líneas 159-174) no cambian la señal. ejecucion cierre_barra es correcto. La rama en real o simulado con operación abierta (líneas 98-99, 127-129) está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "BBANDS, EMA, RSI y la Fisher del RSI son causales. Los shift son hacia atrás (líneas 74, 117, 118, 123) y el rolling de volumen no está centrado (línea 79). repinta no con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código los umbrales de entrada (líneas 15-20), los de salida (líneas 25-26) y los periodos: Bollinger 40 sobre el cierre (línea 65), Bollinger 20 sobre el precio típico (línea 66), EMA 6 y 48 (líneas 77-78), volumen 24 (línea 79) y RSI 9 (línea 81). Las 2 desviaciones son el valor por defecto de TA-Lib."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 136), así que lados_fuente largo es correcto. El árbol queda en null y la ficha explica por qué en ambiguedades y en montable_spot.falta: Bollinger sobre el precio típico, volumen frente a su media y Fisher del RSI. La explicación es cierta (líneas 66, 79, 84-85, 122-123)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null está justificado porque no hay árbol. La descripción recoge bien los operadores: lt/gt estrictos y le en close<=close.shift (líneas 111-123)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La ficha recoge todos los desplazamientos del código: lower-bb1 desplazada una vela (línea 117), cierre frente al cierre previo (líneas 74, 118) y media de volumen desplazada una vela (línea 123). La Bollinger 1 va sobre el cierre y la 2 sobre el precio típico. Todo en 5m. Como el árbol queda en null y la ficha lo justifica, es ok."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-clucfiatroi-clucfiatroi-py.8373aa7b.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:25:38-04:00",
+  "resolucion": null
+}

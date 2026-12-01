@@ -1,0 +1,255 @@
+{
+  "nombre": "e6v34: aceleración de HMA 15/35 con cruce de Williams %R y volumen",
+  "descripcion": "Compra cuando la diferencia entre la HMA de 15 y la de 35 (versión de qtpylib) ha subido en las dos últimas velas, el Williams %R(12) pasa de estar por debajo de -20 a estar por encima, y el volumen supera su EMA de 100. Sale por ROI, stop, trailing o cuando el %R pasa de encima a debajo de -50. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "43-46,82-91",
+    "descripcion": "Salida por señal cuando el Williams %R(12) estaba por encima de -50 en la vela anterior y queda por debajo en la actual; además, trailing del 18 % activado al alcanzar un 20 % de beneficio.",
+    "parametros": {
+      "swill": -50,
+      "pwill": 12
+    }
+  },
+  "stop": {
+    "fuente_lineas": "40",
+    "descripcion": "Stop fijo del 54 %.",
+    "parametros": {
+      "stoploss": -0.54
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "30-37",
+    "descripcion": "ROI escalonado desde 55,5 % hasta 0 % a los 4000 minutos.",
+    "parametros": {
+      "0": 0.555,
+      "300": 0.35,
+      "500": 0.247,
+      "1200": 0.0936,
+      "2100": 0.04,
+      "4000": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.54,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.555
+        },
+        {
+          "minutos": 300,
+          "pct": 0.35
+        },
+        {
+          "minutos": 500,
+          "pct": 0.247
+        },
+        {
+          "minutos": 1200,
+          "pct": 0.0936
+        },
+        {
+          "minutos": 2100,
+          "pct": 0.04
+        },
+        {
+          "minutos": 4000,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.18,
+      "activar_pct": 0.2,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "88-89",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "88",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "57,88",
+              "tipo": "indicador",
+              "nombre": "williams_r",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 12
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "24",
+              "tipo": "constante",
+              "valor": -50,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "89",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "57,89",
+              "tipo": "indicador",
+              "nombre": "williams_r",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 12
+              },
+              "salida": "valor",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "24",
+              "tipo": "constante",
+              "valor": -50,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "59,72",
+      "descripcion": "El volumen de la vela de señal debe superar la EMA de 100 periodos del volumen. Forma parte de la entrada, pero no cabe en el vocabulario del árbol.",
+      "parametros": {
+        "pvol": 100
+      }
+    }
+  ],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "11",
+      "nombre": "shma",
+      "valor": 15,
+      "nota": "Periodo de la HMA corta"
+    },
+    {
+      "fuente_lineas": "12",
+      "nombre": "lhma",
+      "valor": 35,
+      "nota": "Periodo de la HMA larga"
+    },
+    {
+      "fuente_lineas": "17",
+      "nombre": "pwill",
+      "valor": 12,
+      "nota": "Periodo del Williams %R"
+    },
+    {
+      "fuente_lineas": "18",
+      "nombre": "pvol",
+      "valor": 100,
+      "nota": "Periodo de la EMA del volumen"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "bwill",
+      "valor": -20,
+      "nota": "default de RealParameter; el fichero no define buy_params"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "swill",
+      "valor": -50,
+      "nota": "default de RealParameter; el fichero no define sell_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia; solo usa desplazamientos hacia atrás (líneas 65-69 y 88-89) y medias causales (líneas 53-59)."
+  },
+  "cambios": [
+    "El fichero no declara use_sell_signal ni sell_profit_only: se toma la salida por señal activa y sin exigir beneficio, que son los valores por defecto de freqtrade."
+  ],
+  "ambiguedades": [
+    "Líneas 59 y 72: la entrada exige que el volumen supere su EMA de 100; el volumen no está en el vocabulario, así que el árbol de entrada larga queda en null.",
+    "Líneas 53-54 y 65-66: la HMA es la de qtpylib, que se calcula con medias ponderadas exponencialmente y no se puede dar por igual a la hma del catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: operando de volumen y su EMA de 100 periodos. PIEZA: indicador HMA en la variante de qtpylib.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-e6v34-e6v34-py.d5a9c0dd.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/e6v34/e6v34.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d5a9c0ddb19cc3434c2da014e5df462c7e1eb58e996ebec9b0e946f6e123aa4b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:09:04-04:00"
+  }
+}

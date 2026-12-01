@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es la duración de la operación en custom_stoploss (current_time frente a open_date_utc, línea 96), que pertenece al stop y no a la entrada; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula populate_indicators y populate_buy_trend sobre las velas cerradas (línea 80 solo hace que se recalcule en cada iteración). La condición de la línea 122 se evalúa por barra, así que 'cierre_barra' es correcto. El 'limit' de la línea 87 es la orden normal de freqtrade al precio de mercado, no una pendiente en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "fischer_norm (líneas 102-106) toma el mínimo y el máximo de x[i-lookback:i+1], que acaba en la barra i, sin datos posteriores. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: los lookback 13…610 (línea 110), el umbral 0.2 (línea 122), el umbral de salida 8 (línea 131), el timeframe 1h (línea 62) y startup_candle_count 610 (línea 83)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 120-127) y ninguna lógica de cortos (INTERFACE_VERSION 2, sin can_short). lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La línea 122 marca buy=1 en toda barra con pct_sum < .2, no solo en la barra del cruce, así que es un estado. El operador estricto 'menor' corresponde a '<'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Cada ventana abarca lookback+1 barras (i-lookback..i, líneas 103-104), de modo que n = 14, 22, 35, 56, 90, 145, 234, 378 y 611 es correcto, con desplazamiento 0 y la serie del cierre (línea 112). Las ventanas sin historia (que aportan 0) y el caso máximo = mínimo (NaN que la suma ignora, líneas 106 y 114) están declarados en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-normalizerstrategyho2-normalizerstrateg.267d4725.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:16:26-04:00",
+  "resolucion": null
+}

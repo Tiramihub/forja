@@ -1,0 +1,214 @@
+{
+  "nombre": "Cruce del precio con SuperTrend (ATR de media simple)",
+  "descripcion": "Compra cuando el cierre cruza por encima de la línea SuperTrend de periodo 8 y multiplicador 2. Esta línea se construye con un ATR que es la media simple del rango verdadero, con bandas sobre el punto medio de la barra. La salida por señal es el cruce contrario. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "43",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "43",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "34-35,65-111",
+      "tipo": "indicador",
+      "nombre": "supertrend_atr_sma",
+      "en_catalogo": false,
+      "parametros": {
+        "periodo": 8,
+        "multiplicador": 2
+      },
+      "salida": "ST",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "50-56",
+    "descripcion": "Cierra el largo cuando el cierre cruza por debajo de la línea SuperTrend.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "19-26",
+    "descripcion": "Stop del 26,5 % con trailing del 5 %; el umbral de activación es el 14,4 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.265,
+      "trailing_stop_positive": 0.05,
+      "trailing_stop_positive_offset": 0.144
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "13-18",
+    "descripcion": "Tabla ROI decreciente con el tiempo: 8,7 %, 5,8 %, 2,9 % y 0 %.",
+    "parametros": {
+      "0": 0.087,
+      "372": 0.058,
+      "861": 0.029,
+      "2221": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.265,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.087
+        },
+        {
+          "minutos": 372,
+          "pct": 0.058
+        },
+        {
+          "minutos": 861,
+          "pct": 0.029
+        },
+        {
+          "minutos": 2221,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.05,
+      "activar_pct": 0.144,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "53",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "53",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "34-35,65-111",
+          "tipo": "indicador",
+          "nombre": "supertrend_atr_sma",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 8,
+            "multiplicador": 2
+          },
+          "salida": "ST",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "34,69",
+      "nombre": "period",
+      "valor": 8,
+      "nota": "Periodo de la media simple del rango verdadero, pasado en la llamada"
+    },
+    {
+      "fuente_lineas": "34,75-76",
+      "nombre": "multiplier",
+      "valor": 2,
+      "nota": "Multiplicador del ATR para las bandas, pasado en la llamada"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "startup_candle_count",
+      "valor": 50,
+      "nota": "Velas de calentamiento"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Los bucles de las líneas 81-99 solo usan la barra actual y la anterior, y el relleno con cero de la línea 106 no trae datos posteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en la entrada y en la salida (líneas 44 y 54).",
+    "El fichero no define use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal; se toman los valores por defecto de freqtrade (salida por señal activa, sin exigir beneficio y sin ignorar el ROI).",
+    "La línea SuperTrend es recursiva y arranca desde cero en la barra 8, así que sus primeros valores dependen del inicio del histórico (líneas 79-99)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador SuperTrend con ATR calculado como media simple del rango verdadero (periodo 8, multiplicador 2); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-supertrendpure-supertrendpure-py.8be865c6.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SuperTrendPure/SuperTrendPure.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8be865c629a99f6d7cf9ecb018ce80b6d06e2cc80c2c30262e6d655be41a6e17",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:06:05-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe='15m' (línea 25), y la ficha deja zona_horaria en null correctamente."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend (líneas 51-59) sobre velas cerradas, así que ejecucion='cierre_barra' es correcto. Las órdenes 'limit' de compra de la línea 28 son la ejecución estándar de freqtrade, no una pendiente en un nivel de la señal, y cambios vacío no contradice al código."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El RSI de talib y las bandas de Bollinger de qtpylib sobre el precio típico (líneas 41-47) son cálculos rodantes que solo usan la vela actual y las anteriores. repinta='no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: RSI 14 (línea 41), umbral 74 (línea 54), ventana 20 y stds 2 (línea 44). También coinciden ROI 0.131/0.08/0.03 en 0/109/226 (líneas 13-17), stop -0.99 (línea 19) y trailing 0.293/0.362 (líneas 21-22)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 51-59) y no hay lógica de cortos, así que lados_fuente='largo' es correcto. Los árboles están en null con una justificación declarada en ambiguedades: la media de Bollinger va sobre el precio típico (línea 44)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un estado (rsi<74 y close>bb_middleband, líneas 54-55, con desigualdades estrictas). Que tipo_senal sea null está justificado porque el árbol se deja en null por la limitación del vocabulario, que la ficha declara en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La banda media es el buffer 'mid' de bollinger_bands sobre typical_price con ventana 20 (líneas 44 y 46). El RSI usa periodo 14 sobre el cierre (línea 41), en la temporalidad M15 de la línea 25, sin desplazamientos. El árbol en null se explica de forma veraz."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-onur-onur-py.9f8513da.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:21:01-04:00",
+  "resolucion": null
+}

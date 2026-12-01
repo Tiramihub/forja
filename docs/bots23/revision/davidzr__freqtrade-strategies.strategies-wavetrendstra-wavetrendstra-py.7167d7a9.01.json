@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: solo velas OHLC a 4h (línea 31) y medias sobre ellas (35-43). `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas con process_only_new_candles por defecto. No hay Bid/Ask ni órdenes pendientes. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "wt1 se obtiene con EMAs de talib sobre hlc3 y wt2 con una SMA(4) de wt1 (35-43); todo es causal. crossed_above y crossed_below comparan la vela actual con la anterior, sin shift negativo. `repinta: no` con `MIRA_FUTURO: no` es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: EMA 10 en las líneas 37-38, factor 0.015 en la 39, EMA 21 en la 40, SMA 4 en la 43, stoploss -0.25 en la 28 y minimal_roi {\"0\": 100} en las 23-25. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin can_short ni enter_short, así que la estrategia opera solo largos. `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 49) marca solo la vela del cruce, así que es un evento. `cruza_arriba` en la entrada y `cruza_abajo` en la salida (línea 55) están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "wt1 es EMA(ci,21) con canal EMA 10 sobre hlc3 (35-42) y wt2 es SMA(wt1,4) (43), que es la WaveTrend estándar. Ambos nodos usan desplazamiento 0 sobre la vela cerrada, salida wt1 frente a wt2 y la temporalidad del timeframe base (4h)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.b.parametros",
+      "detalle": "El nodo wt2 solo lleva canal y media. El periodo de la señal (SMA 4) y el factor 0.015 aparecen en la lista `parametros`, pero no en el nodo. Esto solo importa si el catálogo no los fija por defecto en esos valores.",
+      "gravedad": "baja",
+      "fuente_lineas": "39, 43"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-wavetrendstra-wavetrendstra-py.7167d7a9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:11-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay TimeCurrent, hour, weekday ni constantes horarias. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_buy_trend (líneas 40-48) marca la señal sobre velas cerradas y no hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los bucles de las líneas 81-99 solo leen los índices i e i-1, el SMA del rango verdadero (líneas 68-69) es causal y fillna(0) en la línea 106 no trae datos posteriores. repinta 'no' con MIRA_FUTURO: no es correcto. La dependencia del inicio del histórico está declarada en cambios."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "La llamada self.supertrend(dataframe, 2, 8) en la línea 34, con la firma (multiplier, period) de la línea 65, da multiplicador 2 y periodo 8. startup_candle_count vale 50 (línea 30). Los valores coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se define la columna 'buy' (línea 46) y no hay can_short ni señales de corto. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(close, st) en la línea 43 es un cruce, solo cierto en la barra del cruce. tipo_senal 'evento' y op 'cruza_arriba' son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado elemento a elemento: ATR = SMA(TRANGE, 8) (líneas 68-69); bandas sobre (high+low)/2 ± 2·ATR (líneas 75-76); salida 'ST' (línea 109) asignada a 'st' (línea 35); cierre y ST con desplazamiento 0 sobre la vela cerrada; temporalidad 1h (línea 28) = H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-supertrendpure-supertrendpure-py.8be865c6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:26:13-04:00",
+  "resolucion": null
+}

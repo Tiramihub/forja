@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 1h (línea 25) y 4h (línea 27). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade decide sobre velas cerradas con process_only_new_candles=True (línea 30). Las órdenes son a mercado (líneas 41-46) y no hay pendientes. ejecucion 'cierre_barra' es correcto. La evaluación sobre filas de 1h con datos de 4h rellenados hacia delante está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi de qtpylib (línea 67) solo usa datos pasados. merge_informative_pair (línea 88) desplaza la vela de 4h hasta su cierre. De ichimoku solo se usan senkou_span_a/b y cloud_green/red (líneas 82-85), desplazados hacia atrás. La línea retrasada, que mira al futuro, no se usa. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: conversion_line_period=20 (l.75), base_line_periods=60 (l.76), laggin_span=120 (l.77), displacement=30 (l.78), timeframe '1h' (l.25), inf_tf '4h' (l.27) y startup_candle_count=150 (l.38)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 96-108) y no existe lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Ambas ramas exigen crossed_above (líneas 99 y 102), que solo se cumple en la fila del cruce. tipo_senal 'evento' es correcto. Los operadores también: 'menor' para shift() < span (líneas 100 y 103, estricto) y 'mayor' para cloud_green/cloud_red, que la librería define como A>B y B>A estrictos (comentario de líneas 90-93)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los spans A/B salen de las columnas senkou_a/senkou_b (líneas 82-83) y el cierre de ha_close (línea 70), todo en H4. El shift() de las líneas 100 y 103 se expresa como desplazamiento 1 en H4, mientras el span sigue en desplazamiento 0. Equivale porque el shift sobre 1h rellenado da el cierre de 4h anterior en la fila del cruce, y está declarado en cambios. El orden de los argumentos de ichimoku también es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros.displacement / montable_spot.falta",
+      "detalle": "El desplazamiento efectivo de los spans lo decide la función ichimoku de la librería technical, que no está en el fichero. Según la versión de la librería, puede ser displacement-1 (29 velas) y no 30. La ficha solo lo dice en una nota del parámetro. Debió ir en ambiguedades, porque la pieza descrita en montable_spot fija 30.",
+      "gravedad": "baja",
+      "fuente_lineas": "13,74-79"
+    },
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "minimal_roi {\"0\": 100} es una fracción, es decir, un 10000 %. El escalón trae 'pct': 100.0, que solo es correcto si el campo se lee en fracción. El nombre del campo y la descripción ('10000 %') son incoherentes entre sí. En la práctica el ROI no se alcanza nunca.",
+      "gravedad": "baja",
+      "fuente_lineas": "17-19"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-v31-ichimoku-v31-py.b8c58ef2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:09-04:00",
+  "resolucion": null
+}

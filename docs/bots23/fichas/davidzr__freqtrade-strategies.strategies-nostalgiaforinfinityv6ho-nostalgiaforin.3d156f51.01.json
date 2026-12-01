@@ -1,0 +1,342 @@
+{
+  "nombre": "NostalgiaForInfinity V6 HO: 24 disparadores de compra en caídas (M5 con H1)",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 24 disparadores, todos activos. La mayoría compra retrocesos: precio bajo la banda inferior de Bollinger o bajo una media, EMA12 muy por debajo de EMA26, RSI o MFI bajos, EWO extremo o mecha inferior con salto de volumen. Otros buscan un rebote en la EMA100 de H1 o un giro de EMA12/35 y del flujo de dinero de H1. Cada disparador añade sus protecciones: tendencia por medias en M5 y H1, SMA200 ascendente, caídas recientes limitadas y subidas previas en H1 acotadas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "944-1086,2098-2184",
+    "descripcion": "Venta por señal (RSI alto, cierres sobre la banda superior, cruce de EMA12 bajo EMA26 con RSI de H1 alto, entre otras) y una salida personalizada por tramos de beneficio, RSI, EMA200, pumps previos, máximo beneficio alcanzado y cortes de pérdida condicionados.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop fijo del 99 %",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI de 1000 % desde el minuto 0",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal no cabe en el vocabulario: varias de sus ramas usan Bollinger sobre el precio típico en M5 y en H1 (líneas 1170-1173, 1215-1218, 2101-2176).",
+      "Salida personalizada custom_sell con tramos de beneficio actual, máximo beneficio de la operación, RSI, EMA, SMA200 descendente y detección de pumps en H1, incluidos cortes de pérdida (líneas 944-1086)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "157-587,1282-2072",
+      "descripcion": "Protecciones de tendencia propias de cada disparador: comparaciones entre EMA de M5 o de H1 y la EMA200, cierre por encima de EMA200 (M5 o H1, a veces con un factor) y SMA200 o EMA de H1 ascendentes.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "1248-1261",
+      "descripcion": "Caídas seguras: la distancia relativa al cierre de la apertura actual y de las aperturas máximas de 2, 12 y 144 velas queda bajo umbrales (variantes normal, estricta y laxa).",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "1128-1138,1178-1189",
+      "descripcion": "Pump seguro en H1 (24, 36 o 48 velas): la amplitud entre apertura máxima y cierre mínimo es menor que un umbral, o ese hueco dividido por un divisor supera la altura del cierre sobre el mínimo.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87-115,132-155",
+      "nombre": "buy_condition_1..24_enable",
+      "valor": true,
+      "nota": "De buy_params, que pisa el default (la condición 1 tiene default False)"
+    },
+    {
+      "fuente_lineas": "590-593",
+      "nombre": "buy_dip_threshold_1..4",
+      "valor": "0.02, 0.14, 0.32, 0.5",
+      "nota": "Caídas normales (2, 12 y 144 velas además de la actual)"
+    },
+    {
+      "fuente_lineas": "595-598",
+      "nombre": "buy_dip_threshold_5..8",
+      "valor": "0.015, 0.1, 0.24, 0.42",
+      "nota": "Caídas estrictas"
+    },
+    {
+      "fuente_lineas": "600-603",
+      "nombre": "buy_dip_threshold_9..12",
+      "valor": "0.026, 0.24, 0.42, 0.8",
+      "nota": "Caídas laxas"
+    },
+    {
+      "fuente_lineas": "606-613",
+      "nombre": "pump normal 24/36/48 (umbral, divisor)",
+      "valor": "0.6/1.75, 0.64/1.75, 0.85/1.75",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "616-623",
+      "nombre": "pump estricto 24/36/48 (umbral, divisor)",
+      "valor": "0.42/2.2, 0.58/2.0, 0.8/2.0",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "626-633",
+      "nombre": "pump laxo 24/36/48 (umbral, divisor)",
+      "valor": "0.66/1.7, 0.7/1.7, 1.6/1.4",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "635-639,1302-1309",
+      "nombre": "C1: min_inc, rsi_1h min/max, rsi, mfi",
+      "valor": "0.022, 30, 84, 36, 36",
+      "nota": "Subida mínima sobre la apertura mínima de 36 velas, RSI de H1 en rango, RSI y MFI bajos"
+    },
+    {
+      "fuente_lineas": "643-645,1339-1341",
+      "nombre": "C2: rsi_1h_diff, mfi, bb_offset",
+      "valor": "39, 49, 0.983",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "647-650,1367-1377",
+      "nombre": "C3: bbdelta, closedelta, cola, ema_rel",
+      "valor": "0.057, 0.023, 0.418, 0.986",
+      "nota": "Bollinger de 40 sobre el cierre"
+    },
+    {
+      "fuente_lineas": "652-653,1407-1409",
+      "nombre": "C4: bb_offset, volumen",
+      "valor": "0.979, 10",
+      "nota": "Cierre bajo EMA50 y banda; volumen bajo respecto a su media de 30"
+    },
+    {
+      "fuente_lineas": "655-657,1435-1443",
+      "nombre": "C5: ema_open_mult, bb_offset, ema_rel",
+      "valor": "0.018, 0.996, 0.982",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "659-660,1473-1476",
+      "nombre": "C6: ema_open_mult, bb_offset",
+      "valor": "0.024, 0.984",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "662-663,1506-1509",
+      "nombre": "C7: ema_open_mult, rsi",
+      "valor": "0.03, 36",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "665-667,1539-1542",
+      "nombre": "C8: volumen, rsi, tail_diff",
+      "valor": "2.0, 20, 3.5",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "669-673,1569-1578",
+      "nombre": "C9: ma_offset, bb_offset, rsi_1h min/max, mfi",
+      "valor": "0.922, 0.965, 30, 88, 50",
+      "nota": "Sobre EMA20; exige además EMA50 > EMA200"
+    },
+    {
+      "fuente_lineas": "675-677,1609-1611",
+      "nombre": "C10: ma_offset, bb_offset, rsi_1h",
+      "valor": "0.948, 0.994, 37",
+      "nota": "Sobre SMA30"
+    },
+    {
+      "fuente_lineas": "679-684,1644-1649",
+      "nombre": "C11: ma_offset, min_inc, rsi_1h min/max, rsi, mfi",
+      "valor": "0.939, 0.01, 56, 84, 48, 36",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "686-688,1679-1681",
+      "nombre": "C12: ma_offset, rsi, ewo mínimo",
+      "valor": "0.922, 30, 1.8",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "690-691,1713-1714",
+      "nombre": "C13: ma_offset, ewo máximo",
+      "valor": "0.99, -11.8",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "693-695,1744-1748",
+      "nombre": "C14: ema_open_mult, bb_offset, ma_offset",
+      "valor": "0.014, 0.988, 0.98",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "697-700,1774-1783",
+      "nombre": "C15: ema_open_mult, ma_offset, rsi, ema_rel",
+      "valor": "0.018, 0.954, 28, 0.988",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "702-704,1813-1815",
+      "nombre": "C16: ma_offset, rsi, ewo mínimo",
+      "valor": "0.952, 31, 2.8",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "706-707,1845-1846",
+      "nombre": "C17: ma_offset, ewo máximo",
+      "valor": "0.952, -12",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "709-710,1879-1880",
+      "nombre": "C18: rsi, bb_offset",
+      "valor": "26, 0.982",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "712-713,1911-1915",
+      "nombre": "C19: rsi_1h mínimo, chop máximo",
+      "valor": "50, 24.1",
+      "nota": "Rebote en la EMA100 de H1"
+    },
+    {
+      "fuente_lineas": "715-716,1945-1946",
+      "nombre": "C20: rsi, rsi_1h",
+      "valor": "27, 20",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "718-719,1976-1977",
+      "nombre": "C21: rsi, rsi_1h",
+      "valor": "23, 24",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "721-725,2009-2013",
+      "nombre": "C22: volumen, bb_offset, ma_offset, ewo, rsi",
+      "valor": "3.0, 0.98, 0.94, 4.2, 37",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "727-730,2043-2046",
+      "nombre": "C23: bb_offset, ewo, rsi, rsi_1h",
+      "valor": "0.987, 7.0, 30, 70",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "732-733,2077-2083",
+      "nombre": "C24: rsi máximo, rsi_1h mínimo",
+      "valor": "60, 66.9",
+      "nota": "EMA12 de H1 cruza sobre EMA35 y CMF(20) de H1 pasa a positivo, comparando con 12 velas M5 antes"
+    },
+    {
+      "fuente_lineas": "1239,2188-2193",
+      "nombre": "EWO",
+      "valor": "EMA50 menos EMA200, en porcentaje del cierre",
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. Los desplazamientos son hacia atrás y las ventanas no son centradas; H1 se une con merge_informative_pair (línea 1272). El iloc[-1] de la línea 947 está en la salida personalizada y es la vela actual."
+  },
+  "cambios": [
+    "La guarda volume > 0 de los disparadores se omite como condición de datos."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger de M5 usadas en muchos disparadores se calculan sobre el precio típico, no sobre el cierre (líneas 1215-1218; usos en 1341, 1408, 1443, 1476, 1575, 1610, 1747, 1880, 2011, 2043), y no se pueden expresar.",
+    "Los disparadores 4, 8 y 22 tienen condiciones reales sobre el volumen (líneas 1409, 1540, 2009), fuera del vocabulario; como la compra es la unión de todos, el árbol completo queda en null.",
+    "Varias series de H1 se desplazan en velas de M5 por cantidades que no son múltiplos de 12 (por ejemplo 50 y 20; líneas 1328, 1397, 1734), lo que no equivale a un desplazamiento en barras H1."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (M5 y H1). PIEZA: condiciones sobre el volumen (frente a la vela anterior y a su media). PIEZA: indicador EWO. PIEZA: indicador Choppiness. PIEZA: indicador Chaikin Money Flow. PIEZA: desplazamiento de una serie H1 contado en velas M5. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv6ho-nostalgiaforin.3d156f51.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV6HO/NostalgiaForInfinityV6HO.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3d156f518f82e17b508f9fe2489fbdcc6ff3a8801e4272070084ba318362842e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:56:25-04:00"
+  }
+}

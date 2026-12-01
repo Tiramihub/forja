@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Importa datetime y timezone (línea 7), pero no los usa en ninguna regla, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada (populate_buy_trend, líneas 131-146) que decide sobre velas cerradas. Las órdenes son a mercado (líneas 48-53) y no hay órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi (línea 74), MOM (88), MACD (96), las medias móviles del SSL (118-119), el ffill (121) y las ventanas rolling(5) (136-140) solo usan velas pasadas y la actual. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "MOM timeperiod=14 (línea 88), MACD sin argumentos con los valores por defecto de TA-Lib 12/26/9 (línea 96, anotado en nota), SSL length 10 (línea 125), ventana 5 (líneas 136-140) y volumen > 1000 (línea 142). Todo coincide."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y la salida de largos (líneas 131-157), sin lado corto. lados_fuente 'largo' es correcto. El árbol queda en null con un motivo cierto: volumen e indicadores sobre Heikin Ashi (líneas 88-100 y 142), declarado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null con una explicación cierta. La descripción recoge bien que la regla es 'algún cruce en las últimas 5 velas' (rolling(5).any, líneas 136-140) y que el volumen es estrictamente mayor que 1000 (línea 142)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con motivo cierto. Los periodos descritos (MOM 14 sobre el cierre HA, MACD 12/26/9 línea contra señal, SSL 10 con SMA de ha_high y ha_low) y la ventana de 5 velas que incluye la actual coinciden con las líneas 88-128 y 136-140. La temporalidad 1h (línea 46) se traduce bien a H1."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha llama a ha_sslUp 'la línea alta' y a ha_sslDown 'la baja'. En el código las dos líneas intercambian smaHigh y smaLow según hlv (líneas 122-123), así que el nombre fijo es impreciso. No cambia la señal: el cruce es el giro de hlv.",
+      "gravedad": "baja",
+      "fuente_lineas": "122-123"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Si el vocabulario no tiene una forma de expresar 'el evento ocurrió en alguna de las últimas N velas', falta también una PIEZA para la ventana rolling(5).any de los tres cruces. No puedo comprobar el vocabulario y el veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "136-140"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cryptohassle-cryptohassle-py.217abd28.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T17:59:12-04:00",
+  "resolucion": null
+}

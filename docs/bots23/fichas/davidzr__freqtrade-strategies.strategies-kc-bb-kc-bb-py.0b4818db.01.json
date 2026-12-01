@@ -1,0 +1,204 @@
+{
+  "nombre": "KC_BB: banda Keltner dentro de Bollinger con Williams %R y salto de Heikin Ashi",
+  "descripcion": "Compra en M5 cuando se cumple todo en la vela cerrada: la banda inferior de un Keltner (media simple de 28 menos la media simple de 28 del rango verdadero, multiplicador 1) queda entre las bandas inferior y superior de un Bollinger (20, 2) sobre precio típico; la distancia porcentual de la banda inferior Keltner (20, 2) respecto a la inferior de Bollinger está entre 0,928 y 1,5, sin incluir los extremos; el Williams %R(14) está entre -90 y -80, sin incluirlos; y el cierre Heikin Ashi cambió en valor absoluto más de un 0,8 % de su valor respecto a la vela anterior.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "91-98,121-135",
+    "descripcion": "Señal de venta: transformada de Fisher del RSI(14) mayor que 0,39075, máximo Heikin Ashi no creciente en las dos últimas velas, cierre Heikin Ashi no mayor que el anterior, EMA(3) del cierre Heikin Ashi por encima de este, y ese cierre multiplicado por 0,99754 por encima de la media del Bollinger sobre precio típico.",
+    "parametros": {
+      "umbral_fisher": 0.39075,
+      "ema_ha": 3,
+      "factor_cierre_ha": 0.99754
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31-52",
+    "descripcion": "Stop fijo del 99 % y stop dinámico por código que, según el beneficio actual (más del 3, 6, 10 o 20 %), sigue al precio a 1,5, 2, 3 o 5 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "use_custom_stoploss": true
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "26-28",
+    "descripcion": "ROI mínimo de 2050 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 20.5
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 20.5
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss escalonado (líneas 33 y 39-52): con beneficio mayor que 0,03, 0,06, 0,10 o 0,20 el stop sigue al precio actual a 0,015, 0,02, 0,03 o 0,05; por debajo devuelve 1 y queda el stop fijo.",
+      "El árbol de la salida por señal (líneas 121-135) no cabe en el vocabulario: usa una EMA calculada sobre el cierre Heikin Ashi, la media de un Bollinger sobre precio típico y una transformada de Fisher del RSI que no está en el catálogo."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "36",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "62,70-72",
+      "nombre": "kc_28_periodo",
+      "valor": 28,
+      "nota": "Media simple del cierre y del rango verdadero; multiplicador 1"
+    },
+    {
+      "fuente_lineas": "61,65-67",
+      "nombre": "kc_20_periodo",
+      "valor": 20,
+      "nota": "Media simple del cierre y del rango verdadero; multiplicador 2"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Sobre precio típico"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "112",
+      "nombre": "delta_minimo",
+      "valor": 0.928,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "111",
+      "nombre": "delta_maximo",
+      "valor": 1.5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "101,146-147",
+      "nombre": "williams_r_periodo",
+      "valor": 14,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "williams_r_superior",
+      "valor": -80,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "williams_r_inferior",
+      "valor": -90,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "89,115",
+      "nombre": "ha_salto_fraccion",
+      "valor": 0.008,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los desplazamientos son hacia atrás (líneas 89 y 126-128) y las ventanas del Williams %R no están centradas (líneas 146-147)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero de la salida (línea 131) se omite por ser una comprobación de datos.",
+    "El fichero no fija use_exit_signal ni exit_profit_only; se toman los valores por defecto de freqtrade (salida por señal activa, sin exigir beneficio)."
+  ],
+  "ambiguedades": [
+    "El Bollinger de la entrada se calcula sobre el precio típico y no sobre el cierre (líneas 75-80, 109-112): no se puede expresar con el vocabulario, así que el árbol de entrada queda en null."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bandas de Bollinger sobre precio típico. PIEZA: indicador de media simple del rango verdadero para las bandas Keltner con media simple. PIEZA: stop dinámico escalonado por código (custom_stoploss). PIEZA: EMA calculada sobre el cierre Heikin Ashi. PIEZA: indicador transformada de Fisher del RSI.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-kc-bb-kc-bb-py.0b4818db.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/KC_BB/KC_BB.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "0b4818db5d7ac7e165b67f426d130e416f090e39ea3d7026fc6c15ce1fd6b142",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:41:23-04:00"
+  }
+}

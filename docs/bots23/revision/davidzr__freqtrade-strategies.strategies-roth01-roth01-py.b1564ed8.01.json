@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; solo fija timeframe '5m' (línea 56). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade vectorizada con populate_buy_trend sobre velas cerradas (líneas 90-96), sin órdenes pendientes ni lecturas de Bid/Ask. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "MFI, CCI, RSI, SAR, ADX, MACD y STOCHF de TA-Lib y las Bollinger de qtpylib sobre el precio típico (líneas 60-80) usan medias y desviaciones móviles hacia atrás y no tienen shift negativo. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "MFI < 24 (línea 92), CCI <= -57 (línea 94), Bollinger con window=20 y stds=2 sobre typical_price (línea 66), CCI y MFI con el periodo 14 por defecto de TA-Lib (líneas 65 y 75). Los buy_params (líneas 15-27) no se usan, como dice la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 96) y 'sell' como salida de largos (línea 118). No hay cortos: lados_fuente 'largo' es correcto. Los árboles quedan null por la Bollinger sobre precio típico, y la ficha lo declara en ambiguedades con una explicación cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un estado (tres comparaciones de nivel, líneas 92-94). La ficha deja tipo_senal null porque el árbol no cabe en el vocabulario, y lo declara. La descripción respeta los operadores: '<' para MFI y cierre bajo la banda, '<=' para CCI."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Bollinger 20/2 sobre el precio típico con la banda 'lower' (líneas 66-67), CCI(14) y MFI(14) por defecto, todo sobre la vela actual cerrada en M5. Árbol null declarado; los parámetros y las líneas citadas corresponden."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-roth01-roth01-py.b1564ed8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:46-04:00",
+  "resolucion": null
+}

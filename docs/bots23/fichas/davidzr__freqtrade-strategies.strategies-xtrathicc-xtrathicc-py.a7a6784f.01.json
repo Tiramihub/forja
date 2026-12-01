@@ -1,0 +1,335 @@
+{
+  "nombre": "XtraThicc: dos verdes tras dos rojas con cuerpos grandes recientes",
+  "descripcion": "Compra en M5 cuando las dos últimas velas son alcistas y las dos anteriores no lo son, al menos 5 de las últimas 8 velas tuvieron un cuerpo mayor que la media de cuerpos de 36 velas, la vela de señal no supera esa media, y el cierre está estrictamente entre el mínimo y el máximo de los últimos 72 cierres de H1.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "68-79",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "49,70",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "49,71",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 1,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "49,72",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 2,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 2,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "49,73",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 3,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "apertura",
+          "desplazamiento": 3,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "74",
+        "op": "mayor_igual",
+        "a": {
+          "fuente_lineas": "51-55",
+          "tipo": "indicador",
+          "nombre": "xtra-thicc",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_media_cuerpo": 36,
+            "ventana_conteo": 8,
+            "minimo_cuerpos_grandes": 5
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "75",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "51-52,54",
+          "tipo": "indicador",
+          "nombre": "rly-thicc",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_media_cuerpo": 36
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "76",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "60,63",
+          "tipo": "minimo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": "H1"
+          },
+          "n": 72,
+          "desplazamiento": 0
+        }
+      },
+      {
+        "fuente_lineas": "77",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "61,63",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": "H1"
+          },
+          "n": 72,
+          "desplazamiento": 0
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "57,83-98",
+    "descripcion": "Salida personalizada: cierra si el beneficio supera el 1 % y el ROC de 6 velas está por debajo de 0,5. La columna de venta queda siempre a cero.",
+    "parametros": {
+      "beneficio_minimo": 0.01,
+      "periodo_roc": 6,
+      "umbral_roc": 0.5
+    }
+  },
+  "stop": {
+    "fuente_lineas": "22",
+    "descripcion": "Stop fijo del 10 %.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "17-19",
+    "descripcion": "ROI del 10000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell (líneas 89-98): cierra la posición si el beneficio actual es mayor que 0,01 y el ROC(6) de la última vela analizada es menor que 0,5."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "inf_timeframe",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "periodo_media_cuerpo",
+      "valor": 36,
+      "nota": "Media móvil simple del valor absoluto de cierre menos apertura"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "ventana_conteo",
+      "valor": 8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "minimo_cuerpos_grandes",
+      "valor": 5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "60-61",
+      "nombre": "ventana_rango_h1",
+      "valor": 72,
+      "nota": "Mínimo y máximo de cierres en H1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El .iloc[-1] de la línea 93 está en custom_sell y toma la vela actual analizada; el par de H1 se une con merge_informative_pair (línea 63) y las ventanas móviles (líneas 52, 55, 60-61) solo miran hacia atrás."
+  },
+  "cambios": [
+    "Una vela con cierre igual a la apertura cuenta como roja (línea 49).",
+    "process_only_new_candles es falso (línea 37); la entrada se evalúa al cierre de la vela."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (beneficio mayor del 1 % con ROC(6) menor que 0,5). PIEZA: indicador xtra-thicc (conteo de cuerpos mayores que su media de 36 en las últimas 8 velas). PIEZA: indicador rly-thicc (cuerpo de la vela frente a su media de 36).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-xtrathicc-xtrathicc-py.a7a6784f.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/XtraThicc/XtraThicc.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "a7a6784f539e38608d4cafc0752f7c229c6b100296fb283084e51ec9beaa899c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:49-04:00"
+  }
+}

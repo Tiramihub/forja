@@ -1,0 +1,299 @@
+{
+  "nombre": "SwingHigh: MACD sobre su señal con CCI muy sobrevendido",
+  "descripcion": "Compra en velas de 30 minutos cuando la línea MACD (12, 26, 9) está por encima de su señal y el CCI de 13 periodos está en -188 o menos. Solo opera en largo. Sale por escalones de ROI, stop fijo, trailing o cuando el MACD queda bajo su señal con el CCI de 76 periodos en 231 o más.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "51-58",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "53",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "37-38",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "37,39",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "54",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "44",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "54",
+          "tipo": "constante",
+          "valor": -188.0,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "45,62-71",
+    "descripcion": "Cierra el largo cuando el MACD está bajo su señal y el CCI(76) es de 231 o más.",
+    "parametros": {
+      "periodo_cci": 76,
+      "umbral_cci": 231
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21,25-28",
+    "descripcion": "Stop fijo del 22,274 % y trailing del 8 % que se activa al alcanzar un 10 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.22274,
+      "trailing_stop_positive": 0.08,
+      "trailing_stop_positive_offset": 0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "19",
+    "descripcion": "ROI escalonado: 16,035 % al inicio, 3,218 % a los 23 minutos, 1,182 % a los 54 y 0 a los 173.",
+    "parametros": {
+      "0": 0.16035,
+      "23": 0.03218,
+      "54": 0.01182,
+      "173": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.22274,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.16035
+        },
+        {
+          "minutos": 23,
+          "pct": 0.03218
+        },
+        {
+          "minutos": 54,
+          "pct": 0.01182
+        },
+        {
+          "minutos": 173,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.08,
+      "activar_pct": 0.1,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "64-71",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "66",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "37-38",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "37,39",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "67",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "45",
+              "tipo": "indicador",
+              "nombre": "cci",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 76
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "67",
+              "tipo": "constante",
+              "valor": 231.0,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M30",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "macd (rapida, lenta, senal)",
+      "valor": "12, 26, 9",
+      "nota": "Valores por defecto de TA-Lib; el código no pasa ninguno"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "periodo CCI de compra",
+      "valor": 13,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "umbral CCI de compra",
+      "valor": -188.0,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "periodo CCI de venta",
+      "valor": 76,
+      "nota": "Constante en el código"
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "umbral CCI de venta",
+      "valor": 231.0,
+      "nota": "Constante en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; MACD y CCI (líneas 37-45) son causales y no hay desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 55 y 68)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-swinghigh-swinghigh-py.7a62b0ee.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SwingHigh/SwingHigh.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7a62b0ee70e70bbe2efbc58eefd81311139527db201f0c121b7d2b5aaf65597d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:06:10-04:00"
+  }
+}

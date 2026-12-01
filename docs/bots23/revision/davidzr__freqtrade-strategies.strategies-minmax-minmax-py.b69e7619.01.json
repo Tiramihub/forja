@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo compara cierres (líneas 37-51), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal de la fila t se calcula con la ventana i..i+499, es decir, con las filas t-500..t-1 (líneas 39 y 47). Usa solo velas cerradas y ni siquiera la de la señal. No hay órdenes pendientes. process_only_new_candles=False (línea 26) solo recalcula sobre los mismos datos. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "argrelextrema usa mode='clip' por defecto. Para el índice 498 de la ventana compara con 397..497 hacia atrás y con 499 hacia delante (el resto se recorta a 499). Todo es anterior a la fila de la señal (línea 47), así que el valor de una fila no cambia al llegar velas nuevas. La variante con lookahead (líneas 69-77) está comentada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "lookback_size=100 (línea 35) y frame_size=500 (línea 31) coinciden. stoploss -0.05 (línea 20), ROI {'0': 10} (líneas 16-18) y timeframe '1h' (línea 22) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (líneas 87-91). 'sell' es salida (líneas 98-102). No hay cortos, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El patrón exige close[t-2] < close[t-1], por lo que no puede repetirse en la vela siguiente: es un evento puntual. np.less (línea 40) es estricto, igual que 'menor' en ambos nodos, y 'menor que el mínimo de 100' equivale a ser estrictamente menor que cada uno."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con señal en t=i+500, el candidato es el índice 498 de la ventana (t-2, desplazamiento 2) y la confirmación el 499 (t-1, desplazamiento 1). Las 100 velas anteriores son t-102..t-3, que corresponden a minimo_n n=100 con desplazamiento 3 (líneas 40, 44 y 47). La salida espejo con maximo_n y np.greater (líneas 41, 48 y 51) es correcta. La temporalidad es H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-minmax-minmax-py.b69e7619.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:09:33-04:00",
+  "resolucion": null
+}

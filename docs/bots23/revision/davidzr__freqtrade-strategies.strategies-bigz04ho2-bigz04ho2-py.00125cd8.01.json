@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es `trade.open_date_utc` más minutos en el stop por código (líneas 238-246), que es UTC y queda fuera de la señal. `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "`process_only_new_candles = True` (línea 86) y las condiciones vectorizadas se calculan sobre velas cerradas en `populate_buy_trend`. Las órdenes son a mercado (líneas 92-97) y no hay pendientes encubiertas. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La marca `duda` con `MIRA_FUTURO:` está declarada y es cierta. La Bollinger de 1h se calcula con el dataframe de 5m (línea 284), se asigna por índice de fila (líneas 285-287) y la usa la condición 10 (línea 555). El stop por código indexa desde el final del dataframe analizado (líneas 247-248). El resto de la información de 1h pasa por `merge_informative_pair` con ffill (línea 320), que no adelanta datos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Contrasté cada valor contra `buy_params`/`sell_params` (líneas 116-137 y 141-144), que la estrategia carga con `load=True`. Los que no están en `buy_params` salen del default de su `DecimalParameter`: líneas 184-186 (28.0, 10.0, 14.2), 208 (69), 211 (40.5) y 212 (0.0012). Todos coinciden. Falta `buy_volume_drop_2` (9.7, línea 119), pero ninguna condición lo usa."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 570) y la de venta asigna 0 (línea 583). La estrategia solo opera largos, así que `lados_fuente: largo` es correcto. Con los árboles en null por razones ciertas, el campo es ok."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y `tipo_senal` están en null y la ficha lo justifica en `ambiguedades`. La justificación es cierta: la entrada es una unión de 13 condiciones con filtros de volumen (media de 48 velas frente a su desplazamiento 48, volumen frente a la vela anterior) y Bollinger sobre el precio típico, que no caben en el vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol, el campo es ok. Además, la descripción concuerda con el código: Bollinger 20/2 sobre el precio típico (línea 293), EMA 200/26/12 en 5m (líneas 301-304), MACD 12/26/9 (línea 307), RSI 14 (línea 313), EMA 200 y RSI 14 en 1h (líneas 280-282) y media de volumen de 48 velas (línea 298)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion / salidas.otras",
+      "detalle": "Hay un caso de borde sin recoger. Cuando `number_of_candle_shift` vale 0, es decir, en los primeros 5 minutos tras superar el umbral, `dataframe.iloc[-0]` equivale a `iloc[0]` y lee la primera fila del dataframe, no una vela reciente. Afecta solo al stop por código.",
+      "gravedad": "baja",
+      "fuente_lineas": "246-248"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz04ho2-bigz04ho2-py.00125cd8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:23:41-04:00",
+  "resolucion": null
+}

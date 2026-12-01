@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y con el par informativo de 15m. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 132) y la señal se calcula vectorizada en populate_buy_trend sobre velas cerradas; freqtrade entra en la vela siguiente. No hay órdenes pendientes en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son causales: EMA, SMA, RSI, EWO y la media de Hull de qtpylib. close_15m llega por merge_informative_pair (330-331), que solo expone la vela de 15m ya cerrada. El iloc[-1] de 212 y 225 está en confirm_trade_exit y no afecta a la entrada. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores de las líneas 43-52 y 57-59 comprobados uno a uno (20, 20, 0.984, 0.901, 1.01, 1.142, 4.299, 8.492, -8.476, 7, 1.036, 80, 27). Son los default de los IntParameter y DecimalParameter (79-112). fast_ewo 50 y slow_ewo 200 (93-94) están en el árbol."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (350-387); no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La columna buy se activa en cada vela en que se cumple la condición; no hay cruces. 'estado' es correcto. Las comparaciones son estrictas (< y >) y coinciden con la ficha. El veto de 345-346 (max < close×1.036 ⇒ buy = 0) queda bien invertido como mayor_igual."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno a uno: rsi_fast RSI(5) (296), rsi RSI(20) (295), ma_buy_20 y ma_sell_20 son EMA(20) (281, 285), EWO = (EMA50−EMA200)/low×100 (30-35, 292), rolling(7) sobre close_15m alineado a 5m (345). Todo en desplazamiento 0. Las tres ramas tienen sus umbrales y offsets correctos: la rama 2 lleva además rsi < 25 y la rama 3 no lleva condición de RSI."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros",
+      "detalle": "En MaxDrawdown falta stop_duration_candles 12, y en ambas protecciones falta trade_limit 1. Además, el stop_duration 60 de LowProfitPairs está en minutos, no en velas. No cambia la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "173-186"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "El fichero define también NASOSv5HO, NASOSv5PD, NASOSv5SL y TrailingBuyStrat, con parámetros, filtros (recentispumping), stop o lógica de compra distintos. La ficha describe solo NASOSv5_mod1 y no dice que elige esa clase.",
+      "gravedad": "baja",
+      "fuente_lineas": "419-694"
+    },
+    {
+      "campo": "entrada_larga",
+      "detalle": "El nodo rsi(5) del primer argumento usa salida 'valor' y el resto de indicadores usa null. Es una inconsistencia menor y no cambia la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "296,352"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:10:38-04:00",
+  "resolucion": null
+}

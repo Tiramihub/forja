@@ -1,0 +1,210 @@
+{
+  "nombre": "Cruce del precio sobre la EMA 800 con salida por umbral",
+  "descripcion": "Compra cuando el cierre cruza hacia arriba la EMA de 800 periodos en velas de 1 hora. Sale cuando el cierre cruza hacia abajo un umbral situado un 1 % por debajo de esa media, o por un stop del 15 % que además se arrastra.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "54",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "54",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "44",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 800
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "43-45,63-68",
+    "descripcion": "Cierra el largo cuando el cierre cruza hacia abajo la EMA 800 multiplicada por 0,99.",
+    "parametros": {
+      "threshold_percentage": 1
+    }
+  },
+  "stop": {
+    "fuente_lineas": "33,39",
+    "descripcion": "Stop del 15 % con arrastre activado.",
+    "parametros": {
+      "stoploss": -0.15,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.15,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.15,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "66",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "66",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "45",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "44",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 800
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "43,45",
+            "tipo": "constante",
+            "valor": 0.99,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "44",
+      "nombre": "periodo_ema",
+      "valor": 800,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "threshold_percentage",
+      "valor": 1,
+      "nota": "Porcentaje por debajo de la EMA para la salida"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "stoploss",
+      "valor": -0.15,
+      "nota": "Valor del fichero"
+    },
+    {
+      "fuente_lineas": "39",
+      "nombre": "trailing_stop",
+      "valor": true,
+      "nota": "Sin trailing_stop_positive: arrastra con la distancia del stoploss"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "Valor del fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la EMA (línea 44) y los cruces (líneas 54 y 66) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 56): es una comprobación de datos.",
+    "El minimal_roi está comentado (líneas 25-30): se toma la estrategia sin objetivo por ROI. El comentario avisa de que una configuración externa podría imponer valores propios.",
+    "No se define use_sell_signal: se toma la salida por señal como activa, con los valores por defecto actuales de freqtrade.",
+    "La EMA de 800 periodos necesita un historial largo de calentamiento; el fichero no declara startup_candle_count."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "paulcpk__freqtrade-strategies-that-work.emapricecrossoverwiththreshold-py.4bdf1cc2.01",
+  "fuente": {
+    "repo_id": "paulcpk__freqtrade-strategies-that-work",
+    "ruta": "EMAPriceCrossoverWithThreshold.py",
+    "url": "https://github.com/paulcpk/freqtrade-strategies-that-work",
+    "licencia": "MIT",
+    "sha256": "4bdf1cc26bb32bcae7b745c8d23482f39b73bcb0b1192a1b899f3362b0847df2",
+    "primer_commit": "2021-06-14T16:26:21Z",
+    "ultimo_commit": "2021-06-14T16:26:21Z",
+    "fecha_publicacion": "2021-06-14T16:26:21Z",
+    "repo_commit": "1e154a2f6b9aeecbaacb7db5ed6b866603daee2c",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:14:10-04:00"
+  }
+}

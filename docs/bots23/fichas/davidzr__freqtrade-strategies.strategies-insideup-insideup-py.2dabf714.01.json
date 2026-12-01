@@ -1,0 +1,242 @@
+{
+  "nombre": "INSIDEUP: debilidad de precio o RSI con ADX mínimo",
+  "descripcion": "Compra en velas diarias cuando el cierre es menor que el de dos velas antes o el RSI de 14 está por debajo de 50, y además el ADX de 14 supera 13. El código añade una condición sobre el patrón Three Inside que, al reducirse a un único valor para toda la serie, es en la práctica siempre verdadera y no filtra nada.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "87-102",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "89-92",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "90",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "90",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "90",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 2,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "91",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "75,91",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "91",
+              "tipo": "constante",
+              "valor": 50,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "94",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "78,94",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "94",
+          "tipo": "constante",
+          "valor": 13,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": {
+    "fuente_lineas": "41-47",
+    "descripcion": "Stop fijo del 99 %, con trailing del 1,1 % que se activa al alcanzar un 2,9 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.011,
+      "trailing_stop_positive_offset": 0.029
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "33-38",
+    "descripcion": "ROI por tiempo: 23,7 % al entrar, 17 % desde el minuto 4195, 5,3 % desde el 7191 y 0 % desde el 14695.",
+    "parametros": {
+      "0": 0.237,
+      "4195": 0.17,
+      "7191": 0.053,
+      "14695": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.237
+        },
+        {
+          "minutos": 4195,
+          "pct": 0.17
+        },
+        {
+          "minutos": 7191,
+          "pct": 0.053
+        },
+        {
+          "minutos": 14695,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.011,
+      "activar_pct": 0.029,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "75",
+      "nombre": "rsi_14 periodo",
+      "valor": 14,
+      "nota": "fijo en el código"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "umbral RSI",
+      "valor": 50,
+      "nota": "fijo en el código"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "adx periodo",
+      "valor": 14,
+      "nota": "valor por defecto de ADX en TA-Lib, no se pasa periodo"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "umbral ADX",
+      "valor": 13,
+      "nota": "fijo en el código"
+    },
+    {
+      "fuente_lineas": "90",
+      "nombre": "desplazamiento del cierre de comparación",
+      "valor": 2,
+      "nota": "fijo en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la línea 100 aplica .any() a toda la columna del patrón, incluidas filas posteriores, pero como el patrón vale 0 en casi todas las velas el resultado es siempre verdadero y el futuro no cambia ninguna señal."
+  },
+  "cambios": [
+    "Se omite la condición del patrón CDL3INSIDE (línea 100): .any() sobre toda la serie la convierte en un verdadero constante, aunque el comentario sugiera que se buscaba el patrón alcista en la vela.",
+    "Los patrones CDLMORNINGDOJISTAR, CDLPIERCING, CDL3BLACKCROWS y el ADX de 35 se calculan pero no intervienen en la entrada."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-insideup-insideup-py.2dabf714.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/INSIDEUP/INSIDEUP.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2dabf714aff9458d658dfbbcd8665b8f534c1ea46c4331ba7b3e4c056b40211d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:38:43-04:00"
+  }
+}

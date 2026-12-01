@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija ticker_interval '4h' (línea 21), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 49-66). No hay órdenes pendientes ni precios del tick en la condición, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "En technical, senkou_span_a/b se desplazan hacia delante y solo usan datos pasados. chikou_span, que mira al futuro, está comentada (línea 36) y no se usa. ta.SAR (línea 45) no repinta sobre velas cerradas. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "conversion_line_period 20, base_line_periods 60, laggin_span 120 y displacement 30 coinciden con la línea 35. El SAR va sin argumentos (línea 45), con los valores por defecto de TA-Lib: aceleración 0.02 y máximo 0.2. stoploss -1 (línea 19) y ROI {'0': 100} (líneas 15-17) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las dos asignaciones de buy (líneas 52-56 y 60-64) exigen qtpylib.crossed_above, que es un evento. Se reúnen como (cruce A o cruce B) y cierre[2] > A y cierre[2] > B, un árbol equivalente. Los operadores 'mayor' corresponden a '>' estricto en las líneas 53-54 y 61-62."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El cierre lleva shift(2), que es desplazamiento 2, y la nube shift 0 (líneas 52-54 y 60-62). La asimetría en la vela previa del cruce está declarada en cambios. senkou_a sale de ichi['senkou_span_a'] (línea 39) y senkou_b de ichi['senkou_span_b'] (línea 40), con los mismos parámetros de la línea 35. La temporalidad es única, H4."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA describe el desplazamiento de la nube como 30. En technical.indicators.ichimoku las líneas adelantadas se desplazan displacement-1 velas (29), no 30. La pieza debe reproducir esa convención para medir la misma señal. Es una precisión de la descripción, no cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "35,39-40"
+    },
+    {
+      "campo": "entrada_larga.args[1..2]",
+      "detalle": "Las hojas de las comparaciones 'mayor' llevan fuente_lineas null aunque las líneas 53-54 y 61-62 las fijan. La cita está en el nodo padre, así que es solo una imprecisión de citación.",
+      "gravedad": "baja",
+      "fuente_lineas": "53-54,61-62"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-v33-ichimoku-v33-py.8e39599c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:19-04:00",
+  "resolucion": null
+}

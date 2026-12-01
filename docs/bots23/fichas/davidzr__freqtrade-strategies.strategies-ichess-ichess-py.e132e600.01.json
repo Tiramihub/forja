@@ -1,0 +1,265 @@
+{
+  "nombre": "Ichess: cruce de medias de la puntuación Ichimoku acumulada",
+  "descripcion": "Sobre velas Heikin Ashi calcula Ichimoku (9, 26, 52, desplazamiento 26) y en cada barra suma cinco puntuaciones: cruce tenkan/kijun y cruce cierre/kijun (signo según el sentido, magnitud según dónde cae la intersección respecto a la nube), ruptura de la nube (±2), cruce de las líneas adelantadas sin desplazar (según la posición del cierre) y cruce del cierre con el cierre de 26 barras antes (según la intersección). La suma se acumula desde el inicio de la serie. Compra cuando la media simple de 9 barras de ese acumulado cruza por encima de la de 10.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "321-324",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "49-310,322",
+      "tipo": "indicador",
+      "nombre": "sma_ichimoku_score",
+      "en_catalogo": false,
+      "parametros": {
+        "periodo_media": 9,
+        "tenkan": 9,
+        "kijun": 26,
+        "senkou": 52,
+        "desplazamiento_nube": 26
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "49-310,323",
+      "tipo": "indicador",
+      "nombre": "sma_ichimoku_score",
+      "en_catalogo": false,
+      "parametros": {
+        "periodo_media": 10,
+        "tenkan": 9,
+        "kijun": 26,
+        "senkou": 52,
+        "desplazamiento_nube": 26
+      },
+      "salida": null,
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "327-335",
+    "descripcion": "Cierra cuando la media de 15 barras de la puntuación acumulada cruza por debajo de la de 16.",
+    "parametros": {
+      "sell_fast_timeperiod": 15,
+      "sell_slow_timeperiod": 16
+    }
+  },
+  "stop": {
+    "fuente_lineas": "37",
+    "descripcion": "Stop fijo del 31,4 %.",
+    "parametros": {
+      "stoploss": -0.314
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "29-34",
+    "descripcion": "ROI escalonado: 64,2 % al entrar, 37 % desde el minuto 8834, 11,8 % desde el 25392 y 0 % desde el 55146.",
+    "parametros": {
+      "0": 0.642,
+      "8834": 0.37,
+      "25392": 0.118,
+      "55146": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.314,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.642
+        },
+        {
+          "minutos": 8834,
+          "pct": 0.37
+        },
+        {
+          "minutos": 25392,
+          "pct": 0.118
+        },
+        {
+          "minutos": 55146,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "331-334",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "332",
+          "tipo": "indicador",
+          "nombre": "sma_ichimoku_score",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_media": 15,
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52,
+            "desplazamiento_nube": 26
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "333",
+          "tipo": "indicador",
+          "nombre": "sma_ichimoku_score",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo_media": 16,
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52,
+            "desplazamiento_nube": 26
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "D1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "buy_fast_timeperiod",
+      "valor": 9,
+      "nota": "default del IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "buy_slow_timeperiod",
+      "valor": 10,
+      "nota": "default del IntParameter"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "sell_fast_timeperiod",
+      "valor": 15,
+      "nota": "default del IntParameter; no hay sell_params"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "sell_slow_timeperiod",
+      "valor": 16,
+      "nota": "default del IntParameter"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "conversion_line_period",
+      "valor": 9,
+      "nota": "tenkan sobre máximos y mínimos Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "base_line_periods",
+      "valor": 26,
+      "nota": "kijun"
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "laggin_span",
+      "valor": 52,
+      "nota": "línea adelantada B"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "displacement",
+      "valor": 26,
+      "nota": "desplazamiento de la nube y del cierre retrasado, siempre hacia el pasado"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Todos los desplazamientos son positivos (líneas 70-82), las ventanas no son centradas y la suma acumulada (línea 310) solo usa el pasado. La mediana de toda la serie (línea 312) solo se imprime y no entra en la señal."
+  },
+  "cambios": [
+    "Las puntuaciones usan np.vectorize, que fija el tipo con la primera fila (devuelve 0 entero): al reproducir el original, los valores 0,5 y -0,5 de las líneas 116-263 se truncan a 0.",
+    "La puntuación de posición del precio y la de la línea retrasada respecto a la nube (líneas 278-301) se calculan pero no entran en la suma.",
+    "El nivel de la suma acumulada depende del inicio de los datos, pero el cruce entre sus dos medias no."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Ichimoku_Score acumulado sobre Heikin Ashi, con sus medias simples (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichess-ichess-py.e132e600.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichess/Ichess.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e132e60059f1ecc830795e810555d5424a0a19ca0a74a17deb0fdf02880f7c98",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:39:11-04:00"
+  }
+}

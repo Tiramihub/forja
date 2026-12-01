@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay TimeCurrent, hour, weekday ni constantes horarias. El filtro de 1h es una temporalidad informativa, no una franja, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 76) y las señales se calculan en populate_buy_trend sobre velas cerradas, así que ejecucion 'cierre_barra' es correcto. Las órdenes 'limit' (líneas 79-90) son el tipo de orden de freqtrade, no una pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, rolling de pandas, EMA y ROCR solo usan barras pasadas, y los shift son hacia atrás (líneas 160, 196-201, 216-218). El par de 1h se une con merge_informative_pair (línea 185), que alinea sin mirar al futuro. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha salen de buy_params y sell_params (líneas 26-46), que en freqtrade pisan los default de RealParameter y DecimalParameter (líneas 93-111). Comprobados uno a uno: rocr_1h 0.79492, bbdelta_close 0.01889, closedelta_close 0.00916, bbdelta_tail 0.72235, close_bblower 0.0127, sell_fisher 0.39075, sell_bbmiddle_close 0.99754, pHSL -0.35, pPF_1 0.011, pPF_2 0.064, pSL_1 0.011, pSL_2 0.062. También Bollinger 40/2 (línea 155), EMA 50 (línea 167) y ROCR 168 (línea 183)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 207) y no se opera en corto, así que lados_fuente 'largo' es correcto. El árbol queda en null y la ficha explica, con razón, que HA, Bollinger sobre precio típico HA y ROCR no caben en el vocabulario (declarado en ambiguedades)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol no se puede expresar, y la justificación es cierta. La descripción reproduce bien los operadores: gt/lt estrictos y le (<=) en ha_close frente a ha_close.shift() (línea 201)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null y justificado. La descripción recoge bien los desplazamientos: la banda inferior previa con lower.shift() (líneas 196 y 200), closedelta contra la barra anterior (línea 160) y la rama B con la banda actual sin desplazar (línea 205). Los periodos son Bollinger 40 sobre precio típico HA, EMA 50 sobre ha_close y ROCR 168 sobre ha_close de 1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La descripción de la señal de venta omite la condición volume > 0 y el periodo del RSI (14, el valor por defecto de ta.RSI) sobre el que se calcula la Fisher.",
+      "gravedad": "baja",
+      "fuente_lineas": "171-174,221"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "La rama B (ha_close < 0.0127 * bb_lowerband) es prácticamente imposible con precios positivos. Lo más probable es un error del autor: el patrón original de Cluc multiplica la banda por un factor cercano a 1. La ficha lo anota en la nota del parámetro y en la descripción, pero no en ambiguedades. No cambia lo que mediría la binaria literal.",
+      "gravedad": "baja",
+      "fuente_lineas": "97,205"
+    },
+    {
+      "campo": "stop.descripcion",
+      "detalle": "No recoge que custom_stoploss devuelve -0.99 cuando sl_profit >= current_profit. Por eso, en el tramo bajo PF_1, el nivel de -35 % no se aplica en cuanto la pérdida alcanza o supera ese -35 %.",
+      "gravedad": "baja",
+      "fuente_lineas": "141-142"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluchanix-5m-cluchanix-5m-py.6709d100.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:26:06-04:00",
+  "resolucion": null
+}

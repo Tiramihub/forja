@@ -1,0 +1,233 @@
+{
+  "nombre": "Cruce Tenkan/Kijun con nube bajista (Ichimoku)",
+  "descripcion": "Compra cuando la línea de conversión de Ichimoku pasa de estar por debajo a estar por encima de la línea base en la vela recién cerrada y, en esa misma vela, la nube es bajista (el span B está por encima del span A). Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "70-76",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "72-73",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "56-57",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52
+          },
+          "salida": "tenkan",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "56,58",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52
+          },
+          "salida": "kijun",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "62,74",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "60",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52
+          },
+          "salida": "nube_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "59",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 9,
+            "kijun": 26,
+            "senkou": 52
+          },
+          "salida": "nube_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "34-35,80-88",
+    "descripcion": "Señal de venta activada y limitada a posiciones con beneficio, pero con una condición vacía cuyo efecto no se deduce del fichero.",
+    "parametros": {
+      "use_sell_signal": true,
+      "sell_profit_only": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "19,25-28",
+    "descripcion": "Stop del 10 % con trailing del 1 % que se activa al alcanzar un 2 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.1,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.02
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "15-17",
+    "descripcion": "ROI único del 100 % desde el minuto 0.",
+    "parametros": {
+      "0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.02,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal activada (solo con beneficio) cuyo indexador de filas es una tupla vacía (líneas 84-87): no es una condición expresable y el fichero no deja claro si marca todas las velas o ninguna."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "56",
+      "nombre": "conversion_line_period",
+      "valor": 9,
+      "nota": "Valor por defecto de la función ichimoku de la librería technical; la llamada no pasa argumentos."
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "base_line_periods",
+      "valor": 26,
+      "nota": "Valor por defecto de la librería technical."
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "laggin_span",
+      "valor": 52,
+      "nota": "Valor por defecto de la librería technical (periodo del span B)."
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "stoploss",
+      "valor": -0.1,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las líneas 56-62 solo copian tenkan, kijun, los spans desplazados hacia delante y el color de la nube; no se usa la línea rezagada (chikou), que es la que miraría el futuro."
+  },
+  "cambios": [
+    "El cruce exige en el código desigualdad estricta en la vela anterior; se expresa como cruza_arriba, que admite también la igualdad.",
+    "El color de la nube se expresa como span B mayor que span A en la vela de la señal; la definición y el desplazamiento de la nube vienen de la librería technical, no del fichero.",
+    "El par informativo declarado (líneas 46-50) no se usa en ninguna condición y se omite."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: aclarar y soportar la salida por señal con condición vacía (líneas 84-87); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichimoku-ichimoku-py.377b0bc3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichimoku/Ichimoku.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "377b0bc34d771853f170018b2aca5ee4b60d730dca233fd9141005f79fb69231",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:39:17-04:00"
+  }
+}

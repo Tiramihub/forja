@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay filtros temporales en las líneas 91-139. Que zona_horaria sea null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade de INTERFACE_VERSION 2 que marca 'buy' en el dataframe de velas cerradas (líneas 119-127). process_only_new_candles=False (línea 53) solo hace que se recalcule en cada iteración; freqtrade sigue descartando la vela en formación. Las órdenes 'limit' (línea 65) son el precio de ejecución estándar y no una pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las líneas 100-113 usan SMA y std móviles, diff con la vela anterior, rolling sum, EMA, MFI y RSI, todos hacia atrás y sin shift negativo. repinta='no' con MIRA_FUTURO: no es correcto. La dependencia de las medias recursivas respecto al calentamiento (startup de 30 velas, línea 61) está declarada en cambios."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los defaults de IntParameter coinciden: 13, 19, 21, 39, 50 y 200 (líneas 34-39). Coinciden también los niveles 50 (línea 124) y 70 (línea 135), la desviación ×1 fija (líneas 102-103) y el stoploss -0.99 (línea 41). No hay buy_params que los sobrescriba."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se define la columna 'buy' (línea 127) y no hay can_short ni enter_short. lados_fuente='largo' y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(utmi, 50) (línea 124) exige utmi>50 en la vela actual y <=50 en la anterior: es un evento. tipo_senal='evento' con op 'cruza_arriba' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno a uno contra el código: SMA y std(200) sobre close (líneas 100-101); conteos con rolling(19) (líneas 106-107); EMA(19) menos EMA(39) de rana (línea 110); pesos 200/100/2/1,5/3/3 con MFI(50), MFI(21) y MFI(13) (línea 111); RSI(13) y EMA(13) finales (líneas 112-113). La columna 'utmi' se lee con desplazamiento 0 sobre la vela cerrada, en la temporalidad 5m (línea 50)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ultimatemomentumindicator-ultimatemomen.9b3eeaf6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:24:36-04:00",
+  "resolucion": null
+}

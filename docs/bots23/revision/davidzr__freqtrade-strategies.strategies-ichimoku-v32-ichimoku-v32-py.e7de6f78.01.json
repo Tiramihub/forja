@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay TimeCurrent, hour ni constantes horarias en las líneas 1-85. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (líneas 56-73) se evalúa sobre velas cerradas y la entrada se hace en la vela siguiente. ejecucion 'cierre_barra' es correcta. No hay órdenes pendientes ni precios en tiempo real en la condición."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "chikou_span, que en technical es close.shift(-displacement) y mira el futuro, está comentada en la línea 36 y no se usa. senkou_span_a y senkou_span_b se desplazan hacia el pasado. qtpylib.heikinashi (línea 48) se calcula de forma recursiva con datos pasados. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "conversion_line_period=20, base_line_periods=60, laggin_span=120 y displacement=30 coinciden con la línea 35. La temporalidad 4h coincide con la línea 21."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 63 y 71) y 'sell' como cierre de largos (línea 83). No hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada exige qtpylib.crossed_above de ha_close.shift(2) sobre senkou_a (línea 59) o sobre senkou_b (línea 67): es un evento. Las dos asignaciones de 'buy' comparten las condiciones '>' estrictas de las líneas 60-61 y 68-69. Por eso Y(O(cruce A, cruce B), >A, >B) es equivalente al código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ha_close lleva desplazamiento 2 (shift(2), líneas 59-61 y 67-69). senkou_a y senkou_b no están desplazadas (desplazamiento 0). Las salidas senkou_span_a y senkou_span_b corresponden a las líneas 39-40. La convención exacta del desplazamiento de la nube en technical está declarada en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo / montable_spot.falta",
+      "detalle": "Hay una incoherencia de catálogo. La salida usa el Ichimoku del catálogo ('ichimoku', en_catalogo true) para tenkan y kijun. Para senkou_a y senkou_b usa 'ichimoku_technical' (en_catalogo false), aunque todas salen de la misma llamada de la línea 35. La PIEZA de montable_spot afirma que falta ese indicador. Tenkan y kijun no dependen del desplazamiento, así que no cambia la señal medida, pero conviene unificar el nombre o justificar la división.",
+      "gravedad": "baja",
+      "fuente_lineas": "35,37-40"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-v32-ichimoku-v32-py.e7de6f78.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:01-04:00",
+  "resolucion": null
+}

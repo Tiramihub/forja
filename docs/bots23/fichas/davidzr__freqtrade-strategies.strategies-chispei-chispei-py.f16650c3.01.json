@@ -1,0 +1,292 @@
+{
+  "nombre": "Chispei: medias SMA 13/25 con tope de momentum",
+  "descripcion": "Compra mientras la SMA de 13 cierres está por encima de la SMA de 25 y el momentum de 21 barras (cierre actual menos el cierre de 21 barras antes, en unidades de precio) es menor que 15. Solo largos, en velas de 4 horas.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "47-52",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "49",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "43",
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 21,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 15,
+          "unidad": "precio"
+        }
+      },
+      {
+        "fuente_lineas": "50",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "41",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "42",
+          "tipo": "indicador",
+          "nombre": "sma",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "56-63",
+    "descripcion": "Vende cuando el momentum de 21 barras es menor que 80 y la SMA 13 está por debajo de la SMA 25.",
+    "parametros": {
+      "umbral_momentum": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "36",
+    "descripcion": "Stop fijo del 32,336 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.32336
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "25-34",
+    "descripcion": "Tabla ROI de ocho escalones por minutos, no monótona.",
+    "parametros": {
+      "0": 0.04,
+      "20": 0.05,
+      "30": 0.05,
+      "60": 0.1,
+      "120": 0.1,
+      "1836": 0.676,
+      "2599": 0.079,
+      "5127": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.32336,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "57-62",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "59",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "43",
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "cierre",
+                "desplazamiento": 21,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 80,
+              "unidad": "precio"
+            }
+          },
+          {
+            "fuente_lineas": "60",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "41",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 13
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "42",
+              "tipo": "indicador",
+              "nombre": "sma",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI de 8 escalones (más de 6), en minutos y fracción: 0 → 0.04, 20 → 0.05, 30 → 0.05, 60 → 0.10, 120 → 0.10, 1836 → 0.676, 2599 → 0.079, 5127 → 0 (líneas 25-34)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41",
+      "nombre": "fastMA timeperiod",
+      "valor": 13,
+      "nota": "SMA rápida sobre el cierre"
+    },
+    {
+      "fuente_lineas": "42",
+      "nombre": "slowMA timeperiod",
+      "valor": 25,
+      "nota": "SMA lenta sobre el cierre"
+    },
+    {
+      "fuente_lineas": "43",
+      "nombre": "mom timeperiod",
+      "valor": 21,
+      "nota": "MOM de TA-Lib: diferencia de cierres"
+    },
+    {
+      "fuente_lineas": "49",
+      "nombre": "umbral mom de compra",
+      "valor": 15,
+      "nota": "En unidades de precio; depende de la escala del par"
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "umbral mom de venta",
+      "valor": 80,
+      "nota": "En unidades de precio"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "stoploss",
+      "valor": -0.32336,
+      "nota": "Valor del fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 41-43 usan SMA y MOM causales, sin desplazamientos negativos ni valores de toda la serie."
+  },
+  "cambios": [
+    "El momentum se expresa como cierre actual menos el cierre de 21 barras antes, que es la definición de MOM en TA-Lib.",
+    "El fichero no fija las opciones de salida por señal; se toman los valores por defecto de freqtrade (señal de salida activa, sin exigir beneficio, margen 0, sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: objetivo ROI de más de 6 escalones (8 en la fuente); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-chispei-chispei-py.f16650c3.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Chispei/Chispei.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "f16650c34f6cf81132cb77b103fe353e9440aae88987d1e6fe78e0866fcf2704",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:56-04:00"
+  }
+}

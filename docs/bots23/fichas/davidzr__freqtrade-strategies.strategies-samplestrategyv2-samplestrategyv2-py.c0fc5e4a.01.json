@@ -1,0 +1,189 @@
+{
+  "nombre": "RSI sale de sobreventa con tendencia Heikin Ashi y TEMA al alza bajo la banda media",
+  "descripcion": "Compra en M5 cuando el RSI(14) cruza hacia arriba el nivel 30, siempre que la tendencia sea positiva, la TEMA(9) no supere la media de Bollinger(20) del precio típico y la TEMA suba respecto a la barra anterior. La tendencia es la diferencia entre las SMA(288) del cierre y de la apertura Heikin Ashi, suavizada dos veces con SMA(5).",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "384-392",
+    "descripcion": "Vende cuando el RSI cruza hacia arriba 70 con la TEMA por encima de la media de Bollinger del precio típico y por debajo de su valor anterior; además hay ROI escalonado y trailing.",
+    "parametros": {
+      "sell_rsi": 70
+    }
+  },
+  "stop": {
+    "fuente_lineas": "51-57",
+    "descripcion": "Stop fijo del 20 % con trailing del 0,5 % que se activa al alcanzar un 1 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "43-47",
+    "descripcion": "ROI mínimo del 4 % al entrar, 2 % a los 30 minutos y 1 % a los 60.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.04
+        },
+        {
+          "minutos": 30,
+          "pct": 0.02
+        },
+        {
+          "minutos": 60,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.01,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (líneas 384-392) no se puede expresar: compara la TEMA con la media de Bollinger calculada sobre el precio típico, que no está en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "60",
+      "nombre": "buy_rsi",
+      "valor": 30,
+      "nota": "default de IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "61,340-341",
+      "nombre": "buy_trend_length",
+      "valor": 288,
+      "nota": "default de IntParameter; periodo de las SMA sobre Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "sell_rsi",
+      "valor": 70,
+      "nota": "default de IntParameter; no hay sell_params"
+    },
+    {
+      "fuente_lineas": "185",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "275",
+      "nombre": "tema_periodo",
+      "valor": 9,
+      "nota": "sobre el cierre"
+    },
+    {
+      "fuente_lineas": "227-229",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "sobre el precio típico, 2 desviaciones; solo se usa la banda media"
+    },
+    {
+      "fuente_lineas": "342",
+      "nombre": "trend_suavizado",
+      "valor": 5,
+      "nota": "dos SMA(5) sucesivas sobre la diferencia de las medias Heikin Ashi"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. El par informativo de 1h se une con merge_informative_pair (línea 129) y no interviene en la entrada; las medias, Heikin Ashi y trend_dir (líneas 335-342) usan datos actuales y pasados, y el único shift es positivo (líneas 370 y 389)."
+  },
+  "cambios": [
+    "Se omite la guarda de datos de volumen mayor que cero (líneas 371 y 390).",
+    "El MACD de 1h y el resto de indicadores calculados que no intervienen en las señales se descartan."
+  ],
+  "ambiguedades": [
+    "Líneas 227-229 y 369: la media de Bollinger se calcula sobre el precio típico, no sobre el cierre, y no se puede expresar con el catálogo; afecta a la entrada y a la salida (línea 388).",
+    "Líneas 335-342 y 367: trend_dir es una doble SMA(5) de la diferencia entre SMA(288) del cierre y de la apertura Heikin Ashi; el vocabulario no permite aplicar medias sobre otras series."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media de Bollinger (SMA) sobre el precio típico. PIEZA: indicador trend_dir (SMA sobre series Heikin Ashi con doble suavizado).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-samplestrategyv2-samplestrategyv2-py.c0fc5e4a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SampleStrategyV2/SampleStrategyV2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c0fc5e4af5d30cc587240161a92dcd96fc877d1adaeffa56271bf98ae9bd13f6",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:05:07-04:00"
+  }
+}

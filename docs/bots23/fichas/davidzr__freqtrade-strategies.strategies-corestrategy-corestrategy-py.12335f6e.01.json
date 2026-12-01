@@ -1,0 +1,197 @@
+{
+  "nombre": "CoreStrategy / BinClucMadSMAv1: unión de rebotes en caída (con SMAOffset)",
+  "descripcion": "Solo largos en M5 con datos de H1. Compra si se cumple al menos una de ocho condiciones: cierre bajo el 97,5 % de la EMA20 con oscilador de Elliott (EMA50 menos EMA200, en % del cierre) alto y RSI<50, o con ese oscilador muy negativo; ruptura bajo Bollinger 40 en tendencia alcista; cierre bajo EMA5 con canal SSL de H1 alcista y RSI muy inferior al de H1; y varias caídas bajo la Bollinger 20 del precio típico con EMA26 sobre EMA12 o RSI de H1 hundido, con filtros de volumen. La subclase BinClucMadSMAv1 usa las mismas condiciones y el mismo stop.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "404-462,1145-1163",
+    "descripcion": "Señal por cierres sobre la banda superior o RSI de H1 alto, más salida personalizada por beneficio y RSI.",
+    "parametros": {
+      "v8_sell_rsi_main": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "29,41-47,1300",
+    "descripcion": "Stop fijo del 22,8 % y trailing; el stop personalizado está desactivado.",
+    "parametros": {
+      "stoploss": -0.228
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "28",
+    "descripcion": "ROI escalonado por minutos.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.228,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.2
+        },
+        {
+          "minutos": 38,
+          "pct": 0.074
+        },
+        {
+          "minutos": 78,
+          "pct": 0.025
+        },
+        {
+          "minutos": 194,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.049,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal no expresable: tres cierres seguidos sobre la banda superior de Bollinger(20, 2) del precio típico, o RSI(14) de H1 mayor que 80 (líneas 508-513, 1145-1163).",
+      "custom_sell: sale con beneficio según escalones de beneficio y RSI, con media de 200 descendente, o por retroceso desde el máximo de la operación (líneas 404-462)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "54-80,1308-1334",
+      "nombre": "condiciones_activas",
+      "valor": "smaoffset 0 y 1; v8 0, 2 y 4; v6 1, 2 y 3",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "55,1102-1104",
+      "nombre": "buy_minimum_conditions",
+      "valor": 1,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "117-119",
+      "nombre": "base_nb_candles_buy",
+      "valor": 20,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "123-125",
+      "nombre": "low_offset",
+      "valor": 0.975,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "137-139",
+      "nombre": "ewo_high",
+      "valor": 5.499,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "134-136",
+      "nombre": "ewo_low",
+      "valor": -19.881,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "rsi_buy",
+      "valor": 50,
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "209-211",
+      "nombre": "buy_rsi_diff",
+      "valor": 50.48,
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; H1 se une con merge_informative_pair (líneas 551-557), el ffill del SSL (1200) es causal y el iloc[-1] de custom_sell (414) es la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 1105)."
+  ],
+  "ambiguedades": [
+    "Varias condiciones activas usan volumen frente a su valor anterior o su media, que no está en el vocabulario; al ser una unión, el árbol entero queda sin escribir (líneas 786-789, 1016-1027, 1046-1052, 1069).",
+    "Bollinger(20, 2) calculada sobre el precio típico, no expresable (líneas 508-513, 799, 1015, 1053, 1070)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre volumen y su media. PIEZA: Bollinger sobre precio típico. PIEZA: indicador canal SSL con ATR en H1. PIEZA: indicador EWO. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-corestrategy-corestrategy-py.12335f6e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/CoreStrategy/CoreStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "12335f6e4b6ddc332987ffd9f108f52b0c95e0f049b1b6b6524a8cedea8ab617",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:33:57-04:00"
+  }
+}

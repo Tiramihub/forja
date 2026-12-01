@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Los 280 minutos de custom_stoploss (línea 213) son una duración desde trade.open_date_utc y no afectan a la señal de entrada; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 128): populate_buy_trend se evalúa sobre velas cerradas, así que 'cierre_barra' es correcto. El order_types 'limit' (línea 135) es la orden de ejecución habitual, no una pendiente en un nivel de señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay ZigZag ni fractales. Los datos H1 se unen con merge_informative_pair (líneas 322-323) y el ffill del SSL (línea 49) solo arrastra valores pasados. Todos los shift y rolling miran hacia atrás, y los .iloc[-1] (líneas 210 y 232) están en las salidas personalizadas. La marca repinta 'no', con su MIRA_FUTURO, es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con buy_params y sell_params (líneas 61-85), que el propio código carga sobre los DecimalParameter con load=True: 0.982, 35, 0.037, 0.01, 0.338, 44.88, 0.01, 35.74, 66.97, 49.29, 0.12, 0.28, 0.36, 0.018, 2.65, 72.45, 45.95 y -0.05. Las citas de uso también se corresponden (363-365, 343-345, 397, 394, 396, 395, 380, 339, 340, 378, 414, 411, 445, 225, 215). buy_dip_threshold_0 no se usa y la ficha lo omite con razón."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos, así que lados_fuente 'largo' es correcto. Los árboles en null están justificados: la ficha explica que Bollinger sobre el precio típico (líneas 289-291) y las condiciones de volumen frente a su media (líneas 364-365 y 411) no caben en el vocabulario, y que los cinco patrones se unen con un O (líneas 422-426). Es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y una justificación cierta, tipo_senal null es aceptable. Las condiciones son estados por vela, unidos con un O."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé la descripción contra el código. Bollinger 40 sobre el cierre con la banda inferior desplazada (líneas 281 y 346), Bollinger 20 típico (líneas 289-291), EMA 12/26/50/200, SMA 5/200, RSI 14, MFI 14, EMA 50/100/200 H1, SMA200 H1, SSL 20 H1 (línea 274), y los rolling de 2, 12, 144 y 24 velas. El shift(16) de una serie H1 fusionada (línea 388) está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv8xho-combinedbinhan.b8c89de7.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:29:59-04:00",
+  "resolucion": null
+}

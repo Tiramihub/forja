@@ -1,0 +1,261 @@
+{
+  "nombre": "BinClucMad: unión de compras por caída bajo Bollinger, MACD, RSI y SSL",
+  "descripcion": "Solo largos en 5 minutos. Compra si se cumple cualquiera de 15 condiciones activas (10 de la familia V9 y 4 de la V6 en el código, más sus variantes). La mayoría buscan un cierre bajo la banda inferior de Bollinger (20, 2, sobre precio típico), un diferencial EMA26−EMA12 amplio o un RSI muy bajo en 5 m o 1 h, a veces con filtro de tendencia por EMA200 de 5 m o 1 h y con condiciones de volumen. Una de ellas compra con el cierre bajo la EMA5, el canal SSL de 1 h alcista, la EMA50 de 1 h sobre la EMA200 y el RSI de 5 m más de 43,276 puntos por debajo del de 1 h.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "88-94,439-465",
+    "descripcion": "Por señal: tres cierres seguidos sobre la banda superior de Bollinger (precio típico) o RSI(14) mayor que 80. La condición sobre la banda media está desactivada por sell_params.",
+    "parametros": {
+      "v8_sell_rsi_main": 80
+    }
+  },
+  "stop": {
+    "fuente_lineas": "34,52,139-176",
+    "descripcion": "Stop fijo del 99 % y stop por código: en pérdidas y pasados 50 minutos puede cerrar según el RSI de 1 h, la EMA200 y la caída frente a la apertura de una vela anterior.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-32",
+    "descripcion": "ROI por tiempo: 3,8 % al entrar, 2,8 % desde 10 min, 1,5 % desde 40 min y 1,8 % desde 180 min.",
+    "parametros": {
+      "0": 0.038,
+      "10": 0.028,
+      "40": 0.015,
+      "180": 0.018
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.038
+        },
+        {
+          "minutos": 10,
+          "pct": 0.028
+        },
+        {
+          "minutos": 40,
+          "pct": 0.015
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.001,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 139-176): stop dinámico que depende del beneficio, del tiempo abierto, del RSI de 1 h, de la EMA200 y de la apertura de una vela anterior.",
+      "La salida por señal usa la banda superior de Bollinger calculada sobre el precio típico (líneas 202,449-458), que no se puede expresar; por eso el árbol de salida larga queda en null, incluida su alternativa de RSI mayor que 80 (líneas 459-460)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "119",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.99,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "122",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "123",
+      "nombre": "buy_volume_drop_1",
+      "valor": 4,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "126",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "127",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "130",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "131",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "132",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "134",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "135",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "137",
+      "nombre": "v8_sell_rsi_main",
+      "valor": 80,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "91",
+      "nombre": "v9_sell_condition_0_enable",
+      "valor": false,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "116",
+      "nombre": "v8_sell_condition_0_enable",
+      "valor": true,
+      "nota": "no está en sell_params; default del parámetro"
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "v8_sell_condition_1_enable",
+      "valor": true,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "68-87",
+      "nombre": "buy_conditions_enable",
+      "valor": true,
+      "nota": "de buy_params: activas v9 1-10 y v6 0-3; v9_0 en false y v6_4 sin bloque de código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en las señales; el par de 1 h se une con merge_informative_pair (línea 226), el ffill del canal SSL (línea 18) solo arrastra el pasado y el iloc negativo de la línea 157 está en el stop por código, sobre velas ya disponibles."
+  },
+  "cambios": [
+    "Las guardas volume > 0 son de datos y se omiten.",
+    "La columna llamada sma_5 es en realidad una EMA(5) (línea 216)."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico y no sobre el cierre (líneas 202-205): no se pueden expresar.",
+    "Muchas condiciones de entrada comparan el volumen con el anterior o con su media de 30 velas (líneas 206,243-246,300-303,379-380,395): el volumen no está en el vocabulario y, al unirse todas con O (línea 435), el árbol largo completo queda en null.",
+    "El canal SSL de 1 h (líneas 11-21,193-196) no está en el catálogo.",
+    "En custom_stoploss, si el desplazamiento calculado es 0, iloc[-0] toma la primera vela del dataframe y no la actual (líneas 155-157)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen y su media móvil. PIEZA: Bollinger sobre el precio típico. PIEZA: indicador SSL Channels. PIEZA: stop personalizado por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-binclucmad-binclucmad-py.e1b3d4cb.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BinClucMad/BinClucMad.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "e1b3d4cbe60daeaa93298053383638630b0fbc7943681731041fedd384548997",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:01-04:00"
+  }
+}

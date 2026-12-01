@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal salvo timeframe = '5m' (línea 28). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 45-53), sin custom_entry_price ni órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.MACD, ta.EMA y qtpylib.crossed_above/crossed_below (líneas 32-40, 48, 58) solo usan la vela actual y las anteriores. No hay shift negativo ni indicadores que miren al futuro. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "EMA_LONG_TERM = 200 (línea 13). ta.MACD(dataframe) sin argumentos (línea 32) toma los valores por defecto de TA-Lib 12/26/9. stoploss = -0.25 (línea 25). Coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin can_short ni enter_short (líneas 45-63). lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossed_above de macd sobre macdsignal (línea 48) es un evento, combinado con el estado close > ema_200 con '>' estricto (línea 49). tipo_senal 'evento', cruza_arriba y mayor son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "MACD 12/26/9 con buffer 'macd' como línea y 'macdsignal' como señal (líneas 33-34). EMA 200 sobre el cierre por defecto (líneas 38-40). Desplazamiento 0 en la vela cerrada y temporalidad base M5 (línea 28). Todo coincide."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macd-ema-macd-ema-py.31b93794.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:07:38-04:00",
+  "resolucion": null
+}

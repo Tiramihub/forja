@@ -1,0 +1,329 @@
+{
+  "nombre": "Stavix2: cruce Kijun sobre Tenkan con precio sobre la nube",
+  "descripcion": "Compra en velas de 1 minuto cuando el cierre está por encima de las dos líneas de la nube Ichimoku y, en esa vela, la Kijun (350) cruza hacia arriba la Tenkan (200). La nube usa un periodo de 150 para su segunda línea y un desplazamiento de 75. Sale por señal con el cierre bajo ambas líneas de la nube y la Tenkan cruzando por encima de la Kijun.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "28-30",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "28",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "16,19",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 200,
+            "base_line_periods": 350,
+            "laggin_span": 150,
+            "displacement": 75
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "29",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "16,20",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 200,
+            "base_line_periods": 350,
+            "laggin_span": 150,
+            "displacement": 75
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "30",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "16,18",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 200,
+            "kijun": 350,
+            "senkou": 150
+          },
+          "salida": "kijun",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "16-17",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 200,
+            "kijun": 350,
+            "senkou": 150
+          },
+          "salida": "tenkan",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "35-42",
+    "descripcion": "Señal de venta: cierre bajo ambas líneas de la nube y Tenkan cruzando por encima de la Kijun.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "11",
+    "descripcion": "Stop fijo del 10 %.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "8-10",
+    "descripcion": "ROI del 15 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.15
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.15
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "38-40",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "38",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "16,19",
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 200,
+                "base_line_periods": 350,
+                "laggin_span": 150,
+                "displacement": 75
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "39",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "16,20",
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 200,
+                "base_line_periods": 350,
+                "laggin_span": 150,
+                "displacement": 75
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "40",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "16-17",
+              "tipo": "indicador",
+              "nombre": "ichimoku",
+              "en_catalogo": true,
+              "parametros": {
+                "tenkan": 200,
+                "kijun": 350,
+                "senkou": 150
+              },
+              "salida": "tenkan",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "16,18",
+              "tipo": "indicador",
+              "nombre": "ichimoku",
+              "en_catalogo": true,
+              "parametros": {
+                "tenkan": 200,
+                "kijun": 350,
+                "senkou": 150
+              },
+              "salida": "kijun",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "16",
+      "nombre": "conversion_line_period",
+      "valor": 200,
+      "nota": "periodo de la Tenkan"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "base_line_periods",
+      "valor": 350,
+      "nota": "periodo de la Kijun"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "laggin_span",
+      "valor": 150,
+      "nota": "periodo de la segunda línea de la nube (senkou B)"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "displacement",
+      "valor": 75,
+      "nota": "desplazamiento de la nube"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la línea 21 guarda chikou_span, que en la librería technical es el cierre desplazado hacia atrás (mira el futuro), pero ni la entrada ni la salida la usan (líneas 28-30 y 38-40); las líneas de la nube se desplazan desde el pasado."
+  },
+  "cambios": [
+    "La salida por señal se toma como activa y sin exigir beneficio: el fichero no define use_sell_signal ni sell_profit_only y se asumen los valores por defecto de la clase base de freqtrade."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador de nube Ichimoku (senkou A y B) de la librería technical con desplazamiento configurable (75), distinto del periodo de la Kijun; es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-stavix2-stavix2-py.64547b0d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Stavix2/Stavix2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "64547b0d8bbb600b753db59451f76bb26f304e133102bc5e155b39e5336f9e4f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:05:40-04:00"
+  }
+}

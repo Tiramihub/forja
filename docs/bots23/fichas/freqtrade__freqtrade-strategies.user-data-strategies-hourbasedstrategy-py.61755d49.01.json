@@ -1,0 +1,236 @@
+{
+  "nombre": "Entrada por franja horaria (HourBasedStrategy)",
+  "descripcion": "Marca compra en toda vela de 1 hora cuya hora de apertura está en la franja configurada. Con los valores por defecto del código (de 4 a 24, ambos incluidos) equivale a cualquier hora desde las 4 hasta las 23. No usa precios ni indicadores. La franja de salida por defecto va de 22 a 21, un intervalo vacío que nunca se cumple.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "54-57,86,92",
+    "op": "mayor_igual",
+    "a": {
+      "fuente_lineas": "86,92",
+      "tipo": "hora",
+      "hora": null,
+      "minuto": null,
+      "zona_horaria": "utc"
+    },
+    "b": {
+      "fuente_lineas": "54-57",
+      "tipo": "hora",
+      "hora": 4,
+      "minuto": 0,
+      "zona_horaria": "utc"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "60-63,98-103",
+    "descripcion": "Señal de salida cuando la hora está entre 22 y 21 (intervalo vacío con los valores por defecto, nunca se activa); además hay tabla de ROI y stop fijo.",
+    "parametros": {
+      "sell_hour_min": 22,
+      "sell_hour_max": 21
+    }
+  },
+  "stop": {
+    "fuente_lineas": "74",
+    "descripcion": "Stop fijo del 10 % bajo la entrada.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "66-71",
+    "descripcion": "ROI escalonado: 52,8 % al entrar, 11,3 % desde el minuto 169, 8,9 % desde el 528 y 0 % desde el 1837.",
+    "parametros": {
+      "0": 0.528,
+      "169": 0.113,
+      "528": 0.089,
+      "1837": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.528
+        },
+        {
+          "minutos": 169,
+          "pct": 0.113
+        },
+        {
+          "minutos": 528,
+          "pct": 0.089
+        },
+        {
+          "minutos": 1837,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "60-63,101",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "62,101",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "86,101",
+              "tipo": "hora",
+              "hora": null,
+              "minuto": null,
+              "zona_horaria": "utc"
+            },
+            "b": {
+              "fuente_lineas": "62",
+              "tipo": "hora",
+              "hora": 22,
+              "minuto": 0,
+              "zona_horaria": "utc"
+            }
+          },
+          {
+            "fuente_lineas": "61,101",
+            "op": "menor_igual",
+            "a": {
+              "fuente_lineas": "86,101",
+              "tipo": "hora",
+              "hora": null,
+              "minuto": null,
+              "zona_horaria": "utc"
+            },
+            "b": {
+              "fuente_lineas": "61",
+              "tipo": "hora",
+              "hora": 21,
+              "minuto": 0,
+              "zona_horaria": "utc"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [
+    "SHIB/USDT",
+    "SAND/USDT",
+    "KDA/USDT",
+    "BTC/USDT",
+    "DOGE/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "zona_horaria": "utc",
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "54-57,79",
+      "nombre": "buy_hour_min",
+      "valor": 4,
+      "nota": "De buy_params, que pisa el default 1 del IntParameter"
+    },
+    {
+      "fuente_lineas": "54-57,80",
+      "nombre": "buy_hour_max",
+      "valor": 24,
+      "nota": "De buy_params, que pisa el default 0; 24 no es una hora posible, así que el límite superior no restringe"
+    },
+    {
+      "fuente_lineas": "60-63,82",
+      "nombre": "sell_hour_min",
+      "valor": 22,
+      "nota": "De sell_params, que pisa el default 1"
+    },
+    {
+      "fuente_lineas": "60-63,83",
+      "nombre": "sell_hour_max",
+      "valor": 21,
+      "nota": "De sell_params, que pisa el default 0"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; solo se usa la hora de la fecha de cada vela (línea 86), sin datos posteriores."
+  },
+  "cambios": [
+    "La franja de entrada de 4 a 24 se escribe como hora mayor o igual que 4, porque la hora máxima posible es 23.",
+    "La salida por señal se transcribe tal cual (desde 22 y hasta 21), aunque con esos valores nunca se cumple; en la práctica se sale por ROI o stop."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-hourbasedstrategy-py.61755d49.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/HourBasedStrategy.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "61755d49c46b3037c102f60de30841910472b6da06e9b578882b3dfc125b9ccc",
+    "primer_commit": "2022-07-10T09:44:41Z",
+    "ultimo_commit": "2022-07-10T09:44:41Z",
+    "fecha_publicacion": "2022-07-10T09:44:41Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:11:40-04:00"
+  }
+}

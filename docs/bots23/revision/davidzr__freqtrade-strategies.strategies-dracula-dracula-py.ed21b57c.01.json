@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni populate_indicators (152-169), ni populate_buy_trend (172-204), ni custom_sell (206-233), que recibe current_time pero no lo usa. zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend sobre velas cerradas y la señal se ejecuta a mercado en la vela siguiente; no hay órdenes limit o stop en un nivel. 'cierre_barra' es correcto, y la guarda de volumen omitida (178, 192) está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "isSupport e isResistance miran la fila i+1 (70-71, 76-77). La entrada lee el soporte con shift(2) (174, 181, 195), así que solo usa la fila t-1, ya cerrada en t. Las dos últimas filas se rellenan arrastrando el nivel (92-93), lo que no afecta a la fila t-2 que se lee. bollinger_lband_indicator (157-158) no mira el futuro. La dependencia del soporte respecto al inicio de los datos está declarada en ambiguedades. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_bbt vale 0.035: buy_params (116) pisa el default 0.023 (137-138), y la nota lo declara. Bollinger window=20 (153-158), EMA 150 (161), CMF 20 (165) y el factor 1.07 con 10 velas (175) coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (187-189, 200-202) y no hay lógica de cortos ni can_short. lados_fuente 'largo' es correcto; los árboles a null quedan justificados por el soporte con estado y el Bollinger sobre mínimos, ambos declarados y ciertos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha explica por qué no cabe en el vocabulario (soporte por bucle con estado, líneas 81-94, y bandas sobre mínimos, líneas 157-158). La explicación es cierta. Los operadores de la descripción (>= soporte en 181 y 195, > en 179, 185 y 198, < en 182 y 196) están bien recogidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Variante 1: perforación, vela bajista, EMA y cierre en la vela anterior (180, 182, 184); soporte en shift 2 (181); CMF, vela alcista y bbt en la vela actual. Variante 2: perforación y apertura en la vela actual (194-195) y EMA en la anterior (196). La protección es rolling(10) incluyendo la vela actual (175). bb_bbt usa las bandas sobre el cierre (153-154, 159). Todo coincide con la descripción."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-dracula-dracula-py.ed21b57c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:00:24-04:00",
+  "resolucion": null
+}

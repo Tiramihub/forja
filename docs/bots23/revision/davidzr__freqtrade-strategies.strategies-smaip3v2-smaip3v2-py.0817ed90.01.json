@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: current_time llega como argumento en confirm_trade_exit (línea 87) pero no se usa. Es correcto que zona_horaria sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Hay process_only_new_candles = True (línea 74) y las señales son columnas vectorizadas del dataframe en populate_buy_trend (líneas 130-139). La decisión se toma al cierre de la vela y no hay órdenes pendientes. 'cierre_barra' es correcto, y la omisión de volume > 0 está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa EMA, SMA y shift(12)/shift(6) hacia atrás (líneas 100-101, 107-108, 113-116), sin indicadores que repinten. El iloc[-1] de la línea 90 está en confirm_trade_exit y apunta a la última vela analizada, que ya está cerrada. repinta = 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados: base_nb_candles_buy 18 (línea 28), low_offset 0.968 (línea 30), buy_trigger SMA (línea 29), EMA 50 y 200 (líneas 100-101). Los umbrales 0.13 y 0.075 (líneas 31-32) salen de buy_params, que freqtrade carga y que pisa los default 0.200 y 0.072 de las líneas 58-59. La ficha lo anota en cada parámetro y el valor efectivo es el correcto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend con 'buy' (línea 139), sin can_short ni cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las cinco condiciones son posiciones relativas que se mantienen (líneas 132-135), sin cruces, así que 'estado' es correcto. Operadores comprobados: '>' de las líneas 132-133 como mayor; '<' de la línea 135 como menor; pair_is_bad < 1 con '>=' en las líneas 113-116, cuya negación es '<' en ambos umbrales, como menor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 50 y EMA 200 sobre el cierre sin desplazamiento. SMA 18 (ta.SMA por defecto sobre el cierre, línea 107) por 0.968. open.shift(12) y open.shift(6) como desplazamientos 12 y 6 frente al cierre actual (líneas 113-116). Temporalidad 5m (línea 68). Todo coincide."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaip3v2-smaip3v2-py.0817ed90.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:23:54-04:00",
+  "resolucion": null
+}

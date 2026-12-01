@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Solo custom_stoploss y custom_sell usan current_time y open_date_utc, y lo hacen para medir duraciones (líneas 582, 625, 637-645), no la hora del día. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 87) y populate_buy_trend trabaja sobre velas cerradas. No hay órdenes pendientes: order_types 'buy' es 'market' (línea 94). ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Declarado. La banda bb_lowerband del marco H1 se calcula con el precio típico del dataframe de M5 y se asigna por índice al dataframe de H1 (líneas 764-767). El bloque 10 la usa (línea 1127). La ficha lo marca 'duda' con MIRA_FUTURO y lo recoge en ambiguedades. Los demás indicadores (EMA, RSI, MACD, BB sobre velas cerradas, merge_informative_pair en la línea 892) no repintan."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con buy_params (líneas 103-144). freqtrade carga ese diccionario de la propia clase (load=True), y sus valores sustituyen a los default de DecimalParameter (por ejemplo, safe_1 0.931 frente a 0.989 en la línea 174). Es un valor del propio código, no de un .set. Las notas de bloque son correctas: safe_1 en el bloque 1, línea 977; rsi_1h_4 en los bloques 9 y 10, líneas 1111 y 1126; macd_1 en los bloques 5 y 7, líneas 1046 y 1082. buy_volume_drop_2 no se usa y su omisión es correcta."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo genera 'buy' (líneas 1139-1143) y no tiene cortos. Coincide con lados_fuente 'largo'. Los árboles son null y la explicación es cierta: hay condiciones de volumen y su media de 48 velas, y Bollinger sobre el precio típico (líneas 820-823, 916-918 y siguientes), que no caben en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol es null, y la razón dada (vocabulario insuficiente) es cierta. Esos árboles mezclan estados y giros de una vela, por ejemplo hist.shift(2) < 0 y hist > 0 en las líneas 1129-1130, o close.shift() < bb_middleband.shift() y close > bb_middleband en las líneas 946-947."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que revisar. La descripción coincide con el código: BB(20,2) del precio típico (línea 820), media de volumen de 48 velas (línea 825), MACD(12,26,9) (línea 828), EMA 12/26/200 en M5 (líneas 845-852), EMA200 y RSI 14 en H1 (líneas 777 y 784), y 13 bloques (0 a 12) unidos con OR (línea 1141)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "Faltan dos detalles del custom_stoploss. El stop de 0.01 es relativo al precio actual y solo se aplica si el precio cayó por debajo de la apertura de una vela pasada (factor 1.032 si esa vela cerró sobre la EMA200, 1.014 en general). Además, si hay IndexError, el stop pasa a 0.1. No afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "647-664"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz0407ho-bigz0407ho-py.d5d4fc34.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:23:22-04:00",
+  "resolucion": null
+}

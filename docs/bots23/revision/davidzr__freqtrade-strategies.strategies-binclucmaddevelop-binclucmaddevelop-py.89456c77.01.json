@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es open_date_utc dentro de custom_stoploss (línea 230), que no actúa porque use_custom_stoploss es falso (línea 54). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 56) y señales vectorizadas en populate_buy_trend sobre velas cerradas. No hay órdenes pendientes en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los shift son positivos. El ffill de hlv en SSLChannels (línea 23) solo arrastra valores pasados. La fusión de H1 usa merge_informative_pair (línea 372). Los iloc de custom_sell y custom_stoploss (líneas 240, 270) son ajenos a la entrada o están inactivos. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra su línea: dip_threshold_1/2/3 = 0.12/0.28/0.36 (118-120); bb40 = 0.031/0.021/0.264 (121-123); rsi_diff = 50.48 (126); volume_1 = 2.0 y ema_open_mult_1 = 0.02 (131-132); safe_1/2 = 0.99/0.982 (173-174); pump 0.4 y drop 4 (175-176); rsi_1h_2 = 15.0 (178); rsi_3 = 14.2 (183); macd_1/2 = 0.02/0.03 (184-185); buy_minimum_conditions = 1 (62, 187). El conjunto de condiciones activas coincide con buy_params (líneas 65-84): 3 de v6, 3 de v8 y 6 de v9."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y señal de venta de cierre (líneas 379-762). No hay cortos, así que lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null con una explicación cierta. Las condiciones activas dependen del volumen (en Y y en O, p. ej. líneas 657-660 y 674-677) y de Bollinger sobre precio típico (línea 345), fuera del vocabulario. Está declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que revisar (null justificado). Revisé las citas de las ambigüedades: las líneas de volumen 514, 529-530, 543-544, 558, 580-581, 592, 603-604, 658-662, 675-676 y 688 corresponden exactamente a las condiciones activas; Bollinger de precio típico en 345-348; SSL de H1 en 17-26, 329-331 y 451."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Faltan en la lista las constantes fijas de las condiciones v6 activas: 0.975 × bb_lowerband y rsi_1h < 15 en v6_1, volumen × 4 en v6_1/2/3, y 0.02 / 0.03 sobre la apertura en v6_2/v6_3. Faltan también los periodos de ventana (EMA 12/26/50/200, BB 20/40, máximos de aperturas de 2/12/144). Con el árbol en null no cambia la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "656,661,662,672,675,686,688,338,345,353-356,409,413,463"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-binclucmaddevelop-binclucmaddevelop-py.89456c77.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:18-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,192 @@
+{
+  "nombre": "GodStraNew40: SMA normalizadas con mínimo y máximo de toda la serie",
+  "descripcion": "Compra en H4 cuando se cumplen a la vez tres condiciones sobre medias simples del cierre, cada una reescalada a 0-1 con el mínimo y el máximo de toda la serie cargada: la SMA(15) reescalada es menor que 0,2; la SMA(100) reescalada supera a la SMA(12) reescalada; y la SMA(110) reescalada supera a la SMA(5) reescalada. El reescalado usa datos futuros respecto a cada barra.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "302-310,387-446,468-481,604-650",
+    "descripcion": "Señal de venta con tres condiciones simultáneas: cruce a la baja de la SMA(5) reescalada bajo la SMA(100) reescalada; entrada en tendencia alcista de la SMA(5) frente a su media de 4 barras reescalada; y SMA(12) casi igual a su media de 4 barras reescalada. En las dos últimas el código sobrescribe la media con su valor sin reescalar y la compara con una serie en escala 0-1.",
+    "parametros": {
+      "sell_operator0": "CB",
+      "sell_operator1": "CUT",
+      "sell_operator2": "OT",
+      "TREND_CHECK_CANDLES": 4
+    }
+  },
+  "stop": {
+    "fuente_lineas": "536",
+    "descripcion": "Stop del 100 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -1
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal no expresable: compara medias reescaladas con el mínimo y máximo de toda la serie y, en dos condiciones, una media en precio sin reescalar con otra en escala 0-1 (líneas 251-253, 302-310, 387-446, 604-650)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "456",
+      "nombre": "buy_indicator0",
+      "valor": "SMA-15",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "453",
+      "nombre": "buy_crossed_indicator0",
+      "valor": "SMA-5",
+      "nota": "De buy_params; el operador <R no lo usa en la comparación"
+    },
+    {
+      "fuente_lineas": "459",
+      "nombre": "buy_operator0",
+      "valor": "<R",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "462",
+      "nombre": "buy_real_num0",
+      "valor": 0.2,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "457",
+      "nombre": "buy_indicator1",
+      "valor": "SMA-100",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "460",
+      "nombre": "buy_operator1",
+      "valor": ">",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "454",
+      "nombre": "buy_crossed_indicator1",
+      "valor": "SMA-12",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "458",
+      "nombre": "buy_indicator2",
+      "valor": "SMA-110",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "461",
+      "nombre": "buy_operator2",
+      "valor": ">",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "455",
+      "nombre": "buy_crossed_indicator2",
+      "valor": "SMA-5",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "536",
+      "nombre": "stoploss",
+      "valor": -1,
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "538",
+      "nombre": "timeframe",
+      "valor": "4h",
+      "nota": "Atributo de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: líneas 251-253, aplicadas en 282-300: cada media se reescala con el mínimo y el máximo de toda la serie, incluidas barras posteriores a la de la señal."
+  },
+  "cambios": [
+    "La condición inicial de volumen mayor que 10 (línea 326) queda sustituida por la de cada operador y no se aplica."
+  ],
+  "ambiguedades": [
+    "La entrada compara medias reescaladas con el mínimo y el máximo de toda la serie (líneas 251-253, 282-290, 337-374); no cabe en el vocabulario y depende del tramo de datos cargado.",
+    "El fichero no define minimal_roi (líneas 483-538); si existe, vendría de la configuración, que no consta."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: normalización mínimo-máximo sobre toda la serie (mira el futuro). PIEZA: salida por señal con series reescaladas y mezcla de escalas.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-godstranew40-godstranew40-py.025eaa29.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/GodStraNew40/GodStraNew40.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "025eaa29d44b69e29285ac796514dd34b2cf43073852689cb8e602717531bb03",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:38:16-04:00"
+  }
+}

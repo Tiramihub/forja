@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo fija timeframe '5m' (línea 132). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula las señales vectorizadas sobre velas cerradas (populate_buy_trend, líneas 178-198). process_only_new_candles=False (línea 141) solo recalcula más a menudo y no introduce la vela en formación. No hay órdenes pendientes. 'cierre_barra' es correcto; la guarda de volumen omitida está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "CCI, RSI y KAMA de talib son causales (líneas 160-173). El único shift() de las líneas 170 y 174 es positivo, es decir, hacia atrás, y además alimenta la pendiente, que no se usa. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con buy_params y sell_params: cci-limit 198 y cci-period 18 (88-89), KAMA 46/11 (90-91), venta KAMA 41/5 (103-104), sell_profit_offset 0.01 (137) y startup 72 (145). Los valores rapida 2 y lenta 30 son los fijos internos de ta.KAMA, que solo recibe timeperiod."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columnas 'buy' y 'sell' en una estrategia de interfaz 2 sin can_short (líneas 196 y 218). Solo largo; entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Aunque el trigger se llama 'cross', la línea 186 es una comparación de estado (buy-kama-short > buy-kama-long), igual que CCI > 198 en la línea 184. tipo_senal 'estado' y los operadores 'mayor' estrictos son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "CCI con periodo de buy_params (línea 160) y KAMA corta y larga con 11 y 46 (líneas 168-169). Desplazamiento 0 sobre la vela cerrada y temporalidad la del timeframe base. La salida usa KAMA 5 y 41 (líneas 172-173). Las citas de líneas corresponden."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-kamaccirsi-kamaccirsi-py.85f30514.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:57-04:00",
+  "resolucion": null
+}

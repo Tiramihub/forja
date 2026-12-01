@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: solo velas de 1m (línea 13) y comparaciones de precio e indicadores (líneas 28-30 y 38-40). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada (populate_buy_trend, líneas 25-33), que decide con velas cerradas. No hay órdenes pendientes ni uso de Bid/Ask, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "chikou_span (línea 21) es el cierre desplazado hacia atrás y mira el futuro, pero ni la entrada (28-30) ni la salida (38-40) lo usan. Senkou A y B se desplazan hacia delante desde datos pasados. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con la línea 16: conversion_line_period=200, base_line_periods=350, laggin_span=150 y displacement=75. También el ROI {'0': 0.15} (líneas 8-10) y el stoploss -0.10 (línea 11)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 32) y 'sell' como cierre de largos (línea 42). No hay cortos, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(kijun_sen, tenkan_sen) en la línea 30 es un cruce en la barra (evento) y está bien orientado: la Kijun cruza hacia arriba a la Tenkan. Las comparaciones estrictas '>' de las líneas 28-29 se recogen como 'mayor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Tenkan 200 y Kijun 350 salen de la línea 16 y no dependen del desplazamiento. Senkou A y B (líneas 19-20) toman los parámetros de la nube con displacement 75. Todos los desplazamientos 0 corresponden a la vela cerrada actual y la temporalidad es M1 (línea 13)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA describe la nube con 'desplazamiento configurable (75)'. En la librería technical (implementación que conozco, no incluida en el mensaje), senkou_span_a/b se desplazan displacement-1 barras, es decir 74. Convendría que la pieza lo precisara para que la implementación reproduzca exactamente la nube de la fuente.",
+      "gravedad": "baja",
+      "fuente_lineas": "16,19-20"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-stavix2-stavix2-py.64547b0d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:25:38-04:00",
+  "resolucion": null
+}

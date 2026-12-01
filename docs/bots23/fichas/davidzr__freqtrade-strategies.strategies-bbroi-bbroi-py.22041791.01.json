@@ -1,0 +1,192 @@
+{
+  "nombre": "BbRoi: precio entre banda media y superior de Bollinger con filtro de tendencia por EMA",
+  "descripcion": "Solo largos. Marca compra cuando el cierre está por encima de la banda media y por debajo de la banda superior de Bollinger (20 periodos, 2 desviaciones, sobre el precio típico), además por encima de las EMA de 9 y de 200, y con la EMA de 20 por encima de la de 200. Es una situación que se mantiene, evaluada al cierre de cada vela de 15 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "70-79",
+    "descripcion": "Vende si el RSI(14) supera 75, o si a la vez el cierre cae por debajo del 97 % de la banda media (sobre precio típico) y la vela es bajista. La conjunción tiene precedencia sobre la disyunción.",
+    "parametros": {
+      "rsi_periodo": 14,
+      "rsi_umbral": 75,
+      "factor_banda_media": 0.97
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20-26",
+    "descripcion": "Stop fijo del 23,701 % y stop dinámico de 1,007 % que se activa al alcanzar 1,821 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.23701,
+      "trailing_stop_positive": 0.01007,
+      "trailing_stop_positive_offset": 0.01821
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "12-17",
+    "descripcion": "ROI escalonado por minutos: 17,552 % al inicio, 11,466 % desde el 53, 6,134 % desde el 226 y 0 desde el 400.",
+    "parametros": {
+      "0": 0.17552,
+      "53": 0.11466,
+      "226": 0.06134,
+      "400": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.23701,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.17552
+        },
+        {
+          "minutos": 53,
+          "pct": 0.11466
+        },
+        {
+          "minutos": 226,
+          "pct": 0.06134
+        },
+        {
+          "minutos": 400,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01007,
+      "activar_pct": 0.01821,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos (líneas 70-79) usa la banda media de Bollinger calculada sobre el precio típico, que no se puede expresar en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "42",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Solo se usa en la salida"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "ema_rapida",
+      "valor": 9,
+      "nota": "EMA sobre el cierre"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "ema_media",
+      "valor": 20,
+      "nota": "EMA sobre el cierre"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "ema_lenta",
+      "valor": 200,
+      "nota": "EMA sobre el cierre"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Bollinger sobre el precio típico"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; RSI, EMA y Bollinger móvil (líneas 42-53) solo usan la vela actual y las anteriores, sin desplazamientos negativos ni ventanas centradas."
+  },
+  "cambios": [
+    "La fuente pide el stop como orden limit colocada en el exchange (líneas 34-39); es un detalle de ejecución que no cambia el nivel del stop."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger de la entrada (líneas 50-53, usadas en 60-61) se calculan sobre el precio típico y no sobre el cierre: no se pueden expresar con el vocabulario, así que el árbol de entrada queda sin escribir."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger (banda media y superior) sobre el precio típico; es la única pieza que falta, usada en la entrada y en la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbroi-bbroi-py.22041791.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BbRoi/BbRoi.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2204179171867e3893c9a61eaa7c4a6e438ec214c617f389d95a99fde4d289ef",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:18-04:00"
+  }
+}

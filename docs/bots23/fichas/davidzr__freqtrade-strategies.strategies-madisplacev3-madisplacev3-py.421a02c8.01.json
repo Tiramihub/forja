@@ -1,0 +1,437 @@
+{
+  "nombre": "MADisplaceV3: caída bajo SMA desplazada en tendencia alcista H1",
+  "descripcion": "En M5 compra cuando el cierre está por debajo del 96 % de la SMA(15), el RSI(4) es menor que 35, el RSI(20) baja respecto a la barra anterior y en H1 la EMA(20) está por encima de la EMA(25).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "157-169",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "26,119,159",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "25,118",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "119",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "161",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "23,117",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 4
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "24",
+          "tipo": "constante",
+          "valor": 35,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "101-103,163,200-208",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "20,98",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 20
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "21,99",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "165",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "121",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "17,121",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 15
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "18",
+            "tipo": "constante",
+            "valor": 0.96,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "181-194",
+    "descripcion": "Sale si en H1 la EMA rápida no supera a la lenta, si el cierre supera la SMA(20) por 1,01 o si cruza hacia abajo la SMA(30) por 0,995.",
+    "parametros": {
+      "ma_upper_length": 20,
+      "ma_upper_offset": 1.01,
+      "ma_middle_1_length": 30,
+      "ma_middle_1_offset": 0.995
+    }
+  },
+  "stop": {
+    "fuente_lineas": "57-62,107-113",
+    "descripcion": "Stop fijo del 20 %, trailing del 1 % tras alcanzar un 2,5 % y stop personalizado que se ciñe en operaciones perdedoras de más de 35 minutos.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.025
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "55",
+    "descripcion": "ROI del 100 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.025,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "181-194",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "184",
+            "op": "no",
+            "arg": {
+              "fuente_lineas": "101-103",
+              "op": "mayor",
+              "a": {
+                "fuente_lineas": "98",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 20
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "b": {
+                "fuente_lineas": "99",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 25
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "186",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "123",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "32,123",
+                "tipo": "indicador",
+                "nombre": "sma",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 20
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "33",
+                "tipo": "constante",
+                "valor": 1.01,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "188",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "122",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "30,122",
+                "tipo": "indicador",
+                "nombre": "sma",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 30
+                },
+                "salida": "valor",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "31",
+                "tipo": "constante",
+                "valor": 0.995,
+                "unidad": "ninguna"
+              }
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo: si la pérdida supera el 4 % y la operación lleva más de 35 minutos abierta, coloca un stop al 1 % del precio actual; en otro caso devuelve -0.99 (líneas 79 y 107-113)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "17,39",
+      "nombre": "ma_lower_length",
+      "valor": 15,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "18,40",
+      "nombre": "ma_lower_offset",
+      "valor": 0.96,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "20,42",
+      "nombre": "informative_fast_length",
+      "valor": 20,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "21,43",
+      "nombre": "informative_slow_length",
+      "valor": 25,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "23,45",
+      "nombre": "rsi_fast_length",
+      "valor": 4,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "24,46",
+      "nombre": "rsi_fast_threshold",
+      "valor": 35,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "25,47",
+      "nombre": "rsi_slow_length",
+      "valor": 20,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "26,48",
+      "nombre": "rsi_slow_confirmation",
+      "valor": 1,
+      "nota": "de buy_params; una sola barra de descenso"
+    },
+    {
+      "fuente_lineas": "30,50",
+      "nombre": "ma_middle_1_length",
+      "valor": 30,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "31,51",
+      "nombre": "ma_middle_1_offset",
+      "valor": 0.995,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "32,52",
+      "nombre": "ma_upper_length",
+      "valor": 20,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "33,53",
+      "nombre": "ma_upper_offset",
+      "valor": 1.01,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": "temporalidad del filtro de tendencia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; los datos H1 se unen con merge_informative_pair (líneas 200-201) y solo se usa shift hacia atrás (línea 119)."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 en entrada y salida (líneas 167 y 192)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (custom_stoploss dependiente de la pérdida y del tiempo abierto); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-madisplacev3-madisplacev3-py.421a02c8.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MADisplaceV3/MADisplaceV3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "421a02c82cad7cd971de08772dcf372f27c60e43081f05c8a50949eb1401d907",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:42:32-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con temporalidades (5m, 30m, 1h) en las líneas 44, 54-55, 64, 71, 80 y 88, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 46) y las señales se calculan por vectores en populate_entry_trend y populate_exit_trend sobre velas cerradas. Hay entrada a mercado con enter_long (línea 122), sin órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay RSI de TA-Lib (líneas 57, 66, 73, 82, 90 y 95), sin desplazamientos negativos. Los datos de 30m, 1h y de otros pares entran por el decorador informative, que alinea solo velas superiores ya cerradas. repinta no, con su MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno contra el código. Periodos RSI: 14 en las líneas 57, 66, 73 y 95; 4 en la 82; 2 en la 90. Umbrales: 35 (línea 104), 50 (106), 40 (108), 30 (110), 40 (112), 40 (114) y 30 (116). Salidas: stoploss -0.1 (línea 30), ROI {0: 0.2} (líneas 25-27) y umbral de salida 70 (línea 130). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asignan enter_long (línea 122) y exit_long (línea 136) y no hay lado corto. lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada queda en null y la ficha lo justifica: la entrada usa RSI de BTC/{stake} y ETH/BTC (líneas 104-110), que el vocabulario no puede expresar. La explicación es cierta y está declarada en ambiguedades. En la salida, rsi_less == False equivale a rsi >= rsi_1h (líneas 97 y 132), y el operador mayor_igual está bien elegido."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "En el árbol de salida, el RSI(14) del par en M5 tiene desplazamiento 0 (línea 95) y el RSI(14) en H1 sale del decorador informative('1h') (líneas 55-58). Se compara con > 70 (línea 130) y con >= frente a rsi_1h (líneas 97 y 132). Las temporalidades y las citas son correctas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "simbolos",
+      "detalle": "BTC/{stake} y ETH/BTC son pares de referencia informativos. La estrategia opera cualquier par de la lista blanca de la configuración, no esos dos. Ponerlos en simbolos puede leerse como si fueran los activos operados.",
+      "gravedad": "baja",
+      "fuente_lineas": "64,71,100-122"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-multi-tf-py.eb182eae.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:28:44-04:00",
+  "resolucion": null
+}

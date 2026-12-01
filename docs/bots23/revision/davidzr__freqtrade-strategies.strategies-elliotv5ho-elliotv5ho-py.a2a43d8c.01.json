@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada ni en la salida. La única referencia temporal es la temporalidad informativa de 1h (líneas 317 y 349-361), que no interviene en ninguna señal. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 319). Las señales se calculan vectorizadas sobre velas cerradas en populate_buy_trend (líneas 381-407). No hay órdenes pendientes en un nivel: order_time_in_force solo fija gtc/ioc (líneas 310-313). ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan EMA, RSI y el EWO, que es aritmética sobre dos EMA y el cierre (líneas 48-53, 367, 374, 377). Ninguno repinta. El df.iloc[-1] de la línea 334 está en custom_stoploss, desactivado por use_custom_stoploss = False (línea 329). repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con buy_params y sell_params activos (líneas 33-45), usados como default en las líneas 279-295: base_nb_candles_buy 11, low_offset 0.979, ewo_high 2.337, ewo_low -15.87, rsi_buy 55, base_nb_candles_sell 17, high_offset 0.997. También coinciden fast_ewo 50 y slow_ewo 200 (líneas 289-290) y RSI 14 (línea 377). Los bloques comentados de las líneas 18-30 no se usan, y la ficha tampoco los usa."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend con la columna 'buy'/'sell' de INTERFACE_VERSION 2 (líneas 226, 381-425), sin shorts. lados_fuente = largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel (close < ema*offset, EWO > / < umbral, rsi < umbral) que se cumplen mientras dure la situación, sin cruces. tipo_senal estado es correcto. Los operadores estrictos < y > de las líneas 386-388 y 395-396 están bien recogidos como menor y mayor. La factorización del OR (dos ramas que comparten close < ma_buy*low_offset) es lógicamente equivalente a las líneas 384-405."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(11) sobre el cierre para ma_buy (líneas 367 y 386). EWO = (EMA50 - EMA200) / close * 100 (líneas 50-52, 374, 289-290). RSI(14) (línea 377). Todo con desplazamiento 0 sobre vela cerrada y en la temporalidad base 5m. El calentamiento insuficiente para la EMA200 (startup_candle_count 79, línea 320) está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv5ho-elliotv5ho-py.a2a43d8c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:01:14-04:00",
+  "resolucion": null
+}

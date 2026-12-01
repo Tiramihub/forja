@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición. La temporalidad informativa de 1h (líneas 102, 116-128) no es una franja horaria. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 104). Las señales se calculan sobre velas cerradas (líneas 148-174) y no hay órdenes pendientes ni precios Bid/Ask en las condiciones. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa EMA y RSI de talib (líneas 134, 141, 144) y el EWO como diferencia de EMA (líneas 30-35). No hay shift negativo y el par informativo no se fusiona en el dataframe. repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra buy_params (líneas 42-46): base_nb_candles_buy 16, low_offset 0.973, ewo_high 5.672, ewo_low -19.931, rsi_buy 59. Los parámetros los usan como default (líneas 69-85). fast_ewo 50 y slow_ewo 200 salen de las líneas 79-80 y el RSI de 14 de la línea 144. Todo coincide."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 148-174) y no hay lógica de cortos. lados_fuente = largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "buy=1 se marca en cada vela en la que se cumple la condición (líneas 169-172), sin cruces, así que es un estado. Los operadores estrictos menor/mayor corresponden a '<' y '>' de las líneas 153-155 y 162-163."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno: EMA(16) para ma_buy (líneas 42, 134), EWO = (EMA50 − EMA200)/close·100 (líneas 34, 79-80, 141) y RSI(14) (línea 144), todos con desplazamiento 0 y en M5. La factorización de close < EMA·0.973 común a ambas ramas equivale al OR de las líneas 151-170."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "nombre/ambiguedades",
+      "detalle": "El fichero define también la subclase SMAOffsetProtectOptV1_1, con otros buy_params/sell_params (5, 3.944, -12.07, 0.987, 69; venta 53, 1.044). La ficha dice 'clase principal' pero no menciona la subclase. No afecta a la señal de esta clase.",
+      "gravedad": "baja",
+      "fuente_lineas": "195-214"
+    },
+    {
+      "campo": "salidas.salida_por_senal.margen_pct",
+      "detalle": "margen_pct 0.01 recoge sell_profit_offset (línea 97), que solo actúa con sell_profit_only = True. Aquí es False (línea 96), así que es inerte. No cambia lo medido.",
+      "gravedad": "baja",
+      "fuente_lineas": "96-97"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1-kkeue-20210619-sm.c249346c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:30-04:00",
+  "resolucion": null
+}

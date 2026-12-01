@@ -1,0 +1,311 @@
+{
+  "nombre": "Momentum: cruce de MACD sobre su señal con precio sobre la EMA",
+  "descripcion": "Compra cuando la línea MACD (12, 26, 9) cruza hacia arriba su señal y el cierre de esa vela está por encima de la EMA de 80. Sale por ROI escalonado, stop fijo del 8 %, un stop dinámico basado en ATR, o cuando el MACD cruza hacia abajo su señal o el RSI de 14 cae por debajo de 90.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "98-105",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "98",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "67-68",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "67,69",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "99",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "99",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "46-48,75",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 80
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "109-118",
+    "descripcion": "Cierra el largo si el MACD cruza hacia abajo su señal o si el RSI de 14 cruza hacia abajo el nivel 90.",
+    "parametros": {
+      "sell_rsi": 90
+    }
+  },
+  "stop": {
+    "fuente_lineas": "21-22,78-94",
+    "descripcion": "Stop fijo del 8 % más un stop por código situado en el cierre menos 2,6 veces el ATR de 12.",
+    "parametros": {
+      "stoploss": -0.08,
+      "atr_timeperiod": 12,
+      "atr_multiplier": 2.6
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "14-19",
+    "descripcion": "ROI escalonado: 22 % desde el inicio, 17 % a los 1260 minutos, 9 % a los 1944 y 0 % a los 7200.",
+    "parametros": {
+      "0": 0.22,
+      "1260": 0.17,
+      "1944": 0.09,
+      "7200": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.08,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.22
+        },
+        {
+          "minutos": 1260,
+          "pct": 0.17
+        },
+        {
+          "minutos": 1944,
+          "pct": 0.09
+        },
+        {
+          "minutos": 7200,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "111-118",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "111",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "67-68",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "67,69",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "112",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "72",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "50-51",
+              "tipo": "constante",
+              "valor": 90,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 84-94): stop dinámico en el cierre de la última vela menos 2,6 veces el ATR de 12, expresado respecto al precio actual; no es un stop fijo al entrar."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "56-63",
+      "descripcion": "Protección de enfriamiento: tras cerrar una operación no se vuelve a entrar en el par durante 6 velas.",
+      "parametros": {
+        "stop_duration_candles": 6
+      }
+    }
+  ],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37,46-48",
+      "nombre": "buy_ema",
+      "valor": 80,
+      "nota": "De buy_params, que pisa el default 30."
+    },
+    {
+      "fuente_lineas": "40,50-51",
+      "nombre": "sell_rsi",
+      "valor": 90,
+      "nota": "De sell_params, que pisa el default 80."
+    },
+    {
+      "fuente_lineas": "43,53",
+      "nombre": "atr_timeperiod",
+      "valor": 12,
+      "nota": "De sell_params (default 7); solo para el stop."
+    },
+    {
+      "fuente_lineas": "44,52",
+      "nombre": "atr_multiplier",
+      "valor": 2.6,
+      "nota": "De sell_params (default 2.5); solo para el stop."
+    },
+    {
+      "fuente_lineas": "67",
+      "nombre": "macd",
+      "valor": "12/26/9",
+      "nota": "Valores por defecto de TA-Lib, al no pasarse parámetros."
+    },
+    {
+      "fuente_lineas": "72",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Constante del código."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa. El .iloc[-1] de la línea 87 está dentro de custom_stoploss, donde en freqtrade es la vela actual; los indicadores y señales solo usan datos pasados."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 100 y 113)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: stop dinámico por código basado en ATR (custom_stoploss con cierre menos 2,6 x ATR 12); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-momentumv2-momentumv2-py.4dc36475.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Momentumv2/Momentumv2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4dc364758715e0cd8f734dc849924c4f142a2d01f79ce6fd519bdde92938204d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:26-04:00"
+  }
+}

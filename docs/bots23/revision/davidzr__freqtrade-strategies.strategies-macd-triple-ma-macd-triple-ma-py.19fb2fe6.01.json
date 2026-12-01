@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay indicadores sobre velas de 5m, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con señales vectorizadas en populate_buy_trend (l. 61-70), que se evalúan sobre velas cerradas. No hay órdenes pendientes ni lógica por tick, y `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa ta.MACD, ta.SMA y qtpylib.crossed_above/below (l. 47-55, 64-66). Ninguno mira al futuro ni usa shift negativo, así que `repinta: no` con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Las SMA usan 6, 14 y 26 (l. 43-45, 53-55). ta.MACD(dataframe) sin argumentos (l. 47) toma los valores por defecto de TA-Lib 12/26/9, y la ficha lo anota en las notas."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (l. 69) y no aparece can_short ni entradas en corto. 'sell' es salida (l. 81), así que `lados_fuente: largo` con `entrada_corta: null` es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada exige dos cruces (crossed_above, l. 64-65) en la misma vela, más el estado sma26 > sma6 con desigualdad estricta (l. 66). Los operadores `cruza_arriba` y `mayor` y `tipo_senal: evento` son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "MACD línea = macd['macd'] (l. 48) y señal = macd['macdsignal'] (l. 49), con 12/26/9. Las SMA 6 (l. 53), 14 (l. 55) y 26 (l. 54) usan el precio de cierre por defecto, desplazamiento 0 sobre la vela cerrada y la temporalidad 5m de la l. 38. El orden a/b de cada comparación coincide con el código."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macd-triple-ma-macd-triple-ma-py.19fb2fe6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:08-04:00",
+  "resolucion": null
+}

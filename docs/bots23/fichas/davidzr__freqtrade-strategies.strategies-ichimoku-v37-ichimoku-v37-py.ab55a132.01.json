@@ -1,0 +1,431 @@
+{
+  "nombre": "Ichimoku v37: cierre Heikin Ashi H4 rompe la nube diaria",
+  "descripcion": "Largo en H4 cuando el cierre Heikin Ashi de H4 cruza al alza una línea de la nube Ichimoku (20/60/120, desplazamiento 30) calculada sobre velas Heikin Ashi diarias: la Senkou A si la nube es verde (A sobre B) o la Senkou B si es roja (B sobre A). Además exige que el cierre Heikin Ashi anterior estuviera por debajo del valor actual de esa línea. Sale cuando el cierre Heikin Ashi de H4 queda por debajo de cualquiera de las dos líneas.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "103-116",
+    "op": "o",
+    "args": [
+      {
+        "fuente_lineas": "105-109",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "106",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "68,76",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "67,80-88,94",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          },
+          {
+            "fuente_lineas": "107",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "76,107",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "88,107",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          },
+          {
+            "fuente_lineas": "90,108",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "88",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            },
+            "b": {
+              "fuente_lineas": "89",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "110-114",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "111",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "76",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "89,94",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          },
+          {
+            "fuente_lineas": "112",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "76,112",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 1,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "89,112",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          },
+          {
+            "fuente_lineas": "91,113",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "89",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            },
+            "b": {
+              "fuente_lineas": "88",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "120-126",
+    "descripcion": "Cierra el largo si el cierre Heikin Ashi de H4 está por debajo de la Senkou A o de la Senkou B diarias.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "22",
+    "descripcion": "Stop del 99 %, en la práctica sin stop.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "17-19",
+    "descripcion": "ROI del 10000 % desde el minuto 0, inalcanzable en la práctica.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "121-126",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "123",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "76",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "88",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          },
+          {
+            "fuente_lineas": "124",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "76",
+              "tipo": "indicador",
+              "nombre": "heikin_ashi",
+              "en_catalogo": true,
+              "parametros": {},
+              "salida": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "89",
+              "tipo": "indicador",
+              "nombre": "ichimoku_sobre_heikin_ashi",
+              "en_catalogo": false,
+              "parametros": {
+                "tenkan": 20,
+                "kijun": 60,
+                "senkou": 120,
+                "desplazamiento_nube": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": "D1"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "25",
+      "nombre": "timeframe",
+      "valor": "4h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "inf_tf",
+      "valor": "1d",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "81",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Desplazamiento de la nube según la función ichimoku de la librería technical"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "startup_candle_count",
+      "valor": 150,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. Los datos diarios se unen con merge_informative_pair (línea 94) y de la función ichimoku (líneas 80-91) solo se usan las líneas de la nube y sus colores, no la línea chikou."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Ichimoku calculado sobre velas Heikin Ashi, con desplazamiento de nube configurable (30) independiente del periodo kijun (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichimoku-v37-ichimoku-v37-py.ab55a132.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichimoku_v37/Ichimoku_v37.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ab55a132c009484ace8d44aee152e8b951639b3e2b37b0825b4aa5513baa79a5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:40:58-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay TimeCurrent, hour, weekday ni constantes horarias. Que zona_horaria sea null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade las señales se calculan sobre el dataframe de velas cerradas, vectorizado (líneas 183-206). process_only_new_candles=False (línea 144) solo hace que se recalcule en cada ciclo; la decisión sigue tomándose sobre la vela cerrada. Las órdenes limit de la línea 156 siguen la tarificación estándar de freqtrade y no son una pendiente en un nivel calculado. ejecucion=cierre_barra es correcto, y la omisión de la guarda de volumen está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "calc_upper, calc_lower, calc_trend y calc_ama (líneas 47-108) solo usan la fila actual y estado arrastrado de filas anteriores. No hay shift negativo, ni estadísticas de toda la serie, ni barra en formación. El ATR (línea 43) y la EMA (línea 109) son causales. repinta=no es correcto, y el motivo con MIRA_FUTURO declara que los valores iniciales dependen del comienzo de los datos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados: length 6 (líneas 120 y 129), mult 9 (líneas 121 y 130), smooth 72 (líneas 122 y 131), cross_buy -100 (líneas 119 y 132), cross_sell 50 (líneas 127 y 133), startup_candle_count 30 (línea 152) y stoploss -0.99 (línea 135). Coinciden con los default de los IntParameter definidos en el código, y también con los argumentos por defecto de la función (línea 17)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 188-197) y no hay señal corta. lados_fuente=largo y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 192) se cumple en la barra del cruce, así que es un evento, y cruza_arriba es el operador adecuado. La segunda condición, supertrend > close (línea 193), es un estado con '>' estricto y está codificada como mayor. tipo_senal=evento es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado elemento por elemento. El ATR (línea 43) usa timeperiod=length=6 y se multiplica por mult=9. La salida osc es osccol*100, acotada a ±100 (líneas 97-98 y 111) y asignada a dataframe['osc'] (línea 185). La salida supertrend es sptcol (líneas 95 y 111), asignada en la línea 185. Ambas tienen desplazamiento 0, que es la vela cerrada. La temporalidad es la de la estrategia, 5m (línea 141). smooth solo afecta a histcol (línea 109), que no interviene en las señales."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-luxosc-luxosc-py.6d56fea1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:01-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no aparece datetime en ninguna condición de populate_buy_trend (líneas 135-161). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 91). Decide sobre la vela cerrada y no hay órdenes pendientes en niveles; 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y EWO (líneas 33-38 y 119-131) son causales y no hay shift negativo. El par informativo de 1h (líneas 103-115) se descarga pero no entra en ninguna señal. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el fichero: base_nb_candles_buy 17 (l.20), ewo_high 2.139 (l.21), ewo_low -19.767 (l.22), low_offset 0.98 (l.23), rsi_buy 65 (l.24), fast_ewo 50 (l.66), slow_ewo 200 (l.67), RSI 14 (l.131), base_nb_candles_sell 17 (l.29) y high_offset 0.99 (l.30). Todos son defaults dentro del rango de cada parámetro (l.56-72)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (línea 135) y no hay can_short ni señales cortas, así que lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones de nivel con < y > estrictos (líneas 140-142 y 149-150), sin cruces, y la columna buy se marca en cada vela que cumple. 'estado', con los operadores menor y mayor, es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Las EMAs usan talib sobre el cierre: EMA17 de compra (l.121 con base_nb_candles_buy) y EWO = (EMA50 - EMA200) / close * 100 (l.37 y l.128). El RSI es de 14 (l.131), todo con desplazamiento 0 en la vela cerrada de 5m (l.88). La factorización close < EMA17*0.98 ∧ ((EWO > 2.139 ∧ RSI < 65) ∨ EWO < -19.767) equivale al OR de las dos condiciones de las líneas 138-157."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1ho1-smaoffsetprote.6a0ad15e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:52-04:00",
+  "resolucion": null
+}

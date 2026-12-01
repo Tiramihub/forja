@@ -1,0 +1,254 @@
+{
+  "nombre": "Retroceso desde el máximo de 50 cierres",
+  "descripcion": "Compra cuando el cierre ha retrocedido respecto al mayor cierre de las 50 velas anteriores: está por debajo del 95 % de ese máximo, pero todavía por encima del 75 %. Solo opera en largo, en velas de 5 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "145-146",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "145",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "60-62,145",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "145",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "50,145",
+            "tipo": "maximo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 50,
+            "desplazamiento": 1
+          },
+          "b": {
+            "fuente_lineas": "52-53",
+            "tipo": "constante",
+            "valor": 0.95,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "146",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "60-62,146",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "146",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "50,146",
+            "tipo": "maximo_n",
+            "serie": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "n": 50,
+            "desplazamiento": 1
+          },
+          "b": {
+            "fuente_lineas": "54-55",
+            "tipo": "constante",
+            "valor": 0.75,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "155-163,192-218",
+    "descripcion": "Salida personalizada cuando el precio actual llega a un 31 % sobre el precio de entrada. La señal de venta pide un cierre por encima de 1000000, así que en la práctica no se activa.",
+    "parametros": {
+      "ep_target": 0.31
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38-40,164-190",
+    "descripcion": "Stop fijo de 0,999 y un stop personalizado que corta cuando el precio actual queda a 0,001 unidades de precio o menos por encima del 79 % del precio de entrada, o por debajo de ese nivel.",
+    "parametros": {
+      "stoploss": -0.999,
+      "ep_stop": 0.21
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "31-35",
+    "descripcion": "ROI mínimo de 1000 (en fracción) desde el minuto 0, inalcanzable en la práctica: equivale a no tener objetivo por ROI.",
+    "parametros": {
+      "0": 1000
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.999,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "157",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "157",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "157",
+          "tipo": "constante",
+          "valor": 1000000,
+          "unidad": "precio"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo: si existe la vela de apertura de la operación y el precio actual menos el 79 % del precio de entrada es 0,001 o menos, pone el stop pegado al precio actual; el margen es absoluto y depende de la escala del precio (líneas 164-190).",
+      "custom_sell: vende cuando el precio actual alcanza el precio de entrada más un 31 %, siempre que exista la vela de apertura de la operación (líneas 192-216)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "50",
+      "nombre": "ep_retracement_window",
+      "valor": 50,
+      "nota": "default de IntParameter; no hay buy_params"
+    },
+    {
+      "fuente_lineas": "52-53",
+      "nombre": "ep_retracement",
+      "valor": 0.95,
+      "nota": "default de DecimalParameter"
+    },
+    {
+      "fuente_lineas": "54-55",
+      "nombre": "ep_retracement2",
+      "valor": 0.75,
+      "nota": "default de DecimalParameter"
+    },
+    {
+      "fuente_lineas": "60-62",
+      "nombre": "epcat1",
+      "valor": "close",
+      "nota": "default de CategoricalParameter; serie de precio usada en la entrada"
+    },
+    {
+      "fuente_lineas": "64-65",
+      "nombre": "ep_target",
+      "valor": 0.31,
+      "nota": "default; usado en custom_sell"
+    },
+    {
+      "fuente_lineas": "66-67",
+      "nombre": "ep_stop",
+      "valor": 0.21,
+      "nota": "default; usado en custom_stoploss"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; el máximo móvil usa shift(1) y solo velas pasadas (líneas 145-146), y las funciones personalizadas solo localizan la vela de apertura de la operación sin usar sus valores (líneas 168-173, 196-201)."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 149, 160).",
+    "El ROI mínimo de 1000 desde el minuto 0 es inalcanzable y supera el máximo del esquema; se registra como sin objetivo (líneas 31-35)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: stop personalizado por código con margen absoluto de precio sobre un nivel al 79 % de la entrada. PIEZA: salida personalizada por código con objetivo del 31 % sobre el precio de entrada.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-epretrace-epretrace-py.1661ebfd.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/epretrace/epretrace.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1661ebfdad78a947fda478eadc4c7eeca6005b3d36730052453dab79d82f9916",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:09:48-04:00"
+  }
+}

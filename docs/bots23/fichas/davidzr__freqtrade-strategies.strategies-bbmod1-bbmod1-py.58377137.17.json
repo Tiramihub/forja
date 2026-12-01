@@ -1,0 +1,283 @@
+{
+  "nombre": "BBMod1 vwap: cierre bajo banda inferior de VWAP móvil",
+  "descripcion": "Compra cuando el cierre cae bajo la VWAP móvil de 20 menos una desviación típica de la propia VWAP, la máxima apertura de 4 velas supera al cierre en más del 4 %, CTI < -0,8, RSI14 < 35, RSI84 < 60 y RSI112 < 60.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "966-974",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "106-112,749-750,967",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "vwap_movil_banda",
+          "en_catalogo": false,
+          "parametros": {
+            "ventana": 20,
+            "desviaciones": 1
+          },
+          "salida": "vwap_low",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "125,751,968",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "apertura",
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "n": 4,
+              "desplazamiento": 0
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0.04,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "969",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "cti",
+          "en_catalogo": false,
+          "parametros": {
+            "length": 20
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": -0.8,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "970",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 35,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "656,971",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 84
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "657,972",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 112
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 60,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 484-522); con esta única etiqueta, stop de 0,009 entre 0,01 y 0,019 de beneficio.",
+      "custom_sell (líneas 524-575), anulado desde 0,01 con esta única etiqueta."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "749",
+      "nombre": "ventana_vwap",
+      "valor": 20,
+      "nota": "constante"
+    },
+    {
+      "fuente_lineas": "749",
+      "nombre": "desviaciones_vwap",
+      "valor": 1,
+      "nota": "constante"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: VWAP y desviación son ventanas móviles hacia atrás (108-109)."
+  },
+  "cambios": [
+    "Se aísla de la unión de condiciones.",
+    "Se omite la guarda volume > 0."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: banda de VWAP móvil. PIEZA: indicador CTI. PIEZA: stoploss personalizado por código. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.17",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBMod1/BBMod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58377137842064c9caff61ac42f4ed2dd66f9028721ba4340db77a1dc0b4105b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:56-04:00"
+  }
+}

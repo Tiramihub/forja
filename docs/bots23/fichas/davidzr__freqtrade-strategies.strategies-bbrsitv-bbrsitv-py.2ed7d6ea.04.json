@@ -1,0 +1,374 @@
+{
+  "nombre": "BBRSITV2: banda de RSI(11) con EWO sobre 4,85",
+  "descripcion": "Largo cuando el RSI(14) queda bajo su EMA(11) menos 2,066 desviaciones de 11 y el EWO(50,200) supera 4,85. Variante de la regla base con otros parámetros.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "199-200",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "199",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "134",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "resta",
+          "a": {
+            "fuente_lineas": "152,317",
+            "tipo": "indicador",
+            "nombre": "ema_sobre_rsi",
+            "en_catalogo": false,
+            "parametros": {
+              "periodo_rsi": 14,
+              "periodo": 11
+            },
+            "salida": null,
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "producto",
+            "a": {
+              "fuente_lineas": "155,317",
+              "tipo": "indicador",
+              "nombre": "stddev_sobre_rsi",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo_rsi": 14,
+                "periodo": 11
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "318",
+              "tipo": "constante",
+              "valor": 2.066,
+              "unidad": "ninguna"
+            }
+          }
+        }
+      },
+      {
+        "fuente_lineas": "200",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "16,187",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "cociente",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "resta",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 50
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 200
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              }
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "constante",
+            "valor": 100,
+            "unidad": "ninguna"
+          }
+        },
+        "b": {
+          "fuente_lineas": "316",
+          "tipo": "constante",
+          "valor": 4.85,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "207-222,322-326",
+    "descripcion": "Cierra si el RSI supera 87 o su EMA(61) más 1,612 desviaciones.",
+    "parametros": {
+      "rsi_high": 87,
+      "for_ma_length_sell": 61,
+      "for_sigma_sell": 1.612
+    }
+  },
+  "stop": {
+    "fuente_lineas": "334",
+    "descripcion": "Stop fijo del 25 %.",
+    "parametros": {
+      "stoploss": -0.25
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "329-331",
+    "descripcion": "ROI del 10 %.",
+    "parametros": {
+      "0": 0.1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.25,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "211-216",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "211",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "325",
+              "tipo": "constante",
+              "valor": 87,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "216",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "suma",
+              "a": {
+                "fuente_lineas": "323",
+                "tipo": "indicador",
+                "nombre": "ema_sobre_rsi",
+                "en_catalogo": false,
+                "parametros": {
+                  "periodo_rsi": 14,
+                  "periodo": 61
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "producto",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "stddev_sobre_rsi",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo_rsi": 14,
+                    "periodo": 61
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "324",
+                  "tipo": "constante",
+                  "valor": 1.612,
+                  "unidad": "ninguna"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "71-100",
+      "descripcion": "Protecciones heredadas: pares de bajo beneficio y caída máxima.",
+      "parametros": {
+        "LowProfitPairs_lookback": 60,
+        "MaxDrawdown_max": 0.2
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "316",
+      "nombre": "ewo_high",
+      "valor": 4.85,
+      "nota": "buy_params de la subclase"
+    },
+    {
+      "fuente_lineas": "317",
+      "nombre": "for_ma_length",
+      "valor": 11,
+      "nota": "buy_params de la subclase"
+    },
+    {
+      "fuente_lineas": "318",
+      "nombre": "for_sigma",
+      "valor": 2.066,
+      "nota": "buy_params de la subclase"
+    },
+    {
+      "fuente_lineas": "113",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve ninguno en las líneas 12-17 y 134-205; solo vela actual y anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que 0 (líneas 201 y 218).",
+    "Las 30 velas de arranque no bastan para la EMA de 200."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador EMA calculada sobre el RSI. PIEZA: indicador desviación estándar calculada sobre el RSI.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.04",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSITV/BBRSITV.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2ed7d6ea73772abe77f787c89662f7396d21eb6627ad283b2cf447a7a5b6f230",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:34-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: solo velas de 5m (línea 48) e indicadores sobre OHLCV. La ficha deja zona_horaria en null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia de freqtrade calcula los indicadores y la columna 'buy' sobre velas cerradas (líneas 50-75). Entra a mercado y no hay órdenes pendientes. 'ejecucion': 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas de rolling_vwap y rolling std (líneas 12-13), el rolling max de la apertura (línea 28), pta.cti (línea 55) y ta.RSI (líneas 57-59) solo usan la vela actual y las anteriores. No hay shift negativo ni nada que mire al futuro. La marca 'repinta': 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: VWAPB(20, 1) en la línea 52 (igual que los valores por defecto de la línea 10), top_percent_change con 4 (línea 54) y umbral 0.04 (línea 67), CTI 20 (línea 55) con umbral -0.8 (línea 68), RSI 14/84/112 (líneas 57-59) con umbrales 35/60/60 (líneas 69-71)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (líneas 64-74) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel que se evalúan en cada vela y no hay cruces, así que es un estado. Los operadores estrictos '<' y '>' de las líneas 66-71 están bien recogidos como 'menor' y 'mayor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "He revisado cada nodo. Todos usan desplazamiento 0, la vela cerrada actual. vwap_low es VWAP(20) menos 1 desviación típica de 20 del propio VWAP (líneas 12-14). El cociente (max(open,4) - close)/close (línea 28) está bien estructurado. CTI sobre el cierre con length 20 y los RSI con su periodo correcto. La temporalidad es la del timeframe 5m."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-vwap-vwap-py.22c03a36.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:06-04:00",
+  "resolucion": null
+}

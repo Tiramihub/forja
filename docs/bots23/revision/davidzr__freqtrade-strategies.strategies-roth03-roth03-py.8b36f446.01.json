@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo timeframe='5m' (línea 59). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade que decide con populate_buy_trend sobre velas cerradas (líneas 93-100). No hay órdenes pendientes en niveles. ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "MACD, ADX, CCI, Bollinger sobre precio típico, RSI, SAR, MFI y STOCHF (líneas 63-83) son causales. No hay shift negativo ni nada que mire el futuro. repinta='no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los parámetros coinciden con el código: Bollinger window=20 y stds=2 (línea 69), fastd>37 (línea 96) y mfi<20 (línea 97). MFI 14 y STOCHF 5/3 son los defectos de TA-Lib (líneas 78 y 81). Stop -0.31939 (línea 56) y ROI (líneas 48-53) también coinciden. buy_params no se usa y coincide con los literales."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 100) y no hay lógica corta: lados_fuente='largo' es correcto. El árbol queda en null por la limitación declarada en ambiguedades, y la explicación es cierta: la línea 69 calcula Bollinger sobre typical_price."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un estado (close<bb_low, fastd>37, mfi<20, líneas 95-97). tipo_senal es null porque el árbol está vacío, y el motivo está declarado y es cierto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada está en null y la causa declarada es cierta. Se revisaron los periodos que la ficha sí recoge: Bollinger 20/2 sobre precio típico (línea 69), MFI 14 y STOCHF fastd 5/3 (líneas 78 y 81-82), todos sobre la vela actual."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-roth03-roth03-py.8b36f446.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:26-04:00",
+  "resolucion": null
+}

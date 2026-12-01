@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada nfi_38 (907-914) no usa horas, días ni franjas; la ficha pone zona_horaria null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (247) y la señal se calcula en populate_buy_trend sobre velas cerradas. Las órdenes 'limit' de order_types (250-251) son la forma de entrar de freqtrade, no una orden pendiente en un nivel de la estrategia. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "PMAX (1102-1124) solo usa los índices i e i-1. EWO, CTI, Williams %R, SMA y EMA son causales. El CRSI de 1h entra con merge_informative_pair (761), que alinea la vela de 1h ya cerrada. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: pmax(period=10, multiplier=27, length=9, ma_type=1, src=3) sobre heikinashi (704); EMA9 de ohlc4 (705-706); SMA75 (624) por 0,98 (909); EWO 50/200 (660, 37-42) < -4,4 (910); CTI 20 (627) < -0,95 (911); r_14 (663) < -97 (912); CRSI 1h (3,2,100) (431-434) > 0,5 (913). Todos son constantes del código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo compra (populate_buy_trend) y no tiene lado corto. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las seis condiciones de 907-914 son comparaciones de nivel con '>' y '<' estrictos y ninguna es un cruce. tipo_senal 'estado' y los operadores mayor/menor son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todo va con desplazamiento 0, sin shift en 907-914. La salida 'pm' de pmax (704) es la correcta, no 'pmx'. PMAX se calcula sobre velas Heikin Ashi, como marca la ficha. pmax_thresh es la EMA9 de (h+l+o+c)/4 de velas normales (705-706). EWO = (EMA50-EMA200)/low*100 (41, 660). crsi va en H1 y lo demás en M5."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "La ficha describe custom_stoploss solo por la rama de la etiqueta (0,009 entre 0,01 y 0,019) y omite la parte general. Por encima de 0,019 (break en 502-503) actúa un stop móvil interpolado con los valores de sell_params: pPF_1 0,019, pSL_1 0,017, pPF_2 0,05, pSL_2 0,045. Interpola entre sl_1 y sl_2 hasta 0,05 y después sube con el beneficio (511-514). Por debajo usa pHSL -0,99 (516, 231). Es un stop móvil no fijo que cambia lo que se mediría.",
+      "gravedad": "media",
+      "fuente_lineas": "231-235,499-522"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La ficha resume custom_sell como 'anulado desde 0,01 con esta única etiqueta' y omite las salidas que sí actúan por debajo de 0,01. Entre 0 y 0,019 vende si cti > 0,844 y r_14 > -19,99 (546-548, sell_params 226-227). Con pérdida, sell_offset vende si close > sma_9, close > ema_24*0,997, rsi > 50 y rsi_fast > rsi_slow (562-569). sell_offset2 vende si close > ema_49*1,006 (571-575).",
+      "gravedad": "media",
+      "fuente_lineas": "538-575"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.11",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:17:50-04:00",
+  "resolucion": null
+}

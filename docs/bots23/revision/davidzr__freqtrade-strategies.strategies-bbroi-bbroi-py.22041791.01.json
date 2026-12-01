@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay referencias temporales salvo la temporalidad '15m' (línea 28), y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade con populate_buy_trend sobre velas cerradas (líneas 57-68) y órdenes de compra y venta a mercado (líneas 34-36); 'cierre_barra' es correcto y no hay orden pendiente disfrazada. El stop limit en el exchange (líneas 37-38) está declarado en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y Bollinger móvil (líneas 42-53) son ventanas hacia atrás, sin shift negativo ni ventanas centradas. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con el código: RSI 14 (l.42), EMA 9/20/200 (l.45-47), Bollinger ventana 20 y 2 desviaciones sobre typical_price (l.50), ROI 0/53/226/400 (l.12-17), stop -0.23701 (l.20), trailing 0.01007/0.01821 (l.24-25), umbral RSI 75 y factor 0.97 de la salida (l.73-74)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos (líneas 57-79). lados_fuente 'largo' es correcto, y entrada_larga es null por la ambigüedad declarada."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null, con una explicación cierta: la entrada usa Bollinger sobre el precio típico (l.50, 60-61) y está declarado en ambiguedades. La descripción la trata correctamente como estado: comparaciones '>' y '<' estrictas que se mantienen (l.60-64)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null declarado. La descripción recoge bien las cinco condiciones de las líneas 60-64 (close>mid, close<upper, close>ema9, close>ema200, ema20>ema200), los periodos, la vela actual cerrada sin desplazamientos, las EMA sobre el cierre (por defecto en ta.EMA) y las bandas sobre el precio típico."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbroi-bbroi-py.22041791.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:19:01-04:00",
+  "resolucion": null
+}

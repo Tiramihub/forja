@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas en ningún punto (líneas 1-94). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas de 5m (líneas 41, 54-71). No hay órdenes pendientes en un nivel, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI(14) de talib (línea 44) y Bollinger de qtpylib sobre el precio típico (línea 47) solo usan la vela actual y las anteriores. No hay shift negativo ni ZigZag, así que repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: rsi_periodo 14 (l.44), bb_ventana 20 y bb_desviaciones 2 (l.47), rsi_entrada 21 (l.67), rsi_salida 99 (l.84), stoploss -0.30054 (l.38), trailing 0.17832/0.24807 (l.34-35) y ROI 0.22766/0.06155/0.03227/0 a 0/31/78/105 minutos (l.25-30). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y no existe lado corto ni can_short, así que lados_fuente 'largo' es correcto. El árbol queda en null porque la Bollinger usa el precio típico (l.47); la ficha lo declara en ambiguedades y es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición close < bb_lowerband & rsi < 21 (l.64, 67) es un estado que se mantiene, no un cruce, y la descripción lo dice. tipo_senal null está justificado por el árbol null declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Se usan la banda inferior en la entrada (l.48, 64) y la superior en la salida (l.50, 83), con precio típico, ventana 20 y 2 desviaciones (l.47), RSI 14 (l.44) en temporalidad 5m (l.41) y la vela actual sin desplazamiento. Todo lo recoge la ficha. Las condiciones mfi/adx de las líneas 65-66 están comentadas y no cuentan."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsi21-bbrsi21-py.906ff2c0.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:19:21-04:00",
+  "resolucion": null
+}

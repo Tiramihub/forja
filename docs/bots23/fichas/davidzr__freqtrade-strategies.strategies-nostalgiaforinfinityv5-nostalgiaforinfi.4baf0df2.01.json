@@ -1,0 +1,198 @@
+{
+  "nombre": "NostalgiaForInfinityV5: 21 compras en caídas (unión)",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 21 condiciones, todas activas por defecto. Casi todas buscan retrocesos o sobreventa: precio bajo medias o bandas de Bollinger, RSI o MFI bajos, separación entre EMA 12 y 26, oscilador de Elliott, rebote en la EMA 100 de H1. La mayoría añade filtros de tendencia (EMA y SMA de M5 y H1) y protecciones contra caídas bruscas o subidas excesivas recientes. Varias exigen además relaciones de volumen. Sale por señal, por una salida personalizada según beneficio e indicadores, o por un stop muy lejano.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "373-418,949-1035",
+    "descripcion": "Salida por señal (RSI alto, cierres sobre la banda superior, RSI de H1, cruce bajista de EMA 12/26, precio muy sobre la banda superior de H1) y salida personalizada por tramos de beneficio, RSI, medias y retroceso desde el máximo de la operación.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI único de 10 (1000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal no cabe: es la unión de varias condiciones y algunas usan la banda superior de Bollinger sobre el precio típico, en M5 y en H1 (líneas 441-444, 470-473, 952-1027).",
+      "custom_sell: salidas por beneficio actual combinado con RSI, EMA 100 y 200, SMA 200 descendente, RSI de H1 y retroceso desde el máximo de la operación (líneas 373-418)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "503-516",
+      "descripcion": "Protección contra caídas: limita la caída desde la apertura de la vela y desde la máxima apertura de 2, 12 y 144 velas hasta el cierre, con tres niveles de exigencia.",
+      "parametros": {
+        "normal": "0.02/0.14/0.32/0.5",
+        "estricto": "0.015/0.06/0.24/0.4",
+        "laxo": "0.026/0.24/0.42/0.66"
+      }
+    },
+    {
+      "fuente_lineas": "445-456",
+      "descripcion": "Protección contra subidas excesivas en H1 sobre 24, 36 y 48 velas: el rango entre la máxima apertura y el mínimo cierre es pequeño o el precio ya ha retrocedido bastante desde él.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "87-111",
+      "nombre": "buy_condition_1..21_enable",
+      "valor": true,
+      "nota": "buy_params: las 21 condiciones activas"
+    },
+    {
+      "fuente_lineas": "113-125",
+      "nombre": "sell_condition_1..8_enable",
+      "valor": true,
+      "nota": "sell_params; la 5 no tiene condición en el código de salida"
+    },
+    {
+      "fuente_lineas": "62",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "inf_1h",
+      "valor": "1h",
+      "nota": null
+    },
+    {
+      "fuente_lineas": "197-201",
+      "nombre": "buy_rsi_1 / buy_mfi_1 / buy_min_inc_1",
+      "valor": "36 / 26 / 0.022",
+      "nota": "valores por defecto de la condición 1"
+    },
+    {
+      "fuente_lineas": "231",
+      "nombre": "buy_rsi_8",
+      "valor": 20.0,
+      "nota": "valor por defecto, fuera del rango declarado"
+    },
+    {
+      "fuente_lineas": "286-287",
+      "nombre": "buy_rsi_1h_min_19 / buy_chop_min_19",
+      "valor": "50.0 / 24.1",
+      "nota": "valores por defecto"
+    },
+    {
+      "fuente_lineas": "69-71",
+      "nombre": "use_sell_signal / sell_profit_only / ignore_roi_if_buy_signal",
+      "valor": "true / false / true",
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. El par de H1 se une con merge_informative_pair (línea 527), las ventanas y desplazamientos miran hacia atrás (líneas 446-520) y el iloc[-1] de custom_sell (línea 376) es la vela actual dentro de una salida personalizada."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite donde aparece sola."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 21 condiciones (líneas 538-945) y varias no caben en el vocabulario, así que el árbol completo no se puede expresar sin recortar la regla.",
+    "Condiciones sobre volumen relativo a sus medias o a la vela anterior (líneas 566, 609, 659, 680, 698, 719, 758, 778, 796, 837, 853, 877, 915, 932).",
+    "Bandas de Bollinger de 20 sobre el precio típico, no sobre el cierre (líneas 470-473), usadas en las compras (líneas 572, 608, 626, 644, 701, 722, 801, 880).",
+    "Series de H1 desplazadas en velas de M5 tras la unión, que no equivalen a un desplazamiento en velas de H1 (líneas 562, 714, 753, 772, 791, 871-872)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones de volumen relativo (media de volumen y volumen anterior). PIEZA: Bollinger sobre el precio típico, en M5 y H1. PIEZA: desplazamiento en velas de M5 de una serie de H1. PIEZA: indicador EWO (diferencia de EMA 50 y 200 en porcentaje del cierre). PIEZA: indicador chopiness de 14. PIEZA: salida personalizada por código (custom_sell).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv5-nostalgiaforinfi.4baf0df2.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NostalgiaForInfinityV5/NostalgiaForInfinityV5.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "4baf0df28b03ad6d76b5cd1e320e389381a32a458a42ee5039a3a112431ad38a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:55:24-04:00"
+  }
+}

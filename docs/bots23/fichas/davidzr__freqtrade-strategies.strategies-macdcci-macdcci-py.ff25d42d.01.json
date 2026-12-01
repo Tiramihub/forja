@@ -1,0 +1,294 @@
+{
+  "nombre": "MACD sobre su señal con CCI sobrevendido",
+  "descripcion": "Compra en velas de 30 minutos cuando la línea MACD(12,26,9) está por encima de su línea de señal y, a la vez, el CCI de 35 periodos está en -100 o por debajo. La salida por señal se da cuando el MACD está por debajo de su señal y el CCI de 62 periodos está en 200 o más.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "61-66",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "63",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "46-47",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "46,48",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "64",
+        "op": "menor_igual",
+        "a": {
+          "fuente_lineas": "54",
+          "tipo": "indicador",
+          "nombre": "cci",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 35
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "64",
+          "tipo": "constante",
+          "valor": -100,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "55,72-77",
+    "descripcion": "Cierra el largo si el MACD está por debajo de su señal y el CCI(62) es mayor o igual que 200.",
+    "parametros": {
+      "periodo_cci_salida": 62,
+      "umbral_cci_salida": 200
+    }
+  },
+  "stop": {
+    "fuente_lineas": "30",
+    "descripcion": "Stop fijo del 30 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.3
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "24-28",
+    "descripcion": "ROI de 100 (10000 %) desde el minuto 0, en la práctica desactivado.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.3,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "72-77",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "74",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "46-47",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "46,48",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "senal",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "75",
+            "op": "mayor_igual",
+            "a": {
+              "fuente_lineas": "55",
+              "tipo": "indicador",
+              "nombre": "cci",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 62
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "75",
+              "tipo": "constante",
+              "valor": 200,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M30",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "46",
+      "nombre": "macd_fastperiod",
+      "valor": 12,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "macd_slowperiod",
+      "valor": 26,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "macd_signalperiod",
+      "valor": 9,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "cci_buy_periodo",
+      "valor": 35,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "cci_buy_umbral",
+      "valor": -100,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "cci_sell_periodo",
+      "valor": 62,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "cci_sell_umbral",
+      "valor": 200,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "22",
+      "nombre": "use_sell_signal",
+      "valor": true,
+      "nota": "No consta en el fichero; se toma el valor por defecto de la clase base de freqtrade, igual que sell_profit_only en falso"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; MACD y CCI (líneas 46-55) son causales y las condiciones usan solo la vela actual."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-macdcci-macdcci-py.ff25d42d.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MACDCCI/MACDCCI.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ff25d42d25146856a4fd7d939e9426968e6687ee664682093766ac3142627b4f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:41:48-04:00"
+  }
+}

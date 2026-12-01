@@ -1,0 +1,216 @@
+{
+  "nombre": "Cruces recientes de SSL, momentum y MACD sobre Heikin Ashi",
+  "descripcion": "Compra si en las últimas 5 velas (incluida la de señal) ocurrieron, no necesariamente a la vez, tres cruces al alza calculados sobre velas Heikin Ashi: la línea alta del canal SSL(10) sobre la baja, el momentum(14) sobre cero y la línea MACD sobre su señal. Además exige un volumen de la vela superior a 1000. Sale por señal cuando el canal SSL cruza a la baja, o por ROI, stop o trailing.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "148-157",
+    "descripcion": "Cierra el largo cuando la línea alta del canal SSL sobre Heikin Ashi cruza por debajo de la baja.",
+    "parametros": {
+      "longitud_ssl": 10
+    }
+  },
+  "stop": {
+    "fuente_lineas": "34-40",
+    "descripcion": "Stop fijo del 20 % y trailing del 1 % que se activa al alcanzar un 7 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop_positive": 0.01,
+      "trailing_stop_positive_offset": 0.07
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "27-31",
+    "descripcion": "ROI único del 50 % desde la entrada.",
+    "parametros": {
+      "roi_0": 0.5
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.5
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.01,
+      "activar_pct": 0.07,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "152",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "102-127",
+          "tipo": "indicador",
+          "nombre": "SSLChannels_heikin_ashi",
+          "en_catalogo": false,
+          "parametros": {
+            "longitud": 10
+          },
+          "salida": "ha_sslUp",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "102-127",
+          "tipo": "indicador",
+          "nombre": "SSLChannels_heikin_ashi",
+          "en_catalogo": false,
+          "parametros": {
+            "longitud": 10
+          },
+          "salida": "ha_sslDown",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "142",
+      "descripcion": "Volumen de la vela de señal mayor que 1000.",
+      "parametros": {
+        "volumen_minimo": 1000
+      }
+    }
+  ],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88",
+      "nombre": "periodo_momentum",
+      "valor": 14,
+      "nota": "Momentum sobre velas Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "macd_rapida",
+      "valor": 12,
+      "nota": "Valor por defecto de TA-Lib; el código no lo indica"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "macd_lenta",
+      "valor": 26,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "96",
+      "nombre": "macd_senal",
+      "valor": 9,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "125",
+      "nombre": "longitud_ssl",
+      "valor": 10,
+      "nota": "Medias simples de máximos y mínimos Heikin Ashi"
+    },
+    {
+      "fuente_lineas": "136-140",
+      "nombre": "ventana_cruces",
+      "valor": 5,
+      "nota": "Velas en las que puede haber ocurrido cada cruce"
+    },
+    {
+      "fuente_lineas": "142",
+      "nombre": "volumen_minimo",
+      "valor": 1000,
+      "nota": "Umbral fijo de volumen"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. El relleno hacia delante de la línea 121 y las ventanas móviles de las líneas 118-119 y 136-140 solo usan velas pasadas y la actual."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero de la salida (línea 153) se omite."
+  ],
+  "ambiguedades": [
+    "Línea 142: la entrada exige volumen mayor que 1000, una condición real sobre el volumen que no está en el vocabulario; el árbol de entrada queda sin escribir.",
+    "Líneas 88-100: el momentum y el MACD se calculan sobre velas Heikin Ashi, no sobre el cierre normal, y no se pueden expresar con los indicadores del catálogo.",
+    "Líneas 148-157: el fichero no declara use_sell_signal ni sell_profit_only; se ha supuesto salida por señal activa y sin exigir beneficio, pero depende de la configuración o la versión de freqtrade."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición sobre el volumen de la vela. PIEZA: indicador momentum sobre velas Heikin Ashi. PIEZA: indicador MACD sobre velas Heikin Ashi. PIEZA: indicador canal SSL sobre velas Heikin Ashi.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cryptohassle-cryptohassle-py.217abd28.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/cryptohassle/cryptohassle.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "217abd28aa5be1acee14746dc2c6dab837a30dff4cffde9135b0ce59537dcd69",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:08:57-04:00"
+  }
+}

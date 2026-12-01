@@ -1,0 +1,206 @@
+{
+  "nombre": "NFI46 con medias desplazadas y EWO (OR de varias entradas)",
+  "descripcion": "Compra en 5 minutos si se cumple cualquiera de dos bloques. Uno son las condiciones activas 2, 3, 5, 7, 9, 10, 11, 12 y 14: caídas bruscas bajo bandas de Bollinger o medias, con combinaciones de RSI, MFI, EWO, separación EMA12/26, tendencia en 1 hora, límites de caída y de subida previa y, en varias, volumen frente a su media. El otro pide que el cierre esté bajo alguna de cinco medias (SMA, EMA, TRIMA, T3, KAMA) de 74 velas multiplicada por 0,958, con el EWO muy bajo o alto.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "803-945,1513-1607",
+    "descripcion": "Señal de venta por RSI alto, cierres sobre la banda superior, cruce bajista de EMA con RSI de 1 hora extremo o cierre sobre medias desplazadas; además, una salida personalizada por tramos de beneficio, RSI, subidas previas, retroceso desde el máximo y algunos cortes en pérdida.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "51",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49,138",
+    "descripcion": "ROI del 1,3 % desde el minuto 0, ignorado mientras siga la señal de compra.",
+    "parametros": {
+      "0": 0.013
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.013
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "El árbol de salida por señal no cabe: la condición 2 usa Bollinger sobre el precio típico (líneas 1078-1081, 1531-1541) y hay medias TRIMA y T3 (líneas 1593-1598); además incluye las condiciones 3, 4 y 7.",
+      "Salida personalizada por código (custom_sell) con tramos de beneficio, RSI, EMA, subidas previas, máximo alcanzado por la operación y cortes en pérdida (líneas 803-945)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "175-191,1494-1503",
+      "nombre": "condiciones de compra activas",
+      "valor": "2,3,5,7,9,10,11,12,14",
+      "nota": "De buy_params; 1, 4, 6, 8, 13, 15, 16 y 17 desactivadas. El bloque de medias desplazadas no tiene interruptor."
+    },
+    {
+      "fuente_lineas": "163",
+      "nombre": "base_nb_candles_buy",
+      "valor": 74,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "288",
+      "nombre": "base_nb_candles_sell",
+      "valor": 30,
+      "nota": "De sell_params"
+    },
+    {
+      "fuente_lineas": "58-77,91-117,279-283",
+      "nombre": "low_offset de las cinco medias",
+      "valor": 0.958,
+      "nota": "ma_map toma el .value al definir la clase, o sea el default; los low_offset de buy_params no llegan a usarse"
+    },
+    {
+      "fuente_lineas": "60-77,91-117",
+      "nombre": "high_offset de las cinco medias",
+      "valor": 1.012,
+      "nota": "Default capturado en ma_map; sell_params no lo cambia"
+    },
+    {
+      "fuente_lineas": "277",
+      "nombre": "ewo_low",
+      "valor": -13.005,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "276",
+      "nombre": "ewo_high",
+      "valor": 2.089,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "1102,1610-1615",
+      "nombre": "periodos del EWO",
+      "valor": "50/200",
+      "nota": "Fijos en el código (diferencia de EMA sobre el cierre, en %); fast_ewo y slow_ewo no se usan"
+    },
+    {
+      "fuente_lineas": "192-198,1119-1122",
+      "nombre": "buy_dip_threshold_1..4",
+      "valor": "0.015, 0.124, 0.278, 0.496",
+      "nota": "Protección normal de caídas, de buy_params"
+    },
+    {
+      "fuente_lineas": "199-202,1130-1133",
+      "nombre": "buy_dip_threshold_5..8",
+      "valor": "0.034, 0.111, 0.344, 0.429",
+      "nota": "Protección estricta de caídas, de buy_params"
+    },
+    {
+      "fuente_lineas": "232-245,1042-1052",
+      "nombre": "safe_pump 24/36 horas (umbral, retroceso)",
+      "valor": "24: 0.699, 2.38; 36: 0.924, 2.88; 24 estricto: 0.493, 2.5; 36 estricto: 0.636, 2.58; 48: 0.909, 1.71",
+      "nota": "De buy_params, sobre velas de 1 hora"
+    },
+    {
+      "fuente_lineas": "273,1294",
+      "nombre": "buy_volume_6",
+      "valor": 2.1,
+      "nota": "La condición 7 usa este factor y no buy_volume_7"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; el .iloc[-1] de la línea 806 está en la salida personalizada y es la vela actual, la fusión de 1 hora usa merge_informative_pair (línea 1158) y las ventanas y shift miran hacia atrás."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten."
+  ],
+  "ambiguedades": [
+    "La entrada no cabe en el vocabulario: varias condiciones activas comparan el volumen con su media (líneas 1196, 1255, 1294, 1341, 1362, 1398, 1433).",
+    "Las condiciones 2, 5, 9, 10 y 14 usan Bollinger sobre el precio típico, no sobre el cierre (líneas 1078-1081, 1202, 1260, 1344, 1365, 1438).",
+    "El bloque de medias desplazadas usa TRIMA y T3, que no están en el catálogo (líneas 101-111, 1494-1503)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen frente a su media. PIEZA: Bollinger sobre el precio típico. PIEZA: indicador TRIMA. PIEZA: indicador T3. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi46offsethoa1-nfi46offsethoa1-py.3a919e72.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI46OffsetHOA1/NFI46OffsetHOA1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3a919e723fd58d08baeb28d35aca8b9b5d2651bf499435420eb49777fc626b35",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:48:30-04:00"
+  }
+}

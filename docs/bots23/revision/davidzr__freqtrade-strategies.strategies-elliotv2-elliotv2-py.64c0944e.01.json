@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las condiciones de las líneas 362-401 solo comparan precio e indicadores, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con `process_only_new_candles = True` (línea 315): las señales se calculan sobre velas cerradas y no hay órdenes pendientes en niveles. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las EMA (líneas 345, 349, 34-35) y el RSI de talib (línea 355) son causales. El marco de 1h (líneas 313, 327-339) se declara pero no entra en las señales. `repinta: no` con `MIRA_FUTURO: no` es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno contra el código: 31 (línea 19), 0.978 (22), 4.471 (20), -13.043 (21), 63 (23), 50/200 (285-286), RSI 14 (355), 99 (28) y 1.054 (29). Coinciden con los `default` de los parámetros (275-291)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay `populate_buy_trend` y `populate_sell_trend` en spot (INTERFACE_VERSION 2), sin cortos. `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Son comparaciones de nivel que se mantienen mientras se cumplen, no cruces, así que `estado` es correcto. Los operadores son estrictos (`<` en 364, 366, 373 y 374; `>` en 365) y la ficha usa `menor`/`mayor`, que es lo correcto. La unión es un OR de dos ramas AND (línea 381)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado: EMA 31 sobre el cierre (línea 345, ta.EMA por defecto usa close). EWO = (EMA50 - EMA200) / cierre * 100 (líneas 34-36 y 352, con argumentos 50 y 200 en ese orden). RSI 14 (línea 355). Todos con desplazamiento 0 sobre la vela cerrada y en la temporalidad base de 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La columna `ma_sell_99` solo existe porque, fuera de hyperopt, `IntParameter.range` devuelve únicamente el valor por defecto (99). El rango declarado es 5-80, así que en hyperopt del espacio sell no se generaría `ma_sell_99`. La ficha lo menciona en una nota de parámetros, pero lo propio sería recogerlo en `ambiguedades`. No cambia la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "277-278,348-349,392"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv2-elliotv2-py.64c0944e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:00:53-04:00",
+  "resolucion": null
+}

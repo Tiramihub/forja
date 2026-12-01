@@ -1,0 +1,208 @@
+{
+  "nombre": "Slowbro: cruce al alza del mínimo de 30 cierres diarios",
+  "descripcion": "En velas de 1 hora, compra cuando el cierre pasa a estar por encima del cierre más bajo de las últimas 30 velas diarias ya cerradas. Sale por señal, solo con beneficio, cuando el cierre cruza al alza el cierre diario más alto de esas 30 velas. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "89",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "89",
+      "tipo": "precio",
+      "campo": "cierre",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "79,82",
+      "tipo": "minimo_n",
+      "serie": {
+        "fuente_lineas": "78-79",
+        "tipo": "precio",
+        "campo": "cierre",
+        "desplazamiento": 0,
+        "temporalidad": "D1"
+      },
+      "n": 30,
+      "desplazamiento": 0
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "62-63,80,95-100",
+    "descripcion": "Venta cuando el cierre de 1 h cruza al alza el máximo de los últimos 30 cierres diarios, solo si hay beneficio.",
+    "parametros": {
+      "ventana_dias": 30
+    }
+  },
+  "stop": {
+    "fuente_lineas": "57",
+    "descripcion": "Stop del 99 %, en la práctica casi sin stop.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "49-54",
+    "descripcion": "ROI por tramos de tiempo: 10 % al entrar, 20 % desde 1 día, 30 % desde 2 días y 100 % desde 7 días.",
+    "parametros": {
+      "0": 0.1,
+      "1440": 0.2,
+      "2880": 0.3,
+      "10080": 1.0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        },
+        {
+          "minutos": 1440,
+          "pct": 0.2
+        },
+        {
+          "minutos": 2880,
+          "pct": 0.3
+        },
+        {
+          "minutos": 10080,
+          "pct": 1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "98",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "98",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "80,82",
+          "tipo": "maximo_n",
+          "serie": {
+            "fuente_lineas": "78,80",
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": "D1"
+          },
+          "n": 30,
+          "desplazamiento": 0
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "59",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "temporalidad de la regla"
+    },
+    {
+      "fuente_lineas": "60",
+      "nombre": "inf_timeframe",
+      "valor": "1d",
+      "nota": "temporalidad informativa de los extremos"
+    },
+    {
+      "fuente_lineas": "79-80",
+      "nombre": "ventana_extremos",
+      "valor": 30,
+      "nota": "velas diarias, calculadas sobre el cierre"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las ventanas móviles son hacia atrás (líneas 79-80) y la serie diaria se une con merge_informative_pair (línea 82), que solo usa velas diarias ya cerradas."
+  },
+  "cambios": [
+    "El mínimo y el máximo diarios se toman de la última vela D1 cerrada en cada vela H1; en el cruce, el valor anterior es el que estaba vigente en la vela H1 previa, no necesariamente el de la vela diaria anterior (líneas 82, 89, 98)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-slowbro-slowbro-py.02172909.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Slowbro/Slowbro.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "021729094e3a95a70ac5c52b23ffdf91243982106455f344f16f36847e92bbda",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:05:28-04:00"
+  }
+}

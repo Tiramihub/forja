@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es current_time/open_date_utc en custom_stoploss (línea 223), que está desactivado por use_custom_stoploss = False (línea 117). Por eso zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 107) y las señales son vectoriales sobre velas cerradas en populate_buy_trend (líneas 171-198), así que ejecucion 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (línea 91) son la forma de ejecutar la señal, no una orden pendiente en un nivel de la regla."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y EWO (líneas 146-159) no miran el futuro. resample_to_interval y resampled_merge se importan pero no se usan (línea 11). La temporalidad de 1h no se fusiona en la regla. El iloc[-1] de la línea 221 está en custom_stoploss, que está desactivado. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: base_nb_candles_buy 17 (31), ewo_high 3.34 (32), ewo_low -17.457 (33), low_offset 0.978 (34), rsi_buy 60 (35), fast_ewo 50 (69), slow_ewo 200 (70), RSI 14 (159), base_nb_candles_sell 39 (40) y high_offset 1.011 (41)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend/populate_sell_trend con INTERFACE_VERSION 2 y ninguna lógica de cortos (líneas 27, 171-216), así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones de nivel con '<' y '>' estrictos (líneas 176-178 y 185-187), sin cruces, por lo que 'estado' es correcto. Los operadores menor/mayor coinciden con los del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 17 sobre el cierre (146-147). EWO = (EMA50 − EMA200)/cierre·100 (18-22 con 156). RSI 14 (159). Todos con desplazamiento 0 sobre la vela cerrada en M5 (104). La agrupación OR de las dos ramas (194) con el filtro de precio y RSI comunes es equivalente al código."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv5homod2-elliotv5homod2-py.0f6b92bb.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:01:11-04:00",
+  "resolucion": null
+}

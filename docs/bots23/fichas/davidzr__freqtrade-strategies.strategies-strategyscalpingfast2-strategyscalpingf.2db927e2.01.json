@@ -1,0 +1,191 @@
+{
+  "nombre": "Scalping bajo EMA de mínimos con tendencia de SMA en M5",
+  "descripcion": "En velas de 1 minuto compra cuando la apertura de la vela cerrada queda por debajo de la EMA de 5 periodos calculada sobre los mínimos y su cierre está por encima de la SMA de 50 periodos de los cierres en velas de 5 minutos. Los filtros opcionales de ADX, MFI y estocástico, y el cruce entre sus líneas, no actúan con los parámetros del fichero. Solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "47-54",
+    "descripcion": "Salida por tabla de ROI escalonada. La salida por señal está desactivada.",
+    "parametros": {
+      "use_sell_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "56",
+    "descripcion": "Stop fijo del 32,6 %.",
+    "parametros": {
+      "stoploss": -0.326
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-53",
+    "descripcion": "ROI: 8,2 % desde el inicio, 6 % a los 18 min, 1,2 % a los 51 min y 0 % a los 123 min.",
+    "parametros": {
+      "0": 0.082,
+      "18": 0.06,
+      "51": 0.012,
+      "123": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.326,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.082
+        },
+        {
+          "minutos": 18,
+          "pct": 0.06
+        },
+        {
+          "minutos": 51,
+          "pct": 0.012
+        },
+        {
+          "minutos": 123,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "69",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": "temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "72,75-76",
+      "nombre": "resample_factor",
+      "valor": 5,
+      "nota": "la tendencia se calcula en velas de 5 minutos"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "periodo_sma_remuestreada",
+      "valor": 50,
+      "nota": "SMA del cierre en M5"
+    },
+    {
+      "fuente_lineas": "83",
+      "nombre": "periodo_ema_minimo",
+      "valor": 5,
+      "nota": "EMA calculada sobre el mínimo"
+    },
+    {
+      "fuente_lineas": "29,107-108",
+      "nombre": "adx-enabled",
+      "valor": false,
+      "nota": "de buy_params; el filtro de ADX no actúa"
+    },
+    {
+      "fuente_lineas": "27,109-110",
+      "nombre": "mfi-enabled",
+      "valor": false,
+      "nota": "de buy_params; el filtro de MFI no actúa"
+    },
+    {
+      "fuente_lineas": "30,111-112,115-116",
+      "nombre": "fastk-enabled",
+      "valor": false,
+      "nota": "de buy_params; ni el filtro ni el cruce actúan"
+    },
+    {
+      "fuente_lineas": "28,113-116",
+      "nombre": "fastd-enabled",
+      "valor": false,
+      "nota": "de buy_params; ni el filtro ni el cruce actúan"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve en el fichero. Las líneas 76-79 remuestrean a 5 minutos y fusionan con resampled_merge de la librería technical, sin merge_informative_pair. En su versión actual esa función solo entrega la vela de 5 minutos una vez cerrada y rellena hacia delante. La librería no está incluida, así que esto no se ha comprobado contra la versión que usó el autor."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 103).",
+    "La SMA de M5 debe tomarse de la última vela de 5 minutos ya cerrada (líneas 75-79).",
+    "La condición de la línea 115, tal como la evalúa Python con los valores por defecto, es falsa: no se añade el cruce de fastk y fastd.",
+    "La señal de venta de las líneas 127-143 no se usa porque use_sell_signal es falso (línea 54)."
+  ],
+  "ambiguedades": [
+    "La entrada compara la apertura con una EMA(5) calculada sobre el mínimo y no sobre el cierre (líneas 83 y 104). El vocabulario no permite expresarla y no se sustituye por la EMA del cierre, por lo que el árbol de entrada queda sin escribir."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador EMA calculada sobre el mínimo (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-strategyscalpingfast2-strategyscalpingf.2db927e2.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/StrategyScalpingFast2/StrategyScalpingFast2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "2db927e231f91ec7a6c8b3286319b75f8ab40fe26487bd189711cc4dfe94456d",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:06:13-04:00"
+  }
+}

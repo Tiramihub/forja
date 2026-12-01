@@ -1,0 +1,217 @@
+{
+  "nombre": "BinHV45 con suelo de rango en H1 (Dyna_opti)",
+  "descripcion": "Solo largos en M5. Con Bollinger de 12 barras y 2 desviaciones sobre el precio típico, exige: banda inferior previa positiva; distancia entre media y banda inferior mayor que el 2,5 % del cierre; cambio absoluto del cierre frente al anterior mayor que el 1,8 % del cierre; mecha inferior (cierre menos mínimo) menor que 0,945 veces esa distancia de bandas; cierre bajo la banda inferior de la barra anterior y no superior al cierre anterior. Además, en H1, el cierre debe estar al menos en el mínimo de cierres de 72 barras más 0,172 veces el rango (máximo menos mínimo de cierres) de 24 barras.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "316,474-560",
+    "descripcion": "Sin salida por señal; se sale por la tabla ROI, anulada mientras haya tendencia, y por un stop dinámico por tiempo en pérdidas.",
+    "parametros": {
+      "droi_trend_type": "any",
+      "droi_pullback": false,
+      "cstp_bail_how": "time",
+      "cstp_bail_time": 961,
+      "cstp_threshold": -0.05
+    }
+  },
+  "stop": {
+    "fuente_lineas": "305,310",
+    "descripcion": "Stop fijo del 28,819 %, que el stop personalizado puede acercar.",
+    "parametros": {
+      "stoploss": -0.28819
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "297-302",
+    "descripcion": "Tabla ROI de cuatro escalones, condicionada por el ROI dinámico.",
+    "parametros": {
+      "0": 0.18724,
+      "20": 0.04751,
+      "30": 0.02393,
+      "72": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.28819,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.18724
+        },
+        {
+          "minutos": 20,
+          "pct": 0.04751
+        },
+        {
+          "minutos": 30,
+          "pct": 0.02393
+        },
+        {
+          "minutos": 72,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 474-495): si la pérdida es peor que el 5 % y la operación lleva más de 961 minutos, coloca el stop a un 0,1 % del precio actual.",
+      "ROI dinámico que sustituye min_roi_reached (líneas 500-560): si hay tendencia (RMI al alza en 3 de 5 barras, o canal SSL con ATR alcista, o 3 de 5 cierres no decrecientes), el objetivo sube a 100 y la tabla ROI queda anulada; si no, se usa la tabla."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "566-580",
+      "descripcion": "Cancela la orden de compra pendiente si el precio del libro supera en un 1 % el de la orden, y la de venta si cae un 1 % por debajo.",
+      "parametros": {
+        "compra": 1.01,
+        "venta": 0.99
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "275",
+      "nombre": "bbdelta_close",
+      "valor": 0.025,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "276",
+      "nombre": "closedelta_close",
+      "valor": 0.018,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "281",
+      "nombre": "tail_bbdelta",
+      "valor": 0.945,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "277,437-441",
+      "nombre": "inf_guard",
+      "valor": "lower",
+      "nota": "De buy_params; solo se aplica el límite inferior"
+    },
+    {
+      "fuente_lineas": "279",
+      "nombre": "inf_pct_adr_bot",
+      "valor": 0.172,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "280",
+      "nombre": "inf_pct_adr_top",
+      "valor": 0.792,
+      "nota": "De buy_params; no se usa con inf_guard 'lower'"
+    },
+    {
+      "fuente_lineas": "349",
+      "nombre": "bollinger_window",
+      "valor": 12,
+      "nota": "Sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "349",
+      "nombre": "bollinger_stds",
+      "valor": 2,
+      "nota": "Desviaciones"
+    },
+    {
+      "fuente_lineas": "406-409",
+      "nombre": "ventana_rango_h1",
+      "valor": 24,
+      "nota": "Barras H1 de cierres para el rango"
+    },
+    {
+      "fuente_lineas": "408",
+      "nombre": "ventana_minimo_h1",
+      "valor": 72,
+      "nota": "Barras H1 de cierres para el mínimo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": "El libro de órdenes solo se usa para cancelar órdenes sin ejecutar, no en la señal."
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: en backtest e hyperopt, las salidas leen con .loc[current_time] (líneas 483 y 515-517) la fila de la vela en curso, calculada con su cierre aún no conocido; afecta al ROI dinámico. La señal de entrada (líneas 429-458) y la fusión H1 con merge_informative_pair no miran el futuro."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (línea 453).",
+    "ignore_roi_if_buy_signal está activo (línea 318): el ROI se ignora mientras siga la señal de compra, aunque no hay salida por señal."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico (líneas 349-353), no sobre el cierre; no se puede expresar con el vocabulario, así que la entrada queda sin árbol."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bollinger sobre precio típico. PIEZA: ROI dinámico condicionado por tendencia. PIEZA: stop personalizado por tiempo y pérdida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-dyna-opti-dyna-opti-py.5b6f9e5e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Dyna_opti/Dyna_opti.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "5b6f9e5eaf775de1b4e000f03e3ae4ad1e4908aba8434ba56c99cdffe99db899",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:34:32-04:00"
+  }
+}

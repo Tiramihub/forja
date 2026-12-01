@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las fechas solo aparecen en la firma de custom_stoploss y confirm_trade_exit, y no intervienen en la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend es vectorial sobre velas cerradas y process_only_new_candles = True (línea 145), así que decide al cierre de la barra. No hay órdenes pendientes en niveles: la entrada es a mercado tras la señal. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las EMA, SMA, RSI y el EWO (líneas 246-262) miran solo hacia atrás. La media Hull de qtpylib (línea 252) solo sirve en la salida y tampoco mira el futuro. close_1h entra con merge_informative_pair (líneas 268-269), que alinea la vela H1 ya cerrada. El rolling de la línea 283 mira hacia atrás. repinta = no y MIRA_FUTURO coinciden con el código."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params (líneas 26-48) y las constantes de clase: base_nb_candles_buy 8, base_nb_candles_sell 16, low_offset 0,984, low_offset_2 0,942, high_offset 1,084, high_offset_2 1,401, ewo_high 2,403, ewo_high_2 −5,585, ewo_low −14,378, rsi_buy 72, lookback_candles 3, profit_threshold 1,008, fast_ewo 50, slow_ewo 200 (líneas 88-89). Las constantes fijas 35 y 25 (líneas 290, 302, 308, 314) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y no existe lógica de cortos (INTERFACE_VERSION 2, sin can_short). lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones comparan niveles en la barra actual (líneas 290-321) y no hay cruces, así que tipo_senal estado es correcto. Los operadores < y > están bien trasladados. La negación del veto (línea 284, max < close×1,008 anula la entrada) se escribe como mayor_igual, que es la negación exacta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno. rsi_fast es RSI(4) (línea 261) y rsi es RSI(14) (línea 260). ma_buy es EMA(8) y ma_sell es EMA(16) (líneas 246 y 250), con los offsets correctos en cada rama: 0,984 en las ramas 1 y 3, 0,942 en la rama 2. El EWO es (EMA50 − EMA200) / low × 100 sobre el cierre (líneas 51-56 y 257). El máximo es de 3 filas M5 sobre close_1h, como declara cambios. Todos los desplazamientos son 0, que corresponde a la barra cerrada en freqtrade."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv4-nasosv4-py.cba0e22c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:10:11-04:00",
+  "resolucion": null
+}

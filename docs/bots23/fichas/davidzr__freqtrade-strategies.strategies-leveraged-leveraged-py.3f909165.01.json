@@ -1,0 +1,557 @@
+{
+  "nombre": "Leveraged: sobreventa en M5 con tendencia remuestreada a 60 min",
+  "descripcion": "Compra si se da una de tres situaciones: (a) cierre bajo las EMA 5 y 12, igual al mínimo de 12 cierres y no por encima de la Bollinger inferior; (b) el precio medio OHLC cae cuatro barras y gira al alza, con mínimo, CCI, RSI(7) y MFI de la barra anterior en zona baja; (c) mínimo bajo la Bollinger media, CCI < -200, RSI y MFI < 30. Además exige volumen menor que 20 veces su media de 30 barras previas, y una SMA(25) de 60 min interpolada a 5 min por debajo del cierre y creciente.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "35-40,156-194",
+    "descripcion": "Señal de venta (máximo de 12 cierres sobre las EMA y la banda superior con MFI > 80, u ocho velas verdes con RSI > 70, o CCI > 200 con RSI > 70) y ROI escalonado.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "44",
+    "descripcion": "Stop fijo del 5 %.",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "35-40",
+    "descripcion": "ROI: 2,5 % al inicio, 1,5 % a los 30 min, 1 % a los 45 y 0 % a los 120.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.025
+        },
+        {
+          "minutos": 30,
+          "pct": 0.015
+        },
+        {
+          "minutos": 45,
+          "pct": 0.01
+        },
+        {
+          "minutos": 120,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "162-193",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "163-169",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "62-64,164",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 5
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "65-67,165",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 12
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "80,166",
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "maximo_n",
+                  "serie": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "n": 12,
+                  "desplazamiento": 0
+                }
+              },
+              {
+                "fuente_lineas": "90-92,167",
+                "op": "mayor_igual",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "bollinger",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20,
+                    "desviaciones": 2.0
+                  },
+                  "salida": "superior",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "83,168",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "mfi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 80,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "173-183",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "174",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "175",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "176",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "177",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 3,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 3,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "178",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 4,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 4,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "179",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 5,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 5,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "180",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 6,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 6,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "181",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 7,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 7,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "84,182",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 7
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 70,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "187-190",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "82,188",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "cci",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 200,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "84,189",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 7
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 70,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "146",
+      "descripcion": "El volumen de la barra debe ser menor que 20 veces la media de volumen de las 30 barras anteriores.",
+      "parametros": {
+        "ventana": 30,
+        "multiplo": 20
+      }
+    },
+    {
+      "fuente_lineas": "147-148,196-216",
+      "descripcion": "La SMA(25) del cierre remuestreado a 60 min, interpolada a 5 min, debe estar bajo el cierre y ser mayor que en la barra anterior. La interpolación usa datos futuros.",
+      "parametros": {
+        "periodo": 25,
+        "factor": 12
+      }
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "50",
+      "nombre": "resample_factor",
+      "valor": 12,
+      "nota": "5 min por 12 = 60 min"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "EMA_SHORT_TERM",
+      "valor": 5,
+      "nota": "EMA corta"
+    },
+    {
+      "fuente_lineas": "53,79-80",
+      "nombre": "EMA_MEDIUM_TERM",
+      "valor": 12,
+      "nota": "EMA media y ventana de mínimo y máximo de cierres"
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "EMA_LONG_TERM",
+      "valor": 21,
+      "nota": "Se calcula pero no se usa en las señales"
+    },
+    {
+      "fuente_lineas": "209",
+      "nombre": "sma_remuestreada",
+      "valor": 25,
+      "nota": "Periodo de la SMA de 60 min"
+    },
+    {
+      "fuente_lineas": "90-93",
+      "nombre": "bollinger_periodo",
+      "valor": 20,
+      "nota": "2 desviaciones sobre el cierre; sustituye a las calculadas antes sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "84",
+      "nombre": "rsi_periodo",
+      "valor": 7,
+      "nota": "RSI usado en entrada y salida"
+    },
+    {
+      "fuente_lineas": "82-83",
+      "nombre": "cci_mfi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: líneas 207-212 y 215. La SMA de 60 min se interpola en el tiempo entre puntos etiquetados al final de cada tramo, de modo que las barras de 5 min intermedias usan el valor siguiente, que incluye cierres aún no ocurridos."
+  },
+  "cambios": [
+    "La igualdad del cierre con el mínimo de 12 cierres (línea 114) equivale a cierre menor o igual que ese mínimo, porque la ventana incluye la barra actual.",
+    "Las bandas de Bollinger efectivas son las del cierre (líneas 90-93), que sobrescriben las del precio típico.",
+    "La salida por señal se toma como activa porque el fichero no la desactiva (valor por defecto de freqtrade).",
+    "qtpylib puede calcular la desviación de Bollinger de forma distinta a la del catálogo (muestral frente a poblacional)."
+  ],
+  "ambiguedades": [
+    "Línea 146: la entrada exige comparar el volumen con su media móvil; el vocabulario no admite condiciones de volumen, así que el árbol de entrada queda en null.",
+    "Líneas 147-148 y 196-216: la SMA remuestreada e interpolada no existe en el catálogo y mira el futuro; no equivale a una SMA de H1 sin interpolar."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de volumen frente a su media móvil. PIEZA: SMA de temporalidad superior remuestreada; la original interpola con datos futuros y habría que definir una versión causal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-leveraged-leveraged-py.3f909165.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Leveraged/Leveraged.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "3f9091652d0110ebb4617625b75e35582cb3392b8bce304511b61499a90de05b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:41:37-04:00"
+  }
+}

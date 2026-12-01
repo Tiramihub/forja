@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 43-107). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas de 5m (líneas 41, 59-77). No hay órdenes pendientes en ningún nivel. ejecucion 'cierre_barra' es correcto y cambios vacío no oculta ningún ajuste."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI(14), Bollinger y SAR (líneas 46-55) usan solo datos pasados. No hay shift negativo, ZigZag ni indicadores que miren al futuro. El SAR se calcula pero no se usa. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "RSI timeperiod=14 (línea 46), umbral 33 (línea 75), timeframe 5m (línea 41). Los valores de salida también coinciden: stds=1, window=20, 66, ROI, stoploss y trailing (líneas 25-38, 49, 95)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy'/'sell' y no hay can_short ni lógica corta (líneas 67-106). lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición activa es dataframe['rsi'] < 33 (línea 75), una posición relativa que se mantiene. Los cruces de las líneas 69-71 están comentados. tipo_senal 'estado' y op 'menor' (estricto) son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El RSI es de periodo 14 sobre el cierre por defecto de ta.RSI (línea 46), con desplazamiento 0 (vela recién cerrada en freqtrade) y la temporalidad de la estrategia, M5 (línea 41). No hay otros indicadores en la entrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "arbol_largo es null y 'otras' solo describe la comparación del cierre con la banda superior de Bollinger sobre el precio típico. Omite la segunda condición de la salida por señal, RSI(14) > 66, que va unida con & (línea 95). La salida por señal descrita queda incompleta.",
+      "gravedad": "media",
+      "fuente_lineas": "94-95"
+    },
+    {
+      "campo": "stop.descripcion",
+      "detalle": "Llama 'stop fijo' al 33,233 %. Con trailing_stop=True y trailing_only_offset_is_reached=False, freqtrade arrastra el stop desde el inicio a la distancia de stoploss y pasa a 5,069 % al superar el 6,189 %. El bloque salidas lo recoge bien (solo_tras_activar false); solo la descripción antigua es imprecisa.",
+      "gravedad": "baja",
+      "fuente_lineas": "33-38"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsi3366-bbrsi3366-py.b03a1992.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:19:32-04:00",
+  "resolucion": null
+}

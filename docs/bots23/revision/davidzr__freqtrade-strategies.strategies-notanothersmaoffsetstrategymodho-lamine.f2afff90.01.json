@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Solo aparecen current_time y trade.open_date_utc dentro de custom_stoploss (líneas 222-230), que está fuera de la señal de entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 161): las señales de populate_buy_trend se evalúan sobre velas cerradas. No hay órdenes pendientes en niveles, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, SMA, HMA, ADX y DI (líneas 251-276) son causales. Los iloc[-1] e iloc[-2] (líneas 181-182 y 218) están en confirm_trade_exit y custom_stoploss y leen la última vela analizada. trade_candle (líneas 222-224) es la vela de la señal, no una futura. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los defaults de IntParameter/DecimalParameter salen de buy_params y sell_params, definidos en el propio código (líneas 76-88 y 117-135): 10, 0.984, 3.206, -10.69, 63, 6, 1.002 y 1.0. fast_ewo = 50 y slow_ewo = 200 (líneas 129-130). Las constantes 35 (líneas 286 y 302) y 100 (línea 95) también coinciden. Los diccionarios comentados (líneas 18-74) no se usaron."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend con INTERFACE_VERSION 2, sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel (<, >) sin cruces (líneas 286-307). tipo_senal 'estado' es correcto, y los operadores menor/mayor estrictos coinciden con el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado nodo a nodo. rsi_fast es RSI(4) (línea 265) y rsi es RSI(14) (línea 264). ma_buy es EMA(10) (línea 251) y ma_sell es EMA(6) (línea 255). El EWO es (EMA50 − EMA200)/low·100 (líneas 93-95 y 261, con los periodos de 129-130 y no los defaults 5/35 de la línea 91). Todos los desplazamientos son 0 sobre la vela cerrada, en temporalidad 5m."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategymodho-lamine.f2afff90.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:19:40-04:00",
+  "resolucion": null
+}

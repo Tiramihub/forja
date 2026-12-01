@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La rama is_local_dip (líneas 808-816) no usa horas, días ni franjas. El fichero tampoco las usa en ninguna otra parte (no hay current_time en condiciones de entrada). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 247): la señal se calcula sobre velas cerradas. Las órdenes limit de order_types (líneas 250-252) son la ejecución estándar de freqtrade y no una pendiente en un nivel propio. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "is_local_dip usa EMA, RSI, CRSI y closedelta del 5m con shift hacia atrás (líneas 614, 633-653, 808-816). No usa los datos 1h fusionados ni nada con shift negativo. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores efectivos salen de buy_params en el propio código: closedelta 12.044 (l.173), ema_diff 0.024 (l.174), ema_high 1.014 (l.175) y rsi 21 (l.176). crsi vale 10 por default del IntParameter (l.296), porque no está en buy_params. Las constantes /100 (l.811) y /1000 (l.815) se trasladan bien a 0.01·apertura y 0.012044·cierre."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend. populate_sell_trend pone sell=0 (l.1050-1052) y no hay lógica de cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de líneas 809-815 son comparaciones de nivel sin cruce, así que es un estado. Los operadores estrictos (>, <) están bien trasladados a mayor/menor. El abs de closedelta como O de las dos diferencias es equivalente y está declarado en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno: EMA26/EMA12/EMA20 (l.641, 644, 646), RSI14 (l.653) y CRSI(3,2,100) (l.633-636). ema.shift() con desplazamiento 1 frente a apertura con desplazamiento 0 en l.811 es correcto. closedelta = |cierre − cierre[1]| (l.614). Todo es temporalidad 5m (l.243)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[5].a (crsi)",
+      "detalle": "El componente 'rsi_rachas' del CRSI de este código no es el RSI de la longitud de racha del Connors RSI estándar. Es el RSI(2) de una serie de signos +1/−1/0 del cambio de cierre (l.634-635), sin acumular rachas. Además, ROC(100) de talib está en porcentaje. Como el indicador no está en catálogo y hay que construirlo, la ficha debió precisar esta definición o ponerla en ambigüedades.",
+      "gravedad": "media",
+      "fuente_lineas": "633-636"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_stoploss se recoge correctamente como escalonado por beneficio. En la práctica es un trailing por tramos: pHSL −0.99, pPF_1 0.019, pSL_1 0.017, pPF_2 0.05 y pSL_2 0.045 vía sell_params (l.231-235), con stoploss_from_open. No se detallan esos valores. Quedan fuera del alcance de la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "231-235,484-522"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:16:20-04:00",
+  "resolucion": null
+}

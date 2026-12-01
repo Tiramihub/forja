@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. current_time (línea 34) solo aparece en la firma y en un comentario de custom_stoploss, y no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La entrada se calcula en populate_entry_trend sobre velas cerradas (línea 79), que es el funcionamiento normal de freqtrade. No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.SAR (línea 61) es causal y no repinta. La entrada compara la vela actual con la anterior mediante shift() positivo (línea 79). El iloc[-1] de la línea 47 está en un callback, no en populate_*. El dataframe guardado en la línea 63 no interviene en la entrada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha coinciden con el código: timeframe '1h' (línea 27), stoploss -0.2 (línea 28), use_custom_stoploss True (línea 30) y startup_candle_count 199 (línea 32). ta.SAR se llama sin argumentos (línea 61), así que se aplican los valores por defecto de TA-Lib: acceleration 0.02 y maximum 0.2."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se fija enter_long (línea 81) y no hay lado corto. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición sar < sar.shift() (línea 79) marca toda vela en que el SAR baja respecto a la anterior. Es un estado y no un cruce. El operador estricto '<' corresponde a 'menor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El operando a es el SAR de la vela actual (desplazamiento 0) y el operando b es el SAR con shift() de 1 (desplazamiento 1). Ambos usan la salida única 'valor', parámetros 0.02/0.2 y la temporalidad de la estrategia (1h). Las líneas citadas (61, 77-81) corresponden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_info solo se rellena en backtest e hyperopt (líneas 62-63). En live y dry-run la condición de la línea 38 es falsa y custom_stoploss devuelve siempre 1, así que el stop por SAR solo actúa en backtest. Además, el valor devuelto (new_stoploss - 1 = -sar/current_rate, líneas 53-55) sitúa el stop en torno a current_rate - sar. En la práctica será casi siempre más holgado que el -0.2 fijo, y es probable que no actúe nunca. La ficha describe bien la fórmula, pero no recoge ninguna de las dos limitaciones.",
+      "gravedad": "baja",
+      "fuente_lineas": "38,53-55,62-63"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-customstoplosswithpsar-py.9d20f081.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:11-04:00",
+  "resolucion": null
+}

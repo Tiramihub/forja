@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 23) y la señal se calcula en populate_buy_trend sobre la vela cerrada, sin órdenes pendientes; ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay desplazamientos negativos en el fichero. Toda la señal sale de Consensus, de la librería externa technical (líneas 7, 40-61), incluido evaluate_ichimoku (línea 55), cuyo código no viene en el mensaje. Por eso 'duda' con MIRA_FUTURO justificado es una marca prudente y correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Umbrales 45 (línea 70) y 88 (línea 80); periodos TEMA 12, EMA 24 y SMA 12 (líneas 47-49); startup_candle_count 30 (línea 29). Todos coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend de spot, sin cortos; lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición consensus_buy > 45 (línea 70) es una comparación de nivel, no un cruce; tipo_senal estado y op mayor (estricto) son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Columna consensus_buy (salida buy, línea 60) con desplazamiento 0 sobre la vela cerrada, temporalidad 15m (línea 21) y periodos explícitos correctos. El resto de periodos internos de los evaluadores está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-conny-conny-py.a9c7ea0f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:30:20-04:00",
+  "resolucion": null
+}

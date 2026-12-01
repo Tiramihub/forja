@@ -1,0 +1,190 @@
+{
+  "nombre": "Cruce de EMA 13/34 con volumen sobre su media",
+  "descripcion": "Compra cuando la EMA de 13 cruza por encima de la EMA de 34 y el volumen de esa vela supera la media simple del volumen de las últimas 10 velas, incluida ella. Cierra el largo cuando la EMA de 13 cruza por debajo de la de 34, además del ROI y el stop fijos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "63-67",
+    "descripcion": "Salida por cruce bajista de la EMA de 13 bajo la EMA de 34.",
+    "parametros": {
+      "ema_rapida": 13,
+      "ema_lenta": 34
+    }
+  },
+  "stop": {
+    "fuente_lineas": "27",
+    "descripcion": "Stop fijo del 20 %.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "21-23",
+    "descripcion": "ROI del 50 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.5
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.5
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "65",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "33",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "34",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 34
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "33",
+      "nombre": "ema_rapida",
+      "valor": 13,
+      "nota": "Periodo fijo en el código."
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "ema_lenta",
+      "valor": 34,
+      "nota": "Periodo fijo en el código."
+    },
+    {
+      "fuente_lineas": "51",
+      "nombre": "ventana_media_volumen",
+      "valor": 10,
+      "nota": "Media simple del volumen que incluye la vela de la señal."
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "La configuración puede sobrescribirlo."
+    },
+    {
+      "fuente_lineas": "21-23",
+      "nombre": "minimal_roi_0",
+      "valor": 0.5,
+      "nota": "La configuración puede sobrescribirlo."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las EMA (líneas 33-34) y la media móvil del volumen (línea 51) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El fichero no declara use_sell_signal; se toma la salida por señal activa, con los valores por defecto de freqtrade para sus opciones.",
+    "Las EMA de 7, 21, 50 y 200 y la columna volume_mean se calculan pero las señales no las usan."
+  ],
+  "ambiguedades": [
+    "La entrada exige que el volumen supere su media de 10 velas (líneas 50-51); una condición sobre el volumen no está en el vocabulario, así que no se puede escribir el árbol de entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condición de volumen frente a su media móvil simple de 10 velas (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-emavolume-emavolume-py.d1e8d261.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/EMAVolume/EMAVolume.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d1e8d261e1fe40d1669deea3e1513d8e5cbb67075d41ad6185407ec4ecb6bfe5",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:34:46-04:00"
+  }
+}

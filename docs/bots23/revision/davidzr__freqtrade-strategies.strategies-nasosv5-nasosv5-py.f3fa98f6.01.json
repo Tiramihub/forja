@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición; la única referencia temporal es current_time en firmas sin uso horario. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 126). Las señales se calculan sobre velas cerradas de 5m (línea 122) y no hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, RSI, EWO y la hull_moving_average de qtpylib son causales. El close_15m entra con merge_informative_pair (líneas 267-268), que desplaza la vela 15m hasta su cierre. rolling().max() mira hacia atrás (línea 282). iloc[-1] en confirm_trade_exit es la última vela analizada. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra buy_params/sell_params (líneas 24-42) y las constantes de clase (82-83, 65, 61): 8, 16, 0,981, 0,942, 1,097, 1,472, 50, 200, 32, 1,037, -14,378, 3,553, -5,585, 78, 37 y el 25 literal de la línea 307. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend/populate_sell_trend sin columnas de corto ni can_short. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel (<, >) evaluadas en cada vela, sin cruces, así que tipo_senal 'estado' es correcto. El veto 'max < close*1.037' (línea 283) se invierte bien como mayor_igual. Los operadores menor/mayor estrictos corresponden a las líneas 289-318."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: EMA 8 (ma_buy, línea 244) y EMA 16 (ma_sell, línea 248), ambas sobre close por defecto de ta.EMA. RSI 14 y RSI 4 (líneas 258-259). EWO = (EMA50-EMA200)/low*100 (líneas 49 y 255). rolling(32).max sobre close_15m con n en filas M5, declarado en cambios. Desplazamiento 0 = vela cerrada. Cada variante lleva sus umbrales correctos: la 2 incluye rsi<78 y rsi<25 y la 3 no tiene rsi_buy."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.stop",
+      "detalle": "Con use_custom_stoploss = True, custom_stoploss devuelve siempre una distancia relativa al precio actual, y en el tramo base es 0,15. En freqtrade ese stop solo sube, así que el stop efectivo es un trailing del 15 % desde el máximo alcanzado desde la entrada, no un 15 % fijo desde la apertura. La entrada de 'otras' lo insinúa ('distancia al precio actual… por debajo, 0,15') y montable_spot lo recoge como PIEZA. Aun así, salidas.stop tipo 'pct' 0,15 sugiere un stop fijo; convendría decirlo explícitamente.",
+      "gravedad": "media",
+      "fuente_lineas": "128,152-168"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "El código tiene un escalón propio para beneficio > 0,025 que devuelve 0,005 (líneas 163-164). La ficha lo funde con el de 0,018 porque devuelve el mismo valor. El resultado es equivalente, pero la descripción omite ese escalón.",
+      "gravedad": "baja",
+      "fuente_lineas": "163-166"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-nasosv5-py.f3fa98f6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:12:49-04:00",
+  "resolucion": null
+}

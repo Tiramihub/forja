@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. current_time solo aparece en custom_sell (líneas 1241, 1244, 1247, 1284) para medir cuánto lleva abierta la operación, que es una duración relativa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 67) y la señal se calcula en populate_buy_trend sobre velas cerradas, así que 'cierre_barra' es correcto. Las órdenes 'limit' (líneas 78-84) son el tipo de orden de freqtrade para ejecutar la señal, no una orden pendiente en un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La serie de 1h se une con merge_informative_pair (línea 1574). Todos los shift son positivos y las ventanas rolling miran hacia atrás. EWO, chopiness, ZEMA y CMF (min_periods=0) no miran al futuro. La marca 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado uno a uno los umbrales de la ficha contra las líneas 790-890 y coinciden. Por ejemplo buy_ma_offset_13=0.99 (línea 845, fuera de su rango pero es el default), buy_bb_offset_9=0.942, buy_24_rsi_1h_min=66.9 y buy_26_zema_low_offset=0.93. Los parámetros de protección no listados van en otras discrepancias."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (columna 'buy') y no hay lógica corta. lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal son null y la ficha lo explica. Es cierto que la entrada es una unión de 26 bloques con piezas fuera del vocabulario: Bollinger sobre precio típico (línea 1501), volumen frente a su media (líneas 1759, 1891, 2368), chop (línea 2272), ZEMA (línea 2472) y CMF (líneas 2439-2440)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que revisar y el motivo declarado es cierto. Los periodos citados en la descripción coinciden con el código: SMA(15)*0.953 en la línea 1517, EMA 26/12, BB20 sobre precio típico y BB40. El desplazamiento en barras de 5m sobre columnas de 1h (líneas 2230, 2362-2363, 2436-2439) está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "filtros.parametros",
+      "detalle": "Los filtros dejan parametros vacío y la ficha no recoge los valores por defecto de las protecciones de cada bloque, aunque cambian la entrada. Ejemplos: sma200_rising_val, safe_dips_type, safe_pump_type/period y ema_*_len. Varios defaults no están en la lista de categorías y aun así son los que se usan, porque buy_params solo fija los interruptores: '28' en la línea 145, '80' en la 149, '70' en la 151, '110' en la 204, '120' en la 284, '72' en la 470, '90' en la 529, '20' en la 162 y '12' en la 253. Deberían anotarse o declararse como ambigüedad.",
+      "gravedad": "media",
+      "fuente_lineas": "135-612"
+    },
+    {
+      "campo": "parametros[0].nota",
+      "detalle": "La nota dice 'No existe el 25', pero buy_params sí incluye buy_condition_25_enable: True (línea 115). Lo que no existe es el bloque ni el parámetro de clase, así que la clave no tiene efecto. Es solo una precisión de redacción.",
+      "gravedad": "baja",
+      "fuente_lineas": "115"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv7-sma-nostalgiafor.23e102fa.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:18:18-04:00",
+  "resolucion": null
+}

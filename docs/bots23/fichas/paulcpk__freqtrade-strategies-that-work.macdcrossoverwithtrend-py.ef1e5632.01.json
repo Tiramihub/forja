@@ -1,0 +1,291 @@
+{
+  "nombre": "Cruce alcista de MACD bajo cero con precio sobre la EMA 100",
+  "descripcion": "Compra cuando la línea MACD cruza por encima de su señal estando la línea por debajo de cero, y el mínimo de la vela queda por encima de la EMA de 100. Cierra cuando la línea MACD cruza por debajo de cero o el mínimo de la vela cae bajo la EMA de 100. Solo largos, con stop fijo del 20 %.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "56-65",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "58",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "45-46",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "60",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "45-46",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "linea",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "45,47",
+          "tipo": "indicador",
+          "nombre": "macd",
+          "en_catalogo": true,
+          "parametros": {
+            "rapida": 12,
+            "lenta": 26,
+            "senal": 9
+          },
+          "salida": "senal",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "61",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "61",
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "50",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 100
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "70-76",
+    "descripcion": "Cierre por cruce de la línea MACD por debajo de cero o por mínimo inferior a la EMA 100.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "33",
+    "descripcion": "Stop fijo del 20 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "70-76",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "73",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "45-46",
+              "tipo": "indicador",
+              "nombre": "macd",
+              "en_catalogo": true,
+              "parametros": {
+                "rapida": 12,
+                "lenta": 26,
+                "senal": 9
+              },
+              "salida": "linea",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 0,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "74",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "74",
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "50",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 100
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "macd_rapida",
+      "valor": 12,
+      "nota": "Valor por defecto de TA-Lib; el código no pasa parámetros"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "macd_lenta",
+      "valor": 26,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "45",
+      "nombre": "macd_senal",
+      "valor": 9,
+      "nota": "Valor por defecto de TA-Lib"
+    },
+    {
+      "fuente_lineas": "50",
+      "nombre": "ema_periodo",
+      "valor": 100,
+      "nota": "Fijado en el código"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "Atributo de la clase"
+    },
+    {
+      "fuente_lineas": "39-41",
+      "nombre": "trailing_stop",
+      "valor": false,
+      "nota": "Los valores positivo y offset quedan sin efecto"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 45-75 usan solo la vela actual y la anterior, sin desplazamientos negativos ni estadísticas de toda la serie."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 63).",
+    "El minimal_roi está comentado (líneas 25-30): se toma sin objetivo.",
+    "El fichero no define use_sell_signal ni sell_profit_only: se toman los valores actuales de freqtrade (salida por señal activa, sin exigir beneficio).",
+    "Algunos comentarios describen los cruces de forma distinta al código (líneas 59 y 72); se sigue el código."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "paulcpk__freqtrade-strategies-that-work.macdcrossoverwithtrend-py.ef1e5632.01",
+  "fuente": {
+    "repo_id": "paulcpk__freqtrade-strategies-that-work",
+    "ruta": "MACDCrossoverWithTrend.py",
+    "url": "https://github.com/paulcpk/freqtrade-strategies-that-work",
+    "licencia": "MIT",
+    "sha256": "ef1e56324f66bb9c2cdfc09ec07dbd2265e8d9ff2375b79afa21375637fb5ffb",
+    "primer_commit": "2020-11-29T21:59:11Z",
+    "ultimo_commit": "2020-11-29T21:59:11Z",
+    "fecha_publicacion": "2020-11-29T21:59:11Z",
+    "repo_commit": "1e154a2f6b9aeecbaacb7db5ed6b866603daee2c",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:14:11-04:00"
+  }
+}

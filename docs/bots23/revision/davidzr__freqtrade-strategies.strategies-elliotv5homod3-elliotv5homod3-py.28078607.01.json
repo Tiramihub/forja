@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada. Las funciones datetime solo aparecen en la firma de custom_stoploss (línea 200), que está inactivo. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas y process_only_new_candles = True (línea 101), así que 'cierre_barra' es correcto. La orden 'buy': 'limit' (línea 85) es la orden de entrada estándar de freqtrade, no una pendiente en un nivel calculado por la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y EWO (líneas 140-150) solo usan datos pasados, sin shift negativo. resample_to_interval y resampled_merge (línea 11) no se usan. Los datos de 1h (líneas 113-126) no entran en la señal. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: base_nb_candles_buy 17 (31), ewo_high 3.34 (32), ewo_low -17.457 (33), low_offset 0.978 (34), rsi_buy 60 (35), fast_ewo 50 (63), slow_ewo 200 (64) y RSI 14 (150). Los parámetros enlazan buy_params como default en las líneas 53-70."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' (líneas 175-178), INTERFACE_VERSION 2, sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones comparan niveles y no cruzan (líneas 159-161, 168-169), así que 'estado' es correcto. Los operadores estrictos < y > se recogen como 'menor' y 'mayor'. La estructura cierre<EMA·offset Y ((EWO>alto Y RSI<60) O EWO<bajo) es equivalente al OR de las líneas 157-178. La guarda de volumen está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(17) sobre el cierre (140-141). EWO = (EMA50 − EMA200)/cierre·100 (18-23, 147). RSI(14) (150). Todos en desplazamiento 0 sobre la vela cerrada y en la temporalidad base 5m (98). ta.EMA y ta.RSI usan el cierre por defecto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.objetivo / ignorar_roi_con_entrada",
+      "detalle": "ignore_roi_if_buy_signal = True (línea 82) no se recoge en el bloque salidas. La justificación de cambios ('porque la salida por señal está desactivada') es incorrecta: en freqtrade este flag bloquea el ROI mientras la señal de compra siga activa, con independencia de use_sell_signal. Como la señal es de estado y puede persistir varias velas, cambia cuándo sale por ROI. Está mencionado en cambios, pero debió marcarse ignorar_roi_con_entrada verdadero.",
+      "gravedad": "media",
+      "fuente_lineas": "79,82"
+    },
+    {
+      "campo": "entrada_larga (constante 100)",
+      "detalle": "La constante 100 del EWO tiene fuente_lineas null; está en la línea 22.",
+      "gravedad": "baja",
+      "fuente_lineas": "22"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv5homod3-elliotv5homod3-py.28078607.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:01:37-04:00",
+  "resolucion": null
+}

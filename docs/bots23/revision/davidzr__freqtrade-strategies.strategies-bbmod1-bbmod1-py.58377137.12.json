@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La condición nfix_5 (916-923) no usa horas, días ni franjas, y el resto del fichero tampoco. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (247): la señal se calcula sobre velas de 5m cerradas y se escribe en la columna 'buy' (1043-1046). El tipo 'limit' de order_types (251) es el precio de la entrada a la vela siguiente, no una orden pendiente en un nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La EMA200 de 1h se une con merge_informative_pair (761), que solo toma la hora ya cerrada. Los demás indicadores (SMA75, EWO, CTI, Williams %R) se calculan sobre la vela cerrada de 5m, y los shift son hacia atrás (917-918). repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los umbrales están escritos en la condición: 0.932 (919), 3.6 (920), -0.9 (921) y -97.0 (922). Los periodos son SMA75 (624), CTI length 20 (627), Williams %R 14 (663), EWO(50,200) (660) y EMA200 1h (424). Todos coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' (1043-1046) y no tiene shorts. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las seis condiciones son comparaciones de nivel (>, <) que se cumplen mientras dure la situación, sin cruces. tipo_senal 'estado' es correcto. Los operadores estrictos 'mayor' y 'menor' coinciden con > y < del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La EMA200 es de 1h (424, 761), y los shift(12) y shift(24) sobre velas de 5m se traducen a 1 y 2 velas de H1, como se declara en cambios. El resto va sobre 5m con desplazamiento 0: SMA75 (624), CTI 20 (627) y r_14 (663). EWO es (EMA50 - EMA200) / low * 100 sobre el cierre (37-42 con los argumentos 50 y 200 de la línea 660); 'cti' y 'EWO' son las columnas de 5m, porque las de 1h llevan el sufijo _1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[3].fuente_lineas",
+      "detalle": "La cita del nodo EWO (37-42,920) omite la línea donde se fijan los periodos 50 y 200, que no son los valores por defecto de la función (5 y 35). El valor del árbol es correcto, pero la cita está incompleta.",
+      "gravedad": "baja",
+      "fuente_lineas": "37,660"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.12",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:17:44-04:00",
+  "resolucion": null
+}

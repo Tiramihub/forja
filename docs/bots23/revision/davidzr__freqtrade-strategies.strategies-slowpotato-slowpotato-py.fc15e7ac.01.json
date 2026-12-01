@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo compara mínimos y máximos con sus medias móviles (líneas 92 y 105), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con órdenes a mercado (líneas 64-69). La señal se evalúa sobre la última vela cerrada del dataframe, y process_only_new_candles=False (línea 78) solo hace recalcular en cada iteración sin leer una vela en formación. No hay órdenes pendientes disfrazadas, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usa rolling(1440).mean() sobre low y high (líneas 92 y 105): ventana hacia atrás, sin shift negativo ni centrado. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: timeframe '5m' (l.51), ventanas 1440 (l.92 y l.105), stoploss -0.99 (l.48), trailing 0.02/0.03 (l.55-56) y ROI {'0': 99} (l.45). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend con columna 'buy' (líneas 84-96) y no hay lógica de cortos, así que lados_fuente 'largo' es correcto. Los árboles en null están explicados en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición low <= SMA(low,1440) (l.92) es un estado. La ficha deja tipo_senal y el árbol en null y explica, con razón, que una media sobre el mínimo no cabe en el vocabulario. Declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Entrada: SMA de 1440 velas del mínimo, con la vela actual cerrada (l.92). Salida: SMA de 1440 velas del máximo (l.105). Ambas sin desplazamiento y en M5. La ficha lo recoge, y el árbol en null está declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-slowpotato-slowpotato-py.fc15e7ac.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:23:30-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,186 @@
+{
+  "nombre": "BBRSIS: caída bajo Bollinger en tendencia alcista con RSI rezagado frente a 15 min",
+  "descripcion": "Solo largos, en velas de 5 minutos. Compra cuando el cierre queda por debajo de la banda inferior de Bollinger (20 periodos, 3 desviaciones, sobre el precio típico), con las medias simples alineadas al alza (5 >= 75 >= 200) y el RSI(20) de 5 minutos más de 5 puntos por debajo del RSI(20) de las velas remuestreadas a 15 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "111-119",
+    "descripcion": "Señal de salida cuando el cierre supera la media de Bollinger del precio típico y el RSI de 5 minutos supera en más de 5 puntos al de 15 minutos y además a los de 30 y 50 minutos.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "21",
+    "descripcion": "Stop fijo del 99 %.",
+    "parametros": {
+      "stoploss": -0.99
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "16-18",
+    "descripcion": "ROI mínimo del 30 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.3
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.3
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal de los largos no cabe en el vocabulario: usa la media de Bollinger calculada sobre el precio típico y un RSI de velas de 50 minutos, que no es una temporalidad admitida (líneas 63, 78-80 y 113-116)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "24,40-41",
+      "nombre": "ticker_interval",
+      "valor": "5m",
+      "nota": "Temporalidad base; su número se usa para calcular los remuestreos"
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "sma_corta",
+      "valor": 5,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "58",
+      "nombre": "sma_media",
+      "valor": 75,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "59",
+      "nombre": "sma_larga",
+      "valor": 200,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "65-67,73",
+      "nombre": "rsi_periodo",
+      "valor": 20,
+      "nota": "Igual en la temporalidad base y en las remuestreadas"
+    },
+    {
+      "fuente_lineas": "61-63",
+      "nombre": "multiplos_remuestreo",
+      "valor": "3, 6, 10",
+      "nota": "Dan velas de 15, 30 y 50 minutos; la entrada solo usa la de 15"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Sobre el precio típico"
+    },
+    {
+      "fuente_lineas": "78",
+      "nombre": "bb_desviaciones",
+      "valor": 3,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "97,114",
+      "nombre": "margen_rsi",
+      "valor": 5,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: líneas 61-71, remuestrea a 15, 30 y 50 minutos y fusiona con resampled_merge de la librería technical, sin merge_informative_pair. Que una vela remuestreada se vea antes de cerrarse depende de la versión de esa librería, que no consta en el fichero. El relleno de la línea 75 es hacia delante y no mira el futuro."
+  },
+  "cambios": [
+    "La condición de volumen mayor que cero (líneas 98 y 117) es una guarda de datos y se omite.",
+    "El RSI de 15 minutos debe tomarse solo de velas ya cerradas."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger de la entrada se calcula sobre el precio típico y no sobre el cierre (líneas 78-79 y 94); no se puede expresar con el vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre el precio típico (banda inferior para entrar y media para salir). PIEZA: RSI en temporalidad de 50 minutos para la salida por señal. PIEZA: confirmar que la fusión de las velas remuestreadas no mira el futuro.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbrsis-bbrsis-py.07920967.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBRSIS/BBRSIS.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "079209670aab96e032ab2418a03fed40f26d41b506fbe9595b96d7062da162c7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:22:10-04:00"
+  }
+}

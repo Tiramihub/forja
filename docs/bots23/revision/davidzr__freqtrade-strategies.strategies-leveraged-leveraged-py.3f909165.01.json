@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no tiene filtros de hora, día ni franja. Solo remuestrea a bloques de 60 min (líneas 207-208), alineados con las horas de las fechas de freqtrade, que van en UTC. Eso no condiciona la entrada por hora, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 102-154). No hay órdenes pendientes en un nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "repinta 'si' con MIRA_FUTURO es correcto. El remuestreo usa label='right' (línea 208) y la interpolación temporal (líneas 211-212), y las barras de 5 min intermedias toman el punto horario siguiente, que incluye cierres posteriores. El merge de la línea 215 lo lleva a cada vela. Las líneas citadas corresponden."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: resample_factor 12 (l.50), EMA 5/12/21 (l.52-54), SMA 25 (l.209), Bollinger 20 y 2 desviaciones sobre el cierre (l.90), RSI 7 (l.84), CCI y MFI 14 por defecto de TA-Lib (l.82-83), MIN y MAX de 12 (l.79-80), volumen 30 y ×20 (l.146), stop -0.05 (l.44) y ROI (l.35-40)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo genera 'buy' y 'sell' en spot: lados_fuente 'largo'. El árbol de entrada es null y la explicación es cierta: la condición de volumen frente a su media (l.146) y la SMA remuestreada (l.147-148) no caben en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol null con explicación verdadera, así que tipo_senal null es aceptable. Las condiciones son de estado o de patrón en la barra (l.112-148)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol de entrada null con justificación cierta. En la descripción y los filtros coinciden la ventana de volumen (30, desplazada 1), la SMA 25 sobre el cierre remuestreado, su comparación con shift(1) y las Bollinger efectivas del cierre (l.90-93), que sustituyen a las del precio típico."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La rama (b) atribuye a 'la barra anterior' el mínimo y los osciladores, pero solo low, cci, rsi y mfi van con shift(1). El mínimo previo se compara con la bb_middleband de la barra actual, sin desplazar. Además el umbral del CCI en esa rama es -100, y la descripción no lo concreta. No afecta a ningún árbol medido.",
+      "gravedad": "baja",
+      "fuente_lineas": "127-130"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La rama (b) usa el precio medio OHLC ((o+h+l+c)/4) desplazado varias barras. Si ese precio derivado no está en el vocabulario, faltaría una PIEZA más. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "86,122-126"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-leveraged-leveraged-py.3f909165.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:07:31-04:00",
+  "resolucion": null
+}

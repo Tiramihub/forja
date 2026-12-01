@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo usa temporalidades: '4h' (línea 25) e informativa '1d' (línea 27, 55, 64). Por eso zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 30) y señales vectorizadas en populate_buy_trend (líneas 103-116). Decide al cierre de la vela de 4h y entra a mercado (order_types, líneas 41-46). No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi de qtpylib (líneas 67-68) solo usa la vela actual y las anteriores. De ichimoku de technical (líneas 80-91) se usan senkou_span_a/b y cloud_green/red, que están desplazadas hacia delante con valores pasados. La chikou, que mira al futuro, no se usa. Los datos diarios se unen con merge_informative_pair (línea 94), que solo expone la vela diaria cerrada. repinta 'no' y la nota MIRA_FUTURO son correctas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: timeframe '4h' (línea 25), inf_tf '1d' (línea 27), conversion_line_period 20 (línea 81), base_line_periods 60 (línea 82), laggin_span 120 (línea 83), displacement 30 (línea 84), startup_candle_count 150 (línea 38). Coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (línea 116) y la salida 'sell' (línea 126). No hay lógica corta. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada exige crossed_above (líneas 106 y 111), así que es un evento. El filtro adicional ha_4h_close.shift() < senkou_x_1d usa '<' estricto (líneas 107 y 112) y está modelado como 'menor'. El color de la nube aparece como senkou_a > senkou_b o senkou_b > senkou_a (líneas 108 y 113, 90-91, y la definición de cloud_green/red en technical), con 'mayor' estricto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El cierre HA de 4h tiene desplazamiento 0 en el cruce y 1 en el filtro shift() (líneas 107 y 112). Senkou A/B diarias tienen desplazamiento 0 sobre D1 tras el merge (línea 94). El ichimoku usa 20/60/120/30 sobre HA diario (líneas 67 y 80-85). Los buffers senkou_span_a/b están asignados a cada rama según las líneas 88-89 y 106-113."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-v37-ichimoku-v37-py.ab55a132.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:36-04:00",
+  "resolucion": null
+}

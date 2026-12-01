@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 1h (línea 29) y con columnas de precio. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada (populate_entry_trend, líneas 41-53). La señal se calcula sobre velas cerradas y se ejecuta en la vela siguiente. No hay órdenes pendientes en niveles. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El CMO (líneas 84-92), la recursión de VAR (96-99), los bucles de longstop/shortstop y dir (107-174) y el shift(2) de OTT (184) solo usan la barra actual y las anteriores (shift positivo). Nada mira el futuro. La dependencia del inicio de la serie está declarada en cambios. repinta no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados uno a uno: pds=2 (línea 80), percent=1.4 (81), rolling(9) (90-91), shift(2) (184), ADX timeperiod=14 (37), startup_candle_count=18 (31). Todos coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "enter_long con crossed_above (líneas 43-46) y enter_short con crossed_below (48-51) son espejo exacto, con las mismas series y parámetros. La clase no define can_short (líneas 11-31), así que en freqtrade los cortos están desactivados por defecto. Declarado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above y crossed_below (líneas 44 y 49) marcan solo la barra del cruce. tipo_senal evento y los operadores cruza_arriba y cruza_abajo son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El operando a es la salida VAR (línea 36, columna var) y el b es la salida OTT (línea 35, columna ott); el orden coincide con crossed_above(var, ott). El retraso de 2 barras de OTT es interno al indicador y está recogido como retardo_ott=2. Los dos operandos tienen desplazamiento 0 sobre la vela cerrada y temporalidad base 1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo.b / arbol_corto.b",
+      "detalle": "La constante 60 lleva fuente_lineas null, cuando aparece en las líneas 58 y 65. Es una cita incompleta: el valor y el operador (> estricto) son correctos.",
+      "gravedad": "baja",
+      "fuente_lineas": "58,65"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fottstrategy-py.6e7dd480.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:40-04:00",
+  "resolucion": null
+}

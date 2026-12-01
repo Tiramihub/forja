@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal salvo timeframe '1h' (línea 36). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade calcula populate_buy_trend sobre velas cerradas (líneas 49-59), sin órdenes pendientes ni precios de tick. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.EMA (línea 44) y qtpylib.crossed_above/crossed_below (líneas 54 y 66) solo usan la vela actual y las anteriores, sin desplazamientos negativos. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con sus líneas: periodo 800 (línea 44), threshold_percentage 1 (línea 43), stoploss -0.15 (línea 33), trailing_stop True (línea 39) y timeframe '1h' (línea 36). Ninguno sale de comentarios; el minimal_roi comentado (líneas 25-30) no se usa y está declarado en cambios."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend/populate_sell_trend y no hay can_short: el código opera solo largos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(close, ema800) (línea 54) marca solo la vela del cruce. tipo_senal 'evento' y op 'cruza_arriba' son correctos. La guarda de volumen > 0 (línea 56) se omite y está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los dos lados del cruce son close y ema800 con timeperiod=800 (línea 44), desplazamiento 0 sobre la vela cerrada y temporalidad la del timeframe 1h. La falta de startup_candle_count está declarada en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "paulcpk__freqtrade-strategies-that-work.emapricecrossoverwiththreshold-py.4bdf1cc2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:29:08-04:00",
+  "resolucion": null
+}

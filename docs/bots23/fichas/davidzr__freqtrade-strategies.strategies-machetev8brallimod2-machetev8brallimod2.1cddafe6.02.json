@@ -1,0 +1,360 @@
+{
+  "nombre": "Machete BB-RSI: rebote bajo Bollinger con SSL H1 alcista",
+  "descripcion": "Modo desactivado por defecto. Compra en M5 si el SSL con ATR de H1 es alcista, la EMA(25) no supera a la EMA(60), el RSI(14) es menor que 40, el RSI(4) está bajo el RSI(20), el cierre anterior quedó bajo la banda inferior de Bollinger (20, 2) del precio típico de la vela actual y el EWO(50,200) supera 2,327.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "320-345,388-447",
+    "descripcion": "Salida por señal basada en SSL, Ichimoku H1 y medias M5, más un ROI dinámico por código.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "68",
+    "descripcion": "Stop fijo del 5 %",
+    "parametros": {
+      "stoploss": -0.05
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65,388-447",
+    "descripcion": "Tabla de ROI modificada en ejecución según la tendencia H1",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.05,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.279
+        },
+        {
+          "minutos": 92,
+          "pct": 0.109
+        },
+        {
+          "minutos": 245,
+          "pct": 0.059
+        },
+        {
+          "minutos": 561,
+          "pct": 0.02
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "320-343",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "322",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": "225-226,519-534",
+              "tipo": "indicador",
+              "nombre": "SSLChannels_ATR",
+              "en_catalogo": false,
+              "parametros": {
+                "longitud": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslDown",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            },
+            "b": {
+              "fuente_lineas": "225-227,519-534",
+              "tipo": "indicador",
+              "nombre": "SSLChannels_ATR",
+              "en_catalogo": false,
+              "parametros": {
+                "longitud": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslUp",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            }
+          },
+          {
+            "fuente_lineas": "323-337",
+            "op": "o",
+            "args": [
+              {
+                "fuente_lineas": "324",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "tenkan",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "325",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "328-335",
+                "op": "y",
+                "args": [
+                  {
+                    "fuente_lineas": "330",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "sma",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 9
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  },
+                  {
+                    "fuente_lineas": "331",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "producto",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 24
+                        },
+                        "salida": null,
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": null,
+                        "tipo": "constante",
+                        "valor": 0.995,
+                        "unidad": "ninguna"
+                      }
+                    }
+                  },
+                  {
+                    "fuente_lineas": "334",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 4
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 20
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI dinámico que sustituye a min_roi_reached (líneas 388-447): con tendencia H1 (RMI, SSL o velas) el objetivo se anula; tras un retroceso de 0,01 desde el máximo pasa a ser el beneficio actual dividido entre 1,5; sin tendencia usa la tabla, con la duración contada en bloques de 120 segundos (los escalones tardan el doble)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "33,81",
+      "nombre": "buy_should_use_get_buy_signal_bbrsi_strategy",
+      "valor": false,
+      "nota": "de buy_params; este modo está apagado por defecto"
+    },
+    {
+      "fuente_lineas": "34,101",
+      "nombre": "ewo_high",
+      "valor": 2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "201",
+      "nombre": "bb_ventana",
+      "valor": 20,
+      "nota": "sobre precio típico"
+    },
+    {
+      "fuente_lineas": "201",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "sobre precio típico"
+    },
+    {
+      "fuente_lineas": "308",
+      "nombre": "rsi_maximo",
+      "valor": 40,
+      "nota": "literal"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: la entrada no mira el futuro (H1 fusionado con merge_informative_pair, línea 166); en backtest el ROI dinámico lee con .loc[current_time] (líneas 402-404) datos H1 de la vela M5 aún en curso."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0.",
+    "El modo está desactivado por defecto; la ficha describe la regla que se activaría con el parámetro."
+  ],
+  "ambiguedades": [
+    "La banda inferior de Bollinger se calcula sobre el precio típico, no sobre el cierre, y no se puede expresar con el vocabulario (líneas 201-203, 310); por eso no hay árbol de entrada."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre precio típico. PIEZA: indicador SSL con canales ATR. PIEZA: ROI dinámico por código (min_roi_reached sobrescrito).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-machetev8brallimod2-machetev8brallimod2.1cddafe6.02",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MacheteV8bRallimod2/MacheteV8bRallimod2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "1cddafe6cb5c1abf0f1038016f0d3df5803801ce137cb64d351d9b01cdcc9a1c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:23-04:00"
+  }
+}

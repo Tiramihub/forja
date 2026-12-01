@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es current_time frente a trade.open_date_utc en custom_stoploss (línea 54). Ambas están en UTC y solo afectan al stop, que queda fuera de la señal de entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe de velas en populate_buy_trend (líneas 78-85). process_only_new_candles = False (línea 38) solo hace que se recalcule en cada iteración; los datos analizados son velas cerradas, así que cierre_barra es correcto. Las órdenes 'limit' de las líneas 44-46 son la forma de ejecutar la entrada en freqtrade, no una pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "fischer_norm (líneas 58-65) solo usa x[i-lookback : i+1], es decir, la vela actual y las anteriores. No mira el futuro ni hay indicadores que se reescriban. repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado cada valor contra su línea: ventanas 13, 21, 34, 55, 89, 144, 233, 377 y 610 (línea 68); umbral de compra 0.2 (línea 80); umbral de venta 8 (línea 89); startup_candle_count 610 (línea 41)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existen populate_buy_trend y populate_sell_trend y no hay can_short ni entrada corta. lados_fuente = largo y entrada_corta = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición pct_sum < .2 (línea 80) marca cada vela en la que se cumple, así que es un estado y no un cruce. El operador 'menor' corresponde al '<' estricto del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El corte x[i-lookback : i+1] (líneas 61-62) abarca lookback+1 cierres, de modo que n = 14, 22, 35, 56, 90, 145, 234, 378 y 611 es correcto, siempre con el cierre de la vela actual (desplazamiento 0). Cada cociente (close - min) / (max - min) coincide con la línea 64 y la suma de las nueve columnas con las líneas 71-72. Los ceros iniciales (líneas 59-60) y el NaN cuando max = min están declarados en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción dice que la compra se da 'con el precio en el mínimo o casi de casi todas las ventanas'. Como la suma de nueve términos no negativos debe ser < 0,2, cada término debe ser < 0,2: hace falta estar cerca del mínimo en todas las ventanas, no en casi todas. Es una imprecisión de redacción; el árbol es correcto.",
+      "gravedad": "baja",
+      "fuente_lineas": "64,72,80"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "La frase 'coloca un stop al 1 % del precio actual' se puede leer como un stop situado en el 1 % del precio. En realidad el código devuelve 0.01, que en freqtrade es una distancia del 1 % por debajo de current_rate; el 0.99 equivale a un stop 99 % por debajo. Conviene añadir además que en freqtrade el stop personalizado nunca baja: una vez subido al 1 %, se mantiene aunque después se devuelva 0.99.",
+      "gravedad": "baja",
+      "fuente_lineas": "51-56"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-normalizerstrategy-normalizerstrategy-p.e5a31fd0.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:16:19-04:00",
+  "resolucion": null
+}

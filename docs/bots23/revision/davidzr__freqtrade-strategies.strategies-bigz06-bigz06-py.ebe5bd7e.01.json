@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. Solo usa open_date_utc y current_time en custom_stoploss (líneas 190-198) para medir duraciones de 50 minutos y contar velas de 300 s, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 89), la señal se calcula sobre el dataframe de velas cerradas y las órdenes son a mercado (líneas 95-100). No hay órdenes pendientes en niveles, así que ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son EMA, RSI, MACD, Bollinger y CMF, todos con shift hacia el pasado, y la fusión de 1h usa merge_informative_pair (línea 277). Los dos riesgos reales son las bandas 1h calculadas con el dataframe de 5m y alineadas por índice (líneas 236-239, usadas en la 529) y el iloc negativo de custom_stoploss (línea 200). La ficha los recoge con MIRA_FUTURO y marca 'duda', que es la marca adecuada porque el efecto depende del rango de datos y del motor de backtest."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé uno por uno los valores contra las líneas 105-118 y 140-159: 0.989, 0.982, 0.4, 3.8, 2.7, 16.5, 15.0, 20.0, 35.0, 39.0, 28.0, 10.0, 14.2, 0.02 y 0.03 coinciden con los default. Falta buy_volume_drop_2 (línea 145), pero no se usa en ninguna condición."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 284-547). La salida por señal asigna 0 (línea 557) y no existe lógica corta, así que lados_fuente = largo es correcto. El árbol en null está justificado por las comparaciones de volumen, que no caben en el vocabulario, y la justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol queda en null, y la explicación (14 condiciones con comparaciones de volumen, líneas 297-298, 319 y 502) es cierta. La ficha lo declara en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null por una causa declarada y cierta. Revisé los periodos citados en la descripción y en ambiguedades: volume_mean_slow de 48 velas y shift(48) (líneas 250 y 297), Bollinger 20/2 sobre precio típico (línea 245), CMF de 20 velas (línea 269), EMA200 de 5m y de 1h (líneas 232 y 253), EMA26/12 (líneas 255-256), MACD 12/26/9 (línea 259) y RSI 14 (líneas 234 y 265). Todos son consistentes."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros solo incluye los DecimalParameter. Faltan los umbrales fijos de la entrada: cmf < -0.435, rsi < 22, rsi < 30, rsi > 51, rsi < 40.5, rsi_1h < 72.8/71/69, multiplicadores de banda 0.993/0.985, close*1.024 < open.shift(3), hist > close*0.0012, open/100. Con el árbol en null no cambia la binaria, pero serán necesarios si se monta.",
+      "gravedad": "baja",
+      "fuente_lineas": "294-295,311-314,338-342,361-363,379,448,533-534"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción presenta la estrategia como compra de caídas. La condición 11 es en realidad de impulso: histograma positivo cinco velas, pendiente de la banda media, RSI > 51 y cierre que recupera la banda media. La descripción no la recoge.",
+      "gravedad": "baja",
+      "fuente_lineas": "326-353"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "Para number_of_candle_shift = 0, iloc[-0] toma la primera fila del dataframe. Es un detalle del custom_stoploss, fuera del alcance de la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "198-200"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bigz06-bigz06-py.ebe5bd7e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:24:02-04:00",
+  "resolucion": null
+}

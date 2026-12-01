@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única referencia temporal es la antigüedad de la operación en custom_stoploss (current_time frente a trade.open_date_utc, línea 86), que es una duración y no afecta a la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan con populate_buy_trend sobre el dataframe de velas cerradas de freqtrade. process_only_new_candles=False (línea 64) solo hace que se recalcule en cada iteración; no introduce la vela en formación. Las órdenes limit (líneas 70-75) son el tipo de orden de freqtrade, no una pendiente en un nivel de la estrategia. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son Bollinger con ventana móvil no centrada (líneas 95, 103), EMA (107) y media de volumen (108). Todos los shift son positivos, hacia atrás (líneas 99, 115, 119, 120, 127, 138). No hay ZigZag, fractales ni shift negativo. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: 0.008 (77), 0.0175 (78), 0.25 (79), 0.985 (80), 20 (81), Bollinger 40/2 (95), Bollinger 20/2 sobre precio típico (103), EMA 50 (107) y media de volumen 30 (108). No hay buy_params, así que rigen los default. Es cierto que buy_bin_bbdelta_close no se usa y que buy_bin_closedelta_close se aplica a bbdelta y a closedelta (116-117)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 113-131) y no hay lado corto. lados_fuente 'largo' es correcto. La entrada larga está en null, con la explicación en ambiguedades: Bollinger sobre precio típico y volumen frente a su media, unidos con O. Esa explicación es cierta (líneas 103, 114-129)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no se puede expresar, y la causa está declarada. La descripción reproduce bien los operadores: < en 115-119 y 125-127, y <= en 120 ('no sube respecto al anterior')."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La descripción recoge bien los desplazamientos: lower.shift() en 115 y 119; bbdelta y tail sin desplazar (116, 118); closedelta frente al cierre anterior (99); volume_mean_slow.shift(1) en 127. También son correctas la fuente de cada Bollinger (cierre en 95, precio típico en 103), la EMA 50 sobre el cierre (107) y la temporalidad 5m (46)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "Dice que el stop por código 'se coloca al 1 % del precio actual'. Eso se lee como un stop en precio×0,01. En freqtrade, custom_stoploss devuelve la distancia relativa al precio actual: 0.01 deja el stop un 1 % por debajo del precio actual, y 0.99 lo deja un 99 % por debajo, en la práctica sin stop. El bloque salidas.otras sí lo expresa bien ('un stop del 1 % respecto al precio actual').",
+      "gravedad": "baja",
+      "fuente_lineas": "86-88"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv5hyperoptable-combi.96505002.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:54-04:00",
+  "resolucion": null
+}

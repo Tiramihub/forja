@@ -1,0 +1,187 @@
+{
+  "nombre": "Roth01: sobreventa con MFI, CCI y ruptura de la banda inferior",
+  "descripcion": "Compra cuando, en la vela cerrada, el MFI(14) está por debajo de 24, el cierre queda bajo la banda inferior de Bollinger (20, 2) calculada sobre el precio típico y el CCI(14) es -57 o menor. Solo opera en largo, en velas de 5 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "100-120",
+    "descripcion": "Venta por señal de sobrecompra con SAR, RSI, banda superior de Bollinger sobre precio típico, CCI y MFI.",
+    "parametros": {
+      "rsi_minimo": 75,
+      "cci_minimo": 83,
+      "mfi_maximo": 92
+    }
+  },
+  "stop": {
+    "fuente_lineas": "53",
+    "descripcion": "Stop fijo del 29,585 %.",
+    "parametros": {
+      "stoploss": -0.29585
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "45-50",
+    "descripcion": "Tabla de ROI de cuatro escalones: 14,696 % al inicio, 6,698 % desde el minuto 29, 2,449 % desde el 75 y 0 desde el 181.",
+    "parametros": {
+      "0": 0.14696,
+      "29": 0.06698,
+      "75": 0.02449,
+      "181": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.29585,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.14696
+        },
+        {
+          "minutos": 29,
+          "pct": 0.06698
+        },
+        {
+          "minutos": 75,
+          "pct": 0.02449
+        },
+        {
+          "minutos": 181,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal de los largos (líneas 106-118) no expresable: exige cierre por encima de la banda superior de Bollinger sobre el precio típico, junto con SAR por encima del cierre, RSI(14) mayor que 75, CCI(14) de 83 o más, MFI(14) menor que 92 y un SAR distinto de cero.",
+      "El fichero no declara use_sell_signal, sell_profit_only ni las opciones relacionadas; se han supuesto los valores habituales de freqtrade y dependen de la versión o de la configuración."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "92",
+      "nombre": "mfi_umbral_compra",
+      "valor": 24,
+      "nota": "Constante escrita en la condición; el mfi-value de buy_params no se usa."
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "cci_umbral_compra",
+      "valor": -57,
+      "nota": "Constante escrita en la condición; el cci-value de buy_params no se usa."
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "bb_periodo",
+      "valor": 20,
+      "nota": "Bollinger sobre el precio típico."
+    },
+    {
+      "fuente_lineas": "66",
+      "nombre": "bb_desviaciones",
+      "valor": 2,
+      "nota": "Bollinger sobre el precio típico."
+    },
+    {
+      "fuente_lineas": "75",
+      "nombre": "mfi_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib."
+    },
+    {
+      "fuente_lineas": "65",
+      "nombre": "cci_periodo",
+      "valor": 14,
+      "nota": "Valor por defecto de TA-Lib."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve ninguna lectura de datos futuros; los indicadores de las líneas 60-80 usan solo la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Los buy_params y sell_params (líneas 15-42) no intervienen en las condiciones, que usan constantes escritas directamente."
+  ],
+  "ambiguedades": [
+    "La entrada compara el cierre con la banda inferior de Bollinger calculada sobre el precio típico (líneas 66-67 y 93); el vocabulario no permite expresarla y no se sustituye por la banda sobre el cierre, así que el árbol de entrada queda vacío."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Bandas de Bollinger sobre el precio típico (es la única; la usan la entrada y la salida por señal).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-roth01-roth01-py.b1564ed8.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Roth01/Roth01.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b1564ed8157dccb28dcd0acd5e11737d55e7776fe239afa566a9937519d698a2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:02:29-04:00"
+  }
+}

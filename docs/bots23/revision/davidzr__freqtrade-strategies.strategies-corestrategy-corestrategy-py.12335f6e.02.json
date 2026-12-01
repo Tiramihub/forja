@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es open_date_utc en custom_stoploss (líneas 370-378), y ese método está desactivado (use_custom_stoploss = False, línea 1345). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula de forma vectorizada sobre velas cerradas, con process_only_new_candles = True (línea 1347) y columna 'buy' (línea 1108). No hay órdenes pendientes ni Bid/Ask, así que ejecucion = cierre_barra es correcto. La guarda volume > 0 omitida está declarada en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de H1 se unen con merge_informative_pair y ffill (551-557), que desplaza la vela informativa. Rolling, EMA, RSI, Bollinger, el ffill del SSL (1200) y EWO solo usan el pasado, y los shift son positivos. repinta = no y la nota MIRA_FUTURO son correctas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores listados coinciden con el código: buy_minimum_conditions 1 (1352), buy_volume_drop_1 4 (328), buy_volume_pump_1 0.4 (325), buy_rsi_3 14.2 (349), buy_rsi_1h_2 15.0 (334), v8_sell_rsi_main 80 (180) y stoploss -0.228 (1343). La lista de condiciones activas coincide con buy_params de la subclase (1354-1375)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 1108) y ninguna lógica corta, así que lados_fuente = largo es correcto. Los dos árboles están en null, con la razón declarada en ambiguedades: volumen y su media, y Bollinger sobre precio típico. Esa razón es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones activas son estados (comparaciones < y >, sin cruces), y la entrada es un OR por conteo ≥ 1 (1103). Con el árbol en null y la imposibilidad de expresarlo justificada y cierta, tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que comprobar. La no expresabilidad está declarada y es cierta: Bollinger(20, 2) sobre typical_price (508-510) y condiciones de volumen con shift(30) y rolling(30/4) (515, 786-789, 815-822). La temporalidad M5 con informativo H1 es correcta (31-32)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista omite muchos parámetros de entrada de las condiciones activas: base_nb_candles_buy 20, low_offset 0.975, ewo_high 5.499, ewo_low -19.881, rsi_buy 50, fast_ewo 50 y slow_ewo 200, buy_dip_threshold_1/2/3 (0.12/0.28/0.36), los parámetros bb40 (0.031/0.021/0.264), buy_bb20_close_bblowerband_safe_1/2 (0.99/0.982), buy_macd_1/2 (0.02/0.03), buy_rsi_diff 50.48, buy_volume_1 2.0, buy_ema_open_mult_1 0.02 y los SSL de longitud 20 en H1. No cambia ningún veredicto porque el árbol es null y montable es no.",
+      "gravedad": "baja",
+      "fuente_lineas": "117-140,182-229,318-356,490"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción presenta las seis condiciones v9 como caídas bajo la banda inferior en tendencia sobre la EMA200. Pero v9_6 no tiene filtro de tendencia, y v9_7 no exige cierre bajo la banda inferior: es RSI de H1 < 15 con separación de EMA26/EMA12 y volumen.",
+      "gravedad": "baja",
+      "fuente_lineas": "908-950"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-corestrategy-corestrategy-py.12335f6e.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:31:13-04:00",
+  "resolucion": null
+}

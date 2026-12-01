@@ -1,0 +1,142 @@
+{
+  "nombre": "TrailingBuyStrat: compra con persecución del precio",
+  "descripcion": "Toma la señal de compra de la base como preaviso. En real, sigue el precio a la baja guardando un límite 0,5 % por encima del último mínimo y compra cuando el precio rebota por encima de ese límite sin superar el precio del preaviso. La rama de pruebas históricas usa otra lógica (ventana de 20 velas) que el propio autor da por no funcional.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "577-610",
+    "descripcion": "Hereda las salidas de la base; custom_sell solo reinicia el estado de la persecución.",
+    "parametros": {}
+  },
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.3,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.4
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.001,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Salida por señal heredada de la base con veto de confirm_trade_exit (líneas 207-236, 391-417, 603-610); no se repite su árbol aquí."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "158-187",
+      "descripcion": "Protecciones heredadas LowProfitPairs y MaxDrawdown.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "571",
+      "nombre": "trailing_buy_order_enabled",
+      "valor": true,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "572",
+      "nombre": "trailing_buy_offset",
+      "valor": 0.005,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "672-679",
+      "nombre": "ventana_backtest",
+      "valor": 20,
+      "nota": "velas máximas tras la señal en la rama histórica"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. El .iloc[-1] de 622 y 639 es la vela actual en real; el expanding y el desplazamiento de 652-670 solo miran hacia atrás."
+  },
+  "cambios": [
+    "La persecución se evaluaría con el cierre de cada vela de 5m."
+  ],
+  "ambiguedades": [
+    "La entrada depende de un estado que persiste entre velas (señal activa, precio inicial y límite móvil) y no cabe en el vocabulario (líneas 628-648).",
+    "La lógica real y la histórica difieren; la histórica usa la columna close_5m, que no se crea, y dataframe.log en vez de loc (líneas 649-684)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: compra con persecución del precio y estado entre velas. PIEZA: indicador media de Hull de qtpylib en la salida.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.05",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NASOSv5_mod1/NASOSv5_mod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "8bd88a9be50e76d1fc0bbf5616ee893a0b1fd0e5edff23e079cc49642133c218",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:47:04-04:00"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es en custom_stoploss (líneas 158-166): trade.open_date_utc más 50 minutos frente a current_time, ambos en UTC. Es un plazo transcurrido, no una franja, y está fuera de la entrada, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 45). La señal 'buy' se calcula vectorizada en populate_buy_trend (líneas 505-509) sobre velas cerradas. Las órdenes son de mercado (líneas 51-56) y no hay pendientes encubiertas. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Declarado. La marca 'duda' con MIRA_FUTURO cita la línea 203: la Bollinger se calcula con el dataframe de M5 y se asigna a informative_1h alineada por índice. Según dónde empiece cada serie, una fila H1 puede recibir datos posteriores, lo que afecta a la condición 10 (línea 493). Lo demás no repinta: merge_informative_pair desplaza el H1 a vela cerrada (línea 241) y RSI, EMA, MACD y CMF son causales."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra su línea: 0.989 y 0.982 (96-97), 0.4 (99), 3.8 (100), 2.7 (102), 16.5, 15.0, 20.0, 35.0 y 39.0 (104-108), 28.0, 10.0 y 14.2 (110-112), 0.02 y 0.03 (114-115). Las 14 activaciones están a True (61-74 y 81-94). Falta bzv7_buy_volume_drop_2 = 3 (línea 101), pero no se usa en ninguna condición."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 248-511) y la estrategia no habilita cortos, así que lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambiguedades: hay condiciones de volumen fuera del vocabulario dentro de un O de 14 ramas (líneas 505-509), y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null con el árbol en null, justificado y cierto. Las ramas mezclan estados (rsi < umbral, close > ema_200) con condiciones de cruce o giro (la condición 11 en las líneas 311-312 y la condición 10 en las líneas 495-496). No se puede reducir a un único tipo sin el árbol."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Coinciden con la descripción y las ambigüedades: Bollinger 20/2 sobre precio típico (212), media de volumen de 48 con shift(48) (217, 261-262), EMA 200, 26 y 12 (220-223), MACD 12/26/9 con el histograma (226), RSI 14 (229), CMF 20 (233), y en H1 EMA 200 y RSI 14 (199, 201). Con el árbol en null no hay desplazamientos que contrastar nodo a nodo."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "La descripción del custom_stoploss omite dos matices. Primero, entre los minutos 50 y 55 number_of_candle_shift vale 0, e iloc[-0] devuelve la primera fila del dataframe, no la última. Segundo, los valores devueltos (0.1 y 0.01) son distancias relativas al precio actual, no al de entrada. Afecta solo al stop, no a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "166-168,175,179"
+    },
+    {
+      "campo": "salida.parametros",
+      "detalle": "No recoge sell_profit_offset = 0.001 ni ignore_roi_if_buy_signal = False. No cambian lo medido: la señal de venta nunca se activa (columna a 0) y False es el valor por defecto.",
+      "gravedad": "baja",
+      "fuente_lineas": "32-33,514-521"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bcmbigzv1-bcmbigzv1-py.bdf45746.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:21:38-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 1m (línea 64) y una informativa de 1h (líneas 102-111). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade: populate_buy_trend (líneas 115-138) se evalúa sobre velas cerradas. No hay órdenes pendientes ni lectura de bid/ask, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, Bollinger, EMA y medias usan solo datos pasados, con desplazamientos hacia atrás (líneas 92, 123, 127-128, 133). La vela de H1 se une con merge_informative_pair (línea 111), que alinea sin mirar al futuro. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los buy_params de ClucHAwerk_USD coinciden con las líneas 260-265 (0.01806, 0.85912, 0.01158, 0.01466, 0.51901, 26). Coinciden también los heredados: Bollinger 40 (l.89), Bollinger 20 (l.94), EMA 50 (l.98), media de volumen 30 (l.99) y ROCR 168 en H1 (l.109). Lo mismo los sell_params (l.272-273), el stop (l.292) y el trailing (l.298-300)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend, sin cortos, así que lados_fuente 'largo' es correcto. Los árboles están en null y la ficha explica en ambiguedades que los indicadores sobre Heikin Ashi no caben en el vocabulario, lo cual es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null con una explicación cierta (indicadores sobre HA fuera del vocabulario). Por eso tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos y desplazamientos de la descripción coinciden con el código: banda inferior desplazada 1 (l.123, 127), closedelta frente a la vela previa (l.92), media de volumen desplazada 1 (l.133) y ROCR 168 sobre el cierre HA de H1 (l.109, 120). Los árboles quedan null por una razón declarada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Falta una PIEZA. El filtro común de entrada (y también el de salida) es un ROCR de 168 velas sobre el cierre Heikin Ashi de la temporalidad informativa H1, unido a M1. La ficha no lo lista como pieza ni lo menciona en ambiguedades. El veredicto 'no' no cambia.",
+      "gravedad": "media",
+      "fuente_lineas": "104-111,120,144"
+    },
+    {
+      "campo": "salidas.objetivo",
+      "detalle": "El tipo 'ninguno' con escalones vacíos describe mal la fuente, que sí tiene un ROI de 7 escalones (l.279-287). La ficha lo recoge íntegro en 'otras' y como PIEZA, por lo que el ROI no se pierde.",
+      "gravedad": "baja",
+      "fuente_lineas": "279-287"
+    },
+    {
+      "campo": "salida.descripcion",
+      "detalle": "La descripción de la salida por señal omite la condición volume > 0.",
+      "gravedad": "baja",
+      "fuente_lineas": "146"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción de la rama A omite dos condiciones: banda inferior previa > 0 y cierre HA <= cierre HA previo. Tampoco advierte que en la rama B, con 0.01158 × banda inferior, el cierre HA difícilmente queda por debajo, de modo que esa rama apenas puede dispararse. La ficha transcribe fielmente el código.",
+      "gravedad": "baja",
+      "fuente_lineas": "123,128,132,262"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cluchawerk-cluchawerk-py.57f7650e.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:27:02-04:00",
+  "resolucion": null
+}

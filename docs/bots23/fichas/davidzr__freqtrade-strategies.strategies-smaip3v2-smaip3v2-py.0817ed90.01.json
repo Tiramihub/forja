@@ -1,0 +1,403 @@
+{
+  "nombre": "SMAIP3v2: retroceso bajo SMA desplazada en tendencia alcista",
+  "descripcion": "Compra cuando la EMA de 50 está por encima de la de 200, el cierre sigue sobre la EMA de 200 y a la vez queda por debajo de la SMA de 18 multiplicada por 0,968. Se descarta la compra si el cierre ha caído demasiado respecto a la apertura de 12 velas atrás (13 % o más del cierre actual) o de 6 velas atrás (7,5 % o más).",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "130-139",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "132",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "100",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 50
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "101",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "133",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "101",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 200
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "113-114,134",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "113-114",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 12,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "31",
+          "tipo": "constante",
+          "valor": 0.13,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "115-116,134",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "115-116",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "apertura",
+              "desplazamiento": 6,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "32",
+          "tipo": "constante",
+          "valor": 0.075,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "135",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "107-108",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "28-29,107-108",
+            "tipo": "indicador",
+            "nombre": "sma",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 18
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "30",
+            "tipo": "constante",
+            "valor": 0.968,
+            "unidad": "ninguna"
+          }
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "85-97,142-152",
+    "descripcion": "Señal de venta cuando el cierre supera la EMA de 26 multiplicada por 0,985; las salidas por señal, ROI y trailing pueden vetarse si la vela va al alza según apertura y RSI de 2.",
+    "parametros": {
+      "base_nb_candles_sell": 26,
+      "high_offset": 0.985
+    }
+  },
+  "stop": {
+    "fuente_lineas": "43,62-65",
+    "descripcion": "Stop fijo del 23 % y trailing del 0,3 % activado al alcanzar un 1,8 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.23,
+      "trailing_stop_positive": 0.003,
+      "trailing_stop_positive_offset": 0.018
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "47-49",
+    "descripcion": "ROI del 2,6 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.026
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.23,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.026
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.003,
+      "activar_pct": 0.018,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "149",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "109-110",
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "37,39,109-110",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 26
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "38",
+            "tipo": "constante",
+            "valor": 0.985,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "confirm_trade_exit veta las salidas por ROI, señal de venta y trailing cuando la apertura de la última vela supera la de la anterior y el RSI de 2 periodos está sobre 50 y subiendo (líneas 85-97, 104)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28,51",
+      "nombre": "base_nb_candles_buy",
+      "valor": 18,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "29,55",
+      "nombre": "buy_trigger",
+      "valor": "SMA",
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "30,53",
+      "nombre": "low_offset",
+      "valor": 0.968,
+      "nota": "De buy_params"
+    },
+    {
+      "fuente_lineas": "31,58",
+      "nombre": "pair_is_bad_1_threshold",
+      "valor": 0.13,
+      "nota": "De buy_params, que pisa el default 0.200"
+    },
+    {
+      "fuente_lineas": "32,59",
+      "nombre": "pair_is_bad_2_threshold",
+      "valor": 0.075,
+      "nota": "De buy_params, que pisa el default 0.072"
+    },
+    {
+      "fuente_lineas": "100",
+      "nombre": "ema_rapida",
+      "valor": 50,
+      "nota": "Constante del código"
+    },
+    {
+      "fuente_lineas": "101",
+      "nombre": "ema_lenta",
+      "valor": 200,
+      "nota": "Constante del código"
+    },
+    {
+      "fuente_lineas": "37,52",
+      "nombre": "base_nb_candles_sell",
+      "valor": 26,
+      "nota": "De sell_params; salida"
+    },
+    {
+      "fuente_lineas": "38,54",
+      "nombre": "high_offset",
+      "valor": 0.985,
+      "nota": "De sell_params; salida"
+    },
+    {
+      "fuente_lineas": "39,56",
+      "nombre": "sell_trigger",
+      "valor": "EMA",
+      "nota": "De sell_params; salida"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "rsi_periodo",
+      "valor": 2,
+      "nota": "Solo en la confirmación de salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la entrada solo usa desplazamientos hacia atrás (líneas 113-116, 125-128); el iloc[-1] de la línea 90 está en confirm_trade_exit, donde en freqtrade es la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 de la entrada y de la salida (líneas 136 y 150)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: confirmación de salida por código (veto de ROI, señal y trailing según apertura y RSI de 2); es la única que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-smaip3v2-smaip3v2-py.0817ed90.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SMAIP3v2/SMAIP3v2.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "0817ed90c97b04f2786c1c3100d61c933599f32916b44f3d0f8adfca62eb0665",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:02:57-04:00"
+  }
+}

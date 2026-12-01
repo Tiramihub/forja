@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa ninguna hora, día ni franja. La única referencia temporal es una duración: en custom_stoploss (línea 146) compara current_time menos 280 minutos con trade.open_date_utc. Afecta al stop, que está fuera de alcance. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 81). Las señales se calculan en populate_buy_trend sobre velas cerradas, así que ejecucion = cierre_barra es correcto. Las órdenes limit de la línea 88 son el tipo de orden de freqtrade, no una entrada pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de H1 se fusionan con merge_informative_pair (línea 243), que evita mirar al futuro. Las ventanas rolling, los shift positivos y el ffill de SSLChannels (líneas 44-47) solo miran hacia atrás. Los iloc[-1] de las líneas 150 y 159 están en el stop y la salida personalizados y leen la última vela analizada. La marca repinta = no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado cada valor contra su línea: dip 0,12/0,28/0,36 (97-99); bb40 0,031/0,021/0,264 (101-103); 0,992 y 29 (105-106); 50,48 (108); 0,01, 67, 38,5 y 36 (110-113); 2,0 y 0,02 (115-116); sell_rsi_main 80 (141); SSL de longitud 20 con ATR(14) (199, 43). buy_dip_threshold_0 (línea 96) no se usa en ninguna condición, y es correcto que no figure."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo genera la columna 'buy' (línea 344) y no tiene lógica de cortos, así que lados_fuente = largo es correcto. Los árboles están en null y la causa está explicada en ambiguedades: condiciones de volumen y Bollinger sobre el precio típico. La explicación es cierta (líneas 213, 284, 330)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque la entrada completa no cabe en el vocabulario, y la ficha lo explica correctamente en ambiguedades (unión con O de los cinco bloques, línea 343). Según el criterio, esto cuenta como ok."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol de entrada. Los periodos que aparecen en la descripción coinciden con el código: BB(40) sobre el cierre (206), BB(20, 2) sobre el precio típico (213), EMA 12/26/50/200 (221-224), SMA 5/200 (227-228), RSI(14) y MFI(14) (233-236), EMA 50/100/200, SMA 200 y RSI(14) en H1 (190-197), y ventanas de 2/12/144 barras para la caída (259-297)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "El bloque 4 compara sma_200_1h con su shift(16) sobre el dataframe ya fusionado en M5 (línea 307). Son 16 barras de 5 minutos y no 16 barras de H1, así que decir «SMA 200 ascendente en H1» es impreciso. La ficha tampoco menciona la condición buy_min_inc (apertura mínima de 24 barras al menos un 1 % por encima del cierre, línea 313). Como el árbol está en null, no cambia la medición.",
+      "gravedad": "baja",
+      "fuente_lineas": "307,313"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "En el bloque 2 la descripción omite los filtros de tendencia: cierre por encima de la EMA 200 de M5 y de la EMA 200 de H1, y EMA 50 de H1 por encima de las EMA 100 y 200 de H1. Es una omisión descriptiva sin efecto en la medición, porque no hay árbol.",
+      "gravedad": "baja",
+      "fuente_lineas": "274-277"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv8-combinedbinhandcl.86c84b54.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:29:24-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,229 @@
+{
+  "nombre": "Ruptura de la banda superior de Keltner con RSI",
+  "descripcion": "Compra cuando el cierre cruza hacia arriba la banda superior de un canal de Keltner (ventana 20, 1 ATR, versión de qtpylib) y en esa misma vela el RSI(14) está por encima de 55. Sale cuando el cierre cruza hacia abajo la línea central del canal.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "57-58",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "57",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "57",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "38-39",
+          "tipo": "indicador",
+          "nombre": "qtpylib.keltner_channel",
+          "en_catalogo": false,
+          "parametros": {
+            "window": 20,
+            "atrs": 1
+          },
+          "salida": "upper",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "58",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "44",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "47-48",
+          "tipo": "constante",
+          "valor": 55,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "66-71",
+    "descripcion": "Cierra el largo cuando el cierre cruza hacia abajo la línea central del canal de Keltner.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "19",
+    "descripcion": "Stop fijo del 25,4 % desde la entrada.",
+    "parametros": {
+      "stoploss": -0.254
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20",
+    "descripcion": "ROI mínimo de 100 (10000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 100
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.254,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "68",
+        "op": "cruza_abajo",
+        "a": {
+          "fuente_lineas": "68",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "38,41",
+          "tipo": "indicador",
+          "nombre": "qtpylib.keltner_channel",
+          "en_catalogo": false,
+          "parametros": {
+            "window": 20,
+            "atrs": 1
+          },
+          "salida": "mid",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H6",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "38",
+      "nombre": "window",
+      "valor": 20,
+      "nota": "Ventana del canal de Keltner"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "atrs",
+      "valor": 1,
+      "nota": "Múltiplo del ATR del canal. En qtpylib la línea central es la media simple del precio típico y el ancho usa la media simple del rango verdadero; la definición está en la librería, no en este fichero"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "timeperiod_rsi",
+      "valor": 14,
+      "nota": "Periodo del RSI de TA-Lib"
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "hline",
+      "valor": 55,
+      "nota": "Umbral mínimo del RSI"
+    },
+    {
+      "fuente_lineas": "19",
+      "nombre": "stoploss",
+      "valor": -0.254,
+      "nota": "Stop fijo"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 38-48 usan solo ventanas hacia atrás y las condiciones de las líneas 57-58 y 68 comparan la vela actual con la anterior."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador canal de Keltner de qtpylib (media simple del precio típico más y menos la media simple del rango verdadero, líneas central y superior); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-keltnerchannel-keltnerchannel-py.75b790e9.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/keltnerchannel/keltnerchannel.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "75b790e9e1dea73cd6dbdba779c5015b30bc1bf09d144e58a8df25fc40fab1f2",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:10:11-04:00"
+  }
+}

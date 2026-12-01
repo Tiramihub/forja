@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La condición is_nfi_32 (líneas 890-896) no usa horas, días ni franjas, y el resto del fichero tampoco filtra por tiempo; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles = True (línea 247) que evalúa el dataframe vectorizado al cierre de vela 5m; ejecucion cierre_barra es correcto. Las órdenes 'limit' de order_types (líneas 250-261) son el tipo de orden del exchange, no un nivel pendiente que defina la entrada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI 4/14/20, SMA15 y CTI(20) se calculan sobre velas cerradas con talib/pandas_ta (líneas 619, 627, 653-655) y el único desplazamiento es shift(1) hacia el pasado (línea 891). La condición no usa datos informativos de 1h, así que repinta no y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los umbrales 46, 19, 0,942 y -0,86 están escritos en las líneas 892-895 y coinciden con el árbol; no dependen de ningún IntParameter/DecimalParameter ni de buy_params."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend, sin can_short ni señal corta; lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las cinco condiciones son comparaciones por vela (incluida rsi_slow < rsi_slow.shift(1)) y no hay cruces; tipo_senal estado es correcto. Los operadores menor/mayor estrictos coinciden con los '<' y '>' de las líneas 891-895."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsi_slow es RSI 20 (línea 655), rsi_fast RSI 4 (línea 654), rsi RSI 14 (línea 653), sma_15 SMA 15 (línea 619) y cti es pta.cti(close, length=20) (línea 627). Todos van en 5m con desplazamiento 0, salvo el RSI20 de comparación con desplazamiento 1 (línea 891). Coinciden con el árbol."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.09",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:16:59-04:00",
+  "resolucion": null
+}

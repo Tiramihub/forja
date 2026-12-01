@@ -1,0 +1,171 @@
+{
+  "nombre": "Compra siempre (AlwaysBuy)",
+  "descripcion": "Marca entrada larga en todas las velas, sin ninguna condición sobre precio ni indicadores. Las salidas dependen solo de la tabla de ROI por tiempo y de un stop fijo del 20 %.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "38",
+    "op": "mayor",
+    "a": {
+      "fuente_lineas": "38",
+      "tipo": "constante",
+      "valor": 1,
+      "unidad": "ninguna"
+    },
+    "b": {
+      "fuente_lineas": "38",
+      "tipo": "constante",
+      "valor": 0,
+      "unidad": "ninguna"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "11-16,29",
+    "descripcion": "Tabla de ROI por minutos: 100 % desde el inicio, 200 % a los 100, 300 % a los 200 y salida a cualquier precio a los 300. La señal de salida está desactivada.",
+    "parametros": {
+      "use_exit_signal": false
+    }
+  },
+  "stop": {
+    "fuente_lineas": "20",
+    "descripcion": "Stop fijo del 20 %.",
+    "parametros": {
+      "stoploss": -0.2
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "11-16",
+    "descripcion": "ROI mínimo escalonado por tiempo.",
+    "parametros": {
+      "0": 1,
+      "100": 2,
+      "200": 3,
+      "300": -1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 1.0
+        },
+        {
+          "minutos": 100,
+          "pct": 2.0
+        },
+        {
+          "minutos": 200,
+          "pct": 3.0
+        },
+        {
+          "minutos": 300,
+          "pct": -1.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "28",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "20",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "Stop fijo"
+    },
+    {
+      "fuente_lineas": "23-26",
+      "nombre": "trailing_stop",
+      "valor": false,
+      "nota": "Desactivado; los demás valores de trailing no se usan"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; la línea 38 asigna la entrada a todas las filas sin usar datos de ninguna vela."
+  },
+  "cambios": [
+    "La entrada incondicional se expresa como una comparación siempre verdadera (1 mayor que 0)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-alwaysbuy-alwaysbuy-py.220546dc.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/AlwaysBuy/AlwaysBuy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "220546dcb09d63d77859e4dbbd2a2b36eccd8d8f2d82b17baf2f30d9479de77e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:20:52-04:00"
+  }
+}

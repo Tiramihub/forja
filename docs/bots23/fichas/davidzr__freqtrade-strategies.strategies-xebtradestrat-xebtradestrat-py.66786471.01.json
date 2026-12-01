@@ -1,0 +1,183 @@
+{
+  "nombre": "Cruce alcista EMA 5/10 en M1",
+  "descripcion": "Compra cuando la EMA de 5 periodos del cierre pasa de estar por debajo a estar por encima de la EMA de 10 en la vela recién cerrada. Solo opera en largo. Sale por objetivo escalonado según los minutos transcurridos, stop fijo del 1 % o stop dinámico muy ajustado.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "44-45",
+    "op": "cruza_arriba",
+    "a": {
+      "fuente_lineas": "37",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 5
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "38",
+      "tipo": "indicador",
+      "nombre": "ema",
+      "en_catalogo": true,
+      "parametros": {
+        "periodo": 10
+      },
+      "salida": "valor",
+      "desplazamiento": 0,
+      "temporalidad": null
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "51-56",
+    "descripcion": "No hay señal de venta: la columna de salida queda siempre a cero.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "28-33",
+    "descripcion": "Stop fijo del 1 % y stop dinámico del 0,05 % que se activa al superar un 0,1 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.01,
+      "trailing_stop_positive": 0.0005,
+      "trailing_stop_positive_offset": 0.001
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "22-26",
+    "descripcion": "ROI mínimo del 1 % al entrar, 0,5 % desde el minuto 2 y 0,2 % desde el minuto 4.",
+    "parametros": {
+      "0": 0.01,
+      "2": 0.005,
+      "4": 0.002
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.01,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        },
+        {
+          "minutos": 2,
+          "pct": 0.005
+        },
+        {
+          "minutos": 4,
+          "pct": 0.002
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.0005,
+      "activar_pct": 0.001,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "37",
+      "nombre": "periodo EMA rápida",
+      "valor": 5,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "periodo EMA lenta",
+      "valor": 10,
+      "nota": "constante en el código"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "timeframe",
+      "valor": "1m",
+      "nota": "atributo de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las EMA son causales y solo se usa shift(1) hacia atrás (líneas 37-45)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite por ser solo una comprobación de datos (línea 46).",
+    "La condición previa del código es estrictamente menor (línea 45); cruza_arriba admite también la igualdad en la barra anterior."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-xebtradestrat-xebtradestrat-py.66786471.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/XebTradeStrat/XebTradeStrat.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "667864719d07f92103614268094c11211ed6a61e98baa66e0cb48fb90b78aa3a",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:23-04:00"
+  }
+}

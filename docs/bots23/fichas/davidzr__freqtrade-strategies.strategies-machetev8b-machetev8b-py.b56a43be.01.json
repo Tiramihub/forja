@@ -1,0 +1,1258 @@
+{
+  "nombre": "MacheteV8b: seis disparadores en M15 con filtro de tendencia e Ichimoku en H1",
+  "descripcion": "Compra en M15 si se cumple al menos uno de seis disparadores activos: Awesome Oscillator pasa a positivo con MACD positivo; cruce SMA 3/6 con ADX>25; tres velas alcistas con cruce MACD y ROC y cierre sobre sus medias; cruce de RSI por 50 y EMA 5/10 con ADX>25; TEMA ascendente bajo la media de Bollinger y precio bajo SMA200 con ADX>30; o estocástico rápido cruzando en zona baja con apertura bajo la EMA de mínimos y ADX>30. Además, en H1: SSL alcista, algún máximo de 3 velas creciente en las últimas 5 y condición Ichimoku alcista completa. Los otros once disparadores del fichero están desactivados por defecto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "422-448",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "424-441",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "453-458",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "455",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "232-233",
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "linea",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 0,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "456",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "231",
+                  "tipo": "indicador",
+                  "nombre": "awesome_oscillator",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "rapida": 5,
+                    "lenta": 34
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 0,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "457",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "231",
+                  "tipo": "indicador",
+                  "nombre": "awesome_oscillator",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "rapida": 5,
+                    "lenta": 34
+                  },
+                  "salida": null,
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 0,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "471-477",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "474",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "230",
+                  "tipo": "indicador",
+                  "nombre": "adx",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "adx",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 25,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "475",
+                "op": "cruza_arriba",
+                "a": {
+                  "fuente_lineas": "246",
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 3
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "247",
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 6
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "504-512",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "267,274",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "267,274",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "267,274",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 2,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "276,508",
+                "op": "cruza_arriba",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "linea",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "macd",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "rapida": 12,
+                    "lenta": 26,
+                    "senal": 9
+                  },
+                  "salida": "senal",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "277,509",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "273",
+                  "tipo": "indicador",
+                  "nombre": "roc",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 6
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "277",
+                  "tipo": "indicador",
+                  "nombre": "media_simple_de_roc",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo_roc": 6,
+                    "ventana": 12
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "278,510",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "278",
+                  "tipo": "indicador",
+                  "nombre": "media_simple_de_apertura",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "ventana": 12
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "514-521",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "517",
+                "op": "cruza_arriba",
+                "a": {
+                  "fuente_lineas": "281-282",
+                  "tipo": "indicador",
+                  "nombre": "rsi_sobre_media_apertura_cierre",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo": 10
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 50,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "518",
+                "op": "cruza_arriba",
+                "a": {
+                  "fuente_lineas": "283",
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 5
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "284",
+                  "tipo": "indicador",
+                  "nombre": "ema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 10
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "519",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "adx",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "adx",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 25,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "546-554",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "549",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "adx",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "adx",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "550",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "310",
+                  "tipo": "indicador",
+                  "nombre": "tema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 9
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "314-316",
+                  "tipo": "indicador",
+                  "nombre": "bollinger",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 20,
+                    "desviaciones": 2.0
+                  },
+                  "salida": "media",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "551",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "tema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 9
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "tema",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 9
+                  },
+                  "salida": null,
+                  "desplazamiento": 1,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "552",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "311",
+                  "tipo": "indicador",
+                  "nombre": "sma",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 200
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "556-567",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "559",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "apertura",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "322",
+                  "tipo": "indicador",
+                  "nombre": "ema_sobre_minimo",
+                  "en_catalogo": false,
+                  "parametros": {
+                    "periodo": 5
+                  },
+                  "salida": null,
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              {
+                "fuente_lineas": "560",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "adx",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "adx",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "562",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "323-325",
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "k",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "563",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "323-324",
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "constante",
+                  "valor": 30,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "564",
+                "op": "cruza_arriba",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "k",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "estocastico",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "k": 5,
+                    "d": 3,
+                    "lento": 1
+                  },
+                  "salida": "d",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "442",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "374-376,798-813",
+          "tipo": "indicador",
+          "nombre": "ssl_channels_atr",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 10,
+            "periodo_atr": 14
+          },
+          "salida": "sslUp",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "374-376,798-813",
+          "tipo": "indicador",
+          "nombre": "ssl_channels_atr",
+          "en_catalogo": false,
+          "parametros": {
+            "periodo": 10,
+            "periodo_atr": 14
+          },
+          "salida": "sslDown",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "388,443",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "384,386,388",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 0
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 1
+            }
+          },
+          {
+            "fuente_lineas": "384,386,388",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 1
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 2
+            }
+          },
+          {
+            "fuente_lineas": "384,386,388",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 2
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 3
+            }
+          },
+          {
+            "fuente_lineas": "384,386,388",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 3
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 4
+            }
+          },
+          {
+            "fuente_lineas": "384,386,388",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 4
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "maximo_n",
+              "serie": {
+                "fuente_lineas": null,
+                "tipo": "precio",
+                "campo": "maximo",
+                "desplazamiento": 0,
+                "temporalidad": "H1"
+              },
+              "n": 3,
+              "desplazamiento": 5
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "383,444",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "363,365",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 20,
+            "kijun": 60,
+            "senkou": 120
+          },
+          "salida": "tenkan",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "363,366",
+          "tipo": "indicador",
+          "nombre": "ichimoku",
+          "en_catalogo": true,
+          "parametros": {
+            "tenkan": 20,
+            "kijun": 60,
+            "senkou": 120
+          },
+          "salida": "kijun",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "383",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "363,369",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "leading_senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "383",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "363,370",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "leading_senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "381,383",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "381",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "cloud_green",
+          "desplazamiento": 30,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 0,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "382",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "364",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "chikou_span",
+          "desplazamiento": 30,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "367",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 30,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "382",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "364",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "chikou_span",
+          "desplazamiento": 30,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "368",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion": 20,
+            "base": 60,
+            "lagging": 120,
+            "desplazamiento_nube": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 30,
+          "temporalidad": "H1"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "610-624,667-726",
+    "descripcion": "Cruce bajista del SSL en H1 junto con cruce bajista de tenkan o del cierre respecto a kijun; además ROI dinámico según tendencia.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "78,631-660",
+    "descripcion": "Stop del 10 % con stop dinámico por código (rescate, banda de Bollinger y trailing).",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "70-75,667-726",
+    "descripcion": "Tabla ROI por minutos, sustituida en ejecución por un ROI dinámico.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.279
+        },
+        {
+          "minutos": 92,
+          "pct": 0.109
+        },
+        {
+          "minutos": 245,
+          "pct": 0.059
+        },
+        {
+          "minutos": 561,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "611-622",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "612",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ssl_channels_atr",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslDown",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ssl_channels_atr",
+              "en_catalogo": false,
+              "parametros": {
+                "periodo": 10,
+                "periodo_atr": 14
+              },
+              "salida": "sslUp",
+              "desplazamiento": 0,
+              "temporalidad": "H1"
+            }
+          },
+          {
+            "fuente_lineas": "613-616",
+            "op": "o",
+            "args": [
+              {
+                "fuente_lineas": "614",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "tenkan",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              },
+              {
+                "fuente_lineas": "615",
+                "op": "cruza_abajo",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "indicador",
+                  "nombre": "ichimoku",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "tenkan": 20,
+                    "kijun": 60,
+                    "senkou": 120
+                  },
+                  "salida": "kijun",
+                  "desplazamiento": 0,
+                  "temporalidad": "H1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo: rescate por ROC suavizado de H1 o por tiempo en pérdidas, salida si el precio toca la banda inferior de Bollinger de H1 antes del umbral de beneficio, y trailing proporcional al beneficio después (líneas 631-660).",
+      "ROI dinámico que sustituye min_roi_reached: mantiene la posición si hay tendencia (RMI, SSL o velas de H1) y sale ante retroceso desde el máximo (líneas 667-726)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M15",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "32",
+      "nombre": "buy_should_use_get_buy_signal_quickie",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "buy_should_use_get_buy_signal_scalp",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "buy_should_use_get_buy_signal_adx_smas",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "buy_should_use_get_buy_signal_awesome_macd",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "buy_should_use_get_buy_signal_gettin_moist",
+      "valor": true,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "buy_should_use_get_buy_signal_hlhb",
+      "valor": true,
+      "nota": "de buy_params; los otros once disparadores están en False (líneas 39-49)"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "informative_timeframe",
+      "valor": "1h",
+      "nota": "temporalidad de los filtros"
+    },
+    {
+      "fuente_lineas": "362",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "desplazamiento del Ichimoku de H1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en la señal. El chikou_span de la librería (línea 364) es un cierre adelantado, pero solo se usa desplazado 30 barras hacia atrás (línea 382), igual al desplazamiento pedido; el par informativo se une con merge_informative_pair (línea 207)."
+  },
+  "cambios": [
+    "Los filtros de H1 se evalúan con la última vela H1 cerrada, como hace la fusión del par informativo.",
+    "En la salida por señal, la fuente detecta los cruces sobre columnas de H1 rellenadas en M15, así que solo valen en la vela M15 donde cambia el dato; el árbol los expresa como cruces de H1.",
+    "El estocástico rápido de TA-Lib se expresa como estocástico con lento=1."
+  ],
+  "ambiguedades": [
+    "Líneas 282 y 322: el RSI(10) se calcula sobre la media de apertura y cierre y la EMA(5) sobre el mínimo, no sobre el cierre; no están en el catálogo y se anotan como indicadores propios.",
+    "Líneas 363-372: los desplazamientos internos de senkou_span, chikou_span y cloud_green dependen de la librería technical, cuyo código no está en el fichero."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: stop dinámico por código (custom_stoploss). PIEZA: ROI dinámico según tendencia y retroceso. PIEZA: indicador SSL Channels con ATR. PIEZA: Ichimoku de la librería technical con desplazamiento propio. PIEZA: indicador Awesome Oscillator. PIEZA: media móvil de un indicador (ROC). PIEZA: media móvil de la apertura. PIEZA: RSI sobre la media de apertura y cierre. PIEZA: EMA sobre el mínimo.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-machetev8b-machetev8b-py.b56a43be.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/MacheteV8b/MacheteV8b.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b56a43bedfffd69e024f1853efaa05c3b82df0a528810bd8923a5d0dea1daaab",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:43:46-04:00"
+  }
+}

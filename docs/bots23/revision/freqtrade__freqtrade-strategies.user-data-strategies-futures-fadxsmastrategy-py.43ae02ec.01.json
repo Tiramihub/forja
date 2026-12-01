@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo fija timeframe = \"1h\" (línea 28), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 44). Las señales enter_long y enter_short se calculan sobre velas cerradas y no hay órdenes pendientes en un nivel, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.ADX y ta.SMA (líneas 64, 68 y 72) y qtpylib.crossed_above/crossed_below (líneas 89 y 95) solo usan la vela actual y la anterior. No hay shift negativo ni indicadores que miren al futuro, así que repinta no con MIRA_FUTURO: no se observa es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con los default del código: adx_period 14 (línea 56), sma_short_period 12 (línea 57), sma_long_period 48 (línea 58), pos_entry_adx 30.0 (línea 52) y pos_exit_adx 30.0 (línea 53). No hay buy_params que los sobrescriban."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "can_short = True (línea 35). El corto es el espejo exacto del largo: el mismo filtro ADX > pos_entry_adx (líneas 84-86) y crossed_below con los mismos periodos (líneas 94-99) frente a crossed_above (líneas 88-93). lados_fuente ambos es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparador es un cruce de qtpylib (evento) y el filtro ADX es un estado con '>' estricto (líneas 82 y 85). Los operadores mayor, cruza_arriba y cruza_abajo están bien elegidos, y tipo_senal evento es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Las columnas adx_14, sma_short_12 y sma_long_48 se leen en la vela actual (desplazamiento 0, líneas 82, 90 y 91) sobre el timeframe base 1h. Los periodos y la salida 'adx' de ta.ADX son correctos, y las citas de líneas corresponden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot",
+      "detalle": "La estrategia es de futuros con can_short = True. En spot solo puede montarse el lado largo, y montable_spot 'si' con falta vacía no dice que el lado corto se pierde. Conviene precisarlo en falta o en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "35,106-109"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fadxsmastrategy-py.43ae02ec.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:32-04:00",
+  "resolucion": null
+}

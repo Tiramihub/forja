@@ -1,0 +1,322 @@
+{
+  "nombre": "ForexSignal: EMA alineadas en M5 con tendencia H1 y retroceso a la EMA 8",
+  "descripcion": "Compra en velas de 5 minutos cuando en 1 hora la EMA de 8 está por encima de la de 21, en 5 minutos las EMA de 8, 13 y 21 están ordenadas de mayor a menor y el mínimo de la vela queda por debajo de la EMA de 8. Sale cuando la EMA de 8 baja respecto a la vela anterior, además de por ROI escalonado y stop fijo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "146-153",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "148",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "116-120,128",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        },
+        "b": {
+          "fuente_lineas": "121,128",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": "H1"
+        }
+      },
+      {
+        "fuente_lineas": "149",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "133",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "134",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "150",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "134",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 13
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "135",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 21
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "151",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "151",
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "133",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "159-163",
+    "descripcion": "Cierra el largo cuando la EMA de 8 en M5 es menor que en la vela anterior.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "48",
+    "descripcion": "Stop fijo del 3 %.",
+    "parametros": {
+      "stoploss": -0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "40-44",
+    "descripcion": "ROI escalonado: 4 % desde el inicio, 3 % a los 30 minutos y 1 % a los 60.",
+    "parametros": {
+      "0": 0.04,
+      "30": 0.03,
+      "60": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.03,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.04
+        },
+        {
+          "minutos": 30,
+          "pct": 0.03
+        },
+        {
+          "minutos": 60,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "159-163",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "133,161",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "161",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 8
+          },
+          "salida": "valor",
+          "desplazamiento": 1,
+          "temporalidad": null
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "57",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la regla"
+    },
+    {
+      "fuente_lineas": "116",
+      "nombre": "inf_tf",
+      "valor": "1h",
+      "nota": "Temporalidad informativa del mismo par"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "ema_h1_rapida",
+      "valor": 8,
+      "nota": "EMA en H1"
+    },
+    {
+      "fuente_lineas": "121",
+      "nombre": "ema_h1_lenta",
+      "valor": 21,
+      "nota": "EMA en H1"
+    },
+    {
+      "fuente_lineas": "133",
+      "nombre": "ema_m5_rapida",
+      "valor": 8,
+      "nota": "EMA en M5"
+    },
+    {
+      "fuente_lineas": "134",
+      "nombre": "ema_m5_media",
+      "valor": 13,
+      "nota": "EMA en M5"
+    },
+    {
+      "fuente_lineas": "135",
+      "nombre": "ema_m5_lenta",
+      "valor": 21,
+      "nota": "EMA en M5"
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "stoploss",
+      "valor": -0.03,
+      "nota": "Valor del fichero"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Los datos de 1 hora se unen con merge_informative_pair (línea 128), que solo usa velas ya cerradas; las EMA y el shift(1) (línea 161) miran hacia atrás."
+  },
+  "cambios": [],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-forexsignal-forexsignal-py.9af1e2be.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ForexSignal/ForexSignal.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9af1e2be0a3655a6a1d067b1665567a2a3bc8c58883891bd6f8a3ed5bab0e5cb",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:37:25-04:00"
+  }
+}

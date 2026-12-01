@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. La única referencia temporal es la EMA200 de 1h, unida al marco de 5m con merge_informative_pair (línea 761). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade evalúa populate_buy_trend sobre velas cerradas y process_only_new_candles = True (línea 247). Las órdenes 'limit' de order_types (líneas 250-261) son la forma de ejecutar la entrada en freqtrade, no una pendiente en un nivel de señal. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las condiciones de las líneas 925-935 solo usan la vela actual y desplazamientos positivos (shift(), shift(12), shift(24)). Heikin Ashi, Bollinger 40 y EMA13 no repintan. La 1h se une con merge_informative_pair (línea 761), que alinea al cierre de la vela horaria. La marca repinta = no con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_nfix_39_ema = 0.912 sale de buy_params en la línea 208. Ese diccionario está en el propio código y freqtrade lo carga por encima del default 0.97 de la línea 354, así que 0.912 es el valor efectivo. Las constantes fijas (0.056, 0.01, 0.5, shift 12/24, BB 40/2, EMA13) coinciden con las líneas 685 y 926-934 tal como las describe la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 768-1048) y ningún corto, así que lados_fuente = largo es correcto. entrada_larga es null porque la Bollinger sobre el precio típico Heikin Ashi (línea 685) no cabe en el vocabulario, y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol null, explicado en ambiguedades (Bollinger sobre precio típico HA, líneas 685-693). La explicación es cierta. Los operadores del código (gt, lt, le y > en la línea 934) se reflejan bien en la descripción («no superior al anterior» = le)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado contra el código: EMA200 de 1h (línea 424) frente a shift(12) y shift(24) en 5m, es decir, 1h y 2h atrás (líneas 926-927); Bollinger 40/2 del precio típico HA (línea 685); bb_lowerband2_40.shift() (líneas 928 y 932); tail calculado en HA (línea 693); closedelta del cierre normal (línea 614); EMA13 (línea 642); temporalidad M5 (línea 243). Todo coincide con la descripción, y el árbol null está explicado de forma veraz."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.objetivo.escalones",
+      "detalle": "minimal_roi {'0': 100} es 100 en fracción, es decir, +10000 %. La ficha lo pone como 'pct': 100.0. Si el campo se lee como porcentaje, equivaldría a +100 % y no a la fracción del código. Conviene dejar explícita la unidad.",
+      "gravedad": "baja",
+      "fuente_lineas": "238-240"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "custom_sell (líneas 524-575) aplica además sell_profit_cti_r, sell_offset y sell_offset2 a todas las etiquetas, no solo la venta rápida de nfix_39. Esa venta rápida exige además que buy_tag sea exactamente 'nfix_39 ' (línea 550). La ficha cita el rango completo, pero solo describe la venta rápida.",
+      "gravedad": "baja",
+      "fuente_lineas": "546-575"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.13",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:18:18-04:00",
+  "resolucion": null
+}

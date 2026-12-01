@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: las líneas 65-107 solo usan RSI, Bollinger y cierre. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado (líneas 86-91), así que decide sobre velas cerradas. 'cierre_barra' es correcto. Las órdenes 'limit' de la línea 38 son el tipo de orden de entrada, no una pendiente en un nivel calculado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI de TA-Lib (línea 65) y bollinger_bands de qtpylib sobre typical_price (línea 71) son ventanas móviles hacia atrás. No hay shift negativo ni indicador que mire al futuro. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: RSI 14 por defecto de TA-Lib (línea 65, ta.RSI sin timeperiod), ventana 20 y 4 desviaciones (línea 71), umbral 19 (línea 88) y umbral 83 (línea 104)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 91) y no hay lógica de cortos, así que lados_fuente 'largo' es correcto. Los árboles en null están explicados en ambiguedades: Bollinger sobre precio típico (línea 71). La explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación cierta y declarada. Para referencia, la condición es un estado: rsi > 19 y close < bb_lowerband en la vela actual (líneas 88-89), con operadores estrictos, como recoge la descripción."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación declarada. Comprobado: RSI 14 sobre el cierre (línea 65); BB de 20 periodos y 4 desviaciones sobre el precio típico, banda inferior para la entrada y media para la salida (líneas 71-73, 89, 105); todo en la vela actual. La temporalidad H1 sale de ticker_interval '1h' (línea 34)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-rsibb02-rsibb02-py.e5b7372b.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:44-04:00",
+  "resolucion": null
+}

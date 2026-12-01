@@ -1,0 +1,1046 @@
+{
+  "nombre": "NotAnotherSMAOffset: retroceso bajo EMA con oscilador de Elliott (tres variantes)",
+  "descripcion": "Compra en M5 si el RSI(4) está por debajo de 35, el cierre está bajo la EMA(24) por 0,991 y se cumple una de tres variantes. Con el oscilador EWO (EMA50 menos EMA200, dividido por el mínimo de la barra, por 100): (1) cierre bajo la EMA(14) por 0,975, EWO mayor que 2,327 y RSI(14) menor que 69; (2) cierre bajo la EMA(14) por 0,955, EWO mayor que -2,327 y RSI(14) menor que 69 y que 25; (3) cierre bajo la EMA(14) por 0,975 y EWO menor que -20,988. Solo largos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "159-196",
+    "op": "o",
+    "args": [
+      {
+        "fuente_lineas": "161-170",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "163",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "153",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 4
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 35,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "164",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "22,138",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "26",
+                "tipo": "constante",
+                "valor": 0.975,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "165",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "38-43,76-77,149",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 50
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 200
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "minimo",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              }
+            },
+            "b": {
+              "fuente_lineas": "23",
+              "tipo": "constante",
+              "valor": 2.327,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "166",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "152",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "28",
+              "tipo": "constante",
+              "valor": 69,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "168",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "33,142",
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 24
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "34",
+                "tipo": "constante",
+                "valor": 0.991,
+                "unidad": "ninguna"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "173-183",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "175",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 4
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 35,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "176",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": "27",
+                "tipo": "constante",
+                "valor": 0.955,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "177",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "38-43,149",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 50
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 200
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "minimo",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              }
+            },
+            "b": {
+              "fuente_lineas": "24",
+              "tipo": "constante",
+              "valor": -2.327,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "178",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 69,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "180",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 24
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 0.991,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "181",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 14
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 25,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      },
+      {
+        "fuente_lineas": "186-194",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "188",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 4
+              },
+              "salida": null,
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "constante",
+              "valor": 35,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "189",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 14
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 0.975,
+                "unidad": "ninguna"
+              }
+            }
+          },
+          {
+            "fuente_lineas": "190",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "38-43,149",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 50
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 200
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "minimo",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              }
+            },
+            "b": {
+              "fuente_lineas": "25",
+              "tipo": "constante",
+              "valor": -20.988,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "192",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": null,
+                "tipo": "indicador",
+                "nombre": "ema",
+                "en_catalogo": true,
+                "parametros": {
+                  "periodo": 24
+                },
+                "salida": null,
+                "desplazamiento": 0,
+                "temporalidad": null
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 0.991,
+                "unidad": "ninguna"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "119-131,198-224",
+    "descripcion": "Señal de salida con dos variantes sobre la EMA(24), la SMA(9), la media Hull de 50, el RSI(14) y los RSI de 4 y 20, con un veto en la confirmación de salida; además ROI escalonado y trailing.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "59,89-92",
+    "descripcion": "Stop fijo del 35 % y trailing del 0,5 % que se activa al alcanzar un 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.35,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "51-56",
+    "descripcion": "ROI mínimo escalonado por minutos.",
+    "parametros": {
+      "0": 0.215,
+      "40": 0.032,
+      "87": 0.016,
+      "201": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.35,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.215
+        },
+        {
+          "minutos": 40,
+          "pct": 0.032
+        },
+        {
+          "minutos": 87,
+          "pct": 0.016
+        },
+        {
+          "minutos": 201,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "119-131,198-224",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "201-216",
+            "op": "o",
+            "args": [
+              {
+                "fuente_lineas": "202-206",
+                "op": "y",
+                "args": [
+                  {
+                    "fuente_lineas": "202",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": "147",
+                      "tipo": "indicador",
+                      "nombre": "sma",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 9
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  },
+                  {
+                    "fuente_lineas": "203",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "producto",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 24
+                        },
+                        "salida": null,
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": "35",
+                        "tipo": "constante",
+                        "valor": 0.997,
+                        "unidad": "ninguna"
+                      }
+                    }
+                  },
+                  {
+                    "fuente_lineas": "204",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 14
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "constante",
+                      "valor": 50,
+                      "unidad": "ninguna"
+                    }
+                  },
+                  {
+                    "fuente_lineas": "206",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 4
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 20
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  }
+                ]
+              },
+              {
+                "fuente_lineas": "210-213",
+                "op": "y",
+                "args": [
+                  {
+                    "fuente_lineas": "210",
+                    "op": "menor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": "144",
+                      "tipo": "indicador",
+                      "nombre": "qtpylib.hull_moving_average",
+                      "en_catalogo": false,
+                      "parametros": {
+                        "window": 50
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  },
+                  {
+                    "fuente_lineas": "211",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "producto",
+                      "a": {
+                        "fuente_lineas": null,
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 24
+                        },
+                        "salida": null,
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": "34",
+                        "tipo": "constante",
+                        "valor": 0.991,
+                        "unidad": "ninguna"
+                      }
+                    }
+                  },
+                  {
+                    "fuente_lineas": "213",
+                    "op": "mayor",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 4
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "rsi",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 20
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "127-131",
+            "op": "no",
+            "arg": {
+              "fuente_lineas": "129",
+              "op": "y",
+              "args": [
+                {
+                  "fuente_lineas": "129",
+                  "op": "mayor",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "producto",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "qtpylib.hull_moving_average",
+                      "en_catalogo": false,
+                      "parametros": {
+                        "window": 50
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "constante",
+                      "valor": 1.149,
+                      "unidad": "ninguna"
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": "145",
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 100
+                    },
+                    "salida": null,
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  }
+                },
+                {
+                  "fuente_lineas": "129",
+                  "op": "menor",
+                  "a": {
+                    "fuente_lineas": null,
+                    "tipo": "precio",
+                    "campo": "cierre",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "producto",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "indicador",
+                      "nombre": "ema",
+                      "en_catalogo": true,
+                      "parametros": {
+                        "periodo": 100
+                      },
+                      "salida": null,
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "constante",
+                      "valor": 0.951,
+                      "unidad": "ninguna"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "22",
+      "nombre": "base_nb_candles_buy",
+      "valor": 14,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "26",
+      "nombre": "low_offset",
+      "valor": 0.975,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "low_offset_2",
+      "valor": 0.955,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "ewo_high",
+      "valor": 2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "ewo_high_2",
+      "valor": -2.327,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "25",
+      "nombre": "ewo_low",
+      "valor": -20.988,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "rsi_buy",
+      "valor": 69,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "33",
+      "nombre": "base_nb_candles_sell",
+      "valor": 24,
+      "nota": "de sell_params; se usa también en la entrada"
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "high_offset",
+      "valor": 0.991,
+      "nota": "de sell_params; se usa también en la entrada"
+    },
+    {
+      "fuente_lineas": "35",
+      "nombre": "high_offset_2",
+      "valor": 0.997,
+      "nota": "de sell_params"
+    },
+    {
+      "fuente_lineas": "76",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "constante de la clase"
+    },
+    {
+      "fuente_lineas": "77",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "constante de la clase"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Los indicadores son causales; el iloc[-1] de la línea 124 está en la confirmación de salida y corresponde a la vela actual."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en entrada y salida.",
+    "El veto de confirm_trade_exit sobre la salida por señal se incorpora al árbol de salida como una negación, evaluado con la vela de la señal.",
+    "Las tres variantes de entrada (etiquetas ewo1, ewo2 y ewolow) se unen con una disyunción."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador hull_moving_average de qtpylib (calculado con medias exponenciales, distinto del hma del catálogo), usado en la salida por señal y su veto; es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategy-notanothers.983962a8.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NotAnotherSMAOffsetStrategy/NotAnotherSMAOffsetStrategy.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "983962a8ffeed1bc88656435fe95b78370765ddc0c479f9a050d3a3996d2d095",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T12:57:46-04:00"
+  }
+}

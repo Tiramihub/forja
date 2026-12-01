@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo velas de 15m (línea 30). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula las señales por vela cerrada en populate_buy_trend/populate_sell_trend (líneas 42-68), sin órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.EMA (líneas 33-34) y rolling(10).mean() (línea 51) solo usan la vela actual y las anteriores, sin shift negativo. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: EMA 13 (l.33), EMA 34 (l.34), ventana 10 (l.51), stoploss -0.2 (l.27) y ROI {'0': 0.5} (l.21-23)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (largos); no hay can_short ni lógica corta. lados_fuente 'largo' es correcto. El árbol largo en null está declarado y explicado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es un cruce (crossed_above, l.50) más un filtro de volumen que no está en el vocabulario. El árbol y tipo_senal en null están declarados con un motivo cierto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada es null por la condición de volumen, que está declarada. En la salida: EMA 13 (l.33) y EMA 34 (l.34), desplazamiento 0 y cruza_abajo (l.65), todo correcto. M15 sale de la línea 30."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-emavolume-emavolume-py.d1e8d261.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:02:46-04:00",
+  "resolucion": null
+}

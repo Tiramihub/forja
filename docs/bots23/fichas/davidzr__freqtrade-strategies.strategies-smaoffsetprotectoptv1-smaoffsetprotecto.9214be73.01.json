@@ -1,0 +1,414 @@
+{
+  "nombre": "Descuento bajo EMA con filtro de oscilador de Elliott (SMAOffsetProtectOptV1)",
+  "descripcion": "Compra cuando el cierre está por debajo de la EMA(16) multiplicada por 0,978 y además se da una de dos cosas: el oscilador (EMA50 menos EMA200, en porcentaje del cierre) supera 5,638 con RSI(14) menor que 61, o ese oscilador está por debajo de -19,993. Solo largos, en velas de 5 minutos.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "135-156",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "137,146",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "137,146",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "20,117-118",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 16
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "23",
+            "tipo": "constante",
+            "valor": 0.978,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      {
+        "fuente_lineas": "135-156",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "137-139",
+            "op": "y",
+            "args": [
+              {
+                "fuente_lineas": "138",
+                "op": "mayor",
+                "a": {
+                  "fuente_lineas": "33-38,125",
+                  "tipo": "producto",
+                  "a": {
+                    "fuente_lineas": "37",
+                    "tipo": "cociente",
+                    "a": {
+                      "fuente_lineas": null,
+                      "tipo": "resta",
+                      "a": {
+                        "fuente_lineas": "35,63",
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 50
+                        },
+                        "salida": "valor",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      },
+                      "b": {
+                        "fuente_lineas": "36,64",
+                        "tipo": "indicador",
+                        "nombre": "ema",
+                        "en_catalogo": true,
+                        "parametros": {
+                          "periodo": 200
+                        },
+                        "salida": "valor",
+                        "desplazamiento": 0,
+                        "temporalidad": null
+                      }
+                    },
+                    "b": {
+                      "fuente_lineas": null,
+                      "tipo": "precio",
+                      "campo": "cierre",
+                      "desplazamiento": 0,
+                      "temporalidad": null
+                    }
+                  },
+                  "b": {
+                    "fuente_lineas": null,
+                    "tipo": "constante",
+                    "valor": 100,
+                    "unidad": "ninguna"
+                  }
+                },
+                "b": {
+                  "fuente_lineas": "21",
+                  "tipo": "constante",
+                  "valor": 5.638,
+                  "unidad": "ninguna"
+                }
+              },
+              {
+                "fuente_lineas": "139",
+                "op": "menor",
+                "a": {
+                  "fuente_lineas": "128",
+                  "tipo": "indicador",
+                  "nombre": "rsi",
+                  "en_catalogo": true,
+                  "parametros": {
+                    "periodo": 14
+                  },
+                  "salida": "valor",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                },
+                "b": {
+                  "fuente_lineas": "24",
+                  "tipo": "constante",
+                  "valor": 61,
+                  "unidad": "ninguna"
+                }
+              }
+            ]
+          },
+          {
+            "fuente_lineas": "147",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "33-38,125",
+              "tipo": "producto",
+              "a": {
+                "fuente_lineas": "37",
+                "tipo": "cociente",
+                "a": {
+                  "fuente_lineas": null,
+                  "tipo": "resta",
+                  "a": {
+                    "fuente_lineas": "35,63",
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 50
+                    },
+                    "salida": "valor",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  },
+                  "b": {
+                    "fuente_lineas": "36,64",
+                    "tipo": "indicador",
+                    "nombre": "ema",
+                    "en_catalogo": true,
+                    "parametros": {
+                      "periodo": 200
+                    },
+                    "salida": "valor",
+                    "desplazamiento": 0,
+                    "temporalidad": null
+                  }
+                },
+                "b": {
+                  "fuente_lineas": null,
+                  "tipo": "precio",
+                  "campo": "cierre",
+                  "desplazamiento": 0,
+                  "temporalidad": null
+                }
+              },
+              "b": {
+                "fuente_lineas": null,
+                "tipo": "constante",
+                "valor": 100,
+                "unidad": "ninguna"
+              }
+            },
+            "b": {
+              "fuente_lineas": "22",
+              "tipo": "constante",
+              "valor": -19.993,
+              "unidad": "ninguna"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "163-174",
+    "descripcion": "Sale cuando el cierre supera la EMA(49) multiplicada por 1,006.",
+    "parametros": {
+      "base_nb_candles_sell": 49,
+      "high_offset": 1.006
+    }
+  },
+  "stop": {
+    "fuente_lineas": "50",
+    "descripcion": "Stop fijo del 50 %.",
+    "parametros": {
+      "stoploss": -0.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "45-47",
+    "descripcion": "ROI del 1 % desde el minuto 0.",
+    "parametros": {
+      "minimal_roi_0": 0.01
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.5,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.01
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "165",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "producto",
+          "a": {
+            "fuente_lineas": "29,121-122",
+            "tipo": "indicador",
+            "nombre": "ema",
+            "en_catalogo": true,
+            "parametros": {
+              "periodo": 49
+            },
+            "salida": "valor",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": "30",
+            "tipo": "constante",
+            "valor": 1.006,
+            "unidad": "ninguna"
+          }
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.01,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "20,53-54",
+      "nombre": "base_nb_candles_buy",
+      "valor": 16,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "23,57-58",
+      "nombre": "low_offset",
+      "valor": 0.978,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "21,67-68",
+      "nombre": "ewo_high",
+      "valor": 5.638,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "22,65-66",
+      "nombre": "ewo_low",
+      "valor": -19.993,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "24,69",
+      "nombre": "rsi_buy",
+      "valor": 61,
+      "nota": "de buy_params"
+    },
+    {
+      "fuente_lineas": "63",
+      "nombre": "fast_ewo",
+      "valor": 50,
+      "nota": "constante de la clase"
+    },
+    {
+      "fuente_lineas": "64",
+      "nombre": "slow_ewo",
+      "valor": 200,
+      "nota": "constante de la clase"
+    },
+    {
+      "fuente_lineas": "128",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "fijo en el código"
+    },
+    {
+      "fuente_lineas": "29,55-56",
+      "nombre": "base_nb_candles_sell",
+      "valor": 49,
+      "nota": "de sell_params; salida"
+    },
+    {
+      "fuente_lineas": "30,59-60",
+      "nombre": "high_offset",
+      "valor": 1.006,
+      "nota": "de sell_params; salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se observa; EMA y RSI son causales (líneas 117-128) y el par informativo de 1h se declara pero no se usa en las señales (líneas 100-112)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero se omite (líneas 140, 148, 166).",
+    "El oscilador EWO se expresa con aritmética sobre dos EMA del cierre (líneas 33-38).",
+    "El código pide 30 velas de arranque, pero la EMA(200) necesita al menos 200 para tener valor (líneas 64, 89)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1-smaoffsetprotecto.9214be73.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SMAOffsetProtectOptV1/SMAOffsetProtectOptV1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "9214be73b21a6e4f9181922c728c61b271ac8fd6b728fb79f26e5d4d39fb04a7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:03:41-04:00"
+  }
+}

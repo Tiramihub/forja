@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay TimeCurrent, hour, weekday ni constantes horarias. La ficha deja zona_horaria en null, y es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan de forma vectorizada sobre velas cerradas (populate_buy_trend, líneas 174-210) con process_only_new_candles = True (línea 137). La ficha marca ejecucion 'cierre_barra', que es correcto. No hay órdenes pendientes: order_time_in_force es gtc a mercado o límite por defecto de freqtrade, sin niveles (líneas 128-131)."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, SMA, EWO y hull_moving_average de qtpylib (líneas 152-169) solo usan la vela actual y las anteriores. No hay shift negativo, resample ni datos informativos fusionados: inf_1h se declara en la línea 135 pero no se usa. repinta = 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisado cada valor contra su línea. buy_params (líneas 21-25): 12, 3.147, -17.145, 0.987, 57. sell_params (líneas 30-32): 22, 1.008, 1.016. Estos diccionarios son los default de los IntParameter/DecimalParameter (líneas 102-113). fast_ewo 50 y slow_ewo 200 (líneas 109-110). RSI 14/4/20 (líneas 167-169). Umbral 35 literal (líneas 180 y 195). Todo coincide."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 207) y 'sell' como salida (línea 236), sin can_short ni enter_short. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de entrada son comparaciones de nivel (<, >) evaluadas en cada vela, sin crossed_above/below: tipo_senal 'estado' es correcto. Los operadores menor/mayor estrictos corresponden a los '<' y '>' de las líneas 180-185 y 195-199. Las dos condiciones unidas por OR (línea 206) se refactorizan bien: el tronco común es rsi_fast<35, close<ma_buy*low_offset y close<ma_sell*high_offset; la rama 1 es EWO>ewo_high y rsi<rsi_buy; la rama 2 es EWO<ewo_low."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(12) de ma_buy (línea 153 con el default de la línea 21). EMA(22) de ma_sell (línea 157 con el default de la línea 30). EWO = (EMA50 - EMA200)/close*100 con el orden de argumentos correcto (líneas 37-39 y 164). rsi = RSI14 (línea 167), rsi_fast = RSI4 (línea 168), rsi_slow = RSI20 (línea 169). Todos con desplazamiento 0 sobre la vela cerrada, temporalidad 5m (línea 134)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv8-original-ichiv2-elliotv8-origi.d229037a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:02:07-04:00",
+  "resolucion": null
+}

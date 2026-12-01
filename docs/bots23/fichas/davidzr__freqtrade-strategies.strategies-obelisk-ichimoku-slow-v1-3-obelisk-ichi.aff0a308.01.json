@@ -1,0 +1,221 @@
+{
+  "nombre": "Obelisk Ichimoku Slow v1.3: tendencia enclavada con Ichimoku, SSL-ATR, EMA y EFI",
+  "descripcion": "Solo largos en H1. Una tendencia se activa cuando coinciden: Tenkan(20) sobre Kijun(60), cierre sobre la nube, nube adelantada alcista, confirmación retrasada del Chikou (desplazamiento 30), canal SSL-ATR(10) alcista y cierre > EMA50 > EMA200. Queda activa hasta que el SSL deja de ser alcista. Mientras dura, compra si el índice de fuerza (cambio del cierre por volumen, EMA 13) es positivo y apertura y cierre están por debajo de la línea superior del SSL.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "194-200,239-244",
+    "descripcion": "Venta cuando la tendencia enclavada está apagada (el SSL perdió el lado alcista y no ha habido un nuevo impulso). Además, ROI escalonado.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "96-99,106",
+    "descripcion": "Stop del 99 % con stop dinámico del 0,5 % que se activa al alcanzar un 4 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.04
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "88-94",
+    "descripcion": "ROI decreciente: 10 % al inicio, 7,2 % a los 60 min, 4,9 % a los 120, 2 % a los 240 y 0 a los 360.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.1
+        },
+        {
+          "minutos": 60,
+          "pct": 0.072
+        },
+        {
+          "minutos": 120,
+          "pct": 0.049
+        },
+        {
+          "minutos": 240,
+          "pct": 0.02
+        },
+        {
+          "minutos": 360,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.04,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal depende de un estado enclavado entre barras (se apaga al perder el SSL su lado alcista y solo se reactiva con un impulso completo); no cabe en el árbol (líneas 194-200 y 239-244)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "73-76",
+      "nombre": "timeframe",
+      "valor": "1h",
+      "nota": "La temporalidad informativa es la misma"
+    },
+    {
+      "fuente_lineas": "118",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": "Tenkan"
+    },
+    {
+      "fuente_lineas": "119",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": "Kijun"
+    },
+    {
+      "fuente_lineas": "120",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": "Periodo de Senkou B"
+    },
+    {
+      "fuente_lineas": "116,121",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Desplazamiento de la nube y del Chikou"
+    },
+    {
+      "fuente_lineas": "156",
+      "nombre": "ema_rapida",
+      "valor": 50,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "157",
+      "nombre": "ema_lenta",
+      "valor": 200,
+      "nota": ""
+    },
+    {
+      "fuente_lineas": "163-164",
+      "nombre": "efi_ema",
+      "valor": 13,
+      "nota": "EMA del cambio de cierre por volumen"
+    },
+    {
+      "fuente_lineas": "167",
+      "nombre": "atr_periodo",
+      "valor": 14,
+      "nota": "ATR sumado y restado en el SSL"
+    },
+    {
+      "fuente_lineas": "60,168",
+      "nombre": "ssl_length",
+      "valor": 10,
+      "nota": "Sustituye al 7 por defecto de la función"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "startup_candle_count",
+      "valor": 180,
+      "nota": "Velas de arranque"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en la señal. La línea 124 toma el Chikou, que es el cierre desplazado hacia atrás, pero las líneas 149-152 lo desplazan 30 barras hacia delante antes de usarlo. Los campos 'leading' (líneas 133-144) son valores presentes sin desplazar."
+  },
+  "cambios": [
+    "La guarda de minuto igual a 0 (líneas 235 y 242) se cumple siempre en H1 y se puede omitir.",
+    "La rama de temporalidad informativa distinta (líneas 216-225) no se ejecuta con los valores del código."
+  ],
+  "ambiguedades": [
+    "La tendencia es un estado enclavado entre barras: se enciende con el impulso, se apaga al perder el SSL y se arrastra hacia delante (líneas 188-200). No cabe en el vocabulario del árbol.",
+    "El SSL con ATR es un indicador propio que no está en el catálogo y arrastra la última ruptura de banda hacia delante (líneas 60-68).",
+    "La entrada exige un índice de fuerza calculado con el volumen (líneas 163-165 y 183), que no está en el vocabulario.",
+    "El Ichimoku viene de la librería externa technical; el desplazamiento exacto de la nube y del Chikou no consta en este fichero (líneas 117-152)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: estado enclavado de tendencia entre barras, para la entrada y la salida por señal. PIEZA: indicador SSL con ATR. PIEZA: índice de fuerza (EFI) basado en volumen.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-obelisk-ichimoku-slow-v1-3-obelisk-ichi.aff0a308.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Obelisk_Ichimoku_Slow_v1_3/Obelisk_Ichimoku_Slow_v1_3.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "aff0a3082b54590f647b672c6821e5954992adbe30bb32b46dff1dac57a776b0",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:00:29-04:00"
+  }
+}

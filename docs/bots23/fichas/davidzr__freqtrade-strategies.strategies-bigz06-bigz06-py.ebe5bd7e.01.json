@@ -1,0 +1,242 @@
+{
+  "nombre": "BigZ06: compra de caídas con 14 condiciones alternativas (5m con contexto 1h)",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 14 condiciones, todas activas. Combinan: precio sobre la EMA200 de 5m o de 1h; cierre bajo la banda de Bollinger inferior (sobre precio típico); RSI bajo en 5m o en 1h; diferencia entre EMA26 y EMA12; histograma MACD positivo o recién vuelto positivo; flujo monetario de Chaikin muy negativo; forma de velas recientes; y límites sobre el volumen (su media de 48 velas frente a la de 48 velas antes, y el volumen actual frente al anterior).",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "60-65,167-170,549-558",
+    "descripcion": "ROI escalonado por tiempo. La salida por señal escribe siempre un cero, así que nunca vende, y la salida personalizada devuelve falso antes de evaluar nada.",
+    "parametros": {
+      "roi_0": 0.028,
+      "roi_10": 0.018,
+      "roi_40": 0.005,
+      "roi_180": 0.018
+    }
+  },
+  "stop": {
+    "fuente_lineas": "68,86,183-219",
+    "descripcion": "Stop fijo del 99 % más un stop por código: en pérdida y pasados 50 minutos puede ceñirse al 1 % si el precio cayó bastante bajo la apertura de una vela de referencia y el RSI de 1h no es menor que 40; si falla el índice, usa el 10 %.",
+    "parametros": {
+      "stoploss": -0.99,
+      "minutos": 50
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "60-65",
+    "descripcion": "ROI mínimo de 2,8 %, 1,8 % desde el minuto 10, 0,5 % desde el 40 y 1,8 % desde el 180.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.028
+        },
+        {
+          "minutos": 10,
+          "pct": 0.018
+        },
+        {
+          "minutos": 40,
+          "pct": 0.005
+        },
+        {
+          "minutos": 180,
+          "pct": 0.018
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo y dinámico (líneas 183-219): en pérdida y tras 50 minutos, según RSI de 1h y la apertura de una vela de referencia, ciñe el stop al 1 %, o al 10 % si falla el índice."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "102-119",
+      "nombre": "buy_condition_0_enable a buy_condition_13_enable",
+      "valor": true,
+      "nota": "Las 14 condiciones activas; valor de buy_params"
+    },
+    {
+      "fuente_lineas": "140",
+      "nombre": "buy_bb20_close_bblowerband_safe_1",
+      "valor": 0.989,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "141",
+      "nombre": "buy_bb20_close_bblowerband_safe_2",
+      "valor": 0.982,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "143",
+      "nombre": "buy_volume_pump_1",
+      "valor": 0.4,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "144",
+      "nombre": "buy_volume_drop_1",
+      "valor": 3.8,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "146",
+      "nombre": "buy_volume_drop_3",
+      "valor": 2.7,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "buy_rsi_1h_1",
+      "valor": 16.5,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "149",
+      "nombre": "buy_rsi_1h_2",
+      "valor": 15.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "buy_rsi_1h_3",
+      "valor": 20.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_rsi_1h_4",
+      "valor": 35.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_rsi_1h_5",
+      "valor": 39.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "buy_rsi_1",
+      "valor": 28.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "155",
+      "nombre": "buy_rsi_2",
+      "valor": 10.0,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "156",
+      "nombre": "buy_rsi_3",
+      "valor": 14.2,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "158",
+      "nombre": "buy_macd_1",
+      "valor": 0.02,
+      "nota": "default del parámetro"
+    },
+    {
+      "fuente_lineas": "159",
+      "nombre": "buy_macd_2",
+      "valor": 0.03,
+      "nota": "default del parámetro"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "duda",
+    "motivo": "MIRA_FUTURO: bandas de 1h (líneas 236-239) calculadas con datos de 5m y asignadas por posición a filas de 1h; pueden tomar datos posteriores (las usa la línea 529). custom_stoploss (199-200) cuenta velas desde el final del dataframe: futuro si el backtest no lo recorta. La fusión de la línea 277 es correcta."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero de las condiciones.",
+    "La salida por señal (líneas 550-557) asigna 0 a la columna de venta: no hay salida por señal.",
+    "custom_sell (líneas 167-170) devuelve falso de inmediato y confirm_trade_exit acepta siempre: no tienen efecto."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 14 condiciones y varias comparan volumen (media de 48 velas frente a la de 48 velas antes, volumen frente al de la vela anterior; p. ej. líneas 297-298, 319, 502), que no está en el vocabulario: el árbol queda en null.",
+    "Las bandas de Bollinger de 5m se calculan sobre el precio típico (línea 245) y no se pueden expresar con el Bollinger del catálogo.",
+    "Las bandas llamadas de 1h se calculan en realidad con el precio típico del dataframe de 5m y se pegan por índice a las filas de 1h (líneas 236-239); su valor depende de dónde empiecen los datos.",
+    "La condición 13 usa un flujo monetario de Chaikin de 20 velas basado en volumen (líneas 268-269, 294), que no está en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen (media de 48 velas, su valor desplazado y volumen frente a la vela anterior). PIEZA: Bollinger sobre el precio típico. PIEZA: indicador Chaikin Money Flow de 20 velas. PIEZA: reproducir o definir las bandas de 1h calculadas con datos de 5m. PIEZA: salida personalizada por código (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bigz06-bigz06-py.ebe5bd7e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BigZ06/BigZ06.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "ebe5bd7ec8902f8259a0c44c252e432cddfb3e5a4225210f1d8c51f8f209323e",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:27:19-04:00"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 465-491) no usa horas, días ni franjas. La única referencia temporal es custom_stoploss (líneas 376-384), que mide una duración con current_time y open_date_utc y queda fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade vectorizada con process_only_new_candles = True (línea 322): decide al cierre de la vela de 5m. No hay órdenes limit o stop en un nivel disfrazadas de entrada a mercado. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa EMA(11), EWO (EMA50 y EMA200 sobre cierre) y RSI(14) de talib, todos causales (líneas 448, 455, 458). Los iloc de las líneas 344, 357 y 386 están en funciones de salida y leen el dataframe ya analizado, sin mirar al futuro. El marco de 30m (líneas 320, 430-442) no se usa en la entrada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: base_nb_candles_buy 11, ewo_high 2.337, ewo_low -15.87, low_offset 0.979 y rsi_buy 55 (buy_params, líneas 21-25, usados como default en las líneas 282-298); fast_ewo 50 y slow_ewo 200 (líneas 292-293); RSI 14 (línea 458). El bloque de buy_params comentado (líneas 35-41) tiene los mismos valores."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 465-491) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Son comparaciones de nivel evaluadas en cada vela y unidas con OR (línea 487): es un estado, no un cruce. Los operadores estrictos menor y mayor coinciden con '<' y '>' de las líneas 470-472 y 479-480."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA de periodo base_nb_candles_buy = 11 sobre el cierre (línea 448). EWO = (EMA50 - EMA200) / cierre * 100 (líneas 52-54 con los argumentos de la línea 455). RSI de periodo 14 (línea 458). Todo con desplazamiento 0 sobre la última vela cerrada en M5, y la estructura y/o del árbol reproduce las líneas 468-489."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "La descripción del stop personalizado omite un caso. Si han pasado menos de 300 s desde el umbral de 241 minutos, number_of_candle_shift vale 0 e iloc[-0] lee la primera fila del dataframe, no la vela anterior y sin lanzar IndexError. Es un detalle menor de la salida.",
+      "gravedad": "baja",
+      "fuente_lineas": "384-386"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv531-elliotv531-py.7bd85625.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:01:07-04:00",
+  "resolucion": null
+}

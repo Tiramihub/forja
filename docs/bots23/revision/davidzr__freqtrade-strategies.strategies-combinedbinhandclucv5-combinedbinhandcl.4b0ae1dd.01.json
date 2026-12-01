@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay horas, días ni franjas en la entrada. El único uso del tiempo está en custom_stoploss (línea 79) y mide la duración de la operación (current_time frente a open_date_utc), no una hora del día. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorialmente sobre el dataframe de velas cerradas de freqtrade (líneas 102-121). process_only_new_candles=False (línea 63) solo hace que se recalcule más a menudo, no que se lea la vela en formación. La orden de compra limit (línea 70) es la ejecución habitual de freqtrade, no una pendiente en un nivel de la señal. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan Bollinger con ventana móvil no centrada (líneas 85 y 93), EMA (línea 97), media móvil de volumen (línea 98) y shifts hacia atrás (líneas 89, 105, 109, 110, 117, 128). Nada mira el futuro, así que repinta no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: Bollinger 40/2 (línea 85), 0.008 (106), 0.0175 (107), 0.25 (108), Bollinger 20/2 del precio típico (93), EMA 50 (97), media de volumen de 30 (98), 0.985 (116) y factor 20 (117). Las salidas también coinciden: ROI 0.018, stoploss -0.99, trailing 0.01/0.025 y offset 0.001 (líneas 39-57)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código solo genera 'buy' (línea 120) y no tiene lógica de cortos. lados_fuente largo con entrada_corta null es correcto. entrada_larga null está justificado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la explicación es cierta: la rama Cluc usa Bollinger sobre el precio típico (línea 93) y una comparación de volumen (línea 117), que no están en el vocabulario, y la entrada es la unión OR de las dos ramas (líneas 104-119). Por tanto tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno. lower.shift() (líneas 105 y 109), close.shift() (líneas 89 y 110) y volume_mean_slow.shift(1) (línea 117) están recogidos como 'previa'/'anterior'/'desplazada una vela'. La rama Cluc usa la banda inferior sin desplazar (línea 116), tal como dice la descripción. La EMA usa el cierre por defecto y todo va en 5m (línea 45). El árbol es null por un motivo declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv5-combinedbinhandcl.4b0ae1dd.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:28:37-04:00",
+  "resolucion": null
+}

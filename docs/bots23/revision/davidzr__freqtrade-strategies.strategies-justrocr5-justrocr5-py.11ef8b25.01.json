@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 1-34). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend vectorizado sobre velas cerradas de 1m (líneas 12, 20-26). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.ROCR con timeperiod 5 y 2 (líneas 15-16) divide el cierre actual entre cierres pasados y no mira el futuro. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: periodos 5 (l.15) y 2 (l.16), umbrales 1.10 (l.23) y 1.01 (l.24), stoploss -0.01 (l.11), ROI {0: 0.05} (l.7-9) y timeframe 1m (l.12)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (l.20-26) y no hay lado corto. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones estrictas '>' que marcan todas las velas donde se cumplen (l.23-24). 'estado' con op 'mayor' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ROCR(5) es cierre[0]/cierre[5] y ROCR(2) es cierre[0]/cierre[2], ambos con el precio de cierre por defecto de ta.ROCR (l.15-16). Los desplazamientos 0, 5 y 2 y la temporalidad M1 son correctos."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-justrocr5-justrocr5-py.11ef8b25.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:06:50-04:00",
+  "resolucion": null
+}

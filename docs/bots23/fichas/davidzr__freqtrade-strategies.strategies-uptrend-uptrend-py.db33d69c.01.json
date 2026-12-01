@@ -1,0 +1,341 @@
+{
+  "nombre": "Uptrend: MAMA por encima de FAMA con separación amplia",
+  "descripcion": "Compra en velas de 5 minutos cuando la MAMA, calculada sobre el precio medio de la vela, está por encima de la FAMA, la diferencia entre ambas dividida por ese precio medio supera 0,04 y el RSI de 14 está por debajo de 80. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "102-104",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "102",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "89",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 14
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "102",
+          "tipo": "constante",
+          "valor": 80,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "103",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "81-82",
+          "tipo": "indicador",
+          "nombre": "MAMA",
+          "en_catalogo": false,
+          "parametros": {
+            "fastlimit": 0.5,
+            "slowlimit": 0.05,
+            "sobre_precio_medio": true
+          },
+          "salida": "mama",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "81-82",
+          "tipo": "indicador",
+          "nombre": "MAMA",
+          "en_catalogo": false,
+          "parametros": {
+            "fastlimit": 0.5,
+            "slowlimit": 0.05,
+            "sobre_precio_medio": true
+          },
+          "salida": "fama",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "104",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "84-85",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "84",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "mama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "fama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "81,85",
+            "tipo": "precio",
+            "campo": "medio",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "104",
+          "tipo": "constante",
+          "valor": 0.04,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "111-117",
+    "descripcion": "Cierra el largo cuando la diferencia MAMA menos FAMA, relativa al precio medio, baja de 0,01. Además hay ROI por tiempo.",
+    "parametros": {
+      "umbral_ratio": 0.01
+    }
+  },
+  "stop": {
+    "fuente_lineas": "39,61-77",
+    "descripcion": "Stop fijo del 10 % y stop personalizado que se ciñe por escalones según el beneficio.",
+    "parametros": {
+      "stoploss": -0.1
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "31-35",
+    "descripcion": "ROI mínimo del 4 % desde el inicio, 2 % desde el minuto 30 y 10 % desde el minuto 60.",
+    "parametros": {
+      "0": 0.04,
+      "30": 0.02,
+      "60": 0.1
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.1,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.04
+        },
+        {
+          "minutos": 30,
+          "pct": 0.02
+        },
+        {
+          "minutos": 60,
+          "pct": 0.1
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "114",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "84-85",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": "84",
+            "tipo": "resta",
+            "a": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "mama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "82",
+              "tipo": "indicador",
+              "nombre": "MAMA",
+              "en_catalogo": false,
+              "parametros": {
+                "fastlimit": 0.5,
+                "slowlimit": 0.05,
+                "sobre_precio_medio": true
+              },
+              "salida": "fama",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          "b": {
+            "fuente_lineas": "81,85",
+            "tipo": "precio",
+            "campo": "medio",
+            "desplazamiento": 0,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": "114",
+          "tipo": "constante",
+          "valor": 0.01,
+          "unidad": "ninguna"
+        }
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss activo (líneas 61-77): stop medido desde el precio actual que se ciñe por escalones; con beneficio mayor de 1,5 %, 3 %, 6 %, 10 % y 20 % la distancia es 0,75 %, 1,5 %, 2 %, 3 % y 5 %."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "82",
+      "nombre": "mama_fastlimit",
+      "valor": 0.5,
+      "nota": "Constante en la llamada a MAMA"
+    },
+    {
+      "fuente_lineas": "82",
+      "nombre": "mama_slowlimit",
+      "valor": 0.05,
+      "nota": "Constante en la llamada a MAMA"
+    },
+    {
+      "fuente_lineas": "89",
+      "nombre": "rsi_periodo",
+      "valor": 14,
+      "nota": "Constante"
+    },
+    {
+      "fuente_lineas": "22-27,102",
+      "nombre": "rsi_maximo",
+      "valor": 80,
+      "nota": "Constante en la condición; buy_rsi_uplimit (50) está declarado pero no se usa"
+    },
+    {
+      "fuente_lineas": "104",
+      "nombre": "ratio_entrada",
+      "valor": 0.04,
+      "nota": "Constante"
+    },
+    {
+      "fuente_lineas": "114",
+      "nombre": "ratio_salida",
+      "valor": 0.01,
+      "nota": "Constante"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: la regla de Uptrend (líneas 80-118) solo usa indicadores causales de la vela actual y las anteriores; el código que mira la serie completa pertenece a la clase SuperBuy."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero en la entrada y en la salida."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador MAMA/FAMA sobre el precio medio. PIEZA: stop personalizado escalonado por beneficio (custom_stoploss).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-uptrend-uptrend-py.db33d69c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Uptrend/Uptrend.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "db33d69c36222899fc489a2b77eca0f05c4e06969b26e9d205e272910e2dbd9f",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:22-04:00"
+  }
+}

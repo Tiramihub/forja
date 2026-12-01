@@ -1,0 +1,123 @@
+{
+  "nombre": "BBMod1 clucHA2: Heikin Ashi bajo fracción de la banda",
+  "descripcion": "Compra con ROCR(168) de 1h sobre Heikin Ashi > 0,79492, cierre HA bajo la EMA50 del cierre HA y cierre HA menor que 0,0127 veces la banda inferior de Bollinger (40, 2) del precio típico HA.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 484-522); con esta única etiqueta, stop de 0,009 entre 0,01 y 0,019 de beneficio.",
+      "custom_sell (líneas 524-575), anulado desde 0,01 con esta única etiqueta."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "189",
+      "nombre": "buy_clucha_rocr_1h",
+      "valor": 0.79492,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "187",
+      "nombre": "buy_clucha_close_bblower",
+      "valor": 0.0127,
+      "nota": "buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: líneas 853-857 usan datos pasados; la unión de 1h usa merge_informative_pair."
+  },
+  "cambios": [
+    "Se aísla de la unión de condiciones."
+  ],
+  "ambiguedades": [
+    "Bollinger y EMA sobre precios Heikin Ashi no expresables (líneas 685-694, 855-856).",
+    "El cierre HA debe ser menor que 0,0127 veces la banda inferior, algo que con precios positivos casi nunca se cumple; se describe tal cual (línea 856)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre precio típico Heikin Ashi. PIEZA: EMA del cierre Heikin Ashi. PIEZA: ROCR sobre Heikin Ashi de 1h. PIEZA: stoploss personalizado por código. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.07",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBMod1/BBMod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58377137842064c9caff61ac42f4ed2dd66f9028721ba4340db77a1dc0b4105b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:56-04:00"
+  }
+}

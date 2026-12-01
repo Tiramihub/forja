@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas (ni time, ni hour, ni tz_convert). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con process_only_new_candles = True (línea 39). Las condiciones vectorizadas de populate_buy_trend (líneas 85-87) se evalúan sobre velas cerradas, así que ejecucion 'cierre_barra' es correcto. Las órdenes 'limit' de order_types (líneas 47-52) son el mecanismo de precio de freqtrade, no una pendiente en un nivel calculado por la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI y WILLR de TA-Lib no repintan. Los shift son positivos (líneas 86-87 y 97-98). El decorador @informative('30m') (línea 59) fusiona los datos de 30m sin adelantarlos. El iloc de la línea 84 está comentado. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados todos los valores: RSI timeperiod=14 (líneas 61 y 74), WILLR timeperiod=14 (líneas 62 y 75), umbrales 30 y -80 de la entrada (líneas 85-87), 70 y -20 de la salida (líneas 96-98), stoploss -0.99 (línea 27), ROI {'0': 0.01} (líneas 21-23). custom_stop -0.1 (línea 28) no se usa en ninguna parte, como dice la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 87) y la columna 'sell' cierra largos (línea 98). No hay lado corto: lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es una condición de nivel (rsi<30 y rperc<-80 en la vela actual y en la anterior) que vale mientras se cumpla, sin cruce: es un estado. Los operadores 'menor' corresponden a '<' estricto en las líneas 85-87."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La entrada usa las columnas base 'rsi' y 'rperc' de M15 (líneas 74-75), no las _30m, así que temporalidad null es correcto. Desplazamientos: 0 para dataframe['rsi'] y dataframe['rperc'], 1 para .shift(1) (líneas 86-87). Periodos de 14, salida 'valor' y citas de línea correctos."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-rsiv2-rsiv2-py.8a08859d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:23:04-04:00",
+  "resolucion": null
+}

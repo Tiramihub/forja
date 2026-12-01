@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo trabaja con columnas OHLCV (líneas 107-163), así que `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade las señales se calculan sobre velas cerradas. process_only_new_candles = False (línea 70) solo hace que se recalcule en cada iteración, no que se use la vela en formación. Las órdenes limit de la línea 82 son la ejecución normal de freqtrade, no una pendiente en un nivel propio. `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "rsv usa ventanas móviles pasadas (línea 130). xsa recorre las filas en orden con estado acumulado (líneas 25-49) y no hay shift negativo. La dependencia del punto de arranque del suavizado está declarada en `cambios`. repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "n1 = 18, m1 = 4 y m2 = 4 coinciden con las líneas 110-112. El peso 1 coincide con wei = 1 (líneas 131-132). stoploss -0.99 coincide con la línea 60 y startup_candle_count 30 con la línea 78."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 142-151). No hay señal corta, así que lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(j, 0) en la línea 146 es un cruce que se activa solo en la barra en que se produce: es un evento. El operador cruza_arriba con la constante 0 es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsv usa rolling(n1) sobre low y high (línea 130). K es xsa(rsv, 4, 1), es decir 1/4 del dato nuevo y 3/4 del anterior (líneas 40 y 131). D es xsa(k, 4, 1) (línea 132) y J = 3K - 2D (línea 133). La salida elegida es j, con desplazamiento 0 sobre la última vela cerrada. La temporalidad es la de la estrategia, 5m (línea 67)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion / cambios",
+      "detalle": "xsa hace fillna(0) sobre la copia antes de suavizar (línea 26). Los NaN de rsv, que salen en las primeras 17 velas y cuando máximo y mínimo de 18 velas coinciden (0/0), entran como 0 en K. La ficha solo menciona el arranque en 0 del estado y no esta sustitución, que en rangos planos empuja K y J hacia abajo.",
+      "gravedad": "baja",
+      "fuente_lineas": "26,130"
+    },
+    {
+      "campo": "salidas.otras / ambiguedades",
+      "detalle": "La ficha dice que la expresión (bool & float) es «dudosa o puede dar error». En pandas el & entre una serie booleana y una float64 suele lanzar TypeError, y eso haría fallar todo populate_sell_trend, también la parte expresable crossed_above(j, 90). Convendría dejar explícito que la salida por señal probablemente no se ejecuta. Ya está declarado como ambigüedad, así que la gravedad es baja.",
+      "gravedad": "baja",
+      "fuente_lineas": "158-160"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-pumpdetector-pumpdetector-py.ff86bb07.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:21:37-04:00",
+  "resolucion": null
+}

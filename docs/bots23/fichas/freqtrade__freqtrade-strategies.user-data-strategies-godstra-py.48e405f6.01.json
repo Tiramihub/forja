@@ -1,0 +1,261 @@
+{
+  "nombre": "GodStra: línea base de Ichimoku por debajo de un precio fijo",
+  "descripcion": "Compra en velas de 12 h mientras la línea base (Kijun) de Ichimoku esté por debajo del valor fijo 0,06295. El umbral es un precio absoluto, así que la condición depende de la escala de cada par. La estrategia genérica elige columna y operador con buy_params; con los valores del fichero queda una sola condición. No tiene lado corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "47,130-131,134-136",
+    "op": "menor",
+    "a": {
+      "fuente_lineas": "45,91-93,103,107",
+      "tipo": "indicador",
+      "nombre": "ichimoku",
+      "en_catalogo": true,
+      "parametros": {
+        "tenkan": 9,
+        "kijun": 26,
+        "senkou": 52
+      },
+      "salida": "kijun",
+      "desplazamiento": 0,
+      "temporalidad": null
+    },
+    "b": {
+      "fuente_lineas": "48,106",
+      "tipo": "constante",
+      "valor": 0.06295,
+      "unidad": "precio"
+    }
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "52-58,169-176",
+    "descripcion": "Sale cuando la diferencia entre el KST y su señal es prácticamente igual a 0,8779 (tolerancia de np.isclose).",
+    "parametros": {
+      "sell-real-0": 0.8779
+    }
+  },
+  "stop": {
+    "fuente_lineas": "69-75",
+    "descripcion": "Stop fijo del 34,549 % y trailing del 22,673 % que se activa al alcanzar un 26,84 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.34549,
+      "trailing_stop_positive": 0.22673,
+      "trailing_stop_positive_offset": 0.2684
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "61-66",
+    "descripcion": "ROI escalonado: 35,56 % al inicio, 21,275 % a los 4818 min, 9,024 % a los 6395 min y 0 a los 22372 min.",
+    "parametros": {}
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.34549,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.3556
+        },
+        {
+          "minutos": 4818,
+          "pct": 0.21275
+        },
+        {
+          "minutos": 6395,
+          "pct": 0.09024
+        },
+        {
+          "minutos": 22372,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.22673,
+      "activar_pct": 0.2684,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "56,169-176",
+        "op": "entre",
+        "valor": {
+          "fuente_lineas": "54,91-93,144,148",
+          "tipo": "indicador",
+          "nombre": "trend_kst_diff",
+          "en_catalogo": false,
+          "parametros": {
+            "roc1": 10,
+            "roc2": 15,
+            "roc3": 20,
+            "roc4": 30,
+            "ventana1": 10,
+            "ventana2": 10,
+            "ventana3": 10,
+            "ventana4": 15,
+            "senal": 9
+          },
+          "salida": null,
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "minimo": {
+          "fuente_lineas": "57,147,170",
+          "tipo": "constante",
+          "valor": 0.877891211,
+          "unidad": "ninguna"
+        },
+        "maximo": {
+          "fuente_lineas": "57,147,170",
+          "tipo": "constante",
+          "valor": 0.877908789,
+          "unidad": "ninguna"
+        },
+        "inclusivo": true
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "4-8,78",
+      "descripcion": "El autor pide añadir en la configuración un filtro de pares con al menos 30 días cotizando; no forma parte del código de la regla.",
+      "parametros": {
+        "min_days_listed": 30
+      }
+    }
+  ],
+  "temporalidad": "H12",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "buy-indicator-0",
+      "valor": "trend_ichimoku_base",
+      "nota": "De buy_params. Los periodos 9/26/52 no están en el fichero: son los que usa la librería ta en add_all_ta_features."
+    },
+    {
+      "fuente_lineas": "47",
+      "nombre": "buy-oper-0",
+      "valor": "<R",
+      "nota": "De buy_params: la columna es menor que el valor real."
+    },
+    {
+      "fuente_lineas": "48",
+      "nombre": "buy-real-0",
+      "valor": 0.06295,
+      "nota": "De buy_params."
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "buy-cross-0",
+      "valor": "volatility_kcc",
+      "nota": "De buy_params; no interviene con el operador <R."
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "buy-int-0",
+      "valor": 42,
+      "nota": "De buy_params; no interviene con el operador <R."
+    },
+    {
+      "fuente_lineas": "54",
+      "nombre": "sell-indicator-0",
+      "valor": "trend_kst_diff",
+      "nota": "De sell_params. Los periodos del KST son los de la librería ta, no constan en el fichero."
+    },
+    {
+      "fuente_lineas": "56",
+      "nombre": "sell-oper-0",
+      "valor": "=R",
+      "nota": "De sell_params: igualdad aproximada con np.isclose y sus tolerancias por defecto."
+    },
+    {
+      "fuente_lineas": "57",
+      "nombre": "sell-real-0",
+      "valor": 0.8779,
+      "nota": "De sell_params."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no en la entrada (líneas 91-93 y 130-136): la línea base usa solo máximos y mínimos pasados. add_all_ta_features calcula además otras columnas que la regla no usa. En la salida, la librería ta puede rellenar el arranque del KST con la media de toda la serie; afecta solo a las primeras velas."
+  },
+  "cambios": [
+    "El dropna previo de la librería ta descarta filas con valores nulos o no válidos; es una guarda de datos y se omite de la condición (línea 90).",
+    "La igualdad aproximada de la salida se escribe como un intervalo alrededor de 0,8779 con la tolerancia por defecto de np.isclose (línea 170)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador KST menos su señal (trend_kst_diff) para la salida por señal; es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-godstra-py.48e405f6.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/GodStra.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "48e405f6d073944da9b993dfbce03aa980d0eea8a5da3c4a6b60f2f1b7264b86",
+    "primer_commit": "2026-09-08T08:15:10Z",
+    "ultimo_commit": "2026-09-08T08:15:10Z",
+    "fecha_publicacion": "2026-09-08T08:15:10Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:11:40-04:00"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición. La temporalidad informativa de 1h (líneas 92 y 106-118) no interviene en las señales, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre velas cerradas, con process_only_new_candles=True (línea 94). No hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y TTF usan ventanas rolling hacia atrás y shift positivos (líneas 199-200). Nada mira el futuro, así que repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado cada valor contra su línea: base_nb_candles_buy 16 (20/54), low_offset 0.978 (23/58), ewo_high 5.638 (21/74), ewo_low -19.993 (22/72), rsi_buy 61 (24/75), fast_ewo 50 (69), slow_ewo 200 (70), RSI 14 (134), base_nb_candles_sell 49 (29/56), high_offset 1.006 (30/60), ttf_length 15 (63) y ttf_upperTrigger 100 (64). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 142-168) y no existe lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada combina solo comparaciones de estado con '<' y '>' estrictos (líneas 147-150 y 156-157). tipo_senal 'estado' y los operadores menor/mayor son correctos. El único cruce (crossed_above, línea 184) está en la salida y está modelado como cruza_arriba."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA(16) sobre el cierre. EWO = (EMA50 - EMA200)/cierre*100 (líneas 33-37 y 131), con orden de argumentos respetado (fast=50, slow=200). RSI(14). Todo con desplazamiento 0 y en M5. En la salida, EMA(49) y TTF con max/min de 15 y shift 15 en los términos correctos (líneas 199-200)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaopv1-ttf-smaopv1-ttf-py.b7aefac2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:25:14-04:00",
+  "resolucion": null
+}

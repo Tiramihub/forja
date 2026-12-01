@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija ticker_interval = '30m' (línea 39), y la ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_buy_trend marca 'buy' sobre velas cerradas (líneas 61-66). No hay órdenes pendientes ni se usan Bid/Ask. 'ejecucion': 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.MACD y ta.CCI (líneas 46, 54-55) son causales. No hay shift negativo ni datos de velas futuras, así que repinta 'no' con MIRA_FUTURO 'no se observa' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: MACD 12/26/9 (línea 46), CCI 35 y 62 (líneas 54-55), umbral -100.0 (línea 64), umbral 200.0 (línea 75), stoploss -0.30 (línea 30), ROI {'0': 100} (líneas 26-28) y trailing_stop False (línea 34)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existen populate_buy_trend y populate_sell_trend como salida del largo (líneas 59-79). No hay cortos, así que 'lados_fuente': 'largo' y 'entrada_corta': null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son posiciones relativas que se mantienen: macd > macdsignal y cci-buy <= -100.0 (líneas 63-64). Por tanto 'estado' es correcto, y los operadores 'mayor' y 'menor_igual' reflejan bien '>' y '<='."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Se usa macd['macd'] como línea y macd['macdsignal'] como señal (líneas 47-48). El CCI de entrada es de periodo 35 (línea 54). Todo es sobre la vela actual (desplazamiento 0) y en la temporalidad base de 30m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros.use_sell_signal.fuente_lineas",
+      "detalle": "Cita la línea 22 (la declaración de la clase), pero el propio parámetro reconoce que use_sell_signal no consta en el fichero. La cita no corresponde a ninguna línea que lo defina.",
+      "gravedad": "baja",
+      "fuente_lineas": "22"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macdcci-macdcci-py.ff25d42d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:14-04:00",
+  "resolucion": null
+}

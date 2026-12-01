@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna regla. Solo declara timeframe '5m' e informative_timeframe '1h' (líneas 109-110). La ficha deja zona_horaria en null, lo cual es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Hay process_only_new_candles = True (línea 112) y las señales se calculan vectorizadas en populate_buy_trend sobre velas cerradas. No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, EWO (líneas 50-55, 149) y RSI (línea 152) usan solo la vela actual y las anteriores, sin shift negativo ni datos futuros. El par informativo de 1h (líneas 124-136) no entra en las señales. repinta 'no' y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con buy_params y sell_params activos (líneas 29-36 y 45-47), que alimentan los default de las líneas 73-93: base_nb_candles_buy 20, low_offset 0.975, ewo_high 5.499, ewo_low -19.881, rsi_buy 67, fast_ewo 50, slow_ewo 200, base_nb_candles_sell 24, high_offset 1.012. RSI 14 es constante (línea 152). No se tomaron los valores comentados 'orginal' (líneas 19-27 y 40-43)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se genera la columna 'buy' (líneas 185-189) y no hay lógica de cortos. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones de entrada son comparaciones de nivel: close < ma_buy, EWO > ewo_high, rsi < rsi_buy y EWO < ewo_low (líneas 166-168 y 179-180), sin cruces. 'estado' es correcto, y los operadores estrictos 'menor' y 'mayor' coinciden con < y >."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 20 sobre el cierre (líneas 142 y 158) por 0.975. EWO = (EMA50 − EMA200) / close · 100 (líneas 54 y 149, con 50 y 200 pasados explícitamente en lugar de los 5 y 35 por defecto de la función). RSI 14. Todo con desplazamiento 0 sobre la vela cerrada, en M5."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectopt-smaoffsetprotectopt.39e47477.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:14-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,186 @@
+{
+  "nombre": "NFI V7 combinada con condición SMA/Rallipanos (26 disparadores en O)",
+  "descripcion": "Estrategia solo larga en M5 con contexto H1. Compra si se cumple cualquiera de 26 bloques activos. Uno exige RSI(20) descendente, RSI(4) bajo 35, EMA20 por encima de EMA25 en H1 y una vela que abre sobre el 95,3 % de la SMA15 y cierra por debajo, con apertura y mínimo al mismo lado de la EMA20 de H1. Los otros 25 (numerados 1 a 24 y 26) buscan caídas o rebotes con RSI, MFI, bandas de Bollinger, medias, EWO, choppiness, CMF, ZEMA o volumen, casi todos con protecciones de tendencia, de caída brusca y de subida previa excesiva.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1124-1287,2487-2573",
+    "descripcion": "Salida por señal (sobrecompra por RSI, cierres seguidos sobre la banda superior, cruce de EMA12 bajo EMA26 con RSI de H1 alto, entre otras) y una salida personalizada con muchos tramos según beneficio, RSI, medias, subida previa, pérdida máxima y duración.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52-60",
+    "descripcion": "Stop fijo del 99 % y trailing del 0,5 % que se activa al alcanzar un 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50",
+    "descripcion": "ROI de 10 (1000 %) desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "custom_sell con salidas por tramos de beneficio y RSI, bajo EMA200, tras subidas fuertes, trailing propio, recuperación de pérdidas, stops condicionados y duración de la operación (líneas 1124-1287).",
+      "La salida por señal no se puede expresar entera: sus condiciones 1, 2 y 8 usan la banda superior de Bollinger sobre el precio típico (M5 y H1), líneas 1501-1504, 1412-1415 y 2490-2565."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88-118,1584-1629",
+      "nombre": "buy_condition_1_enable a 24 y 26",
+      "valor": true,
+      "nota": "Todos activos según buy_params; no existe la condición 25. El bloque SMA/Rallipanos no tiene interruptor."
+    },
+    {
+      "fuente_lineas": "1519-1521",
+      "nombre": "rsi_fast / rsi_slow",
+      "valor": "4 / 20",
+      "nota": "Periodos de RSI del bloque SMA/Rallipanos"
+    },
+    {
+      "fuente_lineas": "1589",
+      "nombre": "umbral rsi_fast",
+      "valor": 35,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1517",
+      "nombre": "ma_lower",
+      "valor": 0.953,
+      "nota": "Factor sobre la SMA de 15"
+    },
+    {
+      "fuente_lineas": "1388-1393",
+      "nombre": "EMA rápida / lenta H1",
+      "valor": "20 / 25",
+      "nota": "Definen la tendencia alcista de H1"
+    },
+    {
+      "fuente_lineas": "790-794",
+      "nombre": "buy_rsi_1 / buy_mfi_1 / buy_min_inc_1",
+      "valor": "36 / 36 / 0.022",
+      "nota": "Valores default; buy_params solo trae interruptores"
+    },
+    {
+      "fuente_lineas": "890,1543",
+      "nombre": "buy_26_zema_low_offset",
+      "valor": 0.93,
+      "nota": "default; ZEMA de periodo 61"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se aprecia. Los desplazamientos son hacia atrás y las ventanas no son centradas; H1 se une con merge_informative_pair (línea 1574). El .iloc[-1] de la línea 1127 está en custom_sell y corresponde a la vela actual."
+  },
+  "cambios": [
+    "Las guardas volume > 0 se omiten.",
+    "Los desplazamientos aplicados a columnas de H1 ya unidas (sufijo _1h) se cuentan en barras de M5, no de H1 (líneas 1644, 2230, 2362-2363, 2436-2439)."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión (O) de 26 bloques y varios no caben en el vocabulario, así que no se puede escribir el árbol sin cambiar la regla (líneas 1582-2483).",
+    "Bollinger de 20 periodos calculado sobre el precio típico, usado en varios disparadores: no es el Bollinger del cierre (líneas 1501-1504, 1691, 1758, 1793).",
+    "Condiciones de volumen frente a su media o a la barra anterior en los bloques 4, 8 y 22 (líneas 1564-1565, 1759, 1891, 2368).",
+    "El CMF del bloque 24 depende del volumen y no está en el catálogo (líneas 1418, 2439-2440, 2585-2604).",
+    "EWO, choppiness y ZEMA no están en el catálogo (líneas 1534, 1540, 1543, 2576-2582).",
+    "Varios CategoricalParameter tienen un valor por defecto que no figura en su lista de opciones (por ejemplo líneas 145, 149, 151, 162, 204); se supone que el código usa el default, pero conviene comprobarlo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: bandas de Bollinger sobre el precio típico. PIEZA: condiciones sobre el volumen (media y barra anterior). PIEZA: indicador CMF. PIEZA: indicador EWO. PIEZA: indicador choppiness. PIEZA: indicador ZEMA. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combined-nfiv7-sma-rallipanos-20210707-.7c418bfb.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Combined_NFIv7_SMA_Rallipanos_20210707/Combined_NFIv7_SMA_Rallipanos_20210707.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "7c418bfb65492eae17271e1e3bf09ce80e42e986b26b4651b2c723d8514730fe",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:32:53-04:00"
+  }
+}

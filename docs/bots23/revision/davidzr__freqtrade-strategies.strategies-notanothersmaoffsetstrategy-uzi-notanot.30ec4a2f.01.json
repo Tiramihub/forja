@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. current_time aparece en la firma de confirm_trade_exit (línea 97) pero no se usa, y la ficha deja zona_horaria en null, lo que es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 91) y la señal es vectorial en populate_buy_trend (líneas 134-163): se decide al cierre de la vela de 5m. order_types buy 'limit' (línea 32) es la orden límite habitual de freqtrade al precio de mercado, no una pendiente en un nivel de la estrategia. ejecucion 'cierre_barra' es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa EMA, RSI y EWO (ta.EMA y ta.RSI de talib, líneas 40-41, 113, 127-128) sin desplazamientos negativos. La HMA de qtpylib (línea 119) se basa en ewm y no mira al futuro. repinta 'no' con MIRA_FUTURO es coherente para la entrada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con su default: base_nb_candles_buy 14, ewo_high 2.327, ewo_low -20.988, low_offset 0.975 y rsi_buy 69 (buy_params, líneas 17-21, usados como default en las líneas 62-73); fast_ewo 50 y slow_ewo 200 (líneas 69-70); 35 literal (líneas 140 y 150); sell_params 24, 0.991 y 0.997 (líneas 26-28)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' y 'sell' sobre largos (líneas 158-161 y 189-192) y no tiene lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel mantenidas: rsi_fast<35, close<ma*offset, EWO>ewo_high o EWO<ewo_low, rsi<rsi_buy (líneas 140-152). Es un estado, y los operadores estrictos '<' y '>' se recogen como menor y mayor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: RSI 4 (línea 128) y RSI 14 (línea 127); EMA 14 sobre el cierre para ma_buy (línea 113); EWO = (EMA50 − EMA200)/low·100 (líneas 40-42, 124). talib.abstract EMA usa el cierre por defecto. Todo va con desplazamiento 0 en la vela cerrada y en M5 (línea 88). La OR de las dos ramas (línea 159) y la factorización de las condiciones comunes son equivalentes."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "El default de ewo_low (-20.988) queda fuera del rango del DecimalParameter (-20.0, -8.0). Sin hyperopt se usa el default, así que el valor de la ficha es correcto, pero convenía anotarlo en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "19,71"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "El veto de confirm_trade_exit solo actúa sobre sell_reason 'sell_signal' y lee iloc[-1] del dataframe analizado en el momento de salir. Está incorporado al árbol de salida y declarado en cambios. Sería más claro mencionarlo también en otras, porque es un callback.",
+      "gravedad": "baja",
+      "fuente_lineas": "95-107"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategy-uzi-notanot.30ec4a2f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:18:55-04:00",
+  "resolucion": null
+}

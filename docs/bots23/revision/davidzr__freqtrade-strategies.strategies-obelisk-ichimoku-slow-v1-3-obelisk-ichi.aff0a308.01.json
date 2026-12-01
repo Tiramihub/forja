@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La única referencia temporal es date.dt.minute == 0 (líneas 235 y 242). En H1 se cumple siempre y no depende de ninguna zona, así que zona_horaria null es correcto. La omisión de la guarda está en cambios."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con process_only_new_candles = True (línea 86) y señales vectorizadas sobre velas cerradas (líneas 231-244). No hay órdenes pendientes. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El SSL solo arrastra hacia delante la última ruptura pasada (líneas 64-65). future_green usa los valores leading sin desplazar (línea 144). El Chikou se compara y luego se desplaza 30 barras hacia delante (líneas 149-152), lo que neutraliza el shift negativo. repinta no con MIRA_FUTURO es coherente. El desplazamiento exacto que aplica la librería está declarado en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: Tenkan 20, Kijun 60, laggin_span 120 y displacement 30 (líneas 116-121); EMA 50 y 200 (156-157); EFI con EMA 13 (164); ATR 14 (167); SSL 10 frente al 7 por defecto (60, 168); startup 180 (82); timeframe 1h (73, 76). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 231-237) y no hay lógica de cortos. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null. La ficha explica que la entrada depende de un estado enclavado entre barras: trending se fija con trend_pulse, se pone a 0 con trend_over y se arrastra con ffill (líneas 188-200). La explicación es cierta y está declarada."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una explicación válida. Periodos y desplazamientos de la descripción y de los parámetros coinciden con el código: shift(30) del Chikou (línea 152), EMA 50/200, EFI 13, ATR 14 y SSL 10. Todo está en la temporalidad única de 1h (líneas 214-215)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-obelisk-ichimoku-slow-v1-3-obelisk-ichi.aff0a308.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:20:56-04:00",
+  "resolucion": null
+}

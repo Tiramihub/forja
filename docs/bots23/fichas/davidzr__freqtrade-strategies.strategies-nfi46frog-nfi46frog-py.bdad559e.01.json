@@ -1,0 +1,284 @@
+{
+  "nombre": "NFI46Frog: 17 compras de NostalgiaForInfinity más un bloque Frog",
+  "descripcion": "Solo largos en M5. Compra si se cumple cualquiera de 17 condiciones de caída, activas por defecto, o un bloque adicional. Las 17 combinan, según el caso, tendencia con medias de M5 y H1, RSI, MFI, Bollinger, distancia a medias, oscilador EWO, medias suavizadas tipo Alligator, protecciones contra caídas y subidas bruscas y comparaciones de volumen. El bloque adicional exige cierre bajo el mínimo Heikin Ashi suavizado de H1 y media Heikin Ashi modificada bajista en H1, junto con alguna de varias señales de sobreventa (expansión del ancho de Bollinger, SQZMI, DMI, SAR, estocásticos) y VFI negativo en parte de las ramas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "608-750,1388-1474",
+    "descripcion": "Señal de venta por RSI alto, cierres sobre la banda superior, cruce bajista de EMA 12 y 26 o precio muy sobre la banda de H1, más una salida personalizada escalonada según beneficio, RSI, medias y subidas previas.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "56,64",
+    "descripcion": "Stop del 100 %, en la práctica sin stop; el stop personalizado está desactivado.",
+    "parametros": {
+      "stoploss": -1.0
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "52-54",
+    "descripcion": "ROI del 1000 % desde el minuto 0, en la práctica inalcanzable.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 1.0,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "Salida personalizada custom_sell: escalones por beneficio actual y máximo, RSI, EMA 100 y 200, SMA descendente y detección de subidas en H1 (líneas 608-750).",
+      "La salida por señal no cabe en el árbol: varias de sus ramas usan Bollinger sobre el precio típico en M5 y H1 (líneas 834-837, 883-886, 1391-1466)."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "924-943",
+      "descripcion": "Protección contra caídas: limita la caída desde la apertura actual y desde las máximas aperturas de 2, 12 y 144 barras de M5, con variantes normal, estricta y laxa.",
+      "parametros": {}
+    },
+    {
+      "fuente_lineas": "792-802,843-857",
+      "descripcion": "Protección contra subidas bruscas en H1 sobre ventanas de 24, 36 y 48 barras: exige un rango pequeño o un retroceso suficiente.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "96-116",
+      "nombre": "buy_condition_1..17_enable",
+      "valor": true,
+      "nota": "Las 17 activas según buy_params"
+    },
+    {
+      "fuente_lineas": "153-156",
+      "nombre": "buy_dip_threshold_1..4",
+      "valor": "0.02, 0.14, 0.32, 0.5",
+      "nota": "Caídas, variante normal; default"
+    },
+    {
+      "fuente_lineas": "158-161",
+      "nombre": "buy_dip_threshold_5..8",
+      "valor": "0.015, 0.06, 0.24, 0.4",
+      "nota": "Variante estricta; default"
+    },
+    {
+      "fuente_lineas": "163-166",
+      "nombre": "buy_dip_threshold_9..12",
+      "valor": "0.026, 0.24, 0.42, 0.8",
+      "nota": "Variante laxa; default"
+    },
+    {
+      "fuente_lineas": "169-194",
+      "nombre": "buy_pump_pull_threshold_1..9",
+      "valor": "1.75, 1.75, 1.75, 2.2, 2.0, 2.0, 1.7, 1.7, 1.4",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "170-195",
+      "nombre": "buy_pump_threshold_1..9",
+      "valor": "0.46, 0.56, 0.85, 0.4, 0.56, 0.68, 0.66, 0.7, 1.6",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "197-201",
+      "nombre": "condición 1: min_inc, rsi_1h_min, rsi_1h_max, rsi, mfi",
+      "valor": "0.022, 30, 80, 36, 26",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "203-208",
+      "nombre": "condición 2: volume, rsi_1h_min, rsi_1h_max, rsi_diff, mfi, bb_offset",
+      "valor": "2.0, 36, 90, 34, 56, 0.983",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "210-213",
+      "nombre": "condición 3: bbdelta, closedelta, tail, ema_rel",
+      "valor": "0.057, 0.023, 0.418, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "215-216",
+      "nombre": "condición 4: bb_offset, volume",
+      "valor": "0.979, 18",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "218-221",
+      "nombre": "condición 5: volume, ema_open_mult, bb_offset, ema_rel",
+      "valor": "6.0, 0.019, 0.999, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "223-225,1121",
+      "nombre": "condición 6: volume, ema_open_mult, bb_offset",
+      "valor": "1.5, 0.025, 0.995",
+      "nota": "default; la condición 7 reutiliza este volume"
+    },
+    {
+      "fuente_lineas": "228-229",
+      "nombre": "condición 7: ema_open_mult, rsi",
+      "valor": "0.03, 36",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "231-232",
+      "nombre": "condición 8: rsi, ema_rel",
+      "valor": "46, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "234-239",
+      "nombre": "condición 9: volume, ma_offset, bb_offset, rsi_1h_min, rsi_1h_max, mfi",
+      "valor": "2.0, 0.958, 0.984, 30, 80, 56",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "241-244",
+      "nombre": "condición 10: volume, ma_offset, bb_offset, rsi_1h",
+      "valor": "23, 0.94, 0.994, 39",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "246-251",
+      "nombre": "condición 11: ma_offset, min_inc, rsi_1h_min, rsi_1h_max, rsi, mfi",
+      "valor": "0.938, 0.01, 55, 82, 46, 38",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "253-256",
+      "nombre": "condición 12: volume, ma_offset, rsi, ewo",
+      "valor": "2.0, 0.936, 30, 2.8",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "258-259",
+      "nombre": "condición 13: ma_offset, ewo",
+      "valor": "0.952, -7.9",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "261-264",
+      "nombre": "condición 14: volume, ema_open_mult, bb_offset, ma_offset",
+      "valor": "2.0, 0.014, 0.992, 0.998",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "266-269",
+      "nombre": "condición 15: ema_open_mult, ma_offset, rsi, ema_rel",
+      "valor": "0.026, 0.985, 32, 0.988",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "271-274",
+      "nombre": "condición 16: volume, ma_offset, rsi, ewo",
+      "valor": "2.0, 0.95, 38, 3.6",
+      "nota": "default"
+    },
+    {
+      "fuente_lineas": "276-277",
+      "nombre": "condición 17: ma_offset, ewo",
+      "valor": "0.958, -12.0",
+      "nota": "default"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. Las dos fusiones de H1 usan merge_informative_pair (líneas 971 y 985), los desplazamientos son hacia atrás y el Heikin Ashi se calcula de forma recursiva con barras pasadas (líneas 493-495). El iloc[-1] de custom_sell (línea 611) está en la salida y es la vela actual. No se ha podido comprobar aquí el interior de las funciones de finta (líneas 577-588)."
+  },
+  "cambios": [
+    "La guarda de volumen mayor que cero es de datos y se omite."
+  ],
+  "ambiguedades": [
+    "La entrada es la unión de 17 condiciones y un bloque adicional, y varias comparan el volumen con sus medias, algo fuera del vocabulario (líneas 1023, 1067, 1082, 1101, 1121, 1168, 1189, 1225, 1260, 1300); no se puede escribir el árbol sin cambiar la regla.",
+    "Las bandas de Bollinger de M5 usan el precio típico, no el cierre (líneas 883-886).",
+    "Usa cálculos fuera del catálogo: EWO, medias de medias, Heikin Ashi suavizado y modificado, expansión del ancho de Bollinger, SQZMI, VFI y DMI de finta (líneas 485-588, 909-915, 1613-1619).",
+    "El renombrado de columnas quita el sufijo de H1 a casi todos los indicadores de do_indicators. Así, Smooth_HA_L, sar, fastk, fastd, srsi, dmi, sqzmi, vfi y bbw_expansion del bloque adicional son de H1, mientras mfi y bb_lowerband se sobrescriben con los de M5; el comentario del código dice que el Heikin Ashi es de M5 (líneas 973-974, 988, 1331)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: condiciones sobre el volumen y sus medias. PIEZA: Bollinger sobre precio típico. PIEZA: indicador EWO. PIEZA: media móvil de una media (líneas tipo Alligator). PIEZA: Heikin Ashi suavizado con EMA. PIEZA: Heikin Ashi modificado de Hansen. PIEZA: detector de expansión del ancho de Bollinger. PIEZA: indicador SQZMI. PIEZA: indicador VFI. PIEZA: DMI en la variante de finta. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-nfi46frog-nfi46frog-py.bdad559e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/NFI46Frog/NFI46Frog.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "bdad559e841db312e5470d0d399fe6552c13864922ce1eff3c147be592393a33",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:47:37-04:00"
+  }
+}

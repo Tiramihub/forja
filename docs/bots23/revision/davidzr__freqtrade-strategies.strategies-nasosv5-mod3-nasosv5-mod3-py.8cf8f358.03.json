@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m e informativas de 15m (líneas 128-129 y 329-331), así que `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "`process_only_new_candles = True` (línea 132): la señal se calcula sobre el dataframe de velas cerradas en `populate_buy_trend`. No hay orden pendiente en NASOSv5PD; el trailing buy está en otra clase, TrailingBuyStrat. `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "`pct_change(8)` y los `rolling` de las líneas 302-320 solo miran atrás. La serie de 15m se fusiona con `merge_informative_pair` (líneas 330-331), que desplaza la vela informativa. La marca `repinta` no, con `MIRA_FUTURO: no`, es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra `buy_params`/`sell_params` (líneas 43-58) y su uso como `default` (líneas 79-112): 20, 20, 0.984, 0.901, 1.01, 4.299, 8.492, -8.476, 80, 27, 7 y 1.036. EWO usa 50/200 (líneas 93-94) y los RSI usan 20/5/25 (líneas 295-297). NASOSv5PD no redefine parámetros."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 474-513) y ninguna lógica de cortos. `lados_fuente` largo con `entrada_corta` null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel válidas en cada vela (líneas 476-507) y no hay cruces, así que el tipo es estado. Operadores comprobados: `<` y `>` en las ramas. En los vetos, `buy=0` si max<close*1.036 (líneas 465-466), lo que deja `mayor_igual`, y `pct>0.15` o `<-0.15` (línea 303), lo que deja `menor_igual` 15 y `mayor_igual` -15. Todo bien elegido."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno:\n- `ma_buy_20` y `ma_sell_20` son EMA(20) (líneas 281 y 285).\n- EWO = (EMA50-EMA200)/low*120 (líneas 30-35 y 292).\n- RSI 20 y 5 (líneas 295-296).\n- La segunda rama combina `rsi<80` y `rsi<35` en `<35` (líneas 493 y 496).\n- La tercera rama no lleva condición de RSI(20) (líneas 502-507).\n- La ventana de 7 filas M5 sobre `close_15m` abarca siempre 3 barras M15 (declarado en `cambios`).\n- Antipump: el `rolling(30)` dentro del `rolling(300)` da 329 velas sobre ROC(8) (líneas 302, 313 y 320); el `rolling(20)` queda contenido en esa ventana (declarado en `cambios`).\nTodos los desplazamientos son 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod3-nasosv5-mod3-py.8cf8f358.03",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:12:13-04:00",
+  "resolucion": null
+}

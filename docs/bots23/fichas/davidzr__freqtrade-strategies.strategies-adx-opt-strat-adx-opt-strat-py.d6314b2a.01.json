@@ -1,0 +1,320 @@
+{
+  "nombre": "Momento bajista fuerte por DI negativo (adx_opt_strat)",
+  "descripcion": "Compra cuando el cierre está por debajo del de 14 velas antes (momentum negativo), el DI negativo de 25 periodos supera 48 y está por encima del DI positivo de 25 periodos. Es una entrada contra la caída, solo en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "49-56",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "44,51",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "44,51",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "44,51",
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 14,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "52",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "42",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "menos_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "52",
+          "tipo": "constante",
+          "valor": 48,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "53",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "41",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "mas_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "42",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 25
+          },
+          "salida": "menos_di",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "60-68",
+    "descripcion": "Señal de venta con momentum positivo, DI negativo mayor que 48 y DI positivo por encima del negativo.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "28-34",
+    "descripcion": "Stop fijo del 32,766 % y trailing que se activa con un 34,487 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.32766,
+      "trailing_stop_positive": 0.32634,
+      "trailing_stop_positive_offset": 0.34487
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "20-25",
+    "descripcion": "ROI mínimo escalonado por minutos.",
+    "parametros": {
+      "0": 0.0692,
+      "7": 0.02682,
+      "10": 0.00771,
+      "32": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.32766,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.0692
+        },
+        {
+          "minutos": 7,
+          "pct": 0.02682
+        },
+        {
+          "minutos": 10,
+          "pct": 0.00771
+        },
+        {
+          "minutos": 32,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.32634,
+      "activar_pct": 0.34487,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "61-68",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "44,63",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "44,63",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "44,63",
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 14,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "64",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "42",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "64",
+              "tipo": "constante",
+              "valor": 48,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "65",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": "41",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "mas_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "42",
+              "tipo": "indicador",
+              "nombre": "adx",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 25
+              },
+              "salida": "menos_di",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "41-42",
+      "nombre": "periodo_di",
+      "valor": 25,
+      "nota": "timeperiod de PLUS_DI y MINUS_DI"
+    },
+    {
+      "fuente_lineas": "44",
+      "nombre": "periodo_mom",
+      "valor": 14,
+      "nota": "timeperiod de MOM"
+    },
+    {
+      "fuente_lineas": "52,64",
+      "nombre": "umbral_menos_di",
+      "valor": 48,
+      "nota": "umbral usado en la compra y en la venta"
+    },
+    {
+      "fuente_lineas": "37",
+      "nombre": "ticker_interval",
+      "valor": "1m",
+      "nota": "temporalidad de la estrategia"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; los indicadores (líneas 40-44) y las condiciones (líneas 49-68) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "El momentum de 14 comparado con cero se escribe como la comparación del cierre actual con el cierre de 14 velas antes, que es equivalente.",
+    "El ADX y el SAR se calculan pero no intervienen en ninguna señal; se omiten.",
+    "El fichero no define las opciones de la salida por señal; se toman los valores por defecto de freqtrade (señal activa, sin exigir beneficio, sin ignorar el ROI)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-adx-opt-strat-adx-opt-strat-py.d6314b2a.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/adx_opt_strat/adx_opt_strat.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "d6314b2a21f21a8e7666545afeb375d684a110aef929026a7ad00759ac80c9be",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:08:12-04:00"
+  }
+}

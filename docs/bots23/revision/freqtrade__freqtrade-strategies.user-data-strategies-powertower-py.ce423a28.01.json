@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 81-104). Solo compara cierres desplazados, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_entry_trend (líneas 84-94) se evalúa sobre velas cerradas y la orden va a mercado en la siguiente. No hay órdenes pendientes ni uso de Bid/Ask. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las líneas 87-89 y 98-100 solo usan shift(0) a shift(4) hacia atrás sobre el cierre, sin indicadores. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: buy_pow 3.849 (línea 78), sell_pow 3.798 (línea 79), startup_candle_count 30 (línea 75), timeframe '5m' (línea 31). No hay buy_params ni sell_params que los sobrescriban."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Con can_short False (línea 34) y solo 'enter_long' (línea 92), la estrategia opera solo largos. lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null, explicado en ambiguedades: la potencia con exponente decimal no cabe en el vocabulario, y es cierto (líneas 87-89). Declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La descripción recoge bien los desplazamientos: entrada con tres condiciones en AND, cierre[k] > cierre[k+2]^buy_pow para k=0,1,2 (líneas 87-89); salida con las mismas tres en OR y sell_pow (líneas 98-100). El árbol está en null y está declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-powertower-py.ce423a28.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:28:43-04:00",
+  "resolucion": null
+}

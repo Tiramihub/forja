@@ -1,0 +1,269 @@
+{
+  "nombre": "NFI V7 combinada con SMA offset (26 disparadores en O)",
+  "descripcion": "Solo largos en 5 min. Compra si se cumple cualquiera de 26 disparadores activos. Uno es propio: RSI(20) bajando, RSI(4)<35, EMA20 mayor que EMA25 en 1h, apertura por encima y cierre por debajo del 95,3 % de la SMA15, y apertura y mínimo al mismo lado de la EMA20 de 1h. Los otros 25 (1 a 24 y 26) son caídas o rebotes con RSI, MFI, bandas de Bollinger, separación de EMA 12/26, medias, oscilador de Elliott, volumen, CMF, choppiness o ZEMA, casi todos con protecciones de tendencia en 5m y 1h, de caída máxima y de subida brusca previa.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "1124-1287,2487-2573",
+    "descripcion": "Salida por señal (RSI alto, cierres sobre la banda superior, cruce de EMA 12/26 con RSI 1h alto, etc.) y salida personalizada según beneficio, RSI, EMA, subidas previas, retroceso desde el máximo y duración de la operación.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "52-58",
+    "descripcion": "Stop fijo del 99 % y trailing del 0,5 % activado al alcanzar un 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.005,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "48-50",
+    "descripcion": "ROI único del 1000 % desde el minuto 0.",
+    "parametros": {
+      "0": 10
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 10.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.005,
+      "activar_pct": 0.03,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 2487-2573) es una O de siete condiciones; tres usan la banda superior de Bollinger sobre el precio típico (5m o 1h), que no se puede expresar, así que el árbol largo queda sin escribir.",
+      "custom_sell (líneas 1124-1287): salidas por tramos de beneficio con RSI, posición frente a EMA100/200, subidas previas en 1h, SMA200 descendente, máximo beneficio y máxima pérdida de la operación, y tiempo abierta."
+    ]
+  },
+  "filtros": [
+    {
+      "fuente_lineas": "135-612,1348-1373,1631-2466",
+      "descripcion": "Protecciones por disparador, configurables: EMA frente a EMA200 en 5m y 1h, cierre sobre EMA, SMA200 ascendente, límites de caída desde la apertura máxima reciente y límites a la subida previa en 24, 36 o 48 velas de 1h.",
+      "parametros": {}
+    }
+  ],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "88-118",
+      "nombre": "buy_condition_1..24 y 26_enable",
+      "valor": true,
+      "nota": "De buy_params; todos activos. No existe el disparador 25."
+    },
+    {
+      "fuente_lineas": "120-132",
+      "nombre": "sell_condition_1..8_enable",
+      "valor": true,
+      "nota": "De sell_params. No hay condición de venta 5 en el código."
+    },
+    {
+      "fuente_lineas": "1589",
+      "nombre": "umbral RSI(4) del disparador propio",
+      "valor": 35,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1517",
+      "nombre": "factor de ma_lower (SMA15)",
+      "valor": 0.953,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "790",
+      "nombre": "buy_min_inc_1",
+      "valor": 0.022,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "793",
+      "nombre": "buy_rsi_1",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "794",
+      "nombre": "buy_mfi_1",
+      "valor": 36.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "800",
+      "nombre": "buy_bb_offset_2",
+      "valor": 0.983,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "802",
+      "nombre": "buy_bb40_bbdelta_close_3",
+      "valor": 0.059,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "808",
+      "nombre": "buy_bb20_volume_4",
+      "valor": 10.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "810",
+      "nombre": "buy_ema_open_mult_5",
+      "valor": 0.018,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "818",
+      "nombre": "buy_rsi_7",
+      "valor": 37.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "820",
+      "nombre": "buy_volume_8",
+      "valor": 2.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "843",
+      "nombre": "buy_ewo_12",
+      "valor": 1.8,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "846",
+      "nombre": "buy_ewo_13",
+      "valor": -11.4,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "868,2272",
+      "nombre": "buy_chop_min_19",
+      "valor": 24.1,
+      "nota": "Se usa como máximo del choppiness."
+    },
+    {
+      "fuente_lineas": "876",
+      "nombre": "buy_volume_22",
+      "valor": 3.0,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "888",
+      "nombre": "buy_24_rsi_1h_min",
+      "valor": 66.9,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "890",
+      "nombre": "buy_26_zema_low_offset",
+      "valor": 0.93,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "1543",
+      "nombre": "periodo ZEMA",
+      "valor": 61,
+      "nota": null
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve. Los desplazamientos son hacia atrás y las ventanas no centradas, la fusión de 1h usa merge_informative_pair (línea 1574) y el iloc[-1] de custom_sell (línea 1127) es la vela actual."
+  },
+  "cambios": [
+    "Las guardas de volumen mayor que cero se omiten por ser de datos.",
+    "Los desplazamientos sobre columnas de 1h ya fusionadas (por ejemplo líneas 1644, 2230, 2362-2363, 2436-2439) cuentan velas de 5m, no de 1h.",
+    "Varios valores por defecto de parámetros categóricos no están en su lista de opciones (por ejemplo líneas 145, 149, 151, 253); se toma el valor por defecto tal cual."
+  ],
+  "ambiguedades": [
+    "La entrada es la O de 26 disparadores (líneas 1582-2483) y varios no caben en el vocabulario, por lo que no se escribe el árbol ni se aproxima.",
+    "Los disparadores 4, 8 y 22 comparan el volumen con su media o con el volumen anterior (líneas 1759, 1891, 2368), y el vocabulario no tiene volumen.",
+    "Varios disparadores usan Bollinger 20/2 sobre el precio típico (líneas 1501-1504, usadas por ejemplo en 1691, 1758, 1793, 2237, 2402), que no equivale al del catálogo sobre el cierre.",
+    "El disparador 24 usa Chaikin Money Flow de 1h (líneas 1418, 2439-2440), el 19 usa choppiness (líneas 1540, 2272) y el 26 usa ZEMA (líneas 1543, 2472); ninguno está en el catálogo."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: salida personalizada por código (custom_sell). PIEZA: bandas de Bollinger sobre el precio típico. PIEZA: condiciones sobre el volumen. PIEZA: indicador Chaikin Money Flow. PIEZA: indicador Choppiness. PIEZA: indicador ZEMA.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-combined-nfiv7-sma-badboy-20211204-comb.c74c3384.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Combined_NFIv7_SMA_bAdBoY_20211204/Combined_NFIv7_SMA_bAdBoY_20211204.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "c74c33844b8c29f13e96b6b192fbefd4d9b820beff6be4d1e066fb8ee3a402a7",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:33:10-04:00"
+  }
+}

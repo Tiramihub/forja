@@ -1,0 +1,263 @@
+{
+  "nombre": "RSI(10) cruza 25 sobre la EMA 600",
+  "descripcion": "Compra cuando el RSI de 10 periodos cruza hacia arriba el nivel 25 y el mínimo de esa vela está por encima de la EMA de 600. Solo opera en largo. Cierra si el RSI cruza hacia abajo el 20 o si el mínimo de una vela queda por debajo de la EMA 600, además de un stop del 20 % que se arrastra.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "52-60",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "55",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "45",
+          "tipo": "indicador",
+          "nombre": "rsi",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 10
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "55",
+          "tipo": "constante",
+          "valor": 25,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "56",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "56",
+          "tipo": "precio",
+          "campo": "minimo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "46",
+          "tipo": "indicador",
+          "nombre": "ema",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 600
+          },
+          "salida": "valor",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "63-73",
+    "descripcion": "Sale si el RSI(10) cruza hacia abajo el 20 o si el mínimo de la vela está por debajo de la EMA 600.",
+    "parametros": {
+      "nivel_rsi": 20,
+      "periodo_ema": 600
+    }
+  },
+  "stop": {
+    "fuente_lineas": "38-41",
+    "descripcion": "Stop del 20 % con arrastre activo desde la entrada.",
+    "parametros": {
+      "stoploss": -0.2,
+      "trailing_stop": true
+    }
+  },
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.2,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.2,
+      "activar_pct": 0.0,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "65-72",
+        "op": "o",
+        "args": [
+          {
+            "fuente_lineas": "68",
+            "op": "cruza_abajo",
+            "a": {
+              "fuente_lineas": "45",
+              "tipo": "indicador",
+              "nombre": "rsi",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 10
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "68",
+              "tipo": "constante",
+              "valor": 20,
+              "unidad": "ninguna"
+            }
+          },
+          {
+            "fuente_lineas": "70",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": "70",
+              "tipo": "precio",
+              "campo": "minimo",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": "46",
+              "tipo": "indicador",
+              "nombre": "ema",
+              "en_catalogo": true,
+              "parametros": {
+                "periodo": 600
+              },
+              "salida": "valor",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "45",
+      "nombre": "periodo_rsi",
+      "valor": 10,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "46",
+      "nombre": "periodo_ema",
+      "valor": 600,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "55",
+      "nombre": "nivel_rsi_entrada",
+      "valor": 25,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "68",
+      "nombre": "nivel_rsi_salida",
+      "valor": 20,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "38",
+      "nombre": "stoploss",
+      "valor": -0.2,
+      "nota": "Valor del fichero; un config podría sustituirlo"
+    },
+    {
+      "fuente_lineas": "41",
+      "nombre": "trailing_stop",
+      "valor": true,
+      "nota": "Sin trailing_stop_positive: la distancia es la del stoploss"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; RSI y EMA (líneas 45-46) y los cruces (líneas 55 y 68) solo usan la vela actual y las anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda volume > 0 (línea 58).",
+    "El fichero no define minimal_roi activo (líneas 30-35 comentadas): se toma sin objetivo.",
+    "El fichero no declara use_sell_signal ni sell_profit_only: se toman los valores por defecto de freqtrade (salida por señal activa, también en pérdida).",
+    "La EMA de 600 necesita un historial de calentamiento largo que el fichero no declara."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "si",
+    "falta": "",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "paulcpk__freqtrade-strategies-that-work.rsidirectionalwithtrendslow-py.2660268f.01",
+  "fuente": {
+    "repo_id": "paulcpk__freqtrade-strategies-that-work",
+    "ruta": "RSIDirectionalWithTrendSlow.py",
+    "url": "https://github.com/paulcpk/freqtrade-strategies-that-work",
+    "licencia": "MIT",
+    "sha256": "2660268fb9e3207fcdacb9e2f2d58676bc0fdcc91acf72977f0c86dc147389cf",
+    "primer_commit": "2020-11-29T21:59:11Z",
+    "ultimo_commit": "2020-11-29T21:59:11Z",
+    "fecha_publicacion": "2020-11-29T21:59:11Z",
+    "repo_commit": "1e154a2f6b9aeecbaacb7db5ed6b866603daee2c",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:14:25-04:00"
+  }
+}

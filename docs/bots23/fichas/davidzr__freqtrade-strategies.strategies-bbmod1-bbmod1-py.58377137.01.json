@@ -1,0 +1,158 @@
+{
+  "nombre": "BBMod1 bb: caída (RMI, CCI, StochRSI) con ruptura de Bollinger",
+  "descripcion": "Compra (etiqueta bb) cuando coinciden una caída (RMI(17) < 49, CCI(25) <= -116 y %K del StochRSI < 32) y una ruptura bajista: separación entre las bandas inferiores de 2 y 3 desviaciones > 0,025, anchura de banda > 0,095, cambio absoluto del cierre > 17,922 por mil del cierre y cierre bajo la banda inferior de 3 desviaciones por 0,999. Las bandas son de 20 sobre precio típico.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": null,
+  "stop": null,
+  "objetivo": null,
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 100.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "custom_stoploss (líneas 484-522): con beneficio sobre 0,019 sube el stop (interpolado entre 0,017 y 0,045 hasta 0,05 y luego lineal); por debajo usa -0,99.",
+      "custom_sell (líneas 524-575): venta por CTI y Williams %R con beneficio pequeño, y por medias y RSI en pérdida."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "153",
+      "nombre": "buy_rmi_length",
+      "valor": 17,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "152",
+      "nombre": "buy_rmi",
+      "valor": 49,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "151",
+      "nombre": "buy_cci_length",
+      "valor": 25,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "150",
+      "nombre": "buy_cci",
+      "valor": -116,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "154",
+      "nombre": "buy_srsi_fk",
+      "valor": 32,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "147",
+      "nombre": "buy_bb_delta",
+      "valor": 0.025,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "148",
+      "nombre": "buy_bb_width",
+      "valor": 0.095,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "145",
+      "nombre": "buy_bb_factor",
+      "valor": 0.999,
+      "nota": "buy_params"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: las condiciones (líneas 773-790) usan solo velas cerradas; iloc[-1] en custom_sell (529) es la vela actual."
+  },
+  "cambios": [
+    "La estrategia une todas las condiciones con O; esta ficha aísla una."
+  ],
+  "ambiguedades": [
+    "Las bandas de Bollinger se calculan sobre el precio típico, no sobre el cierre, y no se pueden expresar (líneas 582-595, 786-789)."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre precio típico. PIEZA: indicador RMI. PIEZA: indicador STOCHRSI de TA-Lib. PIEZA: stoploss personalizado por código. PIEZA: salida personalizada por código.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-bbmod1-bbmod1-py.58377137.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/BBMod1/BBMod1.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "58377137842064c9caff61ac42f4ed2dd66f9028721ba4340db77a1dc0b4105b",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:23:56-04:00"
+  }
+}

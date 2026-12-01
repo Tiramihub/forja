@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay temporalidades de 5m y 1h (líneas 204-205), así que `zona_horaria` null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe con process_only_new_candles = True (línea 208), es decir, al cierre de la vela de 5m. Las órdenes 'limit' de order_types (líneas 52-58) son la orden de entrada de freqtrade, no una pendiente en un nivel. `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los datos de 1h se unen con merge_informative_pair (línea 635). Todas las ventanas (rolling) y desplazamientos (shift) miran hacia atrás. qtpylib.chopiness y la BB sobre el precio típico solo usan datos pasados. El iloc[-1] de la línea 475 está en custom_sell y corresponde a la última vela analizada. La marca repinta 'no' con su MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "base_nb_candles_buy 47 y base_nb_candles_sell 34 salen de buy_params/sell_params (líneas 88 y 114) y se leen con .value en tiempo de ejecución (624, 627). ewo_low -16.004 y ewo_high 3.28 (líneas 91-92). fast_ewo 50 y slow_ewo 200 (160-163). buy_rsi_1h_min_19 50.9 y buy_chop_min_19 41.0 (89-90). Los factores 0.958/1.012 son correctos: ma_map copia .value al definir la clase (169-190), antes de cargar buy_params/sell_params. Las 21 condiciones están activas (65-85)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (línea 643) y no hay lógica de cortos, así que lados_fuente 'largo' es correcto. Ambos árboles son null y la explicación es cierta: la entrada depende del volumen, de la BB sobre el precio típico, del choppiness, de TRIMA y de T3, que no están en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación cierta (ambigüedades de las líneas 618-619, 569-572, 599, 165-193), así que tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y está justificado. Los periodos citados en parámetros son correctos: medias desplazadas de 47 velas (624), EWO con EMA 50/200 (593, 1168-1169) y chop de 14 (599)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Varias condiciones desplazan columnas de 1h ya unidas al dataframe de 5m. Por ejemplo, sma_200_1h.shift(50) equivale a 50 velas de 5m, unas 4 h, y no a 50 h. Pasa con shift(50), shift(24), shift(36) y shift(72). La ficha no lo recoge como ambigüedad. No cambia nada mientras el árbol sea null, pero lo cambiaría al montarlo.",
+      "gravedad": "baja",
+      "fuente_lineas": "670, 822, 861, 880, 899, 979-980"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv5multioffsetandho-.4d81ea33.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:17:37-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 51-97). zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_entry_trend marca enter_long sobre velas cerradas (líneas 69-80). No hay órdenes pendientes en niveles. Por eso ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay ta.SMA causales (líneas 53-64) y comparaciones en la misma vela, sin shift negativo ni nada que mire al futuro. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los defaults coinciden con el código: periodos 7/14/28 (líneas 35-37 y 43-45), buy_div_max 2.25446 (39), buy_div_min 0.29497 (41), sell_div_max 1.54593 (47), sell_div_min 2.81436 (49), stoploss -0.128 (28) y ROI (20-25). El redondeo a 4 decimales va aparte, en otras discrepancias."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se fija enter_long (línea 80) y exit_long (línea 96), sin can_short ni enter_short. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las cuatro condiciones son comparaciones de nivel que se mantienen mientras duran (líneas 71-78), no cruces, así que 'estado' es correcto. Los operadores '>' y '<' estrictos se corresponden con 'mayor' y 'menor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los cocientes de entrada son buy-mojoMA/buy-fastMA (SMA7/SMA14, líneas 71 y 73) y buy-fastMA/buy-slowMA (SMA14/SMA28, líneas 75 y 77), con desplazamiento 0 sobre la vela cerrada. La temporalidad es la base de 4h (línea 30, H4). El orden numerador/denominador es correcto."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Los DecimalParameter se declaran con decimals=4. freqtrade redondea el default a esa precisión, así que los valores efectivos serían 2.2545, 0.2950, 1.5459 y 2.8144, no los de 5 decimales. Los defaults además quedan fuera del rango declarado 0-2. El efecto sobre la señal es despreciable porque la banda es muy ancha y la salida sigue siendo imposible, pero la ficha debió ponerlo en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "38-41,46-49"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo",
+      "detalle": "Los nodos 'cociente' del árbol de salida llevan fuente_lineas null; corresponden a las líneas 87, 89, 91 y 93. El contenido es correcto: SMA14/SMA7 y SMA28/SMA14, con límites invertidos.",
+      "gravedad": "baja",
+      "fuente_lineas": "87-94"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-mabstra-py.1c483a54.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:28:25-04:00",
+  "resolucion": null
+}

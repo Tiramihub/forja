@@ -1,0 +1,184 @@
+{
+  "nombre": "DevilStra: hechizos de indicadores genéticos asignados por par",
+  "descripcion": "Compra en largo cuando se cumplen a la vez tres condiciones tomadas de uno de nueve juegos de parámetros (hechizos). El juego depende de la posición del par en la lista blanca del bot. Cada condición compara, cruza o divide indicadores TA-Lib (o los compara con un umbral o con su media de 4 velas), todos reescalados entre 0 y 1 con el mínimo y el máximo de toda la serie. La salida por señal repite el esquema con otra lista de hechizos.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "551-556,656-721",
+    "descripcion": "Señal de salida con tres condiciones del hechizo de venta asignado al par, además del ROI escalonado.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "559",
+    "descripcion": "Stop fijo del 28 %.",
+    "parametros": {
+      "stoploss": -0.28
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "551-556",
+    "descripcion": "ROI escalonado de 57,4 % hasta 0 % a los 6585 minutos.",
+    "parametros": {
+      "0": 0.574,
+      "1757": 0.158,
+      "3804": 0.089,
+      "6585": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.28,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.574
+        },
+        {
+          "minutos": 1757,
+          "pct": 0.158
+        },
+        {
+          "minutos": 3804,
+          "pct": 0.089
+        },
+        {
+          "minutos": 6585,
+          "pct": 0.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal (líneas 656-721) no cabe en el árbol: depende de la posición del par en la lista blanca y usa series reescaladas con el mínimo y el máximo de toda la serie."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "541-543,592-604",
+      "nombre": "buy_spell",
+      "valor": "Zi,Lu,Ra,Ra,La,Si,Pa,Si,Cu,La,...",
+      "nota": "De buy_params; lista abreviada aquí. Cada elemento corresponde a una posición de la lista blanca."
+    },
+    {
+      "fuente_lineas": "546-548,662-674",
+      "nombre": "sell_spell",
+      "valor": "La,Pa,De,De,La,Si,Si,La,La,La,...",
+      "nota": "De sell_params; lista abreviada aquí."
+    },
+    {
+      "fuente_lineas": "51-322",
+      "nombre": "SPELLS",
+      "valor": "Zi, Gu, Lu, La, Si, Pa, De, Ra, Cu",
+      "nota": "Nueve juegos de indicadores, operadores y umbrales para compra y venta."
+    },
+    {
+      "fuente_lineas": "32",
+      "nombre": "TREND_CHECK_CANDLES",
+      "valor": 4,
+      "nota": "Periodo de la media usada por los operadores de tendencia."
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "PAIR_LIST_LENGHT",
+      "valor": 269,
+      "nota": "Longitud de las listas generadas al azar para hyperopt."
+    },
+    {
+      "fuente_lineas": "34",
+      "nombre": "PAIN_RANGE",
+      "valor": 1000,
+      "nota": "Número de listas aleatorias candidatas."
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "si",
+    "motivo": "MIRA_FUTURO: la función normalize (líneas 330-332), aplicada en las líneas 361, 369, 379, 389 y 400, reescala cada indicador con el mínimo y el máximo de toda la serie, incluidas las velas posteriores."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 588-604: el hechizo que se aplica depende del índice del par en la lista blanca de la configuración, que no consta en el fichero; no hay una única regla de entrada.",
+    "Líneas 330-400: los valores comparados están reescalados con el mínimo y el máximo de toda la serie; el vocabulario no lo expresa y depende del tramo de datos cargado.",
+    "Líneas 405-531: el operador 'D', presente en varios hechizos (líneas 91-92, 121, 210, 241, 270), no tiene rama; esa condición queda reducida a volumen mayor que 10 y no está claro que sea lo buscado.",
+    "Líneas 51-322: muchos hechizos usan funciones TA-Lib que no están en el catálogo (patrones de velas, transformadas de Hilbert, correlación, beta, entre otras), algunas con periodos que no se sabe si la función admite.",
+    "Líneas 337-366: a los patrones de velas se les fuerza un periodo 0 en el nombre y se les pasa como parámetro; su efecto no se deduce del fichero."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: selección del juego de reglas según la posición del par en la lista blanca. PIEZA: normalización mín-máx de indicadores (la original usa toda la serie y mira el futuro). PIEZA: indicadores TA-Lib fuera del catálogo usados por los hechizos. PIEZA: salida por señal con la misma lógica de hechizos.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "freqtrade__freqtrade-strategies.user-data-strategies-lookahead-bias-devilstra-py.22e9dc39.01",
+  "fuente": {
+    "repo_id": "freqtrade__freqtrade-strategies",
+    "ruta": "user_data/strategies/lookahead_bias/DevilStra.py",
+    "url": "https://github.com/freqtrade/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "22e9dc39c9f71bf57e9f613ea50052033e4c33b54438ad19ea4e131dff36d3a0",
+    "primer_commit": "2022-07-10T09:44:41Z",
+    "ultimo_commit": "2022-07-10T09:44:41Z",
+    "fecha_publicacion": "2022-07-10T09:44:41Z",
+    "repo_commit": "f3340ce11f5bdf62f598522e64d1f5638eaa13f5",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:13:15-04:00"
+  }
+}

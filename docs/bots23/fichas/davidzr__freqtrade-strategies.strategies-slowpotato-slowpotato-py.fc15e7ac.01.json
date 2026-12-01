@@ -1,0 +1,158 @@
+{
+  "nombre": "SlowPotato: mínimo bajo la media de mínimos de 5 días",
+  "descripcion": "Compra cuando el mínimo de la vela cerrada de 5 minutos es igual o inferior a la media simple de los mínimos de las últimas 1440 velas (5 días). La salida por señal es la simétrica: el máximo alcanza o supera la media simple de los máximos de las mismas 1440 velas, y solo se aplica con beneficio.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "59-61,103-108",
+    "descripcion": "Vende cuando el máximo es igual o superior a la media de 1440 velas de los máximos, solo si la operación está en beneficio.",
+    "parametros": {
+      "ventana": 1440
+    }
+  },
+  "stop": {
+    "fuente_lineas": "48,54-56",
+    "descripcion": "Stop del 99 % y stop móvil del 2 % que se activa al superar un 3 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.02,
+      "trailing_stop_positive_offset": 0.03
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "44-46",
+    "descripcion": "ROI de 99 (9900 %) desde el minuto 0, inalcanzable en la práctica.",
+    "parametros": {
+      "0": 99
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 99.0
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.02,
+      "activar_pct": 0.03,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": true,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "La salida por señal compara el máximo con la media simple de 1440 velas de los máximos (líneas 105-108), una media sobre un precio distinto del cierre que no cabe en el vocabulario."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M5",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "51",
+      "nombre": "timeframe",
+      "valor": "5m",
+      "nota": "Temporalidad de la estrategia"
+    },
+    {
+      "fuente_lineas": "92",
+      "nombre": "ventana_media_minimos",
+      "valor": 1440,
+      "nota": "Velas de la media simple de los mínimos usada en la entrada"
+    },
+    {
+      "fuente_lineas": "105",
+      "nombre": "ventana_media_maximos",
+      "valor": 1440,
+      "nota": "Velas de la media simple de los máximos usada en la salida"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las medias móviles de las líneas 92 y 105 usan solo la vela actual y las anteriores, sin desplazamientos negativos ni ventanas centradas."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (líneas 93 y 106).",
+    "La media necesita 1440 velas previas y el fichero no declara velas de arranque."
+  ],
+  "ambiguedades": [
+    "Línea 92: la entrada usa la media simple de 1440 velas de los mínimos; es una media sobre un precio distinto del cierre y no se puede expresar con el vocabulario, por lo que el árbol de entrada queda en null."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: media simple calculada sobre el mínimo, para la entrada. PIEZA: media simple calculada sobre el máximo, para la salida por señal.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-slowpotato-slowpotato-py.fc15e7ac.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/SlowPotato/SlowPotato.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "fc15e7ac4e797207d14decaebf1d770155c29ac0819d90a4eb1fc45d197eec96",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:05:16-04:00"
+  }
+}

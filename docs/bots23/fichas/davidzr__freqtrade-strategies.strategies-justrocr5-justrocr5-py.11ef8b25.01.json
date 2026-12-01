@@ -1,0 +1,210 @@
+{
+  "nombre": "Impulso ROCR de 5 y 2 velas",
+  "descripcion": "Compra cuando el cierre supera en más de un 10 % al cierre de 5 velas antes y además en más de un 1 % al cierre de 2 velas antes. Es una condición de estado sobre velas de 1 minuto y solo opera en largo.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "21-26",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "15,23",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "15",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 5,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.1,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "16,24",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "16",
+          "tipo": "cociente",
+          "a": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 0,
+            "temporalidad": null
+          },
+          "b": {
+            "fuente_lineas": null,
+            "tipo": "precio",
+            "campo": "cierre",
+            "desplazamiento": 2,
+            "temporalidad": null
+          }
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "constante",
+          "valor": 1.01,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "29-34",
+    "descripcion": "El método de venta asigna la señal con una condición vacía; su efecto no queda claro.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "11",
+    "descripcion": "Stop fijo del 1 %.",
+    "parametros": {
+      "stoploss": -0.01
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "7-9",
+    "descripcion": "ROI del 5 % desde el minuto 0.",
+    "parametros": {
+      "0": 0.05
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.01,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.05
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": null,
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Señal de venta con condición vacía (líneas 29-33): no se puede escribir como árbol; podría marcar todas las filas o ninguna, y el fichero no fija use_sell_signal."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "15",
+      "nombre": "rocr_timeperiod",
+      "valor": 5,
+      "nota": "Periodo del ROCR largo"
+    },
+    {
+      "fuente_lineas": "16",
+      "nombre": "rocr_2_timeperiod",
+      "valor": 2,
+      "nota": "Periodo del ROCR corto"
+    },
+    {
+      "fuente_lineas": "23",
+      "nombre": "umbral_rocr",
+      "valor": 1.1,
+      "nota": "Constante de la entrada"
+    },
+    {
+      "fuente_lineas": "24",
+      "nombre": "umbral_rocr_2",
+      "valor": 1.01,
+      "nota": "Constante de la entrada"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; el ROCR de las líneas 15-16 usa solo el cierre actual y cierres anteriores."
+  },
+  "cambios": [
+    "El ROCR se expresa como el cierre de la barra de la señal dividido por el cierre de n barras antes, que es su definición."
+  ],
+  "ambiguedades": [
+    "Líneas 29-33: la condición de venta está vacía; no está claro si la señal de venta se marca en todas las velas (lo que podría además anular las entradas) o en ninguna, y el fichero no define use_sell_signal."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: aclarar el efecto de la señal de venta con condición vacía (es la única).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-justrocr5-justrocr5-py.11ef8b25.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/JustROCR5/JustROCR5.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "11ef8b25279a56cafaa0ad1ce534f0a407f1ab7516b78248d11a08f81ae30760",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:40:55-04:00"
+  }
+}

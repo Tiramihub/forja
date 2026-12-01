@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no aparece ninguna referencia a fechas en las líneas 1-69. Por eso `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade: `populate_entry_trend` (líneas 36-51) trabaja sobre velas cerradas del dataframe, sin precio en formación. Tampoco hay órdenes pendientes en un nivel, así que `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La EMA con `ewm(span=20, adjust=False)` (línea 32) y `ta.OBV` (línea 29) solo usan barras pasadas y la actual. Los desplazamientos son `shift(1)` hacia atrás (líneas 40-41, 47-48) y no hay `shift` negativo. `repinta: no` y `MIRA_FUTURO: no` son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé cada valor contra su línea: EMA de periodo 20 (línea 32) y timeframe 5m (línea 25). En las salidas: stoploss -0.265 (línea 17), ROI 0.15/0.1/0.05 a 0/30/60 minutos (línea 13), trailing 0.05 (línea 21), offset 0.1 (línea 22) y `trailing_only_offset_is_reached` False (línea 23). Todo coincide."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código marca `enter_long` (líneas 38-42) y `enter_short` (líneas 45-49) con lógica espejo, mismo periodo y operadores simétricos (`>`/`<=` frente a `<`/`>=`). La falta de `can_short` hace que freqtrade no ejecute los cortos por defecto, pero la ficha lo declara en `cambios`."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "En el largo, `close > trend` con `close.shift(1) <= trend.shift(1)` (líneas 39-40) es un cruce al alza; en el corto, `<` con `>=` (líneas 46-47) es un cruce a la baja. La confirmación del OBV es un `>`/`<` estricto (líneas 41 y 48). `tipo_senal: evento`, `cruza_arriba`/`cruza_abajo` y `mayor`/`menor` están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé cada nodo: EMA del cierre de span 20 con adjust=False (línea 32), cierre y EMA con desplazamiento 0 y la barra previa implícita en el cruce, y OBV con desplazamientos 0 frente a 1 (líneas 41 y 48). `ta.OBV(close, volume)` (línea 29) no lleva periodo. No hay otra temporalidad: todo va en 5m."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-trendfollowingstrateg.6b8f3e27.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:21-04:00",
+  "resolucion": null
+}

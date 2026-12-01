@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas horarias (líneas 1-64). Que la ficha deje zona_horaria en null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 40-50), sin órdenes pendientes ni lectura de Bid/Ask. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ADX, PLUS_DI y MINUS_DI de talib (líneas 26-28) y crossed_above de qtpylib (línea 46) solo usan la vela actual y la anterior. La marca repinta 'no', con MIRA_FUTURO: no, es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: periodo 25 de +DI/-DI (líneas 27-28), ADX 14 (línea 26), ticker_interval '15m' (línea 12), stoploss -0.31941 (línea 23) y la tabla ROI 0/102/275/588 (líneas 15-20)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (línea 49) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 46) marca solo la vela del cruce, así que tipo_senal 'evento' y op 'cruza_arriba' con a=-DI y b=+DI son correctos. Las condiciones comentadas (líneas 43-45) están declaradas en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "-DI(25) cita la línea 28 y +DI(25) la línea 27, con salidas menos_di/mas_di bien asignadas y desplazamiento 0 sobre la vela cerrada. La temporalidad única M15 corresponde a la línea 12."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-adx-15m-usdt2-adx-15m-usdt2-py.0d171b1a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:14:46-04:00",
+  "resolucion": null
+}

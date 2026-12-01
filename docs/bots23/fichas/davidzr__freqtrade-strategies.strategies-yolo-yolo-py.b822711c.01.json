@@ -1,0 +1,248 @@
+{
+  "nombre": "YOLO: ADX con Aroon extremo",
+  "descripcion": "Compra cuando el ADX de 90 periodos supera 34, la línea Aroon alcista de 60 periodos está por encima de 98 y la bajista por debajo de 33, todo en la vela de 1 minuto recién cerrada. No opera en corto.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "63-71",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "65",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "52",
+          "tipo": "indicador",
+          "nombre": "adx",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 90
+          },
+          "salida": "adx",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "12",
+          "tipo": "constante",
+          "valor": 34,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "66",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": "53,56",
+          "tipo": "indicador",
+          "nombre": "aroon",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "arriba",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "14",
+          "tipo": "constante",
+          "valor": 98,
+          "unidad": "ninguna"
+        }
+      },
+      {
+        "fuente_lineas": "67",
+        "op": "menor",
+        "a": {
+          "fuente_lineas": "53,55",
+          "tipo": "indicador",
+          "nombre": "aroon",
+          "en_catalogo": true,
+          "parametros": {
+            "periodo": 60
+          },
+          "salida": "abajo",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "13",
+          "tipo": "constante",
+          "valor": 33,
+          "unidad": "ninguna"
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "estado",
+  "salida": {
+    "fuente_lineas": "45-47,75-80",
+    "descripcion": "Sin salida por señal (desactivada). El ROI no se aplica mientras la señal de compra siga activa.",
+    "parametros": {
+      "use_sell_signal": false,
+      "ignore_roi_if_buy_signal": true
+    }
+  },
+  "stop": {
+    "fuente_lineas": "31-37",
+    "descripcion": "Stop del 1 % con trailing: al superar un beneficio del 5,723 % la distancia pasa a 3,289 %.",
+    "parametros": {
+      "stoploss": -0.01,
+      "trailing_stop_positive": 0.03289,
+      "trailing_stop_positive_offset": 0.05723
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "23-28",
+    "descripcion": "ROI escalonado: 3 % desde el inicio, 2 % a los 7 minutos, 1 % a los 33 y 0,5 % a los 71.",
+    "parametros": {
+      "0": 0.03,
+      "7": 0.02,
+      "33": 0.01,
+      "71": 0.005
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.01,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "roi",
+      "escalones": [
+        {
+          "minutos": 0,
+          "pct": 0.03
+        },
+        {
+          "minutos": 7,
+          "pct": 0.02
+        },
+        {
+          "minutos": 33,
+          "pct": 0.01
+        },
+        {
+          "minutos": 71,
+          "pct": 0.005
+        }
+      ],
+      "neto": true,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.03289,
+      "activar_pct": 0.05723,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": null,
+    "tiempo_barras": null,
+    "otras": [
+      "Con ignore_roi_if_buy_signal activo (línea 47), el ROI no cierra la posición mientras la señal de entrada siga cumpliéndose, aunque la salida por señal está desactivada (línea 45) y por eso no hay bloque donde anotarlo."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "12",
+      "nombre": "adx",
+      "valor": 34,
+      "nota": "Umbral de ADX, tomado de buy_params"
+    },
+    {
+      "fuente_lineas": "14",
+      "nombre": "aroon-up",
+      "valor": 98,
+      "nota": "Umbral de Aroon alcista, tomado de buy_params"
+    },
+    {
+      "fuente_lineas": "13",
+      "nombre": "aroon-down",
+      "valor": 33,
+      "nota": "Umbral de Aroon bajista, tomado de buy_params"
+    },
+    {
+      "fuente_lineas": "52",
+      "nombre": "periodo_adx",
+      "valor": 90,
+      "nota": "Fijo en el código"
+    },
+    {
+      "fuente_lineas": "53",
+      "nombre": "periodo_aroon",
+      "valor": 60,
+      "nota": "Fijo en el código"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no; las líneas 52-67 usan solo ADX y Aroon causales sobre la vela actual y anteriores."
+  },
+  "cambios": [
+    "Se omite la guarda de volumen mayor que cero (línea 68)."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: ignorar el ROI mientras la señal de entrada siga activa, sin salida por señal (es la única pieza que falta).",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-yolo-yolo-py.b822711c.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/YOLO/YOLO.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "b822711c4fee44f2fe1f1768d0d1f7583d29e263250caa357917a028a0ca83ee",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T13:07:47-04:00"
+  }
+}

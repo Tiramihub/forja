@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay referencias temporales salvo timeframe = '1h' (línea 20), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con populate_buy_trend/populate_sell_trend vectorizadas (líneas 38-52) que se evalúan sobre velas cerradas; no hay órdenes pendientes ni lectura de bid/ask. ejecucion 'cierre_barra' es correcta y cambios vacío no oculta nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "hclose usa OHLC de la vela actual cerrada (línea 28), hopen usa shift(2) hacia atrás (línea 29) y las SMA de 6 (líneas 33-34) solo miran velas pasadas. Ningún shift negativo ni indicador que mire el futuro: repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "SMA de 6 sobre hclose (línea 33) y sobre hopen (línea 34), desplazamiento 2 de hopen (línea 29), ROI {\"0\": 10} (líneas 22-24) y stoploss -0.99 (línea 25) coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena 'buy' (línea 43) y 'sell' como salida (línea 51), sin lado corto: lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambiguedades (medias sobre series derivadas), y esa justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es emao < emac (línea 41), una condición mantenida y no un cruce, como dice la descripción. tipo_senal es null porque el árbol está en null y declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Periodo 6 en ambas ta.SMA (líneas 33-34). La SMA se aplica a hclose = (O+H+L+C)/4 (línea 28) y a hopen = (open.shift(2)+close.shift(2))/2 (línea 29), como describe la ficha. Temporalidad H1 (línea 20). El árbol no se escribe, y está declarado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-heikin-heikin-py.07066eaf.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:04:38-04:00",
+  "resolucion": null
+}

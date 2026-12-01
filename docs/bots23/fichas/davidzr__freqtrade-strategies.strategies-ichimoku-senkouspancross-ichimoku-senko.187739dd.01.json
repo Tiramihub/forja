@@ -1,0 +1,405 @@
+{
+  "nombre": "Cruce de Senkou Span A sobre B (Ichimoku 20/60/120/30)",
+  "descripcion": "Compra en H4 cuando la Senkou Span A (visible en la vela actual, ya desplazada) cruza por encima de la Senkou Span B, el cierre está por encima de ambas y la nube es alcista. Ichimoku de la librería technical con periodos 20, 60, 120 y desplazamiento 30. La salida por señal es la condición inversa.",
+  "lados_fuente": "largo",
+  "entrada_larga": {
+    "fuente_lineas": "47-54",
+    "op": "y",
+    "args": [
+      {
+        "fuente_lineas": "49",
+        "op": "cruza_arriba",
+        "a": {
+          "fuente_lineas": "36,40",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": "36,41",
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "50",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "51",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "precio",
+          "campo": "cierre",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      },
+      {
+        "fuente_lineas": "42,52",
+        "op": "mayor",
+        "a": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_a",
+          "desplazamiento": 0,
+          "temporalidad": null
+        },
+        "b": {
+          "fuente_lineas": null,
+          "tipo": "indicador",
+          "nombre": "ichimoku_technical",
+          "en_catalogo": false,
+          "parametros": {
+            "conversion_line_period": 20,
+            "base_line_periods": 60,
+            "laggin_span": 120,
+            "displacement": 30
+          },
+          "salida": "senkou_span_b",
+          "desplazamiento": 0,
+          "temporalidad": null
+        }
+      }
+    ]
+  },
+  "entrada_corta": null,
+  "tipo_senal": "evento",
+  "salida": {
+    "fuente_lineas": "56-65",
+    "descripcion": "Cierra el largo cuando Senkou B cruza por encima de Senkou A, el cierre queda bajo ambas y la nube es bajista.",
+    "parametros": {}
+  },
+  "stop": {
+    "fuente_lineas": "14,18-21",
+    "descripcion": "Stop del 99 % y trailing del 45 % que solo actúa tras alcanzar un 50 % de beneficio.",
+    "parametros": {
+      "stoploss": -0.99,
+      "trailing_stop_positive": 0.45,
+      "trailing_stop_positive_offset": 0.5
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "11-13",
+    "descripcion": "ROI de 1000 (100000 %) desde el minuto 0, inalcanzable en la práctica: equivale a no tener objetivo.",
+    "parametros": {
+      "0": 1000
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.99,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.45,
+      "activar_pct": 0.5,
+      "solo_tras_activar": true
+    },
+    "salida_por_senal": {
+      "arbol_largo": {
+        "fuente_lineas": "57-64",
+        "op": "y",
+        "args": [
+          {
+            "fuente_lineas": "59",
+            "op": "cruza_arriba",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "60",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "61",
+            "op": "menor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "precio",
+              "campo": "cierre",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          },
+          {
+            "fuente_lineas": "43,62",
+            "op": "mayor",
+            "a": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_b",
+              "desplazamiento": 0,
+              "temporalidad": null
+            },
+            "b": {
+              "fuente_lineas": null,
+              "tipo": "indicador",
+              "nombre": "ichimoku_technical",
+              "en_catalogo": false,
+              "parametros": {
+                "conversion_line_period": 20,
+                "base_line_periods": 60,
+                "laggin_span": 120,
+                "displacement": 30
+              },
+              "salida": "senkou_span_a",
+              "desplazamiento": 0,
+              "temporalidad": null
+            }
+          }
+        ]
+      },
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": false
+    },
+    "tiempo_barras": null,
+    "otras": []
+  },
+  "filtros": [],
+  "temporalidad": "H4",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "36",
+      "nombre": "conversion_line_period",
+      "valor": 20,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "base_line_periods",
+      "valor": 60,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "laggin_span",
+      "valor": 120,
+      "nota": null
+    },
+    {
+      "fuente_lineas": "36",
+      "nombre": "displacement",
+      "valor": 30,
+      "nota": "Desplazamiento de la nube, distinto del periodo base"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no. Las líneas 40-43 usan las Senkou desplazadas desde datos pasados; la chikou, que sí miraría adelante, no se usa (línea 37 comentada)."
+  },
+  "cambios": [
+    "Las marcas de nube alcista y bajista de la librería se expresan como comparación entre Senkou A y B.",
+    "El fichero no declara use_sell_signal, sell_profit_only ni ignore_roi_if_buy_signal: se toman los valores por defecto de IStrategy (salida por señal activa, sin exigir beneficio).",
+    "El RSI calculado en la línea 44 no interviene en ninguna condición.",
+    "El minimal_roi de 1000 (líneas 11-13) supera el máximo del esquema y es inalcanzable: se expresa como sin objetivo."
+  ],
+  "ambiguedades": [],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: indicador Ichimoku de la librería technical con desplazamiento de nube (30) independiente del periodo base (60); es la única pieza que falta.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-ichimoku-senkouspancross-ichimoku-senko.187739dd.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/Ichimoku_SenkouSpanCross/Ichimoku_SenkouSpanCross.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "187739dd87adfdd89dd9720379749cdd10d24b80346524c0c867b052bcacac3c",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:39:43-04:00"
+  }
+}

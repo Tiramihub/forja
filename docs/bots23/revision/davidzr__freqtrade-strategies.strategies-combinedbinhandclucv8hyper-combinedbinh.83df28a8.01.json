@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única referencia temporal es la duración de la operación en custom_stoploss: current_time menos 280 minutos frente a trade.open_date_utc (línea 183). Es una duración, no una hora del día, y está fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 81). Las señales se calculan en populate_buy_trend sobre velas cerradas, sin usar el precio en formación. Las órdenes 'buy' son de tipo 'limit' (línea 88), que es la forma habitual de ejecutar la señal y no una pendiente en un nivel calculado. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Comprobado lo siguiente: el ffill del SSL (línea 47) solo arrastra estados pasados; todos los shift son positivos (líneas 232, 267, 299, 303, 321, 343-344, 371, 392-394); el H1 se une con merge_informative_pair (línea 280); el iloc[-1] de las líneas 187 y 196 está en las salidas personalizadas. repinta = no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de buy_params (líneas 145-154) y sell_params (línea 159) sustituyen a los default de los DecimalParameter en freqtrade y están en el propio fichero; la ficha los usa bien (0,991; 34; 0,029; 0,012; 0,212; 57,29; 0,05; 34,94; 42,66; 45,82; 76,4). Los parámetros sin entrada en buy_params toman su default: dip 0,12/0,28/0,36 (líneas 97-99), buy_volume_1 2,0 (línea 115) y buy_ema_open_mult_1 0,02 (línea 116). buy_dip_threshold_0 (línea 96) no se usa en ninguna condición."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos (spot). lados_fuente = largo es correcto. Los árboles quedan en null con una explicación cierta: es la unión de cinco patrones con piezas fuera de catálogo (Bollinger sobre el precio típico, SSL, volumen frente a su media)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol es null, y la ambigüedad que lo justifica es cierta: la entrada es el OR de cinco bloques (líneas 378-382) con condiciones que no caben en el vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol no hay desplazamientos que comprobar uno a uno. Los periodos citados en la descripción coinciden con el código: BB40 sobre el cierre (línea 243), BB20 sobre el precio típico (línea 250), EMA50 (línea 254), SMA5 (línea 264), SSL de longitud 20 con ATR 14 (líneas 236 y 43), EMA12/26 (líneas 258-259), RSI/MFI 14 (líneas 270-273). La salvedad sobre el shift(16) del H1 va en otras discrepancias."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La primera ambigüedad describe mal la condición de volumen del segundo patrón. El código compara el volumen con la media de 30 velas desplazada 1 vela y multiplicada por 34: volume < volume_mean_slow.shift(1) * 34. La ficha dice que la media está «desplazada por 34».",
+      "gravedad": "media",
+      "fuente_lineas": "255,321"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "El cuarto patrón aplica sma_200_1h.shift(16) sobre el dataframe de 5m ya unido. Ese desplazamiento son 16 velas de 5 minutos (80 minutos), no 16 horas. Sobre una serie H1 rellenada con ffill, la comparación con 80 minutos antes casi siempre compara el mismo valor o el de la hora anterior. La ficha no lo declara y la descripción lo presenta como «SMA(200) ascendente en H1».",
+      "gravedad": "media",
+      "fuente_lineas": "280,344"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción del cuarto patrón omite una condición de entrada: el cierre debe estar más de un 5 % por debajo del mínimo de las aperturas de las últimas 24 velas (buy_min_inc). Además, «casi todos limitan la caída» es inexacto: los cinco patrones aplican los umbrales de caída de 2 y 12 velas, y tres de ellos también el de 144.",
+      "gravedad": "baja",
+      "fuente_lineas": "296-297,316-317,332-334,346-350,363-365"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las PIEZA listadas son correctas. Podría añadirse la comparación de la SMA(200) H1 con un desplazamiento en velas de 5m, que tampoco es una pieza estándar. El veredicto «no» no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "344"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-combinedbinhandclucv8hyper-combinedbinh.83df28a8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:29:33-04:00",
+  "resolucion": null
+}

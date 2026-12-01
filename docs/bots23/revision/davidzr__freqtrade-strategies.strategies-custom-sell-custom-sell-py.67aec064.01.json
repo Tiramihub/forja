@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Se importan datetime, timezone, arrow y time (líneas 3, 23, 25), pero ninguna hora, día ni franja interviene en la entrada (147-159) ni en las salidas (98-127). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La entrada se calcula en populate_buy_trend sobre columnas del dataframe, con process_only_new_candles = True (línea 89), así que freqtrade decide sobre la vela cerrada. La orden de compra 'limit' (línea 33) es la forma de ejecutar de freqtrade, no una pendiente en un nivel de la estrategia. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "qtpylib.keltner_channel (línea 141) usa medias móviles causales y no hay desplazamientos negativos. El iloc[-1] de la línea 102 está en custom_sell y su resultado no se usa. repinta = no y su MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores de la ficha comprobados contra el código: buy_signal_buy6 default True (30), window 17 y atrs 2 (141), timeframe 5m (87), startup 450 (88), stoploss -0.347 (85), ROI 0.034/0.024/0.011/0 en 0/35/92/170 (71-76) y protecciones (42-68). Todos coinciden y no hay buy_params."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo populate_buy_trend genera señales (147-159) y la estrategia no habilita cortos. lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición de la línea 153 es close > keltner_middle, una posición relativa evaluada en cada vela. tipo_senal = estado y el operador 'mayor' (estricto) son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La salida 'mid' corresponde a keltner['mid'] (143), con ventana 17 (141), desplazamiento 0 sobre la vela cerrada y la temporalidad base 5m. La fórmula de qtpylib (media del precio típico) queda declarada en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-custom-sell-custom-sell-py.67aec064.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T17:59:34-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Los únicos datetime son argumentos de firma en confirm_trade_exit y custom_stoploss (líneas 166-168 y 207-208) y no intervienen en ninguna condición. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula vectorizada sobre velas cerradas con process_only_new_candles = True (línea 155), así que ejecucion 'cierre_barra' es correcto. No hay órdenes pendientes: las entradas son señales buy a mercado (líneas 233-267)."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI, HMA de pandas_ta y EWO (líneas 22-28 y 183-202) solo usan datos pasados. El iloc[-1] de la línea 171 lee la última vela analizada dentro de confirm_trade_exit, no una vela futura. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params (líneas 36-56), que son los defaults de los parámetros (líneas 70-94): base_nb_candles_buy 14, low_offset 0.975, ewo_high 2.327, ewo_low -19.988, rsi_buy 69, base_nb_candles_sell 24, high_offset 0.991. También el umbral fijo 35 del rsi_fast (líneas 235 y 261) y fast_ewo/slow_ewo 50/200 (líneas 84-85). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y no hay ninguna señal corta (INTERFACE_VERSION 2, línea 33). lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel, sin cruces (líneas 235-240 y 261-265), así que 'estado' es correcto. Los operadores estrictos '<' y '>' están bien traducidos a menor y mayor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno: rsi_fast es RSI 4 (línea 201) y rsi es RSI 14 (línea 200). ma_buy_14 y ma_sell_24 son EMA (líneas 185 y 189). EWO es (EMA50 − EMA200) / close × 100 sobre el cierre (líneas 24-27 y 197). Todo con desplazamiento 0 sobre la vela recién cerrada y en M5 (línea 152)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.parametros / salidas.otras (custom_stoploss)",
+      "detalle": "Los valores de sell_params que usa la ficha para el custom_stoploss quedan fuera de los rangos que declaran los DecimalParameter: pHSL -0.99 frente al rango -0.2..-0.04, y pPF_1 0.022 y pSL_1 0.021 frente al rango 0.008..0.020. freqtrade los carga igual porque load=True y la carga no comprueba el rango, así que los valores son los efectivos. Aun así, la ficha debió anotarlo en ambiguedades. No afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "51-55,98-105"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategyx1-notanothe.1337e2ef.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:19:54-04:00",
+  "resolucion": null
+}

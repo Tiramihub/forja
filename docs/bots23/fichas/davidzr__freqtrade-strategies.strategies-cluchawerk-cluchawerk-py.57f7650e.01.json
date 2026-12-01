@@ -1,0 +1,207 @@
+{
+  "nombre": "ClucHAwerk (base): caída bajo bandas en Heikin Ashi M1",
+  "descripcion": "Solo largos en M1 sobre velas Heikin Ashi (HA). Exige que el cierre HA de H1 dividido por el de 168 horas antes supere 0,50931, y una de dos ramas. A: banda inferior previa (40, 2 desv. sobre cierre HA) positiva; distancia media-banda y salto del cierre HA mayores que fracciones del cierre; cola inferior menor que una fracción de esa distancia; cierre HA bajo la banda previa y no superior al anterior. B: cierre HA bajo su EMA 50 y bajo 0,0022 veces la banda inferior de Bollinger 20 del precio típico HA (casi imposible con ese factor), y volumen menor que 35 veces la media previa de 30 velas.",
+  "lados_fuente": "largo",
+  "entrada_larga": null,
+  "entrada_corta": null,
+  "tipo_senal": null,
+  "salida": {
+    "fuente_lineas": "36-37,143-149",
+    "descripcion": "Venta por señal si el ratio HA de 168 horas en H1 es menor que 0,95269 y el cierre HA por 1,01283 supera la media de 20 del precio típico HA; además ROI escalonado y trailing.",
+    "parametros": {
+      "sell-bbmiddle-close": 1.01283,
+      "sell-rocr-1h": 0.95269
+    }
+  },
+  "stop": {
+    "fuente_lineas": "52,55-58",
+    "descripcion": "Stop fijo del 2,139 % con trailing.",
+    "parametros": {
+      "stoploss": -0.02139
+    }
+  },
+  "objetivo": {
+    "fuente_lineas": "41-49",
+    "descripcion": "ROI escalonado de 7 tramos.",
+    "parametros": {
+      "0": 0.11054,
+      "2": 0.05569,
+      "10": 0.03055,
+      "16": 0.02311,
+      "82": 0.01267,
+      "238": 0.00301,
+      "480": 0
+    }
+  },
+  "salidas": {
+    "stop": {
+      "tipo": "pct",
+      "valor": 0.02139,
+      "periodo_atr": null,
+      "nivel_largo": null,
+      "nivel_corto": null
+    },
+    "objetivo": {
+      "tipo": "ninguno",
+      "escalones": [],
+      "neto": false,
+      "valor": null,
+      "periodo_atr": null
+    },
+    "trailing": {
+      "pct": 0.09291,
+      "activar_pct": 0.10651,
+      "solo_tras_activar": false
+    },
+    "salida_por_senal": {
+      "arbol_largo": null,
+      "arbol_corto": null,
+      "solo_con_beneficio": false,
+      "margen_pct": 0.0,
+      "ignorar_roi_con_entrada": true
+    },
+    "tiempo_barras": null,
+    "otras": [
+      "ROI de 7 escalones (minutos: fracción) 0: 0.11054; 2: 0.05569; 10: 0.03055; 16: 0.02311; 82: 0.01267; 238: 0.00301; 480: 0; supera el máximo de 6.",
+      "La salida por señal usa la media de 20 velas del precio típico Heikin Ashi, que no cabe en el vocabulario (líneas 94-96 y 143-147)."
+    ]
+  },
+  "filtros": [],
+  "temporalidad": "M1",
+  "clase_activo": "cripto",
+  "simbolos": [],
+  "zona_horaria": null,
+  "ejecucion": "cierre_barra",
+  "parametros": [
+    {
+      "fuente_lineas": "26",
+      "nombre": "bbdelta-close",
+      "valor": 0.01021,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "27",
+      "nombre": "bbdelta-tail",
+      "valor": 0.88118,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "28",
+      "nombre": "close-bblower",
+      "valor": 0.0022,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "29",
+      "nombre": "closedelta-close",
+      "valor": 0.00519,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "30",
+      "nombre": "rocr-1h",
+      "valor": 0.50931,
+      "nota": "buy_params"
+    },
+    {
+      "fuente_lineas": "31",
+      "nombre": "volume",
+      "valor": 35,
+      "nota": "buy_params; multiplicador de la media de volumen"
+    },
+    {
+      "fuente_lineas": "8-12,89",
+      "nombre": "ventana_bollinger_ha_cierre",
+      "valor": 40,
+      "nota": "2 desviaciones, desviación muestral"
+    },
+    {
+      "fuente_lineas": "94",
+      "nombre": "ventana_bollinger_ha_tipico",
+      "valor": 20,
+      "nota": "2 desviaciones"
+    },
+    {
+      "fuente_lineas": "98",
+      "nombre": "ema_slow",
+      "valor": 50,
+      "nota": "sobre cierre HA"
+    },
+    {
+      "fuente_lineas": "99,133",
+      "nombre": "ventana_media_volumen",
+      "valor": 30,
+      "nota": "desplazada una vela"
+    },
+    {
+      "fuente_lineas": "109",
+      "nombre": "rocr_1h_periodo",
+      "valor": 168,
+      "nota": "sobre cierre HA en H1"
+    }
+  ],
+  "rejilla": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "martingala": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "promedia_a_la_baja": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "arbitraje": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "usa_ticks": {
+    "valor": "no",
+    "motivo": ""
+  },
+  "repinta": {
+    "valor": "no",
+    "motivo": "MIRA_FUTURO: no se ve; los desplazamientos son hacia atrás (líneas 92, 123-133), las ventanas no son centradas y el par de H1 se une con merge_informative_pair (línea 111)."
+  },
+  "cambios": [],
+  "ambiguedades": [
+    "Líneas 89-93 y 123-128: Bollinger calculado sobre el cierre Heikin Ashi, no sobre el cierre; no se puede expresar.",
+    "Líneas 94-95 y 132: Bollinger sobre el precio típico Heikin Ashi; no se puede expresar.",
+    "Líneas 98 y 131: EMA sobre el cierre Heikin Ashi; no se puede expresar con la ema del catálogo.",
+    "Líneas 99 y 133: condición de volumen frente a su media, fuera del vocabulario."
+  ],
+  "ambiguedades_resueltas": [],
+  "montable_binaria": {
+    "propuesta": "no",
+    "falta": "fase 23: solo spot",
+    "decision": null,
+    "decidido_por": null
+  },
+  "montable_spot": {
+    "propuesta": "no",
+    "falta": "PIEZA: Bollinger sobre cierre Heikin Ashi con desviación muestral. PIEZA: Bollinger y media sobre precio típico Heikin Ashi. PIEZA: EMA sobre cierre Heikin Ashi. PIEZA: volumen y su media móvil. PIEZA: ROI de más de 6 escalones.",
+    "decision": null,
+    "decidido_por": null
+  },
+  "aviso_inyeccion": null,
+  "version_esquema": 2,
+  "id": "davidzr__freqtrade-strategies.strategies-cluchawerk-cluchawerk-py.57f7650e.01",
+  "fuente": {
+    "repo_id": "davidzr__freqtrade-strategies",
+    "ruta": "strategies/ClucHAwerk/ClucHAwerk.py",
+    "url": "https://github.com/davidzr/freqtrade-strategies",
+    "licencia": "GPL-3.0",
+    "sha256": "57f7650eee2ec4041179843a55ffd4f3c20d55fdceb66146948b2e06455a9ef4",
+    "primer_commit": "2023-11-05T15:22:08Z",
+    "ultimo_commit": "2023-11-05T15:22:08Z",
+    "fecha_publicacion": "2023-11-05T15:22:08Z",
+    "repo_commit": "9623c1f3d8c7f60c8b411010fa26377e6ca99ab9",
+    "licencia_cabecera": null
+  },
+  "procedencia": {
+    "modelo": "claude-code:sonnet",
+    "instruccion_sha256": "ee84e233755211c3022d4371839bb90aa699aff0b63ee6607d59865abbff59da",
+    "fecha": "2026-11-30T08:29:56-04:00"
+  }
+}

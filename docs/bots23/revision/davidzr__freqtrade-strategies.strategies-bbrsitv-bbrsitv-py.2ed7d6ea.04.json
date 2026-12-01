@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal en populate_indicators ni en populate_buy_trend (134-205). zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade sobre velas cerradas de 5m (línea 110), con process_only_new_candles = True (línea 68). No hay órdenes pendientes en un nivel. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y STDDEV de talib sobre el RSI (134, 152-156) y el EWO, que es una diferencia de EMA sobre el cierre (12-17, 187), solo usan la vela actual y las anteriores. No hay shift negativo. repinta = no, con MIRA_FUTURO, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ewo_high 4,85, for_ma_length 11 y for_sigma 2,066 salen del buy_params de BBRSITV2 (316-318). Ese dict es el que carga freqtrade sobre los DecimalParameter/IntParameter, cuyos default (102-107) se evaluaron con el dict del padre. fast_ewo 50 y slow_ewo 200 están en 113-114 y el periodo 14 del RSI en 124. Coinciden todos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay señal 'buy' (190-205) y la estrategia no tiene lado corto (INTERFACE_VERSION 2, sin can_short). lados_fuente = largo y entrada_corta = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La línea 199 es una comparación de nivel rsi < basis − dev·sigma y la 200 es EWO > ewo_high, ambas estrictas y sin cruce. Se marcan en cada vela mientras se cumplen, así que tipo_senal = estado y los operadores menor/mayor son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre (124, 134). EMA y STDDEV de 11 sobre el RSI (152, 155), con el multiplicador 2,066 aplicado a la desviación (199). EWO = (EMA50 − EMA200) / cierre · 100 (16, 187). Todos con desplazamiento 0 en la temporalidad de la estrategia. Las citas de líneas corresponden."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-bbrsitv-bbrsitv-py.2ed7d6ea.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T13:20:33-04:00",
+  "resolucion": null
+}

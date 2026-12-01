@@ -17,6 +17,7 @@ Uso: uv run python docs/catalogo/construir.py
 from __future__ import annotations
 
 import csv
+import gzip
 import json
 import re
 import sqlite3
@@ -58,7 +59,9 @@ def _piloto23() -> dict[str, dict]:
 
 def _muestra23b() -> dict[str, dict]:
     """Lo que dijo la muestra de 40 de freqtrade (fase 23, parte B; esquema 2 y generador nuevo)."""
-    f = DOCS / "bots23" / "muestra40-informe.json"
+    f = DOCS / "bots23" / "informe285.json"  # la lectura entera; si no, la muestra de 40
+    if not f.exists():
+        f = DOCS / "bots23" / "muestra40-informe.json"
     if not f.exists():
         return {}
     out: dict[str, dict] = {}
@@ -92,7 +95,7 @@ def de_bots() -> list[dict]:
                 nombre=r["nombre"], origen=f"{r['fuente']} ({r['plataforma']})", url=r["url"],
                 temporalidad=r.get("temporalidad"), lado="corto y largo" if r.get("corto") == "True" else None,
                 tipo=r["tipo"], licencia=r["licencia"],
-                montable=(muestra[i]["montable"] + " (muestra de 40, fase 23B)") if i in muestra
+                montable=(muestra[i]["montable"] + " (freqtrade leído con el esquema 2, fase 23B)") if i in muestra
                 else (piloto[i]["montable"] + " (piloto de la fase 23)") if i in piloto else "sin revisar",
                 motivo=", ".join(sorted((muestra.get(i) or piloto.get(i) or {}).get("piezas", []))) or None,
                 estado="sin medir",
@@ -483,6 +486,39 @@ def de_campanas() -> list[dict]:
     return [fila(**json.loads(x)) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
+def de_antigravity() -> list[dict]:
+    """Lo que recogió Antigravity en el cerebro (2026-11-29): metadatos, sin código
+    (`exportar_antigravity.py`). Sin revisar en Forja; sus carteras, con sus cifras sin verificar."""
+    f = DOCS / "catalogo" / "antigravity.jsonl.gz"
+    if not f.exists():
+        return []
+    out = []
+    for linea in gzip.decompress(f.read_bytes()).decode("utf-8").splitlines():
+        r = json.loads(linea)
+        if r.get("cartera"):
+            out.append(fila(
+                id=r["id"], coleccion="antigravity: carteras propias", fase="Antigravity 2026-11-24",
+                nombre=r["nombre"], origen="Antigravity (proyecto en el cerebro)", activo=r["activo"],
+                temporalidad=r["temporalidad"], lado=r["lado"], tipo="cartera", montable="no", motivo=r["motivo"],
+                estado="sin medir en Forja (Antigravity dio cifras)", resultado=r["resultado"], veredicto="sin verificar en Forja",
+                ruta=r["ruta"]))  # fmt: skip
+            continue
+        if r["martingala"]:
+            montable = "no (martingala o rejilla, según Antigravity)"
+        elif r["mira_futuro"]:
+            montable = "no (mira el futuro, según Antigravity)"
+        else:
+            montable = "sin revisar"
+        extra = [x for x, si in (("con stop", r["stop"]), ("con objetivo", r["objetivo"])) if si]
+        out.append(fila(
+            id=r["id"], coleccion="antigravity: repos abiertos", fase="Antigravity 2026-11-29",
+            nombre=r["nombre"], origen=r["origen"], url=r["url"], licencia=r["licencia"],
+            temporalidad=r["temporalidad"], tipo=r["plataforma"], montable=montable,
+            motivo="; ".join([f"Antigravity: {r['familia']}, {r['prioridad']}", *extra, *([r["toxica"]] if r.get("toxica") else [])]),
+            estado="sin medir", duplicada=r.get("duplicada"), ruta=r["ruta"]))  # fmt: skip
+    return out
+
+
 def construir() -> list[dict]:
     filas: list[dict] = []
     for f in (
@@ -495,6 +531,7 @@ def construir() -> list[dict]:
         de_rescate,
         de_redes21,
         de_bots,
+        de_antigravity,
     ):
         filas += f()
     filas += [fila(**x) for x in SUELTAS]
