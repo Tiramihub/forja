@@ -79,4 +79,4 @@ se borran: si una se revoca, se escribe otra que la sustituye y se marca la viej
 | [0070](0070-fase-22-stop-y-objetivo-en-nivel.md) | La fase 22: stop y objetivo en un precio y beneficio/riesgo mínimo, para medir la CRT del oro; cierra la fase 21 y cambia su convención 1 |
 | [0071](0071-fase-23-bots-abiertos.md) | La fase 23: medir las estrategias de los bots de código abierto; la escalera pasa a la 24 |
 | [0072](0072-fase-23b-salidas-estructuradas.md) | Fase 23, parte B: las salidas de los autores (ROI escalonado, trailing en %, salida solo con beneficio) y el esquema de fichas 2; cambia ADR-0071 |
-| [0073](0073-dos-veredictos-dinero-propio-y-fondeo.md) | Dos veredictos por estrategia: dinero propio (con el veto de beta) y fondeo (frente a la exposición ciega bajo las reglas del reto); propuesta |
+| [0073](0073-dos-veredictos-dinero-propio-y-fondeo.md) | Dos veredictos por estrategia: dinero propio (con el veto de beta) y fondeo (frente a la exposición ciega bajo las reglas del reto) |

@@ -163,7 +163,10 @@ dos auditores (diseño y hechos) y no se dio por buena. Esta incorpora sus corre
   - operaciones, factor de beneficio con y sin costes, media por operación y Sharpe;
   - el percentil frente a los gemelos y el control de beta;
   - lo que dice el autor y la marca de comparable;
-  - «hyperopt dentro del tramo», si sus parámetros se ajustaron en esos años.
+  - «hyperopt dentro del tramo», si sus parámetros se ajustaron en esos años;
+  - **(ADR-0073)** la beta frente al activo, comprar y mantener en el mismo periodo, el tiempo en el
+    mercado y la parte de la ganancia que explica la deriva. No hay veredicto de fondeo: el cripto no
+    tiene ficha CFD.
 - **Falsos positivos:**
   - se publica cuántas «destacarían» por azar con ese número de pruebas;
   - se agrupan las variantes casi iguales en familias (BinH, Cluc, NFI…) y cuenta la familia.

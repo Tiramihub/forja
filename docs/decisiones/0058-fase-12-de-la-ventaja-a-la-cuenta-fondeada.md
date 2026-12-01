@@ -33,3 +33,7 @@
 - §12 (prop firm) y §15 marcan el cambio.
 - Una probabilidad de pasar calculada sobre datos pasados no es una garantía: el informe lo dice
   una vez.
+
+> **Cambio (ADR-0073, 2026-12-01):** «apta» usa el veredicto de **fondeo**, con su validación
+> calculada por uso. El control de beta y «Contra el azar» son informativos y entran los criterios de
+> ADR-0073. El uso se declara en el registro previo, antes de medir.

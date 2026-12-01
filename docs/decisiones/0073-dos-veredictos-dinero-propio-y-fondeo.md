@@ -1,7 +1,7 @@
 # ADR-0073: dos veredictos por estrategia, dinero propio y fondeo
 
-**Fecha:** 2026-12-01. **Estado:** propuesta. Segunda versión, tras la auditoría de diseño y la de
-hechos. Cambia ADR-0005 y ADR-0058.
+**Fecha:** 2026-12-01. **Estado:** aceptada (Adrián la aprobó el 2026-12-01, con sus cinco decisiones).
+Segunda versión, tras la auditoría de diseño y la de hechos. Cambia ADR-0005 y ADR-0058.
 
 **Contexto.**
 - **ADR-0005 veta** toda estrategia de un solo lado que no gane con t ≥ 2 a «entrar todos los días a la
@@ -73,7 +73,7 @@ hechos. Cambia ADR-0005 y ADR-0058.
     mucho un 5 % de las veces. Hasta que no pase, el veredicto de fondeo no se emite.
   - **Holdout.** El veredicto declarado es el que decide el examen (ADR-0027: una apertura por
     estrategia y activo). La apertura informa de los dos, pero no se repite con el otro.
-- **El veredicto global de §10 se calcula por uso.** En el de fondeo, el control de beta y «Contra el
+- **El veredicto global (§9, punto 10) se calcula por uso.** En el de fondeo, el control de beta y «Contra el
   azar» son informativos y entran los criterios de arriba. Así, «apta» (ADR-0058) y `forja fondeo`
   (ADR-0060) usan el veredicto de fondeo.
 - **Alcance:** solo las reglas de un solo lado. Las referencias de dos lados no cambian: el signo al
@@ -93,7 +93,7 @@ El veredicto de fondeo se estrena en la fase 24, con un activo fondeable que ten
   «que nunca se rompe»: la cambia solo Adrián.
 - **La especificación marca el cambio en:**
   - §9: las viñetas de ADR-0005 y ADR-0055, y la tabla de umbrales, con filas para el fondeo;
-  - §10: el veredicto por uso;
+  - §9, punto 10: el veredicto por uso;
   - §12: el criterio «apta» y `forja fondeo`;
   - §14: la calibración de la deriva plantada en fondeo.
 - **El plan de la fase 23** solo añade las columnas descriptivas. Su umbral de «destaca» no cambia:
@@ -106,7 +106,7 @@ El veredicto de fondeo se estrena en la fase 24, con un activo fondeable que ten
 - **Una regla de fondeo cobra deriva** cuando sus gemelos casi la igualan. El informe lo dice una vez,
   junto a la beta.
 
-## Decisiones de Adrián (propuestas)
+## Decisiones de Adrián (aprobadas el 2026-12-01)
 
 1. **Los dos veredictos** con la referencia de fondeo frente a la exposición ciega bajo las reglas del
    reto, y no frente a cero.
