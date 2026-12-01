@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. El único marco temporal adicional es el informativo de 1h (líneas 123-129), que no es un filtro horario y no interviene en la entrada; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: las señales se calculan sobre velas cerradas y se compara con shift(1) (líneas 363-373). process_only_new_candles=False (línea 68) solo hace que se recalcule en cada iteración sin usar la vela en formación. Las órdenes 'limit' (líneas 79-84) son la forma de ejecutar de freqtrade, no una pendiente en un nivel de la señal. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "merge_informative_pair (línea 129) alinea el 1h sin mirar al futuro y no entra en la señal. Heikin Ashi, las SMA, la TEMA, el RSI y Bollinger (líneas 185, 227, 275, 335-342) solo usan datos pasados, y los únicos shift son positivos (líneas 370 y 389). repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados buy_rsi=30 (línea 60), buy_trend_length=288 (línea 61), sell_rsi=70 (línea 62), RSI 14 por defecto de TA-Lib (línea 185), TEMA 9 (línea 275), Bollinger window=20 y stds=2 sobre precio típico (línea 227) y doble SMA(5) (línea 342). No hay buy_params ni sell_params."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos (líneas 356-393). lados_fuente 'largo' es correcto. entrada_larga es null y la ficha explica que no cabe en el vocabulario, lo cual es cierto (Bollinger sobre precio típico y trend_dir sobre series Heikin Ashi). Declarado."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparador es un evento: crossed_above del RSI sobre 30 (línea 366). Los filtros son estados: trend_dir>0, tema<=bb_middleband y tema>tema.shift(1) (líneas 367-370). tipo_senal null queda justificado por el árbol null. La descripción respeta el '<=' ('no supere')."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre, TEMA(9) sobre el cierre, Bollinger(20, 2) sobre el precio típico usando solo la banda media, SMA(288) de ha_open y de ha_close con doble SMA(5) de la diferencia, y tema.shift(1) como barra anterior. Todo en 5m y coincide con las líneas 185, 227-229, 275, 340-342 y 370."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-samplestrategyv2-samplestrategyv2-py.c0fc5e4a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:23:07-04:00",
+  "resolucion": null
+}

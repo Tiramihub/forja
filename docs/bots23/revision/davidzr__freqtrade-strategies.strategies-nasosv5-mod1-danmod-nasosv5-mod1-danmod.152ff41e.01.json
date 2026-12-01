@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Las únicas temporalidades son '5m', '15m' y '1h' (líneas 118-120), y la de 1h no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles = True (línea 122): las señales se calculan sobre la vela cerrada y se entra a mercado en la siguiente. No hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El par de 15m se une con merge_informative_pair y ffill (líneas 277-278), que solo usa velas M15 cerradas. Todas las ventanas (rolling, EMA, RSI, VWAP) miran hacia atrás. iloc[-1] en confirm_trade_exit (líneas 188 y 200) es la última vela analizada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cotejados con buy_params, sell_params y las constantes (líneas 45-60, 87-88): base_nb_candles 20, low_offset 0.984, low_offset_2 0.901, ewo_high 4.299, ewo_high_2 8.492, ewo_low -8.476, rsi_buy 80, rsi_fast_buy 27, lookback 7, profit_threshold 1.036, high_offset 1.01, fast/slow_ewo 50/200. Las constantes del código también coinciden: rsi<25 (línea 317), tcp>0.04 (línea 299), VWAPB(20,1) (línea 238)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 284-336) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel evaluadas en cada vela (líneas 297-330), sin cruces, así que 'estado' es correcto. Los operadores son estrictos (<, >) como en el código. El veto de la línea 291 (máx < close*1.036 ⇒ buy=0) queda negado como mayor_igual, lo que es correcto y además está declarado en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno contra el código. RSI rápido 5 y RSI 20 (líneas 249-250). ma_buy_20 y ma_sell_20 son EMA(20) (líneas 233 y 236). EWO es (EMA50-EMA200)/low*100 (líneas 24 y 247). tcp_percent_4 es el máximo de apertura de 4 velas (líneas 39-40). Todos los desplazamientos son 0 sobre la vela cerrada. La traducción de las 7 filas M5 a 3 barras M15 es correcta, porque 7 filas con ffill de 3 en 3 abarcan siempre exactamente 3 valores M15; además está declarada en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Las protecciones LowProfitPairs (stop_duration de 60 minutos) y MaxDrawdown (stop_duration_candles 12) aparecen en filtros, pero no figuran como PIEZA en montable_spot.falta. Pausan entradas y alterarían el conjunto de operaciones en un montaje spot si Forja no las soporta. Su stop_duration tampoco está en los parámetros del filtro. No cambia la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "148-163"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-danmod-nasosv5-mod1-danmod.152ff41e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:10:31-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,72 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La clase TrailingBuyStrat (568-689) y la base heredada no usan horas, días ni franjas. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (573). Con esa opción la rama real toma current_price = last_candle['close'] (623-626), la última vela cerrada que entrega freqtrade. 'cierre_barra' es correcto y la conversión a cierre de vela de 5m está en cambios. No hay orden pendiente: la compra se marca con buy=1 en la vela (639)."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "repinta 'no' con MIRA_FUTURO es correcto. iloc[-1] (622) es la última vela cerrada. close_15m llega por merge_informative_pair (330-331) y en 345 solo se le aplica un rolling hacia atrás. expanding, cumcount y el desplazamiento por posición (658-669) solo miran hacia atrás. hull_moving_average (287) no repinta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: trailing_buy_order_enabled = True (571), trailing_buy_offset = 0.005 (572), ventana de 20 velas (672, 675, 679). El stop -0.3 (68), el ROI {'0': 0.4} (64) y el trailing 0.001/0.03 con only_offset (72-74) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "INTERFACE_VERSION 2 (39). Solo hay populate_buy_trend y populate_sell_trend, sin cortos. lados_fuente 'largo' es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol null y tipo_senal null, con una explicación cierta. La entrada real depende de un estado persistente en custom_info: preaviso activo, precio inicial y límite móvil (628-648). No cabe en el vocabulario. Declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol null justificado no hay periodos que contrastar. La ventana de 20 velas (675) y el offset del 0,5 % (636, 671) están bien recogidos. Que la rama histórica use close_5m, que no existe, y dataframe.log (667, 681) está declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal",
+      "detalle": "Queda en null aunque use_sell_signal = True (116) y la señal de venta de la base es concreta: dos ramas OR con sma_9, ma_sell_20*high_offset_2, rsi>50, rsi_fast>rsi_slow, y close<hma_50 con ma_sell_20*high_offset. Esa señal se puede describir y cambia lo que se mediría en la salida. Solo se menciona en otras. Tampoco aparecen solo_con_beneficio (sell_profit_only = False), margen_pct (sell_profit_offset = 0.01) ni ignorar_roi_con_entrada (False).",
+      "gravedad": "media",
+      "fuente_lineas": "116-119, 391-417"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "Aparece el veto de confirm_trade_exit por hma_50/ema_100, pero falta el veto por deslizamiento: hasta 3 reintentos si rate/close-1 < -0.02. Ese veto retrasa cualquier salida, no solo la salida por señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "153-156, 219-236"
+    },
+    {
+      "campo": "descripcion / parametros",
+      "detalle": "El preaviso es la señal de la base: tres ramas ewo1, ewo2 y ewolow con su veto close_15m.rolling(7).max() < close*1.036, que usa la temporalidad informativa de 15m. La ficha no cita las líneas de esas reglas ni sus parámetros, y no menciona la dependencia de 15m. No cambia el veredicto, porque la entrada sigue sin poder montarse.",
+      "gravedad": "baja",
+      "fuente_lineas": "42-53, 329-331, 338-389"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "En la rama real no hay límite temporal. Si el precio sigue por encima del precio del preaviso, la persecución queda activa indefinidamente (solo se registra 'price to high'). La ventana de 20 velas existe solo en la rama histórica. La ficha no aclara esta diferencia.",
+      "gravedad": "baja",
+      "fuente_lineas": "647-648, 675"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.05",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:11:31-04:00",
+  "resolucion": null
+}

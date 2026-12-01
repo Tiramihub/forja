@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna parte (líneas 1-124), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia es de freqtrade con process_only_new_candles = True (línea 25) y la señal se calcula en populate_buy_trend sobre velas cerradas (líneas 82-89), sin órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los suelos usan shift() y shift(2) con la vela actual (líneas 103-104), el relleno es ffill hacia delante (líneas 105-106) y el bucle de divergencia solo usa desplazamientos positivos (líneas 111-122). Nada mira el futuro, así que repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con su línea: RSI timeperiod=14 (línea 75), umbral rsi < 30 (línea 86), range(2, 15) da distancias de 2 a 14 (línea 111), startup_candle_count = 200 (línea 24) y timeframe '5m' (línea 23)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 82-89); populate_sell_trend no marca nada (líneas 93-94) y no hay cortos. lados_fuente 'largo' es correcto. El árbol largo queda en null con una explicación cierta en ambiguedades (estado arrastrado con ffill y bucle de distancias)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la ficha justifica de forma veraz que la condición no cabe en el vocabulario (líneas 101-122). Los operadores que describe la ficha coinciden con el código: lt, gt, le y rsi < 30 estricto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados uno por uno: suelo con shift(1) <= shift(2) y actual >= shift(1), valor guardado = close.shift() (línea 103), igual para el RSI (línea 104); divergencia con shift(i), i de 2 a 14, más le con shift(1) y los intermedios ii de 1 a i-1 (líneas 111-121). Todo coincide con la descripción, y el árbol null está justificado."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-div-v1-div-v1-py.7f0c460c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T17:59:57-04:00",
+  "resolucion": null
+}

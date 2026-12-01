@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 84-118). Que zona_horaria sea null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula en populate_buy_trend sobre el dataframe de velas (líneas 98-105). freqtrade descarta por defecto la vela en formación, así que process_only_new_candles=False (línea 41) solo recalcula y no cambia la barra que decide. Las órdenes 'limit' (línea 53) son la forma de ejecutar de freqtrade y no esconden ninguna pendiente en un nivel propio. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan ta.RSI y ta.STOCH, ambos causales (líneas 86-91), sin shift negativo ni datos futuros. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los parámetros coinciden con el código: RSI 14 (por defecto de TA-Lib, línea 86), STOCH 5/3/3 con medias simples (por defecto de TA-Lib, línea 89), umbrales 48/79/77 (líneas 100-102 y 112-114) y precio mínimo 0.0000015 (línea 96)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo genera la columna 'buy' (línea 105) y no hay lado corto. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones de nivel '>' que se mantienen mientras duren (líneas 100-103), sin cruces. 'estado' y 'mayor' son correctos, y en la salida 'menor' corresponde a '<' (líneas 112-114)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre, y slowd y slowk de STOCH(5,3,3) asignados a la salida correcta (líneas 90-91). Desplazamiento 0 sobre la vela cerrada y temporalidad la del timeframe '15m' (línea 38)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "temporalidad",
+      "detalle": "El nombre de la clase ('M21h') y el docstring ('Optimized for ... 1h') apuntan a 1h, pero el código fija timeframe = '15m'. La ficha sigue al código, que es lo correcto, pero podía haber anotado la contradicción en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "8,16,38"
+    },
+    {
+      "campo": "entrada_larga.args[*].b.fuente_lineas",
+      "detalle": "Las constantes 48, 79 y 77 llevan fuente_lineas null, aunque están en las líneas 100-102 (y 112-114 en la salida).",
+      "gravedad": "baja",
+      "fuente_lineas": "100-102,112-114"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-frostauram21hstrategy-frostauram21hstra.e62e9419.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:03:33-04:00",
+  "resolucion": null
+}

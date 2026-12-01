@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única medida temporal es trade_dur en custom_stoploss (línea 3036), que solo cuenta con cstp_bail_how 'time'/'any'. El valor por defecto es 'roc' (línea 623), así que no afecta. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan en populate_buy_trend sobre el dataframe analizado de 5m. Freqtrade descarta la vela incompleta, y el 1h entra con merge_informative_pair (líneas 2010 y 2024), alineado a horas cerradas. process_only_new_candles=False (línea 633) solo repite el cálculo, no cambia la barra que decide. Las órdenes 'limit' de compra (línea 648) se ponen al precio de libro, no en un nivel pendiente. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada no usa datos futuros: el HA suavizado, Hansen (shift(2)), bbw_expansion con ventana rodante, finta y talib miran solo hacia atrás, y la alineación con 1h se hace con merge_informative_pair. Las lecturas .loc[current_time] del stop y del ROI dinámico (líneas 3043 y 3074-3076) toman en backtest la fila de la vela simulada, que ya incluye su cierre. La ficha lo recoge en MIRA_FUTURO con 'duda', y esa marca es defendible."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "La segunda definición de buy_params (línea 693) y la de sell_params (línea 723) pisan a las primeras, como dice la ficha. Revisé uno por uno contra las líneas 1195-1338 todos los defaults: dip 1-12, pump y pull 1-9, condiciones 1-24 y EWO 50/200 (línea 1959). También stoploss -0.299 (líneas 585 y 627), ROI (577-582), trailing (588-591) y cstp_threshold/cstp_bail_roc -0.03 (622 y 624). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' y 'sell', sin cortos (líneas 2090, 2906, 2995 y 3025). lados_fuente 'largo' con árboles null y explicación correcta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la explicación es cierta: la entrada mezcla estados (comparaciones de niveles) con un evento (crossed_above de DMI, línea 2069) dentro de un O de 25 ramas con piezas fuera del vocabulario. Por tanto tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null con explicación cierta. Comprobé los periodos y desplazamientos citados: ventanas de caída 1/2/12/144 (líneas 1968-1971), HA suavizado con EMA 4 (línea 1778), Hansen 6 (línea 1782), BB20 sobre precio típico (líneas 1935 y 1765), EWO 50/200 y CMF 20 en 1h (línea 1844). Coinciden con lo descrito."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La ficha presenta el VFI de 1h negativo como requisito común de la señal CryptoFrog. Por precedencia de operadores (& se evalúa antes que |), 'vfi < 0' y 'volume > 0' solo se aplican a la tercera rama (DMI cruzado bajo banda o SQZMI con fastd). Las ramas de expansión de bandas y de sobreventa con SAR/estocásticos no exigen VFI negativo.",
+      "gravedad": "media",
+      "fuente_lineas": "2044-2088"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA 'MFI y DMI según finta' es inexacta para el MFI. El 'mfi' de 1h de finta (línea 1787) queda sobrescrito por ta.MFI de 5m en normal_tf_indicators (línea 1956), y es ese el que usan CryptoFrog y las condiciones NFI. Lo mismo ocurre con 'bb_lowerband': la rama de DMI usa la BB20 de 5m con 2 desviaciones (líneas 1935-1938), no la de 1h con 1 desviación (línea 1765). Solo el DMI sigue siendo de finta en 1h.",
+      "gravedad": "media",
+      "fuente_lineas": "1765,1787,1935-1938,1956,2049,2063,2071"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "No se enumeran las protecciones activas por defecto en cada condición (ema_fast/ema_slow, close_above_ema, sma200_rising, safe_dips/safe_pump con su tipo y periodo), y forman parte de la entrada. Ejemplo: la condición 1 por defecto exige ema_26 > ema_200, ema_100_1h > ema_200_1h, close > ema_200, sma_200 creciente en 36 velas, safe_dips normal y safe_pump 36 loose. La ficha solo dice 'usa su default'. Algunos defaults ('24', '72') no están entre las opciones del parámetro categórico.",
+      "gravedad": "baja",
+      "fuente_lineas": "738-1192"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-cryptofrognfiho1a-cryptofrognfiho1a-py.5c97e4fa.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:00:11-04:00",
+  "resolucion": null
+}

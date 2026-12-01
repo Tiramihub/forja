@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. No hay TimeCurrent, hour, weekday ni tz_convert, así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con populate_buy_trend vectorizado y process_only_new_candles = True (línea 104). La señal se calcula sobre velas cerradas. No hay órdenes pendientes ni precio de tick en la condición, así que `cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa EMA de TA-Lib (líneas 32-33, 134, 138) y RSI(14) (línea 144), todos causales. No hay shift negativo. El par informativo de 1h (líneas 116-128) se declara pero no se fusiona ni se usa. `repinta: no` con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "La ficha describe la subclase SMAOffsetProtectOptV1_1. Sus buy_params (líneas 203-207: 5, 3.944, -12.07, 0.987, 69) y sell_params (líneas 212-213: 53, 1.044) coinciden con la ficha. freqtrade aplica los buy_params/sell_params de la clase cargada sobre los parámetros heredados (líneas 69-85), y todos esos valores caen dentro de los rangos. fast_ewo=50 y slow_ewo=200 (líneas 79-80) y RSI 14 (línea 144) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (líneas 169-172) y no hay can_short ni short. `lados_fuente: largo` con `entrada_corta: null` es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son posiciones relativas que se mantienen (close < ma*offset, EWO > / < umbral, rsi < umbral), sin cruces. `tipo_senal: estado` es correcto. Los operadores son estrictos en el código (<, > en las líneas 153-155 y 162-163) y la ficha usa `menor`/`mayor`. La estructura Y(descuento, O(Y(EWO>alto, RSI<umbral), EWO<bajo)) equivale a la disyunción de las líneas 151-172."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobado uno por uno: la EMA de compra tiene periodo base_nb_candles_buy=5 sobre el cierre (líneas 134 y 153). El EWO es (EMA50-EMA200)/close*100 (líneas 30-35 y 141), con los argumentos fast/slow en el orden correcto. El RSI es de periodo 14 (línea 144). Todo va con desplazamiento 0 sobre la vela cerrada y en la temporalidad única de 5m (línea 101)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Los valores de la subclase dependen de que freqtrade sobrescriba los defaults de IntParameter/DecimalParameter con los buy_params/sell_params de la subclase. Esos defaults se fijaron en la clase base con 16, 5.672, -19.931, 0.973, 59, 20 y 1.010. Es el comportamiento estándar de freqtrade, pero convendría dejarlo dicho.",
+      "gravedad": "baja",
+      "fuente_lineas": "41-53,69-85,202-214"
+    },
+    {
+      "campo": "cambios",
+      "detalle": "La ficha no menciona que se declara un timeframe informativo de 1h que no se usa en ninguna regla. No afecta a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "102,116-128"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1-kkeue-20210619-sm.c249346c.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:43-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay TimeCurrent, datetime en las condiciones ni constantes horarias. La línea 12 importa datetime pero no se usa en la lógica. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre el dataframe, con process_only_new_candles = True (línea 101). Decide al cierre de la vela y no hay órdenes pendientes en niveles: order_time_in_force gtc (92-95) es solo el tiempo de vigencia de la orden. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son EMA, SMA, RSI y Hull de qtpylib (117-133), todos causales. No hay shift negativo. resample_to_interval y resampled_merge (línea 11) se importan pero no se usan. repinta no, con MIRA_FUTURO justificado, es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params (20-33) y las líneas 59-77: base_nb_candles_buy 14, low_offset 0.975, ewo_high 2.327, ewo_low -19.988, rsi_buy 69, base_nb_candles_sell 24, high_offset 0.991, high_offset_2 0.997. fast_ewo 50 y slow_ewo 200 (71-72). El umbral 35 del RSI rápido está fijo en 144 y 159. Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (138-174) y populate_sell_trend como salida (176-203), con INTERFACE_VERSION 2 y sin cortos. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son niveles: rsi_fast<35, close<ema*offset y EWO frente a umbrales. buy=1 se marca en cada vela en que se cumplen (169-172), sin cruces, así que es un estado. Las desigualdades estrictas < y > están bien recogidas como menor y mayor. La factorización (A y B y C y (D o E)) equivale al OR de las dos ramas de 141-153 y 155-166."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI 4 (132), RSI 14 (131), EMA base_nb_candles_buy=14 (117), EMA base_nb_candles_sell=24 (121). EWO = (EMA50-EMA200)/close*100 (35-40, 128), con ta.EMA sobre el cierre por defecto. Todos con desplazamiento 0 en la vela cerrada y en 5m (línea 98). Las citas de líneas de cada nodo corresponden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta / salidas.salida_por_senal (hma_50)",
+      "detalle": "qtpylib.hull_moving_average (línea 123) es la fórmula estándar de Hull: WMA(2·WMA(n/2) − WMA(n), √n), con los tamaños truncados a entero. La ficha la declara fuera de catálogo y la da como única PIEZA que falta, sin justificar en qué difiere de la hma del catálogo. Si la hma del catálogo usa la misma fórmula y el mismo truncado, el nodo debería ir con nombre hma, en_catalogo true y periodo 50, y montable_spot podría pasar a sí. Debió razonarse o ponerse en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "123"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-elliotv8-original-elliotv8-original-py.28e161fa.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:01:46-04:00",
+  "resolucion": null
+}

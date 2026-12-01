@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con las velas de timeframe '4h' (línea 538), así que `zona_horaria` en null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada. populate_buy_trend (líneas 550-602) marca 'buy' sobre velas cerradas y no hay órdenes pendientes ni precios del tick. `ejecucion` cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "normalize (líneas 251-253) reescala con df.min() y df.max() de toda la serie cargada, y se aplica a cada SMA en la línea 290. Eso mira el futuro. La marca repinta 'si' con MIRA_FUTURO y citas 251-253 y 282-300 es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con su línea de buy_params: SMA-15 (456), SMA-5 (453), <R (459), 0.2 (462), SMA-100 (457), > (460), SMA-12 (454), SMA-110 (458), > (461), SMA-5 (455). También stoploss -1 (536) y timeframe 4h (538). Las líneas 463 y 464 (buy_real_num1 0.5 y buy_real_num2 1.0) no se usan con el operador '>' (líneas 337-340), así que omitirlas no cambia la entrada."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (línea 598) y no hay lado corto, así que lados_fuente 'largo' es correcto. Los árboles están en null y la ficha explica en `ambiguedades` que la normalización sobre toda la serie no cabe en el vocabulario. La explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones de entrada son estados: '<R' en la línea 373 y '>' en la línea 339. `tipo_senal` en null está justificado por el árbol null declarado en `ambiguedades`."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los periodos 15, 100, 12, 110 y 5 salen de los nombres de los genes, y ta.SMA recibe timeperiod en la línea 288. No hay desplazamientos. La SMA-5 que se calcula como crossed_indicator0 se reutiliza en la condición 2 (línea 270), y la ficha lo describe bien. Con el árbol null declarado, la comprobación es ok."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-godstranew40-godstranew40-py.025eaa29.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:04:30-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo declara timeframe '5m' (línea 22). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_buy_trend sobre velas cerradas (líneas 70-76) y la condición no usa precios en formación. order_types 'limit' (línea 40) es la orden de entrada normal de freqtrade, no una pendiente en un nivel. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan tenkan, kijun, senkou_a/b y cloud_red (líneas 56-62, 72-74). En technical los spans se desplazan hacia delante (shift positivo), así que usan datos pasados. La chikou (shift negativo) no se usa. repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ichimoku(dataframe) se llama sin argumentos (línea 56), así que valen los valores por defecto de technical: 9, 26 y 52. stoploss -0.1 (línea 19) y timeframe '5m' (línea 22) coinciden. El desplazamiento de la nube (26 por defecto en technical) no figura como parámetro, pero cambios declara que viene de la librería."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (líneas 66-78) y no hay lógica corta. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las líneas 72-73 piden tenkan<kijun en la vela anterior y tenkan>kijun en la actual: es un cruce, un evento. La diferencia entre la desigualdad estricta y cruza_arriba está declarada en cambios. El filtro cloud_red==True (línea 74) es un estado y está bien expresado como 'mayor' (span B > span A, definición de technical)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamiento 0 en la vela actual y cruce contra la anterior (shift(1), líneas 72-73). Salidas tenkan (línea 57), kijun (línea 58), nube_b = senkou_b (línea 60) y nube_a = senkou_a (línea 59) en el orden correcto para cloud_red. Temporalidad única M5. El desplazamiento interno de los spans está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La ficha considera dudoso el efecto del indexador vacío de populate_sell_trend, pero lo deja solo en salidas.otras y en montable_spot.falta. Al ser una duda sobre el código, debía figurar también en ambiguedades, que está vacío.",
+      "gravedad": "baja",
+      "fuente_lineas": "84-87"
+    },
+    {
+      "campo": "montable_spot",
+      "detalle": "En pandas, una tupla vacía es list-like y como indexador de filas selecciona cero filas. Con toda probabilidad, dataframe.loc[(), 'sell'] = 1 no marca ninguna vela (como mucho crea la columna con NaN), y la salida por señal nunca se dispara. Si es así, la estrategia queda reducida a stop, ROI y trailing, todos expresables, y la PIEZA declarada no haría falta. No es seguro, porque depende de la versión de pandas, pero el 'no' podría ser demasiado conservador y conviene que lo decida una persona.",
+      "gravedad": "media",
+      "fuente_lineas": "84-87"
+    },
+    {
+      "campo": "salidas.salida_por_senal",
+      "detalle": "Con salida_por_senal null se pierden en campos estructurados use_sell_signal=True y sell_profit_only=True (líneas 34-35) e ignore_roi_if_buy_signal=False (línea 36). Solo quedan como texto en otras. Si se resuelve la condición vacía, solo_con_beneficio debería ser true e ignorar_roi_con_entrada false.",
+      "gravedad": "baja",
+      "fuente_lineas": "34-36"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-ichimoku-py.377b0bc3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:05:29-04:00",
+  "resolucion": null
+}

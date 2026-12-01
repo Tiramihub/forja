@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ninguna condición (líneas 43-94), y la ficha deja zona_horaria en null, que es lo correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend sobre el dataframe de velas (líneas 54-71), que se evalúa con la vela cerrada. No hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El RSI de talib (línea 44) y bollinger_bands de qtpylib sobre typical_price (línea 47) usan ventanas móviles hacia atrás, sin desplazamientos negativos. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: RSI 14 (l.44), umbral 40 (l.67), BB 20/2 (l.47), stoploss -0.32745 (l.38), trailing 0.0102 (l.34), offset 0.03701 (l.35) y ROI 0.11078/0.06816/0.02844/0 en 0/33/68/165 min (l.25-30)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (l.69) y no hay can_short. lados_fuente 'largo' es correcto. Ambos árboles quedan en null con una explicación cierta (Bollinger sobre precio típico, l.47; declarado en ambiguedades)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación cierta y declarada. La condición del código (l.64, l.67) es un estado con '<' estricto, y la descripción de la ficha lo recoge bien."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y está declarado. Los periodos descritos (RSI 14, BB 20 con 2 desviaciones sobre typical_price, banda inferior para la entrada y superior para la salida, l.47-50, 64, 83) coinciden con el código en la vela actual y en M5 (l.41)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-dd-dd-py.e952577e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T17:59:43-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "No hay filtros de hora, día ni franja. Las únicas referencias temporales son duraciones: en custom_sell se compara current_time - timedelta con trade.open_date_utc (líneas 1490-1496 y 1533), y eso queda fuera de la entrada. Por tanto, zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 141), y populate_buy_trend calcula la señal sobre velas cerradas de 5m. La compra usa orden limit (línea 153), que es la entrada normal de freqtrade y no un nivel pendiente oculto. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Revisé los indicadores uno a uno y todos miran hacia atrás: rolling, shift positivos, EMA/SMA/RSI/MFI de talib, zema, chopiness, CMF con rolling y EWO. La fusión de H1 usa merge_informative_pair (línea 1817), que alinea las velas sin mirar el futuro. En custom_sell, iloc[-1] (línea 1376) es la última vela analizada. repinta = no con MIRA_FUTURO: no se ve es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra su línea: timeframe 5m (137) e inf_1h 1h (138). base_nb_candles_buy 28 (348) y base_nb_candles_sell 34 (373) vienen de buy_params/sell_params, que están en el propio código y se cargan en tiempo de ejecución. ewo_low -19.71 (354) y ewo_high 3.209 (353), igual. low_offset 0.958 y high_offset 1.012 (65-84) quedan fijados en ma_map al definirse la clase (líneas 100-126), así que los valores de buy_params y sell_params no se aplican; la ficha lo explica bien. EWO 50/200 está fijo en la línea 1770."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend con INTERFACE_VERSION 2, sin lado corto. lados_fuente = largo es correcto. entrada_larga es null y la ficha justifica en ambiguedades por qué no cabe en el vocabulario; la justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no se puede escribir, y está declarado en ambiguedades. Lo que se explica es cierto: la señal es la unión (O) de 30 ramas (líneas 2686-2690), varias con operandos fuera del vocabulario."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados: las medias desplazadas usan base_nb_candles_buy = 28 sobre close (líneas 1805-1807) con multiplicador 0.958. EWO usa EMA 50 y EMA 200, dividido por close y multiplicado por 100 (líneas 2792-2797). Bollinger de 20 sobre precio típico (1743) y de 40 sobre close (1735). ZEMA 61 (1779), chop 14 (1776), CMF de H1 con n = 20 (1660). Como el árbol es null y las rarezas están declaradas, no hay desplazamientos que contrastar nodo a nodo."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA no dice si caben dos elementos que intervienen en casi todas las ramas: el EWO (diferencia de EMAs normalizada por close ×100) y las protecciones safe_dips/safe_pump. Estas protecciones usan máximos rodantes de open, mínimos rodantes de close y cocientes (top_percent_change, range_percent_change, range_maxgap_adjusted frente a range_height). El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "1538-1622,1770,1782-1797,2792-2797"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se menciona que sell_condition_5_enable está definido pero no se usa en populate_sell_trend. Tampoco que el umbral de la salida por medias es el high_offset por defecto, 1.012, capturado en ma_map, con 34 velas; el high_offset_t3 = 0.999 de sell_params no se aplica. Es una imprecisión menor y no cambia lo que se mediría.",
+      "gravedad": "baja",
+      "fuente_lineas": "373-378,1147,2694-2788"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi7moho-nfi7moho-py.fd4b8fbc.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:16:35-04:00",
+  "resolucion": null
+}

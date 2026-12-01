@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Los únicos tiempos del código son duraciones de la operación, en custom_stoploss (línea 1147, desactivado por la línea 64) y en min_roi_reached (línea 1221). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 71) y las señales se calculan en populate_buy_trend sobre el dataframe por vela, así que se decide al cierre. Las órdenes 'limit' (líneas 86-92) son el tipo de orden de freqtrade, no una pendiente en un nivel calculado. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El Heikin Ashi recursivo (327-328), el hhopen con shift(2) (350), bbw_expansion con rolling(4) (399), los rolling de dips y pumps y los ffill (595, 609, 1315) son causales. H1 se une con merge_informative_pair. No se ve uso de datos futuros: repinta = no y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé uno a uno los defaults de las líneas 153-263 y todos coinciden: dips 1-8, pump y pump_pull 1-6 y las condiciones 1-17. Incluye la nota de que la condición 7 usa buy_volume_6 (línea 745). Las 17 condiciones están activas (96-116 y 134-150)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (líneas 946-1008), sin lógica de cortos. lados_fuente = largo es correcto. Los árboles en null están justificados en ambiguedades: la entrada es la unión de 17 condiciones más el bloque Frog con indicadores fuera de vocabulario, y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol en null con explicación cierta, así que tipo_senal null es aceptable. La señal mezcla estados (casi todas las condiciones) con un evento: el crossed_above de DMI en la línea 987."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol en null y justificado. Los periodos que la ficha cita son correctos: Bollinger 20 sobre precio típico en M5 (521), Alligator SMA 5/8/13 suavizadas con rolling 3/5/8 (548-553) y la mezcla de temporalidades por el renombrado (593-598, 612). Esta mezcla deja en H1 SAR, STOCHF, StochRSI, DMI, SQZMI, VFI, Heikin Ashi y Hansen, y en M5 MFI, RSI y Bollinger, que normal_tf_indicators sobrescribe."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La lista de columnas de H1 del bloque adicional no menciona bb_width ni bbw_expansion. Ambas se calculan en H1 sobre una Bollinger de 20 con stds=1 (líneas 389, 398-399) y llegan a M5 por el renombrado, mientras que bb_lowerband queda en M5 con stds=2. Leída así, la frase 'Bollinger son de M5' puede inducir a creer que la expansión es de M5.",
+      "gravedad": "baja",
+      "fuente_lineas": "389,398-399,593-598,521-524"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "No se recogen las constantes del bloque Frog: mfi<20 y <30, dmi_minus>30, srsi_d<30, fastd<23 y <20, vfi<0, mult=1.1 y ventana 4 de bbw_expansion, suavizado HA 4, Hansen 6, StochRSI 14/3/3. Con el árbol en null y montable en no, no cambia ningún veredicto.",
+      "gravedad": "baja",
+      "fuente_lineas": "360-370,380-389,402-422,964-1003"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA está incompleta. Faltan las protecciones de caída y de subida, que son cocientes con máximos y mínimos rodantes de open y close (559-567, 501-507). Faltan también el incremento mínimo sobre open.rolling(36).min() (629, 830), el EWO como diferencia de EMA 50/200 normalizada (1279-1284), el StochRSI calculado a mano (384-386) y la unión de la temporalidad H1 con ffill (595, 609). El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "384-386,501-507,559-567,595,609,629,1279-1284"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi4frog-nfi4frog-py.870a99e6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:15:07-04:00",
+  "resolucion": null
+}

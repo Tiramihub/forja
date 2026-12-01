@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con medias simples sobre las velas (líneas 198-204 y 279-320), así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con columnas vectorizadas sobre velas cerradas y timeframe 5m (línea 113). No usa precio en tiempo real ni órdenes pendientes. `process_only_new_candles = False` (línea 115) solo hace que se recalcule más a menudo. `cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "`Normalizer` (líneas 327-329) reescala con `df.min()` y `df.max()` de toda la columna, velas futuras incluidas. Las tres condiciones de compra lo usan (líneas 307-308 y 316-317 con los operadores de las líneas 39, 44 y 49). La marca `repinta: si` y su `MIRA_FUTURO` son correctas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los doce valores de `parametros` coinciden con `buy_params` (líneas 37-50), que son los default de los CategoricalParameter y DecimalParameter (líneas 163-176). La nota de que `buy_2_indicator_sec = 6` no se usa es cierta: `normalized_smaller_n` solo lee indicator_1 (línea 308)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 241) y no existe lógica de corto. `lados_fuente: largo` es correcto. La entrada larga está en null con una explicación que es cierta, y la corta está en null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ficha explica por qué no cabe en el vocabulario: la normalización usa toda la serie. La explicación es cierta (líneas 316-317 y 327-329), así que `tipo_senal: null` es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Hay árbol nulo con justificación cierta. En la descripción, los periodos de compra coinciden con el código: 5/110 < 0,3, 5 < 0,5 y 55/100 < 0,9 (líneas 37-50). En la salida, 50 == 15, cruce al alza de 50 sobre 110 y 110 <= 5 (líneas 55-67, 283-293), todo a desplazamiento 0."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-hyperstra-gsn-smaonly-hyperstra-gsn-sma.d9254aa6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:04:43-04:00",
+  "resolucion": null
+}

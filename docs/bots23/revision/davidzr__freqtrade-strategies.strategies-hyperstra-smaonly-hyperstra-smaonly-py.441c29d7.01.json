@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m (línea 114) y medias simples. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre velas cerradas (populate_buy_trend, líneas 207-243), sin órdenes pendientes. process_only_new_candles=False (línea 116) solo repite el cálculo sobre el mismo dataframe, así que ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Normalizer (líneas 328-330) usa df.min() y df.max() de toda la serie cargada. Las condiciones de compra la invocan con 'normalized_smaller_n' (línea 309) y 'normalized_devided_smaller_n' (línea 318), así que mira el futuro. La marca repinta='si' con MIRA_FUTURO es correcta y cita bien las líneas."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params (líneas 38-51) y sell_params (líneas 56-68): 5/110/0.3, 5/6/0.5, 55/100/0.9, 50/15 equal, 50/110 cross_above, 110/5 below. Coinciden. También coinciden stoploss -0.05 (línea 81) y ROI (líneas 73-78)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend (INTERFACE_VERSION 2, sin cortos), luego lados_fuente='largo' es correcto. El árbol de entrada es null y la explicación es cierta: la normalización sobre toda la serie no cabe en el vocabulario (declarado en ambiguedades)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null porque el árbol de entrada no se escribe, y el motivo declarado en ambiguedades es cierto. Las tres condiciones de compra son estados con '<' estricto (líneas 309 y 318), como dice la descripción."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA del cierre calculadas con abstract.SMA (líneas 27 y 203) para los periodos 5, 55, 100 y 110 de la entrada. La descripción recoge bien la división de normalizadas para 5/110 y 55/100 y la normalizada sola para 5. buy_2_indicator_sec=6 no se usa con normalized_smaller_n (línea 309), como anota la ficha. Desplazamiento 0 y temporalidad M5 son correctos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal.margen_pct",
+      "detalle": "margen_pct=0.01 sale de sell_profit_offset (línea 120), pero ese margen solo actúa si sell_profit_only es True, y aquí es False (línea 119). No tiene efecto. Convendría ponerlo a null o anotar que no aplica.",
+      "gravedad": "baja",
+      "fuente_lineas": "119-120"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo (nodos indicador)",
+      "detalle": "Los nodos de indicador llevan fuente_lineas null. El cálculo de las SMA está en las líneas 27 y 203 y podría citarse.",
+      "gravedad": "baja",
+      "fuente_lineas": "27,202-203"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-hyperstra-smaonly-hyperstra-smaonly-py.441c29d7.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:04:54-04:00",
+  "resolucion": null
+}

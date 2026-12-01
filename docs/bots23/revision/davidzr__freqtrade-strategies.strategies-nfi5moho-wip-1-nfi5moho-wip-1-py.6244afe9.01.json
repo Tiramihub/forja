@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. current_time solo aparece en la firma de custom_sell (línea 493) y no se usa. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan sobre el dataframe de velas cerradas con process_only_new_candles = True (línea 229) y populate_buy_trend (líneas 664-1087). Las órdenes 'limit' de las líneas 52-58 son el tipo de orden de freqtrade, no una pendiente en un nivel. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los desplazamientos son positivos (586, 608, 639, 672, 717, 1026), las ventanas rolling miran hacia atrás y el 1h se une con merge_informative_pair (656). El iloc[-1] de la línea 496 está en custom_sell y es la última vela cerrada. EWO (1189-1194) y chopiness solo usan el pasado. repinta no con su MIRA_FUTURO es correcto y las líneas citadas coinciden."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "En buy_params, el literal de triple comilla (88-99) se concatena con la clave de la línea 100, así que base_nb_candles_buy se queda en el valor por defecto 20 (152). low_offset_* vale 0.958 porque ma_map lee .value al definir la clase (190-212). ewo_low -11.101 y ewo_high 3.319 se cargan de buy_params (103-104) y están dentro de rango. fast_ewo 50 y slow_ewo 200 (181-184), buy_rsi_1h_min_19 65.3 (102) y buy_chop_min_19 58.2 (101) coinciden. Las 21 condiciones están activas (65-85)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (1082-1085), no hay cortos ni can_short. lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ficha explica por qué: hay condiciones sobre el volumen (695, 738, 788, 809, 827, 848, 887, 907, 925, 966, 982, 1006, 1044, 1061) y Bollinger sobre precio típico (590-593) que no caben en el vocabulario. Las líneas citadas son exactas y lo explicado es cierto, así que tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árbol null justificado. Lo que se describe es correcto: medias de 20 velas (645, 152), EWO(50,200) calculado con EMA (614, 1191-1192), comparación estricta con ewo_low y ewo_high (1075-1076) y cierre estrictamente bajo la media desplazada (1073)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras / solo_con_beneficio",
+      "detalle": "sell_profit_only = True (línea 233) no queda recogido como solo_con_beneficio. En freqtrade, custom_sell se evalúa dentro de la misma rama que sell_profit_only y además solo cuando no hay señal de compra. Por eso la salida en pérdida 'signal_stoploss_u_1' (535-536, current_profit < 0) no puede dispararse, y la ficha la da como existente («incluida una salida en pérdida»). La ficha tampoco dice que custom_sell no se consulta mientras siga la señal de compra. Además, ignore_roi_if_buy_signal (234) solo aparece en texto libre y no como ignorar_roi_con_entrada.",
+      "gravedad": "alta",
+      "fuente_lineas": "232-234,493-538"
+    },
+    {
+      "campo": "stop.descripcion",
+      "detalle": "El comentario de la línea 216 dice «not used», pero trailing_stop = True y trailing_only_offset_is_reached = True (217-218), así que el trailing está activo. La ficha lo trata bien. Solo se señala para que no se tome por error del comentario.",
+      "gravedad": "baja",
+      "fuente_lineas": "216-220"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi5moho-wip-1-nfi5moho-wip-1-py.6244afe9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:15:48-04:00",
+  "resolucion": null
+}

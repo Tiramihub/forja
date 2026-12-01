@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. Solo usa current_time y open_date_utc en custom_stoploss (líneas 928-936) para medir minutos transcurridos, que no es una zona horaria; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 70) y la señal se calcula en populate_buy_trend sobre velas cerradas. Las órdenes son a mercado (líneas 82-88) y no hay órdenes pendientes; 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling y los shift miran solo hacia atrás. El H1 se une con merge_informative_pair (línea 1169) y no hay ZigZag, fractales ni indicadores que miren al futuro. La marca 'no' y su MIRA_FUTURO son correctos; el iloc[-n] de custom_stoploss con n=0 (línea 938) toma la primera fila, no el futuro, y está recogido en 'otras'."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He comprobado los 29 valores contra buy_params (líneas 92-232). buy_params pisa los default de los DecimalParameter con load=True, y la ficha lo declara en la nota. Coinciden también los umbrales de dip normal/estricto (líneas 135-145) y de pump con sus factores (líneas 177-190) asociados a cada condición (2: 24 estricto; 3: 36; 5: 36 estricto; 10: 24; 14: 48)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (columna 'buy', líneas 1716-1720) y ningún lado corto. 'largo' es correcto y entrada_corta null también."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null porque las condiciones activas incluyen comparaciones de volumen (líneas 1207, 1266, 1373, 1444, 1627-1629, 1709-1711) unidas por OR (línea 1718), y la Bollinger se calcula sobre el precio típico (línea 1090). La explicación es cierta y está declarada."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null con una justificación cierta. Los periodos que se mencionan coinciden con el código: BB40 sobre el cierre (línea 1082), BB20 sobre el precio típico (línea 1090), EMA12/26 (líneas 1098-1100), EWO 50/200 (línea 1116), ventanas de dip 2/12/144 (líneas 1139-1153) y de pump 24/36/48 en H1 (líneas 1050-1064)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "No recoge que, si salta IndexError, custom_stoploss devuelve 0.5 (stop al 50 % del precio actual, aunque el comentario dice 10 %). Tampoco recoge que los retornos 0.99/0.01 son distancias relativas al precio actual. Está fuera del alcance de la señal de entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "926,947,950,952-955"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi46z-nfi46z-py.590e7fc9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:14:47-04:00",
+  "resolucion": null
+}

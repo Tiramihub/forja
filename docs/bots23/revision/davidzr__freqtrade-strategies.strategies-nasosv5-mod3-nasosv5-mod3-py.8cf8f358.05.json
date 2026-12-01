@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Ni TrailingBuyStrat (líneas 572-698) ni la clase base usan horas, días ni franjas. Solo hay temporalidades (5m, 15m), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Con process_only_new_candles = True (línea 577), la rama de vivo toma current_price = last_candle['close'] (líneas 627-630) y marca la compra en la última vela cerrada (línea 643). get_current_price (ticker) solo se usaría si process_only_new_candles fuera False. 'cierre_barra' es correcto y no hay orden pendiente: el techo móvil se vigila al cierre de cada vela y la compra se marca como señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La rama de backtest (líneas 656-688) solo usa shift() hacia atrás, cumsum/cumcount, expanding().apply con una ventana que mira hacia atrás (líneas 617-620, 673) y rolling(20). El informativo de 15m se une con merge_informative_pair (líneas 330-331), que ya desplaza la vela. No hay ZigZag ni lectura del futuro, así que 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "trailing_buy_order_enabled = True (575), trailing_buy_offset = 0.005 (576) y process_only_new_candles = True (577) coinciden con el código. El límite de 20 velas de la descripción está en las líneas 676 y 679."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo marca 'buy' y no hay lado corto, así que 'largo' es correcto. El árbol de entrada es null y la ficha declara por qué en ambiguedades: estado entre velas en custom_info (líneas 632-652). La explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal null, declarado: la entrada depende de un estado persistente (techo móvil y precio inicial) que no cabe en el vocabulario. Es cierto (líneas 632-652)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol de entrada, por la razón declarada. La lógica descrita coincide con el código: el techo se baja a min(precio*1,005, techo) mientras el precio está por debajo (línea 640), y se compra si el precio está en o sobre el techo y por debajo del precio inicial (líneas 639-643)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "La rama de backtest lee la columna 'close_5m' (línea 671), que nunca se crea: solo se fusiona el informativo de 15m, que da 'close_15m' (líneas 329-331). Fallaría con KeyError antes de llegar al typo dataframe.log de la línea 685. La ficha solo menciona el typo.",
+      "gravedad": "baja",
+      "fuente_lineas": "329-331,671,685"
+    },
+    {
+      "campo": "descripcion",
+      "detalle": "En vivo el seguimiento no caduca: no hay límite de velas, y mientras está activo se ignoran nuevas señales pre_buy (línea 632). Solo se reinicia al comprar o en confirm_trade_exit, que resetea el estado en cualquier intento de salida, se confirme o no (líneas 609-614). La ficha solo cita el límite de 20 velas del backtest.",
+      "gravedad": "baja",
+      "fuente_lineas": "609-614,632-652"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo",
+      "detalle": "Se omite la condición volume > 0 de ambas ramas de la salida. Es irrelevante en la práctica.",
+      "gravedad": "baja",
+      "fuente_lineas": "400,407"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod3-nasosv5-mod3-py.8cf8f358.05",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:12:37-04:00",
+  "resolucion": null
+}

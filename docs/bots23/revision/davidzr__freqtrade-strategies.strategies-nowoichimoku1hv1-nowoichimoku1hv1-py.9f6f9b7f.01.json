@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única fecha del fichero es trade.open_date_utc en custom_sell (línea 103), que solo sirve para localizar la vela de entrada en la salida. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre velas cerradas en populate_buy_trend (líneas 169-203), sin órdenes pendientes ni precios del tick. ejecucion 'cierre_barra' es correcto; cambios vacío no contradice nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los shift de la entrada son positivos, es decir, hacia atrás (148-149, 172, 179). El bucle solo lee la fila i-1 (191, 193). wma/hma usan shift(i) positivo (36). El Ichimoku usa las leading spans sin el desplazamiento de chikou. El iloc[-1] de la línea 99 está en la salida. repinta 'no' con su MIRA_FUTURO es coherente."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: timeframe '1h' (65), startup 100 (67), shift 25 (148-149), shift 50 (172), shift 25 de la Tenkan (179), factor 1.04 (174), BB-HMA 20/2.5 (133) y RSI 14 (153). Los periodos del Ichimoku vienen de la librería y están declarados (línea 135)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (199-201) y no hay lógica de cortos. lados_fuente 'largo' es correcto. El árbol largo en null está justificado por el permiso con estado entre barras (189-197), lo cual es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null con una explicación cierta: el permiso buy_allowed se arrastra entre barras y depende de compras previas (189-197), así que no cabe en el vocabulario. Además está declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Desplazamientos comprobados uno a uno: nube 25 (148-149), doble nube 50 (172), Tenkan 25 (179), factor sobre el techo 1.04 (174). La comparación de span A con span B sin desplazar usa lead_1/lead_2 de la barra actual (170). Las condiciones de 181-187 coinciden con la descripción. Árbol en null justificado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta / salidas.otras",
+      "detalle": "custom_sell no es una pieza que haga falta. En freqtrade, custom_sell/custom_exit solo se evalúa dentro de la rama 'use_sell_signal and not buy' de should_sell. Con use_sell_signal = False (línea 69) no llega a ejecutarse nunca. La ficha dice que 'no está claro' y añade 'PIEZA: salida personalizada por código', pero la salida efectiva es solo el stop del 8 % (más un ROI inalcanzable). El veredicto 'no' se mantiene por el permiso de entrada; la pieza sobra.",
+      "gravedad": "media",
+      "fuente_lineas": "69,95-123"
+    },
+    {
+      "campo": "salidas.objetivo",
+      "detalle": "El ROI {\"0\": 999} se registra como tipo 'ninguno' con escalones vacíos. La convención pide el ROI con todos sus escalones en fracción, es decir, un escalón minuto 0 → 999. En la práctica el efecto es nulo porque es inalcanzable.",
+      "gravedad": "baja",
+      "fuente_lineas": "73-75"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nowoichimoku1hv1-nowoichimoku1hv1-py.9f6f9b7f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:20:22-04:00",
+  "resolucion": null
+}

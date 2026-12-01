@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas, y la ficha deja zona_horaria en null, como corresponde."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_buy_trend sobre velas cerradas, así que ejecucion 'cierre_barra' es correcto. Las órdenes limit de las líneas 18-23 son el tipo de orden de freqtrade al precio de mercado, no una orden pendiente en un nivel, y la ficha lo declara en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las líneas 45-48 usan RSI de talib y rolling min/max/mean hacia atrás, sin shift negativo ni datos futuros. La marca repinta 'no' con MIRA_FUTURO: no es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: RSI 30 (l.45), p=14 (l.41), d=3 (l.42), k=3 (l.43), umbral de compra 15 (l.57), umbral de venta 75 (l.69), ROI 0.012 (l.12), stoploss -0.15 (l.15) y timeframe 1m (l.17)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe la columna 'buy' (l.61) con INTERFACE_VERSION 2 y no hay lógica de cortos, así que lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición k<15 & k>=d (l.57-58) se cumple mientras dure, sin exigir cruce, así que 'estado' es correcto. Los operadores 'menor' (<) y 'mayor_igual' (>=) coinciden con el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "K es la media de 3 velas del estocástico de 14 velas sobre el RSI de 30, por 100 (l.46-47). D es la media de 3 velas de K (l.48). Las salidas k y d están bien asignadas, el desplazamiento es 0 en la vela cerrada y la temporalidad es la base."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].a",
+      "detalle": "Si el RSI no varía en 14 velas, el denominador de la línea 46 es cero y produce NaN o inf, con lo que la condición queda falsa. Un stoch_rsi de catálogo puede tratar ese caso de otra forma (talib, por ejemplo, devuelve 0). Es un caso raro y la ficha no lo menciona en ambiguedades.",
+      "gravedad": "baja",
+      "fuente_lineas": "46"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-srsi-srsi-py.adafe4db.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:25:29-04:00",
+  "resolucion": null
+}

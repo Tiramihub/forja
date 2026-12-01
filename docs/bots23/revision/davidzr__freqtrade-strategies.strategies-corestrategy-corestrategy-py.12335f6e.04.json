@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "Las condiciones de entrada (564-1108) no usan horas, días ni franjas. La única referencia temporal es trade.open_date_utc + 240 min en custom_stoploss (370), que está inactivo en la subclase (use_custom_stoploss = False, 1260). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (1262): la columna buy se calcula sobre velas cerradas de 5m y entra a mercado en la siguiente. No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El H1 se une con merge_informative_pair y ffill (551-557), que es causal. SSLChannels usa medias móviles y un ffill hacia delante (1192-1203), sin shift negativo. Las rolling y los shift positivos no miran al futuro. custom_sell lee iloc[-1] de la última vela analizada (414). repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha coinciden con el código: buy_minimum_conditions 1 (1267), buy_dip_threshold_1 0.12 (186), buy_dip_threshold_2 0.28 (189), buy_dip_threshold_3 0.36 (192), buy_rsi_diff 50.48 (210) y v8_sell_rsi_main 80 (180). Las condiciones activas v8 0, 2 y 4 y v6 1, 2 y 3 coinciden con buy_params de BinClucMadv2 (1270-1278). La omisión de otros parámetros va aparte."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera la columna buy (1108), sin cortos. lados_fuente 'largo' es correcto. Las dos entradas en null están justificadas en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null. La ficha explica que hay condiciones de volumen y su media y una Bollinger sobre precio típico fuera del vocabulario (líneas citadas 786-789, 1015-1027, 1046-1053, 1069-1070, 508-513), y es cierto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la exclusión justificada no hay nodos que comprobar. La descripción es fiel al código: BB40 sobre cierre (499), BB20 sobre precio típico (508-510), 'EMA5' para sma_5, que en realidad es ta.EMA de 5 (524), EMA26 frente a EMA12 (518-519, 790), SSL de H1 (490, 690) y RSI de H1 menor que 15 en v6_1 (1026)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros omite valores que intervienen en condiciones activas. Por defecto: buy_bb40_bbdelta_close 0.031, buy_bb40_closedelta_close 0.021 y buy_bb40_tail_bbdelta 0.264 (v8_0); buy_volume_1 2.0 y buy_ema_open_mult_1 0.02 (v8_4). Constantes en el código: 0.975, 20, 0.4 y 15 (v6_1); 0.02 y 4 (v6_2); 0.03 y 4 (v6_3). También el umbral open/100 de las tres variantes MACD. Con el árbol en null no cambia el veredicto, pero el registro queda incompleto.",
+      "gravedad": "baja",
+      "fuente_lineas": "194-202,224-229,793,797,1015-1027,1040-1050,1063-1069"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA no recoge otras construcciones de las condiciones activas que probablemente tampoco caben en el vocabulario. Son: caída desde el máximo de aperturas (open.rolling(n).max() - close)/close con n 2, 12 y 144; bbdelta, closedelta y tail escalados por el cierre en v8_0; RSI menor que RSI_1h menos 50.48 en v8_2; diferencia EMA26 - EMA12 mayor que open*k, también desplazada. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "622-645,694-714,790-798,1037-1044,1060-1068"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-corestrategy-corestrategy-py.12335f6e.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T17:59:25-04:00",
+  "resolucion": null
+}

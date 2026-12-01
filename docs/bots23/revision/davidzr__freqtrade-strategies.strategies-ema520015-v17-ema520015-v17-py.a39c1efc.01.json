@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. La única referencia temporal es current_time en la firma de custom_sell (línea 81), y no se emplea. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (líneas 58-68) se evalúa sobre velas cerradas y las órdenes son a mercado (líneas 19-24). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan EMA de talib (líneas 45-49), shift(1) y la fila actual en la entrada (líneas 62-63). El iloc[-1] de la línea 84 está en custom_sell sobre el dataframe analizado, que es la última vela cerrada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: EMA 20 (línea 49), EMA 200 (línea 45), timeframe '4h' (línea 34) y stoploss -0.1 (línea 27). También trailing 0.01 y 0.08 (líneas 29-30), ROI 0.15 (línea 15) y umbral 0.02 de custom_sell (línea 86)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se define la columna 'buy' (línea 67). No hay can_short ni entradas cortas. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición exige que el cierre anterior esté por debajo y el actual por encima (líneas 62-63), así que solo se da en la vela del paso. 'evento' es correcto. Las desigualdades son estrictas (< y >) y corresponden a 'menor' y 'mayor'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El cierre con shift(1) lleva desplazamiento 1 y el cierre actual desplazamiento 0. Las dos comparaciones usan ema20 sin desplazar (desplazamiento 0), como en las líneas 62-63, y la descripción lo advierte. El periodo 20 es correcto (línea 49) y la temporalidad es la del timeframe."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ema520015-v17-ema520015-v17-py.a39c1efc.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:02:27-04:00",
+  "resolucion": null
+}

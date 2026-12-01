@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y la informativa de 15m (líneas 128-129, 330-331), así que `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con `process_only_new_candles = True` (línea 132) y señales calculadas sobre el dataframe cerrado. `ejecucion: cierre_barra` es correcto y no hay órdenes pendientes disfrazadas de entrada a mercado."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La fusión con la temporalidad de 15m usa `merge_informative_pair` con ffill (líneas 330-331), que desplaza la vela informativa hasta su cierre. EMA, SMA, RSI, HMA, EWO y `rolling` solo miran hacia atrás. `repinta: no` con `MIRA_FUTURO: no` es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comparé cada valor con `buy_params` y `sell_params` de NASOSv5HO (líneas 424-433 y 438-440): 8, 4.13, 4.477, -19.076, 27, 0.988, 0.974, 1.049, 72, 40, 8, 1.012 y 1.431. Coinciden todos, y freqtrade aplica esos diccionarios de la subclase sobre los `IntParameter`/`DecimalParameter` heredados. Todos los valores caen dentro de sus rangos (líneas 79-112)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Los árboles de entrada son `null` y está declarado en `ambiguedades`: el máximo de 27 filas M5 de `close_15m` (líneas 345-346) abarca 9 o 10 velas M15 según la fase, y eso es cierto. El código solo genera `buy` (líneas 350-389), así que `lados_fuente: largo` es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "`tipo_senal: null` va con el árbol nulo, cuya justificación es cierta y está declarada. Las condiciones de las líneas 352-385 son estados (comparaciones `<` y `>`), no cruces."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada es nulo y su justificación está declarada y es cierta. En la salida comprobé SMA9 (línea 290), EMA de `base_nb_candles_sell` = 8 (líneas 285 y 438), RSI 20/5/25 (líneas 295-297) y HMA50 (línea 287), todos con desplazamiento 0 sobre M5."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista no recoge constantes fijas que intervienen en la entrada: los periodos del EWO (`fast_ewo = 50`, `slow_ewo = 200`, líneas 93-94) y su fórmula (diferencia de EMAs dividida por el mínimo y multiplicada por 120, línea 34), los umbrales fijos `rsi < 44` en la rama ewo1 y `rsi < 25` en la rama ewo2 (líneas 360 y 372), y el periodo RSI 20/5. No cambia la medición porque el árbol es nulo, pero quien monte la señal los necesitará.",
+      "gravedad": "baja",
+      "fuente_lineas": "30-35,93-94,295-296,360,372"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "No figura como PIEZA el oscilador EWO de esta estrategia: (EMA50 − EMA200) / mínimo × 120. Tampoco se justifica que se pueda expresar con el vocabulario. El veredicto 'no' no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "30-35,292"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod3-nasosv5-mod3-py.8cf8f358.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:11:55-04:00",
+  "resolucion": null
+}

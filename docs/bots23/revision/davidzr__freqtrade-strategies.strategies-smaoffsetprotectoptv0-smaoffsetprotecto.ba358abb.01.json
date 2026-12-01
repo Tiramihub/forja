@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada ni en la salida (líneas 167-279). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es freqtrade con process_only_new_candles = True (línea 130) y señales vectorizadas sobre velas cerradas (líneas 206-251). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada solo usa EMA, RSI y EWO calculados con EMAs de talib (líneas 63-68, 173-178, 198, 202), todos causales. El shift(20) de la línea 153 mira hacia atrás y está en informative_pairs, que no alimenta las señales. repinta 'no' con MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra buy_params y sell_params: base_nb_candles_buy 20 (l.36), ewo_high 5.499 (l.37), ewo_low -19.881 (l.38), low_offset 0.975 (l.39), rsi_buy 67 (l.40), fast_ewo 50 (l.42), slow_ewo 200 (l.43), base_nb_candles_sell 24 (l.56), high_offset 1.012 (l.57). El periodo del RSI, 14, es constante (l.202). Ninguno sale de los bloques comentados (l.23-33, 48-52)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo genera la columna 'buy' (l.246-249); no hay entradas cortas. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son comparaciones de nivel evaluadas en cada vela (l.211-213, 220-221), no cruces, así que 'estado' es correcto. Los operadores estrictos '<' y '>' coinciden con 'menor' y 'mayor'. La factorización A∧((B∧C)∨D) equivale a (A∧B∧C)∨(A∧D) (l.247)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: EMA(20) de compra (l.174, 211), EMA(24) de venta (l.178, 258), EWO = (EMA50 − EMA200)/close·100 sobre el cierre (l.65-67, 198) y RSI(14) (l.202). Todos con desplazamiento 0 en la vela cerrada y en la temporalidad base de 5m (l.124). La temporalidad informativa de 1h no se usa (l.168-170 comentadas)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot / cambios",
+      "detalle": "La ficha dice que informative_pairs 'parece defectuoso', pero en realidad falla: indexa con una cadena una lista de tuplas (l.145 frente a l.148), lo que lanza TypeError cuando freqtrade llama a informative_pairs. Para montarla hay que eliminar o neutralizar ese método. La señal no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "142-158"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv0-smaoffsetprotecto.ba358abb.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:33-04:00",
+  "resolucion": null
+}

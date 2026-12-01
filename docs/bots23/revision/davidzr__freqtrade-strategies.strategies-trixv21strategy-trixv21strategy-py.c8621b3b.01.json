@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con el timeframe '1h' (línea 116), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan con columnas del dataframe analizado de freqtrade, que solo contiene velas cerradas (líneas 233-261). process_only_new_candles=False (línea 119) solo recalcula los indicadores, no cambia esa base. Las órdenes 'limit' (línea 133) son la orden de entrada estándar de freqtrade, no una pendiente en un nivel. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, SMA, pct_change, RSI con min/max móviles y ATR (líneas 199-229) solo usan datos pasados. No hay shift negativo, ZigZag ni fractales. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Con load=True, freqtrade toma los valores efectivos de buy_params y sell_params (líneas 57-82), no los default de las líneas 86-113. Cotejé uno por uno: 8, low, 19, trigger, 10, high, 19, true, 0.901, true, 10, open, 0.85, 238 y 0.994 coinciden con sus líneas citadas (67, 66, 64, 65, 78, 77, 75, 58, 63, 62, 61, 60, 59, 69, 68). Los periodos fijos del RSI estocástico (14 y 14, líneas 199-201) están en la descripción."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 233-261) y no hay lógica de cortos, así que lados_fuente 'largo' es correcto. El árbol largo va null por razones ciertas y declaradas: TRIX sobre mínimo y máximo, EMA de la apertura y RSI estocástico propio. entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparo es crossed_above de trix_b_pct sobre su SMA (línea 255), es decir, un evento. Los filtros son estados con '>' y '<' estrictos (líneas 244-249), y la descripción los recoge bien. tipo_senal null queda justificado porque el árbol es null por motivos declarados en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Triple EMA(8) del mínimo con pct_change*100 y SMA(19) (líneas 214-218). Triple EMA(10) del máximo con SMA(19) (líneas 220-224). EMA(238) del cierre, porque ta.EMA(dataframe) usa close por defecto (línea 211). EMA(10) de la apertura ×0,85 (líneas 207-208). Todo coincide con la descripción, y la imposibilidad de expresarlo en el vocabulario está declarada en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El motivo dice que el iloc[-1] del custom_stoploss es «la vela actual». En el dataframe analizado de freqtrade es la última vela cerrada, no la que está en formación. La conclusión (no mira el futuro) no cambia.",
+      "gravedad": "baja",
+      "fuente_lineas": "174-175"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-trixv21strategy-trixv21strategy-py.c8621b3b.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:26:30-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (no hay ningún filtro temporal en las líneas 109-190); zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade de señales vectorizadas sobre velas de 5m (líneas 135-159). freqtrade evalúa la última vela cerrada, así que ejecucion 'cierre_barra' es correcta aunque process_only_new_candles sea False (línea 43). La orden 'limit' de compra (línea 52) no es una pendiente en un nivel propio de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI y SAR de TA-Lib y Bollinger de qtpylib con ventana móvil sobre precio típico (líneas 111-130) solo usan la vela actual y las anteriores. No hay shift negativo ni datos futuros, así que la marca repinta 'no' con MIRA_FUTURO es correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "En freqtrade, buy_params y sell_params de la clase pisan los defaults de los Parameter. Coinciden buy_trigger 'bb_two' (línea 71), buy_rsi_enabled False (línea 70), buy_rsi 56 (línea 69), Bollinger 20 y 2 (línea 122), sell_rsi 9 (línea 76), sell_rsi_enabled True (línea 77) y sell_trigger 'bb_mid_sell' (línea 78). El RSI usa el periodo 14 por defecto de TA-Lib (línea 111)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "INTERFACE_VERSION 2 y solo hay populate_buy_trend y populate_sell_trend (líneas 15, 135 y 161), sin cortos. lados_fuente 'largo' es correcto. Los árboles en null están justificados porque la ficha declara en ambiguedades que la banda se calcula sobre el precio típico (línea 122), y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición close < bb_lowerband2 (línea 146) es un estado. tipo_senal está en null porque el árbol no cabe en el vocabulario, y la ficha lo explica correctamente en ambiguedades (declarado)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con buy_trigger 'bb_two' la entrada usa bb_lowerband2, que es Bollinger(20, 2) sobre typical_price (líneas 122-123 y 146), sin desplazamientos. Temporalidad 5m (línea 17). El hecho de que la banda se calcule sobre el precio típico está declarado en ambiguedades."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-godcard-godcard-py.e06d7d46.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:04:02-04:00",
+  "resolucion": null
+}

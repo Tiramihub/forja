@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Las únicas magnitudes de tiempo son la duración de la operación en minutos (líneas 476 y 551), que pertenece a la salida. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal es vectorial sobre velas de freqtrade, que solo trae velas cerradas. Usa la vela actual y shift(1) (líneas 445-450) y no hay órdenes pendientes en un nivel. process_only_new_candles=False (línea 322) solo reevalúa la misma vela cerrada. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa Bollinger, diferencias de cierre y rolling sobre H1 fusionado con merge_informative_pair (línea 411), que no miran el futuro. La marca 'si' con MIRA_FUTURO es correcta: en backtest, las salidas leen .loc[current_time] (líneas 483 y 515-517), la fila de la vela en curso con su cierre."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con los defaults (líneas 246-251) y con buy_params (líneas 275-281): bbdelta_close 0.025, closedelta_close 0.018, tail_bbdelta 0.945, inf_guard 'lower', inf_pct_adr_bot 0.172 e inf_pct_adr_top 0.792. También Bollinger 12/2 (línea 349) y las ventanas H1 24 y 72 (líneas 406-408)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 458) y no hay lógica corta. lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambiguedades por Bollinger sobre precio típico (línea 349), lo cual es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal quedan en null con una explicación cierta. Los operadores de la descripción coinciden con el código: gt/lt estrictos (líneas 445-449), le para el cierre previo (línea 450) y >= para el suelo H1 (línea 439)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol es null y está declarado. En la descripción, la banda inferior y el cierre se comparan con shift(1) de la barra previa (líneas 445 y 449-450). Bollinger es de 12 barras sobre el precio típico. En H1, el mínimo es de 72 cierres y el rango de 24 cierres (líneas 406-409), fusionados en M5."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "ignore_roi_if_buy_signal=True (línea 318) anula la salida por ROI mientras persista la señal de compra. En el bloque salidas no aparece ni como ignorar_roi_con_entrada ni en otras; solo se menciona en cambios.",
+      "gravedad": "media",
+      "fuente_lineas": "318"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-dyna-opti-dyna-opti-py.5b6f9e5e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:00:30-04:00",
+  "resolucion": null
+}

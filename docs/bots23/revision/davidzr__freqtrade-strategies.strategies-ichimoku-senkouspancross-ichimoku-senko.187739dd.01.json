@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe = '4h' (línea 15). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La estrategia de freqtrade evalúa populate_buy_trend sobre velas cerradas (líneas 46-55). Las órdenes son a mercado (líneas 22-27) y no hay pendientes en ningún nivel. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Se usan senkou_span_a/b y cloud_green/red (líneas 40-43, 49-52). En technical son medias de máximos y mínimos desplazadas hacia atrás, sin datos futuros. La chikou, que sí lleva shift negativo, está comentada (línea 37). repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con la línea 36: conversion_line_period=20, base_line_periods=60, laggin_span=120, displacement=30. Las salidas también coinciden con el código: stoploss -0.99 (l.14), trailing 0.45/0.50 con only_offset (l.18-21) y ROI {0: 1000} (l.11-13), este último declarado en cambios."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, que es la salida del largo (líneas 46-65). No hay cortos. lados_fuente = largo y entrada_corta = null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above(senkou_a, senkou_b) en la línea 49 es un evento; el resto de condiciones son estados que lo filtran. tipo_senal = evento y cruza_arriba son correctos. Las comparaciones estrictas > de las líneas 50-51 corresponden a mayor. La conversión de cloud_green (l.52) en senkou_a > senkou_b está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todas las ramas usan el mismo Ichimoku (l.36), con salidas senkou_span_a / senkou_span_b correctas (l.40-41) y desplazamiento 0 sobre la vela cerrada. El desplazamiento interno de la nube lo aplica la librería mediante el parámetro displacement=30, que está recogido. La temporalidad es la base H4."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La PIEZA describe el desplazamiento de la nube como 30. Según mi conocimiento de la librería technical, que no viene en el mensaje y por eso no está verificado aquí, ichimoku desplaza las Senkou con shift(displacement - 1), es decir, 29 velas. Si la pieza se monta con shift 30, el cruce se mediría una vela tarde. La ficha debió señalar en ambiguedades el desplazamiento efectivo que aplica la librería.",
+      "gravedad": "media",
+      "fuente_lineas": "6,36,40-41"
+    },
+    {
+      "campo": "entrada_larga.args[1..3]",
+      "detalle": "Los operandos de las condiciones de las líneas 50-52 tienen fuente_lineas null, aunque provienen de las líneas 40-43. Es una cita incompleta que no afecta a la señal.",
+      "gravedad": "baja",
+      "fuente_lineas": "40-43,50-52"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-ichimoku-senkouspancross-ichimoku-senko.187739dd.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:05:23-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni en populate_indicators (líneas 36-53) ni en las condiciones (57-58, 68). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada sobre velas cerradas de 6h (líneas 17, 55-62) y no tiene órdenes pendientes. ejecucion 'cierre_barra' es correcto y cambios vacío no oculta nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "keltner_channel de qtpylib (línea 38), ta.RSI (línea 44) y crossed_above/crossed_below (57, 68) solo miran la vela actual y las anteriores. No hay shift negativo ni datos futuros, así que repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: window=20 y atrs=1 (línea 38), RSI timeperiod=14 (línea 44), hline=55 (línea 47), stoploss=-0.254 (línea 19), minimal_roi {\"0\": 100} (línea 20) y timeframe 6h (línea 17). El comentario de la línea 18, que dice que el stoploss vale 100, no se ha usado, y es lo correcto."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (55-64) y populate_sell_trend como salida (66-72), y can_short no aparece. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 57) dispara solo en la vela del cruce y por eso es un evento. Se combina con el estado rsi > hline (línea 58), donde el '>' estricto corresponde a 'mayor'. tipo_senal 'evento' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El cruce compara close con kc_upperband, que es keltner['upper'] (líneas 38-39), en la vela recién cerrada (desplazamiento 0). El RSI(14) usa el cierre por defecto de TA-Lib (línea 44). La salida usa keltner['mid'] (línea 41). Todo en la temporalidad base H6, como dice la ficha."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-keltnerchannel-keltnerchannel-py.75b790e9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:07:11-04:00",
+  "resolucion": null
+}

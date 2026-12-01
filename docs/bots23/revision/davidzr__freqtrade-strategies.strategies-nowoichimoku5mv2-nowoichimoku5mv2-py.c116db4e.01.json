@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Solo hay fechas de vela en la fusión de 1h (líneas 56-66) y en la búsqueda de la vela de la operación del stop (línea 245). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend calcula sobre el dataframe de velas cerradas (líneas 271-306) y no hay órdenes pendientes en niveles. ejecucion cierre_barra es correcto; cambios vacío no contradice nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La fusión propia suma 60-5 minutos a la fecha de 1h (líneas 64-65), así que cada vela M5 solo ve la vela de 1h ya cerrada. Los shift son positivos (209-210, 274, 282) y el bucle lee i-1 e i (295-304). chikou_span de technical no se usa. repinta no, con su MIRA_FUTURO, es correcto. La definición de cloud_green, externa, está declarada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores contrastados con su línea: 0.603 (181), 0.036 (177), 0.011 (178), 1.918 (179), 0.971 (180), 5m (122), 1h (123), desplazamientos 25 (209-210), 50*12=600 (274) y 25*12=300 (282, time_factor en 125). No hay buy_params ni sell_params."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (271-306). populate_sell_trend pone sell=0 (308-310) y no hay cortos. lados_fuente largo es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal en null, con una explicación cierta. El permiso buy_allowed se arrastra barra a barra, se pierde tras una compra y se recupera con una barra de nube no verde (295-304). Eso no cabe en el vocabulario y depende del inicio de los datos; está declarado en ambiguedades."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null, la explicación cuadra con los filtros. Techo y suelo de la nube de 1h desplazados 25 velas de 1h (209-210, 276-278). Techo sin desplazar de 1h tomado 600 velas M5 atrás (274, 279). Conversión 300 velas M5 atrás (282). Conversión sobre base y nube verde en la barra actual (281, 287). Los periodos internos de ichimoku de technical no constan en el fichero, y eso está declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras",
+      "detalle": "iloc[-12] e iloc[-24] son la duodécima y la vigésima cuarta fila desde el final, es decir, 11 y 23 velas M5 antes de la última analizada, no 12 y 24. Tampoco se dice que las cuatro salidas del custom_stoploss solo actúan si se encuentra la vela de la operación (trade_candle no vacío); si no, devuelve -0.99.",
+      "gravedad": "baja",
+      "fuente_lineas": "239-240,247-250"
+    },
+    {
+      "campo": "salidas.otras",
+      "detalle": "No se recogen los parámetros fijos de la salida: banda HMA de 1h con longitud 20 y multiplicador 2.5, y StochRSI con RSI 14, estocástico 14 y suavizado 3. Además, la wma propia solo suma los pesos de i=1 a length-2, así que la HMA no es la estándar.",
+      "gravedad": "baja",
+      "fuente_lineas": "86-101,194,212-222"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nowoichimoku5mv2-nowoichimoku5mv2-py.c116db4e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:20:38-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5 min y 1 h y con current_time en la firma de custom_sell, sin usarlo. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 66). Las señales se calculan sobre el dataframe de velas cerradas en populate_buy_trend (líneas 457-792). Las órdenes 'limit' de order_types (líneas 77-83) son el tipo de orden de freqtrade, no una pendiente en un nivel. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling y los shift miran hacia atrás (líneas 372-378, 410, 430-442, 465, 511-516, 603, 611-616). El 1 h se une con merge_informative_pair y ffill (línea 449), que alinea las velas sin mirar el futuro. iloc[-1] en custom_sell (línea 316) es la última vela analizada. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Revisé uno por uno los defaults de las líneas 144-306: umbrales de caída, de subida, condiciones 1-17, ventas 1-8, custom_profit/rsi, under_profit y trail. Coinciden con la ficha, incluido que la condición 7 usa buy_volume_6 (línea 586) y los defaults fuera de rango de ema_open_mult_6 (línea 201) y ewo_16 (línea 251)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (líneas 786-790) y no hay lógica de cortos. lados_fuente 'largo' es correcto. La entrada larga es null y está explicada."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y tipo_senal también. La ficha explica en ambiguedades que la unión de 17 condiciones (líneas 460-790) no cabe en el vocabulario: usa Bollinger sobre el precio típico, SMA de SMA y volumen frente a su media. Es cierto, así que se acepta como declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol que revisar, así que se acepta como declarado. Las citas de ambiguedades son correctas: el volumen en las condiciones 2, 4, 5, 6, 7, 9, 10, 12, 14 y 16; la BB20 sobre el precio típico (líneas 367 y 392) usada en 2, 4, 5, 6, 9, 10 y 14; el alligator SMA 5/8/13 con medias de 3/5/8 (líneas 419-424)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "Las notas marcan defaults fuera de rango en ema_open_mult_6 y ewo_16. No lo hacen con bb_offset_10 (0.994 en rango 0.97-0.99), ma_offset_14 (0.998 en 0.93-0.99) ni sell_custom_profit_4 (0.25 en 0.3-0.6). Los valores son correctos; solo faltan esas notas.",
+      "gravedad": "baja",
+      "fuente_lineas": "220,241,293"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "Las condiciones 6 y 7 comparan con volume.rolling(4).mean() sin desplazar, que incluye la vela actual. Las demás usan volume_mean_4, desplazada una vela. La ficha las agrupa sin distinguirlas.",
+      "gravedad": "baja",
+      "fuente_lineas": "441,566,586"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "Puede faltar una PIEZA: las protecciones de caídas y subidas combinan máximos móviles de la apertura con mínimos móviles del cierre en ratios compuestos con O. El EWO es una diferencia de EMA normalizada por el cierre. Si el vocabulario no lo cubre, debería figurar en la lista. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "372-378,430-438,895-900"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nostalgiaforinfinityv4-nostalgiaforinfi.6382c705.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:17:17-04:00",
+  "resolucion": null
+}

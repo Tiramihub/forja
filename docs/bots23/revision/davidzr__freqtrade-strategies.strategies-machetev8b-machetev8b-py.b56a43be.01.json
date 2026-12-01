@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única cuenta de tiempo es la duración de la operación en minutos, en custom_stoploss y en el ROI dinámico (líneas 632 y 717), y es de salida. `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 421-448) trabaja sobre el dataframe de velas de M15 con desplazamientos vectoriales, y los datos de H1 entran fusionados con merge_informative_pair (línea 207). No usa Bid/Ask en la condición. Las órdenes 'limit' (línea 151) son las de ejecución de freqtrade, no un nivel pendiente. Con `ejecucion: cierre_barra` y los cambios declarados es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El chikou_span de technical es el cierre adelantado, pero la línea 382 lo vuelve a desplazar 30 velas hacia atrás antes de usarlo, así que no mira el futuro. SSL (líneas 808-811) solo arrastra hacia delante con ffill, y la línea 381 desplaza cloud_green hacia atrás. `repinta: no` y su MIRA_FUTURO son correctos; los desplazamientos internos de la librería están declarados en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno: buy_params, seis True y once False (líneas 32-49); ADX 14 (línea 230); MACD por defecto 12/26/9 (línea 232); SMA 3/6 (líneas 246-247); ROC 6 y ventanas de 12 (líneas 273, 277-278); RSI 10 sobre hl2 (línea 282); EMA 5/10 (líneas 283-284); TEMA 9, SMA 200 y Bollinger 20/2 (líneas 310-316); EMA 5 del mínimo (línea 322); STOCHF 5/3 (línea 323); umbrales 25/30/50/0. En H1: Ichimoku 20/60/120 con desplazamiento 30 (líneas 362-363) y SSL 10 con ATR 14 (líneas 374, 805)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y la venta es salida de largos (líneas 610-622). `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La compra se marca en cada vela que cumple la condición compuesta (línea 448). Varios disparadores son cruces, con crossed_above y AO con shift, y se recogen como cruza_arriba o con desplazamiento 1. Quickie es un estado puro (líneas 549-552), así que `tipo_senal: estado` para el conjunto es defendible. Los operadores > y < coinciden con el código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados: AO con desplazamiento 0 y 1 (líneas 456-457); tres velas alcistas con desplazamientos 0-2 (línea 274, rolling(3)); up_trend con las cinco comparaciones max[k] > max[k+1], k=0..4, que salen de rolling(3) y rolling(5) (líneas 384-388); salidas fastk y fastd (líneas 324-325); Bollinger media (línea 316); go_long completo con tenkan>kijun, cierre sobre leading A y B, cloud_green desplazado 30 y chikou_high (líneas 381-383). Todo lo de H1 lleva temporalidad H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-machetev8b-machetev8b-py.b56a43be.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:55-04:00",
+  "resolucion": null
+}

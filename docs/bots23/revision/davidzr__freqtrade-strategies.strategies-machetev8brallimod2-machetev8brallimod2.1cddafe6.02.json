@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada (líneas 301-314) no usa horas, días ni franjas. current_time solo aparece en el ROI dinámico y en custom_stoploss (líneas 353, 361-362, 402-404, 438), que quedan fuera de la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe de velas cerradas de freqtrade con desplazamientos 0 y shift(1) (líneas 306-311). process_only_new_candles=False (línea 121) no introduce la barra en formación. La orden 'limit' (línea 136) es la entrada estándar al precio de la señal, no una pendiente en un nivel. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada no usa indicadores que repinten. Las columnas H1 se fusionan con merge_informative_pair (línea 166), que desplaza la fecha H1 correctamente. La marca 'duda' con MIRA_FUTURO describe bien la lectura .loc[current_time] del ROI dinámico en backtest (líneas 402-404), que afecta a la salida."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: flag bbrsi False (líneas 33 y 81), ewo_high 2.327 (líneas 34 y 101), Bollinger 20/2 sobre precio típico (línea 201), RSI<40 (línea 308). Comprobados los de la descripción: EWO 50/200 (líneas 99-100), EMA 25/60 (líneas 205-206), RSI 4/20/14 (líneas 197-199) y SSL de longitud 10 con ATR 14 (líneas 225 y 526). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (línea 280) y no hay lógica de cortos: 'largo' es correcto. Los árboles en null están justificados en ambiguedades por la Bollinger sobre precio típico (líneas 201 y 310), y la explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de la entrada son estados (comparaciones <, >, ==0 en las líneas 306-311). Con el árbol en null y la explicación correcta, tipo_senal null es aceptable. La descripción recoge bien uptrend_5m==0 como 'EMA25 no supera a EMA60', es decir, <= (línea 207)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La descripción respeta close.shift(1) frente a la banda de la vela actual (línea 310). sslUp_inf/sslDown_inf son H1 con longitud 10 (líneas 225-227 y 306). EWO(50,200) usa EMA del cierre normalizada por el mínimo (líneas 545-549). RSI 14/4/20 y EMA 25/60 son M5. El árbol es null por razón declarada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "No se menciona el EWO (EMA50−EMA200)/low·100, un indicador propio que probablemente no está en el catálogo. Puede ser otra PIEZA de la entrada. No cambia el veredicto 'no'.",
+      "gravedad": "baja",
+      "fuente_lineas": "189,545-550"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros omite los periodos que usa la entrada (EWO 50/200, EMA 25/60, RSI 4/20/14, SSL 10). Solo aparecen en la descripción.",
+      "gravedad": "baja",
+      "fuente_lineas": "99-100,197-199,205-206,225"
+    },
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo",
+      "detalle": "Las hojas tienen fuente_lineas null y la línea 329 citada para el bloque y está vacía. Son citas imprecisas, sin efecto en lo que se mide.",
+      "gravedad": "baja",
+      "fuente_lineas": "322-334"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-machetev8brallimod2-machetev8brallimod2.1cddafe6.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:56-04:00",
+  "resolucion": null
+}

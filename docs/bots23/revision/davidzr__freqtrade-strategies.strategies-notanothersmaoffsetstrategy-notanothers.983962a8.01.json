@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo aparece current_time en la firma de confirm_trade_exit (l. 121), y no se usa. La zona_horaria en null es correcta."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles=True (l. 110): las señales se calculan sobre velas cerradas y se entra a mercado en la siguiente. No hay órdenes pendientes en niveles. ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Todos los indicadores son causales: EMA, SMA y RSI de talib, EWO (l. 38-43) y hull_moving_average de qtpylib, que usa ewm. No hay shift negativo. El iloc[-1] de la l. 124 es la última vela analizada (cerrada) y solo afecta a la confirmación de salida. repinta='no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor coincide con su línea: base_nb_candles_buy 14 (l. 22), ewo_high 2.327 (l. 23), ewo_high_2 -2.327 (l. 24), ewo_low -20.988 (l. 25), low_offset 0.975 (l. 26), low_offset_2 0.955 (l. 27), rsi_buy 69 (l. 28), base_nb_candles_sell 24 (l. 33), high_offset 0.991 (l. 34), high_offset_2 0.997 (l. 35), fast_ewo 50 y slow_ewo 200 (l. 76-77). Las constantes literales 35 (l. 163/175/188) y 25 (l. 181) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin can_short ni enter_short. Opera solo largos. lados_fuente='largo' y entrada_corta=null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres variantes (l. 161-194) son comparaciones de nivel con < y >, sin cruces. Son estado. Los operadores menor y mayor corresponden a los < y > estrictos del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsi_fast es RSI(4) (l. 153) y rsi es RSI(14) (l. 152). ma_buy_14 es EMA(14) (l. 138) y ma_sell_24 es EMA(24) (l. 142), ambas sobre el cierre. EWO = (EMA50-EMA200)/low*100 (l. 42, 149). Todo en la vela actual (desplazamiento 0), en 5m (l. 107); el inf_1h de la l. 108 no se usa. Los umbrales de cada variante (0.975, 0.955 y 0.975 para EMA14; 2.327, -2.327 y -20.988 para EWO; 0.991 para EMA24) están bien asignados."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "El default de ewo_low (-20.988) cae fuera del rango declarado del DecimalParameter (-20.0, -8.0). Fuera de hyperopt se usa el default, así que la señal medida no cambia, pero la ficha podría haberlo anotado.",
+      "gravedad": "baja",
+      "fuente_lineas": "25,78-79"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategy-notanothers.983962a8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:18:39-04:00",
+  "resolucion": null
+}

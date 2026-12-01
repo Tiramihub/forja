@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en la entrada. Las fechas de custom_stoploss (líneas 161-163) solo sirven para localizar la vela de apertura, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 52) y señales calculadas sobre velas cerradas de 1h, unidas con merge_informative_pair (línea 130). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto y el paso de base 5m a 1h está declarado en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, RSI y rolling (líneas 70-85) solo miran hacia atrás. Los ffill (líneas 98-108) rellenan hacia delante y merge_informative_pair va con ffill (línea 130). El get_loc con ffill de custom_stoploss (líneas 163-164) toma una fila cuyo take_profit/stop_pct procede de la vela de señal, porque go_long no puede valer 1 en dos velas seguidas. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobado contra el código: EMA 8/14/50 (líneas 70-72), ATR 14 (línea 74), RSI 14 (línea 77), period 14 (línea 80), smoothD 3 (línea 81), SmoothK 3 (línea 82), timeframe '5m' (línea 43), informative_timeframe '1h' (línea 46), multiplicadores ATR 2 y 3 (líneas 97 y 107) y ROI {'0': 1} (líneas 54-56). Todos coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 142) y ninguna lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La alineación de las EMA es un estado y se usa 'mayor' con '>' estricto (líneas 88-89). El cruce de K sobre D es un evento (qtpylib.crossed_above, línea 90). La compra se da solo en la barra donde go_long pasa de 0 a 1 (línea 140), así que tipo_senal 'evento' es correcto. Omitir crossed_above(go_long, 0) es válido porque dos cruces K>D seguidos son imposibles; además está declarado en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Todos los desplazamientos son 0 sobre la vela de 1h recién cerrada. Las salidas k/d corresponden a srsi_k y srsi_d (líneas 84-85). Los parámetros del stoch_rsi son rsi 14, estocástico 14, k 3 y d 3. La temporalidad de todos los indicadores es la de la ficha (H1), como hace el par informativo (líneas 126-128)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.stop",
+      "detalle": "El stop no es exactamente 'precio de entrada − 3 ATR'. Es una fracción stop_pct = 3·ATR/close de la vela de señal, aplicada desde el precio de apertura mediante stoploss_from_open. La descripción de 'stop' lo explica bien; tipo 'atr' con valor 3 es una aproximación aceptable, porque la apertura ≈ el cierre de la vela de señal. Tampoco se menciona el stoploss base −0.99 de la línea 58, que solo actúa si custom_stoploss no devuelve un valor útil.",
+      "gravedad": "baja",
+      "fuente_lineas": "58,105-108,181-192"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-obelisk-3ema-stochrsi-atr-obelisk-3ema-.6f027fc6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:20:40-04:00",
+  "resolucion": null
+}

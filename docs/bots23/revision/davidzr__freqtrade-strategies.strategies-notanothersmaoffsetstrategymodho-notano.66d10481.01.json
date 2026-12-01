@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. Las únicas fechas son open_date_utc y current_time (líneas 222-230), que sirven para calcular la duración en el stop personalizado y quedan fuera de la señal. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 161) y populate_buy_trend marca la columna 'buy' sobre velas cerradas (líneas 280-316). No hay órdenes pendientes en un nivel: la entrada es a mercado tras la señal. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa EMA, RSI y EWO (líneas 250-265, 91-96), todos causales. Los iloc[-1] e iloc[-2] (líneas 181-182, 200, 218) están en confirm_trade_exit y custom_stoploss y son la vela actual y la anterior. La hull_moving_average de qtpylib (línea 257) es causal y solo interviene en la salida. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con buy_params y sell_params activos (líneas 76-88), que son los default de los IntParameter y DecimalParameter (líneas 117-135): base_nb_candles_buy 10, low_offset 0.984, base_nb_candles_sell 6, high_offset 1.002, high_offset_2 1.0, ewo_high 3.206, ewo_low -10.69, rsi_buy 63. También fast_ewo 50 y slow_ewo 200 (líneas 129-130) y el 35 fijo del RSI rápido (líneas 286 y 302). No se tomó ningún valor de los bloques comentados."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existe populate_buy_trend (columna 'buy'), sin can_short ni señal corta. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel con < y > estrictos (líneas 286-292 y 302-307), sin cruces. La factorización de la ficha, Y(rsi_fast<35, close<ema10*0.984, close<ema6*1.002, O(EWO>3.206 y rsi<63, EWO<-10.69)), equivale al OR de las dos ramas de la línea 314. 'estado' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: RSI(4) en la línea 265 y RSI(14) en la 264; EMA(10) del cierre en la 251 con base_nb_candles_buy 10; EMA(6) del cierre en la 255 con base_nb_candles_sell 6. EWO = (EMA50 − EMA200)/low*100 (líneas 93-95 y 261), con ta.EMA sobre close por defecto. Todo usa desplazamiento 0 sobre la vela cerrada, con temporalidad 5m (línea 158). inf_1h (línea 159) no se usa."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategymodho-notano.66d10481.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:19:53-04:00",
+  "resolucion": null
+}

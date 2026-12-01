@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay `current_time` en las firmas de `custom_stoploss` y `confirm_trade_exit` (189, 207), sin usarlo en ninguna condición. Por eso `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Con `process_only_new_candles = True` (132), las señales se calculan en `populate_buy_trend` sobre el dataframe de velas cerradas. No hay órdenes pendientes en niveles: el trailing buy solo existe en la clase `TrailingBuyStrat`, que no es esta. `ejecucion: cierre_barra` es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, EMA y EWO no repintan. El `close_15m` llega por `merge_informative_pair` con `ffill` (330-331), que alinea la vela de 15m cerrada. El `iloc[-1]` de `confirm_trade_exit` (212, 225) es la última vela analizada. Marca `repinta: no` con `MIRA_FUTURO: no` correcta."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados uno a uno contra `buy_params` y `sell_params` de `NASOSv5HO` (422-438): 8, 4.13, 4.477, -19.076, 27, 0.988, 0.974, 1.049, 72, 40, 8, 1.012 y 1.431. freqtrade carga `buy_params`/`sell_params` de la subclase sobre los `IntParameter`/`DecimalParameter` heredados, y todos los valores caen dentro de sus rangos (79-112)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna `buy`, sin `short`. `INTERFACE_VERSION = 2` (39) en spot. `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones son comparaciones de nivel (352-383) y se cumplen mientras dure la condición, sin cruces. `estado` es correcto. Los operadores coinciden: `<` y `>` estrictos, y `mayor_igual` en el filtro de beneficio por ser la negación del `<` de 345-346 que anula la compra (387)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Periodos comprobados: `rsi_fast` = RSI(5) y `rsi` = RSI(20) (295-296); `ma_buy_8` y `ma_sell_8` = EMA(8) sobre cierre (281, 285); EWO = (EMA50 − EMA200)/mínimo×100 (30-35, 93-94, 292); máximo de `close_15m` en 27 filas de 5m (345), declarado en `cambios`. Desplazamientos 0 sobre la vela cerrada, correctos."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:10:49-04:00",
+  "resolucion": null
+}

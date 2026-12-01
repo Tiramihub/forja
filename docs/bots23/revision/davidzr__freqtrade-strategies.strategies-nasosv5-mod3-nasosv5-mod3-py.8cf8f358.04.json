@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo mezcla la temporalidad de 15m con merge_informative_pair (líneas 329-331), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 132) y la señal se calcula vectorizada en populate_buy_trend sobre velas cerradas. No hay órdenes pendientes disfrazadas: TrailingBuyStrat es otra clase y no afecta a NASOSv5SL. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Usa EMA, RSI, SMA, HMA y EWO, todos causales. close_15m entra por merge_informative_pair (línea 330), que desplaza la vela informativa hasta su cierre. No hay shift negativo ni centrado. repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Contrasté cada valor con su línea. buy_params heredados (43-52): 20, 4.299, 8.492, -8.476, 0.984, 0.901, 7, 1.036, 80, 27. sell_params de NASOSv5SL (519-526): -0.178, 0.019, 0.065, 0.019, 0.062, 12, 1.01, 1.142. Es correcto usar base_nb_candles_sell = 12 y no el 20 del padre, porque freqtrade carga los sell_params de la subclase."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 338-391) y no hay lado corto (INTERFACE_VERSION 2, sin señal short). lados_fuente = largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "buy = 1 se asigna en toda fila donde se cumplen las condiciones (líneas 350-385), así que tipo_senal = estado es correcto. Operadores: '<' y '>' estrictos coinciden; el veto 'max < close*1.036' (líneas 345-346) negado da mayor_igual, bien elegido. Omitir rsi < 80 (líneas 356 y 369) no cambia nada, porque rsi < 44 y rsi < 25 ya lo implican."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsi = RSI(20), rsi_fast = RSI(5), rsi_slow = RSI(25) (líneas 295-297). ma_buy = EMA(20) y ma_sell = EMA(12) (líneas 281 y 285). EWO = (EMA50 - EMA200)/low*120 (líneas 30-35, 93-94, 292). SMA9 y HMA50 en líneas 287 y 290. Todos con desplazamiento 0 sobre la vela cerrada. Leer el rolling(7) de close_15m en filas de 5m como máximo de 3 barras M15 está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod3-nasosv5-mod3-py.8cf8f358.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:12:36-04:00",
+  "resolucion": null
+}

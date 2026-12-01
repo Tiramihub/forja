@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y 1h (líneas 63-64), y la ficha deja zona_horaria en null, lo que es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 67). La entrada se calcula vectorizada en populate_buy_trend (1066-1401) sobre velas cerradas y se ejecuta con orden a mercado (línea 79), sin pendientes. Por tanto, ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay desplazamientos negativos ni indicadores que miren al futuro. El 1h se une con merge_informative_pair y ffill (línea 1059), las ventanas rolling y los shift miran hacia atrás, el fillna(0.0) de la línea 1513 es una división por cero y no un bfill, y el iloc[-1] de la línea 716 lee la última vela analizada. Coincide con repinta = no y su MIRA_FUTURO."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobé uno a uno los valores de los 17 bloques, los dips 1-8 y los pump/pull 1-5 contra buy_params (líneas 88-201), que es lo que carga freqtrade al tener load=True. Todos coinciden, con sus líneas bien citadas. Los pump 6-9 y los dips 9-12 no los usa ningún bloque y la ficha los omite con razón. La nota del bloque 7 (usa buy_volume_6, línea 1195) es correcta."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (columna 'buy'); no hay cortos. lados_fuente = largo y entrada_corta = null son correctos. entrada_larga = null está justificado en ambiguedades."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y la explicación es cierta: los bloques 2, 4, 5, 6, 7, 9, 10, 12, 14 y 16 comparan el volumen con su media, y varios usan la Bollinger sobre el precio típico (líneas 988-991). La entrada es la unión OR de los 17 bloques (1395-1399), así que tipo_senal null es aceptable."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y la justificación cierta, no hay nodos que revisar. Las descripciones cuadran con el código: EWO es EMA50 menos EMA200 sobre el cierre (líneas 1012 y 1492-1497); los dips usan 1, 2, 12 y 144 velas (1029-1032); los pumps de 1h usan 24, 36 y 48 velas (948-962); la temporalidad es M5."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi46-nfi46-py.75dd03a6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:13:24-04:00",
+  "resolucion": null
+}

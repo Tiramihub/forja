@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. El único cálculo temporal está en custom_stoploss (timedelta sobre open_date_utc, líneas 1486-1494), que está desactivado (use_custom_stoploss = False, línea 68). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula las señales sobre el dataframe de velas cerradas, con populate_buy_trend vectorizado. Las órdenes son a mercado (líneas 90-96) y no hay órdenes pendientes en un nivel. process_only_new_candles = False (línea 75) solo hace que se recalcule más a menudo. ejecucion cierre_barra es correcta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas rolling y los shift positivos miran atrás: hhopen usa shift(2) (línea 520), volume_mean_4 usa shift(1) (línea 950) y bbw_expansion usa una ventana de 4 hacia atrás (línea 569). El Heikin Ashi recursivo (líneas 497-498) solo usa el pasado. Las dos fusiones de H1 usan merge_informative_pair con ffill (líneas 975 y 989). Los indicadores de finta no están en el fichero, y la ficha lo dice. repinta no con MIRA_FUTURO justificado."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "He cotejado cada valor con su default. Umbrales de caídas 1-8 (líneas 157-165), pump y pump_pull 1-9 (líneas 173-199) y condiciones 1 a 17 (líneas 201-281) coinciden. Incluye que la condición 7 usa buy_volume_6 (línea 1125) y que buy_ewo_16 = 3.6 queda fuera de su rango (línea 278). Los parámetros de salida también coinciden (líneas 294-310)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y no se ve ninguna señal corta. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Árbol y tipo_senal están en null. La justificación es cierta: hay volumen frente a su media, Bollinger sobre precio típico, medias de medias e indicadores de finta y propios (HA suavizado, Hansen, bbw_expansion, SQZMI, VFI, DMI) fuera del vocabulario, y la unión con el bloque FrogZ (líneas 1325-1388) no admite un árbol parcial."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con el árbol en null y justificado no hay periodos que contrastar en él. La temporalidad de cada columna está bien descrita. Smooth_HA_L, emac/emao, bbw_expansion, sqzmi, vfi, dmi, sar, srsi y fastd/fastk salen de do_indicators sobre H1 (líneas 973-978). mfi y bb_lowerband se sobrescriben con M5 (líneas 887-890 y 908), lo que está declarado en cambios."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "descripcion",
+      "detalle": "La descripción del bloque FrogZ se queda corta en dos alternativas. La primera exige, además de la expansión sin compresión, MFI de M5 < 20 o DI- > 30. La de sobreventa exige también MFI < 30, StochRSI d ≥ k con d < 30 y fastd > fastk con fastd < 23. No cambia el veredicto porque el árbol está en null.",
+      "gravedad": "baja",
+      "fuente_lineas": "1344-1361"
+    },
+    {
+      "campo": "parametros",
+      "detalle": "Faltan las constantes del bloque FrogZ que deciden la entrada: los umbrales 20, 30, 23 y 20 de MFI, DI- y fastd; el suavizado HA 4 y el periodo Hansen 6; la Bollinger de ventana 20 y stds 1 para bb_width; bbw_expansion con ventana 4 y mult 1.1; VFI, DMI y RSI de periodo 14; StochRSI 14/3/3; y STOCHF por defecto.",
+      "gravedad": "baja",
+      "fuente_lineas": "530, 550-559, 569-572, 576, 587-589, 1347-1378"
+    },
+    {
+      "campo": "montable_spot.falta",
+      "detalle": "La lista de PIEZA está incompleta. No recoge el EWO, que es la diferencia de EMA 50 y 200 relativa al cierre. Tampoco el StochRSI calculado a mano, ni las protecciones safe_dips/safe_pump (máximo móvil de la apertura, rango y altura sobre el mínimo), ni bbdelta/closedelta/tail de la condición 3. El veredicto no ya era no, así que no se invierte.",
+      "gravedad": "baja",
+      "fuente_lineas": "554-556, 764-806, 882-884, 911, 928-947, 1564-1569"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi46frogz-nfi46frogz-py.6f9f3884.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:14:02-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada de NASOSv5SL (513-565, que hereda 338-389) no usa horas, días ni franjas. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (132) y las condiciones se calculan sobre velas cerradas en populate_buy_trend, así que ejecucion 'cierre_barra' es correcta. No hay órdenes pendientes. El trailing buy de TrailingBuyStrat (568-694) pertenece a otra clase."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son EMA, SMA, RSI, EWO y una Hull, que solo se usa en la salida. close_15m llega por merge_informative_pair con ffill (330-331), que alinea la última vela de 15m cerrada. Los iloc[-1] (212, 225) leen la última vela analizada. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: base_nb_candles_buy 20 (43), ewo_high 4.299, ewo_high_2 8.492, ewo_low -8.476, low_offset 0.984, low_offset_2 0.901, lookback 7, profit_threshold 1.036, rsi_buy 80 y rsi_fast_buy 27 (44-52). De los sell_params de la subclase: base_nb_candles_sell 12, high_offset 1.01 y high_offset_2 1.142 (520-522); pHSL y los pPF/pSL (515-519) se cargan con load=True y sustituyen a los default de 526-533."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (360, 372, 383) y no hay lógica corta. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas son comparaciones de nivel (<, >) evaluadas en cada vela, sin cruces, así que 'estado' es correcto. Las desigualdades estrictas están bien recogidas. El veto 'max < close*1.036' (345-346) pone buy=0, por lo que la condición de entrada es '>=', y así figura (mayor_igual)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "rsi_fast es RSI 5, rsi es RSI 20 y rsi_slow es RSI 25 (295-297). ma_buy es EMA 20 y ma_sell es EMA 12 (281, 285). EWO se calcula como (EMA50-EMA200)/low*100 (30-35, 93-94, 292). En la rama ewo2 están los umbrales 0.901, 8.492, rsi<80 y rsi<25 (365-370); en ewolow, 0.984 y EWO < -8.476 (377-378). El máximo se toma sobre 7 filas de close_15m (345); el recorrido en velas de 5m está declarado en cambios. Todos los desplazamientos son 0 sobre la vela cerrada."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nasosv5-mod1-nasosv5-mod1-py.8bd88a9b.04",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:11:18-04:00",
+  "resolucion": null
+}

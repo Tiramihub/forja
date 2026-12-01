@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. Las únicas referencias temporales son las duraciones de la operación (líneas 353 y 438) y el índice por fecha en backtest (líneas 172-182), que no condicionan la entrada. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La entrada sale de populate_buy_trend sobre el dataframe de velas M5 (líneas 272-297) y no usa Bid/Ask ni precio en vivo en la condición. process_only_new_candles = False (línea 121) solo recalcula los indicadores. Las órdenes limit (línea 136) son las de freqtrade al precio del libro, no un nivel pendiente. ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada activa solo usa SMA, EMA, RSI y EWO en M5, que no repintan. Los datos H1 se fusionan con merge_informative_pair (línea 166) y la entrada no los usa. chikou_span (línea 215) solo entra en chikou_high/go_long (líneas 233-234), que no se usan en ninguna señal. La lectura .loc[current_time] del ROI dinámico en backtest (líneas 402-404) está declarada en el MIRA_FUTURO, así que la marca duda está justificada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados: base_nb_candles_buy 14 (líneas 36, 103); ewo_high 2.327 (líneas 34, 101); rsi_buy 45 (líneas 35, 102); fast_ewo 50 y slow_ewo 200 (líneas 99-100); literales 35, 4 y 0.970 (líneas 291-294); RSI 4/20/14 (líneas 197-199); SMA 9 (línea 188). En la salida, base_nb_candles_sell 24 y high_offset_2 0.995 (líneas 54, 56). low_offset 0.965 no se usa, como indica la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "La estrategia solo genera 'buy' (línea 280) y no tiene lado corto. lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las siete condiciones de las líneas 289-295 son comparaciones de nivel sin crossed_*, así que es un estado. Las desigualdades son todas estrictas (<35, >4, <45, <EMA*0.97) y la ficha las recoge como menor/mayor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "SMA 9 (línea 188); EMA 14 tanto en ma_buy_14 (línea 192) como en ta.EMA(close,14) de la línea 294; RSI 4, 20 y 14 (líneas 197-199); EWO = (EMA50 − EMA200)/low·100 (líneas 547-549). Todo sobre la vela actual del dataframe M5 (desplazamiento 0), sin H1 en la entrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga",
+      "detalle": "La ficha no menciona el segundo modo de entrada, bbrsi (SSL H1 alcista, sin uptrend M5, RSI<40, rsi_fast<rsi_slow, cierre anterior bajo la Bollinger inferior, EWO>ewo_high), que se combina con OR y está desactivado por defecto (línea 33). No cambia la señal por defecto, pero convendría anotarlo.",
+      "gravedad": "baja",
+      "fuente_lineas": "33,275-277,301-314"
+    },
+    {
+      "campo": "fuente_lineas",
+      "detalle": "Varios nodos tienen fuente_lineas null aunque la línea existe: la EMA(14) y el 0.97 de la condición de la línea 294, y las constantes 35 y 4 de las líneas 291-292.",
+      "gravedad": "baja",
+      "fuente_lineas": "291-294"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-machetev8brallimod2-machetev8brallimod2.1cddafe6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:08:51-04:00",
+  "resolucion": null
+}

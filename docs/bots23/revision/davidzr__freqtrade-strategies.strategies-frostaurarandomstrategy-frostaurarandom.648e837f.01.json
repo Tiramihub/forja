@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 78-109). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La entrada es a mercado (línea 50) y no hay órdenes pendientes. La línea 38 (process_only_new_candles = False) hace que se vuelva a sortear dentro de la misma vela; la ficha lo declara en cambios, así que ejecucion cierre_barra queda cubierta."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No lee datos futuros. La línea 79 vuelve a generar toda la columna random_number en cada recálculo, con lo que los valores pasados cambian. La marca 'duda' con su MIRA_FUTURO explicado es coherente y la no reproducibilidad está declarada en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra el código: buy_prediction_delta_direction '>' (l.83), buy_probability 76 (l.84), sell_prediction_delta_direction '<' (l.97), sell_probability 0 (l.98), randint(0, 100) (l.79), stoploss -0.231 (l.29) y ROI (l.21-26). No hay buy_params ni sell_params."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (l.86-95) y la señal 'sell' es de salida, no de entrada corta. Son correctos lados_fuente 'largo' y entrada_corta null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición se evalúa vela a vela sin referencia a la vela anterior (l.91), así que es un estado. El operador es '>' estricto con 76, y 'mayor' es correcto (valores 77-99)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay periodos de indicador. random_number se calcula en la temporalidad del timeframe '1h' (l.35), y la temporalidad H1 es correcta. El desplazamiento 0 sobre la vela cerrada es coherente con la convención declarada. Los límites minimo 0 y maximo_exclusivo 100 coinciden con l.79."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-frostaurarandomstrategy-frostaurarandom.648e837f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:03:56-04:00",
+  "resolucion": null
+}

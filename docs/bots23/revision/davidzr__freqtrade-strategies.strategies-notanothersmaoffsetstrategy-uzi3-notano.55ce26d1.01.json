@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; current_time (línea 90) solo aparece en la firma de confirm_trade_exit y no interviene. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 78) y las señales se calculan vectorizadas sobre velas cerradas (líneas 204-260). Por eso ejecucion cierre_barra es correcta. El dict order_types (líneas 27-32), con la compra limit, está a nivel de módulo y no es atributo de la clase, así que no aplica: no hay ninguna orden pendiente disfrazada de entrada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La línea 123 usa iloc[-1] e iloc[-2] de todo el dataframe para elegir los umbrales de todas las filas (líneas 126-159). En backtest eso hace que las filas pasadas dependan del final de la serie. La ficha lo marca repinta si con MIRA_FUTURO y la explicación es correcta. No hay otros indicadores que repinten: HMA, EMA, SMA, RSI y Bollinger son causales."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra las líneas 130-159 y 60-61, uno por uno. base_nb_candles_buy 14 y base_nb_candles_sell 16. low_offset 0.986/0.975, low_offset_2 0.944/0.955, ewo_low -16.917/-20.988, ewo_high 4.179/2.327 y ewo_high_2 -2.609/-2.327. rsi_buy 58/69, high_offset 1.054/0.991 y high_offset_2 1.018/0.997. fast_ewo 50 y slow_ewo 200. La dependencia de la rama está declarada en las notas y en ambiguedades."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y una salida de largos, sin cortos, así que lados_fuente largo es correcto. El árbol de entrada es null y la explicación es cierta: no caben en el vocabulario la media móvil de 10 barras sobre la DEMA y la EMA100 (líneas 242 y 253), el Bollinger sobre el precio típico (línea 193) ni el volumen frente a su media desplazada (línea 257)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y su justificación es correcta, como se explica en un_lado_o_dos; por eso tipo_senal null es coherente. Todas las condiciones de entrada son estados: comparaciones de nivel sin cruce."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol de entrada es null y está justificado. La descripción coincide con el código: RSI(4)<35 y EMA(14)/EMA(16) en las líneas 163, 167 y 181. zlema2 equivale a una DEMA(10) (líneas 18-24). Bollinger(40) sobre el cierre (línea 185) y Bollinger(20) sobre el precio típico (línea 193). EWO sobre EMA50 y EMA200 (línea 177)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-notanothersmaoffsetstrategy-uzi3-notano.55ce26d1.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:19:15-04:00",
+  "resolucion": null
+}

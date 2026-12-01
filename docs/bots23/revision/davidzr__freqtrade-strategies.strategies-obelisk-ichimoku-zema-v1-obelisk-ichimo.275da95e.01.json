@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo indica las temporalidades 5m y 1h (líneas 38 y 41). La zona_horaria null es correcta."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Hay process_only_new_candles = True (línea 49) y las señales se calculan en populate_buy_trend sobre velas completas (líneas 221-229). No hay órdenes pendientes. ejecucion 'cierre_barra' es correcto y cambios vacío no contradice al código."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "El chikou_span se vuelve a desplazar 30 barras hacia delante antes de usarse (líneas 117-123). La fusión de 1h usa merge_informative_pair (línea 212) y los ffill de trending y bear_trending solo arrastran el pasado (líneas 179 y 183). No hay ZigZag ni fractales, así que repinta 'no' es correcto para la entrada."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "zema_len_buy=51 y low_offset=0.964 salen de buy_params (líneas 62-64), que en freqtrade pisan los default de las líneas 71 y 73. Coinciden también zema_len_sell=72 y high_offset=1.004 (líneas 67-69), el Ichimoku 20/60/120/30 (líneas 83-88), el ATR 14 (línea 127) y la longitud SSL 10, que pisa el default 7 de la función (líneas 25 y 128). El stop -0.294 (línea 59) y el ROI (líneas 52-57) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 221-229) y no hay lado corto. Los árboles en null quedan justificados en ambiguedades por el estado con memoria, y esa justificación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada depende de bear_trending==0, un estado con encendido, apagado y arrastre (líneas 181-183, 226), que no cabe en el vocabulario. La ficha lo declara en ambiguedades, así que tipo_senal null está justificado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Con árbol null y explicación cierta, esta comprobación es ok. Los periodos que recogen los filtros y los parámetros (ZEMA 51, Ichimoku 20/60/120/30 en 1h, ATR 14, SSL 10) corresponden a las líneas citadas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo",
+      "detalle": "Afirma que el iloc[-1] de confirm_trade_exit es la vela actual. Eso solo se cumple en versiones de freqtrade que recortan el dataframe analizado a la vela en curso durante el backtest. En versiones anteriores se leería la última vela del histórico, lo que mira el futuro en el veto de la salida por ROI. Debió quedar como ambigüedad dependiente de versión. No afecta a la entrada.",
+      "gravedad": "baja",
+      "fuente_lineas": "247-253"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-obelisk-ichimoku-zema-v1-obelisk-ichimo.275da95e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:21:14-04:00",
+  "resolucion": null
+}

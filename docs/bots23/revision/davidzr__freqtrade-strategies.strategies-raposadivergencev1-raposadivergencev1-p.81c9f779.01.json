@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: la entrada depende solo de cierre, RSI y volumen (líneas 109, 121-131). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_buy_trend (líneas 113-133) se evalúa sobre velas cerradas, así que 'cierre_barra' es correcto. La orden de compra 'limit' (línea 78) es el tipo de orden de freqtrade al precio de entrada, no una pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "argrelextrema con np.greater/np.less exige 5 barras a cada lado (líneas 188, 214). La marca se coloca en extremo+order y se descarta si cae fuera de los datos (líneas 260-276), así que con order=5 la marca de la barra t solo usa datos hasta t, y el ffill (líneas 287, 291) es causal. Con order menor que 5, el 5 fijo de la línea 214 haría mirar el futuro a los HH; el MIRA_FUTURO lo explica bien. La nota del docstring (línea 23) no cambia este análisis con los valores por defecto. repinta 'no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: order=5 (líneas 39, 91), k_value=2 (líneas 38, 92), rsi_buy=50 (líneas 40, 90), RSI de ta.RSI con su periodo por defecto 14 sobre el cierre (línea 109), startup_candle_count=40 (línea 74)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (INTERFACE_VERSION 2, sin cortos). populate_sell_trend es la salida, desactivada por use_sell_signal=False (línea 69). lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "close_lows y rsi_lows son marcas que se propagan con ffill (líneas 287, 291) y la compra se activa en cada barra mientras se cumpla la conjunción (líneas 124-131), así que es un estado. rsi < 50 es estricto (línea 128) y 'menor' es correcto. 'menor_igual -1' equivale a '== -1' porque los valores posibles son -1, 0 y 1; está declarado en cambios. Con picos iguales se marcan HH y LH a la vez y gana el -1 (línea 286), lo que concuerda con 'no superiores al anterior'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI(14) sobre el cierre (línea 109). getPeaks se llama sobre 'close' y sobre 'rsi' con order y K de los parámetros (líneas 121-122). La salida usada es *_lows, que la línea 291 copia de *_highs, y la ficha lo reproduce. Desplazamiento 0 es la última vela cerrada en freqtrade. Temporalidad 5m (línea 66)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga.args[0].args[0].a.fuente_lineas",
+      "detalle": "La cita '121,214-230,278-291' apunta a getHigherHighs, pero el valor -1 que se compara procede de getLowerHighs y getLHIndex (líneas 180-204, 263-266), que escriben -1 en la línea 286. La cita está incompleta. En el nodo del RSI ('109,122,278-291') faltan esas mismas líneas.",
+      "gravedad": "baja",
+      "fuente_lineas": "180-204,263-266,286"
+    },
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge solo_con_beneficio, margen_pct ni ignorar_roi_con_entrada. El código fija sell_profit_only=False e ignore_roi_if_buy_signal=False (líneas 70-71), que coinciden con los valores por defecto, y la salida por señal está desactivada, así que no cambia lo que se mediría.",
+      "gravedad": "baja",
+      "fuente_lineas": "69-71"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-raposadivergencev1-raposadivergencev1-p.81c9f779.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:22:22-04:00",
+  "resolucion": null
+}

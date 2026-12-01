@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en entrada ni salida; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade vectorizada con process_only_new_candles = True (línea 102) y sin órdenes pendientes; decide al cierre de la vela de 5m, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA (líneas 132, 136, 46-47) y RSI (línea 142) son causales. El par informativo de 1h se declara (líneas 114-126) pero no se fusiona ni se usa. repinta 'no' y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Coinciden con el código: base_nb_candles_buy 16 (31), low_offset 0.973 (34), ewo_high 5.672 (32), ewo_low -19.931 (33), rsi_buy 59 (35), fast_ewo 50 (77), slow_ewo 200 (78), RSI 14 (142), base_nb_candles_sell 20 (40) y high_offset 1.010 (41)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend, sin cortos (INTERFACE_VERSION 2). lados_fuente largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son posiciones relativas que se evalúan en cada vela (líneas 151-153, 160-161), así que tipo estado es correcto. Los operadores estrictos menor y mayor coinciden con '<' y '>' del código. Sacar como factor común la condición del cierre (líneas 151 y 160) es lógicamente equivalente al OR de las dos ramas (línea 168)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Los valores son correctos: EMA(16) sobre el cierre multiplicada por 0.973, EWO = (EMA50 - EMA200) / close * 100 (línea 48) y RSI(14). Todos los desplazamientos son 0 sobre la vela cerrada. Todo está en la temporalidad base de 5m."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "entrada_larga (citas de líneas)",
+      "detalle": "Varios nodos del EWO (la resta, el cierre del denominador y la constante 100) llevan fuente_lineas null, aunque los tres salen de la línea 48. El nodo 'y' de la primera rama cita 151-153; la condición del cierre ya se ha sacado como factor común, así que bastaría 152-153.",
+      "gravedad": "baja",
+      "fuente_lineas": "48, 151-153"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-smaoffsetprotectoptv1mod-smaoffsetprote.f874a4f3.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:25:06-04:00",
+  "resolucion": null
+}

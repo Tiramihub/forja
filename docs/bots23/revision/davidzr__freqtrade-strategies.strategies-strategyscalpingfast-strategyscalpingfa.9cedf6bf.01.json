@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas en ningún punto (líneas 33-94); zona_horaria en null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade que fija 'buy' por vela en populate_buy_trend (líneas 59-76) y se evalúa al cierre de la vela; ejecucion 'cierre_barra' es correcta. No hay órdenes pendientes en un nivel."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "EMA, STOCHF, ADX, CCI y MFI de TA-Lib (líneas 34-43, 55) y crossed_above (línea 69) usan solo la vela actual y las anteriores; no hay shift negativo ni datos futuros. repinta 'no' con su MIRA_FUTURO es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno: EMA(5) sobre low (l.36), STOCHF 5/3 con matype 0 (l.37), ADX y MFI con el periodo por defecto de 14 (l.40, 43), CCI 14 porque la línea 55 sobrescribe la de 20 (l.41), y los umbrales 30/30/30/-150 (l.64-71). Coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo populate_buy_trend genera entradas (l.59-76); no hay cortos. El árbol está en null con una explicación cierta: la EMA de la línea 36 se calcula sobre el mínimo."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null por la razón declarada en ambiguedades, que es cierta. La descripción recoge bien que el cruce de %K sobre %D (l.69) es un evento combinado con estados, y que los operadores son estrictos (<, >)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El árbol está en null, lo cual está declarado. Los periodos y las columnas usadas (open frente a ema_low, fastk/fastd, cci de la l.55) coinciden con el código. La temporalidad es M1 (l.20)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-strategyscalpingfast-strategyscalpingfa.9cedf6bf.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:25:52-04:00",
+  "resolucion": null
+}

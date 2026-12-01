@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal salvo timeframe = '1h' (línea 30). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "La señal se calcula sobre el dataframe de velas en populate_buy_trend (líneas 92-101). process_only_new_candles = False (línea 54) solo repite el análisis en cada iteración; freqtrade descarta por defecto la vela incompleta, así que ejecucion 'cierre_barra' es correcta. Las órdenes 'limit' de las líneas 66-71 son la orden de entrada de freqtrade, no una pendiente en un nivel de la estrategia."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay desplazamientos negativos ni indicadores que miren al futuro: solo shift(1) y shift(5) en las líneas 97-98, y RSI/OBV/SMA de TA-Lib en las líneas 81-83. La dependencia del nivel del OBV respecto a la primera vela cargada está declarada en ambiguedades y en el motivo de repinta. 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "RSI 14 es el valor por defecto de TA-Lib (línea 81, sin argumento). SMA del OBV de 7 (línea 83). Umbral RSI 50 (líneas 95 y 99), umbral 0.1 (línea 96), shift 5 (línea 98) y shift 1 (línea 97). Todos coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend con lógica de compra. populate_sell_trend tiene una condición vacía (líneas 111-114) y no hay cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La primera rama es un cruce (qtpylib.crossed_above, línea 94) y está codificada como cruza_arriba. Las ramas 2 y 3 son estados (líneas 96-99). Como la disyunción hace que la compra siga activa mientras se cumplan las ramas de estado, 'estado' es razonable para el conjunto. Los operadores < y > coinciden con los estrictos del código."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado uno por uno. La agrupación (A&B)|C|(D&E&F) es correcta por precedencia de & sobre | en Python (líneas 94-99). Cociente (obvSma-close)/obvSma (línea 96), obv frente a obv.shift(1) con desplazamiento 1 (línea 97), obvSma frente a obvSma.shift(5) con desplazamiento 5 (línea 98), RSI 14 sobre cierre por defecto y SMA de 7 sobre 'obv' (línea 83). Temporalidad H1 (línea 30)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas",
+      "detalle": "ignore_roi_if_buy_signal = True se recoge solo como texto en 'otras' y no en el campo ignorar_roi_con_entrada. Tampoco se recoge sell_profit_only = True (solo_con_beneficio), aunque no tiene efecto porque use_sell_signal = False y no hay condición de venta. La información relevante sí está en la ficha.",
+      "gravedad": "baja",
+      "fuente_lineas": "57,59,60"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "En la segunda rama, si obvSma es negativo (el OBV acumulado puede serlo), el signo del cociente se invierte y la condición > 0.1 cambia de sentido. Esto deriva de la misma dependencia del nivel del OBV que ya se declara, pero no se menciona de forma explícita.",
+      "gravedad": "baja",
+      "fuente_lineas": "82-83,96"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-prawnstarobv-prawnstarobv-py.3534921a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:21:26-04:00",
+  "resolucion": null
+}

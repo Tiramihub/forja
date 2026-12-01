@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y la informativa de 1h (líneas 219-220, 650), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 223) y la señal se calcula en populate_buy_trend sobre velas cerradas, de modo que ejecucion cierre_barra es correcta. Las órdenes limit de order_types (líneas 52-58) son el modo de ejecución de freqtrade, no una pendiente en un nivel de la señal."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los rolling y shift miran hacia atrás (560-570, 602, 617-634) y la vela de 1h se une con merge_informative_pair (650). El iloc[-1] de la línea 490 está en custom_sell, sobre la vela ya analizada. repinta no con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno. base_nb_candles_buy=20: el literal de las líneas 88-99 se concatena con la clave de la línea 100 y la deja irreconocible, así que vale el default de la línea 146. low_offset_*=0.958: ma_map toma .value al definir la clase (184-206, defaults 150-166). ewo_low -11.101 y ewo_high 3.319 vienen de buy_params (103-104, usados con .value en 1069-1070). fast/slow_ewo 50/200 (176, 178). buy_rsi_1h_min_19 65.3 y buy_chop_min_19 58.2 vienen de buy_params (101-102). Los demás umbrales no están en buy_params y valen el default."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' (línea 1078) y la salida 'sell' cierra largos (1176); no hay cortos. lados_fuente largo es correcto. entrada_larga null está justificado por las ambigüedades, que son ciertas."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol y tipo_senal están en null con una explicación cierta: comparaciones de volumen, Bollinger sobre precio típico, TRIMA/T3 y choppiness fuera del vocabulario. Por tanto la comprobación es ok."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Sin árbol, se revisaron los periodos que cita la ficha. Medias desplazadas de 20 barras (639). EWO = (EMA50-EMA200)/close*100 (608, 1183-1187). Choppiness de 14 (614). Bollinger 20 sobre precio típico (584, 555). Ventanas de dips 2/12/144 (618-620) y de pumps 24/36/48 en 1h (560-570). Las líneas de volumen citadas en ambigüedades (689…1055) y las de Bollinger (695…1003) corresponden."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi5moho-wip-nfi5moho-wip-py.245f4ab9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:15:48-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: no hay ninguna referencia temporal salvo el timeframe '5m' (línea 32). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 42-50) trabaja sobre el dataframe de velas cerradas que freqtrade evalúa al cierre de cada vela. Entra a mercado, sin órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "TA-Lib MACD y TEMA (líneas 35 y 39) son causales. El único desplazamiento es shift(1), hacia el pasado (línea 46), y no hay shift negativo ni indicadores que miren al futuro. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ta.MACD(dataframe) en la línea 35 usa los argumentos por defecto de TA-Lib (12, 26, 9). TEMA timeperiod=13 (línea 39), stoploss -0.03 (línea 29) y timeframe '5m' (línea 32) coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se fija 'buy' (línea 49) y 'sell' cierra el largo (línea 57). No hay lado corto: lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "qtpylib.crossed_above (línea 45) es un evento que solo se cumple en la vela del cruce. El filtro de la línea 46 es un estado con '>' estricto, que la ficha recoge como 'mayor'. tipo_senal 'evento' es correcto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El cruce compara macd['macd'] (línea, l.36) frente a macd['macdsignal'] (señal, l.37), con desplazamiento 0. Cierre y TEMA(13) llevan desplazamiento 1 (shift(1), l.46). La temporalidad es la del timeframe en todos los nodos, y salidas y buffers están bien asignados."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-macd-tri-ema-macd-tri-ema-py.4c459d41.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:07:54-04:00",
+  "resolucion": null
+}

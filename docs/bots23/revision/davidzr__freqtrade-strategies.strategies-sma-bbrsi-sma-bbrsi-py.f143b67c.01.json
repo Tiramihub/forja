@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Estrategia freqtrade con process_only_new_candles = True (línea 134) que evalúa populate_buy_trend sobre velas cerradas, sin órdenes pendientes; 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo hay EMA, RSI, STDDEV, CCI, VWMA, ZEMA, shift(1) (línea 71) y rolling(2).max (línea 315), todos hacia atrás. El par informativo de 1h (líneas 225-237) no se fusiona; repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los parámetros de entrada coinciden con sus defaults: base_nb_candles_buy 16, low_offset 0,973, ewo_high 5,672, ewo_low -19,931, rsi_buy 59, ewo_high_bb 4,86, for_ma_length 22 y for_sigma 1,74 (líneas 35-42, 99-115, 178-182); antipump_threshold 0,25 (línea 96); fast/slow_ewo 50/200 (líneas 109-110); umbrales fijos 10, 40, 25 y 100 (líneas 399-413)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (columna 'buy') y no hay lógica de cortos; lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Todas las condiciones de entrada son comparaciones de nivel (líneas 376-418), sin cruces; 'estado' es correcto. Operadores revisados: < en 376/378/385/386/393/399/405/409/413, > en 377/397, >= en 403 y en moderi (línea 71). El bloqueo '> 0,25' (línea 371) se invierte bien a '<= 0,25'."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Periodos revisados: EMA16 del cierre (línea 347); EWO como EMA50-EMA200 sobre cierre/cierre·100 (líneas 75-77, 354); RSI14 (líneas 260 y 362, equivalentes); basis = EMA22 del RSI y dev = STDDEV22 del RSI (líneas 278 y 281); RSI4 (línea 261); CCI20 (línea 342); moderi = EMA96 de la VWMA96 frente a su valor anterior, desplazamiento 1 (líneas 70-71 y 335); ZEMA30/ZEMA200 con pump = (z30-z200)/z30 (líneas 357-359). Desplazamientos 0 correctos en freqtrade."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras (custom_stoploss) / stop.parametros",
+      "detalle": "buy_params y sell_params están a nivel de módulo, no como atributos de la clase. pHSL, pPF_1, pSL_1, pPF_2 y pSL_2 no toman su default de sell_params (a diferencia de los demás parámetros, que usan default=sell_params[...]). Sus defaults reales en el código son -0,08, 0,016, 0,011, 0,080 y 0,040, no -0,178, 0,01, 0,009, 0,048 y 0,043. Esto cambia el stop por código que se mediría: suelo duro de -8 % y tramos al 1,6 %/8 %. Si se quiere suponer que sell_params se carga, la ficha debió declararlo en ambiguedades.",
+      "gravedad": "alta",
+      "fuente_lineas": "46-57,187-194,202-206"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-sma-bbrsi-sma-bbrsi-py.f143b67c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:24:03-04:00",
+  "resolucion": null
+}

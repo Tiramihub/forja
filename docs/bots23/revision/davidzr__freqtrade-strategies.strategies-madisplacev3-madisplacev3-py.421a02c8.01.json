@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La entrada no usa horas, días ni franjas. La única referencia temporal es current_time/open_date_utc en custom_stoploss (línea 110), que es UTC y pertenece a la salida. zona_horaria null es correcto para la señal."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Señal vectorizada sobre el dataframe con process_only_new_candles = True (línea 69). Se decide al cierre de la barra M5, sin Bid/Ask ni órdenes pendientes. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, SMA y EMA de talib no repintan. El shift es hacia atrás (línea 119). Los datos H1 se unen con merge_informative_pair y ffill (líneas 200-201), que alinea la última vela H1 cerrada. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con buy_params/sell_params (líneas 16-34), usados como default en las líneas 39-53: 15, 0.96, 20, 25, 4, 35, 20, 1, 30, 0.995, 20 y 1.01. informative_timeframe es '1h' (línea 82)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend/populate_sell_trend de largos (líneas 145-196) y ninguna lógica corta. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las cuatro condiciones (líneas 159-165) son estados con '<' y '>' estrictos. rsi_slow_descending con confirmación 1 equivale a rsi20[0] < rsi20[1]. tipo_senal 'estado' y los operadores 'menor'/'mayor' son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno: RSI(20) con desplazamientos 0 y 1 (líneas 118-119), RSI(4) con desplazamiento 0 (línea 117), EMA(20) y EMA(25) en H1 (líneas 98-99) y SMA(15)×0.96 sobre el cierre (línea 121). Las temporalidades M5/H1 son correctas."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "La descripción dice que el stop personalizado se ciñe en operaciones perdedoras de más de 35 minutos, pero omite el umbral de pérdida del 4 % (current_profit < -0.04). salidas.otras sí lo recoge correctamente.",
+      "gravedad": "baja",
+      "fuente_lineas": "110"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-madisplacev3-madisplacev3-py.421a02c8.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:09:21-04:00",
+  "resolucion": null
+}

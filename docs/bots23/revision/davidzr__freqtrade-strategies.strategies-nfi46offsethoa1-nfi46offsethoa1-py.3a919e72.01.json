@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo trabaja con velas de 5m y 1h por índice (líneas 129-130, 1009). Por eso zona_horaria a null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles=True (línea 133): las señales se calculan con la vela cerrada en populate_buy_trend. Las órdenes son a mercado (líneas 152-158) y no hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La fusión de 1h usa merge_informative_pair (línea 1158). Las ventanas rolling y los shift miran hacia atrás (líneas 1119-1142, 1050-1064). El .iloc[-1] de custom_sell (línea 806) es la última vela analizada. 'no' y el MIRA_FUTURO son correctos."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados uno a uno contra buy_params y sell_params, que freqtrade carga con load=True. base_nb_candles_buy 74 (l.163), base_nb_candles_sell 30 (l.288), ewo_low -13.005 y ewo_high 2.089 (l.276-277). Umbrales de caída 0.015/0.124/0.278/0.496 y 0.034/0.111/0.344/0.429 (l.192-202). Pump 0.699/2.38, 0.924/2.88, 0.493/2.5, 0.636/2.58, 0.909/1.71 (l.232-245). buy_volume_6 2.1 (l.273). Los offsets 0.958/1.012 quedan capturados como floats por defecto en ma_map al definir la clase (l.58-77, 91-117). Las condiciones activas coinciden con l.175-191."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe la columna 'buy' (línea 1508) y no hay lógica corta. lados_fuente 'largo' es correcto. Los árboles en null están justificados: la explicación es cierta (volumen frente a su media, Bollinger sobre el precio típico, TRIMA y T3)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal está en null porque el árbol no cabe en el vocabulario. Las ambigüedades declaradas son ciertas: volumen en las líneas 1196, 1255, 1294, 1341, 1362, 1398 y 1433; precio típico en las líneas 1078 y 1202, 1260, 1344, 1365 y 1438; TRIMA y T3 en las líneas 102-111."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "El EWO es fijo 50/200 con EMA sobre el cierre en % (líneas 1102, 1610-1615), como dice la ficha. Las medias desplazadas de 74 velas se calculan sobre el cierre (líneas 1145-1148). Al no haber árbol, no hay desplazamientos que contrastar más allá de lo declarado."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La lista de parámetros omite los umbrales de las condiciones activas: buy_bb_offset_*, buy_rsi_*, buy_mfi_*, buy_ma_offset_*, buy_volume_2/5/9/10/12/14, buy_ema_open_mult_*, buy_ema_rel_3/5, buy_bb40_*, buy_min_inc_11 y buy_ewo_12. Con el árbol en null no cambia la señal medida.",
+      "gravedad": "baja",
+      "fuente_lineas": "162-284, 1188-1443"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-nfi46offsethoa1-nfi46offsethoa1-py.3a919e72.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-11-30T18:14:25-04:00",
+  "resolucion": null
+}
