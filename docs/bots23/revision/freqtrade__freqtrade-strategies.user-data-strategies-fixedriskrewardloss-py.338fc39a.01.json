@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no filtra por hora, día ni franja. La única referencia temporal es trade.open_date_utc (línea 52), que sirve para buscar la fila de apertura del stop y no condiciona la entrada; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "En freqtrade, populate_entry_trend (líneas 100-109) se evalúa sobre velas cerradas y no hay órdenes pendientes ni lectura de precio en vivo en la entrada; ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada no usa indicadores. La marca repinta 'si' con MIRA_FUTURO para el stop es correcta: en backtest, open_date coincide con la fecha de la vela de entrada, y get_loc con ffill (línea 52) devuelve esa fila, cuyo stoploss_rate usa su cierre y su ATR (línea 92), todavía desconocidos al entrar. La ficha precisa que afecta a la salida, no a la señal."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados línea a línea: stoploss -0.9 (l.38), risk_reward_ratio 3.5 (l.34), set_to_break_even_at_profit 1 (l.35), ATR sin periodo explícito y por tanto 14 por defecto en TA-Lib (l.91), múltiplo 2 (l.92). Todos coinciden con el código."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena enter_long (l.108) y no hay can_short ni enter_short; lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "enter_long = 1 en todas las filas (l.108) es una condición permanente, así que 'estado' es correcto. La traducción a cierre > 0 está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La entrada no tiene periodos. El árbol usa el cierre con desplazamiento 0 frente a la constante 0, que equivale a la entrada incondicional del código. Temporalidad null está declarada en ambiguedades porque el fichero no define timeframe."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "Index.get_loc(..., method='ffill') ya no existe en pandas 2.x. Con las versiones actuales de freqtrade, custom_stoploss lanzaría una excepción; el envoltorio de seguridad de freqtrade la absorbería y en la práctica quedaría solo el stop fijo de -0.9. Lo que se mediría como salida depende, por tanto, de la versión de pandas, y la ficha debió declararlo en ambiguedades.",
+      "gravedad": "media",
+      "fuente_lineas": "52"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-fixedriskrewardloss-py.338fc39a.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:36-04:00",
+  "resolucion": null
+}

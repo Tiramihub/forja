@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo hay velas OHLCV en '5m' (línea 93), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada: populate_entry_trend y populate_exit_trend (líneas 125-155) marcan enter_long y exit_long sobre velas cerradas. No hay órdenes pendientes ni lectura de tick, así que 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan columnas OHLCV con shift positivo (7 y 10, líneas 130 y 147), que mira hacia atrás. No hay indicadores ni datos futuros, así que repinta 'no' con 'MIRA_FUTURO: no' es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha (high, 7, volume, 0.942; high, 10, low, 1.184) coinciden con buy_params y sell_params (líneas 61-74), que freqtrade aplica sobre los default de los parámetros (líneas 96-115). Esos default apuntan a 'ma_fast' y 'ma_slow', columnas que no existen, y la ficha lo anota. El ROI (77-82), el stop (85) y el trailing (88-91) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe enter_long (línea 138) y exit_long (línea 154), sin lado corto. lados_fuente 'largo' es correcto. El árbol de entrada es null y la ficha lo justifica con una razón cierta: el operando volume (línea 64) no está en el vocabulario."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La entrada es qtpylib.crossed_above (línea 128), un evento, y la ficha lo describe bien como 'pasa de no superar a superar'. tipo_senal null queda justificado porque el árbol no se puede expresar (declarado). La salida usa crossed_below (línea 145) y está modelada como cruza_abajo."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Salida: high.shift(10) frente a low*1.184 con desplazamiento 0 (líneas 147-148, con los valores de las líneas 70-73), tal como recoge el árbol. Entrada: high.shift(7) frente a volume*0.942 (líneas 130-131, con los valores de las líneas 62-65), recogida en la descripción y en ambiguedades. No hay otros periodos ni temporalidades secundarias."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "La ficha llama «fijo» al stop del 27,1 %. Con trailing_stop=True y trailing_only_offset_is_reached=False, ese stop sigue al máximo desde la entrada hasta alcanzar el offset, y después pasa al 1,1 %. El bloque salidas lo recoge bien con solo_tras_activar=false; solo la redacción es imprecisa.",
+      "gravedad": "baja",
+      "fuente_lineas": "85-91"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-diamond-py.98f108f9.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:11-04:00",
+  "resolucion": null
+}

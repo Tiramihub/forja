@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo fija timeframe='1h' (línea 66). zona_horaria=null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade calcula populate_entry_trend sobre el dataframe de velas cerradas (líneas 122-130). No hay órdenes pendientes ni precios del tick en la condición, así que ejecucion='cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "No hay shift negativo, bfill ni acceso a velas futuras. El concat (línea 118) y el fillna('') (línea 155) no rellenan hacia atrás. El Supertrend depende del pasado y su cálculo externo (línea 153) está anotado en cambios. repinta='no' con MIRA_FUTURO justificado."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores de la ficha son los de buy_params y sell_params (líneas 31-36 y 41-46). Freqtrade los carga por encima de los default de IntParameter (líneas 70-82), y la ficha lo anota. Coinciden uno a uno: buy 4/8, 7/9, 1/8; sell 1/16, 3/18, 6/18; startup 199 (línea 68)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 130) y exit_long (línea 142), sin can_short. lados_fuente='largo' con entrada_corta=null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son igualdades de dirección =='up' (líneas 125-127), que se cumplen mientras dure el estado y no solo en el cambio. tipo_senal='estado' y 'mayor 0' sobre la salida alcista es correcto. Que la vela de calentamiento '' no cuente está declarado en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisados los tres pares multiplicador/periodo de la entrada: m1=4/p1=8, m2=7/p2=9, m3=1/p3=8 (líneas 125-127 con 31-36), pasados por nombre a ftt.supertrend (línea 153). Desplazamiento 0 = vela cerrada y temporalidad la del timeframe 1h."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "cambios",
+      "detalle": "La nota sobre la librería externa technical cita las líneas 11-12, que son el docstring. El import real de technical.indicators está en la línea 21.",
+      "gravedad": "baja",
+      "fuente_lineas": "21"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-supertrend-py.c73d2dc2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:29:17-04:00",
+  "resolucion": null
+}

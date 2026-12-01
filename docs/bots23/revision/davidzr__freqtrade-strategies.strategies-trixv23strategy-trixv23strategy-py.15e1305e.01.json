@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. No aparecen current_time ni hour en la entrada; current_time solo figura en la firma de custom_stoploss (línea 204) y no se usa, así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 265-308) evalúa columnas vectorizadas del dataframe analizado de velas cerradas de freqtrade. Que process_only_new_candles=False (línea 60) solo implica recalcular, no usar la vela en formación. La orden 'buy': 'limit' (línea 74) es el tipo de orden de entrada de freqtrade y no una pendiente en un nivel de la señal, así que ejecucion cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores de entrada no miran al futuro: EMA triple, pct_change, SMA, RSI, rolling min/max y EMA de apertura (líneas 230-256). El par informativo BTC está en la misma temporalidad de 1h (líneas 57 y 192). El iloc[-1] de la línea 214 solo afecta al stop, que está fuera de alcance. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Con load=True, los valores efectivos son los de buy_params y sell_params (líneas 90-125), que prevalecen sobre los default de las líneas 133-166. La ficha usa esos valores, y comprobados uno por uno coinciden: trix low 8/19, trix high 10/19, RSI 14, Stoch 14, 0,901, EMA open 10, 0,85, BTC EMA 184, 0,996, 0,183, ATR 30, 4,99. Los interruptores buy_ema_enabled y buy_btc_ema_enabled valen True en buy_params (líneas 101 y 106), así que los filtros activos están bien recogidos."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 265-308) y no hay lógica de cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El disparador es qtpylib.crossed_above (línea 302) porque buy_trix_signal_type vale 'trigger' (línea 91), es decir, un evento. Los filtros son estados con los operadores estrictos correctos: > en la línea 278, > en la 282, < en la 286 y > en la 290."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisado nodo a nodo. trix_b: EMA triple(8) de low, pct_change*100 y SMA(19) (líneas 231-234). trix_s: high, 10/19 (líneas 237-240). b_stoch_rsi: RSI(14) normalizado con rolling(14) min/max (líneas 244-246). EMA(10) de open por 0,85 (líneas 255-256). BTC: close_1h frente a EMA(184) de close por 0,996 (líneas 200 y 282). Todos los desplazamientos son 0, sobre la vela cerrada. En modo no hyperopt, .range devuelve solo el valor efectivo."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "simbolos",
+      "detalle": "La ficha lista 'BTC/{stake}' como símbolo, pero la estrategia opera cualquier par de la whitelist; BTC/{stake} solo es el par informativo del filtro. Puede inducir a pensar que solo opera BTC.",
+      "gravedad": "baja",
+      "fuente_lineas": "192, 268, 282"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-trixv23strategy-trixv23strategy-py.15e1305e.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:24:51-04:00",
+  "resolucion": null
+}

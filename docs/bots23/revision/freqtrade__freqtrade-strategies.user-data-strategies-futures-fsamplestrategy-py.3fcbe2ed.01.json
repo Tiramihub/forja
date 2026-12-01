@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe = \"1h\" (línea 27). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade vectorizada con process_only_new_candles = True (línea 43). Decide sobre la vela cerrada y no hay órdenes pendientes ni precios intrabarra en la condición, así que ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI, TEMA y Bollinger son causales, y solo se mira la vela anterior con shift(1) (líneas 105 y 120, bien citadas). No hay shift negativo ni datos futuros. HT_SINE (líneas 91-93) no interviene en ninguna regla. repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Todos los valores coinciden con el código: RSI 14 por defecto de TA-Lib (línea 52), TEMA 9 (línea 86), Bollinger window=20 y stds=2 (líneas 69-71), nivel 30 (líneas 102 y 150) y nivel 70 (líneas 117 y 135). Las citas son correctas."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código opera ambos lados (can_short = True, línea 34; enter_long y enter_short, líneas 99-127), así que lados_fuente = ambos es correcto. Los árboles están en null y la ficha declara en ambiguedades que la banda media de Bollinger sobre precio típico no cabe en el catálogo, lo cual es cierto. Además, la descripción recoge bien que el corto también usa un cruce al alza del RSI, sobre 70 (línea 117)."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "tipo_senal es null con el árbol en null, y el motivo declarado es cierto. Aun así, la descripción refleja bien el código: un evento (crossed_above del RSI) combinado con estados de la TEMA. Usa <= para el largo y > para el corto (líneas 103 y 118)."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Árboles en null con el motivo declarado. Los periodos y desplazamientos descritos coinciden con el código: RSI 14 y TEMA 9 sobre el cierre, Bollinger 20/2 sobre typical_price usando solo la banda mid (línea 73), y comparación de la TEMA con su vela anterior shift(1). Todo en la temporalidad única de 1h."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fsamplestrategy-py.3fcbe2ed.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:26:58-04:00",
+  "resolucion": null
+}

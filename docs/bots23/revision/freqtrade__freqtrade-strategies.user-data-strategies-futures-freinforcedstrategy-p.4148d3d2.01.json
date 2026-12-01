@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo remuestrea a 60 minutos (líneas 82-83) sobre las fechas de freqtrade, que están en UTC. zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade con process_only_new_candles = True (línea 46). Las señales se calculan sobre velas cerradas en populate_entry_trend (líneas 89-125) y no hay órdenes pendientes en un nivel, así que ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Los indicadores son EMA, SMA y ADX de talib, que no repintan. El único riesgo es el remuestreo a H1 con resample_to_interval y resampled_merge (líneas 83-85). La librería technical etiqueta la vela H1 a la derecha y la une a la vela de 5 minutos cuya fecha coincide con el cierre de la H1, y después arrastra hacia delante. No usa datos de una H1 sin cerrar, así que repinta = no con MIRA_FUTURO es correcto. La explicación del mecanismo es imprecisa (ver otras_discrepancias)."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: ema_short_period 8 (línea 59), ema_long_period 21 (línea 60), adx_period 14 (línea 58), pos_entry_adx 30.0 (línea 54), intervalo de remuestreo 5×12 = 60 (línea 82) y SMA 50 (línea 84). No hay buy_params ni sell_params que los sobrescriban."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "can_short = True (línea 37) y hay enter_long y enter_short (líneas 115-123) con lógica espejo: close > SMA frente a close < SMA, crossed_above frente a crossed_below, con los mismos periodos. lados_fuente = ambos es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La señal combina un cruce (qtpylib.crossed_above / crossed_below, líneas 103 y 109), que es un evento, con un filtro de estado frente a la SMA (líneas 95 y 99, con > y < estrictos). tipo_senal = evento y los operadores cruza_arriba / cruza_abajo / mayor / menor están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "EMA 8 y EMA 21 sobre el cierre en M5 (líneas 70, 74, 104-105, 110-111) y SMA 50 del cierre en H1 remuestreada (línea 84, buffer 'resample_60_sma' en las líneas 95 y 99), todas con desplazamiento 0 sobre la vela cerrada. El ADX 14 solo se usa en la salida. El retraso exacto de la SMA H1 depende de la librería (ver otras_discrepancias)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "repinta.motivo / cambios / ambiguedades",
+      "detalle": "El motivo dice que resampled_merge asigna cada vela H1 a la última vela de 5 minutos que la compone. Con la etiqueta 'right' de la librería technical, la vela H1 [10:00, 11:00) aparece en la vela M5 con fecha 11:00, no en la de 10:55. Por eso, en la última vela M5 de cada hora, la SMA usada va una H1 por detrás de lo que dice cambios («la última vela H1 cerrada al cierre de la vela M5»). Como el código de la librería no está en el fichero, la ficha debió declarar este punto en ambiguedades, que está vacío. Afecta a 1 de cada 12 velas del filtro.",
+      "gravedad": "baja",
+      "fuente_lineas": "83-85"
+    },
+    {
+      "campo": "salidas / startup",
+      "detalle": "startup_candle_count = 14 se queda muy corto para la SMA 50 en H1, que necesita unas 600 velas M5. Las primeras velas tienen NaN y no generan entrada. No afecta a la regla, solo al arranque.",
+      "gravedad": "baja",
+      "fuente_lineas": "49,84"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-freinforcedstrategy-p.4148d3d2.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:15-04:00",
+  "resolucion": null
+}

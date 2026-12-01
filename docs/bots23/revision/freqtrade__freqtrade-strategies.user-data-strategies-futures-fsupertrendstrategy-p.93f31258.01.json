@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo fija timeframe='1h' (línea 62), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Las señales se calculan en populate_entry_trend sobre velas cerradas, como hace freqtrade por defecto (process_only_new_candles no se toca). No hay órdenes pendientes ni precios del tick en la condición. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "supertrend_direction (líneas 230-232) solo toma la dirección de ftt.supertrend y rellena con cadena vacía, sin shift negativo ni bfill. La marca repinta='no' lleva su MIRA_FUTURO y declara que el cálculo interno está en technical, que no se incluye."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores salen de buy_params y sell_params (líneas 30-47), que en freqtrade pisan los default de IntParameter (líneas 66-78). Cada valor coincide: 4/7/1/8/9/8 y 1/3/6/16/18/18. Las notas sobre el default pisado también son correctas, y startup_candle_count=18 (línea 64)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "El código marca enter_long (líneas 156-173) y enter_short (líneas 175-198), cada uno con su propio trío de Supertrend, así que no es un espejo. La ficha lo refleja con 'ambos' y dos árboles distintos, y en cambios declara que falta can_short."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las condiciones son igualdades == 'up' / == 'down' evaluadas en cada vela mientras duren, así que es un estado. 'mayor/menor 0,5' sobre la salida alcista equivale a esas igualdades; la codificación está declarada en cambios."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "supertrend_direction recibe (multiplier, period) en ese orden (líneas 86-90 y 224) y pasa period y multiplier por nombre (línea 230). Los pares periodo/multiplicador de los seis nodos coinciden con sus claves (8/4, 9/7, 8/1, 16/1, 18/3, 18/6). Todos usan desplazamiento 0 (vela cerrada) y la temporalidad del timeframe."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "Llama 'fijo' al stop del 26,5 %. Con trailing_stop=True y trailing_only_offset_is_reached=False, freqtrade arrastra ese 26,5 % desde el máximo antes de llegar al offset del 10 %. El bloque salidas lo recoge bien (solo_tras_activar false); solo la descripción es imprecisa.",
+      "gravedad": "baja",
+      "fuente_lineas": "54,57-60"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-futures-fsupertrendstrategy-p.93f31258.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:14-04:00",
+  "resolucion": null
+}

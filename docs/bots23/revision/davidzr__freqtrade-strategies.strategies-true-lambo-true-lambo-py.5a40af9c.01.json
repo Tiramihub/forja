@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas, solo velas de 5m y 1h, y la ficha deja zona_horaria en null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "process_only_new_candles = True (línea 208) y la señal se calcula vectorizada en populate_buy_trend sobre velas cerradas. No hay órdenes pendientes. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Heikin Ashi, rolling_vwap, las medias, la Bollinger y la T3 miran hacia atrás. El par de 1h se une con merge_informative_pair (línea 528). El .iloc[-1] de la línea 378 es la última vela analizada y está en la salida. repinta 'no' con MIRA_FUTURO justificado es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Cada valor de buy_params (líneas 89-173) y de sell_params (179-189) coincide con su línea. Las claves high_offset y high_offset_2 están repetidas, y la ficha toma bien los últimos valores, 0.963 y 1.391. ROI y stoploss coinciden con las líneas 193-205."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' y 'sell' en spot, sin lado corto. lados_fuente 'largo' y las dos entradas en null, con la explicación de que no cabe en el vocabulario, son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol está en null y la ficha explica de forma veraz que la unión de 13 disparadores depende de CTI, T3, VWAP móvil y Bollinger sobre precio típico o Heikin Ashi, que no están en el catálogo (líneas 418, 456, 475, 472, 796-816). tipo_senal null es coherente."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay árbol de entrada. Lo que sí describe la ficha es correcto: EWO 50/200 sobre el mínimo (líneas 24 y 440), RSI 84/112 < 60 (líneas 704-705), máximo de cierres de 48 barras × 1.125 (línea 539) y ROCR 168 en 1h (línea 510)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "parametros",
+      "detalle": "La ficha lista buy_clucha_bbdelta_close, buy_clucha_bbdelta_tail, buy_clucha_closedelta_close y buy_clucha_rocr_1h (sin sufijo). Pertenecen a is_clucHA, que se define pero nunca se añade a conditions, así que no intervienen en la entrada. La ficha no lo advierte. Además, la descripción del disparador cofi omite que también exige EWO > 4.179 y apertura bajo EMA8 × 0.98.",
+      "gravedad": "baja",
+      "fuente_lineas": "570-581,548-555,709-754"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-true-lambo-true-lambo-py.5a40af9c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:24:45-04:00",
+  "resolucion": null
+}

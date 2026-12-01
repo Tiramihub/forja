@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas: no hay date.hour, weekday ni constantes horarias. La columna 'date' solo se excluye de la lista de columnas (líneas 293 y 297). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Freqtrade evalúa populate_*_trend sobre velas cerradas en M5 (línea 48) y no hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto; process_only_new_candles=False (línea 51) solo recalcula indicadores y no cambia la vela evaluada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La marca repinta 'si' con MIRA_FUTURO es correcta. La línea 280 clasifica columnas con el máximo y el mínimo de toda la serie. find_best_entry_point (líneas 170-179) usa el máximo de las 8 velas posteriores al índice desplazado y ordena toda la historia por esa subida. El fallo de la línea 312 ya está declarado en ambiguedades."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "generator=99295874569 (l.129), operators_used_to_compare_between_columns=3 (l.130), operators_used_to_with_best_point=1 (l.131) y condition_selector=50 (l.132) coinciden con los default. stoploss -0.10 (l.39) y el ROI 0:0.04, 30:0.02, 60:0.1 (l.31-35) también coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay columna 'buy' y no hay cortos (INTERFACE_VERSION 2, líneas 20 y 416-450). lados_fuente 'largo' es correcto. Las entradas en null se justifican en ambiguedades y lo justificado es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El árbol es null y tipo_senal es null porque las condiciones se generan en ejecución por muestreo aleatorio y eval (líneas 290-414). Está declarado en ambiguedades y es cierto."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "La entrada no tiene árbol y está declarado. En el árbol de salida, MAMA sobre hl2 con fastlimit 0.5 y slowlimit 0.05 (l.81-82), mama_diff_ratio=(mama-fama)/hl2 (l.84-85), umbral < 0.01 (l.114) y desplazamiento 0 son correctos."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.salida_por_senal.arbol_largo",
+      "detalle": "El árbol de salida omite la condición volume > 0, que el código combina con & junto a mama_diff_ratio < 0.01. Es un filtro casi siempre cierto en datos con volumen.",
+      "gravedad": "baja",
+      "fuente_lineas": "115"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-uptrend-uptrend-py.db33d69c.02",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:07-04:00",
+  "resolucion": null
+}

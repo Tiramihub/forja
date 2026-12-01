@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas (líneas 21-56), así que `zona_horaria` en null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "freqtrade evalúa populate_buy_trend sobre velas cerradas (líneas 41-48) y la compra se ejecuta en la vela siguiente, así que `cierre_barra` es correcto. No hay órdenes pendientes."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usan dos EMA de talib, que son causales (líneas 37-38), y shift(1) hacia atrás (línea 45). No hay nada que mire al futuro, así que `repinta: no` con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: EMA 5 (línea 37), EMA 10 (línea 38), timeframe '1m' (línea 29), stoploss -0.01 (línea 28), trailing 0.0005/0.001 (líneas 32-33) y ROI 0:0.01, 2:0.005, 4:0.002 (líneas 22-26)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 41-49) y no hay lado corto, así que `lados_fuente: largo` y `entrada_corta: null` son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición ema5>ema10 junto con ema5.shift(1)<ema10.shift(1) (líneas 44-45) es un cruce, es decir, un evento. Que el código use `<` estricto en la barra previa y cruza_arriba admita la igualdad está declarado en `cambios`."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ta.EMA usa el cierre por defecto, con periodo 5 (línea 37) y 10 (línea 38). El desplazamiento 0 es la vela recién cerrada y el shift(1) lo recoge cruza_arriba. La temporalidad es la del timeframe 1m (línea 29)."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-xebtradestrat-xebtradestrat-py.66786471.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:22-04:00",
+  "resolucion": null
+}

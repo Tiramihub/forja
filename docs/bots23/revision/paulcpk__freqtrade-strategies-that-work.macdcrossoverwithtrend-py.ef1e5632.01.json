@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 54-65). No hay órdenes pendientes en niveles. ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo usa ta.MACD y ta.EMA (líneas 45-50) y crossed_above/crossed_below, que comparan la vela actual con la anterior. No hay shift negativo ni estadística de toda la serie. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "ta.MACD sin argumentos (línea 45) usa los valores por defecto de TA-Lib: 12/26/9 sobre el cierre. EMA de 100 (línea 50), stoploss -0.2 (línea 33) y trailing_stop False (línea 39) coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend y populate_sell_trend de cierre (líneas 54-77), sin cortos. lados_fuente 'largo' y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición principal es qtpylib.crossed_above(macd, macdsignal) (línea 60), un evento, junto a los estados macd < 0 estricto (línea 58) y low > ema100 estricto (línea 61). Los operadores cruza_arriba, menor y mayor están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "MACD 12/26/9 con salidas macd→'linea' (línea 46) y macdsignal→'senal' (línea 47), EMA 100 (línea 50), low→'minimo' (línea 61), todo con desplazamiento 0 en la vela cerrada. La temporalidad es única, 1h (línea 36), es decir H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "paulcpk__freqtrade-strategies-that-work.macdcrossoverwithtrend-py.ef1e5632.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:29:24-04:00",
+  "resolucion": null
+}

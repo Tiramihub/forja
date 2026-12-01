@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas: ni constantes horarias ni funciones de fecha en las líneas 50-80. Es correcto que zona_horaria sea null."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado sobre velas cerradas de 1m (líneas 43, 60-71). No hay órdenes pendientes en un nivel. Es correcto que ejecucion sea cierre_barra."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.ADX y ta.AROON de TA-Lib (líneas 52-53) son causales y no hay shift negativo. Son correctos repinta=no y MIRA_FUTURO: no."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los umbrales coinciden con buy_params: adx 34 (línea 12), aroon-down 33 (línea 13) y aroon-up 98 (línea 14). El periodo ADX 90 está en la línea 52 y el periodo Aroon 60 en la línea 53."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se rellena la columna 'buy' (líneas 63-71) y no hay lógica de corto. Son correctos lados_fuente=largo y entrada_corta=null."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "Las tres condiciones son comparaciones de nivel que se mantienen mientras se cumplen, no cruces (líneas 65-67). Es correcto tipo_senal=estado. Los operadores mayor (>) y menor (<) coinciden con el código, sin igualdad."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "ADX tiene timeperiod=90 (línea 52) con salida adx. AROON tiene timeperiod=60 (línea 53), con aroonup como 'arriba' (línea 56) y aroondown como 'abajo' (línea 55). El desplazamiento es 0, la vela recién cerrada, y la temporalidad es la base de 1m (línea 43). Las citas de líneas corresponden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas.otras / montable_spot.falta",
+      "detalle": "ignore_roi_if_buy_signal=True (línea 47) actúa en freqtrade con independencia de use_sell_signal=False (línea 45), así que la descripción de la ficha es correcta. Pero la ficha lo deja en 'otras' alegando que no hay bloque donde anotarlo, y el esquema prevé el campo ignorar_roi_con_entrada. Conviene confirmar si cabía ahí con un árbol de salida vacío; si cabe, la PIEZA de montable_spot.falta sobra.",
+      "gravedad": "baja",
+      "fuente_lineas": "45-47"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-yolo-yolo-py.b822711c.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:40-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe = '15m' (línea 24). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia freqtrade: populate_entry_trend (líneas 103-132) marca enter_long sobre velas cerradas, sin órdenes pendientes ni precios del tick en la condición. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "RSI y MFI de talib (líneas 69-70), Bollinger de qtpylib con ventanas móviles de 20 (líneas 73-91) y EMA (línea 99) miran solo hacia atrás, sin shift negativo ni estadísticas de toda la serie. repinta 'no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Comprobados contra sus líneas: buy_trigger 'bb_lower1' (54), window=20 y stds=1 (73), buy_rsi_enabled/buy_mfi_enabled/buy_ema_enabled False (51-53), buy_rsi 52 (48), buy_mfi 30 (49), EMA 211/250 (46-47), sell_mfi_enabled True (63), sell_mfi 46 (60), sell_trigger 'sell-bb_upper2' (65)."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se marca enter_long (línea 130) y exit_long (línea 161); no hay lado corto. lados_fuente 'largo' es correcto. Los árboles en null están justificados en ambigüedades: Bollinger sobre el precio típico (líneas 73-74, 116), y la explicación es cierta."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición close < bb_lowerband1 (línea 116) es un estado, no un cruce. La ficha deja tipo_senal en null con el árbol null y explica por qué la pieza no cabe en el vocabulario, lo cual es cierto. Se acepta."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Bollinger: window=20 y stds=1 sobre typical_price (línea 73), comparada con el close de la misma vela (línea 116), con desplazamiento 0. Temporalidad 15m (línea 24). Los filtros de RSI, MFI y EMA están desactivados por defecto, así que sus periodos no afectan a la entrada."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "stop.descripcion",
+      "detalle": "La descripción presenta el 34,5 % como «stop fijo» y el trailing del 1 % como algo que solo empieza tras el 5,8 %. Con trailing_stop=True y trailing_only_offset_is_reached=False, freqtrade arrastra el stop de -34,5 % desde el máximo antes de alcanzar el offset. El bloque salidas lo recoge bien (solo_tras_activar false); solo es imprecisa la descripción heredada.",
+      "gravedad": "baja",
+      "fuente_lineas": "35,40-43"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-bandtastic-py.15dcb60d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:52-04:00",
+  "resolucion": null
+}

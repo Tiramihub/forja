@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "La única referencia horaria es dataframe['date'].dt.hour (línea 86). En freqtrade 'date' es la hora de apertura de la vela en UTC, sin conversión, y el código no gestiona el horario de verano. La ficha pone 'utc' en el árbol y en la ficha, y en la descripción habla de hora de apertura."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_entry_trend (líneas 89-96) marca la señal sobre velas cerradas, como hace freqtrade, y la entrada se hace a mercado en la vela siguiente. No hay órdenes pendientes ni se usa la vela en formación. 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Solo se usa la hora de cada vela (línea 86), que no depende de datos posteriores. 'repinta: no' con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "buy_params fija buy_hour_max=24 y buy_hour_min=4 (líneas 55-56), y en freqtrade esos valores pisan los default de IntParameter de las líneas 79-80. sell_params fija sell_hour_max=21 y sell_hour_min=22 (líneas 61-62). El ROI de las líneas 66-71 y el stop -0.10 de la línea 74 coinciden con la ficha."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna enter_long (línea 94) y exit_long (línea 103). No hay cortos ni can_short. 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición between (línea 92) se cumple en todas las velas de la franja y no solo en la primera, así que es un estado. between es inclusiva en los dos extremos, de modo que 4..24 equivale a hora >= 4 (la hora máxima es 23); 'mayor_igual' frente a 4 es correcto y el cambio está declarado."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "No hay indicadores ni periodos. La hora sale de la vela recién cerrada (desplazamiento 0) y la temporalidad es '1h' (línea 77), que corresponde a H1."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-hourbasedstrategy-py.61755d49.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:35-04:00",
+  "resolucion": null
+}

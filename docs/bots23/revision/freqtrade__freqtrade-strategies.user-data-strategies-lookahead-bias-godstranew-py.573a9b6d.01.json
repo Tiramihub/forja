@@ -1,0 +1,60 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; solo `timeframe = '4h'` (línea 474). `zona_horaria: null` es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade vectorizada: `populate_entry_trend` marca `enter_long` sobre velas cerradas (líneas 543-595). No hay órdenes pendientes en niveles. `ejecucion: cierre_barra` es correcto y `cambios` vacío no contradice nada."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "`normalize` (líneas 255-257) usa `df.min()` y `df.max()` de toda la serie y se aplica a todos los genes (líneas 286, 294, 304, 314 y 325). Por tanto mira el futuro. `repinta: si` con su `MIRA_FUTURO:` y las líneas citadas es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "discrepancia",
+      "detalle": "Los nombres de genes y operadores coinciden con las líneas 480-503. Los umbrales no. Los `DecimalParameter` se declaran con `decimals=DECIMALS` y `DECIMALS = 1` (línea 232; líneas 498-503). El `DecimalParameter` de freqtrade redondea el `default` a esos decimales, así que los umbrales efectivos serían 0,9, 0,6 y 0,4, no 0,89009, 0,56953 y 0,38365. Esto depende del comportamiento de freqtrade, no del fichero. Aun así cambia el umbral que mediría una binaria, y la ficha no lo usa ni lo declara en `ambiguedades`."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se asigna `enter_long` (línea 591) y no hay `enter_short`, así que `lados_fuente: largo` es correcto. Los árboles en `null` están justificados en `ambiguedades`: las series normalizadas con el histórico completo no caben en el vocabulario, y eso es cierto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La señal mezcla dos estados (`/<R` y `<R`, líneas 392-395 y 379-382) con un evento (`CB` = `crossed_below`, líneas 366-370), unidos con AND (línea 590). `tipo_senal: null` está explicado por el árbol nulo declarado. La descripción recoge los operadores `<` y el cruce hacia abajo correctamente."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Revisé cada gen. SMA-100 y WILLR-50 se calculan con `timeperiod` 100 y 50 (líneas 287-294). En los patrones CDL el periodo se sustituye por 0 (líneas 262-267), y la ficha lo anota. ADD-20 y ASIN-6 son dudosos y están declarados en `ambiguedades`. ASIN-6 se calcula aunque `<R` no lo use (línea 335), también anotado. No hay desplazamientos: todo es la vela actual cerrada, salvo el `crossed_below`, que compara con la vela anterior."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salida.parametros",
+      "detalle": "Los umbrales de la salida por señal (0,09731 y 0,87267) tienen el mismo problema de redondeo: con `decimals=DECIMALS=1` los valores efectivos serían 0,1 y 0,9. Como `salida_por_senal` es `null` y la salida va en `otras`, no cambia lo medido. Pero el valor citado no es el efectivo.",
+      "gravedad": "media",
+      "fuente_lineas": "232,526-531"
+    },
+    {
+      "campo": "ambiguedades",
+      "detalle": "No se recoge que los genes cruzados no usados también se calculan y pueden fallar: ADD con `timeperiod` (481), ASIN-6 (483) y, en la salida, MAMA-1-100 con `timeperiod` (509, rama `gene_len == 3`, líneas 296-304). Tampoco se recoge que `/<R` divide por una serie normalizada que vale 0 en su mínimo, lo que da infinito. No cambia el veredicto `montable_*: no`.",
+      "gravedad": "baja",
+      "fuente_lineas": "296-304,392-395,480-483,508-509"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-lookahead-bias-godstranew-py.573a9b6d.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:28:16-04:00",
+  "resolucion": null
+}

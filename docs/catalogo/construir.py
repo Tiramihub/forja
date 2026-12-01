@@ -59,7 +59,9 @@ def _piloto23() -> dict[str, dict]:
 
 def _muestra23b() -> dict[str, dict]:
     """Lo que dijo la muestra de 40 de freqtrade (fase 23, parte B; esquema 2 y generador nuevo)."""
-    f = DOCS / "bots23" / "muestra40-informe.json"
+    f = DOCS / "bots23" / "informe285.json"  # la lectura entera; si no, la muestra de 40
+    if not f.exists():
+        f = DOCS / "bots23" / "muestra40-informe.json"
     if not f.exists():
         return {}
     out: dict[str, dict] = {}
@@ -93,7 +95,7 @@ def de_bots() -> list[dict]:
                 nombre=r["nombre"], origen=f"{r['fuente']} ({r['plataforma']})", url=r["url"],
                 temporalidad=r.get("temporalidad"), lado="corto y largo" if r.get("corto") == "True" else None,
                 tipo=r["tipo"], licencia=r["licencia"],
-                montable=(muestra[i]["montable"] + " (muestra de 40, fase 23B)") if i in muestra
+                montable=(muestra[i]["montable"] + " (freqtrade leído con el esquema 2, fase 23B)") if i in muestra
                 else (piloto[i]["montable"] + " (piloto de la fase 23)") if i in piloto else "sin revisar",
                 motivo=", ".join(sorted((muestra.get(i) or piloto.get(i) or {}).get("piezas", []))) or None,
                 estado="sin medir",

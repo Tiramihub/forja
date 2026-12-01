@@ -1,0 +1,66 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El fichero no usa horas, días ni franjas. Solo fija timeframe = '12h' (línea 77). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_entry_trend marca enter_long sobre el dataframe de velas cerradas (líneas 97-136). No hay órdenes pendientes ni lectura de precio en tiempo real, así que ejecucion 'cierre_barra' es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "La entrada usa solo trend_ichimoku_base de add_all_ta_features (líneas 91-93, 103, 107). Con visual=False por defecto, la línea base es el punto medio de máximos y mínimos pasados, sin desplazamiento hacia delante. repinta 'no' con su MIRA_FUTURO es coherente, y el matiz del arranque del KST queda limitado a la salida."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: buy-real-0 = 0.06295 (línea 48), buy-oper-0 '<R' (línea 47) y buy-indicator-0 'trend_ichimoku_base' (línea 45). buy-cross-0 y buy-int-0 (líneas 44 y 46) no intervienen con '<R'. Los periodos 9/26/52 son los de la librería ta y la ficha lo dice en la nota del parámetro."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo se escribe 'enter_long' (línea 136) y no existe enter_short. lados_fuente 'largo' con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "La condición es DFIND < REAL (línea 131): una comparación estricta que se cumple mientras dure, no un cruce. tipo_senal 'estado' y op 'menor' son correctos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "dna_size da 1 (todas las claves llevan índice 0, líneas 80-86 y 100), así que solo hay una condición. La columna trend_ichimoku_base es la kijun (ventana 26 por defecto en ta), sin shift: desplazamiento 0. Se calcula en la temporalidad base, de ahí temporalidad null. Las líneas citadas (45, 91-93, 103, 107, 130-136) corresponden."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "ambiguedades",
+      "detalle": "add_all_ta_features se llama con fillna=True (línea 93) y la estrategia no define startup_candle_count. En la librería ta, con fillna los indicadores se calculan con ventanas parciales o se rellenan con ffill y -1 al principio. Una kijun rellenada con -1 cumpliría '< 0.06295' en las primeras velas. Este comportamiento depende de la librería y no se ve en el fichero, por eso conviene declararlo como ambigüedad del arranque. No cambia la regla en régimen normal.",
+      "gravedad": "baja",
+      "fuente_lineas": "91-93"
+    },
+    {
+      "campo": "repinta.motivo",
+      "detalle": "El MIRA_FUTURO dice que ta rellena el arranque del KST con la media de toda la serie. Hasta donde se sabe de la librería, el valor de relleno del desplazamiento del ROC es el mínimo de toda la serie, no la media. El fondo es el mismo: el arranque usa un dato global de la serie y solo afecta a la salida. No es verificable desde este fichero.",
+      "gravedad": "baja",
+      "fuente_lineas": "91-93,148"
+    },
+    {
+      "campo": "objetivo.parametros",
+      "detalle": "El bloque antiguo 'objetivo' deja parametros vacío aunque el ROI tiene cuatro escalones. El bloque salidas.objetivo sí los recoge correctamente (líneas 61-66).",
+      "gravedad": "baja",
+      "fuente_lineas": "61-66"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "freqtrade__freqtrade-strategies.user-data-strategies-godstra-py.48e405f6.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:27:53-04:00",
+  "resolucion": null
+}

@@ -1,0 +1,47 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas. Solo fija timeframe = '1h' (línea 25), así que zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "Es una estrategia de freqtrade con populate_buy_trend vectorizado sobre velas cerradas (líneas 50-61), sin órdenes pendientes ni precios de tick. ejecucion = cierre_barra es correcto."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "ta.RSI y ta.EMA (líneas 45-46) y qtpylib.crossed_above/crossed_below (líneas 55 y 68) solo usan la vela actual y las anteriores. No hay shift negativo ni indicadores que miren al futuro, así que repinta = no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Los valores coinciden con el código: RSI 10 (línea 45), EMA 600 (línea 46), nivel 25 (línea 55), nivel 20 (línea 68), stoploss -0.2 (línea 38) y trailing_stop True (línea 41). No hay inputs ni valores sacados de comentarios."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo existen populate_buy_trend y populate_sell_trend de largo, sin can_short ni señales cortas. lados_fuente = largo y entrada_corta null son correctos."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "crossed_above(rsi_slow, 25) (línea 55) es un evento y el filtro low > ema600 (línea 56) es un estado estricto con '>'. tipo_senal = evento y los operadores cruza_arriba y mayor están bien elegidos."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "RSI con timeperiod=10 y EMA con timeperiod=600 sobre el close por defecto de talib (líneas 45-46). Ambos usan la vela actual cerrada (desplazamiento 0) en la temporalidad base de 1h, y el campo de precio es 'low' (línea 56). Todo coincide con la ficha."
+    }
+  ],
+  "otras_discrepancias": [],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "paulcpk__freqtrade-strategies-that-work.rsidirectionalwithtrendslow-py.2660268f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:29:27-04:00",
+  "resolucion": null
+}

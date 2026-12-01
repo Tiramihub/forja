@@ -1,0 +1,54 @@
+{
+  "comprobaciones": [
+    {
+      "id": "zona_horaria",
+      "resultado": "ok",
+      "detalle": "El código no usa horas, días ni franjas; la única referencia temporal es la temporalidad (5m y 1h, líneas 24-25). zona_horaria null es correcto."
+    },
+    {
+      "id": "ejecucion_dentro_barra",
+      "resultado": "ok",
+      "detalle": "populate_buy_trend (líneas 67-79) trabaja sobre el dataframe de velas cerradas de freqtrade y entra a mercado sin orden pendiente. process_only_new_candles=False (línea 37) solo repite el cálculo. ejecucion cierre_barra es correcto y está explicado en cambios."
+    },
+    {
+      "id": "repintado",
+      "resultado": "ok",
+      "detalle": "Las ventanas móviles (líneas 52, 55, 60-61) solo miran hacia atrás. El H1 se une con merge_informative_pair y ffill (línea 63), que solo usa velas H1 ya cerradas. El iloc[-1] de la línea 93 está en custom_sell, que afecta a la salida y no a la entrada. repinta=no con MIRA_FUTURO: no es correcto."
+    },
+    {
+      "id": "parametros_por_defecto",
+      "resultado": "ok",
+      "detalle": "Valores comprobados contra el código: media de cuerpos 36 (línea 52), ventana 8 y mínimo 5 (línea 55), ventana H1 de 72 (líneas 60-61), timeframe 5m (línea 24) e inf_timeframe 1h (línea 25). Coinciden."
+    },
+    {
+      "id": "un_lado_o_dos",
+      "resultado": "ok",
+      "detalle": "Solo hay populate_buy_trend (líneas 67-79) y no hay lógica corta. lados_fuente largo con entrada_corta null es correcto."
+    },
+    {
+      "id": "evento_o_estado",
+      "resultado": "ok",
+      "detalle": "El patrón verde-verde-rojo-rojo (líneas 70-73) no puede cumplirse en dos velas seguidas, así que es un evento. green es close>open (línea 49), luego rojo es close<=open: menor_igual está bien. rly-thicc==0 equivale a cuerpo<=media (línea 54), recogido como menor_igual 0. Las comparaciones de rango estrictas (líneas 76-77) son mayor y menor."
+    },
+    {
+      "id": "periodos_y_desplazamientos",
+      "resultado": "ok",
+      "detalle": "Comprobados uno por uno: desplazamientos 0-3 de color según los shift(0..3) de las líneas 70-73; xtra-thicc y rly-thicc en desplazamiento 0 sobre M5; mínimo y máximo de 72 cierres en H1 (líneas 60-61) unidos a la barra M5 actual (línea 63)."
+    }
+  ],
+  "otras_discrepancias": [
+    {
+      "campo": "salidas",
+      "detalle": "El bloque salidas no recoge sell_profit_only=True (línea 28) ni ignore_roi_if_buy_signal=True (línea 29), es decir, solo_con_beneficio e ignorar_roi_con_entrada. El efecto sobre lo medido es mínimo: la señal de venta es siempre 0 (línea 85), custom_sell no depende de sell_profit_only y el ROI de 100 es inalcanzable. Tampoco se anota que custom_sell solo se evalúa con use_sell_signal=True (línea 27) y sin señal de compra en la vela.",
+      "gravedad": "baja",
+      "fuente_lineas": "27-29,85,89-98"
+    }
+  ],
+  "aviso_inyeccion": null,
+  "version_esquema": 1,
+  "ficha_id": "davidzr__freqtrade-strategies.strategies-xtrathicc-xtrathicc-py.a7a6784f.01",
+  "revisor": "claude-code:opus",
+  "instruccion_sha256": "6a1581ef890e85b5ad8beba584392eb11c2e5272340f7b4fbcc6e1902c406216",
+  "fecha": "2026-12-01T07:25:45-04:00",
+  "resolucion": null
+}
