@@ -660,6 +660,20 @@ qué.
      estratifican por trimestre y por hora de la entrada real. Para estrategias de un solo
      lado se compara además con "entrar todos los días a la misma hora, con las mismas
      salidas". Una ventaja que no supera ese control se clasifica como deriva del activo.
+   - **Cambio (ADR-0073):** **dos veredictos por estrategia**, con la misma medida.
+     - **Dinero propio:** el control de beta y los gemelos vetan, como arriba.
+     - **Fondeo** (solo reglas de un solo lado): esas dos capas se publican sin vetar por
+       rentabilidad. A cambio se exige todo esto:
+       - costes CFD de la ficha con swap (y swap cero como cota); sin ficha, «no evaluable»;
+       - mejorar a los gemelos de igual dirección y tiempo en el mercado en el reto simulado:
+         percentil 95 en pasar o en no romper, y no por debajo de la mediana en la otra;
+       - media de retornos diarios positiva con t ≥ 2 robusta (Newey-West o bloques) y Deflated
+         Sharpe ≥ 0,95 sobre retornos diarios;
+       - en los meses contrarios a su lado (al menos 12 y 30 operaciones), un resultado no
+         significativamente negativo y la caída dentro del límite total del perfil.
+
+       El uso se declara en el registro previo y solo cuenta ese veredicto. El nulo de los falsos
+       positivos tiene deriva.
    - **Cambio (ADR-0055):** en una regla de **calendario puro** (sus entradas solo dependen
      de la hora, el día o el mes) la hora es la regla, y "entrar cada día a la misma hora"
      sería la propia estrategia. Ahí la referencia es entrar en cada barra del mismo lado,
@@ -682,7 +696,9 @@ qué.
    configuración reducida.
 10. **Veredicto.** Cada capa da aprobado, advertencia o falla. El global es Robusto,
     Moderado, Frágil o Rechazado, con el motivo de cada advertencia. **Cambio (ADR-0027):**
-    sin activos relacionados para el multiactivo, el techo es Moderado.
+    sin activos relacionados para el multiactivo, el techo es Moderado. **Cambio (ADR-0073):**
+    el global se calcula por uso. En el de fondeo, el control de beta y «Contra el azar» son
+    informativos y entran los criterios de fondeo de la capa 8.
 
 ### Umbrales por defecto
 
@@ -705,6 +721,9 @@ qué.
 | Contra el azar | Percentil frente a entradas aleatorias | Al menos 95 (corregido por el número de pruebas) |
 | Control de beta (ADR-0005) | Diferencia con "entrar cada día a la misma hora" (en una regla de calendario, con "entrar en cada barra"; ADR-0055) | Positiva con t ≥ 2 |
 | Deflated Sharpe | Probabilidad de que el Sharpe sea real | Al menos 0,95 |
+| **Cambio (ADR-0073):** fondeo, frente a la exposición ciega | Reto simulado de la regla frente a sus gemelos (misma dirección y tiempo en el mercado) | Percentil ≥ 95 en pasar o en no romper; no bajo la mediana en la otra |
+| **Cambio (ADR-0073):** fondeo, ganancia propia | Media de retornos diarios (t robusta) y Deflated Sharpe diario | t ≥ 2 y ≥ 0,95 |
+| **Cambio (ADR-0073):** fondeo, meses contrarios | Resultado y caída en los meses en que el activo va contra su lado (≥ 12 meses, ≥ 30 operaciones) | No significativamente negativo; caída dentro del límite total del perfil |
 | PBO (ADR-0007) | Probabilidad de sobreajuste | Menor que 0,2 |
 
 Los umbrales del embudo y de la sensibilidad salen del vídeo de StratOS; los demás son
@@ -952,6 +971,8 @@ saltarse la validación.
   validación, con lotes exactos. **Operabilidad:** la simulación, con el capital del perfil y los
   lotes reales de la ficha; si se pierde más del 10 % de las entradas por lote mínimo o por margen,
   la estrategia es «no operable con este capital y esta ficha» y no es apta.
+- **Cambio (ADR-0073):** «apta» y `forja fondeo` usan el **veredicto de fondeo** (capa 8): el
+  control de beta se publica sin vetar y lo sustituyen los criterios de fondeo.
 
 ### Portafolio
 
@@ -1088,6 +1109,9 @@ validación se calibra con estrategias de verdad conocida.
 - **Cambio (ADR-0005):** **deriva plantada**. En una serie sintética con tendencia y sin
   ventaja de la regla, una estrategia de solo compras debe salir rechazada por el control
   de beta.
+- **Cambio (ADR-0073):** **deriva plantada en fondeo.** En una serie con tendencia y un tramo
+  bajista, las reglas sin ventaja salen aptas para fondeo como mucho un 5 % de las veces. Hasta que
+  esto pase, el veredicto de fondeo no se emite.
 - Los umbrales de §9 se ajustan con estos resultados, y el ajuste queda registrado.
 - **Nota de diseño:** las series sintéticas se generan desde un camino continuo
   submuestreado, de modo que el OHLC sea coherente. Con extremos ruidosos aparte del
@@ -1449,7 +1473,9 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 - [x] ADR-0071 y el plan aprobados, con las nueve decisiones
 - [ ] Paso 0: ficheros enteros fijados al commit, triaje con su error, convención, piloto, piezas, tiempo y potencia
 - [ ] Fichas revisadas, grafos del generador determinista y registro previo
-- [ ] La tabla de lo medido (con veto de beta y marca de comparable) y el catálogo único actualizado
+- [ ] La tabla de lo medido (con veto de beta y marca de comparable) y el catálogo único actualizado.
+  **Cambio (ADR-0073):** sin veredicto de fondeo (el cripto no tiene ficha). Se añaden las columnas de
+  beta, comprar y mantener, tiempo en el mercado y parte explicada por la deriva.
 
 > **Cambio (ADR-0072):** parte B de la fase 23, antes de medir: las salidas de los autores
 > (`salida.roi`, `salida.trailing_pct`, `salida.senal_con_beneficio`), el esquema de fichas 2 y
@@ -1463,6 +1489,13 @@ Plan: `docs/plan-papel-cripto.md` (opción A, solo hacia delante).
 ### Fase 24: escalera y reto (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)
 
 Solo con una ventaja spot verificada (P1-a). `forja escalera`, el riesgo por fase y la cartera.
+
+> **Cambio (ADR-0073):** aquí se estrena el veredicto de fondeo, con un activo fondeable con ficha
+> (oro, índices). Hace falta código nuevo:
+> - la t robusta diaria;
+> - el reto simulado de los gemelos;
+> - los meses contrarios;
+> - la calibración de la deriva plantada en fondeo.
 
 ### Fase 25: operación (ADR-0062, ADR-0065, ADR-0066, ADR-0067, ADR-0069, ADR-0070, ADR-0071)
 

@@ -18,8 +18,9 @@ Empieza cada respuesta con "Adrián:" (canario de contexto del usuario).
 - Una sola fuente de verdad: el grafo JSON. Nunca lógica duplicada a mano.
 - El generador MQL es determinista y no usa IA.
 - `core/` no depende de la API ni de la web.
-- Toda estrategia de un solo lado pasa el control de beta (ADR-0005) antes de cualquier
-  veredicto.
+- Toda estrategia de un solo lado pasa el control de beta (ADR-0005), que veta el veredicto de
+  dinero propio; en el de fondeo se publica y lo sustituyen los criterios de ADR-0073. El uso se
+  declara en el registro previo, antes de medir.
 - Forja busca las mejores ventajas (ADR-0042): nada presenta un resultado pasado como garantía,
   con una sola nota discreta («Resultados sobre datos pasados»), sin repetirla en cada mensaje.
 

@@ -34,3 +34,11 @@ la estrategia.
 > **Cambio (ADR-0065, 2026-11-23):** para las reglas de dos lados cuya ventaja es la dirección, la
 > referencia es la misma posición con el signo al azar, pagando los mismos costes. Para las de un
 > solo lado sigue esta referencia (en D1, por trimestre y día de la semana) y el control de beta.
+
+> **Cambio (ADR-0073, 2026-12-01):** este veto decide el veredicto de **dinero propio**. En el de
+> **fondeo** (solo reglas de un solo lado), el control de beta y los gemelos se publican sin vetar por
+> rentabilidad. Su lugar lo ocupan los criterios de ADR-0073:
+> - mejorar a los gemelos en el reto;
+> - una t robusta sobre retornos diarios;
+> - aguantar en los meses contrarios;
+> - costes CFD con swap.
